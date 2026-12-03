@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Bash|Edit|Write",
+        "hooks": [{ "type": "command", "command": "target/debug/xtask.exe hook old-code" }]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "target/debug/xtask.exe hook gate-lock" }]
+      }
+    ]
+  }
+}

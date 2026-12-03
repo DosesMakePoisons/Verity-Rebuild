@@ -1,0 +1,26 @@
+# Architecture map
+
+Made by `cargo xtask maps`. Do not edit by hand.
+
+## The parts table
+
+| Part | May use |
+|---|---|
+| verity-numbers | nothing |
+| verity-document | verity-numbers |
+| verity-record | verity-numbers, verity-document |
+| verity-shapes | verity-numbers, verity-document |
+| verity-text-seam | verity-numbers, verity-document |
+| verity-text-engine | verity-numbers, verity-document, verity-shapes, verity-text-seam |
+| verity-stand-in | verity-numbers, verity-document, verity-text-seam |
+| verity-placement | verity-numbers, verity-document, verity-shapes, verity-text-seam |
+| verity-door | verity-numbers, verity-document, verity-record, verity-shapes, verity-text-seam, verity-placement |
+| verity-script-host | verity-numbers, verity-document, verity-door |
+| verity-window | verity-numbers, verity-document, verity-door |
+| xtask | nothing |
+
+## The crates that exist
+
+| Crate | Uses | Tests also use |
+|---|---|---|
+| xtask | nothing | nothing |

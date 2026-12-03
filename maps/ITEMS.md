@@ -1,0 +1,85 @@
+# Public item map
+
+Made by `cargo xtask maps`. Do not edit by hand.
+
+## xtask/src/error.rs
+
+- `pub enum GateError`
+
+## xtask/src/gate.rs
+
+- `pub enum Level`
+- `pub fn from_word`
+- `pub fn word`
+- `pub fn run_gate`
+- `pub fn write_maps`
+
+## xtask/src/hook.rs
+
+- `pub const GATE_LOCK: &str`
+- `pub fn names_old_place`
+- `pub fn gate_is_running`
+
+## xtask/src/hygiene.rs
+
+- `pub const MAX_SOURCE_LINES: usize`
+- `pub enum Finding`
+- `pub fn check_file`
+
+## xtask/src/lib.rs
+
+- `pub mod error`
+- `pub mod gate`
+- `pub mod hook`
+- `pub mod hygiene`
+- `pub mod manifest`
+- `pub mod maps`
+- `pub mod parts`
+- `pub mod report`
+- `pub mod steps`
+- `pub mod walk`
+
+## xtask/src/manifest.rs
+
+- `pub fn read_manifest`
+
+## xtask/src/maps.rs
+
+- `pub const MAPS_FOLDER: &str`
+- `pub struct SourceFile`
+- `pub struct Maps`
+- `pub fn build`
+- `pub fn public_items`
+
+## xtask/src/parts.rs
+
+- `pub const PROGRAM: &str`
+- `pub const OUTSIDE_PREFIX: &str`
+- `pub struct PartRule`
+- `pub const PARTS: &[PartRule]`
+- `pub struct Manifest`
+- `pub enum Violation`
+- `pub fn allowed_for`
+- `pub fn check`
+
+## xtask/src/report.rs
+
+- `pub fn say`
+- `pub fn warn`
+
+## xtask/src/steps.rs
+
+- `pub struct StepResult`
+- `pub fn run`
+
+## xtask/src/walk.rs
+
+- `pub fn text_files`
+- `pub fn shown`
+- `pub fn is_rust_source`
+
+## xtask/tests/cases.rs
+
+- `pub fn first`
+- `pub struct Second`
+- `pub const THIRD: u8`

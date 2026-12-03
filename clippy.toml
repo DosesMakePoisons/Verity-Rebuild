@@ -1,0 +1,8 @@
+too-many-lines-threshold = 60
+too-many-arguments-threshold = 4
+excessive-nesting-threshold = 3
+cognitive-complexity-threshold = 15
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "unordered; use BTreeMap (guide H4)" },
+    { path = "std::collections::HashSet", reason = "unordered; use BTreeSet (guide H4)" },
+]

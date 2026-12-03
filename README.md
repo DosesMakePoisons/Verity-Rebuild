@@ -1,0 +1,30 @@
+# Verity rebuild
+
+Verity is a desktop publishing program, being rebuilt part by part. This repository holds
+only the new code. The old code is not here, on purpose.
+
+Read these, in this order:
+
+1. `docs/BUILD_GUIDE.md`: what is being built, the rules, and the build order.
+2. `docs/CODE_STANDARD.md`: how the code is written.
+3. `docs/AGENT_ROSTER.md`: who does what.
+
+## The gate
+
+    cargo xtask maps          rebuild the maps after any change
+    cargo xtask gate quick    layout, lints, hygiene, the parts table, the maps
+    cargo xtask gate full     quick, and the tests; needed for a commit
+    cargo xtask gate deep     full, and the long proofs as each is built; needed for a merge
+
+The guards in `.claude/settings.json` use the built gate program, so build it once first:
+
+    cargo build -p xtask
+
+## Where things are
+
+- `xtask/`: the gate program. It is a tool, not a part of Verity.
+- `maps/`: the living maps, made by the gate program. Never edit them by hand.
+- `docs/briefs/`: one brief per part.
+- `docs/lessons/`: lesson cards from the seers, and each role's lessons file.
+- `docs/proofs/`: for each part, the list of planted faults and the test that caught each.
+- `.claude/agents/`: one file per role.
