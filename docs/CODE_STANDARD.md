@@ -221,4 +221,5 @@ There are three kinds of comment, and only these three.
 All the tools named in section 1 were installed and run on the pinned compiler on
 2026-12-03, on the owner's word. Quick runs `typos`. Full adds `cargo-nextest`,
 `cargo-machete` and `cargo-deny`'s licence, ban and source checks. Deep adds `cargo-deny`'s
-known-flaws check, which needs the network, and `cargo-mutants`.
+known-flaws check, which needs the network, and `cargo-mutants`, which plants faults only in
+the code changed since `main` (ruled 2026-12-04).

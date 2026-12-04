@@ -2,10 +2,10 @@
 //!
 //! Quick checks layout, lints, spelling, hygiene, the parts table and the maps. Full adds the
 //! tests and the checks on outside code. Deep adds known flaws in outside code, which needs
-//! the network, and automatic fault planting; it will add the checks of rules X6, X10, X11,
-//! X13, X14, X15 and F8 as each is built.
+//! the network, and automatic fault planting in the code changed since `main` (`faults.rs`);
+//! it will add the checks of rules X6, X10, X11, X13, X14, X15 and F8 as each is built.
 //!
-//! Used by: `main.rs`.
+//! Used by: `main.rs`, `budget.rs` (for `Level`).
 
 use std::fs;
 use std::path::Path;
@@ -13,12 +13,9 @@ use std::time::Instant;
 
 use crate::error::GateError;
 use crate::maps::{self, SourceFile};
-use crate::parts::{self, Manifest};
+use crate::parts::{self, Manifest, Violation};
 use crate::steps::StepResult;
-use crate::{hook, hygiene, manifest, report, steps, walk};
-
-/// The file that holds each gate's time budget, as lines of a level and whole seconds.
-const BUDGET_FILE: &str = "gate-budget.txt";
+use crate::{budget, faults, hook, hygiene, manifest, report, steps, walk};
 
 /// Which gate to run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -136,23 +133,13 @@ const KNOWN_FLAWS: Planned = Planned {
     program: "cargo",
     args: &["deny", "check", "advisories"],
 };
-const FAULT_PLANTING: Planned = Planned {
-    name: "fault planting",
-    program: "cargo",
-    args: &[
-        "mutants",
-        "--workspace",
-        "--output",
-        "target",
-        "--test-tool",
-        "nextest",
-    ],
-};
 
 /// What the gate read from the repository.
 struct Tree {
     files: Vec<SourceFile>,
     manifests: Vec<Manifest>,
+    /// Every manifest line the manifest reader could not follow (build guide H8).
+    unread: Vec<Violation>,
 }
 
 /// Runs the gate at `level` and says whether it passed.
@@ -162,6 +149,10 @@ struct Tree {
 /// Fails if the repository cannot be read, or if `root` is not its top folder. The second
 /// is found before the gate lock is taken; the lock is held for every check after it, so no
 /// edit can slip in between a check and the gate's answer (build guide B7).
+///
+/// Every gate has a time budget (build guide B3): the gate does not pass when it runs over
+/// its budget, or when `budget::budget` finds none for its level, and the failure line
+/// says which.
 pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
     let started = Instant::now();
     require_root(root)?;
@@ -170,28 +161,23 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
     let mut results = Vec::new();
     for planned in commands(level) {
         let step = steps::run(planned.name, planned.program, planned.args);
-        report::say(&format!(
-            "{}: {} ({} s)",
-            step.name,
-            verdict(step.passed),
-            step.seconds
-        ));
-        if !step.passed {
-            report::say(&step.output);
-        }
+        say_step(&step);
         results.push(step);
     }
-    failures.extend(step_failures(&results));
     if level == Level::Deep {
+        let step = faults::plant_faults(root);
+        say_step(&step);
+        results.push(step);
         report::say("deep: the long proofs are not built yet; only the tool checks ran");
     }
+    failures.extend(step_failures(&results));
     let seconds = started.elapsed().as_secs();
-    if let Some(limit) = budget(root, level)
-        && is_over_budget(seconds, limit)
-    {
-        failures.push(format!(
+    match budget::budget(root, level) {
+        Ok(limit) if is_over_budget(seconds, limit) => failures.push(format!(
             "took {seconds} s, over the budget of {limit} s (B3)"
-        ));
+        )),
+        Ok(_) => {}
+        Err(problem) => failures.push(problem),
     }
     for failure in &failures {
         report::say(&format!("FAILED: {failure}"));
@@ -209,8 +195,9 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
 /// running a command: file hygiene, the parts table, and whether the saved maps are up to
 /// date.
 ///
-/// Returns one line per failure, hygiene first, then the parts table, then stale maps; an
-/// empty list means every check passed. It writes nothing.
+/// Returns one line per failure, hygiene first, then the parts table, then every manifest
+/// line the manifest reader could not follow (`manifest::unread_lines`), then stale maps;
+/// an empty list means every check passed. It writes nothing.
 ///
 /// # Errors
 ///
@@ -243,22 +230,6 @@ pub fn is_over_budget(seconds: u64, limit: u64) -> bool {
     seconds > limit
 }
 
-/// Reads the time budget for `level`, in seconds, from `gate-budget.txt` under `root`. No
-/// budget file, no line for the level, or a number that does not parse means no budget. It
-/// never fails.
-///
-/// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
-pub fn budget(root: &Path, level: Level) -> Option<u64> {
-    let text = fs::read_to_string(root.join(BUDGET_FILE)).ok()?;
-    for line in text.lines() {
-        let mut words = line.split_whitespace();
-        if words.next() == Some(level.word()) {
-            return words.next().and_then(|seconds| seconds.parse().ok());
-        }
-    }
-    None
-}
-
 /// Works out the maps and saves them in the maps folder.
 ///
 /// # Errors
@@ -279,6 +250,22 @@ fn verdict(passed: bool) -> &'static str {
     if passed { "passed" } else { "FAILED" }
 }
 
+/// Prints a step's line, its name, verdict and time, and everything it wrote if it failed.
+fn say_step(step: &StepResult) {
+    report::say(&format!(
+        "{}: {} ({} s)",
+        step.name,
+        verdict(step.passed),
+        step.seconds
+    ));
+    if !step.passed {
+        report::say(&step.output);
+    }
+}
+
+/// The plain commands each level runs, in order. Deep's last step, fault planting, needs the
+/// change's diff written first, so `run_gate` runs it after these through
+/// `faults::plant_faults`.
 fn commands(level: Level) -> Vec<Planned> {
     match level {
         Level::Quick => vec![LAYOUT, LINTS, SPELLING],
@@ -298,7 +285,6 @@ fn commands(level: Level) -> Vec<Planned> {
             UNUSED_OUTSIDE_CODE,
             OUTSIDE_CODE,
             KNOWN_FLAWS,
-            FAULT_PLANTING,
         ],
     }
 }
@@ -339,12 +325,20 @@ fn load(root: &Path) -> Result<Tree, GateError> {
             text,
         });
     }
-    let manifests = files
+    let mut manifests = Vec::new();
+    let mut unread = Vec::new();
+    for file in files
         .iter()
         .filter(|file| file.path.ends_with("/Cargo.toml"))
-        .map(|file| manifest::read_manifest(&file.text))
-        .collect();
-    Ok(Tree { files, manifests })
+    {
+        manifests.push(manifest::read_manifest(&file.text));
+        unread.extend(manifest::unread_lines(&file.path, &file.text));
+    }
+    Ok(Tree {
+        files,
+        manifests,
+        unread,
+    })
 }
 
 /// The checks the gate makes itself, without running a command.
@@ -360,6 +354,7 @@ fn static_failures(root: &Path, tree: &Tree) -> Vec<String> {
     for manifest in &tree.manifests {
         failures.extend(parts::check(manifest).iter().map(ToString::to_string));
     }
+    failures.extend(tree.unread.iter().map(ToString::to_string));
     let built = maps::build(&tree.manifests, &tree.files);
     for (name, text) in named_maps(&built) {
         let saved = fs::read_to_string(root.join(maps::MAPS_FOLDER).join(name)).unwrap_or_default();

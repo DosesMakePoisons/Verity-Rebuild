@@ -1,14 +1,17 @@
 //! Named cases for the gate itself: its levels, its lock, its budgets, how it reports a
-//! failed step, and the checks it makes on the tree (build guide B3, B7, M2).
+//! failed step, and the checks it makes on the tree, including the order of its failure
+//! lines (build guide B2, B3, B7, H8, H14, M2, X2).
 
 use std::fs;
 
+use xtask::budget;
 use xtask::error::GateError;
 use xtask::gate::{self, GateLock, Level};
 use xtask::hook;
 use xtask::steps::StepResult;
 
 use super::fixture::Fixture;
+use super::manifest_cases::{NUMBERS_MANIFEST, REVIEWED};
 use super::{expect, finish};
 
 const MAP_NAMES: [&str; 3] = ["ARCHITECTURE.md", "FILES.md", "ITEMS.md"];
@@ -110,20 +113,23 @@ fn budget_cases() {
     let fixture = Fixture::new(&mut failures, "budget");
     expect(
         &mut failures,
-        "B3 no budget file means no budget",
-        &gate::budget(fixture.root(), Level::Quick),
-        &None,
+        "B3 no budget file is a failure of the gate, not a budget left out",
+        &budget::budget(fixture.root(), Level::Quick),
+        &Err("gate-budget.txt is missing (B3)".to_owned()),
     );
     fixture.write(&mut failures, "gate-budget.txt", "quick 30\nfull 60\n");
     for (level, want) in [
-        (Level::Quick, Some(30)),
-        (Level::Full, Some(60)),
-        (Level::Deep, None),
+        (Level::Quick, Ok(30)),
+        (Level::Full, Ok(60)),
+        (
+            Level::Deep,
+            Err("gate-budget.txt has no budget for deep (B3)".to_owned()),
+        ),
     ] {
         expect(
             &mut failures,
             &format!("B3 the {} gate reads its own line", level.word()),
-            &gate::budget(fixture.root(), level),
+            &budget::budget(fixture.root(), level),
             &want,
         );
     }
@@ -151,13 +157,13 @@ fn step_failure_cases() {
     let mut failures = Vec::new();
     expect(
         &mut failures,
-        "B2 every failed step is named, in order, and no passed one",
+        "X2 every failed step is named, in order, and no passed one",
         &gate::step_failures(&steps),
         &vec!["lints failed".to_owned(), "spelling failed".to_owned()],
     );
     expect(
         &mut failures,
-        "B2 steps that all passed give no failure",
+        "X2 steps that all passed give no failure",
         &gate::step_failures(&[step("format", true)]),
         &Vec::<String>::new(),
     );
@@ -231,6 +237,67 @@ fn stale_map_cases() {
             &true,
         );
     }
+    fixture.remove(&mut failures);
+    finish(&failures);
+}
+
+/// The index of the first line holding `words`, or `None`.
+fn position(lines: &[String], words: &str) -> Option<usize> {
+    lines.iter().position(|line| line.contains(words))
+}
+
+#[test]
+fn tree_unread_line_cases() {
+    let mut failures = Vec::new();
+    let fixture = Fixture::repository(&mut failures, "tree-unread-lines");
+    fixture.write(
+        &mut failures,
+        "Cargo.toml",
+        "[workspace]\nresolver = \"3\"\nmembers = [\"crates/numbers\"]\n",
+    );
+    let text = format!("{REVIEWED}\n[workspace.dependencies]\nverity-record = \"1\"\n");
+    fixture.write(&mut failures, NUMBERS_MANIFEST, &text);
+    if let Err(error) = gate::write_maps(fixture.root()) {
+        failures.push(format!("write_maps failed on the fixture: {error:?}"));
+    }
+    fixture.write(&mut failures, "maps/FILES.md", "stale\n");
+    let lines = gate::check_tree(fixture.root()).unwrap_or_else(|error| {
+        failures.push(format!("check_tree could not read the fixture: {error:?}"));
+        Vec::new()
+    });
+    let forbidden = position(&lines, "verity-numbers: may not use verity-door (H8)");
+    let outside = position(
+        &lines,
+        "verity-numbers: outside code example has no ruling (H14)",
+    );
+    let unread_line = format!(
+        "{NUMBERS_MANIFEST}: cannot read `[workspace.dependencies]`, so its uses cannot be judged (H8)"
+    );
+    let unread = lines.iter().position(|line| *line == unread_line);
+    let stale = position(&lines, "maps/FILES.md is out of date");
+    for (case, found) in [
+        (
+            "H8 the gate shows the use of the door under a cfg target",
+            forbidden,
+        ),
+        (
+            "H14 the gate shows the outside code in single quotes",
+            outside,
+        ),
+        ("H8 the gate shows the manifest line it cannot read", unread),
+        (
+            "M2 the gate still shows a stale map after an unread line",
+            stale,
+        ),
+    ] {
+        expect(&mut failures, case, &found.is_some(), &true);
+    }
+    expect(
+        &mut failures,
+        "H8 the gate lists unread lines after the parts table and before stale maps",
+        &(forbidden.max(outside) < unread && unread < stale),
+        &true,
+    );
     fixture.remove(&mut failures);
     finish(&failures);
 }

@@ -7,7 +7,9 @@
 //!
 //! Used by: `main.rs`, and the test cases in `tests/cases.rs`.
 
+pub mod budget;
 pub mod error;
+pub mod faults;
 pub mod gate;
 pub mod hook;
 pub mod hygiene;

@@ -66,6 +66,31 @@ fn lint_table_cases() {
             "[package]\nname = \"verity-numbers\"\n\n[lints]\nworkspace = false\n",
             false,
         ),
+        (
+            "standard s2 workspace = true under [package] does not take the shared list",
+            "[package]\nname = \"verity-numbers\"\nworkspace = true\n",
+            false,
+        ),
+        (
+            "standard s2 another key set to true in [lints] does not take the shared list",
+            "[package]\nname = \"verity-numbers\"\n\n[lints]\nclippy = true\n",
+            false,
+        ),
+        (
+            "standard s2 a key set to true outside [lints] does not take the shared list",
+            "[package]\nname = \"verity-numbers\"\npublish = true\n",
+            false,
+        ),
+        (
+            "standard s2 workspace = true in [lints.rust] does not take the shared list",
+            "[package]\nname = \"verity-numbers\"\n\n[lints.rust]\nworkspace = true\n",
+            false,
+        ),
+        (
+            "standard s2 a dependency's workspace = true does not take the shared list",
+            "[package]\nname = \"verity-numbers\"\n\n[dependencies]\nverity-door.workspace = true\nverity-record = { workspace = true }\n",
+            false,
+        ),
     ];
     let mut failures = Vec::new();
     for (case, text, want) in cases {

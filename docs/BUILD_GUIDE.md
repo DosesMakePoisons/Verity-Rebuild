@@ -708,6 +708,8 @@ is confined instead: Typst to the text engine, the runtime to the script host.
   new machine, and is raised only by ruling as parts are added. Going over it fails. No
   timing from the old machine is trusted. The first budgets, in `gate-budget.txt`, are 30
   seconds for Quick and 60 for Full; the Deep budget is 180 seconds. **(ruled 2026-12-03)**
+  Deep plants faults only in the code a change touches, compared with `main`. **(ruled
+  2026-12-04)**
 - **B4. Build settings are chosen by measurement on the new machine,** and measured again as
   the workspace grows. **(proposed)**
 - **B5. Each worktree has its own build folder.** **(ruled)**

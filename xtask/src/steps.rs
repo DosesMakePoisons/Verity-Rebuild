@@ -1,7 +1,7 @@
 //! Running one outside command as a step of the gate, with a watchdog beside it
 //! (build guide B6).
 //!
-//! Used by: `gate.rs`.
+//! Used by: `gate.rs`, `faults.rs`.
 
 use std::process::Command;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};

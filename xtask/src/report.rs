@@ -3,7 +3,7 @@
 //! Every other file hands its text here, so the printing lints stay on everywhere else
 //! (code standard, section 2).
 //!
-//! Used by: `gate.rs`, `steps.rs`, `main.rs`.
+//! Used by: `gate.rs`, `steps.rs`, `faults.rs`, `main.rs`.
 
 /// Writes one line to the screen.
 #[allow(

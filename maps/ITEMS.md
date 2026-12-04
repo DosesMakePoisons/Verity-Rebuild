@@ -2,9 +2,22 @@
 
 Made by `cargo xtask maps`. Do not edit by hand.
 
+## xtask/src/budget.rs
+
+- `pub fn budget`
+
 ## xtask/src/error.rs
 
 - `pub enum GateError`
+
+## xtask/src/faults.rs
+
+- `pub const BASE_BRANCH: &str`
+- `pub const DIFF_FILE: &str`
+- `pub const FAULT_PLANTING_ARGS: &[&str]`
+- `pub fn step_name`
+- `pub fn write_change_diff`
+- `pub fn plant_faults`
 
 ## xtask/src/gate.rs
 
@@ -17,7 +30,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn check_tree`
 - `pub fn step_failures`
 - `pub fn is_over_budget`
-- `pub fn budget`
 - `pub fn write_maps`
 
 ## xtask/src/hook.rs
@@ -40,7 +52,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## xtask/src/lib.rs
 
+- `pub mod budget`
 - `pub mod error`
+- `pub mod faults`
 - `pub mod gate`
 - `pub mod hook`
 - `pub mod hygiene`
@@ -54,6 +68,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## xtask/src/manifest.rs
 
 - `pub fn read_manifest`
+- `pub fn unread_lines`
 
 ## xtask/src/maps.rs
 

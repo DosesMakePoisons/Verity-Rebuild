@@ -1,6 +1,6 @@
 //! Which part may use which (build guide, section 9; rules H8 and H14).
 //!
-//! Used by: `gate.rs`, `maps.rs`.
+//! Used by: `gate.rs`, `manifest.rs`, `maps.rs`.
 
 use std::fmt;
 
@@ -134,6 +134,14 @@ pub enum Violation {
         /// The crate.
         krate: String,
     },
+    /// A line of a crate's manifest that the manifest reader could not follow, so what the
+    /// crate uses cannot be judged.
+    UnreadManifest {
+        /// The manifest's path from the repository's top folder.
+        manifest: String,
+        /// The line, as written.
+        line: String,
+    },
 }
 
 impl fmt::Display for Violation {
@@ -146,6 +154,12 @@ impl fmt::Display for Violation {
             }
             Self::LintsNotInherited { krate } => {
                 write!(out, "{krate}: does not take the shared lint list")
+            }
+            Self::UnreadManifest { manifest, line } => {
+                write!(
+                    out,
+                    "{manifest}: cannot read `{line}`, so its uses cannot be judged (H8)"
+                )
             }
         }
     }

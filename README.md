@@ -14,8 +14,12 @@ Read these, in this order:
     cargo xtask maps          rebuild the maps after any change
     cargo xtask gate quick    layout, lints, spelling, hygiene, the parts table, the maps
     cargo xtask gate full     quick, the tests, and the checks on outside code; needed for a commit
-    cargo xtask gate deep     full, known flaws (needs the network), automatic fault planting,
+    cargo xtask gate deep     full, known flaws (needs the network), fault planting in the code
+                              changed since main,
                               and the long proofs as each is built; needed for a merge
+
+To plant faults in the whole repository by hand, run
+`cargo mutants --workspace --output target --test-tool nextest`.
 
 The gate needs `cargo-nextest`, `cargo-deny`, `cargo-machete`, `cargo-mutants` and `typos`
 installed. A missing tool fails its step.

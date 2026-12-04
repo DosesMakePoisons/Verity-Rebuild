@@ -8,14 +8,24 @@ use xtask::manifest::read_manifest;
 use xtask::maps::{self, SourceFile};
 use xtask::parts::{self, Manifest, Violation};
 
+#[path = "cases/budget_cases.rs"]
+mod budget_cases;
+#[path = "cases/faults_cases.rs"]
+mod faults_cases;
 #[path = "cases/fixture.rs"]
 mod fixture;
 #[path = "cases/gate_cases.rs"]
 mod gate_cases;
 #[path = "cases/hook_cases.rs"]
 mod hook_cases;
+#[path = "cases/item_cases.rs"]
+mod item_cases;
 #[path = "cases/lead_cases.rs"]
 mod lead_cases;
+#[path = "cases/manifest_cases.rs"]
+mod manifest_cases;
+#[path = "cases/quote_cases.rs"]
+mod quote_cases;
 #[path = "cases/shell_cases.rs"]
 mod shell_cases;
 #[path = "cases/tree_cases.rs"]
@@ -316,12 +326,6 @@ fn private() {}
     let built = maps::build(&manifests, &files);
     expect(
         &mut failures,
-        "M6 the same inputs give the same maps",
-        &built,
-        &maps::build(&manifests, &files),
-    );
-    expect(
-        &mut failures,
         "M1 the file map leaves out the maps themselves",
         &built.files.contains("maps/FILES.md"),
         &false,
@@ -337,6 +341,50 @@ fn private() {}
         "M1 the architecture map lists the crates that exist",
         &built.architecture.contains("| xtask | nothing | nothing |"),
         &true,
+    );
+    finish(&failures);
+}
+
+/// Crates and files enough that any order not fixed by the inputs, such as a hashed
+/// collection's, would almost surely differ between two builds in one run.
+fn many_inputs() -> (Vec<Manifest>, Vec<SourceFile>) {
+    let manifests = vec![
+        krate("verity-numbers", &[], &[]),
+        krate("verity-document", &["verity-numbers"], &[]),
+        krate("verity-shapes", &["verity-numbers"], &[]),
+        krate("verity-record", &["verity-document", "verity-numbers"], &[]),
+        krate("verity-door", &["verity-record"], &["verity-stand-in"]),
+        krate("verity-placement", &["verity-text-seam"], &[]),
+        krate("xtask", &[], &[]),
+    ];
+    let files = [
+        "numbers",
+        "document",
+        "shapes",
+        "record",
+        "door",
+        "placement",
+    ]
+    .iter()
+    .flat_map(|part| {
+        ["lib", "first", "second"].map(|name| SourceFile {
+            path: format!("crates/{part}/src/{name}.rs"),
+            text: format!("//! {part}\npub fn {name}_{part}() {{}}\npub struct {name}Kind;\n"),
+        })
+    })
+    .collect();
+    (manifests, files)
+}
+
+#[test]
+fn map_repeat_cases() {
+    let (manifests, files) = many_inputs();
+    let mut failures = Vec::new();
+    expect(
+        &mut failures,
+        "M2 the same inputs give the same maps, so a map just saved is never stale by chance",
+        &maps::build(&manifests, &files),
+        &maps::build(&manifests, &files),
     );
     finish(&failures);
 }

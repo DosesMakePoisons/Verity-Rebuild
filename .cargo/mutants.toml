@@ -7,7 +7,12 @@
 exclude_re = [
     # A failed step's output printed for passed steps instead. `step_failures` still counts
     # the step as failed, and that is tested.
-    'delete ! in run_gate',
+    # (Moved from `run_gate` into `say_step` on 2026-12-04; the same fault.)
+    'delete ! in say_step',
     # The Deep gate's note printed for the other levels instead. A note only.
     'replace == with != in run_gate',
+    # The note "nothing changed since `main`" printed when the diff is not empty, or left out
+    # when it is. A note only; cargo-mutants still runs either way. Skipped on the owner's
+    # ruling of 2026-12-04 ("Yes, skip it").
+    'replace == with != in plant_faults',
 ]
