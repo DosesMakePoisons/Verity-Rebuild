@@ -2,6 +2,7 @@
 name: case-writer
 description: Writes a part's test cases from the brief, without seeing the builder's code.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

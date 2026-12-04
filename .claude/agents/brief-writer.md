@@ -2,6 +2,7 @@
 name: brief-writer
 description: Writes one brief per part from the guide, the standard and lesson cards.
 model: fable
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

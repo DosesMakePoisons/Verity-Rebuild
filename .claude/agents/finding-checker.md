@@ -2,6 +2,7 @@
 name: finding-checker
 description: Tries to disprove one review finding.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

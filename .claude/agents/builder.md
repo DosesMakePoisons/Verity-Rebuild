@@ -2,6 +2,7 @@
 name: builder
 description: Builds one part from its brief and plan.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

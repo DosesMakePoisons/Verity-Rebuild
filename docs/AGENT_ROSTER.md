@@ -61,13 +61,13 @@ Effort is how hard the model is told to think. "Other family" means rule A3.
 ## 4. Three standing watches
 
 These do not belong to one part. Each guards something that a passing gate does not prove.
-They come from what the old system taught.
+They come from what the old system taught. Their effort was ruled on 2026-12-04.
 
-| Watch | Guards | Model | Runs when | Produces |
-|---|---|---|---|---|
-| **Record keeper** | The guide and the code still agree. A ruling made in talk has been written down. | Sonnet 5.5 | Before a part starts; after any ruling | A proposed correction to the guide, or "no difference", naming what it checked |
-| **End-to-end watch** | The proofs still pass: the package return trip (X14), the lab handout (X13), and from build step 15 the open-file test (X15). | Opus 5.5 | Any change to the save, an importer, an exporter or the door; and from step 15, to the reader's view, its writable fields or the code that applies outside changes | A failing case with the smallest document that shows it, or a new case added |
-| **Save safety watch** | Saving, crashing mid-save, reopening, snapshots and undo. Faults here survive a green gate. | Opus 5.5; the other family reviews | Any change to the record part | Planted faults that were caught, or one that was not, with the case that should have caught it |
+| Watch | Guards | Model | Effort | Runs when | Produces |
+|---|---|---|---|---|---|
+| **Record keeper** | The guide and the code still agree. A ruling made in talk has been written down. | Sonnet 5.5 | Medium | Before a part starts; after any ruling | A proposed correction to the guide, or "no difference", naming what it checked |
+| **End-to-end watch** | The proofs still pass: the package return trip (X14), the lab handout (X13), and from build step 15 the open-file test (X15). | Opus 5.5 | High | Any change to the save, an importer, an exporter or the door; and from step 15, to the reader's view, its writable fields or the code that applies outside changes | A failing case with the smallest document that shows it, or a new case added |
+| **Save safety watch** | Saving, crashing mid-save, reopening, snapshots and undo. Faults here survive a green gate. | Opus 5.5; the other family reviews | High | Any change to the record part | Planted faults that were caught, or one that was not, with the case that should have caught it |
 
 ## 5. Four working methods
 

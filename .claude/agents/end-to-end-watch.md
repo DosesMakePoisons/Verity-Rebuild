@@ -2,6 +2,7 @@
 name: end-to-end-watch
 description: Keeps the end-to-end proofs passing: X13, X14 and, from step 15, X15.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

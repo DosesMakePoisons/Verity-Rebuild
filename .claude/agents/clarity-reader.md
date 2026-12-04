@@ -2,6 +2,7 @@
 name: clarity-reader
 description: Reads new code for names, order and flow against the code standard.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 

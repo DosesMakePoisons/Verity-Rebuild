@@ -2,6 +2,7 @@
 name: lookup
 description: Finds one fact in the new code or the guide.
 model: haiku
+effort: low
 tools: Read, Grep, Glob
 ---
 

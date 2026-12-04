@@ -2,6 +2,7 @@
 name: fault-planter
 description: Plants faults to prove a part's tests, and records which test caught each.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

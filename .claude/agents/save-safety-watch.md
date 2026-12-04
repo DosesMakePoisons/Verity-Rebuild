@@ -2,6 +2,7 @@
 name: save-safety-watch
 description: Guards saving, crashing mid-save, reopening, snapshots and undo.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -2,6 +2,7 @@
 name: record-keeper
 description: Checks that the guide and the code still agree and that rulings are written down.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 

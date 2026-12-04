@@ -2,6 +2,7 @@
 name: planner
 description: Turns a ruled brief into a plan and an ordered task list.
 model: opus
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

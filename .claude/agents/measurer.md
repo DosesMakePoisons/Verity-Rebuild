@@ -2,6 +2,7 @@
 name: measurer
 description: Reads gate logs and says where build and test time went.
 model: haiku
+effort: low
 tools: Read, Grep, Glob
 ---
 
