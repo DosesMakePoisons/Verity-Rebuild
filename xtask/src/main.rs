@@ -17,7 +17,7 @@ fn main() -> ExitCode {
             Some(level) => gate::run_gate(root, level),
             None => Err(GateError::Usage),
         },
-        ["hook", guard] => return run_guard(root, guard),
+        ["hook", guard] => return run_guard(guard),
         _ => Err(GateError::Usage),
     };
     match outcome {
@@ -32,11 +32,11 @@ fn main() -> ExitCode {
 
 /// Runs one guard. The tooling treats exit code 2 as "block this action" and shows the
 /// reason written to the error stream.
-fn run_guard(root: &Path, guard: &str) -> ExitCode {
+fn run_guard(guard: &str) -> ExitCode {
     let blocked = ExitCode::from(2);
+    let request = std::io::read_to_string(std::io::stdin()).unwrap_or_default();
     match guard {
         "old-code" => {
-            let request = std::io::read_to_string(std::io::stdin()).unwrap_or_default();
             let Some(place) = hook::names_old_place(&request) else {
                 return ExitCode::SUCCESS;
             };
@@ -45,10 +45,43 @@ fn run_guard(root: &Path, guard: &str) -> ExitCode {
             ));
             blocked
         }
-        "gate-lock" if hook::gate_is_running(root) => {
-            report::warn("blocked: a gate is running in this worktree (guide B7)");
+        "gate-lock" => {
+            let Some(reason) = gate_lock_reason(&request) else {
+                return ExitCode::SUCCESS;
+            };
+            report::warn(&reason);
+            blocked
+        }
+        "lead-only" => {
+            let Some(word) = hook::history_change(&request) else {
+                return ExitCode::SUCCESS;
+            };
+            if !hook::is_subagent(&request) {
+                return ExitCode::SUCCESS;
+            }
+            report::warn(&format!(
+                "blocked: only the lead runs git {word}, on the owner's word (roster A7)"
+            ));
             blocked
         }
         _ => ExitCode::SUCCESS,
     }
+}
+
+/// Why a running gate blocks this request, or `None` to let it pass (guide B7). A shell
+/// command is judged by its working folder; any other request by the file it changes.
+fn gate_lock_reason(request: &str) -> Option<String> {
+    if let Some(folder) = hook::shell_folder(request) {
+        let worktree = hook::locked_for_shell(&folder)?;
+        return Some(format!(
+            "blocked: a gate is running in {}; shell commands there wait until it ends (guide B7)",
+            worktree.display()
+        ));
+    }
+    let file = hook::edited_path(request)?;
+    let worktree = hook::locked_worktree(&file)?;
+    Some(format!(
+        "blocked: a gate is running in {} (guide B7)",
+        worktree.display()
+    ))
 }

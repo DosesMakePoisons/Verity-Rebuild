@@ -16,3 +16,25 @@ run, and the code was put back. Planted on 2026-12-03 by the lead, by script.
 | M1 | private items are listed as public | map_cases -- M1 public items are listed and private ones are not |
 | A2 | the old-code guard is case-sensitive | old_code_guard_cases -- A2 a forward-slash path into the old repository is blocked; A2 a doubled-backslash path is blocked; A2 capital letters do not get past the guard |
 | A2 | the old-code guard ignores backslash paths | old_code_guard_cases -- A2 a doubled-backslash path is blocked |
+| standard s1 | a file holding a common misspelling of "the" is added under docs/ (planted by hand, 2026-12-03, second lead session) | the gate's spelling step: `cargo xtask gate quick` failed on it and passed once it was removed |
+
+## Automatic fault planting (cargo-mutants), 2026-12-03
+
+The first run planted 118 faults: 16 caught, 19 missed, 83 would not build. The builder then
+made five checks in `gate.rs` public with no change in behaviour (`GateLock`, `budget`,
+`is_over_budget`, `step_failures`, `check_tree`), and the case writer added cases from that
+interface alone, in `xtask/tests/cases/`. The second run planted 127: 34 caught, 2 missed, 91
+would not build, in 88 s.
+
+The two still missed change only what is printed, not whether the gate passes:
+
+| Fault | Why no test |
+|---|---|
+| `run_gate`: a failed step's output is printed for passed steps instead | The step is still counted as failed by `step_failures`, which is tested. Only the printed text differs. |
+| `run_gate`: the Deep gate's note is printed for the other levels instead | A note only. |
+
+After the guard fixes and their cases (2026-12-03, same session), the run planted 169 faults:
+49 caught, the same 2 print-only faults missed, 118 would not build. The Deep gate took 129 s.
+
+The owner ruled on 2026-12-03 ("Yes, both") that these two faults are skipped and the Deep
+budget is 180 s. They are listed, with the reason beside each, in `.cargo/mutants.toml`.

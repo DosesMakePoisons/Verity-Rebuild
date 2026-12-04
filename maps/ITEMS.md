@@ -11,14 +11,26 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Level`
 - `pub fn from_word`
 - `pub fn word`
+- `pub struct GateLock`
+- `pub fn take`
 - `pub fn run_gate`
+- `pub fn check_tree`
+- `pub fn step_failures`
+- `pub fn is_over_budget`
+- `pub fn budget`
 - `pub fn write_maps`
 
 ## xtask/src/hook.rs
 
 - `pub const GATE_LOCK: &str`
 - `pub fn names_old_place`
+- `pub fn is_subagent`
+- `pub fn history_change`
 - `pub fn gate_is_running`
+- `pub fn edited_path`
+- `pub fn shell_folder`
+- `pub fn locked_for_shell`
+- `pub fn locked_worktree`
 
 ## xtask/src/hygiene.rs
 

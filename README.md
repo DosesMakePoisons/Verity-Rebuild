@@ -12,9 +12,13 @@ Read these, in this order:
 ## The gate
 
     cargo xtask maps          rebuild the maps after any change
-    cargo xtask gate quick    layout, lints, hygiene, the parts table, the maps
-    cargo xtask gate full     quick, and the tests; needed for a commit
-    cargo xtask gate deep     full, and the long proofs as each is built; needed for a merge
+    cargo xtask gate quick    layout, lints, spelling, hygiene, the parts table, the maps
+    cargo xtask gate full     quick, the tests, and the checks on outside code; needed for a commit
+    cargo xtask gate deep     full, known flaws (needs the network), automatic fault planting,
+                              and the long proofs as each is built; needed for a merge
+
+The gate needs `cargo-nextest`, `cargo-deny`, `cargo-machete`, `cargo-mutants` and `typos`
+installed. A missing tool fails its step.
 
 The guards in `.claude/settings.json` use the built gate program, so build it once first:
 

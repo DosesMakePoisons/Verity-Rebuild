@@ -218,4 +218,7 @@ There are three kinds of comment, and only these three.
 5. Rule X6 is satisfied by a list of rule, fault and catching test, not by a mutation run alone.
 6. A number is named when its value needs explaining, not merely because it is not 0 or 1.
 
-None of the tools named here has yet been run on the pinned compiler.
+All the tools named in section 1 were installed and run on the pinned compiler on
+2026-12-03, on the owner's word. Quick runs `typos`. Full adds `cargo-nextest`,
+`cargo-machete` and `cargo-deny`'s licence, ban and source checks. Deep adds `cargo-deny`'s
+known-flaws check, which needs the network, and `cargo-mutants`.

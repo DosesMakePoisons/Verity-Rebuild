@@ -2,12 +2,16 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Grep|Glob|Bash|Edit|Write",
-        "hooks": [{ "type": "command", "command": "target/debug/xtask.exe hook old-code" }]
+        "matcher": "Read|Grep|Glob|Bash|PowerShell|Edit|Write",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR/target/debug/xtask.exe\" hook old-code; code=$?; if [ $code -eq 0 ] || [ $code -eq 2 ]; then exit $code; fi; echo 'blocked: the guard program is missing or crashed; the owner must run `cargo build -p xtask` in a terminal' >&2; exit 2" }]
       },
       {
-        "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "target/debug/xtask.exe hook gate-lock" }]
+        "matcher": "Bash|PowerShell|Edit|Write",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR/target/debug/xtask.exe\" hook gate-lock; code=$?; if [ $code -eq 0 ] || [ $code -eq 2 ]; then exit $code; fi; echo 'blocked: the guard program is missing or crashed; the owner must run `cargo build -p xtask` in a terminal' >&2; exit 2" }]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR/target/debug/xtask.exe\" hook lead-only; code=$?; if [ $code -eq 0 ] || [ $code -eq 2 ]; then exit $code; fi; echo 'blocked: the guard program is missing or crashed; the owner must run `cargo build -p xtask` in a terminal' >&2; exit 2" }]
       }
     ]
   }

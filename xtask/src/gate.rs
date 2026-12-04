@@ -1,7 +1,9 @@
 //! The gate: the checks a change must pass (build guide, section 21).
 //!
-//! Quick checks layout, lints, hygiene, the parts table and the maps. Full adds the tests.
-//! Deep will add the checks of rules X6, X10, X11, X13, X14, X15 and F8 as each is built.
+//! Quick checks layout, lints, spelling, hygiene, the parts table and the maps. Full adds the
+//! tests and the checks on outside code. Deep adds known flaws in outside code, which needs
+//! the network, and automatic fault planting; it will add the checks of rules X6, X10, X11,
+//! X13, X14, X15 and F8 as each is built.
 //!
 //! Used by: `main.rs`.
 
@@ -12,6 +14,7 @@ use std::time::Instant;
 use crate::error::GateError;
 use crate::maps::{self, SourceFile};
 use crate::parts::{self, Manifest};
+use crate::steps::StepResult;
 use crate::{hook, hygiene, manifest, report, steps, walk};
 
 /// The file that holds each gate's time budget, as lines of a level and whole seconds.
@@ -49,41 +52,25 @@ impl Level {
     }
 }
 
-/// One cargo command the gate runs.
-struct Planned {
-    name: &'static str,
-    args: &'static [&'static str],
-}
-
-const LAYOUT: Planned = Planned {
-    name: "layout",
-    args: &["fmt", "--all", "--check"],
-};
-const LINTS: Planned = Planned {
-    name: "lints",
-    args: &[
-        "clippy",
-        "--workspace",
-        "--all-targets",
-        "--",
-        "-D",
-        "warnings",
-    ],
-};
-const TESTS: Planned = Planned {
-    name: "tests",
-    args: &["nextest", "run", "--workspace"],
-};
-
 /// Holds the gate lock from the moment it is taken until it is dropped, so the edit guard
-/// can tell a gate is running (build guide B7). If the build folder does not exist yet the
-/// lock is simply not taken.
-struct GateLock {
+/// can tell a gate is running (build guide B7).
+///
+/// Promises: while the value lives, `target/gate.lock` exists under the root if it could be
+/// written; when the value is dropped, that file is removed if it exists. If the build
+/// folder does not exist yet the lock is simply not taken, and a line says so. It never
+/// fails.
+///
+/// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
+#[derive(Debug)]
+pub struct GateLock {
     path: std::path::PathBuf,
 }
 
 impl GateLock {
-    fn take(root: &Path) -> Self {
+    /// Writes `target/gate.lock` under `root` and returns the guard that removes it on drop.
+    ///
+    /// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
+    pub fn take(root: &Path) -> Self {
         let path = root.join(hook::GATE_LOCK);
         if fs::write(&path, "a gate is running").is_err() {
             report::say("gate lock: could not be taken; the edit guard is off for this run");
@@ -100,6 +87,68 @@ impl Drop for GateLock {
     }
 }
 
+/// One command the gate runs.
+struct Planned {
+    name: &'static str,
+    program: &'static str,
+    args: &'static [&'static str],
+}
+
+const LAYOUT: Planned = Planned {
+    name: "layout",
+    program: "cargo",
+    args: &["fmt", "--all", "--check"],
+};
+const LINTS: Planned = Planned {
+    name: "lints",
+    program: "cargo",
+    args: &[
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings",
+    ],
+};
+const SPELLING: Planned = Planned {
+    name: "spelling",
+    program: "typos",
+    args: &[],
+};
+const TESTS: Planned = Planned {
+    name: "tests",
+    program: "cargo",
+    args: &["nextest", "run", "--workspace"],
+};
+const UNUSED_OUTSIDE_CODE: Planned = Planned {
+    name: "unused outside code",
+    program: "cargo-machete",
+    args: &[],
+};
+const OUTSIDE_CODE: Planned = Planned {
+    name: "outside code",
+    program: "cargo",
+    args: &["deny", "check", "licenses", "bans", "sources"],
+};
+const KNOWN_FLAWS: Planned = Planned {
+    name: "known flaws",
+    program: "cargo",
+    args: &["deny", "check", "advisories"],
+};
+const FAULT_PLANTING: Planned = Planned {
+    name: "fault planting",
+    program: "cargo",
+    args: &[
+        "mutants",
+        "--workspace",
+        "--output",
+        "target",
+        "--test-tool",
+        "nextest",
+    ],
+};
+
 /// What the gate read from the repository.
 struct Tree {
     files: Vec<SourceFile>,
@@ -110,14 +159,17 @@ struct Tree {
 ///
 /// # Errors
 ///
-/// Fails if the repository cannot be read, or if `root` is not its top folder.
+/// Fails if the repository cannot be read, or if `root` is not its top folder. The second
+/// is found before the gate lock is taken; the lock is held for every check after it, so no
+/// edit can slip in between a check and the gate's answer (build guide B7).
 pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
     let started = Instant::now();
-    let tree = load(root)?;
+    require_root(root)?;
     let _lock = GateLock::take(root);
-    let mut failures = static_failures(root, &tree);
+    let mut failures = check_tree(root)?;
+    let mut results = Vec::new();
     for planned in commands(level) {
-        let step = steps::run(planned.name, "cargo", planned.args);
+        let step = steps::run(planned.name, planned.program, planned.args);
         report::say(&format!(
             "{}: {} ({} s)",
             step.name,
@@ -126,15 +178,16 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
         ));
         if !step.passed {
             report::say(&step.output);
-            failures.push(format!("{} failed", step.name));
         }
+        results.push(step);
     }
+    failures.extend(step_failures(&results));
     if level == Level::Deep {
-        report::say("deep: the long proofs are not built yet, so this ran as a full gate");
+        report::say("deep: the long proofs are not built yet; only the tool checks ran");
     }
     let seconds = started.elapsed().as_secs();
     if let Some(limit) = budget(root, level)
-        && seconds > limit
+        && is_over_budget(seconds, limit)
     {
         failures.push(format!(
             "took {seconds} s, over the budget of {limit} s (B3)"
@@ -150,6 +203,60 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
         verdict(passed)
     ));
     Ok(passed)
+}
+
+/// Reads the repository at `root` and makes the checks the gate makes itself, without
+/// running a command: file hygiene, the parts table, and whether the saved maps are up to
+/// date.
+///
+/// Returns one line per failure, hygiene first, then the parts table, then stale maps; an
+/// empty list means every check passed. It writes nothing.
+///
+/// # Errors
+///
+/// Fails with `GateError::NotAtRoot` if `root` has no `Cargo.toml` or that file has no
+/// `[workspace]` table, and with `GateError::Io` if a file in the repository cannot be read.
+///
+/// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
+pub fn check_tree(root: &Path) -> Result<Vec<String>, GateError> {
+    let tree = load(root)?;
+    Ok(static_failures(root, &tree))
+}
+
+/// The failure line for each step that did not pass, `"<name> failed"`, in the order the
+/// steps ran. Steps that passed give no line.
+///
+/// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
+pub fn step_failures(steps: &[StepResult]) -> Vec<String> {
+    steps
+        .iter()
+        .filter(|step| !step.passed)
+        .map(|step| format!("{} failed", step.name))
+        .collect()
+}
+
+/// Whether a gate that took `seconds` broke its budget of `limit` seconds (build guide B3).
+/// Taking exactly the budget is within it.
+///
+/// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
+pub fn is_over_budget(seconds: u64, limit: u64) -> bool {
+    seconds > limit
+}
+
+/// Reads the time budget for `level`, in seconds, from `gate-budget.txt` under `root`. No
+/// budget file, no line for the level, or a number that does not parse means no budget. It
+/// never fails.
+///
+/// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
+pub fn budget(root: &Path, level: Level) -> Option<u64> {
+    let text = fs::read_to_string(root.join(BUDGET_FILE)).ok()?;
+    for line in text.lines() {
+        let mut words = line.split_whitespace();
+        if words.next() == Some(level.word()) {
+            return words.next().and_then(|seconds| seconds.parse().ok());
+        }
+    }
+    None
 }
 
 /// Works out the maps and saves them in the maps folder.
@@ -174,8 +281,25 @@ fn verdict(passed: bool) -> &'static str {
 
 fn commands(level: Level) -> Vec<Planned> {
     match level {
-        Level::Quick => vec![LAYOUT, LINTS],
-        Level::Full | Level::Deep => vec![LAYOUT, LINTS, TESTS],
+        Level::Quick => vec![LAYOUT, LINTS, SPELLING],
+        Level::Full => vec![
+            LAYOUT,
+            LINTS,
+            SPELLING,
+            TESTS,
+            UNUSED_OUTSIDE_CODE,
+            OUTSIDE_CODE,
+        ],
+        Level::Deep => vec![
+            LAYOUT,
+            LINTS,
+            SPELLING,
+            TESTS,
+            UNUSED_OUTSIDE_CODE,
+            OUTSIDE_CODE,
+            KNOWN_FLAWS,
+            FAULT_PLANTING,
+        ],
     }
 }
 
@@ -194,11 +318,19 @@ fn io_error(path: &Path, cause: &std::io::Error) -> GateError {
     }
 }
 
-fn load(root: &Path) -> Result<Tree, GateError> {
+/// Refuses with `GateError::NotAtRoot` unless `root` holds a `Cargo.toml` with a
+/// `[workspace]` table.
+fn require_root(root: &Path) -> Result<(), GateError> {
     let top = fs::read_to_string(root.join("Cargo.toml")).map_err(|_| GateError::NotAtRoot)?;
-    if !top.contains("[workspace]") {
-        return Err(GateError::NotAtRoot);
+    if top.contains("[workspace]") {
+        Ok(())
+    } else {
+        Err(GateError::NotAtRoot)
     }
+}
+
+fn load(root: &Path) -> Result<Tree, GateError> {
+    require_root(root)?;
     let mut files = Vec::new();
     for path in walk::text_files(root)? {
         let text = fs::read_to_string(&path).map_err(|cause| io_error(&path, &cause))?;
@@ -238,17 +370,4 @@ fn static_failures(root: &Path, tree: &Tree) -> Vec<String> {
         }
     }
     failures
-}
-
-/// Reads the time budget for `level`, in seconds. No budget file, or no line for the level,
-/// means no budget.
-fn budget(root: &Path, level: Level) -> Option<u64> {
-    let text = fs::read_to_string(root.join(BUDGET_FILE)).ok()?;
-    for line in text.lines() {
-        let mut words = line.split_whitespace();
-        if words.next() == Some(level.word()) {
-            return words.next().and_then(|seconds| seconds.parse().ok());
-        }
-    }
-    None
 }

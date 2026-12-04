@@ -3,11 +3,23 @@
 
 use std::fmt::Debug;
 
-use xtask::hook;
 use xtask::hygiene::{self, Finding};
 use xtask::manifest::read_manifest;
 use xtask::maps::{self, SourceFile};
 use xtask::parts::{self, Manifest, Violation};
+
+#[path = "cases/fixture.rs"]
+mod fixture;
+#[path = "cases/gate_cases.rs"]
+mod gate_cases;
+#[path = "cases/hook_cases.rs"]
+mod hook_cases;
+#[path = "cases/lead_cases.rs"]
+mod lead_cases;
+#[path = "cases/shell_cases.rs"]
+mod shell_cases;
+#[path = "cases/tree_cases.rs"]
+mod tree_cases;
 
 fn expect<T: PartialEq + Debug>(failures: &mut Vec<String>, case: &str, got: &T, want: &T) {
     if got != want {
@@ -199,6 +211,10 @@ name = \"verity-numbers\"
 }
 
 #[test]
+#[allow(
+    clippy::too_many_lines,
+    reason = "one long, flat table of cases (code standard, section 5)"
+)]
 fn hygiene_cases() {
     let carriage_return = char::from(13_u8);
     let long = "fn a() {}
@@ -227,6 +243,12 @@ fn hygiene_cases() {
                 path: path.clone(),
                 lines: 401,
             }],
+        ),
+        (
+            "H9 a source file of exactly 400 lines is allowed",
+            "src/a.rs",
+            "fn a() {}\n".repeat(400),
+            vec![],
         ),
         (
             "H9 a long document is not a long source file",
@@ -316,41 +338,5 @@ fn private() {}
         &built.architecture.contains("| xtask | nothing | nothing |"),
         &true,
     );
-    finish(&failures);
-}
-
-#[test]
-fn old_code_guard_cases() {
-    let cases: Vec<(&str, &str, Option<&str>)> = vec![
-        (
-            "A2 a forward-slash path into the old repository is blocked",
-            "{\"file_path\":\"C:/Users/x/Desktop/Projects/verity-design/src/a.rs\"}",
-            Some("projects/verity-design/"),
-        ),
-        (
-            "A2 a doubled-backslash path is blocked",
-            "{\"file_path\":\"C:\\\\Users\\\\x\\\\Projects\\\\verity-builds\\\\w\\\\a.rs\"}",
-            Some("projects/verity-builds/"),
-        ),
-        (
-            "A2 capital letters do not get past the guard",
-            "{\"command\":\"cat C:/Users/x/PROJECTS/Verity-Audit-Reports/a.md\"}",
-            Some("projects/verity-audit-reports/"),
-        ),
-        (
-            "A2 this repository is not an old place",
-            "{\"file_path\":\"C:/Users/x/Desktop/Projects/verity-rebuild/xtask/src/a.rs\"}",
-            None,
-        ),
-        (
-            "A2 naming the old repository in prose is not a path",
-            "{\"content\":\"see verity-design\"}",
-            None,
-        ),
-    ];
-    let mut failures = Vec::new();
-    for (case, request, want) in &cases {
-        expect(&mut failures, case, &hook::names_old_place(request), want);
-    }
     finish(&failures);
 }

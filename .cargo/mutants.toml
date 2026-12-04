@@ -1,0 +1,13 @@
+# Settings for cargo-mutants, the Deep gate's fault planting.
+#
+# Faults skipped, on the owner's ruling of 2026-12-03 ("Yes, both"). Each changes only what
+# the gate prints, never whether it passes, so no test of what the gate does can catch it.
+# Each pattern matches one fault today; if `run_gate` gains another `!` or `==`, that fault
+# is skipped too, so narrow the pattern then. The record is docs/proofs/XTASK_FAULTS.md.
+exclude_re = [
+    # A failed step's output printed for passed steps instead. `step_failures` still counts
+    # the step as failed, and that is tested.
+    'delete ! in run_gate',
+    # The Deep gate's note printed for the other levels instead. A note only.
+    'replace == with != in run_gate',
+]

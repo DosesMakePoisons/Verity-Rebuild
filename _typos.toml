@@ -1,0 +1,4 @@
+# Spelling check settings (code standard, section 1). Words listed here are names, not typos.
+[default.extend-words]
+ODF = "ODF"
+Canva = "Canva"

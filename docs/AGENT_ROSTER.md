@@ -125,7 +125,8 @@ check what the code does. Tests written from the brief check what was asked for.
   an action, so it does not depend on any agent behaving well.
   - A read of the old repository by any agent but a seer or the supervisor is blocked.
   - While a gate runs, an edit to the source or inputs of the worktree under test is
-    blocked. The gate may still write its logs, and other worktrees are not affected.
+    blocked. The gate may still write its logs, and other worktrees are not affected. Every
+    shell command run from inside that worktree is blocked too (ruled 2026-12-03).
   - A commit not made by the lead is blocked.
 - **A guard is not called enforced until it has been tried** through the real tools of both
   model families.

@@ -1,6 +1,6 @@
 # Verity rebuild: build guide
 
-**Draft 5, 2026-12-03, for the owner's ruling.** Five blind reads; the fifth said stop. The owner ruled on open rulings 1, 2 and 13 on 2026-12-03. The rest of the guide still waits on his ruling.
+**Draft 5, 2026-12-03, for the owner's ruling.** Five blind reads; the fifth said stop. The owner ruled on open rulings 1, 2 and 13, and on the first gate budgets (Deep included), on 2026-12-03. The rest of the guide still waits on his ruling.
 
 ## How to read this guide
 
@@ -616,7 +616,7 @@ ruled on 2026-12-03. Where the two differ, the roster governs.
 | Supervisor | Everything | Settles disagreements between agents. Writes no code. |
 
 - **A1. The new code has its own repository with no old code in it.** The old repository is
-  kept for look-backs. **(ruled 2026-12-03; open 13 for its name)**
+  kept for look-backs. Its name is `verity-rebuild`. **(ruled 2026-12-03)**
 - **A2. Only seers, the supervisor and the owner read old code.**
 - **A3. A look-back is asked for, not taken.** The brief writer before a part is built, or
   the builder while building it, writes down the exact question. The owner, the asker and a
@@ -706,7 +706,8 @@ is confined instead: Typst to the text engine, the runtime to the script host.
   from the step that builds it, and is needed for a merge. **(proposed)**
 - **B3. Each gate has a time budget.** It is first set by timing the gate at step 0 on the
   new machine, and is raised only by ruling as parts are added. Going over it fails. No
-  timing from the old machine is trusted. **(proposed)**
+  timing from the old machine is trusted. The first budgets, in `gate-budget.txt`, are 30
+  seconds for Quick and 60 for Full; the Deep budget is 180 seconds. **(ruled 2026-12-03)**
 - **B4. Build settings are chosen by measurement on the new machine,** and measured again as
   the workspace grows. **(proposed)**
 - **B5. Each worktree has its own build folder.** **(ruled)**
@@ -715,7 +716,9 @@ is confined instead: Typst to the text engine, the runtime to the script host.
 - **B7. No file changes while a gate runs,** and a running gate is never killed. A gate that
   runs over its budget is marked failed when it ends. A gate that hangs is ended only on the
   owner's or the supervisor's word, never by the agent that started it. The watchdog only
-  reports. **(ruled)**
+  reports. **(ruled)** While a gate runs, every shell command whose working folder is in the
+  worktree under test is blocked too, since a command's text cannot show which files it
+  changes. **(ruled 2026-12-03)**
 - **B8. New files are added to git before the gate.** **(proposed)**
 - **B9. A failing gate is run again on the untouched tree before the change is blamed.**
   **(proposed)**
@@ -776,7 +779,7 @@ against it.
 | 10 | Whose key signs a save, where it is kept, and what happens when it is lost. | Step 18 |
 | 11 | Whether a live value changing counts as an edit, and so makes a record. | Steps 3 and 18 |
 | 12 | For synthetic dockets: how large is too large, whether the user sees them, and where the split falls. | Step 16 |
-| 13 | The new repository is accepted (*ruled 2026-12-03*). Its name is still to be given. | Step 0 |
+| 13 | *Ruled 2026-12-03:* the new repository is accepted, and its name is `verity-rebuild`. | Nothing now |
 | 14 | Whether rule R11 is accepted. No files saved by the old system exist outside tests. | Step 3 |
 | 15 | What language an author writes a script in. It is chosen by writing the first script of rule C5 in each candidate and judging the result. | Step 5 |
 | 16 | The form of a package file, and how its versions and needs are declared. | Step 6 |
@@ -784,8 +787,8 @@ against it.
 
 ## 25. Before step 1
 
-1. The owner rules on this guide, and names the new repository (open 13).
-2. Step 0 of the build order is done, and the gate is timed to set the first budgets (B3).
+1. The owner rules on this guide. (He named the new repository on 2026-12-03.)
+2. Step 0 of the build order is done. (The first Quick, Full and Deep budgets were ruled on 2026-12-03.)
 3. For the Numbers part, the brief writer lists the questions for the seers, the owner
    approves the list, and the seers answer with lesson cards. The same is done before each
    later part. The nesting prototype's lesson card is among the first, because rule N7 is
