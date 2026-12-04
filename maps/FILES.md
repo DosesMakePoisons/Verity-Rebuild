@@ -29,7 +29,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
+| docs/briefs/NUMBERS_LOOKBACKS.md | 136 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
+| docs/handoffs/SEERS_NUMBERS.md | 39 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
 | docs/proofs/XTASK_FAULTS.md | 62 |
 | docs/reviews/REVIEW_af98824_FINDINGS.md | 49 |
