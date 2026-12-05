@@ -1,6 +1,7 @@
 # Record: look-backs for the seers
 
-**Proposed 2026-12-04 by the brief writer. Not yet approved by the owner.**
+**Proposed 2026-12-04 by the brief writer. Approved by the owner on 2026-12-05 ("Yes, approve
+the Record list").**
 
 The owner said on 2026-12-04 to keep preparing later steps ahead of time while the Numbers brief
 waits for his ruling. Step 3 is Record. The brief writer asks these questions because the Record

@@ -68,7 +68,10 @@ Old words used below, given once:
   `a_wire_name_is_stable_and_padded`].
 - At the limit: the add of one on a 32-bit counter. Debug builds (how the tests run):
   **panic**. P8-767 reproduced a panic "attempt to add with overflow" in the transaction
-  counter when a journal's transaction id was the 32-bit maximum [note]. Release builds:
+  counter when a journal's transaction id was the 32-bit maximum [note]. At a934f718a the
+  command service checks the transaction counter before minting and refuses at the maximum;
+  the other kinds stay unchecked [code: command/service.rs, ids.rs; test
+  `p8_767_exhausted_reversals_preserve_the_minter_and_service_state`]. Release builds:
   **wrapped**, inferred and not run [note, P8-54]. No workspace setting for overflow checks
   was found [code: grep of every `Cargo.toml`].
 - Each command records the ids it minted; replay reads the recorded id and never mints
@@ -279,7 +282,8 @@ Old words used below, given once:
     `two_stories_sharing_a_block_id_keep_their_own_text_role_and_element` and
     `two_stories_figures_sharing_a_block_id_keep_their_own_alt_and_box` in
     `pubapp-harness/src/tests/shared_block_id.rs`.
-  - P8-341, CLOSED: figure preflight matched figures by block id alone across stories [note].
+  - P8-341, open [note: ledger_sweep.py]: figure preflight matched figures by block id alone
+    across stories [note].
     Test `a_figure_in_another_story_takes_nothing_from_the_accepted_layout`.
   - P8-195, closed 2026-08-16: imported story ids were minted from the frame's place in its
     own import, so a second import collided and was refused [note]. Test
@@ -334,8 +338,9 @@ Old words used below, given once:
   mark at (story, block, byte) names its body story [code]. The marker's number is
   "derived from document order ... never stored"; no page is stored [note, `mark.rs`].
   Deleting a body story a marker cites is an **error** (`StoryIsNoteBody`) [note, P8-432,
-  CLOSED; test `a_note_body_story_cannot_be_deleted_beneath_its_marker`]. A note on its
-  marker's page is checked from the composed layout [note, P8-329, CLOSED]. P8-559, SHOULD
+  open [note: ledger_sweep.py]; test
+  `a_note_body_story_cannot_be_deleted_beneath_its_marker`]. A note on its marker's page is
+  checked from the composed layout [note, P8-329, open: ledger_sweep.py]. P8-559, SHOULD
   FIX: the body frame stays on the page first given when the marker moves [note].
 - **Mark ends under edits.** A text splice moves each anchor exactly or destroys it, never
   clamps [code, `mark/anchor.rs`]. Deleting a block takes its marks; undo puts them back

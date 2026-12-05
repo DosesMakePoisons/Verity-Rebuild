@@ -309,8 +309,8 @@ checkpoint reader refuses a bad file by name on opening (RestoreRefusal) [code].
     layer; found later as a fault, at the save door; fixed at the removers. Test:
     `a_deleted_layer_member_leaves_no_membership_for_the_reader_to_refuse`
     (tests/persistence.rs) [note, test].
-  - P8-432 (closed): a note-body story could be deleted under a surviving marker; found
-    later; now refused at the change (StoryIsNoteBody). Test:
+  - P8-432 (open in the sweep [note: ledger_sweep.py]): a note-body story could be deleted
+    under a surviving marker; found later; now refused at the change (StoryIsNoteBody). Test:
     `a_note_body_story_cannot_be_deleted_beneath_its_marker` (tests/apparatus.rs) [note].
   - P8-354 (closed 2026-11-13): a generated list naming missing stories or blocks; the
     reader admits it on purpose and readers treat the missing part as cleared, while
