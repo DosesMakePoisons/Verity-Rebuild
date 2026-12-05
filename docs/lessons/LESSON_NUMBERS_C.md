@@ -90,7 +90,11 @@ Newer engine [code: `coefficients` in `picture_rotation.rs`]:
   square at 45 degrees has bounds minus 8 to 8.
 - Four quarter turns in a row: **not found** as a test. No operation composes turns; each
   placement is worked from the one stored angle.
-- Flips: **not found** in the newer engine.
+- Flips (corrected 2026-12-04; the first version said "not found"): a fitted picture's fit,
+  `PictureFit` in `verity-engine/src/pictures.rs`, holds two mirror marks, left to right and
+  top to bottom, added by commit `1785c7ad7` (2026-11-21) [code]. The journal writes them as
+  two bits of one flags byte [code: `seal_form.rs`, `decode.rs`]. They are marks, not a
+  negative size or a turn. Card LESSON_DOCUMENT_H, L50, gives the detail.
 
 Older `Transform` [code; test]:
 - Sine and cosine come from a fixed table of 901 doubles for the first quarter turn, by
