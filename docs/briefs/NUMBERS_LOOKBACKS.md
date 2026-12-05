@@ -94,6 +94,19 @@ grid step and also in units (50,800 to the point) if the two differ.
 read and whether that copy was whole. **Numbers as:** limits as exact whole numbers; errors
 as whole steps of a named grid (parent's or child's), each with the depth it was seen at.
 
+**Follow-up, approved by the owner on 2026-12-04 ("Yes, ask Seer 1").** Card B's seer could
+not find the prototype's two notes, the proposal and the R10 report. These go to the seer in
+the old main repository, and are answered in `LESSON_NUMBERS_B2.md`.
+
+- **L33.** What reason do the proposal and the report give for a child grid of 1,024 steps to
+  one parent step? Was 1,024 meant as fixed, or as one choice among several, and were other
+  values considered? *Feeds N7.*
+- **L34.** What do the notes say about nesting deeper than one level: was a child of a child
+  intended, was each level meant to be finer again, and what limit on depth or on the size
+  of numbers do they state or measure? *Feeds N7, D3.*
+- **L35.** What faults, risks or open questions about the prototype's numbers do the notes
+  record, and which test or measurement goes with each? *Feeds N7, X6.*
+
 ## Card C: angles and skews
 
 Why a third card: N5 and N6 are built in Numbers, and neither card above covers an angle.
