@@ -1,6 +1,7 @@
 # Shape work: look-backs for the seers
 
-**Proposed 2026-12-05 by the brief writer. Not yet approved by the owner.**
+**Proposed 2026-12-05 by the brief writer. Approved by the owner on 2026-12-05 ("Yes, approve
+the door and shape work lists").**
 
 The owner asked on 2026-12-05 for more preparation to run ahead of the build. Step 7 is shape
 work: Verity's own sine and cosine, matrices, curves, outer boxes and baking. The brief writer

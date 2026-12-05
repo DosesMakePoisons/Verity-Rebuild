@@ -32,14 +32,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/DOCUMENT_BRIEF.md | 854 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
-| docs/briefs/DOOR_LOOKBACKS.md | 165 |
+| docs/briefs/DOOR_LOOKBACKS.md | 166 |
 | docs/briefs/NUMBERS_BRIEF.md | 560 |
 | docs/briefs/NUMBERS_GUIDE_CHANGES.md | 136 |
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
 | docs/briefs/NUMBERS_RULING_SHEET.md | 61 |
 | docs/briefs/RECORD_GUIDE_GAPS.md | 149 |
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
-| docs/briefs/SHAPE_WORK_LOOKBACKS.md | 177 |
+| docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
 | docs/handoffs/SEERS_NUMBERS.md | 39 |
