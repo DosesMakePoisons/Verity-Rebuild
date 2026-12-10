@@ -196,10 +196,17 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   transformed. **(ruled 2026-12-03)**
 - **N6.** Right angles, half turns and flips are worked in whole numbers and are exact.
   **(proposed)**
-- **N7.** A child page may use a finer grid of 1,024 steps to the unit. Each level keeps its
+- **N7.** A child page may use a finer grid of 1,000 steps to the unit. Each level keeps its
   numbers on its own grid, so depth never makes a number larger. A point is rounded to the
   parent's grid only when it is needed there, by a named rounding. A number that will not
   fit is a refusal, never a wrap-around. **(proposed, from the nesting prototype)**
+  - The count of 1,000 was **ruled 2026-12-10**, in place of the prototype's 1,024.
+  - Through several levels, the scales are combined first and the point is rounded once, at
+    the top, wherever the working fits; it is rounded level by level only where it does not.
+    **(ruled 2026-12-10)**
+  - *Flagged as debt by the owner, 2026-12-10:* at 1,000 a unit halves exactly three times,
+    where 1,024 gave ten. Look at this again when nested images and hand-offs at higher
+    resolutions, such as deep zooms, are built (steps 9 and 12).
 
 ## 5. Where doubles are allowed
 
