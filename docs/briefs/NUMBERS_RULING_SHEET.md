@@ -50,6 +50,10 @@ Decision 15 is a pointer to `NUMBERS_GUIDE_CHANGES.md`, not a decision.
 - **Decision 7b decides what is saved for every flipped object,** and the Document brief
   builds on it.
 - **Decision 14 lets a double into the one part the guide calls "Whole".** None comes out.
+- **Decision 6 has a cost the brief does not state** (added 2026-12-10). Halves away from
+  zero keep a flip an exact mirror, but leave spacing one unit uneven where a row crosses an
+  origin; halves toward plus infinity do the reverse. The recommendation stands. The worked
+  case is gap 1 of `BLIND_PROPOSAL_GUIDE_GAPS.md`.
 
 ## What follows a ruling
 

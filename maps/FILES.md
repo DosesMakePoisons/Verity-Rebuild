@@ -29,6 +29,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
+| docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/DOCUMENT_BRIEF.md | 854 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
@@ -36,7 +37,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/NUMBERS_BRIEF.md | 560 |
 | docs/briefs/NUMBERS_GUIDE_CHANGES.md | 136 |
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
-| docs/briefs/NUMBERS_RULING_SHEET.md | 61 |
+| docs/briefs/NUMBERS_RULING_SHEET.md | 65 |
 | docs/briefs/RECORD_GUIDE_GAPS.md | 149 |
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
