@@ -19,13 +19,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | .claude/agents/record-keeper.md | 22 |
 | .claude/agents/save-safety-watch.md | 22 |
 | CLAUDE.md | 5 |
-| Cargo.toml | 41 |
+| Cargo.toml | 43 |
 | README.md | 38 |
 | _typos.toml | 25 |
 | clippy.toml | 8 |
 | deny.toml | 15 |
 | docs/AGENT_ROSTER.md | 194 |
-| docs/BUILD_GUIDE.md | 862 |
+| docs/BUILD_GUIDE.md | 868 |
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
@@ -103,6 +103,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_TEXT_4.md | 584 |
 | docs/lessons/LESSON_TEXT_5.md | 516 |
 | docs/lessons/LESSON_TEXT_6.md | 870 |
+| docs/plans/NUMBERS_OPEN_POINTS.md | 24 |
+| docs/plans/NUMBERS_PLAN.md | 853 |
+| docs/plans/NUMBERS_TASKS.md | 689 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
 | docs/proofs/XTASK_FAULTS.md | 62 |
 | docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md | 249 |

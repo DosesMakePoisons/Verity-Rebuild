@@ -48,7 +48,9 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   was lost, as an exact fraction of one step or, from a double alone, a mark.
 - **Direction:** nearest, down or up.
 - **Cause:** the caller's reason for a rounding, one of a fixed list.
-- **Lost:** what a named rounding took: the result minus the exact value.
+- **Lost,** or the **loss:** what a named rounding took: the result minus the exact value.
+  An **exact loss** is one stated as a fraction of one step.
+- **Rounding,** as a thing handed to an operation: a direction together with a cause.
 - **Mark:** what stands for a loss too fine to state as a fraction.
 - **Step:** one step of whatever a whole number counts: a unit, a child step, a nanodegree,
   or one of a decimal's last place.
@@ -63,6 +65,10 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 - **Measure:** the ratio of steps to one of something typed, such as 144,000 units to the
   millimetre.
 - **Turning over:** swapping a ratio's top and bottom.
+- **Negate:** change a number's sign.
+- **Quarter turn:** a right angle, as a count: none, one, two or three.
+- **Bits:** a double's raw 64 bits, read as a whole number.
+- **Origin:** the place a level's or an object's own distances are measured from.
 - **Flip:** a mirror in one axis. **First axis, second axis:** the two a page is measured
   along; a positive angle turns the first toward the second.
 - **Transform:** how an object is moved, scaled, turned and slanted. Verity stores it as
