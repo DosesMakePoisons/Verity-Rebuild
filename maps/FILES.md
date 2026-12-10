@@ -42,8 +42,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
 | docs/briefs/NUMBERS_RULING_SHEET.md | 109 |
 | docs/briefs/PLACEMENT_WORK_LOOKBACKS.md | 330 |
+| docs/briefs/RECORD_BRIEF.md | 1206 |
 | docs/briefs/RECORD_GUIDE_GAPS.md | 149 |
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
+| docs/briefs/RECORD_RULING_SHEET.md | 99 |
 | docs/briefs/SCRIPT_HOST_LOOKBACKS.md | 314 |
 | docs/briefs/SHAPE_WORK_BRIEF.md | 771 |
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 261 |
