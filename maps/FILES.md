@@ -21,7 +21,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | CLAUDE.md | 5 |
 | Cargo.toml | 41 |
 | README.md | 38 |
-| _typos.toml | 4 |
+| _typos.toml | 8 |
 | clippy.toml | 8 |
 | deny.toml | 15 |
 | docs/AGENT_ROSTER.md | 194 |
@@ -88,7 +88,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/report.rs | 25 |
 | xtask/src/steps.rs | 70 |
 | xtask/src/walk.rs | 77 |
-| xtask/tests/cases/budget_cases.rs | 233 |
+| xtask/tests/cases/budget_cases.rs | 236 |
 | xtask/tests/cases/faults_cases.rs | 300 |
 | xtask/tests/cases/fixture.rs | 99 |
 | xtask/tests/cases/gate_cases.rs | 303 |

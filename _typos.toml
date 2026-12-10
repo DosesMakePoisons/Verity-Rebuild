@@ -1,4 +1,8 @@
 # Spelling check settings (code standard, section 1). Words listed here are names, not typos.
+# The build folder is not ours to spell: the compiler names its working folders at random.
+[files]
+extend-exclude = ["target"]
+
 [default.extend-words]
 ODF = "ODF"
 Canva = "Canva"
