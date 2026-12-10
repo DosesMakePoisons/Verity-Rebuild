@@ -1,854 +1,1759 @@
 # Document: the brief for step 2
 
-**Draft 1, 2026-12-05. Proposed; not ruled.** The owner said on 2026-12-04 to keep preparing later
-steps while the Numbers brief waits for his ruling, and the seers have now answered every Document
-look-back. Document is step 2 of the build order. A planner, a case writer and a builder will build
-from this text alone, and nothing is built before he rules, so every decision that is his is in
-section 1. The brief waits for a second opinion from the other model family (W4), then for his
-ruling. Whatever the guide has not already ruled is **proposed** here.
+**Draft 2, 2026-12-10. Proposed; not ruled.** The owner asked the lead on 2026-12-10 to start the
+briefs ahead ("Yes, commit and start tracks B, C and D"), so that step 2, the Document part, is
+ready for his ruling the moment Numbers is built. Draft 1 was read blind, and the reader found
+that it needed rules decided, not words changed. Draft 2 decides them, each as a proposal he can
+rule on, and takes in his ruling of 2026-12-10 that the child grid has 1,000 child steps to the
+unit, not 1,024. A planner, a case writer and a builder will build from this text alone, so
+every decision that is his is in section 1. Nothing here is ruled. The brief still waits for a
+second opinion from the other model family (W4), then for his ruling. Section 9 lists the
+changes and answers each finding of the blind read.
 
 Rules are cited by their guide names; "standard" is `docs/CODE_STANDARD.md`. L36 to L60 are the
-look-backs in `DOCUMENT_LOOKBACKS.md`, answered by cards E to K in `docs/lessons/`. "Gap 1" to "gap
-7" are the lead's `DOCUMENT_GUIDE_GAPS.md`. "Numbers decision 7" is decision 7 of
-`NUMBERS_BRIEF.md`, which is not ruled either; section 2 says what changes here if he rules it the
-other way. "Triage A" to "triage L" are the twelve new gaps in
-`docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_2_3.md`; decision 25 answers each.
+look-backs in `DOCUMENT_LOOKBACKS.md`, answered by cards E to K in `docs/lessons/`. "Gap 1" to
+"gap 7" are the lead's `DOCUMENT_GUIDE_GAPS.md`. "Triage A" to "triage L" are the twelve new gaps
+in `docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_2_3.md`; decision 25 answers each and quotes the
+wording it takes, so it can be ruled without that file. "Numbers decision 7" is decision 7 of
+`NUMBERS_BRIEF.md` (draft 3, as revised 2026-12-10), where decisions 9, 14 and 17 are ruled and
+the rest are not; section 2 says what changes here if he rules one the other way. "The blind
+read" is `docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md`.
+
+**Words.** These are not in guide section 2 and would go there first (H10). Each is used here in
+one sense only.
+
+- **Thing:** anything the document stores that has an identity. **Identity:** a thing's lasting
+  number (decision 1). **Kind:** which sort of thing it is: a page, a frame, a style.
+- **Change:** one request to alter a document, which is done whole or refused whole. **Reverse
+  change:** the change that undoes one (Gen 4).
+- **Holder:** the one thing an object sits in. **Own space:** the space an object's own numbers
+  are measured in (decision 3). **The six:** an object's six parameters (T1).
+- **Order:** a stored list whose sequence a caller sets. **Place:** where a thing stands in an
+  order, or a point between two items of a paragraph; both are counted from 0 (Gen 8, Txt 3).
+- **Paragraph:** one block of text with one role. **Item:** one character or one text pointer in
+  a paragraph. **Text pointer:** an item that stands for something other than a character.
+- **Base style:** the one style every other style leads back to. **Basis:** the style another
+  style is based on.
+- **Shows:** a frame shows a text or a table; a text pointer shows a value. **Listed:** in a
+  docket's reading order.
+- **Block:** the cells one merged cell covers. **Covered cell:** a cell in a block other than
+  the one that covers it.
+- **Piece:** one part of a curve, or one part of a thing's extension data. **Label:** the two
+  names on a piece of extension data. **Sweep:** how far an arc runs round its ellipse.
+- **Unit of measure:** what a value is counted in, such as metres. **Part** (of a formula): one
+  operation, one named value or one constant.
+- **Facing pages:** two pages of a docket shown side by side.
 
 ## 1. Decisions for the owner
 
-Every item is **proposed**. Each gives the recommended answer, the reason, what the cards say about
-the lead's recommendation, and the other choice with its cost.
+Every item is **proposed**. Each gives the recommended answer, the reason, what the cards say,
+and the other choice with its cost.
 
-1. **Lasting identity (gap 1).** Every thing gets an identity when it is made: a whole number from
-   1 to 9,007,199,254,740,991 (2^53 - 1), from one counter the project keeps. It is never reused and
-   never changes. A name and an anchor are labels on top of it, and every stored pointer holds an
-   identity. Reason: card F supports the lead's (a). Counted identities kept apart from names held;
-   the faults came from finding a thing by its place in a list (P8-241, P8-277, P8-595, P8-596),
-   from identities a caller made up (P8-195), and from identities that were unique only inside one
-   text (P8-438, P8-341). So the card adds: unique across the whole project. The top is the Numbers
-   length's, so a tool that reads numbers as doubles reads every identity exactly (V1). **This
-   rewords D2, which is ruled** ("by name"), and D11 ("by their anchors") and D13 ("by name"). Other
-   choice: the name is the identity. Cost: a rename must chase every pointer; in the older system a
-   style's name was its identity, and it had no rename at all (F, L42).
-2. **Identity through a copy, a move and an undo.** A copy gets new identities throughout. A move, a
-   rename and a grouping keep them. An undone delete brings back the same identity, in the same
-   place in every order it was in. The counter never goes back, so after an undo the document is the
-   earlier one in everything but the counter. Reason: the older undo did bring the same identity
-   back and its owner ruled the spent counter a property (P8-584), but a deleted frame came back on
-   top of its page, not where it was (P8-277). Other choice: rewind the counter. Cost: one identity
-   could name two different things in the journal's history (R2, R4).
-3. **Own space, and the order of the six (gap 2; T1, I7).** Every object has its own space: first
-   axis to the right, second axis down, as both old systems had (G, L44). Its six carry a point of
-   that space into its holder's space in this order: scale each coordinate by its ratio; slant, the
-   first coordinate gaining the second times the tangent of the skew; turn by the angle about the
-   origin, a positive angle taking the first axis toward the second (clockwise as seen, as both old
-   stores were); add the offsets. A scale ratio of zero is refused. The skew keeps the range of
-   Numbers decision 13 and no tighter one: Document cannot work out a tangent (F1), so shape work
-   refuses a slant whose result will not fit (step 7). Reason: with this order and decision 6, every
-   matrix that does not flatten a thing has exactly one six, which I7 and I9 need. Card H neither
-   supports nor contradicts the lead's order: no old object stored a scale or a skew. The old engine
-   did draw a mirror before its turn, which agrees, and the one old skew, never used, slanted this
-   same axis first (L49). Other choices: another order, or a skew of the second axis. Cost: none
-   known, but it must be one order, ruled, for every importer.
-4. **The fixed point of a turn and a scale (gap 2).** The origin of the object's own space, which
-   for a thing with a size is its top-left corner, as the lead recommends. **Card H contradicts this
-   as a record of the old code:** both old systems turned about the middle of the stored box, worked
-   out each time and never stored, so a turn changed one number and could not drift (L49, L51).
-   Recommended all the same, because the middle of a 9 by 10 box is not on the grid: turned a
-   quarter turn about it, the box's edges land on half units, against N6. Cost, checked: about the
-   origin, a turn in place changes three numbers, the angle and both offsets, in one record (T4). If
-   the window turns about the grid point nearest the middle, quarter turns stay exact and 400 of
-   them end at the start. If it turns about the exact middle and rounds, four quarter turns move a 9
-   by 10 box 2 units right and 2 down, and 400 move it 200. Any other angle costs one named rounding
-   of at most half a unit each way. The window brief (step 10) must say which. Other choice: store
-   the origin's place in the box as two more lengths, so a turn in place changes one number. That
-   can be added later without changing what today's numbers mean; the old middle cannot.
-5. **What stores a size (gap 2).** A frame, a rectangle, an ellipse, an arc and a child page store a
-   size in units, apart from the six, as the lead recommends. A placement stores none: its crop is a
-   box in the source's own space, and its drawn size is the crop times its scale ratios. A group and
-   a free curve store none: theirs follows from what they hold. Reason: card J weakens "every object
-   has a size". The old engine kept a picture's drawn size beside its crop, and a replaced picture
-   of another shape was drawn into the old size, with no test (L58). Other choice: a size on every
-   object. Cost: that trap, and two homes for one fact (E1).
-6. **One spelling of a mirror (gap 3).** The second scale ratio is always above zero, and a mirror
-   is a first ratio below zero. Whatever makes a six rewrites a second ratio below zero by changing
-   the sign of both ratios and adding a half turn, which is the same placement exactly: scales 1/1
-   and -1/1 at 0 degrees are stored as -1/1 and 1/1 at -180 degrees. Reason: card H supports the
-   lead's (a). Both old systems could store one look two ways and sealed the two apart (L50); no
-   fault was traced to it. Other choices: (b) store both as made; cost: equal placements seal as
-   different (G1). (c) The old engine's two mirror marks, beside ratios kept above zero (card C, as
-   corrected). Cost: T1 becomes six and two marks; both marks together still equal a half turn, so
-   the same rewriting is needed; and Numbers decision 7(b), Ang 7 and N6's wording change.
-7. **An object across the fold (gap 4).** It stays with its one holder however far it reaches, and
-   dragging it across the fold changes only its offsets. Giving it to another page is a change of
-   its own, which keeps its identity. A docket stores whether its pages face and on which side its
-   first page falls; the pairs are worked out from the page order and never stored. Reason: card E
-   supports the lead's (a) only by absence. Neither old system had a fold or a pair, each object
-   named one page for life, and no fault was traced to that (L39). The older system refused
-   anything that left its page, which D4 rules out. **This reads D2, which is ruled, as covering
-   what flows or is shared,** not a single object. Other choices: (b) the docket owns it; (c) the
-   pair owns it. Cost: a second kind of holder, and a drag that changes who owns a thing.
-8. **What is the master docket for? A question, not a recommendation.** Section 2 says a project has
-   one and gives it no job. Card E shows only what the old engine's was: the docket a project starts
-   with, which could not be deleted, and not a repeated page (L36, L38). Until he says, this brief
-   builds exactly that and no more. If it is the home of what every docket shares, decision 9(a)
-   leans on it. If it is something else, Document needs a rule this brief does not have.
+- Draft 1's numbers 1 to 25 are kept, so reviews can still cite them. Decisions 26 to 37 are new:
+  each holds a rule the blind read showed was missing.
+- **Four reword a ruled rule, so they need his word:** 1 and 7 (D2), 13 (D1), and the other
+  choice of 9(a) (D1).
+- **Some are one question asked twice,** and are answered once: 20 with 25D; 21 with the first
+  half of 25H; 13 and 14 with 25B; 5 with 25C; the last row of 23 with 25L.
+- Decision 24 is a pointer, not a decision. `DOCUMENT_RULING_SHEET.md` puts every part of every
+  decision on one line, and marks those that are defaults he can let stand.
+
+1. **Lasting identity (gap 1).** Every thing gets an identity when it is made: a whole number
+   from 1 to 9,007,199,254,740,991 (2^53 - 1), from one counter the project keeps. It is never
+   reused and never changes. A name and an anchor are labels on top of it. Every stored pointer
+   holds identities, never a name and never a place in an order. Two things are named by more
+   than one number: a table's cell, by the identities of its row and its column (decision 11),
+   and a place in text, by a paragraph's identity and a count (decision 14); the second is used
+   to ask for a change and is never stored as a pointer. Reason: card F supports the lead's (a).
+   Counted identities kept apart from names held; the faults came from finding a thing by its
+   place in a list (P8-241, P8-277, P8-595, P8-596), from identities a caller made up (P8-195),
+   and from identities that were unique only inside one text (P8-438, P8-341). So the card adds:
+   unique across the whole project. The top is the Numbers length's, so a tool that reads
+   numbers as doubles reads every identity exactly (V1). **This rewords D2, which is ruled** ("by
+   name"), and D11 ("by their anchors") and D13 ("by name"). Other choice: the name is the
+   identity. Cost: a rename must chase every pointer; in the older system a style's name was its
+   identity, and it had no rename at all (F, L42).
+2. **Identity through a copy, a move and an undo.** A copy gets new identities throughout
+   (decision 27). A move, a rename and a grouping keep them. An undone delete brings back the
+   same identity, in the same place in every order it was in. The counter never goes back, so
+   after an undo the document is the earlier one in everything but the counter. Reason: the
+   older undo did bring the same identity back and its owner ruled the spent counter a property
+   (P8-584), but a deleted frame came back on top of its page, not where it was (P8-277). Other
+   choice: rewind the counter. Cost: one identity could name two different things in the
+   journal's history (R2, R4). What happens when the undo comes late is decision 26.
+3. **Own space, and the order of the six (gap 2; T1, I7).** Every object has its own space:
+   first axis to the right, second axis down, as both old systems had (G, L44). Its six carry a
+   point of that space into its holder's space in this order: scale each coordinate by its
+   ratio; slant, the first coordinate gaining the second times the tangent of the skew; turn by
+   the angle about the origin, a positive angle taking the first axis toward the second
+   (clockwise as seen, as both old stores were); add the offsets. A scale ratio of zero is
+   refused. The skew keeps the range of Numbers decision 13 and no tighter one: Document cannot
+   work out a tangent (F1), so shape work refuses a slant whose result will not fit (step 7).
+   Reason: with this order and decision 6, every matrix that does not flatten a thing has
+   exactly one six, which I7 and I9 need. Card H neither supports nor contradicts the lead's
+   order: no old object stored a scale or a skew. The old engine did draw a mirror before its
+   turn, which agrees, and the one old skew, never used, slanted this same axis first (L49).
+   Other choices: another order, or a skew of the second axis. Cost: none known, but it must be
+   one order, ruled, for every importer.
+4. **The fixed point of a turn and a scale (gap 2).** The origin of the object's own space, as
+   the lead recommends. For a thing with a size that is its top-left corner. For a placement it
+   is the top-left corner of the source's natural size, which a crop may hide (Fig 3). For a
+   group it is the point the caller gave when the group was made (Grp 1). **Card H contradicts
+   this as a record of the old code:** both old systems turned about the middle of the stored
+   box, worked out each time and never stored, so a turn changed one number and could not drift
+   (L49, L51). Recommended all the same, because the middle of a 9 by 10 box is not on the grid:
+   turned a quarter turn about it, the box's edges land on half units, against N6. Cost, worked:
+   about the origin, a turn in place changes three numbers, the angle and both offsets, in one
+   record (T4), and the offsets are rounded by the window. The origin moves by the half-size
+   turned by the old angle, less the half-size turned by the new one. For a 9 by 10 box the
+   first quarter turn moves it 9.5 and 0.5 units, which no rounding can store, so after one turn
+   the box sits half a unit from where an exact turn would put it. Whether the error then builds
+   up depends on where a half goes:
+
+   | The window turns about | An exact half goes | After 4 quarter turns | After 400 |
+   |---|---|---|---|
+   | The exact middle | Away from zero (Numbers decision 6) | 0 and 0 | 0 and 0 |
+   | The exact middle | Toward plus infinity | 2 and 2 units | 200 and 200 |
+   | The exact middle | To the even neighbour | 0 and 0 | 0 and 0 |
+   | The grid point nearest the middle | Away from zero | 0 and 0 | 0 and 0 |
+   | The grid point nearest the middle | Toward plus infinity | 2 and 0 units | 200 and 0 |
+   | The grid point nearest the middle | To the even neighbour | 0 and 0 | 0 and 0 |
+
+   In every row the middle is found afresh at each turn, since Document stores no such point
+   (T2), and a distance is rounded before the whole-number origin is added (Numbers Len 8). So
+   under Numbers decision 6 as recommended, quarter turns in place do not drift; under its other
+   choice they do. A box with two even sides, or two odd ones, turns exactly under any rule: the
+   two halves cancel. Any other angle costs one named rounding of at most half a unit each way.
+   The window brief (step 10) must say which row it builds. Other choice: store the place of the
+   fixed point in the box as two more lengths, so a turn in place changes one number. That can
+   be added later without changing what today's numbers mean; the old middle cannot.
+5. **What stores a size (gap 2; with 25C).** A frame, a rectangle, an ellipse, an arc and a
+   child page store a size, apart from the six, as the lead recommends. A placement stores none:
+   its crop is a box in the source's own space, and its drawn size is the crop times its scale
+   ratios. A group, an equation and a curve store none: theirs follows from what they hold.
+   Reason: card J weakens "every object has a size". The old engine kept a picture's drawn size
+   beside its crop, and a replaced picture of another shape was drawn into the old size, with no
+   test (L58). Other choice: a size on every object. Cost: that trap, and two homes for one fact
+   (E1).
+6. **One spelling of a mirror (gap 3).** The second scale ratio is always above zero, and a
+   mirror is a first ratio below zero. Whatever makes a six rewrites a second ratio below zero
+   by changing the sign of both ratios and adding a half turn, which is the same placement
+   exactly, whatever the skew: scales 1/1 and -1/1 at 0 degrees are stored as -1/1 and 1/1 at
+   -180 degrees. Reason: card H supports the lead's (a). Both old systems could store one look
+   two ways and sealed the two apart (L50); no fault was traced to it. Other choices: (b) store
+   both as made; cost: equal placements seal as different (G1). (c) The old engine's two mirror
+   marks, beside ratios kept above zero (card C, as corrected). Cost: T1 becomes six and two
+   marks; both marks together still equal a half turn, so the same rewriting is needed; and
+   Numbers decision 7(b), Ang 7 and N6's wording change. The cost Numbers decision 7 names, a
+   flip made at zero size that is not remembered, cannot arise here: a ratio of zero is refused.
+7. **An object across the fold (gap 4).** It stays with its one holder however far it reaches,
+   and dragging it across the fold changes only its offsets. Giving it to another page is a
+   change of its own, which keeps its identity (Obj 4). A docket stores whether its pages face
+   and on which side its first page falls; the pairs are worked out from the page order and
+   never stored. Reason: card E supports the lead's (a) only by absence. Neither old system had
+   a fold or a pair, each object named one page for life, and no fault was traced to that (L39).
+   The older system refused anything that left its page, which D4 rules out. **This reads D2,
+   which is ruled, as covering what flows or is shared,** not a single object. Other choices:
+   (b) the docket owns it; (c) the pair owns it. Cost: a second kind of holder, and a drag that
+   changes who owns a thing.
+8. **What is the master docket for?** Only he can say what he meant by it. The choices are set
+   out so he can rule in a word.
+   - (a) It is only the docket a project starts with, which cannot be deleted. That is what the
+     old engine's was, and it was not a repeated page (E, L36, L38).
+   - (b) It is also the home of what dockets share: a page of any docket may point to a parent
+     page of the master docket.
+   - (c) The words are struck from section 2. A project has one or more dockets, and the last
+     one cannot be deleted.
+
+   Recommended: (b). It gives the name a job, lets the chapters of a book share one running
+   head, and keeps D1 as ruled, where the lead's own answer to gap 5 (the project owns parent
+   pages) rewords it. **This is a guess at his meaning and is marked as one.** Cost of (b): one
+   docket is unlike the others, and a parent page there can be in use by pages its own docket
+   does not hold. Under (a) or (c), the words "or of the master docket" fall from 9(a) and Str
+   4, and sharing a parent page between dockets waits for a later rule. Under (c), Str 1 reads
+   "the last docket is never deleted".
 9. **Parent pages (gap 5; D5).**
-   - (a) *Home.* A docket owns its parent pages, apart from its run of pages. A page points to a
-     parent page of its own docket or of the master docket; the last five words stand only if
-     decision 8 allows them. The lead's choice, that the project owns them, **rewords D1, which is
-     ruled:** only a docket owns pages. The cards do not bear on it: the older system had no
-     dockets.
+   - (a) *Home.* A docket owns its parent pages, apart from its run of pages. A page points to
+     a parent page of its own docket or, if decision 8 is ruled (b), of the master docket. The
+     lead's choice, that the project owns them, **rewords D1, which is ruled:** only a docket
+     owns pages. The cards do not bear on it: the older system had no dockets.
    - (b) *A parent of a parent.* Allowed to any length, and a loop is refused, as the lead
-     recommends. Card E weakens this: the older system refused a second level, and no fault or wish
-     for more was recorded (L38). Cost of one level only: a chapter's first page cannot build on the
-     plain page.
-   - (c) *What a page may change.* It may hide one repeated object, by its own record, and nothing
-     else at step 2. The lead adds replacing a repeated frame's text. **No card gives that any
-     footing:** the older system lent shapes only, never text, and had no hiding either. Text that
-     differs from page to page comes from a shown value (decision 21). Cost: a one-off running head
-     needs its own parent page until a later ruling.
-   - (d) Everything on a parent page repeats, text frames too.
+     recommends. Card E weakens this: the older system refused a second level, and no fault or
+     wish for more was recorded (L38). Cost of one level only: a chapter's first page cannot
+     build on the plain page.
+   - (c) *What a page may change.* A page may hide any number of the repeated objects it
+     reaches, and nothing else at step 2. What is hidden is a list stored on the page that
+     hides, and each hiding is a change like any other (Str 5). The lead adds replacing a
+     repeated frame's text. **No card gives that any footing:** the older system lent shapes
+     only, never text, and had no hiding either. Text that differs from page to page comes from
+     a shown value (decision 21). Cost: a one-off running head needs its own parent page until
+     a later ruling.
+   - (d) Everything on a parent page repeats, text frames too. Other choice: shapes and
+     pictures only, as the older system had. Cost: a running head is text in a frame, so it
+     could not repeat. A frame on a parent page is stored once, and is in its text's list once
+     (Txt 7); what each page that points there then draws is placement work's (step 9).
 10. **Which part stores what, and five new rules (gap 6).** Add to section 9, as the lead
-    recommends: "Document stores every object and its parameters. Placement work stores nothing; it
-    works out where things go." Cards H and K support it: what the old systems worked out afresh
-    was never stale, and the one worked-out answer they saved was (L52, L60). Section 7 would gain:
-    - **Group.** "A group holds its members in order and has its own six. A member's numbers are
-      measured from the group's origin. A group stores no size, never holds itself, and holds at
-      least one member." Card H shows the old way was the opposite of T3: members were measured from
-      the page, the group stored nothing, and no command could move a group at all (L51).
-    - **Table.** "A table belongs to its docket and is shown through frames in order, as linked text
-      is. Its rows and columns have identities. A cell is named by its row and its column and holds
-      text and a role." See decision 11.
-    - **Footnote.** "A footnote belongs to its docket. One place in the text points to it, and the
-      two are made and deleted together. Its number and its page are worked out, never stored."
-      Card F: an old note's body stayed on the page first given when its mark moved (P8-559).
-    - **Note.** "A note belongs to one placement and names its target in the source's own space, or
-      by a name the source gives one of its parts. A note whose target is gone is kept and flagged."
-      No card gives this any footing: neither old system had notes (L58).
-    - **Asset.** "An asset is one set of bytes, with an identity and a fingerprint. Its name is a
-      label only. The same bytes are never two assets." See decision 22.
-11. **Tables.** The docket owns a table and frames show it, so a long table can later break across
-    pages with nothing new saved (D2). A cell has no identity of its own. Merged cells are stored
-    from the start: a cell may cover a block of cells to its right and below. Reason: the old
-    engine's rows and columns had identities, and a cell was still found after rows were added and
-    removed, with a test (G, L45). Neither old system stored a merged cell (P8-568, open), so that
-    half has no footing. Other choice: leave merged cells out. Cost: adding them later changes what
-    is saved, which section 7's closing lines warn against.
-12. **What a delete does.** Three cases. A thing that is *held* goes with its holder: a page's
-    objects, a group's members, a table's rows, a footnote with the place that points to it. A thing
-    that is *used* cannot be deleted while it is used, and the refusal names one user: a style, a
-    value, a source, an asset, a parent page. A *relation* goes when either end goes. Every delete
-    hands back all it removed, so undo puts all of it back. No stored pointer ever names a missing
-    thing; a note's target is the one flagged case (D15). Reason: the older system refused every
-    delete of a used thing and still left pointers to things that were gone, found later as faults
-    (P8-274, P8-432; E, L40). Other choice: refuse them all. Cost: its tables could only be taken
-    apart backwards from the last cell (G, L45).
-13. **Text outlives its frames.** A docket may own several linked texts. Deleting a frame or a page
-    never deletes text: the frame leaves its text's list of frames and the text stays, even with no
-    frame left. A frame may also show nothing. Reason: the old engine kept text without a frame but
-    refused edits to it, and called an empty one broken (E, L37, L40); neither is needed. This reads
-    "the text a docket owns" in section 2 as any number of texts. Other choice: text goes with its
+    recommends: "Document stores every object and its parameters. Placement work stores nothing;
+    it works out where things go." Cards H and K support it: what the old systems worked out
+    afresh was never stale, and the one worked-out answer they saved was (L52, L60). Section 7
+    would gain these five, each of which he may rule apart:
+    - **Group.** "A group holds its members in order and has its own six. A member's numbers
+      are measured from the group's origin. A group stores no size, never holds itself, and
+      holds at least one member." Card H shows the old way was the opposite of T3: members were
+      measured from the page, the group stored nothing, and no command could move a group at
+      all (L51).
+    - **Table.** "A table belongs to its docket and is shown through frames in order, as linked
+      text is. Its rows and columns have identities. A cell is named by its row and its column
+      and holds text and a role." See decision 11.
+    - **Footnote.** "A footnote belongs to its docket. One place in the text points to it, and
+      the two are made and deleted together. Its number and its page are worked out, never
+      stored." Card F: an old note's body stayed on the page first given when its mark moved
+      (P8-559).
+    - **Note.** "A note belongs to one placement and names its target in the source's own
+      space, or by a name the source gives one of its parts. A note whose target is gone is
+      kept and flagged." No card gives this any footing: neither old system had notes (L58).
+    - **Asset.** "An asset is one set of bytes, with an identity and a fingerprint. Its name is
+      a label only. The same bytes are never two assets." See decision 22.
+11. **Tables.** Four parts.
+    - (a) The docket owns a table and frames show it, so a long table can later break across
+      pages with nothing new saved (D2).
+    - (b) A cell has no identity of its own. It is named by two identities, its row's and its
+      column's, wherever a cell must be named: in a change, in a refusal, and as an end of a
+      relation (Rel 1). Reason: the old engine's rows and columns had identities, and a cell
+      was still found after rows were added and removed, with a test (G, L45). Other choice: a
+      cell has an identity too. Cost: two ways to name one cell, and up to 65,536 more
+      identities to put back when a table's delete is undone.
+    - (c) Merged cells are stored from the start: a cell may cover a block of cells to its
+      right and below. Neither old system stored a merged cell (P8-568, open), so this has no
+      footing. Other choice: leave merged cells out. Cost: adding them later changes what is
+      saved, which section 7's closing lines warn against.
+    - (d) A row or column added strictly inside a block makes the block one larger, and the new
+      cells there are covered. A row or column that a block crosses cannot be deleted until the
+      block is taken apart (Tbl 4, Tbl 8). Other choice for the delete: the block shrinks by
+      one. Cost: deleting the block's first row would have to move its text to another cell,
+      unasked.
+12. **What a delete does.** Five cases.
+    - (a) A thing that is *held* goes with its holder: a page's objects, a group's members, a
+      table's rows, a text's paragraphs, a footnote and an inline object with the item that
+      points to them.
+    - (b) A thing that is *used* cannot be deleted while it is used, and the refusal names the
+      user with the lowest identity: a style, a value, a source, an asset, a parent page, and a
+      linked text or a table that a frame shows.
+    - (c) A *relation* goes when either end goes.
+    - (d) An *entry in a list* goes when what it names goes: a frame in a text's list, a thing
+      in a reading order, an object in a page's hidden list.
+    - (e) A *reference* whose cited thing is deleted loses its relation by (c) and stays in the
+      text, citing nothing. That is not a broken state: it is flagged, as a note with no target
+      is (D15), and one question lists every such reference (Rel 5). Other choice: a cited
+      thing cannot be deleted, as the older system had it (F, L43). Cost: a page cannot be
+      deleted while any reference anywhere cites something on it.
+
+    Every delete hands back all it removed, so its reverse change puts all of it back. No
+    stored pointer ever names a missing thing. Reason: the older system refused every delete of
+    a used thing and still left pointers to things that were gone, found later as faults
+    (P8-274, P8-432; E, L40). Other choice: refuse them all. Cost: its tables could only be
+    taken apart backwards from the last cell (G, L45).
+13. **Text outlives its frames (with 25B).** A docket may own several linked texts. Deleting a
+    frame or a page never deletes text: the frame leaves its text's list of frames and the text
+    stays, even with no frame left. A frame may also show nothing. Reason: the old engine kept
+    text without a frame but refused edits to it, and called an empty one broken (E, L37, L40);
+    neither is needed. This reads "the text a docket owns" in section 2 as any number of texts,
+    and so **rewords D1, which is ruled** ("its linked text"). Other choice: text goes with its
     last frame. Cost: a deleted page takes the author's words with it.
 14. **How text is held, and how a place in it is named.** A text is a list of paragraphs. Each
-    paragraph has an identity, a role, a style and its content. A place is a paragraph and a count
-    of Unicode scalar values from its start. One place may hold, instead of a character, a text
-    pointer: to an inline object, a footnote, a value to show or a thing referred to, or to nothing
-    (a bare mark that can carry an anchor). Reason: card I. A place counted in bytes was refused
-    when it fell inside a character, and the window counted another way (L53). Marks kept beside
-    the text had to be moved by every edit, and three faults lost them or left them past the end
-    (P8-415 and two with no row). A pointer in the text moves with it by construction (D6). Cost: a
-    place can fall inside what a person sees as one letter, such as a letter and its accent; the
-    window must not stop a caret there (step 10). Counting seen letters needs Unicode's tables,
-    which are outside code (H14).
-15. **Typing at the edge of a format mark.** Typed text takes the format marks of the place before
-    it, or at the start of a paragraph those of the place after. Pasted text that brings marks keeps
-    only its own. Reason: the two old systems disagree and the owner never ruled. The older gave
-    text typed at an edge no format; the newer went on in the format before, and its own comment
-    says the rule was not yet ruled (I, L54). Other choice: the older rule. Cost: typing at the end
-    of a bold word comes out plain.
-16. **Roles (D9; the gaps file's smaller point).** Every paragraph has one role from a closed list:
-    title, heading (level 1 to 6), body, list item (level 1 to 9, numbered or not), caption,
-    quotation, code. A run may have a role of its own from a second closed list: emphasis, strong,
-    citation, code. It is stored as a mark on the run, never read from a style or a name. Card I
-    supports the first half: the older system kept a paragraph's role beside its style, and the
-    newer engine's role on any run of letters was marked as debt (L55). It weakens the second: the
-    older system kept a run's role on the style the run wore. Recommended on the run all the same,
-    so that restyling cannot change what a thing is (G3).
-17. **Styles (D13).** A style states any of a closed list of formats and may be based on one other
-    style; a loop is refused. The project has one base style, which states every format, has no
-    basis and cannot be deleted. Every chain of bases ends at it, so every format always has an
-    answer. For each format the nearest statement wins: a format mark, then the run's own style,
-    then what the paragraph itself states, then the paragraph's style, then each basis in turn.
-    Reason: the older cascade made a paragraph's own format the whole answer over its style, not a
-    blend, and three faults dropped a style's weight, slant or language on the way (P8-614, P8-449,
-    P8-464; I, L55). Other choice: no base style. Cost: an unstated format is decided inside the
-    text engine, out of sight (S1, S4).
+    paragraph has an identity, a role, a style and its content. The content is a row of items,
+    and an item is one Unicode scalar value or one text pointer. A place is a paragraph and a
+    count of items from its start, so a paragraph of n items has n + 1 places. A text pointer
+    stands for an inline object, a footnote, a value to show, a reference, or nothing (a bare
+    mark that can carry an anchor). Reason: card I. A place counted in bytes was refused when it
+    fell inside a character, and the window counted another way (L53). Marks kept beside the
+    text had to be moved by every edit, and three faults lost them or left them past the end
+    (P8-415 and two with no row). A pointer in the text moves with it by construction (D6).
+    Cost: a place can fall inside what a person sees as one letter, such as a letter and its
+    accent; the window must not stop a caret there (step 10). Counting seen letters needs
+    Unicode's tables, which are outside code (H14). Other choice: one string for a whole text,
+    with the breaks between paragraphs inside it, as the old engine held it. Cost: an edit
+    moves every later place in the whole text, and a paragraph has no identity to carry a role
+    or to end a relation.
+15. **Typing at the edge of a mark.** Typed text takes every mark of the item before it: its
+    formats, a run's style and a run's role alike. At the start of a paragraph it takes those
+    of the item after. Text put in with marks of its own, as a paste is, keeps exactly those
+    and no others, also when it has none. Which of the two a caller asks for is the caller's
+    choice (Txt 4). Reason: the two old systems disagree and the owner never ruled. The older
+    gave text typed at an edge no format; the newer went on in the format before, and its own
+    comment says the rule was not yet ruled (I, L54). Other choice: the older rule. Cost: typing
+    at the end of a bold word comes out plain. This is a default he can let stand.
+16. **Roles (D9; the gaps file's smaller point).** Every paragraph has one role from a closed
+    list: title, heading (level 1 to 6), body, list item (level 1 to 9, numbered or not),
+    caption, quotation, code. A run may have a role of its own from a second closed list:
+    emphasis, strong, citation, code. It is stored as a mark on the run, never read from a style
+    or a name. Card I supports the first half: the older system kept a paragraph's role beside
+    its style, and the newer engine's role on any run of letters was marked as debt (L55). It
+    weakens the second: the older system kept a run's role on the style the run wore.
+    Recommended on the run all the same, so that restyling cannot change what a thing is (G3).
+    Other choices: a role read from the style; cost: that. Or lists a package can add to; cost:
+    an exporter meets roles it cannot write (E2 to E4). A closed list can be widened by a later
+    ruling without stranding a document.
+17. **Styles (D13).** A style states any of a closed list of formats. Every style but one is
+    based on exactly one other style, and a loop is refused. The one is the project's base
+    style: it states every format, has no basis and cannot be deleted. So every chain of bases
+    ends at it, and every format always has an answer. For each format the nearest statement
+    wins, in this order: a format mark; the run's style and its bases, stopping short of the
+    base style; what the paragraph itself states; the paragraph's style and its bases, through
+    the base style. The base style is asked last, and once. Draft 1 gave this order two ways,
+    and one of them let a run's style hide every format of its paragraph; Fmt 4 now works the
+    blind read's case. Reason: the older cascade made a paragraph's own format the whole answer
+    over its style, not a blend, and three faults dropped a style's weight, slant or language on
+    the way (P8-614, P8-449, P8-464; I, L55). Other choices: no base style; cost: an unstated
+    format is decided inside the text engine, out of sight (S1, S4). Or a style that may have
+    no basis; cost: one look with two spellings, no basis and the base style (G1).
 18. **Reading order (D9).** Each docket stores one list: its linked texts, its tables, and the
-    objects on its pages that are read. Each is listed at most once. A thing left off is decoration
-    and is not read. Whoever makes a thing says where it goes in the list, or that it is left off.
-    Reason: neither old system stored a reading order apart from the order of text, and the older
-    exporter placed figures by a count it worked out itself (G, L44). Other choice: work it out
-    from positions. Cost: G3 and E2 to E4 lose their footing.
-19. **Values (gap 7; C1, C2).** (a) C2's "unit" becomes "unit of measure" everywhere, as the lead
-    recommends. (b) A value's type is one of six: a whole number, a ratio, a decimal with an
-    optional power of ten, text, a date, true or false. (c) The power of ten is a whole number from
-    -999 to 999 beside an N8 decimal, so 6.02 x 10^23 is the decimal 6.02 and the power 23. (d) The
-    unit of measure, the uncertainty and the count of significant figures are three separate
-    fields; no change to one touches another, or the value. Card K neither supports nor contradicts
-    the lead's list. No old value had a type, a unit of measure, an uncertainty, significant figures
-    or a power of ten; every old value was text, on purpose, and a date was three whole numbers
-    (L59).
-20. **Open ruling 7, which holds up this step: may formulas use doubles?** Recommended: not at step
-    2. A formula works in whole numbers, exact ratios and decimals (C3 as written), and says itself
-    where it rounds: each divide of decimals and each rounding names its places and its direction
-    (N3). Reason: F1 and H3 forbid double arithmetic in Document; Document may not use shape work,
-    where Verity's own sine and cosine live (section 9); and an exact answer is the same on every
-    machine and in a reader's browser (E6). Cost: no root, no power with a fraction, no sine, no
-    logarithm, so the handout of X13 can add, scale and compare but not take a root; and an author
-    must round wherever a result would pass 18 digits. If he rules yes: those functions are worked
-    in strict doubles outside Document and come back as a decimal through one named rounding; the
-    working out of formulas moves from Document to the door; section 9's Document row changes; and
-    Val 4 to Val 8 are redrafted. Card K gives no help: no old system had a formula (L60).
-21. **Numbers worked out from order.** A page number is worked out when asked for, from the page's
-    place in its docket's run and the docket's first number, and is never stored. A text shows it
-    through a text pointer, so a parent page's one pointer answers for each page that wears it. The
-    numbers of footnotes and figures follow the same rule at the steps that show them. Reason: the
-    old page and note numbers were never saved and never stale. The one saved worked-out answer, a
-    contents list written into the text, stayed stale until someone asked again, and nothing did
-    (P8-561, P8-310; K, L60). Other choice: store them. Cost: that fault.
-22. **Assets, sources and crops (D14, D15).** (a) Document stores an asset's fingerprint as 32 bytes
-    it is handed and works none out: hashing is outside code (H14), and the bytes are the save's to
-    keep (step 3). (b) A source stores its natural size in units, fixed once on the way in (I5), and
-    for a picture its pixel counts. (c) A crop is a box in units in the source's own space. (d)
-    Replacing a source keeps the source's identity, so nothing that points at it changes. Each crop
-    is kept where it still lies inside, cut to the part inside otherwise, and set to the whole when
-    nothing is left; the change lists every placement and which of the three happened. Reason: card
-    J. The old engine's crop in pixels was kept as the same numbers on a new picture, with no
-    review. The older crop, a share of the picture written to four decimals, could be saved in a
-    form its own reader refused (P8-357). An older replacement made a new asset and missed the
-    shapes that used the old one. Neither system ever read a picture's resolution (L56 to L58).
-    Other choices for the crop: whole pixels, or exact shares. Cost: pixels point at another part
-    when the same picture comes back at another resolution, and shares do when its shape changes.
-23. **Limits that are choices.** Each can be widened later without stranding a document.
+    objects on its pages that are read. Each is listed at most once. A thing left off is
+    decoration and is not read. Whoever makes a thing says where it goes in the list, or that
+    it is left off. Reason: neither old system stored a reading order apart from the order of
+    text, and the older exporter placed figures by a count it worked out itself (G, L44). Other
+    choice: work it out from positions. Cost: G3 and E2 to E4 lose their footing. What may be
+    listed is decision 34.
+19. **Values (gap 7; C1, C2).** Four parts.
+    - (a) C2's "unit" becomes "unit of measure" everywhere, as the lead recommends. No other
+      choice is offered: section 2 already gives "unit" to the grid step.
+    - (b) A value's type is one of six: a whole number, a ratio, a decimal, text, a date, true
+      or false. Other choice: numbers and text only at step 2. Cost: the handout of X13 holds
+      its day of measurement as text, which nothing can compare. A closed list can be widened
+      later without stranding a document.
+    - (c) Every decimal value carries a power of ten, a whole number from -999 to 999 beside an
+      N8 decimal, so 6.02 x 10^23 is the decimal 6.02 and the power 23. It is always stored,
+      and 0 means none, so there is one spelling (G1). Other choice: widen the N8 decimal
+      itself. Cost: Numbers changes, and its 128-bit bounds with it (Numbers decision 1). How
+      the power takes part in arithmetic is decision 29.
+    - (d) The unit of measure, the uncertainty and the count of significant figures are three
+      separate fields on a whole number, a ratio or a decimal; no change to one touches
+      another, or the value. The uncertainty is a decimal with its power of ten, not below
+      zero. No other choice is offered: C2 asks for exactly this.
+
+    Card K neither supports nor contradicts the lead's list. No old value had a type, a unit of
+    measure, an uncertainty, significant figures or a power of ten; every old value was text,
+    on purpose, and a date was three whole numbers (L59).
+20. **Open ruling 7, which holds up this step: may formulas use doubles? (with 25D)**
+    Recommended: no, and open 7 is closed as already answered by F1, which is ruled and says
+    whole numbers cover "values". A formula works in whole numbers, exact ratios and decimals
+    (C3 as written), and says itself where it rounds: each divide of decimals and each rounding
+    names its places and its direction (N3). Reason: F1 and H3 forbid double arithmetic in
+    Document; Document may not use shape work, where Verity's own sine and cosine live (section
+    9); and an exact answer is the same on every machine and in a reader's browser (E6). Cost:
+    no root, no power with a fraction, no sine, no logarithm, so the handout of X13 can add,
+    scale and compare but not take a root; and an author must round wherever a result would
+    pass 18 digits. Other choice: yes. Then F1, F2 and H3 carry "open 7" until he rules how; a
+    fifth job joins F2's four; those functions are worked in strict doubles outside Document
+    and come back as a decimal through one named rounding; the working out of formulas moves
+    from Document to the door; section 9's Document row changes; and Val 3 to Val 14 are
+    redrafted. A later wish for roots is then a new ruling that reopens F1, not a loose end
+    here. Card K gives no help: no old system had a formula (L60).
+21. **Numbers worked out from order (with 25H).** A page number is worked out when asked for,
+    from the page's place in its docket's run and the docket's first number, and is never
+    stored. A text shows it through a text pointer, so a parent page's one pointer answers for
+    each page that points there. The numbers of footnotes and figures follow the same rule at
+    the steps that show them. Document keeps no last answer and no width for a shown number.
+    When a shown number changes the lines it sits in, and so perhaps the number, the round that
+    follows is placement work's, and the words each pointer shows go into the seam's question
+    (S1; gap 2 of `BLIND_PROPOSAL_GUIDE_GAPS.md`; steps 8 and 9). Reason: the old page and note
+    numbers were never saved and never stale. The one saved worked-out answer, a contents list
+    written into the text, stayed stale until someone asked again, and nothing did (P8-561,
+    P8-310; K, L60). Other choice: store them. Cost: that fault.
+22. **Assets, sources and crops (D14, D15).** Four parts.
+    - (a) Document stores an asset's fingerprint as 32 bytes it is handed and works none out:
+      hashing is outside code (H14), and the bytes are the save's to keep (step 3). Other
+      choice: Document hashes. Cost: outside code in Document, by ruling.
+    - (b) A source stores its natural size in units, fixed once on the way in (I5), and for a
+      picture its pixel counts.
+    - (c) A crop is a box in units in the source's own space. Other choices: whole pixels, or
+      exact shares of the picture. No form survives every replacement. Pixels point at another
+      part when the same picture comes back at another resolution. Units do too, when it comes
+      back with another natural size. Shares do when its shape changes. Units are recommended
+      because a drawing has no pixels and a crop is then a box like any other; (d) shows the
+      author what became of each crop.
+    - (d) Replacing a source keeps the source's identity, so nothing that points at it changes.
+      Each crop is kept where it still lies inside, cut to the part inside otherwise, and set
+      to the whole when nothing is left; the change lists every placement and which of the
+      three happened. Other choice: every crop is reset to the whole. Cost: the editor's crops
+      are lost at each refresh, against D15.
+
+    Reason: card J. The old engine's crop in pixels was kept as the same numbers on a new
+    picture, with no review. The older crop, a share of the picture written to four decimals,
+    could be saved in a form its own reader refused (P8-357). An older replacement made a new
+    asset and missed the shapes that used the old one. Neither system ever read a picture's
+    resolution (L56 to L58).
+23. **Limits that are choices.** Each is a default he can let stand, and each can be widened
+    later without stranding a document. None can be narrowed. One refusal covers them all
+    (`limit_passed`), and it names the limit.
 
     | Thing | Limit | Where the number comes from |
     |---|---|---|
-    | A name, an anchor, a unit of measure | 1 to 200 Unicode scalar values | Old docket name (E) |
-    | A description, a note's text, a text value | 0 to 4,000 scalar values | Old field limit (K) |
-    | A paragraph | 0 to 1,000,000 places | A choice |
+    | A name of any sort (Obj 6) | 1 to 200 scalar values | Old docket name (E) |
+    | An asset's name, a source's view | 0 to 200 scalar values | A choice |
+    | Plain text (Obj 12) | 0 to 4,000 scalar values | Old field limit (K) |
+    | An equation's source | 0 to 65,536 scalar values | A choice |
+    | A paragraph | 0 to 1,000,000 items | A choice |
     | A table | 1 to 65,536 cells | Old engine (E, G) |
     | The points of one curve | 2 to 65,536 | Old limit was 4,096 (G) |
-    | Extension data on one thing | 64 items of 16,777,216 bytes each | A choice |
-    | A formula | 1 to 1,024 operations | A choice |
+    | A spline's degree | 1 to 9 | A choice |
+    | A source's part names | 0 to 65,536 | A choice |
+    | Extension data on one thing | 0 to 64 pieces of 0 to 16,777,216 bytes | A choice |
+    | A formula | 1 to 1,000 parts | A choice |
+    | A power of ten | -999 to 999 | A choice |
     | A docket's first page number | 1 to 999,999 | Old limit was 9,999 (K) |
     | A picture's pixel count, each way | 1 to 2,147,483,647 | A choice |
+    | An asset's count of bytes | 1 to 9,007,199,254,740,991 | The length's top |
     | A date's year | 1 to 9,999 | Old range was 1900 to 2999 (K) |
     | A page's side | 1 unit to the largest length | Old engine: above nothing (E) |
-    | Depth of nesting; length of a chain | No limit of its own (Grp 5) | D3 |
+    | Depth of nesting; length of a chain | No limit of its own (Grp 5; 25L) | D3 |
 
-24. **New terms for section 2, and guide wording that would follow.** Terms: *identity* (decision
-    1); *holder*, the one thing an object sits in; *own space*; *paragraph*; *text pointer*; *base
-    style*; *unit of measure*; *facing pages*, two pages of a docket shown side by side. Wording:
-    D2, D11 and D13 (decision 1); the reading of D2 (7); D5 (9); section 9 and five new rules (10);
-    D9 (16, 18); C2 and a rule for a value's types (19); T1's order and fixed point (3, 4); section
-    2's "linked text" (13). The brief writer may not edit the guide.
+    The formula's limit was 1,024 in draft 1. It never rested on the child grid, and is now
+    1,000 so that no second 1,024 is left to be mistaken for it.
+24. **A pointer, not a decision: new terms and guide wording.** The terms are under "Words"
+    above. The wording that would follow: D2, D11 and D13 (decision 1); the reading of D2 (7);
+    section 2's "master docket" (8); D1 and D5 (9, 13); section 9 and five new rules (10); D9
+    (16, 18, 34); C2 and a rule for a value's types (19); open 7, F1 and F2 (20); T1's order
+    and fixed point (3, 4); section 2's "linked text", "frame" and "extension data" (13, 25C,
+    25G); D8 (25G); P2 (25I); a rule for the equation and one for a rendition (25E, 25H); R4
+    (26). The brief writer may not edit the guide, so the lead drafts these when he rules.
+25. **The twelve new gaps from the blind read of the guide (triage A to L).** Each is proposed,
+    and each quotes the wording it takes.
+    - **A. Which part combines the levels.** Take this for section 9: "Document stores each
+      level's six and never combines them. Shape work combines levels (step 7); placement work
+      asks it to (step 9)." This brief already needs no matrix (Six 1). Other choice: Document
+      combines. Cost: a matrix in a part that may hold no double (F1).
+    - **B. Text outside the linked text (with 13 and 14).** A docket owns one or more linked
+      texts; a cell and a footnote each own their text; all text has one stored form (Txt 1).
+      A caption is not a text of its own but a paragraph, in any text, tied to its figure by a
+      relation (Rel 1), because D11 makes a caption a relation. Other choice: one linked text
+      to a docket. Cost: a sidebar needs a docket of its own.
+    - **C. Does a placement sit in a frame? (with 5)** A placement is an object in its own
+      right, with its six, and its crop is its box. A frame shows text or a table and has its
+      own six, as every object has. Section 2's "or a picture" is struck, and T3 lists every
+      kind in the table of 4.4. Reason: the old engine held a picture two ways at once, a crop
+      and a fit, and they went out of step (J, L57, L58). Other choice: a picture frame holding
+      a placement. Cost: two sixes and two boxes for one picture.
+    - **D. Open 7 against ruled F1.** Answered once, in decision 20.
+    - **E. The equation.** An equation is a kind of object of its own. It stores two things the
+      core keeps and does not read: its source, as text, and the name of its notation. It
+      holds, as a group does, the ordinary objects that are its rendition (O5), and it has its
+      own six. It sits in a line through a text pointer, or on the page; it can be described,
+      anchored, cited and listed in a reading order as one thing. Its size is its rendition's,
+      worked out by shape work (T7), never stored. An outside item makes the rendition (step
+      12), so at step 2 an equation can be held, moved and cited, but not made from its source.
+      Draft 1 made it a plain group known only by two pieces of extension data, which the core
+      never reads; the core could then not tell an equation from any other group, against I3
+      and E2. Other choice: a structure the core understands. Cost: open 8 would hold up step
+      2. Or no equation until step 12. Cost: what is saved changes then.
+    - **F. What a formula is written in.** A fixed form of Verity's own, stored as a structure
+      and worked out by Document (Val 3 to Val 14; decision 28). No new open ruling is then
+      needed. Other choices: text in a grammar; cost: Document must read text, and one formula
+      has many spellings (G1). Or the script language; cost: against "kept apart" in section
+      12.
+    - **G. "Typed" extension data.** Take this for D8, with its first three words changed to
+      "Any thing with an identity", which is wider than D8 has it now: "An object may carry
+      extra data from a package. Each piece has a label the core stores and compares but never
+      checks against the bytes: the package's name and the name the package gives that kind of
+      data. The bytes themselves the core keeps safe and does not read (F6)." Reason for the
+      widening: a style, a value and a docket come from packages too (O4, O5). Other choice:
+      objects only, as D8 says. Cost: a package's settings for a style have no home.
+    - **H. Numbering, and a rendition's stored form.** Numbers: worked out and never stored
+      (decision 21). Renditions: take this rule, "A rendition is stored as paths, text and
+      pictures that ordinary Verity draws", without the triage's last six words, "with its
+      size in units": a stored size would be a worked-out result beside the thing it measures
+      (T2).
+    - **I. A synthetic docket's split.** Take this for P2: "A synthetic docket is a rebuildable
+      answer. Its split is never saved and never changes a record." Document then stores
+      nothing for it, at step 2 or at step 16. Other choice: the author sets a split. Cost:
+      open 12 holds up step 2, and this brief gains a field on the docket.
+    - **J. "Object", "child", "description".** Take these three lines for section 2, the first
+      two changed to follow decisions 11, 25C and 25E. "Object: a thing with a place of its own
+      on a page, in a group, in an equation, in a child page or in a line of text: a frame, a
+      placement, a shape, a group, an equation, a child page." "Child: an object held by a
+      group, an equation or a child page." "Description: words that stand for a thing for a
+      reader who cannot see it." A table is not an object: a frame shows it. An inline object is any
+      object whose holder is a text pointer. E1's "description" of the save then needs another
+      word. Identity goes to every thing in Idn 2, not only to objects.
+    - **K. One word for one sense. A pointer, not a decision.** "Placement" keeps D14's sense,
+      and V2, O6 and X14 say "place"; "format" is for text; "view" alone is a source's; "role"
+      is D9's; "author" is the one word for the person at the window. This brief already writes
+      so.
+    - **L. The depth of nesting (with the last row of 23).** No limit: "A child page nests to
+      any depth. A child page that would hold itself, directly or through others, is refused."
+      The tests nest 100,000 deep, in place of the triage's placeholder of 64, because a walk
+      that uses the machine's own stack is the fault to catch (H7) and a shallow nest cannot
+      catch it. Cost: not known. No timing of such a case exists, and B3's budgets are 30, 60
+      and 180 seconds; section 7 says what gives way if it does not fit. Other choice: a fixed
+      limit. Cost: D3's "any depth" is narrowed.
+26. **New: a reverse change that comes late (R3, R4; Gen 5).** A reverse change is an ordinary
+    change. It is checked whole against the document it meets, is done or refused, and never
+    leaves a broken state (Gen 1, Gen 3). Applied next, it gives back the earlier document
+    exactly. Applied later, Document promises no more than that it is sound. Whether a late
+    undo is offered at all is Record's, by R4, from what each change says it wrote (Gen 4). So
+    Gen 4 now fixes what "wrote" covers, in three grains: a thing's own stored fields; an
+    order, as something apart from the fields of the thing that keeps it; and a paragraph,
+    whole, whatever the range. Worked: a page's order is A, B, C; B is deleted; C is deleted;
+    the first delete is undone. The second delete wrote the page's order, which the first also
+    wrote, so by R4 the undo is refused and names the second delete. Without such a refusal a
+    late reverse change can be done, and wrongly. From A, B, C again: B is deleted, E is added
+    at the back, and B is put back at its old place 1. The order is then E, B, A, C, with B
+    behind A, where it began in front of A. Reason: an
+    undo that lands a thing somewhere new is not an undo (T6), and Document keeps no history to
+    tell (G4). Cost: an undo out of turn is refused whenever anything else was added to, taken
+    from or moved in the same order since, or typed in the same paragraph. Other choice: a
+    reverse change names the neighbour its thing stood in front of, not a place, so it can
+    still return when the order has changed. Cost: "the same place" has no single meaning, the
+    neighbour may be gone, and R4 grows a case. R4 itself is proposed, and is Record's (step 3).
+27. **New: what can be copied, and what a copy gets (Idn 5).** At step 2 only an object can be
+    copied, with all it holds. The caller names the object, the holder and the place in its
+    order. The copy gets new identities throughout and no anchor. Its six, sizes, crops, notes,
+    descriptions and extension data are equal to the first's, byte for byte. A copied frame
+    shows nothing. A copied placement shows the same source. A relation is copied only when
+    both its ends are in the copy. The copy is left off the reading order and out of every
+    hidden list. Text is copied by reading a range and putting it in elsewhere with its marks
+    (Txt 4); the text pointers in the range are not carried at step 2. Reason: draft 1's one
+    sentence could not be built: a copied docket, style or value would have no name, and a
+    copied asset would be bytes already held. Card F: the older copy went by places in a list
+    and stopped at the third member of a group (P8-596). Other choices: a copied frame joins
+    its text's list after the first; cost: a copy that changes how the text flows, unasked. Or
+    copies of pages, dockets, styles and values at step 2; cost: a rule for the copy's name,
+    which is a silent decision.
+28. **New: a formula's types, and the order it is worked in (C3, C4).** No type is changed
+    unsaid (H5): the two inputs of an operation have one type, and each move between types is
+    an operation of its own (Val 10). A whole number divided by a whole number is a ratio,
+    exactly. A formula's answer has the type of the value it belongs to. It is worked from the
+    left: each input is finished before the next is begun, then the operation. *Choose* works
+    its test and then only the side chosen, so "choose (true, 1 divided by 2, 1 divided by 0)"
+    is the ratio 1/2; *and* and *or* work both sides. The first refusal met in that order is
+    the answer (Val 12). Reason: with no table of types, "wrong types" could not be tested,
+    and with no order, "first cause" could not. Other choices: types that widen by themselves;
+    cost: a rounding or a change of type nobody asked for (N3, H5). Or *choose* works both
+    sides; cost: no formula can guard a divide against zero.
+29. **New: the power of ten in arithmetic.** Multiplying adds the powers and dividing subtracts
+    them, while Numbers works the digits. Adding and subtracting need equal powers and are
+    refused otherwise (`powers_differ`): the formula first brings one input to the other's
+    power by a move of its own, which is exact or refused. Comparing is by amount, exact, for
+    any powers. Reason: every step is exact or refused, by Numbers' own operations, and the
+    formula says where digits shift. Cost: an author who adds 1.5 x 10^3 to 2.5 x 10^2 must say
+    which power the sum is written in. Other choices: the sum takes the lower power unasked;
+    cost: a silent choice of form, 17.5 x 10^2 and not 1.75 x 10^3. Or at step 2 the power is
+    only carried and shown, and a formula refuses a decimal whose power is not 0; cost: 6.02 x
+    10^23 can be shown but not used.
+30. **New: how a value is shown (C2; Val 8, Val 13).** A text pointer that shows a value stores
+    one of three ways: as stored; to a count of places, with a direction; or to a count of
+    significant figures, with a direction. The pointer alone decides. The value's own count of
+    significant figures is a fact about the value, carried for the author and for export, and
+    showing never reads it. Document hands back the rounded decimal and what was lost; turning
+    that into characters is the window's and the exporters' (steps 10 and 13). Reason: draft 1
+    left two counts and no rule between them: 20.695475, carrying 3 significant figures and
+    shown to two places, is 20.70. Other choice: a fourth way, "to the value's own figures".
+    Cost: what a line shows then hangs on two stored things, and changing a value's count
+    moves lines in every text that shows it.
+31. **New: what a new project starts with.** Document holds no starting values of its own.
+    Making a project takes from its caller the three facts, the master docket's name, facing
+    and first page number, and the base style's name and every one of its formats. Reason: the
+    standard allows no default where a default would be a silent decision (its section 4), and
+    a case can then state the formats it expects. The window's brief (step 10) owes the values
+    an author starts with. Other choice: defaults in Document. Cost: a font family, a size and
+    a language chosen in the core, out of his sight.
+32. **New: what a curve stores (D7).** A curve is a start point and one or more pieces, each
+    ending at a point, and a mark saying whether it is closed. The pieces are a closed list:
+    straight; quadratic, with one control point; cubic, with two; an arc of an ellipse, with
+    two radii, a turn, which of the two arcs and which way round; and a spline, with its
+    degree, its control points each with a weight, and its knots. Weights and knots are ratios
+    (N4), which is how a drawing's plain numbers come in (I6). A rectangle, an ellipse and an
+    arc are also kinds of object of their own, stored by a size (Obj 9). Document stores what
+    it is given and draws nothing: whether an arc's radii reach, or a spline passes through its
+    ends, is shape work's (step 7). One object is one unbroken curve; a shape with a hole waits
+    for paint (section 8). **No card gives the arc or the spline any footing:** neither old
+    system stored one (G, L47). Reason: D7, and an importer that must not approximate on the
+    way in (I10, I11). Other choice: leave the spline, or the spline and the arc piece, until
+    the CAD importer at step 12. Cost: D7 is half met at step 2 and the closed list is widened
+    then; no document is stranded by that.
+33. **New: a frame in a line of text, and loops through showing.** A frame held by a text
+    pointer, at any depth, may show a text or a table of the same docket, as a frame on a page
+    may. Nothing may contain itself, where a text contains its inline objects and its
+    footnotes, a table contains its cells' texts, an object contains what it holds, and a
+    frame contains what it shows. A change that would close such a loop, at any distance, is
+    refused (Txt 9). Reason: an equation's rendition and a boxed aside in a line are text
+    inside a line (O5, D6), and draft 1 refused only the loop of one step. Other choice: at
+    step 2 a frame held by a text pointer shows nothing. Cost: no text inside an inline
+    object, so an equation's rendition must be outlines alone.
+34. **New: what a reading order may list (D9; with 18).** A docket's linked texts and tables,
+    and any object held, at any depth, by a page of its run. Not listed: a frame, since its
+    text or table is listed; an inline object or a footnote, since each is read where its
+    pointer stands; an object on a parent page, since it repeats on every page; and an object
+    when something that holds it is listed, since a listed group, equation or child page is
+    read as one thing. Reason: each thing is then read exactly once (E2 to E4). Cost: a running
+    head and a page number are never in the reading order. Other choice: an object on a parent
+    page may be listed. Cost: one entry that must be read once for every page.
+35. **New: one refusal name for one cause, and which is named (R10).** Each cause has one short
+    fixed name (4.14), and each name is proposed. Where a change is wrong in two ways, the
+    cause higher in the table is the one named. A refusal also names one thing: the thing asked
+    for that failed, or the thing in the way, and where several are in the way, the one with
+    the lowest identity. Reason: draft 1 put up to three causes on a row and gave no order, so
+    no case could say which name to expect. Cost: 34 published names for refused changes at
+    step 2 and 3 more for refused answers (Val 14), and a later change to any of them needs a
+    ruling on compatibility (standard section 9). Other
+    choice: fewer, wider names with the detail in a second field. Cost: two things published
+    for each refusal. This is a default he can let stand.
+36. **New: which grid a number is on (N7; Numbers decisions 8, 10 and 17).** A child page is
+    made on the unit grid or on the child grid, which has 1,000 child steps to the unit
+    (ruled), and its grid never changes after. Every stored number of an object is on the grid
+    of the nearest page or child page above it: its offsets, its size, its points and its
+    radius. A child page's own size is on its own grid, and its six are on its holder's. A crop
+    and a note's target are in the source's own space, in units, wherever the placement sits.
+    Giving or copying an object to a holder on the other grid is refused: 14,400,000 units is
+    100 mm, and the same count read as child steps is a tenth of a millimetre. Reason: Numbers
+    keeps the two counts apart by type, and the prototype's one measured trap was a child's
+    number brought to its parent's grid too soon (Numbers cards B and B2). Cost: at step 2 an
+    object cannot be moved into or out of a page on the child grid; that needs a named
+    rounding on the way up, which comes with placement work (step 9). Other choice: convert as
+    it moves, exactly going down and rounded going up. Cost: a change of holder that loses
+    value, in a part that otherwise never rounds what it stores.
+37. **New: which names are allowed, and how two are compared.** A name is 1 to 200 Unicode
+    scalar values. A control character is refused anywhere in it, and a white-space character
+    at either end; Obj 6 lists both sets in full. A name is never trimmed or altered: one that
+    is not allowed is refused. Two names are the same only when their scalar values are the
+    same, one for one. Reason: both tests need only a fixed list in this brief and no outside
+    tables (H14). Cost: a letter typed with its accent as one character, and the same typed as
+    two, are different names, and so are "Body" and "body". The window may bring what is typed
+    to one form before it asks (step 10). Other choice: compare after Unicode's normalising
+    and case folding. Cost: Unicode's tables in the core, pinned, by ruling (H14), and names
+    whose sameness can change when the tables do. This is a default he can let stand.
 
-25. **The twelve new gaps from the blind read of the guide (triage A to L).** Each is proposed.
-    - **A. Which part combines the levels.** Take the triage's wording for section 9: "Document
-      stores each level's six and never combines them. Shape work combines levels (step 7);
-      placement work asks it to (step 9)." This brief already needs no matrix (Six 1).
-    - **B. Text outside the linked text.** Choice (a), with one change: a docket owns one or more
-      linked texts; a cell and a footnote each own their text; all text has one stored form (Txt
-      1). The change: a caption is not a text of its own but a paragraph, in any text, tied to its
-      figure by a relation (Rel 1), because D11 makes a caption a relation. Other choice: (b) one
-      linked text to a docket. Cost: a sidebar needs a docket of its own. See decisions 13, 14.
-    - **C. Does a placement sit in a frame?** Choice (c), in the words of (a): a placement is an
-      object on the page in its own right, with its six, and its crop is its box (decision 5). A
-      frame shows text or a table and has its own six, as every object has. Section 2's "or a
-      picture" is struck, and T3 lists every kind in the table of 4.4. Reason: the old engine held
-      a picture two ways at once, a crop and a fit, and they went out of step (J, L57, L58). Other
-      choice: (b) a picture frame holding a placement. Cost: two sixes and two boxes for one
-      picture.
-    - **D. Open 7 against ruled F1.** Choice (a): close open 7 as answered by F1. Decision 20
-      recommends the same answer; this makes it a closing, not a new ruling. If he chooses (b), F1,
-      F2 and H3 carry "open 7" until he rules, and a yes adds a fifth job to F2.
-    - **E. The equation.** Choice (a), with no new kind of object. An equation is a group of
-      ordinary objects, which is its rendition (O5), with a description (D10) and two items of
-      extension data: its source, as text the core does not read, and the name of its notation. It
-      sits in a line through a text pointer, or on the page. Its size is its rendition's, worked
-      out by shape work (T7), never stored. An outside item makes the rendition (step 12). Cost: at
-      step 2 an equation can be held, moved, cited and numbered, but not made. Choice (b), a
-      structure the core understands, would make open 8 hold up step 2; (a) does not.
-    - **F. What a formula is written in.** Choice (a): a fixed form of Verity's own, stored as a
-      structure and worked out by Document (Val 3 to Val 6). No new open ruling is then needed.
-      Other choices: (b) text in a grammar; cost: Document must read text, and one formula has
-      many spellings (G1). (c) The script language; cost: against "kept apart" in section 12.
-    - **G. "Typed" extension data.** Take the triage's wording for D8. Obj 5's "type name" is then
-      two names, the package's and the one the package gives that kind of data. Document stores
-      and compares them and never checks them against the bytes.
-    - **H. Numbering, and a rendition's stored form.** Numbers: choice (a), worked out and never
-      stored (decision 21). Renditions: take the triage's rule, "A rendition is stored as paths,
-      text and pictures that ordinary Verity draws, with its size in units", but without the last
-      six words: a stored size would be a worked-out result beside the thing it measures (T2).
-    - **I. A synthetic docket's split.** Take the triage's wording for P2: the split is never
-      saved. Document then stores nothing for it, at step 2 or at step 16. If he wants the author
-      to set a split, open 12 holds up step 2 and this brief gains a field on the docket.
-    - **J. "Object", "child", "description".** Take the three lines, with two changes that follow
-      decisions 11 and 25C: a table is not an object (a frame shows it), and "an inline object" is
-      any object whose holder is a text pointer. The question left open there is answered by Idn
-      2: identity goes to every thing listed, not only to objects.
-    - **K. One word for one sense.** Take all of it. This brief already writes "placement" only in
-      D14's sense and "place" for where a thing sits, "view" only for a source's, "role" only for
-      D9's, and "format" only for text.
-    - **L. The depth of nesting.** Choice (a), with the triage's placeholder of 64 replaced: no
-      limit, a thing that would hold itself is refused at any distance (Grp 5, Obj 4), and the
-      tests nest 100,000 deep, because a walk that crashes at depth is the fault to catch (H7).
-      Other choice: (b) a fixed limit. Cost: D3's "any depth" is narrowed.
+## 2. Where this brief leans on the Numbers brief
 
-## 2. Where this brief leans on the unruled Numbers brief
+Numbers decisions 9, 14 and 17 are ruled. The rest are proposed, and each row says what changes
+here if he rules it the other way.
 
 | Numbers decision | What here leans on it | If he rules the other way |
 |---|---|---|
-| 1: N8 decimals | Value types; the power of ten (19) | Decimal values wait for another rule |
+| 1: N8 decimals | Value types; the power of ten (19, 29) | Decimal values wait for another rule |
 | 2: a length's reach | Offsets, sizes, crops; identity's top copies it | They widen; it stays |
 | 3: a ratio's limits | Six 3 changes a ratio's sign; it must fit | One value could be refused |
-| 5: a closed list of causes | Needs two causes added: formula, shown value | Nothing to add |
-| 7: a flip is a ratio below zero | Decision 6 | Its choice (c): two marks beside the six |
-| 8, 10: one child grid, own type | A child page stores one of two grids (Grp 6) | A count instead |
+| 5: a short list of causes | Adds two causes: `formula` and `shown` | Its longer list has `value` |
+| 6: a half goes away from zero | Decision 4: no drift in quarter turns | They drift (table in 4) |
+| 7: a flip is a ratio below zero | Decision 6 | Its other choice: two marks beside the six |
+| 8, 10: one child grid, own type | Decision 36; Six 5, Six 6 | A count kept with each child page |
 | 12: an angle's range | The half turn Six 3 adds has one spelling | Same rule, other numbers |
 | 13: a skew's type and range | Six 2 | Six 2 follows |
-| 14: a door from a double | Nothing: Document never takes a double (F1) | Nothing |
+| 17, ruled: 1,000 child steps | Decision 36's worked number | Nothing: it is ruled |
+| 9, 14, ruled; 18 to 21 | Nothing: no walk through levels, no double | Nothing |
+
+- **Two causes for Numbers' list (its decision 5).** `formula` is a rounding that a formula's
+  own instruction orders (Val 6). `shown` is a rounding made to show a value, whose result is
+  never stored (Val 13). Neither overlaps `typed`, `scale`, `parent_grid` or `working_limit`:
+  none of those four arises in Document. They are added by changing Numbers.
+- **One operation Numbers does not have.** Nothing in Numbers turns a ratio into a decimal. Val
+  10 builds that move from Dec 1 and Dec 6, so no rounding is written in Document. If the plan
+  for Numbers adds the operation, Val 10 uses it.
+- **Whole-number values.** A value that is a whole number runs from -(2^63 - 1) to 2^63 - 1,
+  wider than a length. Its adding and multiplying are the language's own checked whole-number
+  steps, which round nothing; a result out of range is a refusal (H5, H7).
 
 ## 3. What the part holds, and what it does not
 
 **Holds** (section 9; section 7; C1 to C4): the project and its facts (D12); dockets, pages and
-parent pages; objects with their six, order and nesting; texts with paragraphs, styles, format marks
-and roles; text pointers; relations, anchors and descriptions; tables; assets, sources, placements,
-crops and notes; extension data; values and formulas; the reading order; the counter; the one list
-of broken states and the check for them; and the part's one list of refusals (H7). **Uses** Numbers
-only, and no outside code (H8, H14). It computes in whole numbers only (F1, H3).
+parent pages; objects with their six, order and nesting; texts with paragraphs, styles, format
+marks and roles; text pointers; relations, anchors and descriptions; tables; assets, sources,
+placements, crops and notes; extension data; values and formulas; the reading order; the
+counter; the one list of broken states and the check for them; and the part's one list of
+refusals (H7). **Uses** Numbers only, and no outside code (H8, H14). It computes in whole
+numbers only (F1, H3).
 
-**Each change is Document's own.** A change takes a document and gives back the changed document, or
-a refusal. The door (step 4) only carries changes, groups them and runs them in trial (G2, R7).
+**Each change is Document's own.** A change takes a document and gives back the changed
+document, or a refusal. The door (step 4) only carries changes, groups them and runs them in
+trial (G2, R7).
 
-**What a record will need to name (R2).** Document writes no record; Record is step 3. For every
-change it hands back what Gen 4 lists, so Record never has to look inside a change to learn what it
-touched. A run of text is named by a paragraph's identity and a range of places.
+**Questions are Document's too.** Some answers are worked out when asked and never stored: a
+formula's answer (Val 5), what a pointer shows (Val 13), a format's answer at a place (Fmt 4), a
+page's number (Val 9), the notes whose target is gone (Fig 7), the references that cite nothing
+(Rel 5), and the broken states (4.13). A question changes nothing and hands back no record.
+
+**What a record will need to name (R2).** Document writes no record; Record is step 3. For
+every change it hands back what Gen 4 lists, so Record never has to look inside a change to
+learn what it touched.
 
 **Not in this part, and why:**
 
-- Records, the journal, seals, the save file, snapshots, bursts, and the bytes of an asset: Record
-  (R1 to R12). Repairing a damaged document is Record's too (R9); Document only names what is
-  broken.
-- Matrices, combining the levels of nesting, outer boxes, baking, and any turn that is not stored
-  as it stands: shape work (T5, T7). Document never knows where a turned thing's edges are.
-- Which lines, rows, footnotes and inline objects land in which frame, and where facing pages sit:
-  placement work and the text engine (S6, section 9). None of it is stored (decision 10).
-- The selection, the camera, snapping, guides, a drag before release, quick answers: the window
-  (T4, P3). Fingerprints and hashing: outside code, by ruling (H14).
+- Records, the journal, seals, the save file, snapshots, bursts, and the bytes of an asset:
+  Record (R1 to R12). Whether a late undo is offered is Record's (R4; decision 26). Repairing a
+  damaged document is Record's too (R9); Document only names what is broken.
+- Matrices, combining the levels of nesting, outer boxes, baking, and any turn that is not
+  stored as it stands: shape work (T5, T7). Document never knows where a turned thing's edges
+  are, nor what an arc or a spline looks like.
+- Which lines, rows, footnotes and inline objects land in which frame, where facing pages sit,
+  and the round that follows a shown number: placement work and the text engine (S6, section
+  9). None of it is stored (decision 10).
+- The selection, the camera, snapping, guides, a drag before release, quick answers, and how a
+  number is written out in characters: the window (T4, P3). Fingerprints and hashing: outside
+  code, by ruling (H14).
 - Grouped edits and trial runs: the door. Importing and exporting: outside items (section 13).
+- Moving an object between the two grids: placement work, with a named rounding (decision 36).
 
 ## 4. The behaviour
 
-Statements are numbered so a case can cite them. Names of types and changes are the planner's; a
-new term goes into guide section 2 first (H10).
+Statements are numbered so a case can cite them, and draft 1's numbers are kept. Names of types
+and changes are the planner's; a new term goes into guide section 2 first (H10).
 
 ### 4.1 Every change
 
 - **Gen 1.** A change is checked whole before anything is altered. A refused change leaves the
   document exactly as it was, the counter too (R10; F, L41).
-- **Gen 2.** A change has three outcomes. *Done.* *Nothing to do*, when the document would stay as
-  it is; this gives nothing to record (H, P8-199). Or a *refusal*: a returned value with a short
-  fixed name, which also names the thing in the way (R10, standard section 6).
+- **Gen 2.** A change has three outcomes. *Done.* *Nothing to do*, when every stored value
+  would stay as it is: setting a six to the six it has, moving a thing to the place it stands
+  at, deleting or marking an empty range. That hands back nothing to record and moves no
+  counter (H, P8-199). Or a *refusal*: a returned value with a short fixed name, which also
+  names one thing (decision 35; R10, standard section 6). The checks that refuse come first: a
+  change that would do nothing but names a missing thing is refused.
 - **Gen 3.** After a change that is done, none of the broken states of 4.13 holds (R9, X8).
-- **Gen 4.** A change that is done hands back: each thing it wrote, and each thing it read to
-  decide, by identity, down to the object or to the paragraph and range of places; each identity it
-  made and each it removed; and its reverse change (R2, T6).
+- **Gen 4.** A change that is done hands back five things (R2, T6).
+  - *What it wrote.* Each thing whose own stored fields it altered, by identity, or for a cell
+    by its row and column. Each order it altered, named by the thing that keeps it and which of
+    its orders it is. And for a change to a paragraph's items or marks, the paragraph, with the
+    range of places it replaced, counted before the change, and the count of items now there.
+    Two changes to one paragraph wrote the same thing, whatever their ranges (decision 26).
+  - *What it read.* Each thing, other than those it wrote, whose stored values went into a
+    value the change stored. A copy reads the object copied and all it holds. A check that a
+    thing exists, that a name is free or that a thing is in use reads nothing: giving a frame
+    the anchor "fig1" wrote the frame and read nothing.
+  - *Each identity it made, and each it removed.*
+  - *Its reverse change.*
 - **Gen 5.** The reverse change, applied next, gives back the earlier document exactly: every
   number, every order, every identity. Only the counter stays where it was (R3, T6, X10).
-- **Gen 6.** Equal documents are stored the same way. Every order is a stored list, format marks are
-  in normal form (Fmt 3) and a six has one spelling (Six 3). Two documents are compared by their
-  stored whole numbers and text, never by a double (G1, H4).
-- **Gen 7.** No change takes or hands back a double, and none rounds, outside Val 6 and Val 8 (F1,
-  H3, N3).
-- **Gen 8.** A thing is always named by its identity. A place in an order only says where a thing
-  goes, and is checked against the count: place 3 in an order of 2 is refused (F, L42).
+  Applied later, it is a change like any other (decision 26).
+- **Gen 6.** Equal documents are stored the same way (G1, H4). Every order is a stored list and
+  every other collection is kept by identity (Gen 10). Format marks are in normal form (Fmt 3)
+  and a six has one spelling (Six 3). Absence has one spelling too: a description, a title, an
+  author or a view never given is the empty text; a decimal with no power of ten has the power
+  0; a docket whose pages do not face stores no side (Str 2); an anchor, a unit of measure, an
+  uncertainty and a count of significant figures are each there or not there. Two documents
+  are compared by their stored whole numbers and text, never by a double.
+- **Gen 7.** No change takes or hands back a double, and no change rounds. Two questions round,
+  each by a named rounding of Numbers: a formula's answer (Val 6) and what a pointer shows (Val
+  13) (F1, H3, N3).
+- **Gen 8.** A thing is always named by its identity. A place in an order only says where a
+  thing goes. Places are counted from 0. In an order of n, a place to put a thing at runs from
+  0 to n, and n puts it last; a place that names a member runs from 0 to n - 1. So a new page
+  may go at place 0, 1 or 2 of a run of 2, and place 3 is refused (F, L42).
+- **Gen 9.** Where a change is wrong in more than one way, the refusal named is the one highest
+  in the table of 4.14 (decision 35). Giving an object to a holder that does not exist, at
+  place 9, is `no_such_thing`, not `place_out_of_range`.
+- **Gen 10.** These are orders, each set by a caller: a project's dockets; a docket's run of
+  pages; a docket's reading order; the objects a page, a group, an equation or a child page
+  holds, from back to front; a text's paragraphs; the frames in the list of a text or a table;
+  a table's rows, and its columns; a curve's pieces; a source's part names. Every other
+  collection is a set, kept by identity: a docket's parent pages, texts, tables and footnotes;
+  styles; values; assets; sources; relations; a placement's notes; a page's hidden list. A
+  thing's extension data is kept in the order of its labels, compared as names are (Obj 6).
+- **Gen 11.** Only a reverse change puts a thing back under an identity it had (Idn 6). No
+  other change takes an identity from its caller (F, P8-195).
 
-### 4.2 Identity (decisions 1 and 2)
+### 4.2 Identity (decisions 1, 2, 26 and 27)
 
 - **Idn 1.** The counter starts so that the first identity is 1. Each thing made takes the next
-  whole number. At 9,007,199,254,740,991 the next making is refused; nothing wraps (H7; E, L36).
-- **Idn 2.** Things with an identity: a docket, a page, an object, a linked text, a paragraph, a
-  text pointer, a table, a row, a column, a footnote, a note, a style, an asset, a source, a value
-  and a relation. One counter serves them all, so no two things of any kind share one (F, P8-438).
+  whole number. At 9,007,199,254,740,991 the next making is refused; nothing wraps (H7; E,
+  L36).
+- **Idn 2.** Things with an identity: a docket, a page, an object of any kind, a linked text, a
+  paragraph, a text pointer, a table, a row, a column, a footnote, a note, a style, an asset, a
+  source, a value and a relation. One counter serves them all, so no two things of any kind
+  share one (F, P8-438). Without one: the project; a cell, named by its row and its column; a
+  cell's text and a footnote's text, named by the cell and the footnote; a format mark; a
+  piece of a curve; a piece of extension data, named by its label.
 - **Idn 3.** An identity is never handed out twice: not after a delete, a reverse change, or a
   reverse of that (R4, X8).
-- **Idn 4.** A thing keeps its identity through a move, a change of holder or of page, a change of
-  order, a rename, a change of style or role, grouping and dissolving, and a source's replacement.
-- **Idn 5.** A copy has a new identity for the thing and for everything it holds. Pointers between
-  the copied things point at the copies; pointers out of them are kept. A copy has no name and no
-  anchor. Everything else is equal, extension data byte for byte (D8; G, L48).
-- **Idn 6.** A reverse change may put a thing back under its old identity. That is taken only for
-  an identity at or below the counter and not in use. The thing returns to its old place in every
-  order, with its relations and marks (F, P8-277).
-- **Idn 7.** Naming an identity that is not in use, or that belongs to another kind of thing, is a
-  refusal.
+- **Idn 4.** A thing keeps its identity through a move, a change of holder or of page, a change
+  of order, a rename, a change of style or role, grouping and dissolving, and a source's
+  replacement.
+- **Idn 5.** A copy is of one object and all it holds, at any depth (decision 27). The caller
+  names the object, the new holder, which is a page, a group, an equation or a child page, and
+  the place in its order. Every copied thing has a new identity and no anchor. Each has the six,
+  size, crop, curve, source text, description and extension data of the thing it was copied
+  from, byte for byte, and a copied placement has copies of its notes (D8; G, L48). A copied
+  frame shows nothing and is in no list. A copied placement shows the same source. A relation
+  with both ends among the copied things is copied, and its copy joins the two copies; no
+  other relation is. The copy is in no reading order and no hidden list. A holder on the other
+  grid is refused (Six 6). To copy an object into a line, it is copied and then given to the
+  place (Obj 4).
+- **Idn 6.** A reverse change may put a thing back under the identity it had. That is taken
+  only for an identity at or below the counter and not in use. The thing returns to its old
+  place in every order it was in, with what it held, its relations and its entries in lists
+  (F, P8-277). Document keeps no history, so it cannot tell whether that identity once named
+  another kind of thing. A reverse change is made only by this part and is stored whole by
+  Record; that an identity never names two things over a project's life is Record's to prove
+  (step 3).
+- **Idn 7.** Naming an identity that is not in use is one refusal, and naming one that belongs
+  to another kind of thing is another.
+- **Idn 8.** A change that makes several things takes their identities in a fixed order, so two
+  builds and a replay agree: a holder before what it holds, and each order from its first
+  place. A new text, then its paragraph. A new table, then its columns, then its rows, then
+  the paragraphs of its cells, row by row. A footnote's pointer, then the footnote, then its
+  paragraph. A reference's pointer, then its relation. A copy: the object, then what it holds
+  in that same fixed order, then the copied relations in the order of the identities of the
+  relations they copy.
 
 ### 4.3 The project, dockets and pages (D1, D2, D4, D5, D12)
 
-- **Str 1.** A new project holds one master docket with no pages, one base style, and its facts: a
-  title, an author and a language, each a text that may be empty. The master docket is never
-  deleted (decision 8).
+- **Str 1.** Making a project takes from its caller a title, an author and a language; the
+  master docket's name, facing and first page number; and the base style's name and every one
+  of its formats (decision 31). A title and an author are plain text (Obj 12); the language is
+  a tag as in Fmt 1. The new project holds one docket, the master docket, with no pages, and
+  one style, the base style. The master docket is never deleted (decision 8).
 - **Str 2.** A docket has a name, unique among dockets; its run of pages, in order; its parent
-  pages; its linked texts, tables and footnotes; its reading order; whether its pages face, and
-  whether the first falls on the left or the right; and its first page number. A docket is deleted
-  only when it holds nothing.
-- **Str 3.** A page belongs to exactly one docket: in its run, once, or among its parent pages. It
-  has a width and a height, each above zero, and its objects in order (Obj 2).
-- **Str 4.** A page may point to one parent page, of its own docket or of the master docket. A
-  parent page may point to another. A page that would reach itself by following these pointers is
-  refused, for loops of one, two or more pages (D5). A parent page is not deleted while a page
-  points to it.
-- **Str 5.** A page may list objects of the parent pages it reaches as hidden on it. Changing its
-  parent removes the entries that no longer apply, and lists them (Gen 4).
-- **Str 6.** Deleting a page deletes its objects and lists them. Each of its frames first leaves
-  the list of the text or table it showed; no text, table or footnote is deleted (decision 13).
-- **Str 7.** Moving a page within its run changes that order and nothing else: no list of frames,
-  no reading order (E, L37).
+  pages; its linked texts, tables and footnotes; its reading order; its facing, one of three:
+  single pages, facing pages with the first on the right, or facing pages with the first on
+  the left; and its first page number, from 1 to 999,999. A new docket goes at a stated place
+  among the project's dockets. A docket is deleted only when it holds no page, parent page,
+  text or table.
+- **Str 3.** A page belongs to exactly one docket: in its run, once, or among its parent pages.
+  It has a width and a height, each a length above zero, and its objects in order (Obj 2). No
+  change moves a page to another docket, or between the run and the parent pages (section 8).
+- **Str 4.** A page of either sort may point to one parent page, of its own docket or of the
+  master docket; the last five words stand only under decision 8(b). A page that would reach
+  itself by following these pointers is refused, for loops of one, two or more pages (D5). A
+  parent page is not deleted while a page points to it.
+- **Str 5.** A page stores a hidden list: objects it does not show, each held directly by a
+  parent page that the page reaches by these pointers (decision 9c). An entry for any other
+  object is refused. An entry goes, and is listed in what the change removed, when it stops
+  being true: when the page, or a parent page on the way, is pointed elsewhere; when the
+  object is deleted; when the object is given to another holder. Worked: page 3 points to P, P
+  points to Q, and page 3 hides an object of Q. Pointing P away from Q removes the entry, and
+  the reverse change restores it.
+- **Str 6.** Deleting a page deletes its objects (Obj 11) and its hidden list, and lists them.
+  Each of its frames first leaves the list of the text or table it showed; no text, table or
+  footnote is deleted (decision 13).
+- **Str 7.** Moving a page within its run changes that order and nothing else: no list of
+  frames, no reading order (E, L37).
+- **Str 8.** A docket's reading order lists each thing at most once (decisions 18 and 34). It
+  may list a linked text or a table of the docket, and an object held, at any depth, by a page
+  of the docket's run. Refused: a thing of another docket; a frame; an inline object, or an
+  object held by one; an object on a parent page; a thing that is listed already; an object
+  when a thing that holds it, or a thing it holds, is listed. An
+  entry goes, and is listed in what the change removed, when its thing is deleted, and when a
+  change of holder puts the thing where it could not have been listed.
+- **Str 9.** A linked text or a table is deleted only when no frame shows it. Deleting it
+  removes its paragraphs with all that their items hold (Txt 8), its rows and columns, the
+  relations that end in it and its entry in the reading order, and lists them.
 
 ### 4.4 Objects (D1, D4, D6, D7, D8, D10)
 
-| Kind | Stores, beside its six | May hold |
+| Kind | Stores, beside its six | Holds or shows |
 |---|---|---|
-| Frame | A size | Shows part of one linked text or one table, or nothing |
-| Placement | Its source and a crop | Notes |
-| Rectangle, ellipse, arc | A size; a corner radius; start and sweep angles | Nothing |
-| Line, free curve | Its points, in order, each with its kind | Nothing |
-| Group | Nothing | One or more objects, in order |
-| Child page | A size and its grid | Objects, in order |
+| Frame | A size | Shows one linked text or one table, or nothing |
+| Placement | Its source and a crop | Holds its notes |
+| Rectangle | A size and a corner radius | Nothing |
+| Ellipse | A size | Nothing |
+| Arc | A size, a start and a sweep | Nothing |
+| Curve | A start point, its pieces, and open or closed | Nothing |
+| Group | Nothing | Holds one or more objects, in order |
+| Equation | Its source and the name of its notation | Holds its rendition: objects, in order |
+| Child page | A size and its grid | Holds objects, in order |
 
-- **Obj 1.** An object has exactly one holder: a page, a group, a child page, or a text pointer (an
-  inline object, D6).
-- **Obj 2.** A page, a group and a child page each keep one list of the objects they hold, from back
-  to front. Each object is in its holder's list exactly once (G, L44).
-- **Obj 3.** No change is refused because an object lies off its page, across the fold, or is larger
-  than the page. No change moves, cuts or shrinks one for that reason, and shrinking a page under an
-  object changes only the page (D4; E, L39).
-- **Obj 4.** Giving an object to another holder keeps its identity, takes the place in the new
-  order and the offsets the caller states, and changes nothing else. It is refused when the object
-  would hold itself, or when a frame would leave the docket of the text or table it shows.
-- **Obj 5.** Extension data is a list of items on any thing with an identity. Each item has a type
-  name (two names, decision 25G), unique on that thing, and bytes. No change reads or alters the
-  bytes (D8, F6, O4).
-- **Obj 6.** Any thing with an identity may carry one anchor, a name unique among anchors, and one
-  description (D10). A name has no control character and no space at either end; one that has is
-  refused, never trimmed.
-- **Obj 7.** A curve's kinds are a closed list: straight line, quadratic curve, cubic curve, arc of
-  an ellipse, and spline with its degree, weights and knots as given. Points are in units in the
-  object's own space. No change of Document turns one kind into another or moves a point it was not
-  asked to move (D7; G, L47). Baking arrives as a change that carries the earlier shape (T5, T6).
-- **Obj 8.** A corner radius is stored as asked, from zero up, even when larger than the box allows;
-  what is drawn is shape work's (G, P8-89).
+- **Obj 1.** An object has exactly one holder: a page of a run, a parent page, a group, an
+  equation, a child page, or a text pointer (an inline object, D6).
+- **Obj 2.** A page, a group, an equation and a child page each keep one order of the objects
+  they hold, from back to front. Each object is in its holder's order exactly once (G, L44). A
+  text pointer holds exactly one object.
+- **Obj 3.** No change is refused because an object lies off its page, across the fold, or is
+  larger than the page. No change moves, cuts or shrinks one for that reason, and shrinking a
+  page under an object changes only the page (D4; E, L39).
+- **Obj 4.** Giving an object to another holder keeps its identity and all it holds, takes the
+  place in the new order and the offsets the caller states, and changes no other number of it.
+  Given to a place in a text, a text pointer is made there to hold it. Given away from a line,
+  its pointer is removed in the same change. Its entries in lists follow Str 5 and Str 8, and
+  no relation changes (Rel 2). Refused: a holder that the object itself holds, at any depth,
+  or any other loop of Txt 9; a holder on the other grid (Six 6); a frame that would leave the
+  docket of what it shows (Txt 7).
+- **Obj 5.** Extension data is 0 to 64 pieces on any thing with an identity. Each piece has a
+  label and bytes. The label is two names, the package's and the one the package gives that
+  kind of data (25G); no two pieces on one thing have the same label. The bytes number 0 to
+  16,777,216. No change reads the bytes, alters them unasked, or checks them against the label
+  (D8, F6, O4).
+- **Obj 6.** Any thing with an identity may carry one anchor, a name unique among the
+  project's anchors, and has a description, which is plain text and is empty until given
+  (D10). A name is 1 to 200 Unicode scalar values (decision 37). Refused anywhere in a name:
+  the control characters U+0000 to U+001F and U+007F to U+009F, and U+2028 and U+2029. Refused
+  as its first or its last character: U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F
+  and U+3000. Those 17, with the 8 refused anywhere that Unicode also counts as white space,
+  are its 25 white-space characters. A name is never trimmed or altered. Two names are the
+  same when their scalar values are the same, one for one.
+- **Obj 7.** A curve stores a start point, one or more pieces in order, and whether it is
+  closed (decision 32). Each piece runs from the end of the piece before, or from the start
+  point, to its own end point, and stores, by its kind:
+  - *straight:* its end point;
+  - *quadratic:* one control point and its end point;
+  - *cubic:* two control points and its end point;
+  - *arc of an ellipse:* two radii, each a length above zero; a turn, which is an angle; which
+    of the two arcs, the smaller or the larger; which way round, the way a positive angle
+    turns or against it; and its end point;
+  - *spline:* a degree from 1 to 9; its control points after the start, the last being its end
+    point; a weight for its start and for each control point; and its knots.
 
-### 4.5 The six (T1 to T3, N4 to N6; decisions 3 to 6)
+  A spline has at least as many control points, the start among them, as its degree plus 1. A
+  weight is a ratio above zero. Knots are ratios that never go down, and there are as many as
+  the control points, the start among them, plus the degree plus 1. A point is two lengths in
+  the object's own space, and either may be below zero. A curve's points, the start and every
+  control and end point, number 2 to 65,536. A change sets a curve whole. No change of
+  Document turns one kind of piece into another, moves a point it was not asked to move, or
+  works out where the curve runs (D7; G, L47). Baking arrives as a change that carries the
+  earlier curve (T5, T6).
+- **Obj 8.** A corner radius is a length, stored as asked from zero up, even when larger than
+  the box allows; what is drawn is shape work's (G, P8-89).
+- **Obj 9.** A size is two lengths, each above zero. An ellipse is the one that touches all
+  four sides of its size's box. An arc stores the size of its ellipse's box, a start and a
+  sweep. The start is an angle. The sweep is a whole number of nanodegrees from
+  -360,000,000,000 to 360,000,000,000, and zero is refused: three quarters of a turn is
+  270,000,000,000, which no angle can hold (Numbers decision 12) and a sweep can. A positive
+  sweep runs the way a positive angle turns. Start and sweep are counted on the circle that
+  the ellipse is a stretched form of, from the direction of the first axis. A sweep of a whole
+  turn, either way, is the full ellipse.
+- **Obj 10.** An equation stores its source, a text of 0 to 65,536 Unicode scalar values of any
+  sort, and the name of its notation, a name by Obj 6. No change reads either, or alters one
+  unasked (25E, F6). It holds zero or more objects in order, which are its rendition; with
+  none, it has not been rendered yet. It stores no size.
+- **Obj 11.** Deleting an object deletes all it holds, at any depth, and lists it. With it go:
+  its text pointer, if it sat in a line; a frame's place in the list of what it showed; a
+  placement's notes; every relation that ends at a thing removed; and every entry that names a
+  thing removed, in a reading order or a hidden list. No text, table, source or asset is
+  deleted with an object (decision 12).
+- **Obj 12.** Plain text is text that is not in a paragraph: a description, a note's text, a
+  text value, a title, an author. It is 0 to 4,000 Unicode scalar values. The control
+  characters of Obj 6 are refused in it, except the tab U+0009 and the line feed U+000A.
 
-- **Six 1.** An object stores two offsets, two scale ratios, an angle and a skew, with the meaning
-  of decision 3, and nothing worked out from them: no matrix, no outer box, no place on the page
-  (T1, T2, T7; H, L52).
-- **Six 2.** Offsets are any lengths, below zero too. A scale ratio of zero is refused. The angle
-  and the skew keep the ranges Numbers gives them.
-- **Six 3.** The second ratio is stored above zero. A six made with it below zero is stored with
-  both ratios' signs changed and a half turn added, the angle coming back into range (Ang 4): scales
-  -2/1 and -3/1 at 90 degrees are stored as 2/1 and 3/1 at -90 degrees. Mirroring top to bottom
-  twice gives the first six again (G1, X10).
-- **Six 4.** A change sets the six whole. Setting them changes no other stored number of the object,
-  of what it holds, or of its holder (T2, T3).
-- **Six 5.** Inside a child page on the child grid, offsets, sizes and points are counts of child
-  steps; elsewhere they are lengths. Nothing mixes the two (N7; Numbers decision 10).
+### 4.5 The six (T1 to T3, N4 to N6; decisions 3 to 6 and 36)
+
+- **Six 1.** An object stores two offsets, two scale ratios, an angle and a skew, with the
+  meaning of decision 3, and nothing worked out from them: no matrix, no outer box, no place
+  on the page (T1, T2, T7; H, L52).
+- **Six 2.** Offsets may be below zero. A scale ratio of zero is refused. The angle and the
+  skew keep the ranges Numbers gives them.
+- **Six 3.** The second ratio is stored above zero. A six made with it below zero is stored
+  with both ratios' signs changed and a half turn added, the angle coming back into range
+  (Numbers Ang 4); the offsets and the skew stay. Scales -2/1 and -3/1 at 90 degrees are
+  stored as 2/1 and 3/1 at -90 degrees. Document has no mirror change: a caller mirrors an
+  object in its own space by setting its six with the sign of one ratio changed. Scales 3/2
+  and 2/1 at 30 degrees, mirrored top to bottom, are stored as -3/2 and 2/1 at -150 degrees;
+  mirrored again, as 3/2 and 2/1 at 30 degrees, the first six (G1, X10). A mirror in the
+  holder's space also changes the offsets and the skew, and is the window's to work out.
+- **Six 4.** A change sets the six whole. Setting them changes no other stored number of the
+  object, of what it holds, or of its holder (T2, T3).
+- **Six 5.** Inside a child page on the child grid, offsets, sizes, points and radii are counts
+  of child steps; elsewhere they are lengths. Nothing mixes the two (N7; Numbers decision 10).
+- **Six 6.** Which grid (decision 36). An object's offsets, size, points and radius are on the
+  grid of the nearest page or child page above it; a group and an equation have no grid of
+  their own. A child page's size is on its own grid and its six are on its holder's. A crop
+  and a note's target are in units always. So a child page of 112 by 52 points on the child
+  grid stores a size of 5,689,600,000 by 2,641,600,000 child steps, and a frame 100 mm wide
+  inside it stores a width of 14,400,000,000 child steps. A change that would give or copy an
+  object to a holder on the other grid is refused. Document never works out a number on one
+  grid from a number on the other.
 
 ### 4.6 Groups and child pages (T3, D3, N7)
 
-- **Grp 1.** A group is made from objects that share a holder. Members keep their identities and
-  their order among themselves; the group takes the place of its front member. The caller states
-  the group's offsets; each member's offsets are reduced by exactly those; the group's ratios are
-  1/1 and its angle and skew zero. A result out of range is a refusal (Gen 1).
+- **Grp 1.** A group is made from one or more objects that share a holder. Members keep their
+  identities and their order among themselves. The group stands where its front member stood
+  among the objects that are not members: A, B, C, D with A and C grouped is B, G, D. The
+  caller states the group's offsets; each member's offsets are reduced by exactly those; the
+  group's ratios are 1/1 and its angle and skew zero. A result out of range is a Numbers
+  refusal, passed on (Gen 1). No relation of a member changes; its entries in lists follow Str
+  5 and Str 8.
 - **Grp 2.** Dissolving a group whose ratios are 1/1 and whose angle and skew are zero adds its
-  offsets back and puts the members in its place in the order. Grouping then dissolving gives each
-  member its first numbers and place exactly (X10; H, L51).
-- **Grp 3.** Dissolving any other group is baking (T5): the change carries each member's new six,
-  which shape work supplies from step 7. Document stores them and does not work them out.
-- **Grp 4.** A group holds at least one member. Deleting or removing its last member is refused.
-- **Grp 5.** Groups and child pages nest to any depth (D3). No thing holds itself, at any distance.
-  No walk through nesting, parents, bases or formulas uses the machine's own stack, so depth alone
-  cannot crash the program (H7).
-- **Grp 6.** A child page has a size and one of two grids, the unit grid or the child grid, and
-  holds objects as a page does. Its own six are on its holder's grid.
+  offsets back to each member and puts the members, in their order, where the group stood. The
+  group's identity is removed, with its anchor, description, extension data, relations and
+  entries, all listed. Each member then has its first six exactly. It has its first place too
+  only if the members stood together before: B, G, D dissolved is B, A, C, D, where A began
+  behind B. The reverse change of the grouping is another change, and gives A, B, C, D (Gen 5,
+  X10; H, L51).
+- **Grp 3.** Dissolving any other group is baking (T5): the change carries each member's new
+  six, which shape work supplies from step 7. Document stores them and does not work them
+  out. An equation is not dissolved at step 2.
+- **Grp 4.** A group holds at least one member. Deleting its last member, or giving it away, is
+  refused.
+- **Grp 5.** Groups, equations and child pages nest to any depth (D3). No thing holds itself,
+  at any distance. No walk through nesting, parents, bases, formulas or what a thing contains
+  (Txt 9) uses the machine's own stack, so depth alone cannot crash the program (H7).
+- **Grp 6.** A child page has a size and one of two grids, the unit grid or the child grid,
+  fixed when it is made. It holds zero or more objects as a page does (Six 6).
 
-### 4.7 Text (D1, D6, D9, S1, S5; decisions 13 to 15)
+### 4.7 Text (D1, D6, D9, S1, S5; decisions 13 to 15 and 33)
 
-- **Txt 1.** There are three kinds of text: a docket's linked text, a table cell's and a footnote's.
-  Each holds one or more paragraphs in order. Deleting the last paragraph is refused.
-- **Txt 2.** A paragraph's content is 0 to 1,000,000 places. A place holds one Unicode scalar value
-  or one text pointer. Refused as characters: U+0000 to U+001F except the tab, U+007F to U+009F, and
-  U+2029. A line feed is never stored; the caller splits the paragraph (I, P8-190).
-- **Txt 3.** A place in a paragraph of n places is a count from 0 to n. A letter followed by a
-  combining accent is two places. A range runs from one place up to a later one.
-- **Txt 4.** Inserting moves every later place up by the count inserted. Plain text takes the marks
-  of decision 15: after "ab" in bold, a "c" inserted at place 2 is bold; at place 0 it is bold; in
-  an empty paragraph it has none. Text inserted with its own marks keeps exactly those.
-- **Txt 5.** Deleting a range removes its places. A mark inside it goes; a mark reaching in is cut
-  back; a mark after it moves down; equal marks that now touch become one. Each text pointer in the
-  range goes as Txt 8 says. All of it is listed, and the reverse change restores it (I, P8-269).
-- **Txt 6.** Splitting a paragraph at a place gives two. The first keeps the identity. The second
-  gets a new one and the same role, style and stated formats. A mark across the cut becomes two; a
-  text pointer stays with its place. Joining is the reverse and removes the second identity (I,
-  P8-272).
-- **Txt 7.** A linked text lists its frames in order. A frame is in at most one such list, once.
-  Every frame in it sits on a page or parent page of the text's docket, at any depth of nesting.
-  Deleting a frame closes the list round it (E, L37).
+- **Txt 1.** There are three kinds of text: a docket's linked text, a table cell's and a
+  footnote's. All have one stored form: one or more paragraphs in order. A text is made with
+  one empty paragraph, in the style its maker states; a linked text's maker states its role
+  too, and a cell's and a footnote's start as body. A paragraph may be put in at a place,
+  moved within its text, which keeps its identity, and deleted. Deleting a text's last
+  paragraph is refused.
+- **Txt 2.** A paragraph's content is 0 to 1,000,000 items. An item is one Unicode scalar value
+  or one text pointer. Refused as characters: U+0000 to U+001F except the tab, U+007F to
+  U+009F, and U+2029. A line feed is never stored; the caller splits the paragraph (I,
+  P8-190). U+2028 is taken, as a break inside a paragraph.
+- **Txt 3.** A place in a paragraph of n items is a count from 0 to n. It is the point just
+  before the item of that number, items being numbered from 0, and place n is the end. "The
+  item before place p" is item p - 1. A letter followed by a combining accent is two items. A
+  range is two places of one paragraph, the second not below the first, and holds the items
+  between them. A range from 2 to 2 is empty, and a change to an empty range is nothing to do
+  (Gen 2).
+- **Txt 4.** Two changes put characters in, and the caller picks one (decision 15). *Typing*
+  takes plain characters and a place. Each new item takes every mark of the item before the
+  place; at place 0, of the item after; in an empty paragraph, none. With "ab" in bold, a "c"
+  typed at place 0, 1 or 2 is bold. With "a" plain and "b" bold, a "c" typed at place 1 is
+  plain. *Putting in marked text* takes characters with marks of their own, and the new items
+  have exactly those: an unmarked "c" put in at place 1 of bold "ab" is not bold, and the bold
+  mark becomes two. Either way every later place moves up by the count put in. Neither change
+  carries a text pointer, and the question that reads a range as marked text leaves its
+  pointers out (decision 27).
+- **Txt 5.** Deleting a range removes its items. A mark inside it goes; a mark reaching in from
+  one side is cut back; a mark reaching past both ends stays one mark, shorter by the count
+  removed; a mark after it moves down; two marks of one kind and one value that now touch
+  become one. Each text pointer in the range goes as Txt 8 says. All of it is listed, and the
+  reverse change restores it (I, P8-269).
+- **Txt 6.** *Splitting* a paragraph at a place gives two. The first keeps the identity, the
+  items before the place and every relation that ends at the paragraph. The second gets a new
+  identity, the items after, and the same role, style and stated formats. A mark across the
+  cut becomes two; a text pointer stays with its item (I, P8-272). *Joining* a paragraph to
+  the one before it in its text is a change of its own. The first keeps its identity, role,
+  style and stated formats, and gains the second's items and marks, moved up. The second's
+  identity is removed, with its anchor, description, extension data and every relation that
+  ends at it, all listed: a caption joined onto a heading leaves a heading, and its *caption
+  of* relation is removed and listed. Joining is the reverse change of splitting, and the
+  reverse change of a join puts all of that back.
+- **Txt 7.** A linked text lists its frames in order. A frame is in at most one such list, a
+  text's or a table's, once. Every frame in a list belongs to that text's docket: it is held,
+  at any depth, by a page or a parent page of the docket, or by a text pointer in one of the
+  docket's texts (decision 33). A frame joins a list at a stated place, may be moved within it,
+  and leaves it; deleting a frame closes the list round it (E, L37). A text may have no frame
+  (decision 13). A frame on a parent page is in its list once (decision 9d).
 
-| Txt 8: a text pointer to | Holds | When its place is deleted |
+| Txt 8: a text pointer for | Holds, and is made with | When its item is deleted |
 |---|---|---|
-| An inline object | The object (it is its holder) | The object is deleted with it |
-| A footnote | The footnote | The footnote is deleted with it |
-| A value to show | The value or the page's number (Val 9); how to show it | Only the pointer goes |
-| A thing referred to | Nothing; a relation names the thing | The relation goes with it |
+| An inline object | The object; it is its holder (Obj 4) | The object is deleted with it |
+| A footnote | The footnote, made with it and one empty paragraph | The footnote goes with it |
+| A value to show | A value, or "this page's number"; a way to show | Only the pointer goes |
+| A reference | Nothing; its *cites* relation names the thing | The relation goes with it |
 | Nothing (a bare mark) | Nothing | Only the pointer goes |
 
-- **Txt 9.** A footnote's own text holds no pointer to a footnote, and a frame is never an inline
-  object in a text it shows: both would be loops, and are refused.
+- **Txt 9.** Nothing contains itself (decision 33). A text contains the objects its pointers
+  hold and the texts of its footnotes. A table contains its cells' texts. An object contains
+  the objects it holds. A frame contains the text or table it shows. A change after which a
+  thing could reach itself by those steps, at any distance, is refused. So are refused: a
+  frame in a line of the text it shows; a frame in a cell of the table it shows; a group in a
+  line that holds a frame showing that line's text; and frame F2 put in a line of text B to
+  show text A, when frame F1 in a line of A already shows B. A footnote inside a footnote is
+  no loop and is not refused; whether it can be placed is placement work's (step 9).
+- **Txt 10.** A text pointer is an item, has an identity, and may carry an anchor as any thing
+  may. A change makes one at a place, with what its row of Txt 8 says, or removes one. A
+  reference is made citing one thing. Edits before a pointer move it as they move any item,
+  and a mark covers it as it covers a character.
 
 ### 4.8 Styles, format marks and roles (D9, D13; decisions 16 and 17)
 
-- **Fmt 1.** Formats are a closed list. For a run: font family (a name), size (a length above
-  zero), weight (1 to 1,000), slant (upright or slanted), language (a tag of 0 to 35 characters).
-  For a paragraph: alignment (start, end, centre, justified); leading (a length above zero); start,
-  end and first-line indent (lengths; only the first-line indent may be below zero); space before
-  and after (lengths, not below zero); hyphenation (on or off). Step 8 may add to the list (S1).
-- **Fmt 2.** A style has a name, unique among styles, the formats it states, and at most one basis.
-  The base style states every format and has no basis. A basis that would lead back to the style is
-  refused, for loops of one, two or more styles (I, L55).
-- **Fmt 3.** A format mark is one format, a run's style or a run's role, on a range of one
-  paragraph. Marks are kept in one normal form: no empty range, none past the paragraph's end, no
-  two marks of one kind overlapping, equal marks that touch joined into one, and all in a fixed
-  order. So one look has one stored form (G1; I, L54).
-- **Fmt 4.** The answer for a format at a place is the first statement found in this order: a
-  format mark; the run's style and its bases; the paragraph's own statement; the paragraph's style
-  and its bases, ending at the base style. Every format has an answer at every place (X8).
-- **Fmt 5.** Changing what a style states writes the style and nothing else. Text that points to it
-  is not rewritten; its answers change (D13).
-- **Fmt 6.** A style is not deleted while a paragraph points to it, while a run's mark points to
-  it, or while it is a basis; the base style never. The older check looked at paragraphs and bases
-  and missed runs (I, L55).
-- **Fmt 7.** Every paragraph has exactly one role from the list of decision 16. A run's role is a
-  mark. Changing a style or a format never changes a role, and the other way round (G3).
+- **Fmt 1.** Formats are a closed list, in this order. For a run: font family (a name by Obj
+  6); size (a length above zero); weight (1 to 1,000); slant (upright or slanted); language (a
+  tag of 0 to 35 characters, each an ASCII letter, a digit or a hyphen, checked against no
+  list of languages). For a paragraph: alignment (start, end, centre, justified); leading (a
+  length above zero); start, end and first-line indent (lengths; only the first-line indent
+  may be below zero); space before and after (lengths, not below zero); hyphenation (on or
+  off). A value outside these is refused. These lengths are in units wherever the text is
+  shown. Step 8 may add to the list (S1); a text's colour waits for paint (section 8).
+- **Fmt 2.** A style has a name, unique among styles, the formats it states, of either sort,
+  and its basis. Every style but the base style has exactly one basis, stated when it is made.
+  The base style has none and states every format. A basis that would lead back to the style
+  is refused, for loops of one, two or more styles (I, L55).
+- **Fmt 3.** A format mark is one statement on a range of one paragraph: a run format of Fmt 1
+  with its value, or a run's style, or a run's role. That makes seven kinds of mark: the five
+  run formats, the style and the role. A mark never states a paragraph format. Marks are kept
+  in one normal form: no empty range, none past the paragraph's end, no two marks of one kind
+  overlapping, two marks of one kind and one value that touch joined into one, and all in a
+  fixed order, by kind in the order just given and then by start. So one look has one stored
+  form (G1; I, L54).
+- **Fmt 4.** The answer for a run format at an item is the first statement found in this order
+  (decision 17): a mark of that format on the item; the style a mark gives the item, then
+  that style's bases, stopping short of the base style; the paragraph's own statement; the
+  paragraph's style, then its bases, through the base style. The answer for a paragraph format
+  is the first found in the last two of those. In a paragraph with no item, a run format's
+  answer also comes from the last two. Every format has an answer everywhere (X8). Worked: the
+  base style states a size of 508,000 units, which is 10 points; the paragraph's style,
+  Heading, states 1,219,200, which is 24 points; a run's style, Emph, states slanted and
+  nothing else, and its basis is the base style. An item in that run has the size 1,219,200
+  and is slanted.
+- **Fmt 5.** Changing what a style states writes the style and nothing else. Text that points
+  to it is not rewritten; its answers change (D13).
+- **Fmt 6.** A style is not deleted while a paragraph points to it, while a run's mark points
+  to it, or while it is a basis; the base style never. The older check looked at paragraphs
+  and bases and missed runs (I, L55).
+- **Fmt 7.** Every paragraph has exactly one role from the list of decision 16. A run's role is
+  a mark. Changing a style or a format never changes a role, and the other way round (G3).
+- **Fmt 8.** Setting a mark over a range gives every item in it that statement. Where a mark of
+  the same kind already lies, the new one wins over its range and the old is cut back, or cut
+  in two: weight 700 set over the middle of a run of weight 300 leaves 300, 700, 300. Clearing
+  a kind over a range removes it there in the same way. The marks are then brought to normal
+  form. A paragraph's own statement is set and cleared one format at a time.
 
 ### 4.9 Relations (D11, D15)
 
-- **Rel 1.** A relation has an identity, a kind and two ends, each named by identity. The kinds are
-  a closed list: *caption of*, from a paragraph to an object or a table; *heads*, from a cell to a
-  row or a column of its table; *cites*, from a text pointer to any thing with an identity.
-- **Rel 2.** No change to either end alters a relation, short of deleting the end: not a move, a
-  change of page or holder, a change of order, text typed in the paragraph, or a source's
+- **Rel 1.** A relation has an identity, a kind and two ends. An end is a thing, named by its
+  identity, or a cell, named by the identities of its row and its column (decision 11). The
+  kinds are a closed list: *caption of*, from a paragraph to an object or a table; *heads*,
+  from a cell to a row or a column of its own table; *cites*, from a reference (Txt 8) to any
+  thing with an identity.
+- **Rel 2.** No change to either end alters a relation, short of deleting the end: not a move,
+  a change of page or holder, a change of order, text typed in the paragraph, or a source's
   replacement (D11, D15).
-- **Rel 3.** Deleting either end removes the relation and lists it; the reverse change restores it.
-- **Rel 4.** Refused: an end that is not in use or is of the wrong kind; an end related to itself;
-  a second relation of the same kind between the same two ends.
+- **Rel 3.** Deleting either end removes the relation and lists it; the reverse change restores
+  it. A row or a column that is deleted takes the relations of its cells with it.
+- **Rel 4.** Refused: an end of the wrong kind for the relation; an end related to itself; a
+  second relation of the same kind between the same two ends; a second *cites* from one
+  reference.
+- **Rel 5.** A reference whose relation has gone cites nothing (decision 12e). That is not a
+  broken state. Which references cite nothing is worked out when asked and never stored, and
+  a new *cites* relation may be made for such a reference.
 
 ### 4.10 Tables (decisions 10 and 11)
 
-- **Tbl 1.** A table has its columns in order, each with an identity and a width above zero, and
-  its rows in order, each with an identity. Rows times columns is from 1 to 65,536: 256 by 256 is
-  taken and 257 by 256 is refused.
+- **Tbl 1.** A table has its columns in order, each with an identity and a width, a length
+  above zero, and its rows in order, each with an identity. Rows times columns is from 1 to
+  65,536: 256 by 256 is taken and 257 by 256 is refused. A table is made from a count of rows,
+  the width of each column, and the style of its cells' paragraphs.
 - **Tbl 2.** For each row and column there is exactly one cell. It holds a text (Txt 1), a role
-  (data, row header or column header), and how many cells it covers across and down, each at least
-  1.
-- **Tbl 3.** A row or column is added at a stated place and gets a new identity. No other identity
-  changes, so a cell named by its row and column before is the same cell after (G, L45).
-- **Tbl 4.** Deleting a row or column removes its cells' text and the relations that end there, and
-  lists them. Refused: the last row or the last column; a row or column that a merged block
-  crosses.
-- **Tbl 5.** A cell may cover a block only when the block lies inside the table, overlaps no other
-  block, and every other cell in it holds one empty paragraph.
+  (data, row header or column header), and how many cells it covers across and down, each at
+  least 1. A cell that covers 1 and 1 covers only itself and has no block.
+- **Tbl 3.** A row or column is added at a stated place and gets a new identity. Each of its
+  cells holds one empty paragraph in the style the caller states, and has the role data. No
+  other identity changes, so a cell named by its row and column before is the same cell after
+  (G, L45).
+- **Tbl 4.** Deleting a row or column removes its cells' text and the relations that end there,
+  and lists them. Refused: the last row or the last column; and a row or column that a block
+  crosses. A block crosses a row when it holds cells of that row and of another row, and a
+  column likewise. A block that lies wholly in the row goes with it: a cell covering 2 across
+  and 1 down does not stop the delete of its row, and stops the delete of either column.
+- **Tbl 5.** A cell may be set to cover a block only when the block lies inside the table,
+  overlaps no other block, and every other cell in it holds one empty paragraph, has the role
+  data and ends no relation. Setting its cover back to 1 and 1 takes the block apart.
 - **Tbl 6.** A table lists its frames as a linked text does (Txt 7). Row heights, and which rows
   show in which frame, are never stored (G, L44).
+- **Tbl 7.** A covered cell is not changed while it is covered. Refused: putting an item into
+  its paragraph; splitting, restyling or marking that paragraph, or giving it a statement or a
+  role; changing the cell's role; making a relation that ends at it.
+- **Tbl 8.** A row added strictly inside a block makes the block one deeper, and the new cells
+  inside it are covered; a column likewise makes it one wider (decision 11d). For a block that
+  starts in the first row and covers 3 down: a row added at place 1 or 2 makes it 4 down; a
+  row added at place 3 leaves it 3 down; a row added at place 0 leaves it 3 down, starting
+  one row lower, with its cell.
 
 ### 4.11 Assets, sources, placements and notes (D14, D15, O6; decision 22)
 
-- **Fig 1.** An asset has an identity, a fingerprint of 32 bytes, a count of its bytes and a name.
-  A second asset with a fingerprint already held is refused, and the refusal names the one held (J,
-  P8-54). Two assets may share a name.
-- **Fig 2.** A source has an identity, one asset, a view (a name, which may be empty), a natural
-  width and height in units, each above zero, optional pixel counts, and a list of names for its
-  parts, unique within the source. An asset is not deleted while a source uses it, nor a source
-  while a placement shows it.
-- **Fig 3.** A placement shows one source. Its own space is the source's: the origin is the top-left
-  corner of the natural size. Its crop is a left, a top, a width and a height in units, the last
-  two above zero, lying inside the natural size.
-- **Fig 4.** Changing a crop changes the crop and nothing else, so what still shows stays where it
-  was on the page. One source may have many placements; a change to one never alters another (D14).
+- **Fig 1.** An asset has an identity, a fingerprint of 32 bytes, a count of its bytes from 1 to
+  9,007,199,254,740,991, and a name, which is a label of 0 to 200 scalar values under Obj 6's
+  rule for characters. A second asset with a fingerprint already held is refused, and the
+  refusal names the one held (J, P8-54). Two assets may share a name. Document is handed the
+  fingerprint and the count, and checks neither against any bytes (decision 22a).
+- **Fig 2.** A source has an identity; one asset; a view, a label as an asset's name is; a
+  natural width and height in units, each above zero; pixel counts, both or neither, each from
+  1 to 2,147,483,647; and its part names, 0 to 65,536 names in the order given, unique within
+  the source. An asset is not deleted while a source uses it, nor a source while a placement
+  shows it.
+- **Fig 3.** A placement shows one source. Its own space is the source's: the origin is the
+  top-left corner of the natural size, whatever the crop. Its crop is a left, a top, a width
+  and a height in units. The width and height are above zero, the left and top are not below
+  zero, and the far edges, left plus width and top plus height, are not past the natural size.
+- **Fig 4.** Changing a crop changes the crop and nothing else, so what still shows stays where
+  it was on the page. One source may have many placements; a change to one never alters
+  another (D14).
 - **Fig 5.** Replacing a source's asset, natural size, pixel counts and part names keeps the
-  source's identity and every placement's six, relations and notes (D15). For a source 21,945,600
-  by 14,630,400 units and a crop of left 7,315,200, top 0, 14,630,400 by 14,630,400: a new size of
-  14,630,400 by 14,630,400 cuts the crop to 7,315,200 wide; a new width of 7,315,200 leaves
-  nothing, so the crop becomes the whole new size. The change lists every placement as kept, cut or
-  reset.
-- **Fig 6.** A note has an identity, a text, and a target: a point or a box in the source's own
-  space, or one of the source's part names. It is held by its placement and deleted with it.
-- **Fig 7.** Whether a note's target is gone is worked out when asked and never stored: a part name
-  the source no longer lists, or a point or box no longer inside its natural size (D15).
+  source's identity and every placement's six, relations and notes (D15). A crop that still
+  lies inside the new size is kept; one that lies partly inside is cut to that part; one with
+  nothing inside becomes the whole new size. For a source 21,945,600 by 14,630,400 units and a
+  crop of left 7,315,200, top 0, 14,630,400 by 14,630,400: a new size of 14,630,400 by
+  14,630,400 cuts the crop to 7,315,200 wide; a new width of 7,315,200 leaves nothing, so the
+  crop becomes the whole new size; a size twice as large each way keeps it. The change lists
+  every placement as kept, cut or reset.
+- **Fig 6.** A note has an identity, a text, which is plain text, and a target: a point, or a
+  box with a width and a height above zero, in the source's own space, in units; or one of the
+  source's part names. It is held by its placement and deleted with it. A note is refused when
+  it is made with a part name the source does not list, or with a point or a box that is not
+  inside the natural size.
+- **Fig 7.** After a source is replaced a note's target may be gone: a part name the source no
+  longer lists, or a point or box no longer inside its natural size. The note is kept, and
+  which notes are so is worked out when asked and never stored (D15). Inside counts the edges:
+  a point is inside when each coordinate runs from 0 to the natural size's, both ends taken,
+  and a box when its far edges are not past it.
 
-### 4.12 Values and formulas (C1 to C4; decisions 19 to 21)
+### 4.12 Values and formulas (C1 to C4; decisions 19 to 21 and 28 to 30)
 
-- **Val 1.** A value has an identity, a name unique among values, a type, and either data or a
-  formula. It may carry a unit of measure, an uncertainty not below zero, and a count of
-  significant figures from 1 to 18 (C2).
-- **Val 2.** The types are those of decision 19. A whole number is from -(2^63 - 1) to 2^63 - 1. A
-  date is a real day of the calendar. As stored, 1.20 x 10^3, 1.2 x 10^3 and 1200 are three
-  different values; comparing by amount is a separate, exact question (N8).
-- **Val 3.** A formula is stored as an instruction: a tree of operations from a closed list, over
-  values named by identity and constants. The list: add, subtract, multiply, divide, change sign,
-  round, compare, choose one of two, and, or, not, and the named moves between whole number, ratio
-  and decimal. Its answer is never stored and is never in what a change wrote (C4).
-- **Val 4.** A formula is checked when it is set. Refused: an operation whose inputs have the wrong
-  types, since no type is changed unsaid (H5); a formula that would read its own value at any
-  distance (loops of one, two or more); more than 1,024 operations.
-- **Val 5.** An answer is worked from the stored document alone, so the same document gives the same
-  answer everywhere. It is a value, or a refusal that names its first cause: a divide by zero, or a
-  result that will not fit. A refused answer leaves the document sound (C9).
-- **Val 6.** A formula rounds only where it says: a divide of decimals, a move from ratio to
-  decimal and a rounding each carry their places and direction, and are named roundings (N3, C3).
-  Add, subtract and multiply are exact or refused: 1.20 times 1.2 is 1.440.
-- **Val 7.** A value is not deleted, and its type not changed, while a formula reads it or a text
-  pointer shows it, when that would leave either without a sound input.
-- **Val 8.** A text pointer to a value stores how to show it: a count of places or of significant
-  figures, and a direction. Showing is a named rounding and never alters the value: 20.695475 shown
-  to two places is 20.70, and the value is still 20.695475 (Numbers card D, L32).
-- **Val 9.** A page's number is its place in its docket's run, counted from the docket's first
-  number: with a first number of 5, the third page is 7. It is worked out when asked.
+- **Val 1.** A value has an identity, a name unique among values, a type, and either data of
+  that type or a formula whose answer has that type. A whole number, a ratio or a decimal may
+  also carry a unit of measure, which is a name by Obj 6 and by which nothing is converted; an
+  uncertainty, a decimal with its power of ten, not below zero; and a count of significant
+  figures from 1 to 18 (C2). On text, a date or true or false those three are refused. Each is
+  set and cleared alone, and no change to one touches another or the data (decision 19d).
+- **Val 2.** The types (decision 19). A whole number is from -(2^63 - 1) to 2^63 - 1. A ratio
+  is Numbers' ratio. A decimal is an N8 decimal with a power of ten from -999 to 999. Text is
+  plain text. A date is a year from 1 to 9,999, a month and a day, and must be a day of the
+  Gregorian calendar with its rule applied to every year: a year has a 29 February when it
+  divides by 4, but a year that divides by 100 has one only when it divides by 400. So 29
+  February of 1600 and of 2000 are taken, and of 1500 and of 1900 are refused. A date has no
+  time of day and no zone. The sixth type is true or false. As stored, 1.20 x 10^3, 1.2 x 10^3
+  and 1200 are three different values; comparing by amount is a separate, exact question (N8).
+- **Val 3.** A formula is stored as an instruction: a tree of 1 to 1,000 parts. A part is an
+  operation of Val 10 with its inputs, a value named by identity, or a constant of one of the
+  six types. A formula that only names one value has one part. Its answer is never stored and
+  is never in what a change wrote (C4).
+- **Val 4.** A formula is checked when it is set, by types alone. Refused: an operation whose
+  inputs are not as Val 10 lists them; an answer whose type is not the value's; a formula that
+  would read its own value at any distance, for loops of one, two or more values; more than
+  1,000 parts.
+- **Val 5.** An answer is worked from the stored document alone, so the same document gives the
+  same answer everywhere. It is data of the value's type together with the losses of its
+  roundings (Val 6), or a refused answer, which names its first cause and the value in whose
+  formula it arose (Val 12, Val 14). A refused answer is not a refused change: the document is
+  sound and nothing is recorded (C9).
+- **Val 6.** A formula rounds only where it says. Each operation of Val 10 that takes a
+  direction is a named rounding of Numbers with the cause `formula`, and the answer hands back
+  every loss in the order worked (N3, C3). Every other operation is exact or refused: 1.20
+  times 1.2 is 1.440, and 1.20 plus 1.2 is 2.40.
+- **Val 7.** A value is not deleted, and its type is not changed, while a formula names it or a
+  text pointer shows it.
+- **Val 8.** A text pointer that shows a value stores a way to show it (Val 13). Showing is a
+  named rounding and never alters the value: 20.695475 shown to two places, nearest, is 20.70,
+  and the value is still 20.695475 (Numbers card D, L32).
+- **Val 9.** A page's number is its docket's first number plus its place in the run, places
+  being counted from 0: with a first number of 5, the third page, at place 2, is 7. It is
+  worked out when asked and never stored. A parent page has no number. A pointer for "this
+  page's number" is answered for a page of a run that the asker names, since Document does not
+  know where a line lands; on a parent page it is answered for each page that points there.
+
+| Val 10: operation | Inputs | Answer |
+|---|---|---|
+| Add, subtract | Two whole numbers, two ratios or two decimals | The same type |
+| Multiply | Two whole numbers, two ratios or two decimals | The same type |
+| Multiply to places | Two decimals; a count of places; a direction | A decimal |
+| Divide | Two whole numbers, or two ratios | A ratio |
+| Divide to places | Two decimals; a count of places; a direction | A decimal |
+| Change sign | A whole number, a ratio or a decimal | The same type |
+| To places | A decimal; a count of places; a direction | A decimal |
+| To a power of ten | A decimal; a power | A decimal |
+| Compare in order | Two whole numbers, ratios, decimals or dates; a test | True or false |
+| Compare for sameness | Two texts, or two of true or false; a test | True or false |
+| Choose | A true or false, then two inputs of any one type | That type |
+| And, or | Two of true or false | True or false |
+| Not | A true or false | True or false |
+| Whole number to ratio | A whole number | A ratio |
+| Whole number to decimal | A whole number | A decimal |
+| Decimal to ratio | A decimal | A ratio |
+| Ratio to decimal | A ratio; a count of places; a direction | A decimal |
+| Decimal to whole number | A decimal; a direction | A whole number |
+
+  Notes to the table, each part of Val 10:
+
+  - A count of places is 0 to 18. A direction is nearest, down or up, as Numbers has them. The
+    tests in order are equal, not equal, below, at most, above and at least; the tests for
+    sameness are the first two. Decimals are compared by amount, so 1.20 equals 1.2. Two texts
+    are the same when their scalar values are the same.
+  - Add, subtract and multiply are exact or refused. On decimals they are Numbers' Dec 3 and
+    its exact multiply (Dec 4), with the powers of ten as Val 11 says.
+  - A whole number divided by a whole number is the exact ratio: 7 by 2 is 7/2, and 6 by 4 is
+    3/2. Dividing by zero is refused.
+  - To places is Numbers' Dec 5: to more places is exact, to fewer is a named rounding.
+  - Whole number to ratio is exact and always fits. Whole number to decimal is exact, and is
+    refused above 18 digits: 2^63 - 1 has 19.
+  - Decimal to ratio is exact (Numbers Rat 7), times its power of ten; a result outside a
+    ratio's limits is refused.
+  - Ratio to decimal: the top and the bottom are each made a decimal with no places, which is
+    refused above 18 digits, and divided to the places given (Dec 6). The answer's power is 0.
+    1/3 to four places, nearest, is 0.3333, lost -1/3 of a step of the last place; 2/3 to two
+    places is 0.67 nearest and 0.66 down.
+  - Decimal to whole number: the decimal is brought to the power 0 (Val 11), then to no places
+    in the direction given (Dec 5). 1.5 is 2 nearest or up and 1 down; -1.5 is -2 nearest or
+    down and -1 up.
+
+- **Val 11.** The power of ten (decision 29). The exact multiply and multiply to places add the
+  two powers, and divide to places subtracts them; a result outside -999 to 999 is refused.
+  Add and subtract need equal powers, and are refused otherwise. *To a power of ten* writes the
+  same amount with another power: the digits stay and the count of places moves by the
+  difference, and where that count would fall below 0 the digits gain the zeros instead. It is
+  exact, or refused when the places or the digits would pass 18. 1.5 x 10^3 brought to the
+  power 2 is 15 x 10^2, and 2.5 x 10^2 brought to the power 3 is 0.25 x 10^3. So 1.5 x 10^3
+  plus 2.5 x 10^2 is refused as it stands, and with the first brought to the power 2 it is
+  17.5 x 10^2. 6.02 x 10^23 times 2.0 is 12.040 x 10^23. Comparing is by amount, for any
+  powers, and is never refused: 1 x 10^3 is above 5 x 10^2. Its working stays inside 128 bits,
+  since two amounts whose first digits stand at different powers of ten are told apart by
+  that alone, and otherwise the shorter row of digits is lengthened to match, to 18 at most.
+- **Val 12.** A formula is worked from the left (decision 28). Each input of an operation is
+  finished before the next is begun, and then the operation is done. A named value that has a
+  formula is worked when it is met. *Choose* works its first input and then only the input
+  chosen: "choose (true, 1 divided by 2, 1 divided by 0)" is the ratio 1/2. *And* and *or*
+  work both inputs. The first refusal met in that order is the answer.
+- **Val 13.** The ways to show a value (decision 30). *As stored*, for any type: nothing is
+  rounded. *To places*, with a count from 0 to 18 and a direction, for a decimal (Dec 5) or a
+  ratio (as Val 10's ratio to decimal). *To figures*, with a count from 1 to 18 and a
+  direction, for a decimal that is not zero: where it has more digits than the count, the
+  digits past the count are dropped by one named rounding, and if that rounding carries into
+  one digit more, a last zero is dropped as well. Where there are fewer places than digits to
+  drop, the decimal is first brought to a higher power of ten (Val 11). Each rounding has the
+  cause `shown`, hands back the decimal and its loss, and stores nothing. A way that does not
+  suit the value's type is refused when the pointer is made. The value's own count of
+  significant figures is not read. Worked: 20.695475 to two places is 20.70 nearest or up,
+  lost +181/400, and 20.69 down, lost -219/400. To three figures, nearest, it is 20.7, lost
+  +181/4,000. 123456 to two figures, nearest, is 12 x 10^4, lost -216/625. 9.96 to two
+  figures, nearest, is 10, and 99.6 is 10 x 10^1. Each loss is in steps of the last place
+  kept.
+- **Val 14.** A refused answer has one of six fixed names. Three are Numbers' own, passed on:
+  `divide_by_zero`, `ratio_range` and `decimal_range`. Three are Document's: `value_range`, a
+  whole number outside its range; `power_range`, a power of ten outside -999 to 999; and
+  `powers_differ`, an add or a subtract of decimals with unlike powers. 1 x 10^600 times 1 x
+  10^400 is `power_range`.
 
 ### 4.13 The states that count as broken (R9, X8)
 
-No change may leave one behind (Gen 3). One check walks every kind of thing and hands back every
-broken state it finds, each with a fixed name and the identity involved (X2; E, L40).
+No change may leave one behind (Gen 3). One check walks every kind of thing and hands back
+every broken state it finds, each with a fixed name and the identity involved (X2; E, L40).
 
 - **Brk 1.** Two things with one identity; an identity of zero, or above the counter.
-- **Brk 2.** A thing with no holder or owner, or with two.
-- **Brk 3.** A pointer to a thing that is not there: a style, a basis, a parent page, a source, an
-  asset, a value, a frame in a list, a hidden object, either end of a relation.
-- **Brk 4.** A thing that reaches itself: by holding, by parent pages, by bases, by formulas.
+- **Brk 2.** A thing with no holder or owner, or with two. A pointer for an inline object or a
+  footnote without the thing it holds, or the thing without its pointer.
+- **Brk 3.** A pointer to a thing that is not there: a style, a basis, a parent page, a source,
+  an asset, a value, a frame in a list, a text or table shown, either end of a relation.
+- **Brk 4.** A thing that reaches itself: by holding, by parent pages, by bases, by formulas,
+  or by what it contains (Txt 9).
 - **Brk 5.** An order that does not hold each of its members exactly once.
-- **Brk 6.** A frame in two lists or twice in one, or on a page of another docket than its text's.
-- **Brk 7.** Two names that must differ and do not; a name that is not allowed.
-- **Brk 8.** Format marks out of normal form. A text with no paragraph.
-- **Brk 9.** A six with its second ratio at or below zero, or a ratio of zero. A size, a width or a
-  crop not above zero. A crop outside its source.
-- **Brk 10.** A table without exactly one cell for each row and column; merged blocks that overlap.
-- **Brk 11.** A group with no member. A project without its master docket or its base style.
-- **Brk 12.** A formula that Val 4 would refuse. A number outside a limit of decision 23.
+- **Brk 6.** A frame in two lists or twice in one, or outside the docket of what it shows.
+- **Brk 7.** Two names that must differ and do not; a name that is not allowed; two pieces of
+  extension data with one label on one thing.
+- **Brk 8.** Format marks out of normal form. A text with no paragraph. A character that text
+  may not hold.
+- **Brk 9.** A six with its second ratio at or below zero, or a ratio of zero. A size, a width
+  or a crop not above zero. A crop outside its source.
+- **Brk 10.** A table without exactly one cell for each row and column; blocks that overlap or
+  leave the table; a covered cell that holds more than one empty paragraph, has another role
+  than data, or ends a relation.
+- **Brk 11.** A group with no member. A project without its master docket or its base style. A
+  style other than the base style with no basis; a base style that leaves a format unstated.
+- **Brk 12.** A formula that Val 4 would refuse. A number outside a limit of decision 23, or
+  outside a range of Fmt 1, Obj 9, Val 1 or Val 2.
+- **Brk 13.** A hidden entry for an object that is not held directly by a parent page its page
+  reaches (Str 5).
+- **Brk 14.** A reading-order entry that Str 8 would refuse, or one for a thing of another
+  docket.
+- **Brk 15.** A curve that Obj 7 would refuse.
+- **Brk 16.** A relation that Rel 4 would refuse. A way of showing that does not suit its
+  value's type. A unit of measure, an uncertainty or a count of figures on a value that may
+  not carry one.
+
+**Not broken, on purpose:** a text with no frame; a frame that shows nothing; an asset no
+source uses, and a source no placement shows; a reference that cites nothing (Rel 5); a note
+whose target is gone (Fig 7); an equation with no rendition; an object off its page (D4).
 
 ### 4.14 Refusals
 
-Each row is one fixed name. The names are published (standard section 9).
+Each row is one cause with one fixed name, and each name is proposed and would be published
+(decision 35; standard section 9). The rows are in the order of Gen 9: where two causes hold,
+the higher is named. A refused answer has its own names (Val 14).
 
-| Cause of refusal | Met in |
-|---|---|
-| No such thing, or a thing of another kind | Every change that names a thing (Idn 7) |
-| The identities are used up | Making anything (Idn 1) |
-| An identity that cannot be put back | A reverse change (Idn 6) |
-| A place in an order that is out of range | Every order (Gen 8) |
-| A name that is not allowed; a name already taken | Dockets, styles, values, anchors, part names |
-| A size not above zero | Pages, sizes, crops, column widths |
-| A scale of zero | Six 2 |
-| A Numbers refusal, passed on under its own name | Grp 1, Grp 2, formats, values |
-| A thing would hold or reach itself | Obj 4, Grp 5, Str 4, Fmt 2, Val 4, Txt 9 |
-| Still in use, naming one user | Styles, values, sources, assets, parent pages |
-| The master docket; the base style | Str 1, Fmt 6 |
-| A docket that still holds something | Str 2 |
-| The last member, paragraph, row or column | Grp 4, Txt 1, Tbl 4 |
-| Another docket's | Obj 4, Str 4, Txt 7 |
-| A frame that already shows something | Txt 7, Tbl 6 |
-| A place in text out of range; a character not allowed | Txt 2 to Txt 6 |
-| A table too large; a merge not allowed; a merged block in the way | Tbl 1, Tbl 4, Tbl 5 |
-| A crop outside its source | Fig 3 |
-| Bytes already held as an asset | Fig 1 |
-| A relation not allowed | Rel 4 |
-| A formula of the wrong types, in a loop, or too long | Val 4 |
-| Too many or too long | Each limit of decision 23 |
+| Name | Cause of refusal | Met in |
+|---|---|---|
+| `no_such_thing` | An identity not in use; a cell whose row or column is not in its table | Idn 7 |
+| `wrong_kind` | A thing of another kind than the change needs | Idn 7 |
+| `identities_used_up` | The counter is at its top | Idn 1 |
+| `identity_not_free` | An identity to put back that is above the counter or in use | Idn 6 |
+| `limit_passed` | Too many or too long, by a limit of decision 23 | Each limit |
+| `character_not_allowed` | A character that text may not hold | Txt 2, Obj 12 |
+| `name_not_allowed` | A name that Obj 6 refuses | Obj 6 |
+| `size_not_positive` | A size, a width or a radius not above zero | Every size and width |
+| `scale_zero` | A scale ratio of zero | Six 2 |
+| `format_out_of_range` | A format's value outside Fmt 1 | Fmt 1 |
+| `value_not_allowed` | Data, a field or a way to show that its type may not have | Val 1, 2, 13 |
+| `curve_not_allowed` | A curve, a piece or a sweep that Obj 7 or Obj 9 refuses | Obj 7, Obj 9 |
+| A Numbers refusal, under its own name | A number that Numbers refuses | Grp 1, Grp 2 |
+| `place_out_of_range` | A place in an order outside the ranges of Gen 8 | Every order |
+| `text_place_out_of_range` | A place or a range that is not in its paragraph | Txt 3 to Txt 6 |
+| `name_taken` | A name or a label already in use where it must be the only one | Names, Obj 5 |
+| `bytes_already_held` | A fingerprint that an asset already has | Fig 1 |
+| `no_such_part` | A part name the source does not list | Fig 6 |
+| `outside_source` | A crop or a note's target not inside the natural size | Fig 3, Fig 6 |
+| `grid_differs` | A holder on the other grid | Obj 4, Idn 5 |
+| `other_docket` | A thing of another docket than the change allows | Str 4, Str 8, Txt 7, Obj 4 |
+| `frame_taken` | A frame that already shows something | Txt 7, Tbl 6 |
+| `not_together` | Objects to group that do not share a holder | Grp 1 |
+| `not_listable` | A thing the reading order may not list, or lists already | Str 8 |
+| `not_repeated_here` | A hidden entry for an object the page does not reach | Str 5 |
+| `relation_not_allowed` | A relation that Rel 4 refuses | Rel 4 |
+| `covered_cell` | A change to a covered cell | Tbl 7 |
+| `merge_not_allowed` | A block that Tbl 5 refuses | Tbl 5 |
+| `merged_block_in_way` | A row or a column that a block crosses | Tbl 4 |
+| `formula_wrong_types` | An operation's inputs, or the answer's type, not as Val 10 lists | Val 4 |
+| `reaches_itself` | A loop of any of the five sorts in Brk 4 | Obj 4, Str 4, Fmt 2, Val 4, Txt 9 |
+| `in_use` | A delete, or a change of type, of a thing that something still uses | Decision 12b |
+| `always_kept` | A delete of the master docket or of the base style | Str 1, Fmt 6 |
+| `docket_not_empty` | A delete of a docket that still holds something | Str 2 |
+| `would_leave_none` | A group, a text or a table left with nothing in it | Grp 1, Grp 4, Txt 1 |
+
+- **What a refusal names.** Its fixed name, and one thing: the thing the change asked for that
+  failed the check. Five name the thing in the way instead: `name_taken` and
+  `bytes_already_held`, the thing that has the name or the bytes; `frame_taken`, what the
+  frame shows; `in_use`, the user; `merged_block_in_way`, the cell that covers the block.
+  Where several things are in the way, the one with the lowest identity is named; for cells,
+  the lowest row identity and then the lowest column identity. `limit_passed` also says which
+  limit.
+- **Which is named.** The order puts first what must hold before anything else can be judged:
+  that the things named exist and are of the right kind; then the counter; then each value the
+  caller gave, taken alone; then how the change fits the document; then loops; and last what
+  stops a delete.
 
 ## 5. The four questions (A6), and one editing session (A7)
 
-1. **What goes in the journal?** Document writes no record. Every change hands back what a record
-   must name (Gen 4): what it wrote and read, the identities it made and removed, and the earlier
-   values, as its reverse change. Never in a record: a formula's answer (C4), a page number, an
-   outer box or a combined matrix (T7), a note's "target gone", or anything else worked out.
-2. **Where does it round?** Nowhere in what it stores: every change to structure, place, text or
-   crop is exact or refused. It rounds only where a formula says so (Val 6) and where a value is
-   shown (Val 8), each a named rounding. A turn in place rounds at the window, on release (T4).
+1. **What goes in the journal?** Document writes no record. Every change hands back what a
+   record must name (Gen 4): what it wrote and read, the identities it made and removed, and
+   its reverse change, which carries the earlier values. Never in a record: a formula's answer
+   (C4), what a pointer shows, a page number, a format's answer, an outer box or a combined
+   matrix (T7), a note's "target gone", a reference's "cites nothing", or anything else worked
+   out.
+2. **Where does it round?** Nowhere in what it stores: every change is exact or refused. Two
+   questions round, each by a named rounding of Numbers: a formula's answer, where its
+   instruction says so (Val 6, cause `formula`), and what a pointer shows (Val 13, cause
+   `shown`). A turn in place rounds at the window, on release (T4; decision 4). Moving an
+   object between grids would round, and is not in this part (decision 36).
 3. **What shows before it settles?** Nothing. A change finishes at once or is refused, and an
    answer is exact whenever it is asked for. A drag stores nothing until release (T4); a quick
-   answer is the window's own (P3).
+   answer is the window's own (P3). A shown page number can move the lines it sits in; that
+   round settles in placement work, not here (decision 21).
 4. **What does its cache depend on?** There is none, and no stored result (Six 1, Val 3, Val 9,
-   Fig 7). A later part's cache of anything read from a document depends on exactly the things read,
-   by identity; Gen 4 gives what each change wrote. Two old faults were a cache whose key left out
-   a format that the page used (I, P8-228, P8-233).
+   Fig 7, Rel 5). A later part's cache of anything read from a document depends on exactly the
+   things read, by identity; Gen 4 gives what each change wrote. A formula's answer depends on
+   the values its formula names, and on theirs. A format's answer depends on the item's marks,
+   its paragraph, and every style on the two chains of Fmt 4. Two old faults were a cache
+   whose key left out a format that the page used (I, P8-228, P8-233).
 
-**A7.** The author touches this part's things all day. The window is step 10, so "sees" below is
-what it will draw from this state. Identities are in brackets. A new project holds the master
-docket [1] and the base style [2].
-Each step gives what the author does, what he sees, and what the document then holds.
+**A7.** The author touches this part's things all day. The window is step 10, so "sees" below
+is what it will draw from this state. Identities are in brackets. The project was made (Str 1)
+with the title "Rig notes", no author and the language "en"; a master docket [1] named "Main",
+of single pages, with the first number 1; and a base style [2] named "Base" that states the
+family "Text Serif", size 508,000 units (10 points), weight 400, upright, language "en",
+alignment start, leading 609,600 units (12 points), every indent and space 0, and hyphenation
+off. Each step gives what the author does, what he sees, and what the document then holds.
 
-1. **Makes an A4 page.** Sees one sheet. Holds: page [3], 30,240,000 by 42,768,000 units, first in
-   the run of docket [1].
+1. **Makes an A4 page.** Sees one sheet. Holds: page [3], 30,240,000 by 42,768,000 units, at
+   place 0 of the run of docket [1].
 2. **Draws a frame 100 by 50 mm, 20 mm in from the left and the top.** Sees an empty box. Holds:
    frame [4] on [3], offsets 2,880,000 and 2,880,000, size 14,400,000 by 7,200,000, ratios 1/1,
-   angle and skew 0.
-3. **Types "Hello".** Sees the word in the box. Holds: linked text [5] with paragraph [6] of 5
-   places, role body, the base style; [5] lists frame [4] and joins the reading order.
-4. **Places a picture of 1,800 by 1,200 pixels at 300 to the inch, at half size, 80 mm down.** Sees
-   the picture, 3 by 2 inches. Holds: asset [7]; source [8], 21,945,600 by 14,630,400 units;
-   placement [9] with offsets 2,880,000 and 11,520,000, ratios 1/2 and 1/2, crop the whole.
-5. **Crops off the left third.** Sees the right two thirds, not moved. Holds: the crop of [9] is
-   left 7,315,200, top 0, 14,630,400 by 14,630,400. Nothing else changes; the left edge of what
-   shows is 6,537,600 units in.
-6. **Groups the frame and the picture.** Sees one selection box. Holds: group [10] on [3], offsets
-   2,880,000 and 2,880,000; [4] is now at 0 and 0, and [9] at 0 and 8,640,000.
-7. **Types 15 degrees for the group.** Sees both turn about the group's corner. Holds: the angle of
-   [10] is 15,000,000,000 nanodegrees. No member changes.
-8. **Undoes.** Sees both upright again. Holds: the angle of [10] is 0, by the reverse change. The
-   counter stays at 10.
+   angle and skew 0. It shows nothing.
+3. **Types "Hello".** Sees the word in the box. Holds: linked text [5] with paragraph [6], of 5
+   items, role body, style [2]; [5] lists frame [4] and is at place 0 of the reading order.
+4. **Places a picture of 1,800 by 1,200 pixels at 300 to the inch, at half size, 80 mm down.**
+   Sees the picture, 3 by 2 inches. Holds: asset [7]; source [8], 21,945,600 by 14,630,400
+   units; placement [9] on [3] with offsets 2,880,000 and 11,520,000, ratios 1/2 and 1/2, crop
+   the whole; [9] is at place 1 of the reading order.
+5. **Crops off the left third.** Sees the right two thirds, not moved. Holds: the crop of [9]
+   is left 7,315,200, top 0, 14,630,400 by 14,630,400. Nothing else changes; the left edge of
+   what shows is 6,537,600 units in.
+6. **Presses Enter after "Hello", types "The rig", and marks it as the picture's caption.** Sees
+   two lines. Holds: paragraph [10], split from [6] at place 5, of 7 items, role caption;
+   relation [11], *caption of*, from [10] to [9].
+7. **Groups the frame and the picture.** Sees one selection box. Holds: group [12] on [3],
+   offsets 2,880,000 and 2,880,000; [4] is now at 0 and 0, and [9] at 0 and 8,640,000. Relation
+   [11] is as it was; [9] is still listed in the reading order and [12] is not.
+8. **Types 15 degrees for the group.** Sees both turn about the group's corner. Holds: the angle
+   of [12] is 15,000,000,000 nanodegrees. No member changes.
+9. **Undoes.** Sees both upright again. Holds: the angle of [12] is 0, by the reverse change.
+   The counter stays at 12.
+10. **Replaces the picture's file by a square one, 14,630,400 units each way.** Sees a narrower
+    picture with its caption still tied to it. Holds: asset [13]; source [8] keeps its identity
+    and now uses [13]; the crop of [9] is cut to 7,315,200 wide, and the change lists [9] as
+    cut. Its six, relation [11] and its place in the reading order are as before. What shows
+    is 3,657,600 units wide, one inch. Asset [7] stays until it is deleted.
 
-Each step is one change, or one grouped edit made by the door (R7); steps 3 and 4 make several
-things. Turning the group by its handle, about its middle, would also change its two offsets, with
-one named rounding at the window (decision 4).
+Each step is one change, or one grouped edit made by the door (R7): step 3 makes a text, adds a
+frame to its list, lists the text and types; step 4 makes three things and lists one; step 6 is
+a split, a typing, a change of role and a relation. Turning the group by its handle, about its
+middle, would also change its two offsets, with one named rounding at the window (decision 4).
 
 ## 6. The look-backs, written in (A5)
 
 Each line gives the old facts used, the trap, and the test that should catch it here.
 
-- **E: L36.** The old engine's docket was a label each page pointed to; a docket's pages need not
-  stand together in the one page order; no page listed its objects. Older identities were 32-bit
-  counts added with no check: a wrap in one build, a panic in the other. The old engine refused at
-  2^53. Here: Str 2, Str 3, Idn 1. Test: making a thing at the top is refused and the counter stays.
+- **E: L36.** The old engine's docket was a label each page pointed to; a docket's pages need
+  not stand together in the one page order; no page listed its objects. Older identities were
+  32-bit counts added with no check: a wrap in one build, a panic in the other. The old engine
+  refused at 2^53. Here: Str 2, Str 3, Idn 1. Test: making a thing at the top is refused and
+  the counter stays.
 - **E: L37.** Text was kept above the pages and the order of frames was its own list. The older
-  system refused to delete a frame in a list; the newer closed the list up and kept the text. One
-  older text could be put in two lists unrefused, and readers took the first found. Tests: Txt 7;
-  delete a page and find its text whole (Str 6).
-- **E: L38.** Parent pages: one level, shapes only, no hiding, a worn parent not deleted; none in
-  the old engine. Tests: Str 4 for loops of 1, 2 and 3; a worn parent's delete names a wearer.
-- **E: L39.** The older system refused a frame that left its page, and its importer cut objects to
-  the page; the newer kept them and called that debt. Test: Obj 3.
+  system refused to delete a frame in a list; the newer closed the list up and kept the text.
+  One older text could be put in two lists unrefused, and readers took the first found. Tests:
+  Txt 7; delete a page and find its text whole (Str 6).
+- **E: L38.** Parent pages: one level, shapes only, no hiding, a parent in use not deleted; none
+  in the old engine. Tests: Str 4 for loops of 1, 2 and 3; the delete of a parent in use names
+  the page with the lowest identity that points to it; Str 5's worked case.
+- **E: L39.** The older system refused a frame that left its page, and its importer cut objects
+  to the page; the newer kept them and called that debt. Test: Obj 3.
 - **E: L40.** The old whole-document check was not run on opening, and never looked at shapes
-  though it had a name for a broken one. Tests: for every kind of thing and every row of 4.13, a
-  document built broken is caught by name (X8); a planted fault that skips one kind is caught (X6).
-- **F: L41, L42.** One block identity in two texts became one element on export (P8-438). Sixteen
-  places found a page by its place in a list, and one wrote to the wrong page (P8-241). Ungroup sent
-  place -1 (P8-595). A copy of a group of three stopped at the third (P8-596). A picture's bytes
-  changed under one identity, because nothing named the fingerprint (P8-770). Tests: Idn 2, Idn 3,
-  Gen 8; delete the middle of three stacked objects and reverse (Idn 6); copy groups of 3 and 300
-  members (Idn 5); Fig 1.
-- **F: L43.** The older system stored a caption on its figure and a reference as a mark; it worked
-  out a header's rows, a footnote's number and its page. Test: Rel 2 and Rel 3, for every kind.
+  though it had a name for a broken one. Tests: for every kind of thing and every row of 4.13,
+  a document built broken is caught by name (X8); a planted fault that skips one kind is
+  caught (X6).
+- **F: L41, L42.** One block identity in two texts became one element on export (P8-438).
+  Sixteen places found a page by its place in a list, and one wrote to the wrong page
+  (P8-241). Ungroup sent place -1 (P8-595). A copy of a group of three stopped at the third
+  (P8-596). A picture's bytes changed under one identity, because nothing named the
+  fingerprint (P8-770). Tests: Idn 2, Idn 3, Gen 8; delete the middle of three stacked objects
+  and reverse (Idn 6); copy groups of 3 and 300 members (Idn 5); Fig 1.
+- **F: L43.** The older system stored a caption on its figure and a reference as a mark; it
+  worked out a header's rows, a footnote's number and its page. It refused the delete of a
+  cited block, which is the other choice of decision 12(e). Tests: Rel 2 and Rel 3, for every
+  kind; Rel 5.
 - **G: L44.** The old engine stored no order from back to front; its painter put shapes under
-  pictures under text. A saved slot naming two kinds was read as the first (P8-641). It checked a
-  shape's far edge but forgot a frame's. Tests: Obj 2; Gen 5 for a change of order.
-- **G: L45.** Tests: Tbl 3 after adding and deleting rows and columns; Tbl 4; Tbl 5.
-- **G: L46.** Neither old system had an object in a line of text. Tests: a text pointer moves with
-  typing before it; Txt 5 and its reverse for each row of Txt 8.
-- **G: L47.** The older system stored an ellipse as four curves from the start, and a combining of
-  shapes cut every curve into 12 straight pieces. The old engine's importer turned drawings into
-  pictures. Test: for every change and every kind of curve, kind and points are unchanged (Obj 7,
-  X8).
+  pictures under text. A saved slot naming two kinds was read as the first (P8-641). It
+  checked a shape's far edge but forgot a frame's. Tests: Obj 2; Gen 5 for a change of order;
+  Str 8.
+- **G: L45.** Tests: Tbl 3 after adding and deleting rows and columns; Tbl 4; Tbl 5; Tbl 7; Tbl
+  8's four cases.
+- **G: L46.** Neither old system had an object in a line of text. Tests: a text pointer moves
+  with typing before it; Txt 5 and its reverse for each row of Txt 8; Obj 4 into a line and
+  out of one.
+- **G: L47.** The older system stored an ellipse as four curves from the start, and a combining
+  of shapes cut every curve into 12 straight pieces. The old engine's importer turned drawings
+  into pictures. Test: for every change and every kind of piece, kind and points are unchanged
+  (Obj 7, X8).
 - **G: L48.** No old object carried extra data. The older copy rebuilt a shape from a list of
   fields and left two behind. Tests: Idn 5 for every kind; Obj 5 after every kind of change.
-- **H: L49, L50; Numbers card C as corrected.** Decisions 3, 4 and 6. Tests: Six 2, Six 3. The move
-  from 0 to minus zero that cost a record (P8-199): Gen 2.
+- **H: L49, L50; Numbers card C as corrected.** Decisions 3, 4 and 6. Tests: Six 2, Six 3. The
+  move from 0 to minus zero that cost a record (P8-199): Gen 2.
 - **H: L51.** Tests: Grp 1, Grp 2, Six 4 for every member. An importer that walked groups twice
-  brought 30 picture frames in as 38, and adding a group's offsets a second time put a child 708
-  points off the page: the importer brief (step 12) needs Grp 1's rule.
-- **H: L52.** No old fault came from a stored matrix, because none was used. A stale cache did once
-  show a table's second column at 52.3825 points instead of 157.6175 (P8-487). Test: Six 1.
-- **I: L53, L54.** Tests: Txt 3 to Txt 6, Fmt 3. Undo of a deleted paragraph dropped its marks
-  because its reverse named six fields by hand (P8-269); a split dropped them too (P8-272). Test:
-  Gen 5 for every kind of change, each on a thing that carries every field (X8).
-- **I: L55.** Tests: Fmt 2 for loops of 1, 2, 3 and 1,000 styles (the older suite tried only a loop
-  of one); Fmt 4, Fmt 6, Fmt 7.
-- **J: L56 to L58.** Decision 22. Tests: Fig 1 to Fig 7. A picture file that asks for a turn was
-  drawn unturned into a place made for it turned (P8-746): a source's size is as shown, after any
-  such turn, which the importer brief owes.
-- **K: L59, L60.** Old values to merge in were plain characters in the text, a name between braces,
-  and one with no match went to print unflagged. A list worked out in passes stopped after 5
-  without settling. Tests: Val 3 to Val 9; a shown value follows its value's rename.
+  brought 30 picture frames in as 38, and adding a group's offsets a second time put a child
+  708 points off the page: the importer brief (step 12) needs Grp 1's rule.
+- **H: L52.** No old fault came from a stored matrix, because none was used. A stale cache did
+  once show a table's second column at 52.3825 points instead of 157.6175 (P8-487). Test: Six
+  1.
+- **I: L53, L54.** Tests: Txt 3 to Txt 6, Fmt 3, Fmt 8. In the old engine pasted plain letters
+  inside bold stayed plain, with a test: Txt 4's second change. Undo of a deleted paragraph
+  dropped its marks because its reverse named six fields by hand (P8-269); a split dropped
+  them too (P8-272). Test: Gen 5 for every kind of change, each on a thing that carries every
+  field (X8).
+- **I: L55.** Tests: Fmt 2 for loops of 1, 2, 3 and 1,000 styles (the older suite tried only a
+  loop of one); Fmt 4's worked case; Fmt 6, Fmt 7.
+- **J: L56 to L58.** Decision 22. Tests: Fig 1 to Fig 7. A picture file that asks for a turn
+  was drawn unturned into a place made for it turned (P8-746): a source's size is as shown,
+  after any such turn, which the importer brief owes.
+- **K: L59, L60.** Old values to merge in were plain characters in the text, a name between
+  braces, and one with no match went to print unflagged. A list worked out in passes stopped
+  after 5 without settling. Tests: Val 3 to Val 14; a shown value follows its value's rename.
 
-**Answered "not found", so not asked again:** a parent page, a fold or a pair of facing pages in the
-old engine; hiding or changing one repeated thing (L38, L39). A group in the old engine; cut or
-paste of objects; a caption, a reference or a footnote in the old engine (L42, L43). An object in a
-line of text; a merged cell; a command to add a row in the older system; extra data on an object;
-an arc, a circle or a spline as a kind (L45 to L48). A stored scale or skew; a flip on an older
-shape; a rule joining two spellings; a command that moves, scales or turns a group; a limit on
-depth; a measured drift (L49 to L52). A lasting place in the old engine's text; a style in it; a
-format stored twice (L53 to L55). Reading a picture's resolution; a view of a replacement before
-and after; a mark drawn over a picture (L57, L58). A typed value, a unit of measure, an
-uncertainty, significant figures, a power of ten, a formula, a figure number (L59, L60).
+**Answered "not found", so not asked again:** a parent page, a fold or a pair of facing pages
+in the old engine; hiding or changing one repeated thing (L38, L39). A group in the old engine;
+cut or paste of objects; a caption, a reference or a footnote in the old engine (L42, L43). An
+object in a line of text; a merged cell; a command to add a row in the older system; extra data
+on an object; an arc, a circle or a spline as a kind (L45 to L48). A stored scale or skew; a
+flip on an older shape; a rule joining two spellings; a command that moves, scales or turns a
+group; a limit on depth; a measured drift (L49 to L52). A lasting place in the old engine's
+text; a style in it; a format stored twice (L53 to L55). Reading a picture's resolution; a view
+of a replacement before and after; a mark drawn over a picture (L57, L58). A typed value, a
+unit of measure, an uncertainty, significant figures, a power of ten, a formula, a figure
+number (L59, L60).
 
 ## 7. Proofs this part owes
 
-**Rules that apply at step 2:** X1 to X10 and X12; each case cites its rule and its statement here.
-X11 does not apply: the part does no double arithmetic. The cases must fit the budgets of B3.
+**Rules that apply at step 2:** X1 to X10 and X12; each case cites its rule and its statement
+here. X11 does not apply: the part does no double arithmetic.
 
-**X7.** The worked numbers here are expected results. The brief writer checked each by a separate
-calculation on 2026-12-05; the second opinion should check them again.
+**The budgets of B3 are not shown to be met.** They are 30 seconds for Quick, 60 for Full and
+180 for Deep. Nothing is built, so nothing is timed, and no timing from the old machine is
+trusted. The case writer marks each case whose size is a choice: the nest of 100,000, the
+paragraph of 1,000,000 items, the table of 65,536 cells and the repetitions. The measurer times
+them at the first build. A case that does not fit Full moves to Deep; one that does not fit
+Deep goes to the owner, who rules on a smaller count or a larger budget (B3). The nest has a
+floor: it must stay deep enough that a walk using the machine's own stack fails, and the fault
+planter shows that by planting exactly that walk (X6).
 
-**X8.** "Never" is checked against every item that can be listed: every kind of thing, every kind
-of change, every row of 4.13 and 4.14, every kind of curve, format, relation and text pointer.
+**X7.** The worked numbers here are expected results. The brief writer worked each one in a
+script of exact whole-number and fraction arithmetic, kept outside the repository. The blind
+read worked draft 1's again and found them right, except decision 4's, which is now a table
+with its rule stated. Those new in draft 2 have had the one check only: decision 4's table, Six
+3's second case, Six 6, Tbl 8, Fig 5's third case, Val 10, Val 11 and Val 13. The agreement
+check (W2) or the case writer works them again before they are trusted.
 
-**X6: faults the tests must catch.** At step 2 the whole part is changed code (B3).
+**X8.** "Never" is checked against every item that can be listed: every kind of thing, every
+kind of change, every row of 4.13 and 4.14, every row of Val 10 and of Txt 8, every kind of
+piece, format, mark, relation and way of showing.
 
-- D1, D2: let a frame join two lists; drop a text with its last frame. D4: refuse a frame off its
-  page. D5: let a parent page reach itself through two others.
-- D8: drop extension data in a copy. D9: change a role with a style. D10: let two things take one
-  anchor. D11: keep a relation whose end was deleted; lose one in a move to another page.
-- D13: let a style's statement beat a format mark. D14: let one placement's crop change another's.
-  D15: give a replaced source a new identity; keep a crop outside the new size.
-- T1, G1: store a second ratio below zero. T2: store a worked-out box. T3: rewrite a member when
-  its group is turned. T6: build a reverse change that leaves out one field.
-- R2: leave a removed identity out of what a change hands back. R10: refuse under the wrong name;
-  alter the document, or move the counter, in a refused change.
-- C1 to C4: store a formula's answer; accept a loop of two formulas; round a product.
-- X8: skip one kind of thing in the check for broken states. H7: wrap the counter.
+**X6: faults the tests must catch.** At step 2 the whole part is changed code (B3). The list is
+a minimum: the case writer adds one for any other rule a case cites.
+
+- D1, D2: let a frame join two lists; drop a text with its last frame. D4: refuse a frame off
+  its page. D5: let a parent page reach itself through two others; leave a hidden entry behind
+  when a parent page is pointed elsewhere.
+- D6: leave a pointer behind when its inline object is given to a page. D7: take a spline whose
+  knots go down; change a piece's kind in a copy.
+- D8: drop extension data in a copy. D9: change a role with a style; keep a reading-order entry
+  for a deleted object; list a member of a listed group. D10: let two things take one anchor.
+  D11: keep a relation whose end was deleted; lose one in a move to another page; let a
+  relation end at a covered cell.
+- D13: ask a run's style's base style before the paragraph, which was draft 1's fault; let a
+  style's statement beat a format mark. D14: let one placement's crop change another's. D15:
+  give a replaced source a new identity; keep a crop outside the new size.
+- T1, G1: store a second ratio below zero; add the half turn and leave the angle out of range.
+  T2: store a worked-out box. T3: rewrite a member when its group is turned. T6: build a
+  reverse change that leaves out one field.
+- N7: let an object pass to a holder on the other grid with its numbers as they were.
+- R2: leave a removed identity, or an altered order, out of what a change hands back. R4: put
+  a thing back under an identity that is in use. R10: refuse under the wrong name; name the
+  lower of two causes; alter the document, or move the counter, in a refused change.
+- C1 to C4: store a formula's answer; accept a loop of two formulas; round a product; work both
+  sides of a *choose*; add decimals of unlike powers; accept a formula whose answer is not of
+  its value's type. C2: let a change to the count of figures alter the data; read the value's
+  own count when showing.
+- Gen 8: take place n + 1 of an order of n; refuse place n.
+- X8: skip one kind of thing in the check for broken states. H7: wrap the counter; walk a nest
+  by the machine's own stack.
 
 **Worst-case inputs:** the counter at its top; a group nested 100,000 deep; a chain of 100,000
-bases, of parent pages and of formulas; a paragraph of 1,000,000 places with a mark on every other
-place; a table of 65,536 cells; offsets at both ends of a length, so that Grp 1 and Grp 2 refuse;
-every limit of decision 23 at its edge and one past it.
+bases, of parent pages, and of values each reading the next; a loop of containing through 1,000
+frames and texts (Txt 9); a paragraph of 1,000,000 items with a mark on every other item; a
+table of 65,536 cells; offsets at both ends of a length, so that Grp 1 and Grp 2 refuse; a
+formula of 1,000 parts and one of 1,001; powers of ten at -999 and 999 and one past; 29 February
+of 1500, 1600, 1900 and 2000; every limit of decision 23 and every range of Fmt 1, Obj 9, Val 1
+and Val 2 at its edge and one past it.
 
-**X10, by repetition:** 1,000 moves there and back; 400 groupings and dissolvings; 1,000 mirrors
-top to bottom, in pairs (Six 3); 10,000 insertions and deletions of text with marks; 1,000 changes
-of every kind, each followed by its reverse. Each ends at the start, the counter apart (Gen 5).
+**X10, by repetition.** A repetition that ends at its start would also pass if nothing were
+done, so each has a single step checked beside it.
 
-**Not provable until a later part exists:** that the reverse change is what undo records, and that
-a save and a reopening keep every number (step 3); that the six mean what decision 3 says, and that
-Six 3's two spellings land every point alike (step 7); that a turned thing's outer box fits (T7,
-step 7); the cost of a turn in place (decision 4, step 10); that nothing outside Document stores a
-worked-out result (steps 4 to 10); the XHTML writer's proof that roles, relations and reading order
-are enough (step 4); X13 and X14.
+- 1,000 moves there and back.
+- 400 groupings of neighbours, each dissolved again: ends at the start.
+- 400 groupings of objects that are not neighbours, each followed by its reverse change: ends
+  at the start. The control: the same, each dissolved instead, must not end at the start.
+- 1,000 mirrors top to bottom by Six 3: ends at the start; the first gives -3/2 and 2/1 at
+  -150 degrees from 3/2 and 2/1 at 30.
+- 10,000 insertions and deletions of text with marks.
+- 1,000 changes of every kind, each followed by its reverse change: ends at the start, the
+  counter apart (Gen 5).
+
+**Not provable until a later part exists:** that the reverse change is what undo records, that
+a late undo is refused as decision 26 says, that an identity never names two things over a
+project's life, and that a save and a reopening keep every number (step 3); that the six mean
+what decision 3 says, that Six 3's two spellings land every point alike, and what an arc or a
+spline looks like (step 7); that a turned thing's outer box fits (T7, step 7); a move between
+grids (step 9); the cost of a turn in place (decision 4, step 10); that nothing outside
+Document stores a worked-out result (steps 4 to 10); the XHTML writer's proof that roles,
+relations and reading order are enough (step 4); X13 and X14.
 
 ## 8. Left out on purpose
 
-- **Paint: fill, stroke, colour, opacity, overprint.** No rule in section 7 covers them, and E5
-  names spot colours and overprint. A shape at step 2 is geometry only. This needs a ruling before
-  step 10.
+- **Paint: fill, stroke, colour, opacity, overprint, and a text's colour.** No rule in section 7
+  covers them, and E5 names spot colours and overprint. A shape at step 2 is geometry only, and
+  Fmt 1 has no colour. This needs a ruling before step 10. Gap 5 of
+  `BLIND_PROPOSAL_GUIDE_GAPS.md` asks that an amount of ink be whole numbers and that a colour
+  mixed for the press and a named spot colour be two kinds; section 7 of the Numbers brief
+  holds the contract for the number type. Nothing here stores a colour, so nothing here has to
+  change when he rules.
+- **A curve with a hole, or in several parts.** A hole means something only with a fill. It
+  comes with paint (decision 32).
 - **Text wrap round an object, columns in a frame, margins and guides.** No rule asks for them;
   S10's trial page (step 8) will name what is needed.
-- **Moving a page to another docket.** Its frames show that docket's texts (Txt 7); it needs its own
-  rule. The old engine had no such change either (E, L36).
-- **Parent pages with a left and a right side.** Each facing page points to its own parent, which
-  serves. The older system's open fault P8-563 asked for more.
-- **Replacing a repeated frame's text on one page** (decision 9c); **roots and other functions that
-  need doubles** (decision 20); **the numbers of figures, tables and footnotes, and styles of
-  numeral** (decision 21); **working an uncertainty through a formula** (C2 asks only to carry it).
+- **Moving a page to another docket, or between the run and the parent pages.** Its frames show
+  that docket's texts (Txt 7); it needs its own rule. The old engine had no such change either
+  (E, L36).
+- **Parent pages with a left and a right side.** Each facing page points to its own parent,
+  which serves. The older system's open fault P8-563 asked for more.
+- **Replacing a repeated frame's text on one page** (decision 9c); **roots and other functions
+  that need doubles** (decision 20); **the numbers of figures, tables and footnotes, and styles
+  of numeral** (decision 21); **working an uncertainty through a formula** (C2 asks only to
+  carry it); **arithmetic on dates.**
+- **What a reference shows,** such as a page number or a figure's number, and **a link over a
+  run of words.** At step 2 a reference is stored with its place and what it cites, and no
+  more. What it shows is settled with the numbering it would show, and with the round of gap 2
+  of `BLIND_PROPOSAL_GUIDE_GAPS.md` (steps 8 and 9).
+- **Copies of pages, dockets, styles and values; text pointers carried by text that is put
+  in** (decision 27). **Moving an object between the two grids** (decision 36).
+- **Making an equation's rendition, and dissolving an equation.** An outside item makes one
+  (step 12).
 - **A value fed from outside, and whether its change is a record.** Open 11, step 18.
-- **Binding an object's size or place to a value.** C1 asks for linked values, not linked objects.
+- **Binding an object's size or place to a value.** C1 asks for linked values, not linked
+  objects.
 - **A project's own identity, and the clipboard between projects.** Record and the door.
 - **Timings.** No timing from the old machine is trusted (B3, P5).
+
+## 9. Changes from draft 1
+
+Draft 1 is in the repository's history. Its decision numbers and statement names are kept; new
+ones are added at the end of each list.
+
+**By section.**
+
+- **Section 1.** Twelve new decisions, 26 to 37. Decision 8 now sets out three choices and a
+  marked guess. 9(c) says any number of objects, stored as a list on the page. 11 has four
+  parts: a cell is named by its row and column wherever it must be named, and merged cells
+  have rules for a row added and a row deleted. 12 has five cases. 17 gives one order. 19(c)
+  stores the power of ten always. 20 and 25D give one answer. 25E makes the equation a kind of
+  object. 25A, G, H, I, J and K quote the wording they take. 23 gains six rows and its
+  formula limit is 1,000. Each decision that lacked another choice or a cost has one.
+- **Section 2.** Rows for Numbers decisions 6 and 17; the two causes Document adds; the one
+  operation Numbers lacks.
+- **Section 3.** Questions are named as Document's.
+- **Section 4.** New statements: Gen 9 to Gen 11, Idn 8, Str 8 and Str 9, Obj 9 to Obj 12, Six
+  6, Txt 10, Fmt 8, Rel 5, Tbl 7 and Tbl 8, Val 10 to Val 14, Brk 13 to Brk 16. 4.14 has one
+  cause on a row, in the order of naming, with 34 names; Val 14 has 6 for refused answers.
+- **Sections 5 to 8.** A7 has ten steps and states the new project's values. Section 7 says
+  the budgets are not shown to be met and what gives way. Section 8 gains four entries.
+- **Changed without a finding behind it.** A line is no longer a kind of its own: it is a
+  curve of one straight piece. A footnote inside a footnote is no longer refused, since it is
+  no loop. A project's dockets have an order. A docket's facing is one field of three choices.
+  A description is always there and may be empty. An asset's count of bytes starts at 1. The
+  word "wears" is gone. The refusal for a crop outside its source is `outside_source`, and
+  covers a note's target too.
+
+**From the 1,024 to the 1,000 (ruled 2026-12-10).** Draft 1 worked no number on the child grid.
+Draft 2 does, at 1,000: decision 36 and Six 6. The blind read's "1,024 times smaller" case is
+now refused, with its figures at 1,000. The formula limit of 1,024 was not the grid's and is
+1,000 all the same.
+
+**The blind read, finding by finding.** "Taken" means the rule is now decided and stated.
+
+- *Its ten most harmful.* 1, Fmt 4 against decision 17: taken; one order, and its case answers
+  24 points. 2, Grp 2: taken; restated, and X10 is split in two with a control. 3, a late
+  reverse change: taken; decision 26, Gen 4, Gen 5, Idn 6. 4, refusal names: taken; decision
+  35, Gen 9, 4.14, with the missing rows. 5, Rel 1 against 11: taken; a cell is an end by its
+  row and column. 6, a copy: taken; decision 27, Idn 5. 7, formula types: taken; decision 28,
+  Val 10 to Val 12. 8, states no statement removes: see its section 3 below. 9, Gen 8: taken;
+  from 0, and n is allowed. 10, decision 4: taken; worked again as a table.
+- *Its section 1, two readings.* Gen 4's "read" and "wrote": taken. "Place" in two senses:
+  taken; an item is not a place. Plain text against text with its own marks: taken; two
+  changes. "Format marks" in decision 15: taken; every mark. Fmt 3's kinds, order and
+  overlaps: taken; Fmt 3, Fmt 8. Fmt 2's basis: taken; exactly one. Joining: taken; Txt 6. A
+  row added inside a block: taken; Tbl 8. "Crosses": taken; Tbl 4. A block of 1 by 1: taken;
+  Tbl 2. Six 5 and Obj 4: taken; decision 36. The mirror case: taken; Six 3. A hidden object
+  deleted: taken; decision 12(d). A text or table deleted while shown: taken; Str 9. "One
+  repeated object": taken. Val 7: taken; the condition is gone. Val 8: taken; decision 30. A
+  formula's count: taken; parts. Names: taken; decision 37. Fig 7's "inside": taken. Fig 6's
+  unknown part name: taken; refused. The calendar: taken. One spelling: taken; Gen 6. Which
+  collections are orders: taken; Gen 10.
+- *Its section 2, limits and loops.* Loops through showing: taken; decision 33. An inline
+  frame and Txt 7: taken. A new project: taken; decision 31. Obj 7: taken; decision 32. The
+  arc: taken; Obj 9. Val 9 for a parent page: taken. The uncertainty: taken; Val 1. A count of
+  bytes, and the facts' limits: taken. A view and an asset's name: taken. A group of nothing,
+  and what may be listed: taken; Grp 1, decision 34. A mark past both ends: taken. Obj 4 and a
+  text pointer: taken. Txt 7 with 9(d): taken; said on purpose.
+- *Its section 3, broken states.* A stale hidden entry: taken; Str 5, Brk 13. A reading-order
+  entry: taken; Str 8, Brk 14. Text in a covered cell: taken; Tbl 7, Brk 10. An inline pointer
+  with no object: taken; Obj 4, Brk 2. A reference to nothing: taken in part; it is kept as a
+  flagged state on purpose, with the other choice set out (decision 12e). One identity, two
+  things: taken in part; Document keeps no history and cannot tell, so the proof is named as
+  Record's (Idn 6, Gen 11). A named thing with no name: taken; only objects are copied.
+- *Its section 4, contradictions.* 20 against 25D: taken. 9(a) against Str 4: taken; both hang
+  on decision 8. 1 against 11 and 14: taken. 25E against 25G: taken. D1 and several texts:
+  taken; decision 13 flags it. D8 widened: taken; 25G flags it. R4: taken; decision 26. B3:
+  taken in part; it cannot be shown before a build, and section 7 now says so.
+- *Its section 5, numbers.* Decision 4: taken. Val 8's direction: taken.
+- *Its section 6, the list.* "About 60 rulings": taken in part; the numbers are kept, as the
+  order asked, so the list is not shorter, and the ruling sheet gives each part a line. Choice
+  or cost not plain: taken for 4, 8, 9(c), 9(d), 14, 16, 19, 22, 23 and 25A to K; taken in
+  part for 25L, whose cost is unknown and is said to be. "Cannot both be ruled": taken, each
+  pair. "Could be merged": taken in part; the pairs that are one question are answered once,
+  but 1 with 2, and 3, 4 and 6, stay apart, since each can be ruled alone. "Could be moved
+  out": taken in part; 24 and 25K are marked as pointers, the rewordings of ruled rules stand
+  in section 1's opening lines, and 15, 23, 35 and 37 are marked as defaults.
+
+**Not acted on, and why.**
+
+- The terms under "Words" are still not in guide section 2, which the brief writer may not
+  edit.
+- No look-back is asked for the round of a shown number (gap 2 of the blind proposal); it is
+  placement work's to ask.
+- No second opinion has been taken on draft 2 (W4).
