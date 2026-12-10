@@ -108,7 +108,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/NUMBERS_TASKS.md | 689 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
 | docs/proofs/XTASK_FAULTS.md | 62 |
+| docs/reviews/CARD_CORRECTIONS_AGAINST_BRIEFS_2026-12-10.md | 333 |
 | docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md | 249 |
+| docs/reviews/DOCUMENT_BRIEF_DRAFT_2_BLIND_READ.md | 553 |
+| docs/reviews/DOOR_BRIEF_BLIND_READ.md | 566 |
 | docs/reviews/GUIDE_BLIND_READ.md | 314 |
 | docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_0_1.md | 345 |
 | docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_2_3.md | 530 |
@@ -116,8 +119,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/NUMBERS_BRIEF_BLIND_READ.md | 312 |
 | docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY.md | 122 |
 | docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY_2.md | 81 |
+| docs/reviews/RECORD_BRIEF_BLIND_READ.md | 543 |
 | docs/reviews/REVIEW_af98824_FINDINGS.md | 49 |
 | docs/reviews/REVIEW_af98824_HANDOFF.md | 65 |
+| docs/reviews/SHAPE_WORK_BRIEF_BLIND_READ.md | 571 |
 | rust-toolchain.toml | 3 |
 | rustfmt.toml | 3 |
 | xtask/Cargo.toml | 8 |
