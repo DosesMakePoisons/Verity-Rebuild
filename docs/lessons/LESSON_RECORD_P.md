@@ -253,7 +253,11 @@ What a crash leaves at each probe point is asserted by the crash matrix test (L8
 11. "The package <part> exceeds the supported size." Limits: manifest 16 MiB, record 64 MiB,
     image 64 MiB, all picture data 512 MiB, import evidence 64 MiB (stated in bytes as
     16777216, 67108864, 67108864, 536870912, 67108864). Result: error, not panic. [code]
-12. "The saved image data for <seal> is unavailable." [code]
+12. "The saved image data for <seal> is unavailable." is raised only while saving, when a
+    picture the journal uses has no bytes to write; on opening, a picture blob whose seal
+    does not match is left out of the found pictures, not refused (card O, L77) [code:
+    verity-package lib.rs, MissingPictureData and the open's picture loop] (corrected
+    2026-12-05 by cross-check)
 13. "The retained import evidence is invalid or damaged." [code]
 14. Operating-system errors pass through in their own words. [code]
 - Damaged package: left unopened; the shell shows the sentence (save shows "Could not save
@@ -295,10 +299,19 @@ What a crash leaves at each probe point is asserted by the crash matrix test (L8
   only after replay agrees). Pictures are read from the file by offset on demand. [code]
 - Journal copy (side file): compared with the replayed journal; never loaded as truth. [code]
 - Page diary (side file): the settled pages as composed at save. On open the shell recomposes
-  and compares; if they differ it offers a choice to keep the saved placement (a proposal the
-  person chooses). So: compared, and rebuilt. [code]
-- A part the opening code does not understand: refused (strict manifest, trailing bytes). It
-  does not survive. [code]
+  and compares. What follows depends on what set the text (corrected 2026-12-10 by cross-check;
+  the first version gave the choice for every difference) [code: `Snapshot::changed`]:
+  - Set by the pour (Typst's lines), every drawn shape saved, and a place, font or line differs:
+    the saved placing is shown and a choice is offered, to keep it or fit anew. If its font
+    cannot be found unchanged, the fresh placing is shown and only fitting anew is open.
+  - Set by the simple placer, or a diary with no drawn shapes: the difference is only reported.
+  - Only the rules' name or the program differs: only reported.
+  - The PDF export command uses a differing saved placing of the first kind without asking.
+- A part the opening code does not understand: refused (strict manifest, trailing bytes, an
+  unknown journal record). It does not survive. [code] The inner levels of the retained import
+  evidence are an exception (corrected 2026-12-10 by cross-check): an unknown field there is read
+  past with no word, the package opens, and the next save writes the evidence without it
+  [code: verity-package source_import.rs; package card 1, L188].
 - Sizes measured on verity-shell/tests/fixtures/diary-v2 "Antonio-tabs": package 1337 bytes;
   journal copy 1092 bytes; page diary 3803 bytes. [code]
 
@@ -328,11 +341,16 @@ What a crash leaves at each probe point is asserted by the crash matrix test (L8
 - Newer engine, L66 lists: the per-page and per-object journal copies and the page diary are
   saved as side files, never inside the package. On open the journal copy is compared and the
   package's journal wins ("Opened from the saved project journal."); the diary is compared
-  with a fresh composition and a difference becomes a choice offered to the person. [code]
+  with a fresh composition. A difference becomes a choice offered to the person only for text set
+  by the pour; for the simple placer it is only reported (corrected 2026-12-10 by cross-check).
+  [code]
 - Newer engine, L48: retained import evidence (from the PDF importer) is carried inside the
   package with its own seal; a changed payload is refused at open (test
-  retained_source_import_is_self_contained_and_a_changed_payload_is_refused). Not read by the
-  engine's replay; used by the shell's import and export paths. [code, test]
+  retained_source_import_is_self_contained_and_a_changed_payload_is_refused). That holds where
+  the seals were not made again: the one beside the payload, its copy in the manifest, and the
+  manifest's own; none is keyed (corrected 2026-12-10 by cross-check). Not read by the engine's
+  replay; used by the shell's import and export paths. [code, test]
 - Older system, L66: not found as saved per-page lists (looked in the persistence module list
-  of files). L48: no extra data on objects; every saved struct refuses unknown fields (card G,
+  of files). L48: no extra data on objects; every saved struct of the document refuses unknown
+  fields, though not every file beside it does (corrected 2026-12-10 by cross-check; card G,
   LESSON_DOCUMENT_G.md, L48). [note]

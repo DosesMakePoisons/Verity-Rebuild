@@ -1,6 +1,5 @@
 Questions not fully answered: L84 deleted or earlier values in the checkpoint (item 5) and
-edit-maker names (item 6); no ledger open/closed status was read through
-tools/ledger_sweep.py (the status column is quoted instead).
+edit-maker names (item 6).
 
 # Lesson card Q: the clean copy, and two copies of one document
 
@@ -110,11 +109,14 @@ Older system, one package opened twice (pubapp-doc):
    package was refused until hand deletion) and P8-653 (a cleanly closed Windows package kept
    its claim file and every open off Windows refused it). Both rows describe the claim as a
    file whose existence is the claim; the code now says the old refusal kind "is constructed
-   by nothing since the claim became a lock". Status column reads SHOULD FIX for both; open
-   status not read through the sweep. [note] [code] Catching test: the two tests above by
-   their doc comments; the rows name no test I read.
+   by nothing since the claim became a lock". Both SHOULD FIX; both open per the sweep, which
+   lists a code closure signal for P8-653 only. [note] [code] (corrected 2026-12-05 by
+   cross-check) Catching test: the two tests above by their doc comments; the rows name no
+   test I read.
 5. P8-436: three package tests leaked their scratch root and collided on reused process ids,
-   answered 409 "destination already exists". Status column SHOULD FIX. [note]
+   answered 409 "destination already exists". SHOULD FIX; not on the sweep's open list; the
+   row is in the ledger's closed section and says CLOSED 2026-09-17. [note] (corrected
+   2026-12-05 by cross-check)
 
 Older system, two writers on one open document (pubapp-harness, browser and server):
 6. Every change must name the revision it was made against; a change naming another revision
@@ -135,16 +137,20 @@ Older system, two writers on one open document (pubapp-harness, browser and serv
      revision and applied a splice computed against text another door had changed, landing
      mid-word. Caught by the audit's execution; the closing test named above for splices.
      [note]
-   - P8-180 (SHOULD FIX): undo and redo skipped the refusal path, so a stale-revision refusal
-     reached the console unhandled. The row says a stale refusal could not be manufactured
-     from the driver; a refusal seam was added for that (DC-69). [note] [code]
-   - P8-594 (SHOULD FIX): a door that rolls back a refusal still moved the revision and
-     journal, so the tab's queued gestures became stale. [note]
-   - P8-596 (SHOULD FIX): copy furniture named the wrong revision after its first await and
-     stopped at the third group member. [note]
-   - P8-477 (SHOULD FIX): after a stale reply reverted a block another writer moved, the next
-     ack stamped the server's digest onto the reverted text. [note]
-   Catching test for P8-180, P8-594, P8-596, P8-477: none read; status by the column only.
+   - P8-180 (SHOULD FIX, closed): undo and redo skipped the refusal path, so a
+     stale-revision refusal reached the console unhandled. The row says a stale refusal could
+     not be manufactured from the driver; a refusal seam was added for that (DC-69). Not on
+     the sweep's open list; the row is in the ledger's closed section and says closed
+     2026-08-15. [note] [code] (corrected 2026-12-05 by cross-check)
+   - P8-594 (SHOULD FIX, open per the sweep): a door that rolls back a refusal still moved
+     the revision and journal, so the tab's queued gestures became stale. [note]
+   - P8-596 (SHOULD FIX, open per the sweep): copy furniture named the wrong revision after
+     its first await and stopped at the third group member. [note]
+   - P8-477 (SHOULD FIX, closed): after a stale reply reverted a block another writer moved,
+     the next ack stamped the server's digest onto the reverted text. Not on the sweep's open
+     list; the row is in the ledger's closed section and says CLOSED 2026-09-17. [note]
+   Catching test for P8-180, P8-594, P8-596, P8-477: none read. P8-586 is likewise in the
+   closed section and not on the sweep's open list. (corrected 2026-12-05 by cross-check)
 10. A data-merge run owning the document refuses opening and reads ("a merge run owns the
    document"). [code]
 

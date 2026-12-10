@@ -131,10 +131,16 @@ The order of sums:
   rounded to whole units on their own and the roundings added up along the line [note: commit
   message]. Since then the placer adds every advance exactly as parts of a unit, rounds each
   left edge once, and starts again from nothing at each line and at each tab stop; the placer's
-  rules number moved to 5 [code, note: `distributor.rs`]. Measured on one imported magazine
-  page against its source PDF: largest distance of a left edge from the source fell from 23
-  units to 8; lines matching the source to the unit went from 2 to 9 of 98 [note: commit
-  message]. Tests: `the_parts_of_a_unit_are_added_up_along_a_line_and_each_edge_rounded_once`,
+  rules number moved to 5 [code, note: `distributor.rs`]. "The placer" in this card is the
+  distributor, `verity-engine/src/distributor.rs`. The separate crate `verity-placer` has no rules
+  number, and no other crate depends on it at this commit (corrected 2026-12-10 by cross-check)
+  [code: every manifest]. Measured on one imported magazine page against its source PDF: largest
+  distance of a left edge from the source fell from 23 units to 8; lines matching the source to
+  the unit went from 2 to 9 of 98 [note: commit message]. The 9 held at that commit only. Later
+  commits on main the same day give 98 of 98 (e19e4c9ec), 111 of 111 (57b934a97) and 113 of 113
+  (45485c3e6); each says no gate and no review had passed over it (corrected 2026-12-10 by
+  cross-check) [note: commit messages]. Tests:
+  `the_parts_of_a_unit_are_added_up_along_a_line_and_each_edge_rounded_once`,
   `spacing_that_falls_between_units_is_added_up_along_a_line`, `each_line_adds_up_from_nothing`
   (verity-engine `tests/spacing.rs`): letters 400 and a third wide land at 0, 400 and 801
   [test]. Ledger row: none found (searched "exact sums", "rounded once", the rules number).
@@ -186,7 +192,9 @@ Two machines (operating systems or processors):
   docs, ledger). Its gate runs only on this Windows machine [code: `VERIFY.bat`].
 
 Two compilers or targets:
-- Older system, native x86-64 against wasm32 (2026-08-25, commit 3132857b7): the layout digest
+- Older system, native x86-64 against wasm32 (first run 2026-08-24, commit 086c13bac, from a
+  scratch folder; rebuilt in the tree 2026-08-25, commit 3132857b7; dates corrected 2026-12-10 by
+  cross-check): the layout digest
   of the default fixture was identical, 0 bits different, under the same engine identity
   [note: `PUBAPP_PLATFORM_CONTRACT.md`; `spikes/wasm-twin`]. Found by a spike run by hand, not
   by the gate [code: `VERIFY.bat` names no wasm step]. The note says this rules out a
@@ -291,8 +299,11 @@ An answer saved under an earlier number, and what the author saw:
   added no diary test [note: 249e60501 file list].
 
 Other geometry numbered this way:
-- Newer engine, text placement: the placer's rules carry a name and a number, now 8, put into
-  every placement's label; `compare_labels` names an ingredient whose version changed [code:
+- Newer engine, text placement: the placer's rules (the distributor's, not those of the crate
+  `verity-placer`; see L106) carry a name and a number, now 8, put into the label of every
+  placement it makes. Text set through Typst carries another rules name, "Typst positions and
+  authored line box version 2" (corrected 2026-12-10 by cross-check) [code: `saved_pour.rs`].
+  `compare_labels` names an ingredient whose version changed [code:
   `distributor.rs`]. Raised from 1 to 8 between 2026-11-17 and 2026-11-21: 3 for quarter-EMU
   widths and heights (2629da342), 5 for exact sums along a line (b11fe7812), 6 for a line start
   between units (e19e4c9ec), and others for spacing, hanging and joined letters [note: the

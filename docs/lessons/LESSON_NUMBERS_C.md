@@ -60,7 +60,10 @@ Newer engine `PictureRotation` [code]:
   and casts to a whole number, then makes the angle; an out-of-range result is dropped
   [code: `picture_panel.rs`].
 - The off-axis work folds the angle into a quarter turn plus a remainder by floor division,
-  so negative angles fold the same way as positive ones [code: `coefficients`].
+  so negative angles fold the same way as positive ones [code: `coefficients`]. The floor
+  division is taken after adding half a quarter turn, so the angle goes to the nearest quarter
+  turn (ties up) and the remainder runs from minus 45 degrees inclusive to plus 45 exclusive
+  [code: `coefficients`] (corrected 2026-12-05 by cross-check; shape card 2, L109).
 
 Older system:
 - `Rotation`: 3,600 and above is **refused** with an error naming the value; there is no

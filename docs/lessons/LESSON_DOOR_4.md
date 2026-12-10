@@ -221,7 +221,11 @@ Old words used below, each given once:
 - What changed, as a list: each change's reply carries the accepted command's own statement of
   what it invalidated, declared per command in `pubapp-doc`; the window keeps a composed page
   when the command says layout and geometry did not move (P8-153) [note: `projectP6Document`
-  comment]. Absence is read as "layout moved" [note].
+  comment]. Absence is read as "layout moved" [note]. That statement steers one part only of the
+  held page's key, the layout revision. The key at this commit has two more: the server's
+  fingerprint of the document, and which what-if layout is active (corrected 2026-12-10 by
+  cross-check) [code: `publicationKey` in `state.js`; test: `B1b: a
+  publication key has three parts, and two comments say so`, `harness.test.mjs`].
 
 ### Newer engine: binding
 
@@ -244,7 +248,10 @@ Old words used below, each given once:
 - A placing is kept with what it was placed from (the chain's text and its change count, and
   the frames with their rectangles), and a showing refuses a placing that does not match its
   own view, "so a placing made for an older text or older frames is never drawn" [note:
-  `showing.rs` header].
+  `showing.rs` header]. That is not the whole of what a placing depends on: the fonts, the default
+  look, the language and settings, and which placer set it are not compared. They were held to be
+  fixed for a session (corrected 2026-12-10 by cross-check) [code: `PlacedFrom`; placement card
+  2, L157].
 - The page diary names the journal it observed by project id and the journal's last seal;
   two entries are compared only when page and seal agree, else the answer is "different
   journal" [code: `belongs_to`, `compare`]. A diary for an earlier save is reported as "The
@@ -350,7 +357,11 @@ text says.
   name is given in the record.
 - Native window over the older system, P8-747 (open per the sweep, SCOPING), item 3: a held
   page texture is keyed by its page's place alone and carries no revision, so the first edit
-  path "will keep showing the old texture while the worker rebuilds" [note]. None caught it.
+  path "will keep showing the old texture while the worker rebuilds" [note]. The row was written
+  before this window could edit. At this commit the key is the same, but an accepted edit drops
+  every held picture, so an empty page is shown and not the old one (corrected 2026-12-10 by
+  cross-check) [code: the `Editing` step in `model.rs`]. The row was not closed. Held by
+  `native_worker_selection_type_backspace_history_and_save_share_the_authored_owner` [test].
 
 ### Things found by their place in a list
 

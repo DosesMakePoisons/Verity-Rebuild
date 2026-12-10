@@ -18,7 +18,9 @@ Date: 2026-12-04. Seer card for the Verity rebuild, Numbers part. Facts only; no
   byte-for-byte the evidence patch. The `cad.rs` rebuilt from the patch matches `cad-input`.
   Its spike sources match the worktree's.
 - **Whole or not:** whole for the patch. Every file the patch changes is present, in all three
-  crates. Not whole for the prototype as a project: the rest of the repo on H: was not seen.
+  crates. Not whole for the prototype as a project: the rest of the repo on H: was not seen. A
+  note names a test file and a window file there that the patch lacks (L26; corrected 2026-12-10
+  by cross-check).
 - **Notes not found:** I did not find the "nested CAD detail pages" proposal or the R10
   child-page prototype report (2026-11-22). Looked by file name (r10, nest, detail, child, cad)
   across `verity-builds` (skipping npm-cache and the publication corpus), and by text
@@ -222,7 +224,11 @@ How the engine's "from parent" method works [code]:
 ## L26. Tests, what each caught, and what no test caught
 
 Tests on the nesting code [code; test]:
-- **`cad.rs`:** no unit tests in the file, and no file under `verity-engine/tests` uses it.
+- **`cad.rs`:** no unit tests in the file, and no file under `verity-engine/tests` uses it. This
+  holds for the C: copy only (corrected 2026-12-10 by cross-check). A note outside the repository
+  lists, in the original on H:, a test file `verity-engine/tests/cad.rs`, a window file
+  `verity-shell/src/native/cad_view.rs` "and others". What those tests hold was not seen [note:
+  `CHATGPT_COMPOSER_BRIEF_REWRITE_2026-11-22.md`].
 - **`cad_prototype.rs`:** one test, "the sealed detail payload belongs to one publication
   revision". It saves a book with **no detail pages**.
   - Flipping one seal byte gives "metadata" on open.

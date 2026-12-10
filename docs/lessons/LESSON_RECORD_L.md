@@ -165,12 +165,19 @@ Older system:
   CommandService::apply and so disagreeing with open, or panicking at reversal.rs unreachable
   [note: P8-583, CLOSED 2026-10-03 at ec5b614]. Catching test names: not found in the row text
   read.
-- Importers: the IDML, docx and PDF imports, the scan accept and the merge run each open their
-  own transaction around commands they have already judged, so their records are ordinary
-  commands sharing one transaction id; no maker field names the importer [note: commit
-  c8ece28df message, P8-587; code: JournalRecordWire has no maker field]. Whether reopening
-  re-runs an older import: not found; replay applies the recorded commands under their
-  recorded ids [note: P8-583].
+- Importers: the IDML, docx and PDF imports, the scan accept and the merge run each open
+  their own transaction (IDML inside apply_plan; docx, PDF, scan and merge in their harness
+  routes; docx and PDF open a second one for the overflow pages, append_import_flow, door
+  card 5; the merge run one per row), then apply each command one at a time through
+  DurableDocument::apply, which judges it as it is applied (IDML records a refusal as a loss
+  and goes on; docx, PDF and scan stop at the first refusal, door card 5) [code:
+  pubapp-import idml/apply.rs apply_plan, docx.rs apply; pubapp-harness routes/assets.rs,
+  scan.rs, merge.rs] (corrected 2026-12-05 by cross-check: commit c8ece28df's phrase
+  "commands it has already judged" is not borne out by that code). Their records are
+  ordinary commands sharing one transaction id; no maker field names the importer [note:
+  P8-587; code: JournalRecordWire has no maker field]. Whether reopening re-runs an older
+  import: not found; replay applies the recorded commands under their recorded ids [note:
+  P8-583].
 - Script / add-on / outside-number makers: not found (looked in JournalRecordWire, the
   minted-kinds list, the P8-583 and P8-767 rows).
 
@@ -193,7 +200,9 @@ Older system:
   overflow-checks setting found in Cargo.toml files. P8-767 (SHOULD FIX; listed open by
   tools/ledger_sweep.py on 2026-12-05; repair on main at a934f718a: the command service
   checks the transaction counter, and refuses at the maximum, only where undo or redo
-  mints a reversal, where a prepared asset edit opens its group, and in one replay path;
+  mints a reversal, where a prepared asset edit opens its group, and where a rescue restore
+  mints a new group (mint_rescue_transaction, persistence/rescue_file.rs; corrected
+  2026-12-05 by cross-check);
   opening an ordinary transaction still adds one with no check [code: command/service.rs;
   corrected 2026-12-05 after door card 3]): a checksum-valid journal whose
   transaction is the u32 maximum opened, then undo panicked (before the repair) "attempt to
@@ -213,8 +222,20 @@ Newer engine:
 - Page diary (verity-witness page_diary.rs): the page as placed, in the witness's own spelling,
   naming the journal seal it observed [code]. Published separately after the package; on
   opening compared with the reopened layout; statuses Current, Missing, Stale, Damaged, Changed
-  (a list), Unavailable [code: diary.rs]. The journal replay wins; the diary is reported, never
-  used to build [code, crate doc].
+  (a list), Unavailable [code: diary.rs]. The journal replay wins for the document itself; the
+  diary never changes words, marks, pages or frames [code, crate doc]. But it is used to build
+  the placing of text set by the pour (Typst's lines), since 2026-11-23 (corrected 2026-12-10 by
+  cross-check; the first version said it was never used to build) [code: `saved_pour.rs`,
+  `new_engine.rs`; text card 2, L132]:
+  - On opening, if any saved place, font or line differs from the fresh one and every drawn
+    shape was saved, the saved placing is rebuilt and shown first, and the author is asked to
+    keep it or fit the document anew. Until then edits and saving are refused.
+  - If he keeps it, the saved placing goes into the journal as an edit. From then on that text
+    is built from it, as long as its words, marks and frames are unchanged.
+  - The PDF export command, which opens a save with no window, uses a differing saved placing
+    at once and asks nothing.
+  - For text set by the simple placer, and for a diary with no drawn shapes, a difference is
+    only reported, and the fresh placing is used.
 - Faults from disagreement: none found in the ledger rows read.
 Older system:
 - Retention set (figure placements) sits beside the journal and is reconciled at open, "from

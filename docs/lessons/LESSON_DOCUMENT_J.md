@@ -88,6 +88,11 @@ Old words used below, given once:
     "package-bytes-missing"; package copy with other bytes: `Altered`, also blocking [code:
     `asset_record` in `figure_checks.rs`; test
     `p6::missing_package_bytes_block_export_without_moving_the_layout`].
+    - Only a file that goes while the document is open comes to this (corrected 2026-12-10 by
+      cross-check). If any listed picture's file is gone from the save's folder at opening, the
+      whole save is refused, whether a page uses the picture or not [code: `read_manifest` in
+      `pubapp-doc/src/package.rs`; test `a_missing_package_copy_refuses_the_open_by_name`,
+      `tests/asset_fixture.rs`]. A file with other bytes does open.
   - Fault: the package copy's bytes were once never re-hashed after open, so a swapped
     picture passed every check. Row **P8-53**, CLOSED 2026-08-04 by adding `PackageState`
     [note]. Row **P8-54** (CLOSED 2026-08-04): the manifest reader let two lines with one id
@@ -145,7 +150,10 @@ Old words used below, given once:
   Full-quality output (export) refused a picture whose original could not be verified, even
   when a preview was carried; the screen fell back to a carried or local preview [code:
   `verified_original`, `fallback`; test, in module `verity_shell::native::new_engine::tests`,
-  `native_pictures_keep_their_storage_choices_geometry_and_witness_across_save_as`].
+  `native_pictures_keep_their_storage_choices_geometry_and_witness_across_save_as`]. With no
+  preview either, it fills the frame with a pattern that means missing (corrected 2026-12-10 by
+  cross-check) [code: `Pictures::draw`; test, in `native/words.rs`,
+  `a_picture_with_no_image_fills_its_frame_with_the_missing_pattern`].
 - **One picture in several places.** One stored blob, but a separate picture record per
   place, each with its own full input [code: `PictureInput`]: frame rectangle, crop, pixel
   size, digest, original (embedded, linked or both, with path), preview choice, colour

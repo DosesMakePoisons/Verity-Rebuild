@@ -321,7 +321,13 @@ Refusals, in the window's own words:
 - Older system: export tests read the PDF with Poppler's tools, for text and fonts [test:
   `pubapp-harness/src/tests/acceptance_stage6iib.rs`]. No test checks a combined, inset or
   flattened outline against a second tool.
-- Older system: the composer is Typst; no test compares an outline with Typst. Not found.
+- Older system: the composer is Typst. One test compares letters with Typst's own outlines
+  (corrected 2026-12-10 by cross-check; the first version said none did):
+  `the_fixtures_words_render_through_their_font_as_their_own_outlines_and_poppler_is_silent`, in
+  the same file. Two pages are exported twice, once as real letters and once as Typst's outlines.
+  Poppler draws both, and at most 8 pixels in 1,000 may differ after a slight blur. It passes over
+  itself where Poppler is absent [test]. For a drawn shape's outline (pen, combining, inset) no
+  such test was found, and Typst does not draw those.
 
 ### Faults on geometry not in cards C, G and H
 

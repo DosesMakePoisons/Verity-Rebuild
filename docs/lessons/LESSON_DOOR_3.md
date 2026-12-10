@@ -206,8 +206,11 @@ Faults that made trial and real change differ:
 - Test: `native_pictures_keep_their_storage_choices_geometry_and_witness_across_save_as`, in
   module `verity_shell::native::new_engine::tests` [test]. No fault making this preview and the
   Update differ was found (searched the ledger for picture preview rows).
-- `verity-layout/src/preview.rs` holds a provisional layout of one region shown before the
-  settled one. It previews drawing, not a change to the project, and is outside this card.
+- `verity-layout/src/preview.rs` holds a provisional layout of one region, made to be shown before
+  the settled one. It previews drawing, not a change to the project, and is outside this card. At
+  this commit no route of the program reaches it: every session the program opens has a Typst
+  composer, and the one path that asks for a preview is taken only without one. Its tests still run
+  (corrected 2026-12-10 by cross-check) [code: `place_by_route`; text card 5, L145].
 
 ## L94. What a trial answered, and what bound it to the state it was made on
 

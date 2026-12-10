@@ -12,6 +12,12 @@ extend-ignore-re = [
     "FALS-BROWSER\\.md",
     "an_applys_geometry_\\w+",
     "wrap, rotat, turn",
+    "a_scoped_reply_reports_the_storys_overflow_\\w+",
+    "a_flate_stream_inflates",
+    "8CB92BA72F3D8DD7",
+    "unparseable_fill",
+    "a_run_the_probe_mis_estimates_\\w+",
+    "indent, first_byte, continu",
 ]
 
 [default.extend-words]

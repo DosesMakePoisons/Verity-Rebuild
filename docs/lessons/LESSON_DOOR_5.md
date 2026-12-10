@@ -247,7 +247,9 @@ Faults that followed, older system:
 - P8-353: the docx and PDF doors met an open typing burst and were refused as a malformed
   request; open per the sweep, not reproduced at the row's own reading and no test drives it.
 - P8-195: a second IDML import refused every frame ("frame 0: story idml-0 already exists").
-  "Closed 2026-08-16 (0762770)"; the catching test's name is not given in the row text read.
+  "Closed 2026-08-16 (0762770)"; the row gives no test name. The test is
+  `a_second_import_mints_story_ids_the_document_does_not_already_hold` (`pubapp-import`,
+  `src/idml/tests.rs`; corrected 2026-12-10 by cross-check) [test].
 - P8-438: importers mint the same block ids in each story, and the PDF export merged two stories
   into one element. "CLOSED 2026-09-18"; tests
   `two_stories_sharing_a_block_id_keep_their_own_text_role_and_element`,
@@ -256,7 +258,9 @@ Faults that followed, older system:
   sweep. P8-570, P8-572, P8-573 (IDML swatch names, placed pictures, tables) and P8-191 (wrap
   not read): open per the sweep; each is a loss of what the file held, none caught by a test.
 - P8-243: the window's library import was refused after its first entry. "Closed 2026-08-15
-  (0f0afcf)"; the catching test's name is not given in the row text read.
+  (0f0afcf)"; the row names no test. The scan test
+  `every_durable_write_through_records_its_undo_growth` holds the fix by reading the source; no
+  test runs the import itself (package card 3, L195; added 2026-12-10 by cross-check) [test].
 
 ### Newer engine
 

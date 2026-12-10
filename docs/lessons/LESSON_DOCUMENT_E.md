@@ -122,8 +122,10 @@ container holding pages [code].
 - Ids [code]: unsigned 32-bit counters per kind in IdMinter. Pages, frames, chains, shapes and
   most kinds are raised by plain addition with no check. The workspace release profile does
   not turn overflow checks on, so in a release build the count wraps; in a debug build it
-  panics [code: ids.rs, Cargo.toml]. Only the transaction counter is checked and refused at
-  its limit (error; P8-767; test
+  panics [code: ids.rs, Cargo.toml]. Only the transaction counter is ever checked, and only
+  where undo or redo mints a reversal, a prepared asset edit opens its group, or a rescue
+  restore mints a group; opening an ordinary transaction (begin_transaction) still adds one
+  with no check (door card 3; corrected 2026-12-05 by cross-check) (error; P8-767; test
   `p8_767_exhausted_reversals_preserve_the_minter_and_service_state` in command/service.rs)
   [code, test]. No test reaches the page or frame limit
   [not found in pubapp-doc/tests or src].

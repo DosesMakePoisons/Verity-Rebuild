@@ -173,6 +173,10 @@ holds the cause, the length, the double and the distance in units as a double [c
   (`spacing.rs`, used by `Exact::rounded`); `TAB_STOP_ROUNDING` Down and
   `LINE_HEIGHT_ROUNDING` Up (`distributor.rs`); `WIDTH_ROUNDING` Nearest
   (`verity-fonts/src/width.rs`, which holds its own copy of the whole-number division).
+  - "Every caller" of the line height rounded up is the distributor alone, the engine's own line
+    breaker. The main path, where Typst breaks the lines, works its line box in `line_box`
+    (`verity-layout/src/pour.rs`): four fifths and seven fifths of the largest size, each rounded
+    to the Nearest unit through `Exact::rounded` (corrected 2026-12-10 by cross-check) [code].
 - `Exact::rounded_down`: always Down [code].
 - Outward rounding with floor and ceiling written by hand, not through `Rounding`:
   wrap contours in `text_wrap.rs` (left edge down, right edge up) and the rotated picture

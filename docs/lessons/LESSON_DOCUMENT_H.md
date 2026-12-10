@@ -286,7 +286,7 @@ Old words met in this card:
 - Older Transform: built to store the combined matrix as the document truth (DC-21) but unused
   [code, note].
 - Newer picture: stores rectangle and rotation; the turned outer box is derived by `place`,
-  snapped outward to the grid, and its evaluator is versioned (ROTATION_EVALUATOR = 1, "Keep
+  snapped outward to the grid, and its evaluator carries a version number, 1, never raised ("Keep
   replay stable") [code]. Numbers: a 45 degree turn of a 10 by 10 unit square at -5, -5 gives
   edges -8, -8, 8, 8; a quarter turn of a 9 by 10 rectangle gives -6, -5, 5, 5 (not centred);
   one nanodegree on a 4e12 by 2e12 unit rectangle widens the box by 18 and 35 units [test:
@@ -303,9 +303,12 @@ Old words met in this card:
 
 - P8-199 (older, closed at 98e1594): a move from x = 0 to x = -0.0 was taken as a change: one
   revision, one journal record and one undo step spent, state hash unmoved. Trap: the no-op
-  test compared raw bits while the hash compared canonical bits. Caught by review, not a test;
-  now held by a_rect_built_at_negative_zero_holds_canonical_zero and
-  a_negative_zero_that_bypassed_the_constructor_still_compares_equal [note].
+  test compared raw bits while the hash compared canonical bits. Raised by the full-code audit
+  of 2026-08-13, observed and measured there; no test caught it before. Now held by
+  a_rect_built_at_negative_zero_holds_canonical_zero,
+  a_negative_zero_that_bypassed_the_constructor_still_compares_equal and
+  a_zero_to_negative_zero_rect_is_the_no_op_the_hash_says_it_is [note: ledger row P8-199]
+  (corrected 2026-12-05 by cross-check).
 - P8-541 (older, open): a shape with a turn, opacity or blend is drawn as one group, so its
   declared overprint is written knocking out; "a state set around a turned group would reach
   its picture". Held as a named loss by

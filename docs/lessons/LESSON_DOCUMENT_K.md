@@ -125,7 +125,7 @@ Old words used here, given once:
    - The values: a CSV dataset kept in a `data/` sidecar beside the package, never in the
      state hash [code: merge.rs module doc]. Every value is text; no type inference and no
      locale numbers, on purpose [code: module doc of `pubapp-import/src/csv.rs`]. Bounds:
-     2 MB input and 500 rows; above either is an error, nothing clipped [code:
+     2 MiB (2,097,152 bytes) and 500 rows; above either is an error, nothing clipped [code:
      `MAX_CSV_BYTES`, `MAX_CSV_ROWS`]. A column named "variant" is reserved to pick a design
      [code: `binding_json`].
    - Unit, uncertainty, significant figures, power of ten: none; values are text [code].
@@ -233,6 +233,9 @@ No formula or expression language was found: no hit for formula or expression in
      "apparatus-did-not-settle" [code; test:
      `a_list_that_will_not_settle_keeps_its_last_generation`]. A pinned locator column was
      added so a settle needs one step [code: doc of `LocatorColumn`; note: triage, probe X-6].
+     That one step was expected and never shown: no test or program ran a settle on placed pages,
+     and every caller in the tree hands back made-up page numbers (corrected 2026-12-10 by
+     cross-check) [test: every caller of the settle functions; placement card 3, L161, L162].
      `trial_settle` runs the whole settle on a throwaway copy [test:
      `a_trial_settle_does_not_touch_the_document`,
      `a_trial_settle_reports_an_oscillation_a_single_pass_could_not_see`].
@@ -275,13 +278,14 @@ No formula or expression language was found: no hit for formula or expression in
    - Missing input: a placeholder with no matching column passes through untouched; the
      binding report marks it unbound and lists unused columns [code: `substituted`,
      `binding_json`; test:
-     `substitution_replaces_known_names_and_leaves_the_rest_verbatim`]. The run has no
-     refusal of its own for an unbound placeholder: the name stays in the row's text as
-     written, and the binding report is the only place that flags it [code: merge.rs,
-     searched for bound, unbound, missing and refus]. A row is refused only when its export
-     refuses, and is then reported by name while the run goes on [note: merge.rs module
-     doc]. Whether an export refuses text that still holds a placeholder: not found
-     (searched merge.rs; the export's checks were not read for this).
+     `substitution_replaces_known_names_and_leaves_the_rest_verbatim`]. Corrected
+     2026-12-10: the first version said the run never refuses. Before it starts any row, the
+     run collects every placeholder, in text and in figure alt, that has no column of that
+     name. If there is one, it refuses the whole run with a 409 whose words are "the document
+     binds", the names in braces, then "and the dataset has no such column" [code: `p6_merge`
+     in `pubapp-harness/src/routes/merge.rs`; script card 3, L186]. A document with no
+     placeholder is refused as binding nothing [code]. After that, a row is refused only when
+     its export refuses, and is reported by name while the run goes on [note: merge.rs doc].
    - Answer saved: the outputs and a run record go to a `merge/` sidecar; the document is
      walked back [code].
    - Faults: P8-351 (SHOULD FIX as written): the walk-back counted undo items rather than

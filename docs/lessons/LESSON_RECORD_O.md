@@ -181,16 +181,27 @@ Older system:
   approvals of the repository's own gate work, bound to one commit. [note] For document export
   approvals, the glossary says an approval speaks for an engine, not for a commit (DC-107),
   and the code checks it against a basis of state and engine. [note] [code]
+  - The engine part of that basis still holds the program's source commit, and is compared whole.
+    So every build from a new commit makes all approvals stale though the engine is unchanged, and
+    two different uncommitted trees on one commit compare equal, both marked "-dirty". The
+    engine part also holds each font's licence and its five permissions. DC-107
+    (2026-08-19) ruled that this stamp be kept but not checked; that part was not built
+    (corrected 2026-12-10 by cross-check) [code: `verified_approval`, `identity_json`; note:
+    DC-107 in the full ledgers; script card 2, L183].
 - A change recorded with no state move: P8-199, a geometry set to negative zero on a shape at
   zero was taken as a change (revision advanced, a journal record spent) while the state hash
   did not move. Tests named on the row include
   a_zero_to_negative_zero_rect_is_the_no_op_the_hash_says_it_is and
   a_rect_built_at_negative_zero_holds_canonical_zero. [note]
 - Altered accepted as unchanged: P8-36, the state hash missed templates, so a changed template
-  gave an identical hash; caught by the census that every persisted template field changes
-  the reopened document (every_persisted_template_field_changes_the_reopened_document, in
-  pubapp-doc tests/template.rs). [note] ST-32: the composition input identity hashed justify
-  and hyphenate, the state hash did not, so two documents differing only there hashed alike.
+  gave an identical hash. No test caught it: it was found while writing missing undo rows for
+  P8-18, because minting a template moved no hash [note]. The test
+  every_persisted_template_field_changes_the_reopened_document (pubapp-doc tests/template.rs)
+  had passed on its 18 rows while the hashes were identical; the hash check was added to each
+  row afterwards. It has 31 hand-written rows now and does not cover every field: see package
+  card 3, L199 [test; corrected 2026-12-10 by cross-check].
+- ST-32: the composition input identity hashed justify and hyphenate, the state hash did not,
+  so two documents differing only there hashed alike.
   [note] Test named on the row: every_typography_field_moves_the_state_hash. [note]
 - Untouched refused as altered: not found (searched the ledger for seal, checksum, digest,
   state hash, stale).

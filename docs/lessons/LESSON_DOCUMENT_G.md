@@ -262,8 +262,12 @@ old step is not a whole number of units. Newer engine: `Length`, already 50,800 
   Fault P8-89 (closed by C9): radius 200 on a 100 by 80 box exported as a full ellipse in
   SVG and a rounded rectangle in the preview; caught by
   `an_over_large_radius_is_stored_as_asked_and_painted_capped` (`pubapp-doc/src/render.rs`)
-  [test + note]. PDF export draws the corners as Bezier quarters with the circle constant
-  0.5522848, an approximation made at export only [code: `pdf_shading.rs`].
+  [test + note]. PDF export: a plain shape goes out as SVG with rx and ry (the painted radius,
+  three decimals) and the outside library svg2pdf makes the curves [code: `render/shape.rs`,
+  `routes/export.rs`]. Only where a gradient wash fills a shape or a picture is clipped to it
+  are the corners drawn as Bezier quarters with the circle constant 0.5522848, at export only
+  [code: `lay_edge` in `pdf_shading.rs`, `pdf_raster.rs`] (corrected 2026-12-05 by
+  cross-check; shape card 4, L118).
 - **Outline (path)**: one or more subpaths, each a start point and segments that are only
   **line** or **cubic Bezier**, plus a closed flag; filled even-odd [code: `PathSegment`,
   `Subpath`, `PathOutline`]. "Quadratics, arcs and the shorthand forms all reduce exactly to
@@ -300,10 +304,13 @@ old step is not a whole number of units. Newer engine: `Length`, already 50,800 
   is stored. A wrap contour is a polygon computed for line placement, not stored [code:
   `WrapContour`].
 - **PDF import**: a plain filled, unclipped, unturned rectangle in a known colour becomes a
-  shape; any other vector graphic, including a circle or curve, is kept as a **picture made
-  by rendering it** (a raster), so its vector form is not in the document [note + code:
-  `pdf_import/paint.rs`]. Vector paint in page content the decoder does not reach is
-  reported as "Source decoding omits vector paint" [code: `pdf_import/audit.rs`]. Ledger
+  shape; a form (which may hold circles or curves) is kept as a **picture made by rendering
+  it** (a raster), so its vector form is not in the document [note + code:
+  `pdf_import/paint.rs`]. A path painted directly in page content that is not exactly one
+  rectangle operator (any move, line or curve) is marked "other" by the reader and becomes no
+  graphic at all, neither shape nor picture [code: `pubapp-import/src/pdf/graphics.rs`]; such
+  unpaired path paint is reported as "Source decoding omits vector paint" [code:
+  `unpaired_paint` in `pdf_import/audit.rs`] (corrected 2026-12-05 by cross-check). Ledger
   P8-775 (open): those pictures are made by an outside program (`pdftocairo`) [note]. Ledger
   P8-774 (open, MUST FIX): text inside a form kept as a picture is lost unnamed when the form
   paints no pixel [note]. The source's own drawing is kept beside the document (L48) and used
@@ -313,10 +320,15 @@ old step is not a whole number of units. Newer engine: `Length`, already 50,800 
 
 ### Older system (pubapp)
 
-- **Not found on objects.** No field carries importer or add-on data. Every saved struct
-  refuses unknown fields, and since P8-641 every saved enum arm with a body does too [note +
-  code: `deny_unknown_fields` in each `pubapp-doc/src/kinds/*.rs`]. A key stated twice is
-  refused (P8-646, closed) [note].
+- **Not found on objects.** No field carries importer or add-on data. Every saved struct of the
+  document itself (checkpoint, journal and their parts) refuses unknown fields, and since P8-641
+  every saved enum arm with a body does too [note + code: `deny_unknown_fields` in each
+  `pubapp-doc/src/kinds/*.rs`]. A key stated twice is refused (P8-646, closed) [note].
+  - This is not so for files kept apart from the document (corrected 2026-12-10 by cross-check)
+    [code]. The library file of styles and colours is read as a general tree. The fonts folder's
+    list reads past a field it does not know. A named window arrangement in the settings file is
+    kept whole, unread. Approval, review, delivery and merge records are read as general trees
+    too. Package card 1, L188, says what becomes of an unknown field in the first three.
 - The IDML import keeps nothing it does not model: it counts what it drops by kind (`LossKind`
   in `pubapp-import/src/loss.rs`) and the counts go into the import's reply, not onto
   objects [code]. The IDML round-trip proposal is a draft and does not authorise a writer
@@ -343,6 +355,12 @@ old step is not a whole number of units. Newer engine: `Length`, already 50,800 
   `PdfGraphicPlacement`]. It also holds a seal of that shape's or picture's input as
   imported [code]. Saved as JSON inside the package, at most 64 MiB, under package version
   3, and sealed; a changed payload is refused [code: `verity-package/src/lib.rs`].
+  - That check finds a change only if the seals were not made again (corrected 2026-12-10 by
+    cross-check) [code]. The payload's seal stands beside it and in the manifest, and the manifest
+    has a seal of its own. No secret key is in any of them. With all three made again, a changed
+    payload opens if it still parses and passes its own validity check.
+  - An unknown field is refused in the outer levels only. In the inner ones it is dropped without
+    a word and is gone at the next save (package card 1, L188).
 - **Save**: survives save and reopen; test
   `retained_source_import_is_self_contained_and_a_changed_payload_is_refused`
   (`verity-package/src/tests.rs`) [test].
