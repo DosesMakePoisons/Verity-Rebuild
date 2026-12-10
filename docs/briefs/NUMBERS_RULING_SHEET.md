@@ -1,19 +1,30 @@
 # Numbers: the ruling sheet
 
-**Written 2026-12-05 by the lead. A checklist only; the brief governs.**
+**Written 2026-12-05 by the lead; redrafted 2026-12-10 for draft 3. A checklist only; the
+brief governs.**
 
 The owner rules on `NUMBERS_BRIEF.md` (draft 3, 2026-12-10). This sheet
-puts its 20 decisions on one page so he can rule in a line, such as "Yes to all but 9 and
-17". Each line gives the recommended answer and the other choice. The reasons and the
-costs are in the brief's section 1, under the same numbers. Only the three decisions under
-"Ruled so far" are ruled.
+puts its 21 decisions on one page so he can rule in a line, such as "Yes to all but 2 and
+6". Each line gives the recommended answer and the other choice. The reasons and the
+costs are in the brief's section 1, under the same numbers. All are now ruled; see the next section.
 
-## Ruled so far
+## Every decision is ruled
+
+On 2026-12-10 the owner ruled yes to all eighteen decisions that were still open ("Yes to
+all eighteen Numbers decisions"): 1 to 8, 10 to 13, 16 and 18 to 21, each as recommended.
+With 9, 14 and 17, ruled earlier that day, every decision of the brief is now ruled. In the
+table under "The decisions", the Recommended column is the ruling. The lead wrote the
+rulings into the guide the same day: G1, N1 to N8, the flip's row in section 6, and the
+new words in section 2. Decision 21 was ruled without a second opinion, as the lead told him.
+
+## The three ruled first
 
 The owner ruled on three decisions on 2026-12-10, after ChatGPT's second opinion and the
-lead's check of it ("that is a yes to all three recommendations"). The other fourteen are
-still unruled, and so are decisions 18 to 20, which draft 3 added for the detail the three
-rulings left open. Draft 3 has every worked number at 1,000.
+lead's check of it ("that is a yes to all three recommendations"). The other thirteen (1 to
+8, 10 to 13 and 16; 15 is a pointer) are still unruled, and so are decisions 18 to 21, which draft 3 added for the detail the three
+rulings left open. Draft 3 has every worked number at 1,000. Decisions 18 to 20 had their
+second opinion on 2026-12-10 (`docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY_2.md`); the
+brief was revised for it, and decision 21 came out of it.
 
 | # | Ruled | In place of |
 |---|---|---|
@@ -25,7 +36,9 @@ rulings left open. Draft 3 has every worked number at 1,000.
 1,000 a unit halves exactly three times, where 1,024 gave ten. That is to be looked at again
 when nested images and hand-offs at higher resolutions, such as deep zooms, are built
 (steps 9 and 12). A later change to a finer grid that is a whole multiple of 1,000 loses
-nothing; a change to 1,024 rounds every stored child coordinate finer than a unit.
+nothing, provided the count still fits, and shortens the reach. A change to 1,024 rounds
+every stored child coordinate except those that 125 child steps divide: 125 child steps of
+1,000 are exactly 128 of 1,024.
 
 ## The decisions
 
@@ -49,11 +62,12 @@ nothing; a change to 1,024 rounds every stored child coordinate finer than a uni
 | 14 | A rounding from a double | **Ruled 2026-12-10:** one place, in Numbers, taking the double's raw bits; the mark says which side | |
 | 16 | A rounded angle out of range | Brought back by whole turns; a skew is refused | Refuse both |
 | 17 | Child steps to the unit | **Ruled 2026-12-10:** 1,000 | |
-| 18 | How Numbers makes 9 possible | An exact fraction carried up one level at a time and rounded once (up to 127 bits) | Multiply the levels' ratios, then scale once (63 bits; a middle origin rounds apart) |
+| 18 | How Numbers makes 9 possible | An exact fraction carried up one level at a time and rounded once (up to 127 bits). Fit is tested after the origin is added and again after the scale, in that order | (a) Fit means the whole level's result; (b) combine scale and offset exactly first, which needs a form and a fit rule of its own |
 | 19a | What rounds when the working does not fit | Only the level where it stops fitting | The whole chain, level by level |
 | 19b | The cause given to that rounding | Its own, `working_limit` | Reuse `parent_grid` |
-| 19c | A walk asked for down or up that does not fit | Refused | Turn the middle direction round where the scales above are negative |
+| 19c | A walk asked for down or up that does not fit | It falls back; each middle rounding takes the asked direction, turned round where what is still to come is negative. The result is on the asked side, not always the closest there (98 where the floor is 99) | Carry a lower and an upper end; or refuse (draft 3's first recommendation) |
 | 20 | The mark "too fine to state" | Four names: the side and the size | Two names, the side alone; or an exact description and no mark |
+| 21 | Must a rounded local distance itself be within a count's range | No: only its sum with the origin must be | Yes: every rounded local distance is a count |
 
 Decision 15 is a pointer to `NUMBERS_GUIDE_CHANGES.md`, not a decision.
 
@@ -65,9 +79,8 @@ Decision 15 is a pointer to `NUMBERS_GUIDE_CHANGES.md`, not a decision.
   1,024. He described the feature as matching a picture or a CAD import "pixel perfect with
   a more precise one at a different scale". Pixels and zooms halve, which suits 1,024: it
   holds ten halvings of a unit, where 1,000 holds three. Drawings in decimal measures suit
-  1,000: a nanometre and a thousandth of an inch are whole numbers of child steps. Every
-  worked number in the brief is at 1,024, so a yes to 1,000 means two sections worked again
-  before the plan.
+  1,000: a nanometre and a thousandth of an inch are whole numbers of child steps. In
+  draft 2 every worked number was at 1,024; draft 3 has worked them again at 1,000.
 - **Decision 9 is ruled otherwise; this note is kept for the record.** Rounding at each level can land a point one unit from
   where a single rounding of the exact value would. The other choice keeps exactness, as
   the prototype did, but must refuse at some depth. With decision 8 as recommended, a child
@@ -75,12 +88,12 @@ Decision 15 is a pointer to `NUMBERS_GUIDE_CHANGES.md`, not a decision.
 - **Decision 7b decides what is saved for every flipped object,** and the Document brief
   builds on it.
 - **Decision 14 is ruled:** no double enters Numbers; it takes the raw bits.
-- **Decision 19c departs from the ruling's wording** (added 2026-12-10). The ruling says a
-  point is rounded level by level where the working does not fit. The brief writer proposes
-  that for down or up the walk is refused, because a middle rounding can land on the wrong
-  side: 0.5 down is 0, and 0 times -1/1 is 0, above the exact -0.5.
-- **Decisions 18 to 20 have had no second opinion** (roster W4), and draft 3's new numbers
-  have had two checks: the brief writer's script and a sample recomputed by the lead.
+- **Decision 19c no longer departs from the ruling** (changed 2026-12-10). Draft 3 first
+  proposed refusing a walk asked for down or up. The second opinion showed the asked side
+  can be kept, and the brief writer and the lead now recommend that. Its cost: the result is
+  a bound on the asked side, not always the closest whole number there.
+- **Decision 21 is new and has had no second opinion.** Decisions 18 to 20 have. The new
+  worked cases have had the brief writer's script and a sample recomputed by the lead.
 - **Decision 6 has a cost the brief does not state** (added 2026-12-10). Halves away from
   zero keep a flip an exact mirror, but leave spacing one unit uneven where a row crosses an
   origin; halves toward plus infinity do the reverse. The recommendation stands. The worked

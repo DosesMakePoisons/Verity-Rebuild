@@ -25,7 +25,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | clippy.toml | 8 |
 | deny.toml | 15 |
 | docs/AGENT_ROSTER.md | 194 |
-| docs/BUILD_GUIDE.md | 804 |
+| docs/BUILD_GUIDE.md | 858 |
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
@@ -40,7 +40,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/NUMBERS_BRIEF.md | 949 |
 | docs/briefs/NUMBERS_GUIDE_CHANGES.md | 196 |
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
-| docs/briefs/NUMBERS_RULING_SHEET.md | 96 |
+| docs/briefs/NUMBERS_RULING_SHEET.md | 109 |
 | docs/briefs/PLACEMENT_WORK_LOOKBACKS.md | 330 |
 | docs/briefs/RECORD_GUIDE_GAPS.md | 149 |
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
@@ -110,6 +110,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_4_7.md | 566 |
 | docs/reviews/NUMBERS_BRIEF_BLIND_READ.md | 312 |
 | docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY.md | 122 |
+| docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY_2.md | 81 |
 | docs/reviews/REVIEW_af98824_FINDINGS.md | 49 |
 | docs/reviews/REVIEW_af98824_HANDOFF.md | 65 |
 | rust-toolchain.toml | 3 |

@@ -1,6 +1,6 @@
 # Verity rebuild: build guide
 
-**Draft 5, 2026-12-03, for the owner's ruling.** Five blind reads; the fifth said stop. The owner ruled on open rulings 1, 2 and 13, and on the first gate budgets (Deep included), on 2026-12-03. The rest of the guide still waits on his ruling.
+**Draft 5, 2026-12-03, for the owner's ruling.** Five blind reads; the fifth said stop. The owner ruled on open rulings 1, 2 and 13, and on the first gate budgets (Deep included), on 2026-12-03. On 2026-12-10 he ruled on every decision of the Numbers brief (draft 3), and those rulings are written into G1 and N1 to N8. The rest of the guide still waits on his ruling.
 
 ## How to read this guide
 
@@ -45,7 +45,26 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   (rule F3).
 - **Free doubles:** doubles used with no such rules, for drawing and live interaction only.
 - **Named rounding:** a rounding that states its direction and its cause and hands back what
-  was lost.
+  was lost, as an exact fraction of one step or, from a double alone, a mark.
+- **Direction:** nearest, down or up.
+- **Cause:** the caller's reason for a rounding, one of a fixed list.
+- **Lost:** what a named rounding took: the result minus the exact value.
+- **Mark:** what stands for a loss too fine to state as a fraction.
+- **Step:** one step of whatever a whole number counts: a unit, a child step, a nanodegree,
+  or one of a decimal's last place.
+- **Child grid:** the one finer grid a child page may use. **Child step:** one step of it,
+  1/1,000 of a unit.
+- **Unrounded count:** a point's exact place on one grid, held as a fraction of that grid's
+  steps until it is rounded. It is a working value and is never stored.
+- **Level:** one child page set in its parent, with its scale ratio and its origin.
+- **Local distance:** a place measured from its own origin, before the origin is added.
+- **Digits, places:** the whole number of a decimal, and its count of decimal places.
+- **Amount:** what a decimal is worth, whatever its places: 1.20 and 1.2 are one amount.
+- **Measure:** the ratio of steps to one of something typed, such as 144,000 units to the
+  millimetre.
+- **Turning over:** swapping a ratio's top and bottom.
+- **Flip:** a mirror in one axis. **First axis, second axis:** the two a page is measured
+  along; a positive angle turns the first toward the second.
 - **Transform:** how an object is moved, scaled, turned and slanted. Verity stores it as
   **six parameters** (rule T1). A **matrix** is the same thing written as six finished
   numbers, which is how most other programs store it. A **skew** is the slant.
@@ -168,6 +187,8 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 - **G1. Whole numbers are the truth.** What is authored, saved in records, compared, sealed
   and sent to another copy is whole numbers. A double reaches a record only through one
   named rounding. Extension data is the one thing carried without being read (F6). **(ruled)**
+  That rounding lives in Numbers. A double reaches it as its raw 64 bits, a whole number, so
+  no double enters the part. **(ruled 2026-12-10)**
 - **G2. One door.** The window, the command-line tool, a script, a plugin and an AI all read
   and change a document the same way. **(proposed)**
 - **G3. Meaning as well as appearance.** What a thing is, what it belongs to and where it
@@ -184,29 +205,61 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 
 ## 4. Numbers
 
-- **N1.** A length is a whole number of units, held in 64 bits. **(ruled)**
+- **N1.** A length is a whole number of units from -(2^53 - 1) to 2^53 - 1, held in 64 bits.
+  Every length, and the unit on either side of it, is then a double of its own as a count
+  of units. A length outside that range is a refusal. **(ruled; the range ruled 2026-12-10)**
 - **N2.** Multiplying and dividing use 128-bit working values, so nothing overflows.
   **(ruled)**
 - **N3.** There is no default rounding. Every rounding is a named rounding. **(ruled)**
+  The directions are nearest, down and up. Nearest sends an exact half away from zero. A
+  distance measured from an origin is rounded first, and the origin is added after. A named
+  rounding hands back the result, what was lost as an exact fraction of one step, and its
+  cause, which is one of a fixed list kept in Numbers. **(ruled 2026-12-10)**
+  A loss from a double that is too fine to state as a fraction is handed back as a mark,
+  which says which side of the exact value the result lies on, and whether the loss is
+  almost nothing or almost a whole step. **(ruled 2026-12-10)**
 - **N4.** A scale is an exact ratio of two whole numbers, so 1:50 is exact. The ratio is
-  kept in lowest terms, with a signed 64-bit top and a positive 64-bit bottom, and zero is
+  kept in lowest terms, with a top from -(2^63 - 1) to 2^63 - 1 and a bottom from 1 to
+  2^63 - 1, so changing a ratio's sign always fits and turning it over is refused for zero
+  alone, and zero is
   always 0/1. Common factors are cancelled before multiplying, and a result that will not
-  fit is a refusal. **(ruled 2026-12-03)**
+  fit is a refusal. **(ruled 2026-12-03; the limits narrowed by ruling on 2026-12-10)**
 - **N5.** An angle or a skew is a whole number of nanodegrees, on every object that can be
   transformed. **(ruled 2026-12-03)**
+  An angle runs from -180 degrees inclusive to +180 degrees exclusive. A sum, or a rounded
+  angle, comes back into that range by whole turns and is never refused; a rounded angle's
+  loss is counted before it does. A skew lies strictly between -90 and +90 degrees, and a
+  rounded skew outside that is a refusal. An angle and a skew are different types. **(ruled 2026-12-10)**
 - **N6.** Right angles, half turns and flips are worked in whole numbers and are exact.
-  **(proposed)**
-- **N7.** A child page may use a finer grid of 1,000 steps to the unit. Each level keeps its
-  numbers on its own grid, so depth never makes a number larger. A point is rounded to the
-  parent's grid only when it is needed there, by a named rounding. A number that will not
-  fit is a refusal, never a wrap-around. **(proposed, from the nesting prototype)**
-  - The count of 1,000 was **ruled 2026-12-10**, in place of the prototype's 1,024.
+  A flip is a scale ratio with a negative top, and a pure
+  flip is exact. A positive angle turns the first axis toward the second. **(ruled 2026-12-10)**
+- **N7.** A child page may use the child grid, which has 1,000 child steps to the unit; there
+  is no other finer grid, at any depth. A count of child steps is its own type and is never
+  mixed with a length. Each level keeps its numbers on its own grid, so depth never makes a
+  stored number larger. A scale and a change of grid at one level are one named rounding,
+  never two. A number that will not fit is a refusal, never a wrap-around. Nesting deeper
+  than two levels is first proved at step 9. **(ruled 2026-12-10)**
+  - The count of 1,000 was ruled in place of the prototype's 1,024.
   - Through several levels, the scales are combined first and the point is rounded once, at
     the top, wherever the working fits; it is rounded level by level only where it does not.
-    **(ruled 2026-12-10)**
+  - The working fits while the point's exact place, as a fraction in lowest terms, has a top
+    and a bottom of at most 2^127 - 1. That is tested after each origin is added and again
+    after each scale.
+  - Where the working does not fit, the point is rounded at that level, by a named rounding
+    whose cause says so, and is carried on exactly from there. A point asked for down or up
+    is then rounded so that the result stays on the side asked for; it is a bound, and need
+    not be the closest whole number on that side.
+  - A rounded distance need not itself be a count; the place, once its origin is added,
+    must be.
   - *Flagged as debt by the owner, 2026-12-10:* at 1,000 a unit halves exactly three times,
     where 1,024 gave ten. Look at this again when nested images and hand-offs at higher
     resolutions, such as deep zooms, are built (steps 9 and 12).
+- **N8.** A decimal is a whole number of at most 18 digits with a count of decimal places
+  from 0 to 18, so 1.20 and 1.2 are different values. Adding and subtracting are exact and
+  carry the larger count of places. Multiplying is exact and carries the sum of the two
+  counts, or it takes a count of places from the caller and is a named rounding of the exact
+  product. Dividing, or going to fewer places, takes the count from the caller and is a
+  named rounding. A result that will not fit is a refusal. **(ruled 2026-12-10)**
 
 ## 5. Where doubles are allowed
 
@@ -263,7 +316,8 @@ The table sums up the rules above and the number rules of section 4.
 | Move | Offsets | Whole numbers; exact |
 | Set a size | Size in units | Whole numbers; exact |
 | Scale | Scale ratios | 128-bit whole numbers |
-| Right angle, half turn, flip | Angle | Whole numbers; exact |
+| Right angle, half turn | Angle | Whole numbers; exact |
+| Flip | A scale ratio with a negative top | Whole numbers; exact |
 | Any other angle, or a skew | Angle or skew | Free doubles to show; strict doubles for its outer box and to bake |
 | Group, placement, child page | Each level's own six | Combined fresh each time |
 | Drag, live resize, animation | Nothing until release | Free doubles, then T4 |
@@ -776,7 +830,7 @@ against it.
 
 | # | Question | Holds up |
 |---|---|---|
-| 1 | *Ruled 2026-12-03:* a ratio's limits are as written in N4. | Nothing now |
+| 1 | *Ruled 2026-12-03:* a ratio's limits are as written in N4. N4's limits were narrowed by ruling on 2026-12-10. | Nothing now |
 | 2 | *Ruled 2026-12-03:* nanodegree angles and skews apply to every object. | Nothing now |
 | 3 | What closes a burst, what protects typing from a crash, and how much one undo takes back. | Step 3 |
 | 4 | How the master copy settles two people editing one page. | Step 17 |
