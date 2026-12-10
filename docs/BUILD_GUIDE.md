@@ -221,27 +221,30 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 - **N4.** A scale is an exact ratio of two whole numbers, so 1:50 is exact. The ratio is
   kept in lowest terms, with a top from -(2^63 - 1) to 2^63 - 1 and a bottom from 1 to
   2^63 - 1, so changing a ratio's sign always fits and turning it over is refused for zero
-  alone, and zero is
-  always 0/1. Common factors are cancelled before multiplying, and a result that will not
+  alone, and zero is always 0/1. Common factors are cancelled before multiplying, and a result that will not
   fit is a refusal. **(ruled 2026-12-03; the limits narrowed by ruling on 2026-12-10)**
 - **N5.** An angle or a skew is a whole number of nanodegrees, on every object that can be
   transformed. **(ruled 2026-12-03)**
   An angle runs from -180 degrees inclusive to +180 degrees exclusive. A sum, or a rounded
   angle, comes back into that range by whole turns and is never refused; a rounded angle's
   loss is counted before it does. A skew lies strictly between -90 and +90 degrees, and a
-  rounded skew outside that is a refusal. An angle and a skew are different types. **(ruled 2026-12-10)**
-- **N6.** Right angles, half turns and flips are worked in whole numbers and are exact.
-  A flip is a scale ratio with a negative top, and a pure
-  flip is exact. A positive angle turns the first axis toward the second. **(ruled 2026-12-10)**
+  rounded skew outside that is a refusal. An angle and a skew are different types.
+  **(ruled 2026-12-10)**
+- **N6.** Right angles, half turns and flips are worked in whole numbers and are exact. A
+  flip is a scale ratio with a negative top, and a pure flip is exact. A positive angle turns
+  the first axis toward the second. **(ruled 2026-12-10)**
 - **N7.** A child page may use the child grid, which has 1,000 child steps to the unit; there
   is no other finer grid, at any depth. A count of child steps is its own type and is never
   mixed with a length. Each level keeps its numbers on its own grid, so depth never makes a
   stored number larger. A scale and a change of grid at one level are one named rounding,
-  never two. A number that will not fit is a refusal, never a wrap-around. Nesting deeper
-  than two levels is first proved at step 9. **(ruled 2026-12-10)**
+  never two. A number that will not fit is a refusal, never a wrap-around. Step 1 proves the
+  operations, on fixed cases and one long chain; placement work's own walk through nested
+  levels is first proved at step 9. **(ruled 2026-12-10)**
   - The count of 1,000 was ruled in place of the prototype's 1,024.
   - Through several levels, the scales are combined first and the point is rounded once, at
     the top, wherever the working fits; it is rounded level by level only where it does not.
+    The scales are combined through the point itself: its exact place is carried up one level
+    at a time as a fraction.
   - The working fits while the point's exact place, as a fraction in lowest terms, has a top
     and a bottom of at most 2^127 - 1. That is tested after each origin is added and again
     after each scale.
@@ -419,7 +422,8 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 - Any part may also use the plain types of Numbers and Document.
 - Placement work asks its question through the text seam and never names an engine. The
   program hands the door one engine when it starts: the real one or the stand-in.
-- A part's own tests may use the stand-in engine.
+- A part's own tests may use the stand-in engine. The tests of Numbers may not: they use
+  nothing but Numbers (H14; ruled with the Numbers brief, 2026-12-10).
 - A request to run a script goes to the door. The door passes it to the script host, which
   the program also hands it at the start. The script's changes come back through the door.
 - A package's plugins are not rows here. A data file is read by an importer, a script runs

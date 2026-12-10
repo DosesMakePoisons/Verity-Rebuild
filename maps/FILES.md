@@ -25,7 +25,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | clippy.toml | 8 |
 | deny.toml | 15 |
 | docs/AGENT_ROSTER.md | 194 |
-| docs/BUILD_GUIDE.md | 858 |
+| docs/BUILD_GUIDE.md | 862 |
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
@@ -37,8 +37,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/DOOR_BRIEF.md | 932 |
 | docs/briefs/DOOR_GUIDE_GAPS.md | 257 |
 | docs/briefs/DOOR_LOOKBACKS.md | 166 |
-| docs/briefs/NUMBERS_BRIEF.md | 949 |
-| docs/briefs/NUMBERS_GUIDE_CHANGES.md | 196 |
+| docs/briefs/NUMBERS_BRIEF.md | 1132 |
+| docs/briefs/NUMBERS_GUIDE_CHANGES.md | 105 |
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
 | docs/briefs/NUMBERS_RULING_SHEET.md | 109 |
 | docs/briefs/PLACEMENT_WORK_LOOKBACKS.md | 330 |

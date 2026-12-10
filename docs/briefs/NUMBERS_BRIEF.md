@@ -1,182 +1,180 @@
 # Numbers: the brief for step 1
 
-**Draft 3, 2026-12-10. Proposed, except decisions 9, 14 and 17, ruled by the owner on
-2026-12-10.** The owner asked for this draft on 2026-12-10 ("Yes, write draft 3"). Numbers is
-step 1 of the build order, and a planner, a case writer and two builders working apart build
-from this text alone, so whatever it leaves out or gets wrong is built twice. Draft 2 went to a
-second opinion from the other model family (W4); he then ruled on three of its decisions, each
-against draft 2's text. Draft 3 writes those rulings through, works again every number that
-rested on the old child grid, and takes in the second opinion's other points. Whatever neither
-the guide nor he has ruled is **proposed** here. Section 8 lists the changes.
+**Ruled 2026-12-10.** The owner ruled that day on every decision of this brief: first on
+decisions 9, 14 and 17, each against draft 2's text, and then on all the rest, each as
+recommended ("Yes to all eighteen Numbers decisions"). Numbers is step 1 of the build order.
+The planner, the case writer and two builders working apart build from this text alone, so
+whatever it leaves out or gets wrong is built twice. Its history: drafts 1 and 2 (2026-12-04),
+the first answered by a blind read and the second by a second opinion from the other model
+family (W4); draft 3 (2026-12-10, "Yes, write draft 3"), which wrote the first three rulings
+through and worked every number again at 1,000 child steps to the unit; a revision the same day
+after a second opinion on decisions 18 to 20; and this ruled text. Section 8 lists the changes.
+The few things still labelled **proposed** here rest on a guide rule the owner has not ruled, or
+on another part's brief, and each such place says which.
 
 Rules are cited by their guide names; "standard" is `docs/CODE_STANDARD.md`; the roles and W1 to
 W4 are those of `docs/AGENT_ROSTER.md`. L1 to L35 are the look-backs in `NUMBERS_LOOKBACKS.md`,
 answered by cards A, B, B2, C and D in `docs/lessons/`. "The second opinion" is Part A of
-`docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY.md`.
+`docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY.md`; "the second reply" is
+`docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY_2.md`, on decisions 18 to 20.
 
 **Words.** A **child step** is one step of the **child grid**, a child page's finer grid (N7).
 An **unrounded count** is a point's exact place on one grid, before any rounding (Chi 9). These
-and the words that follow are not in guide section 2 and would go there first (H10); each is
-defined where it is first used: step (Dec 7), digits and places (Dec 1), amount (Dec 2), lost
-(decision 4), cause (decision 5), direction and local distance (decision 6), measure (Len 1),
-turning over (Rat 4), flip and the first and second axis (decision 7), level (Chi 12), mark
-(Dbl 3). A quarter turn is the guide's right angle.
+and the words that follow are now in guide section 2 (H10), and each is also defined here where
+it is first used: step (Dec 7), digits and places (Dec 1), amount (Dec 2), lost (decision 4),
+cause (decision 5), direction and local distance (decision 6), measure (Len 1), turning over
+(Rat 4), flip and the first and second axis (decision 7), level (Chi 12), mark (Dbl 3). A
+quarter turn is the guide's right angle.
 
-## 1. Decisions for the owner
+## 1. The decisions, as ruled
 
-Decisions 9, 14 and 17 are **ruled 2026-12-10**, and each states the ruling. Every other item is
-**proposed**: it gives the recommended answer, the reason, the cost and the other choice.
-Decisions 18 to 20 are new. They are the detail the three rulings left open.
+Every decision here was **ruled 2026-12-10**. Each item states the ruling, then the reason and
+the cost, and last, in a clause, what was weighed and not taken. Decision 15 is a pointer. The
+guide carries the rulings in G1, N1 to N8, section 2 and the table of section 6. Decisions 18 to
+21 hold the detail that the rulings on 9 and 14 left open.
 
-1. **A rule for decimals, new N8.** Add to guide section 4: "N8. A decimal is a whole number of
-   at most 18 digits with a count of decimal places from 0 to 18, so 1.20 and 1.2 are different
-   values. Adding and subtracting are exact and carry the larger count of places. Multiplying is
-   exact and carries the sum of the two counts, or it takes a count of places from the caller
-   and is a named rounding of the exact product. Dividing, or going to fewer places, takes the
-   count from the caller and is a named rounding. A result that will not fit is a refusal."
-   Reason: the guide's definition keeps 1.20 apart from 1.2 where the old type did not (L31),
-   and 18 digits keeps every working value inside 128 bits (N2). The second kind of multiplying
-   was in Dec 4 already and is new in the rule: without it a builder could round only what the
-   exact kind allows. Cost: 6.02 x 10^23 does not fit, nor does an exact product of more than 18
-   places, even zero; a power of ten beside the decimal would be the Document brief's, as C2
-   gives none. No other choice is offered.
-2. **How far a length reaches (N1 is ruled, so this needs his word).** From -(2^53-1) to 2^53-1
-   units, about 62,550 km, held in 64 bits; the same count for child steps, about 62.5 km.
-   Reason: a limit can be widened later without stranding a document but never narrowed, and
-   every length is then a double of its own as a count of units. That much also holds one step
-   on, at 2^53, the old limit (L1): every whole number up to 2^53 is an exact double. Stopping
-   one short adds this: the unit on either side of every length has a double of its own too, so
-   a double one unit past the top is seen as such and refused, where 2^53 + 1 has no double and
-   reads as 2^53. Neither limit promises anything once doubles are multiplied or divided; the
-   old collision at the top came from dividing a length into points (L9). **The guide and card A
-   differ:** N1 says "64 bits"; the old length stopped at plus or minus 2^53. Other choices: (a)
-   plus or minus 2^53, if passing every stored length to a double exactly is the whole promise;
-   (b) the wide range, -(2^63-1) to 2^63-1. That is not all of 64 bits: it leaves out -2^63 so
-   that a change of sign always fits. It reopens section 3: Chi 6's count times top times 1,000
-   would need 136 bits, so Chi 6 would need a method that divides first, or a refusal of its
-   own; every limit from Len 1 to Dbl 4 moves; and not every length is a double. Cost of any
-   later widening: an older program needs a rule for the newly allowed lengths (Record's; E1).
-3. **The exact limits of a ratio (N4 and open ruling 1 are ruled, so this needs his word).** A
-   top from -(2^63-1) to 2^63-1 and a bottom from 1 to 2^63-1. The maker takes any two signed
-   64-bit whole numbers, each from -2^63 to 2^63-1, cancels first and then checks those limits
-   (Rat 2). Reason: with both ends alike, changing a ratio's sign always fits, and turning it
-   over is refused for zero alone; every later part leans on that to divide and to flip. Cost:
-   -2^63/1 fits N4's "signed 64-bit top" and is refused; and if N4's "positive 64-bit bottom"
-   meant an unsigned one, bottoms from 2^63 to 2^64-1 are given up as well. The other choice:
-   keep N4's wider limits, and let a change of sign and a turning over be refused at the ends.
-4. **The form of "what was lost" (N3).** The result minus the exact value, as an exact fraction
-   of one step of the grid or the place landed on: a signed whole number over a positive one, in
-   lowest terms, with nothing lost written 0/1. For an angle it is counted from the rounded
-   count before that comes into range (decision 16). The one exception is a loss from a double
-   that is too fine to state (decisions 14 and 20). Reason: the old loss was a double (L8),
-   which cannot enter a record without a second rounding (G1) and cannot be worked out without
-   double arithmetic (F1, H3). The other choice: a double, as before.
-5. **The form of the cause (N3).** The cause, the caller's reason for rounding, is one of a
-   closed list in Numbers, each with a short fixed name. Recommended: start with the names a
-   step-1 case can tell apart: `typed`, `scale`, `parent_grid`, and `working_limit` if decision
-   19 stands (Rnd 5). A later part adds its own in its brief, with a rule for where it overlaps
-   an older one, by changing Numbers, which the map points out (M4). Reason: a name is published
-   and never taken back or given a new meaning, so one added before its caller exists cannot be
-   mended; standard section 9 deletes a variant nothing uses; and the longer list overlaps, as
-   an imported point brought to its parent's grid could be `import`, `scale` or `parent_grid`
-   and nothing at step 1 says which. Cost: Numbers changes each time a part adds a cause, and
-   the owner does not see every reason for rounding in one list at the start. The other choice,
-   draft 2's: every cause the guide orders, now, adding `value`, `release`, `bake`,
-   `outer_box`, `placer` and `import`. He then sees the whole list at once and later parts leave
-   Numbers alone; six names have no caller and no case that can tell them apart, which needs an
-   exception to standard section 9. Either way the old free text is gone (L8).
-6. **Directions, and where halves go (N3).** Nearest, down (toward minus infinity) and up
-   (toward plus infinity), and no others; nearest sends an exact half away from zero. Reason: I5
-   needs nearest, and T7's "outward" is down on low edges and up on high ones; halves away from
-   zero is what the old system and the prototype used (L7, L18); and it keeps a mirror exact: a
-   length times a negative ratio is exactly the negative of the length times the positive one,
-   so a flipped object is the exact mirror of the unflipped one, and a quarter turn may be taken
-   before or after the rounding (7b). The order that goes with it: a **local distance**, a place
-   measured from its own origin, is rounded first, and its whole-number origin is added after
-   (Len 8), so the mirror is about the object's own origin. -0.5 rounded, plus 1, is 0; -0.5
-   plus 1, rounded, is 1. Costs: where a row of scaled copies crosses an origin the spacing is
-   one unit uneven, about 7 nanometres: -1.5, -0.5, 0.5 and 1.5 round to -2, -1, 1 and 2, a gap
-   of 2 across zero; and every half is pushed outward, a small steady bias. Other choices:
-   halves toward plus infinity give -1, 0, 1, 2, even spacing and the same answer before and
-   after a move by whole units, but no mirror; halves to the even neighbour give -2, 0, 0, 2,
-   which keeps the mirror and balances the bias, with gaps that are uneven both ways. No rule
-   keeps both the mirror and the even spacing: that would take a whole number equal to a half.
-7. **N6, still only proposed.** Accept it, with three points he may rule apart: (a) Numbers says
-   whether an angle is exactly 0, 1, 2 or 3 quarter turns and turns two lengths by them exactly,
-   and every other angle is shape work's; (b) a flip, a mirror in one axis, is a scale ratio
-   with a negative top (N4), with no flip mark; (c) a positive angle turns the first axis toward
-   the second, so (1, 0) goes to (0, 1); which way the second points on a page is the Document
-   brief's. Reason: the newer of the old engines had exact quarter turns (L29), and a
-   disagreement about direction was an old fault (L30). For (b): a pure flip, times -1/1, is
-   exact; a flipped scale that is not whole rounds as any ratio does, and by decision 6 lands as
-   the exact mirror (Ang 7). Costs of (b): zero has no sign, so a flip made at zero size is not
-   remembered when the object is given a size again; and a negative ratio has two spellings, as
-   a flip with a half turn is the other flip. Both are the Document brief's to settle, and I9's
-   for an import. The other choice is the old way: two mirror marks on a picture, no negative
-   size (L29, corrected). A mark is a seventh stored thing beside T1's six; it remembers a flip
-   at zero size, and it has two spellings as well. **The guide differs with itself:** the table
-   in section 6 stores a flip in the "Angle", but T1's six can hold one only in a scale ratio.
-8. **N7: one child grid, or one chosen for each child?** One, as a constant: a page is on the
-   unit grid or on the child grid of 1,000 child steps to the unit (decision 17), and a
-   difference in size is the scale ratio's job (T1). A child of a child is on that same grid:
-   depth gives no finer one, so detail finer than a child step is rounded at any depth (D3,
-   I12). Reason: with one child grid the types can keep the two grids apart (decision 10), and
-   N7 and I12 both say "the finer grid". The other choice is the prototype's: its engine stored
-   a grid with each child (L15), which no type can tell from another.
-9. **N7: rounding through several levels. Ruled 2026-12-10:** the scales are combined first and
+1. **A rule for decimals. Ruled 2026-12-10,** and now N8 in the guide: a decimal is a whole
+   number of at most 18 digits with a count of decimal places from 0 to 18, so 1.20 and 1.2 are
+   different values. Adding and subtracting are exact and carry the larger count of places.
+   Multiplying is exact and carries the sum of the two counts, or it takes a count of places
+   from the caller and is a named rounding of the exact product. Dividing, or going to fewer
+   places, takes the count from the caller and is a named rounding. A result that will not fit
+   is a refusal. Reason: the guide's definition keeps 1.20 apart from 1.2 where the old type did
+   not (L31), and 18 digits keeps every working value inside 128 bits (N2). Cost: 6.02 x 10^23
+   does not fit, nor does an exact product of more than 18 places, even zero; a power of ten
+   beside the decimal would be the Document brief's, as C2 gives none. No other choice was
+   offered.
+2. **How far a length reaches. Ruled 2026-12-10** (N1): from -(2^53-1) to 2^53-1 units, about
+   62,550 km, held in 64 bits; the same count for child steps, about 62.5 km. Reason: a limit
+   can be widened later without stranding a document but never narrowed; and every length, and
+   the unit on either side of it, is a double of its own as a count of units, so a double one
+   unit past the top is seen as such and refused, where 2^53 + 1 has no double and reads as
+   2^53. That promises nothing once doubles are multiplied or divided: the old collision at the
+   top came from dividing a length into points (L9). Cost of any later widening: an older
+   program needs a rule for the newly allowed lengths (Record's; E1). Not taken: plus or minus
+   2^53, the old limit (L1); and the wide range, plus or minus 2^63 - 1.
+3. **The exact limits of a ratio. Ruled 2026-12-10** (N4, narrowed; open ruling 1): a top from
+   -(2^63-1) to 2^63-1 and a bottom from 1 to 2^63-1. The maker takes any two signed 64-bit
+   whole numbers, each from -2^63 to 2^63-1, cancels first and then checks those limits (Rat
+   2). Reason: with both ends alike, changing a ratio's sign always fits, and turning it over is
+   refused for zero alone; every later part leans on that to divide and to flip. Cost: -2^63/1
+   is refused, though -2^63 is a signed 64-bit whole number; and no bottom above 2^63-1 is held.
+   Not taken: wider limits, with a change of sign and a turning over refused at the ends.
+4. **The form of "what was lost". Ruled 2026-12-10** (N3): the result minus the exact value, as
+   an exact fraction of one step of the grid or the place landed on: a signed whole number over
+   a positive one, in lowest terms, with nothing lost written 0/1. For an angle it is counted
+   from the rounded count before that comes into range (decision 16). The one exception is a
+   loss from a double that is too fine to state (decisions 14 and 20). Reason: the old loss was
+   a double (L8), which cannot enter a record without a second rounding (G1) and cannot be
+   worked out without double arithmetic (F1, H3). Not taken: a double, as before.
+5. **The form of the cause. Ruled 2026-12-10** (N3): the cause, the caller's reason for
+   rounding, is one of a closed list in Numbers, each with a short fixed name. The list starts
+   with the names a step-1 case can tell apart: `typed`, `scale`, `parent_grid` and
+   `working_limit` (Rnd 5). A later part adds its own in its brief, with a rule for where it
+   overlaps an older one, by changing Numbers, which the map points out (M4). Reason: a name is
+   published and never taken back or given a new meaning, so one added before its caller exists
+   cannot be mended; standard section 9 deletes a variant nothing uses; and a longer list
+   overlaps, as an imported point brought to its parent's grid could be `import`, `scale` or
+   `parent_grid` and nothing at step 1 says which. Cost: Numbers changes each time a part adds
+   a cause, and the owner does not see every reason for rounding in one list at the start. Not
+   taken: every cause the guide orders, named now (draft 2's list). The old free text is gone
+   (L8).
+6. **Directions, and where halves go. Ruled 2026-12-10** (N3): nearest, down (toward minus
+   infinity) and up (toward plus infinity), and no others; nearest sends an exact half away from
+   zero; and a **local distance**, a place measured from its own origin, is rounded first, with
+   its whole-number origin added after (Len 8). Reason: I5 needs nearest, and T7's "outward" is
+   down on low edges and up on high ones; halves away from zero is what the old system and the
+   prototype used (L7, L18); and it keeps a mirror exact: a length times a negative ratio is
+   exactly the negative of the length times the positive one, so a flipped object is the exact
+   mirror of the unflipped one, about its own origin, and a quarter turn may be taken before or
+   after the rounding (7b). -0.5 rounded, plus 1, is 0; -0.5 plus 1, rounded, is 1. Costs: where
+   a row of scaled copies crosses an origin the spacing is one unit uneven, about 7 nanometres:
+   -1.5, -0.5, 0.5 and 1.5 round to -2, -1, 1 and 2, a gap of 2 across zero; and every half is
+   pushed outward, a small steady bias. Not taken: halves toward plus infinity, which keep the
+   spacing even and lose the mirror; and halves to the even neighbour. No rule keeps both the
+   mirror and the even spacing: that would take a whole number equal to a half.
+7. **Quarter turns, flips, and which way an angle turns. Ruled 2026-12-10** (N6), in three
+   parts. (a) Numbers says whether an angle is exactly 0, 1, 2 or 3 quarter turns and turns two
+   lengths by them exactly, and every other angle is shape work's. (b) A flip, a mirror in one
+   axis, is a scale ratio with a negative top (N4), with no flip mark. (c) A positive angle
+   turns the first axis toward the second, so (1, 0) goes to (0, 1); which way the second points
+   on a page is the Document brief's. Reason: the newer of the old engines had exact quarter
+   turns (L29), and a disagreement about direction was an old fault (L30). For (b): a pure flip,
+   times -1/1, is exact; a flipped scale that is not whole rounds as any ratio does, and by
+   decision 6 lands as the exact mirror (Ang 7). Costs of (b): zero has no sign, so a flip made
+   at zero size is not remembered when the object is given a size again; and a negative ratio
+   has two spellings, as a flip with a half turn is the other flip. Both are the Document
+   brief's to settle, and I9's for an import. Not taken: for (b), two mirror marks on a picture,
+   as the old system had (L29, corrected); for (c), the other way. The guide's table in section
+   6 now gives the flip a row of its own.
+8. **One child grid. Ruled 2026-12-10** (N7): one, as a constant: a page is on the unit grid or
+   on the child grid of 1,000 child steps to the unit (decision 17), and a difference in size is
+   the scale ratio's job (T1). A child of a child is on that same grid: depth gives no finer
+   one. Every stored coordinate is a whole number of child steps, so detail finer than a child
+   step is stored at no depth (D3, I12); an unrounded count carries parts of a step only while a
+   point is being worked out (Chi 9). Reason: with one child grid the types can keep the two
+   grids apart (decision 10). Not taken: a grid stored with each child, as the prototype's
+   engine had (L15), which no type can tell from another.
+9. **Rounding through several levels. Ruled 2026-12-10** (N7): the scales are combined first and
    the point is rounded once, at the top, wherever the working fits; it is rounded level by
    level only where it does not. Why: the second opinion showed that a rounding in the middle is
    not held to one unit, because whatever lies above multiplies it. One child step, times 1/2,
    rounded, is 1; times 4,000/1 to units that is 4, where the exact answer is 2 (Chi 13). And
-   section 23 wants a drawing to measure true at depth. How N7's "depth never makes a number
-   larger" now reads: a stored number never grows with depth; the working value does, up to the
-   limit of decision 18, and past it the point is rounded on the way up and the caller is told
-   (Chi 12). The ruling gives the direction. The detail it leaves open is decisions 18 and 19.
-10. **N7: do the types keep the grids apart?** Yes: a count of child steps is its own type,
-    nothing adds it to or compares it with a length, and it reaches a length only by a named
-    move between grids. An unrounded count is kept to its grid in the same way (Chi 9). Reason:
-    the prototype's types did not (L24), and its one measured trap was a child's number rounded
-    to the parent's grid too soon (L20, L35). The other choice: one type for both.
-11. **N7: deeper nesting is untested.** Accept that step 1 proves, with Numbers alone: one
-    level; two levels by the rule of Chi 12, its fallback included; a bound for every operation
-    whatever its input (Gen 7); and one exact chain of 300 levels (section 6). D3's "any depth",
-    through placement work's own walk, is first proved at step 9. Reason: the prototype ran one
-    level only, was never reviewed, and measured no limit (L21, L34, L35). No other choice is
-    offered.
-12. **The range of a stored angle (N5).** From -180 degrees inclusive to +180 exclusive, which
-    is -180,000,000,000 to 179,999,999,999 nanodegrees; a sum comes back into range by whole
-    turns. Reason: each direction then has one spelling, so equal turns compare and seal as
-    equal (G1), and it is the old range (L28). The other choice is 0 inclusive to 360 exclusive.
-13. **Skew (N5).** Its own type, strictly between -90 and +90 degrees: -89,999,999,999 to
-    89,999,999,999 nanodegrees. Reason: at a quarter turn a slant has no finite size (L30), and
-    one type for the angle and the skew that sit side by side in T1 invites a swap (standard
-    section 5). A tighter range, and which axis slants, are the Document brief's. The other
-    choice: one type with the angle.
-14. **The rounding from a double. Ruled 2026-12-10:** a double reaches Numbers as its raw 64
-    bits, a whole number, so no double type enters the part at all; and the mark "too fine to
-    state" also says which side of the exact value the result lies on, since 2^-127 of a unit
-    rounded up is 1, a loss of almost a whole step, and rounded down is 0, a loss of almost
+   section 23 wants a drawing to measure true at depth. A stored number never grows with depth;
+   the working value does, up to the limit of decision 18, and past it the point is rounded on
+   the way up and the caller is told (Chi 12). Decisions 18, 19 and 21 hold the detail. Not
+   taken: a rounding at every level crossed, always (draft 2).
+10. **The types keep the grids apart. Ruled 2026-12-10** (N7): a count of child steps is its own
+    type, nothing adds it to or compares it with a length, and it reaches a length only by a
+    named move between grids. An unrounded count is kept to its grid in the same way (Chi 9).
+    Reason: the prototype's types did not (L24), and its one measured trap was a child's number
+    rounded to the parent's grid too soon (L20, L35). Not taken: one type for both.
+11. **How far step 1 proves nesting. Ruled 2026-12-10** (N7): step 1 proves, with Numbers alone:
+    one level; two levels, and fixed cases of three and four, followed by hand by the rule of
+    Chi 12, its fallback included; a bound for every operation whatever its input (Gen 7); and
+    one exact chain of 300 levels (section 6). That proves the operations. D3's "any depth", and
+    placement work's own walk through more than two levels, are first proved at step 9. Reason:
+    the prototype ran one level only, was never reviewed, and measured no limit (L21, L34, L35).
+    No other choice was offered.
+12. **The range of a stored angle. Ruled 2026-12-10** (N5): from -180 degrees inclusive to +180
+    exclusive, which is -180,000,000,000 to 179,999,999,999 nanodegrees; a sum comes back into
+    range by whole turns. Reason: each direction then has one spelling, so equal turns compare
+    and seal as equal (G1), and it is the old range (L28). Not taken: 0 inclusive to 360
+    exclusive.
+13. **Skew. Ruled 2026-12-10** (N5): its own type, strictly between -90 and +90 degrees:
+    -89,999,999,999 to 89,999,999,999 nanodegrees. Reason: at a quarter turn a slant has no
+    finite size (L30), and one type for the angle and the skew that sit side by side in T1
+    invites a swap (standard section 5). A tighter range, and which axis slants, are the
+    Document brief's. Not taken: one type with the angle.
+14. **The rounding from a double. Ruled 2026-12-10** (G1, N3): a double reaches Numbers as its
+    raw 64 bits, a whole number, so no double type enters the part at all; and the mark "too
+    fine to state" also says which side of the exact value the result lies on, since 2^-127 of a
+    unit rounded up is 1, a loss of almost a whole step, and rounded down is 0, a loss of almost
     nothing. So Numbers holds the one place where a double becomes a whole number of steps (G1;
     T4, I5, T5 and T7 all need one; callers that rounded for themselves were a found trap, L9),
-    and its row in section 9 stays "Whole". What follows from the ruling, each part
-    **proposed**: the bits are passed as Dbl 1 says; the form of the mark is decision 20; the
-    window and the importers call this one operation directly, not through the door, which
-    reads section 9's "plain types of Numbers" as types with their operations; I5's "nearest
-    unit" becomes the nearest step of the grid landed on, or a drawing's fine detail is lost on
-    the way in (I12); and the standard's lint against casting a double to a whole number, which
-    covers the core today, would cover every crate.
-15. **A pointer, not a decision.** The guide wording that would follow these rulings is in
-    `docs/briefs/NUMBERS_GUIDE_CHANGES.md`, redrafted with this draft, and is ruled on there.
-16. **A rounded angle or skew out of range (Dec 7, Dbl 1).** An angle is rounded, its loss
-    counted, and then brought into range by whole turns as a sum is (decision 12); it is never
-    refused: a typed 180 degrees is stored as -180,000,000,000. Its loss is the rounded count
-    before it comes into range, minus the exact value; counted from the stored count it would be
-    a whole turn out. A skew has no whole turns, and its range is checked after it is rounded:
-    89.9999999995 degrees of skew is refused nearest or up, and is 89,999,999,999 down. Reason:
-    the author who types or drags to a half turn gets one, and no caller brings an angle into
-    range for itself before it rounds. The other choice: refuse both, as the plain maker does
-    (Ang 2) and the old one did (L28); 180 is then refused while 179.999999999 is taken.
-17. **N7: child steps to the unit. Ruled 2026-12-10: 1,000, not 1,024.** Detail finer than a
+    and its row in section 9 stays "Whole". The bits are passed as Dbl 1 says, and the form of
+    the mark is decision 20. Not taken: a double type taken in by Numbers, and one mark for both
+    sides (draft 2). Four things follow that are not this brief's to settle and are still
+    **proposed**, in `NUMBERS_GUIDE_CHANGES.md`. G1 would also say that no other part turns a
+    double into a whole number. Section 9 of the guide, itself proposed, would let any part use
+    the operations of Numbers' plain types, as the window and the importers must to call this
+    one directly and not through the door. I5, proposed, would round to the nearest step of the
+    grid landed on and not always to a unit, or a drawing's fine detail is lost on the way in
+    (I12). And the standard, not ruled, would forbid casting a double to a whole number in every
+    crate, where its lint covers the core today.
+15. **A pointer, not a decision.** The rulings are in the guide. What the guide and the standard
+    still need because of this part is in `docs/briefs/NUMBERS_GUIDE_CHANGES.md`, and waits on
+    the owner there.
+16. **A rounded angle or skew out of range. Ruled 2026-12-10** (N5; Dec 7, Dbl 1): an angle is
+    rounded, its loss counted, and then brought into range by whole turns as a sum is (decision
+    12); it is never refused: a typed 180 degrees is stored as -180,000,000,000. Its loss is the
+    rounded count before it comes into range, minus the exact value; counted from the stored
+    count it would be a whole turn out. A skew has no whole turns, and its range is checked
+    after it is rounded: 89.9999999995 degrees of skew is refused nearest or up, and is
+    89,999,999,999 down. Reason: the author who types or drags to a half turn gets one, and no
+    caller brings an angle into range for itself before it rounds. Not taken: refusing both, as
+    the plain maker does (Ang 2) and the old one did (L28).
+17. **Child steps to the unit. Ruled 2026-12-10** (N7): **1,000, not 1,024.** Detail finer than a
     unit comes from drawings in decimal measures (I12). At 1,000 a nanometre is 144 child steps,
     a tenth of a micrometre 14,400 and a thousandth of an inch 3,657,600; at 1,024 none is a
     whole number (147.456, 14,745.6 and 3,745,382.4). The old main grid left 65,536 for 50,800
@@ -184,56 +182,76 @@ Decisions 18 to 20 are new. They are the detail the three rulings left open.
     halves exactly three times, to 500, 250 and 125 child steps, where 1,024 gave ten. This is
     to be looked at again when nested images and hand-offs at higher resolutions, such as deep
     zooms, are built, at steps 9 and 12. A later move to a finer grid that is a whole multiple
-    of 1,000 would lose nothing; a move to 1,024 would round every stored child coordinate that
-    is finer than a unit.
-18. **New: how Numbers makes decision 9 possible.** Recommended: an unrounded count, a point's
-    exact place on one grid held as a fraction, which the caller carries up one level at a time
-    and rounds once, at the top (Chi 9 to Chi 12). Its top and its bottom may each reach
+    of 1,000 would lose nothing, provided each count still fits: with the same limit on a count
+    it shortens the reach, to about 31 km at 2,000 to the unit. A move to 1,024 would round most
+    stored child coordinates but not all: a count passes over exactly when 125 divides it, as
+    125 child steps of 1,000 are 128 of 1,024.
+18. **How Numbers makes decision 9 possible. Ruled 2026-12-10** (N7): by an unrounded count, a
+    point's exact place on one grid held as a fraction, which the caller carries up one level at
+    a time and rounds once, at the top (Chi 9 to Chi 12). Its top and its bottom may each reach
     2^127 - 1, the whole of N2's working value. "The working fits" means exactly this: the
     fraction, in lowest terms, is within those limits. When it is not, the operation is refused
-    as `unrounded_range`. Reason: it is what the prototype's engine did and measured (L18, L20);
-    a middle level's origin enters exactly, as one more addition; each operation takes one
-    level, so Numbers still knows nothing of depth; and one level alone is Chi 6, as before.
-    Cost: a new type and a new word for section 2, with no caller before step 9; and the scales
-    are combined through the point, not apart from it, so whether the working fits can differ
-    from point to point in one child page. The other choice: multiply the levels' ratios (Rat 3)
-    and scale the point once (Chi 6). It needs nothing new and is the ruling's wording taken to
-    the letter. But a middle origin has no exact place in it and would be scaled and rounded as
-    a second number, two roundings where one is ruled; and a combined ratio must fit 63 bits
-    where the carried fraction has 127, so the fallback would be met far sooner.
-19. **New: what the fallback does.** Recommended, in three parts he may rule apart. (a) Only the
-    level where the working stops fitting rounds: the point is rounded onto the grid it has
-    reached and carried on exactly from that whole number, which for one level always fits (Chi
-    12). (b) That rounding has a cause of its own, `working_limit`, so any list of losses shows
-    that a fallback was taken; the refusal `unrounded_range` tells the caller first. (c) The
-    fallback is for nearest only. Rounded down or up in the middle, a point need not stay on the
-    side asked for: 0.5 down is 0, and 0 times -1/1 is 0, above the exact -0.5. A walk asked for
-    down or up that does not fit is refused. Reason: the fewest roundings, so the least loss;
-    nothing silent (N3, R10); and a named direction keeps its meaning. Cost: a walk with a
+    as `unrounded_range`. Fit is tested for each coordinate after the exact adding of an origin,
+    and again after the exact scale and change of grid, in that order; a later cancelling does
+    not undo an earlier failure (Chi 12, step 2). Reason: carrying an exact fraction is what the
+    prototype's engine did, and rounding once is what it measured (L18, L20); a middle level's
+    origin enters exactly, as one more addition; each operation takes one level, so Numbers
+    still knows nothing of depth; and one level alone is Chi 6, as before. Cost: a new type,
+    with no caller before step 9; and whether the working fits can differ from point to point in
+    one child page. Not taken: fit as the result of a whole level, under which "a failed add" in
+    Chi 13 would hand on no loss; and combining the levels' scales and offsets first, apart from
+    the point, which needs a form and a fit rule of its own.
+19. **What the fallback does. Ruled 2026-12-10** (N7), in three parts. (a) Only the level where
+    the working stops fitting rounds: the point is rounded onto the grid it has reached and
+    carried on exactly from that whole number (Chi 12). (b) That rounding has a cause of its
+    own, `working_limit`, so any list of losses shows that a fallback was taken; the refusal
+    `unrounded_range` tells the caller first. (c) Down and up fall back as nearest does, and
+    each middle rounding takes the direction that keeps the result on the side asked for: the
+    asked direction where the scales still to come multiply to more than zero, the opposite
+    where less. (Without that, 0.5 down is 0, and 0 times -1/1 is 0, above the exact -0.5.) The
+    result is then never on the wrong side of the exact value. It is not always the closest
+    whole number on that side: Chi 13 works a walk asked for down that gives 98 where the
+    closest is 99. So under down or up a `working_limit` loss also tells the caller that the
+    result is a bound. Reason: (a) rounds no more often than it must, which is fewer roundings
+    but not the least error on every input, and one rule serves every level; (b) nothing is
+    silent (N3, R10); (c) the guide's one stated use of down and up is T7's outer box, which
+    needs a bound on the asked side and not the closest one; the ruling on decision 9 did not
+    leave down and up out; and depth alone then never refuses a walk (D3). Cost: a walk with a
     fallback hands back more than one loss, and placement work must hand on all of them (step
-    9); and a walk asked for down or up can be refused by depth. Other choices: for (a), when
-    any level fails, walk the whole chain again and round at every level, as draft 2 did, which
-    is simpler to state and loses more; for (b), reuse `parent_grid`; for (c), turn the middle
-    direction round whenever the ratios still to come multiply to less than zero.
-20. **New: the form of the mark "too fine to state".** Recommended: one of four fixed names,
-    which say the side and the size (Dbl 3): `just_below` and `just_above` for a loss smaller
-    than 1/2,048 of a step; `almost_step_below` and `almost_step_above` for a loss within
-    1/2,048 of a whole step. Reason: the side alone does not say what the ruling's own example
-    wants said. 2^-127 up is 1 and -2^-127 up is 0: both results lie above the exact value, one
-    almost a step away and one almost none. Cost: four published names. Other choices: (a) the
-    side alone, in two names; the caller then tells the size from the result, which is 1 or -1
-    only when the loss is almost a step; (b) the second opinion's: no mark, but the loss
-    described exactly in whole numbers, as the result together with the double's sign, its whole
-    number below 2^53, its power of two and the ratio. That is exact at any size; it is also a
-    second form of loss that every reader of losses must handle, and the caller already holds
-    all of it, as the bits and the ratio it gave.
+    9); under (c) the walk must know the signs of the scales above it, and a caller that needs
+    the true floor or ceiling cannot use a walk that fell back. Not taken: for (a), walking the
+    whole chain again and rounding at every level (draft 2); for (b), reusing `parent_grid`; for
+    (c), carrying a lower and an upper end, and refusing the walk (draft 3's first text).
+20. **The form of the mark "too fine to state". Ruled 2026-12-10** (N3): one of four fixed
+    names, which say the side and the size (Dbl 3): `just_below` and `just_above` for a loss
+    smaller than 1/2,048 of a step; `almost_step_below` and `almost_step_above` for a loss
+    within 1/2,048 of a whole step. Reason: the side alone does not say what the example in
+    decision 14 wants said. 2^-127 up is 1 and -2^-127 up is 0: both results lie above the exact
+    value, one almost a step away and one almost none. And the caller loses nothing by a mark,
+    as it holds the bits and the ratio it gave, which state the loss exactly. Cost: four
+    published names. Not taken: the side alone, in two names; and the second opinion's exact
+    description of the loss in whole numbers, with no mark.
+21. **A rounded local distance need not itself be a count. Ruled 2026-12-10** (N7), without a
+    second opinion of its own, as the owner was told. The rounded local distance is a working
+    whole number, and only its sum with the origin must be a count: at the top, the count handed
+    back; in a fallback, the count the walk goes on from (Chi 11, Chi 12). Reason: the place is
+    what is stored and what must fit (N7); an unrounded count may already lie beyond the range
+    in the middle of a walk; and Gen 7 refuses nothing because a working value is large. The
+    largest length, times 2/1, with a top origin of minus the largest length, is exactly the
+    largest length, and is taken (Chi 13). Cost: the rounding of Chi 11 takes the origin as
+    well, so that nothing out of range is handed out between the two steps; and Len 5 and Chi 6,
+    which hand back the rounded distance itself, still refuse that case. A sum out of range in a
+    fallback ends the walk, even where the scale above it would have brought the point back.
+    Not taken: every rounded local distance being a count itself.
 
 ## 2. What the part holds
 
-**Holds** (section 9; N1 to N7; N8 as proposed): lengths; counts of child steps; unrounded
-counts; ratios; decimals; angles and skews; named rounding, the rounding from a double's bits
-among them; and the part's one list of refusals (H7). **Uses** no other part and no outside code
-(H8, H14), in its tests too, as this brief reads H14.
+**Holds** (N1 to N8; G1; section 9): lengths; counts of child steps; unrounded counts; ratios;
+decimals; angles and skews; named rounding, the rounding from a double's bits among them; and
+the part's one list of refusals (H7). **Uses** no other part and no outside code (H8, H14), in
+its tests too. That is how this brief reads H14, which does not say; the wording that would say
+so is proposed in `NUMBERS_GUIDE_CHANGES.md`, as is a fuller Numbers row for the table of
+section 9.
 
 **Not in this part, and why:**
 
@@ -263,7 +281,7 @@ planner's; a new term goes into guide section 2 first (H10).
   unsaid. A result that will not fit is a refusal (N7, H7).
 - **Gen 4.** A refusal is a returned value with a short fixed name (R10, standard section 6).
   The name is published, so a change needs a ruling (standard section 9). The first table gives
-  every name at step 1, each proposed; no two types share a range name. Where two causes hold,
+  every name at step 1; no two types share a range name. Where two causes hold,
   the one higher in the table is named: an infinity times 0/1 is `not_finite`, and 1 divided by
   0 to 19 places is `divide_by_zero`.
 - **Gen 5.** Anything that can lose value is a named rounding: the caller gives the direction
@@ -306,11 +324,33 @@ planner's; a new term goes into guide section 2 first (H10).
 | Dec 7 | At most (10^18-1) x (2^63-1), top and bottom: 123 bits |
 | Chi 3 | The count times 1,000: 63 bits |
 | Chi 6 | The count times the top times 1,000: 126 bits. The bottom times 1,000: 73 bits |
-| Chi 10 | Cancelled across first; each product is checked, and past 2^127-1 is the refusal |
+| Chi 10, scale | Every factor cancelled across first, the 1,000 too; see below the table |
+| Chi 10, add | By whole part and remainder; see below the table |
 | Chi 11 | Top over bottom, each at most 2^127-1; the remainder is never doubled (Rnd 4) |
 | Ang 3 | A signed 64-bit count plus a half turn is 65 bits, so wider than 64 |
 | Dbl 1 | As Dbl 2 sets out |
 | Every other | No product; at most a sum of two values that are inside their own limits |
+
+The two methods for Chi 10. Each gives the test on the reduced result exactly, with the limit
+at 2^127 - 1 on both sides of zero, so -2^127 is out.
+
+- *Scale.* A zero ratio, or a zero count, gives 0/1. Otherwise the sign is kept apart, and
+  every factor of the top (the count's top, the ratio's top, and the 1,000 where it multiplies)
+  is cancelled against every factor of the bottom (the count's bottom, the ratio's bottom, and
+  the 1,000 where it divides) before anything is multiplied. A product of x and y is formed only
+  after checking that x is at most 2^127 - 1 divided by y. With everything cancelled, a failed
+  check means the reduced result truly is past the limit. Witness: "the 1,000 cancels" in Chi
+  13.
+- *Add.* The top is divided by the bottom, giving a whole part and a remainder. The origin is
+  added to the whole part. Where the new whole part and the remainder differ in sign, one whole
+  step is moved from one to the other so that they agree. The new top is the whole part times
+  the bottom, plus the remainder, formed with checks. Both have the sign of the result, so a
+  failed check is a true failure; and the bottom is unchanged and shares no factor with the new
+  top. The origin times the bottom is never formed. Witness: adding -2 in "at the limit" in Chi
+  13.
+
+In Chi 11 the origin is added to the rounded whole number with a check; a sum that would pass
+128 bits is out of range in any case.
 
 ### 3.2 Length (N1, N2)
 
@@ -386,11 +426,11 @@ planner's; a new term goes into guide section 2 first (H10).
   number the author typed (Dec 7); `scale`, a size or an offset times a scale ratio, where the
   result stays on its own page (T1); `parent_grid`, any rounding that brings a point onto its
   parent's grid, scaled on the way or not (N7); `working_limit`, the middle rounding of a
-  fallback and nothing else (Chi 12; decision 19). Numbers does not check that a cause suits the
-  operation.
+  fallback and nothing else (Chi 12; decision 19), which under down or up also says that the
+  walk's result is a bound. Numbers does not check that a cause suits the operation.
   A later brief proposes a new name and its rule; no name is ever reused or given a new meaning.
-  Under decision 5's other choice the list also has `value` (C3), `release` (T4), `bake` (T5),
-  `outer_box` (T7), `placer` (S7) and `import` (I5 to I7).
+  The roundings the guide orders for later parts (C3, T4, T5, T7, S7, I5 to I7) have no name
+  yet; each is named by its own part's brief.
 
 | Exact value | Made by | Nearest | Down | Up |
 |---|---|---|---|---|
@@ -402,7 +442,7 @@ planner's; a new term goes into guide section 2 first (H10).
 | 1/3 | 1 unit times 1/3 | 0, lost -1/3 | 0, lost -1/3 | 1, lost +2/3 |
 | -1/3 | -1 unit times 1/3 | 0, lost +1/3 | -1, lost -2/3 | 0, lost +1/3 |
 
-### 3.5 Decimal (N8 as proposed; C3)
+### 3.5 Decimal (N8; C3)
 
 - **Dec 1.** The digits are a whole number from -999,999,999,999,999,999 to
   999,999,999,999,999,999. The places are 0 to 18. Outside either is a refusal. Wherever a count
@@ -501,16 +541,17 @@ planner's; a new term goes into guide section 2 first (H10).
   either grid, the count is multiplied by the ratio, and multiplied or divided by 1,000 as the
   grids require, in one working value, then rounded once. Lost is in steps of the grid landed on
   (L23). The range check, a zero ratio and dividing are as in Len 5. This is the whole crossing
-  of one level, and one level never needs an unrounded count.
+  of one level. One level needs an unrounded count only where the rounded distance is past the
+  range and the place, with its origin, is not (decision 21).
 - **Chi 7.** The trap, in numbers: 1,331 child steps times 5/4, to units, is exactly 1,331/800,
   nearest 2, lost +269/800. Rounded to units first it is 1, lost -331/1,000, and 1 times 5/4 is
   nearest 1, lost -1/4; that way takes two named roundings, each loss on show (L20).
 - **Chi 8.** Through several levels a point is rounded once, at the top, wherever the working
-  fits, and level by level only where it does not (decision 9, ruled). Numbers knows nothing of
+  fits, and level by level only where it does not (decision 9). Numbers knows nothing of
   depth: it has no list of levels and no walk. It supplies the unrounded count (Chi 9), two
   exact operations on it (Chi 10) and its rounding (Chi 11); and this brief fixes the rule a
   walk follows (Chi 12), which placement work builds at step 9 and a step-1 case follows by hand
-  for two levels (decision 11).
+  for a few levels (decision 11).
 - **Chi 9.** An unrounded count is a point's exact place on one grid: a fraction of that grid's
   steps, a signed whole number over a positive one, in lowest terms, each at most 2^127 - 1 in
   size, with zero as 0/1 (decision 18). There is one kind for each grid, kept apart as the
@@ -526,42 +567,61 @@ planner's; a new term goes into guide section 2 first (H10).
   reason: the test is on the reduced result, never on a value met on the way to it. A zero ratio
   gives zero. To divide, the caller turns the ratio over first (Rat 4). Neither checks the range
   of a count, so an unrounded count may lie beyond the largest length. From a whole count, one
-  scale and then one add always fit: the top is at most 127 bits and the bottom at most 73.
+  scale and then one add always fit: the top is at most 127 bits and the bottom at most 73. The
+  bounded method for each is under the second table of 3.1.
 - **Chi 11.** Rounding an unrounded count is a named rounding onto its own grid, with a
-  direction and a cause, and hands back what Rnd 2 says. Lost is in steps of that grid and is
-  always the exact fraction, as its bottom is the count's own. The range is checked on the
-  rounded result, under the grid's own name; it is never `unrounded_range`. A count made
-  unrounded, scaled once and rounded gives exactly what Chi 6 gives, result and loss, for every
+  direction and a cause, and hands back what Rnd 2 says. It also takes an origin, a count of the
+  same grid, zero where there is none: the origin is added to the rounded whole number, and the
+  range is checked on that sum alone, under the grid's own name (decision 21). It is never
+  `unrounded_range`. Lost is the rounding's own, in steps of that grid, and is always the exact
+  fraction, as its bottom is the count's own. A count made unrounded, scaled once and rounded
+  with an origin of zero gives exactly what Chi 6 gives, result, loss or refusal, for every
   input.
-- **Chi 12.** The rule a walk follows for one coordinate, rounding to nearest (decision 9;
-  decisions 18 and 19). A **level** is one child page set in its parent: it has a scale ratio,
-  the child's grid, the parent's grid, and an origin, which is a count on the parent's grid. The
-  walk carries a local distance: the point's exact place on the grid it has reached, measured
-  from the origin of the level just crossed, which is not yet added.
+- **Chi 12.** The rule a walk follows for one coordinate (decision 9; decisions 18, 19 and 21).
+  A **level** is one child page set in its parent: it has a scale ratio, the child's grid, the
+  parent's grid, and an origin, which is a count on the parent's grid. The walk carries a local
+  distance: the point's exact place on the grid it has reached, measured from the origin of the
+  level just crossed, which is not yet added.
   1. *Start.* The point's count is made unrounded and scaled by the deepest level's ratio onto
      the grid of that level's parent. This always fits.
-  2. *Each level above.* The origin of the level below is added, and the sum is scaled by this
-     level's ratio onto the grid of this level's parent (Chi 10, in that order). If both fit,
-     nothing is rounded.
+  2. *Each level above.* First the origin of the level below is added, and the sum must fit.
+     Then the sum is scaled by this level's ratio onto the grid of this level's parent, and that
+     must fit (Chi 10). Each is tested where it stands: a cancelling in the scale does not undo
+     a failure in the add. If both fit, nothing is rounded.
   3. *Fallback.* If either is refused (`unrounded_range`), then at this level and no other: the
-     local distance as it stood before step 2 is rounded (Chi 11), with the cause
-     `working_limit`; the origin of the level below is added to that count (Len 3 or Chi 2,
-     which check its range); and the scale is taken again from the whole count, which always
-     fits. The walk goes on by step 2.
-  4. *Top.* The local distance is rounded (Chi 11), with the cause `parent_grid`, and the top
-     level's origin is added (Len 3 or Chi 2).
+     local distance as it stood before the add is rounded, with the cause `working_limit`, and
+     the origin of the level below is added to the rounded whole number (Chi 11). The sum must
+     be a count; if it is not, that range refusal ends the walk. The scale is then taken again,
+     from that count. A scale from a count in range always fits, and that is all "always fits"
+     covers. The walk goes on by step 2.
+  4. *Top.* The local distance is rounded, with the cause `parent_grid`, and the top level's
+     origin is added (Chi 11). The sum is the count handed back, and it alone must be in range.
 
-  Every rounding is of a local distance, before its origin is added (decision 6). A level's
-  quarter turn or flip is exact and changes none of this (Ang 6, Ang 7). The caller is told of a
-  fallback twice: by the refusal in step 3, which it cannot drop (standard section 6), and by
-  the loss and the cause of the rounding that follows. A walk hands on every loss it met, not
-  only the last. A middle place is checked against the range of a count only where it is
-  rounded. A walk asked for down or up takes no fallback: `unrounded_range` ends it (decision
-  19). With a fallback the result may lie more than half a step from the exact value: if the
-  ratios above the middle rounding, with the change of grid, come to r top steps for each middle
-  step, it is at most 1/2 + r/2 of a top step away; from a child grid to units under scales that
-  multiply to s, at most 1/2 + s/2,000 of a unit. How the author is told is placement work's.
-- **Chi 13.** Worked, two levels, nearest. "Level by level" is the way decision 9 ruled out.
+  *Directions.* The top rounding takes the direction asked for. So does a fallback's rounding
+  when nearest is asked. When down or up is asked, a fallback's rounding takes the asked
+  direction if what is still to come multiplies the value by more than zero, and the opposite
+  direction if by less (decision 19). What is still to come is this level's ratio and the ratio
+  of every level above, with any change of sign a quarter turn gives that coordinate on the way
+  (Ang 6); only its sign is needed. If any ratio still to come is zero, the choice cannot reach
+  the result, and the asked direction is used. The result is then never above the exact value
+  when down is asked, and never below it when up is asked. It need not be the closest whole
+  number on that side.
+
+  *What the caller is told.* Of each fallback, twice: by the refusal in step 2, which it cannot
+  drop (standard section 6), and by the loss and the cause of the rounding that follows. A walk
+  hands on every loss it met, in order, each with its level and its grid, not only the last.
+  Under down or up a `working_limit` loss among them says that the result is a bound on the
+  asked side. A caller that must have the closest whole number on that side stops at the
+  refusal. How the author is told is placement work's (step 9).
+
+  *How far out.* Every rounding is of a local distance, before its origin is added (decision 6).
+  With no fallback the result is one rounding of the exact value. With fallbacks, asked for
+  nearest, it is at most half a top step from the exact value and, for each fallback, half a
+  step more times the size of what was still to come there, counted in top steps for each step
+  of that fallback's grid. For one fallback on a child grid under scales to units that multiply
+  to s, that is 1/2 + |s|/2,000 of a unit. Asked for down or up, each half is a whole.
+- **Chi 13.** Worked; nearest unless a direction is named, and two levels unless more are
+  given. "Level by level" is the way decision 9 ruled out.
   - *The second opinion's case.* 1 child step, times 1/2 onto a child grid, then times 4,000/1
     to units: the unrounded count is 1/2, then exactly 2; rounded 2, nothing lost. Level by
     level it is 1, lost +1/2, then 4: two units out, inside the 2.5 of Chi 12.
@@ -593,6 +653,52 @@ planner's; a new term goes into guide section 2 first (H10).
     +3,994/9,223,372,036,854,775,783, cause `working_limit`; the origin 0 is added; 1,997 is
     scaled again, exactly, and rounded at the top: 2, lost
     +30,000,000,000,003,991/9,999,999,999,999,999,000, cause `parent_grid`.
+  - *Two fallbacks (the second reply's case).* Write q for
+    7,968,000,000,000,000,001/8,000,000,000,000,000,001, a little over 0.996. Four levels: 100
+    child steps, times q onto a child grid three times, then times 1,000/1 to units; origins 0.
+    The first scale fits, as 796,800,000,000,000,000,100/8,000,000,000,000,000,001, a little
+    over 99.6. The second would have a top of 133 bits: `unrounded_range`. So the first is
+    rounded: 100, lost +3,200,000,000,000,000,000/8,000,000,000,000,000,001, cause
+    `working_limit`; and 100 is scaled again. The third level does the same, with the same loss
+    and cause. The fourth fits, and the top rounds to 100 units, the same loss once more, cause
+    `parent_grid`. Three losses are handed on, in that order. The exact value is 100 times q
+    three times over, about 98.8047936, so the result is about 1.1952 units out. Chi 12 allows a
+    half, plus half of q times q for the first fallback, plus half of q for the second: about
+    1.494. One fallback alone would allow less than 1.
+  - *Down, through a fallback.* 100 child steps, times q and times q on the child grid, asked
+    for down. The second scale does not fit. What is still to come is above zero, so the middle
+    rounding is down: 99, lost -4,800,000,000,000,000,001/8,000,000,000,000,000,001, cause
+    `working_limit`. 99 times q, rounded down at the top: 98, lost
+    -536,888,888,888,888,889/888,888,888,888,888,889, cause `parent_grid`. The exact value is
+    about 99.2016: 98 is on the asked side, and the closest whole number on that side is 99.
+  - *Down and up, with a scale below zero still to come.* The same with -q for the second ratio.
+    The exact value is about -99.2016. Asked for down: what is still to come is below zero, so
+    the middle rounding is up: 100, lost +3,200,000,000,000,000,000/8,000,000,000,000,000,001;
+    the top, down: -100, lost -3,200,000,000,000,000,000/8,000,000,000,000,000,001. Down at
+    both roundings would give -99, which is above the exact value. Asked for up: the middle
+    rounding is down: 99, lost -4,800,000,000,000,000,001/8,000,000,000,000,000,001; the top,
+    up: -98, lost +536,888,888,888,888,889/888,888,888,888,888,889. The closest whole number on
+    that side is -99.
+  - *A failed add (the second reply's case).* Three levels: those of "at the limit", but with
+    an origin of 2 units for the level that lands on units, and above it a level with the ratio
+    0/1 on the unit grid, origin 0. Adding the 2 does not fit: `unrounded_range`, though the
+    whole level's result, that sum times zero, would be 0/1. So the local distance is rounded:
+    1, lost +276,701,161,105,661,657,163,725,377,858,577,971 over the same bottom, cause
+    `working_limit`; 1 plus 2 is 3; 3 times 0/1 is 0; the top rounds 0, nothing lost, cause
+    `parent_grid`. Two losses are handed on, and the first is not zero.
+  - *The 1,000 cancels.* 9,007,199,254,740,991 child steps, times
+    1,000,000,000,001/1,000,000,000,003 to units, origin 0: the unrounded count is
+    9,007,199,254,749,998,199,254,740,991/1,000,000,000,003,000. Then times
+    4,000,000,001/1,000,000,000,007 onto a child grid. Multiplied out before the 1,000 of the
+    grid is cancelled against the 1,000 in the bottom, the top would be 135 bits. Reduced, the
+    result is 36,028,797,028,007,192,051,768,962,163,254,740,991 over
+    1,000,000,000,010,000,000,000,021, and fits. Nearest it is 36,028,797,027,647 child steps,
+    lost +95,918,508,264,441,482,839,596/1,000,000,000,010,000,000,000,021.
+  - *A local distance past the range (the second reply's case).* One level on the unit grid:
+    9,007,199,254,740,991 units, times 2/1, the top origin -9,007,199,254,740,991. The rounded
+    local distance is 18,014,398,509,481,982, which is no length. The place is
+    9,007,199,254,740,991, which is one, and it is handed back (decision 21). Len 5 alone, which
+    hands back the rounded distance itself, refuses the same scale as `length_range`.
 
 ### 3.8 The rounding from a double (decision 14)
 
@@ -638,7 +744,10 @@ planner's; a new term goes into guide section 2 first (H10).
   0x3810000000000000: nearest 0, lost -1/2^126, still a fraction. 2^-127 unit,
   0x3800000000000000, and the smallest double, 0x0000000000000001: nearest and down 0,
   `just_below`; up 1, `almost_step_above`. Minus 2^-127, 0xB800000000000000: nearest and up 0,
-  `just_above`; down -1, `almost_step_below`. 9,007,199,254,740,992 units, 0x4340000000000000,
+  `just_above`; down -1, `almost_step_below`. The mark goes by the sign of the product, not of
+  the double: 2^-127 times the ratio -1/1 gives those same three. And the test is on the bottom
+  in lowest terms: 2^-127 times 2/1, nearest, is 0, lost -1/2^126, a fraction and not a mark,
+  though the bottom before cancelling is 2^127. 9,007,199,254,740,992 units, 0x4340000000000000,
   and the double nearest 10^308, 0x7FE1CCF385EBC8A0, are refused (`length_range`). An infinity,
   0x7FF0000000000000 or 0xFFF0000000000000, or a not-a-number such as 0x7FF8000000000000, times
   0/1 is `not_finite`. In degrees: 180.0, 0x4066800000000000, is stored as -180,000,000,000, and
@@ -704,10 +813,11 @@ Each line gives the old fact, the trap and the test that should catch it here, b
   measured. Here: decisions 9, 11, 18 and 19; Chi 8 to Chi 13.
 - **B: L17, L19, L22.** The largest child used was 112 by 52 points, 5,826,150,400 by
   2,704,998,400 of the prototype's child steps and already past 32 bits; here it is
-  5,689,600,000 by 2,641,600,000. The largest that fits was never tested. Parent to child was
-  exact but never tested alone. An overflow in the engine came back as an error, and no test
-  ever caused one. Tests: Chi 3 alone, at its limit (X9); every name in the first table of 3.1
-  is caused by a case in each statement listed for it, `unrounded_range` among them.
+  5,689,600,000 by 2,641,600,000. An overflow in the engine came back as an error. In the copy
+  the seer read, no test tried the largest child that fits, took parent to child alone, though
+  it was exact, or caused an overflow; the original held a test file that was not seen (L26,
+  corrected). Tests: Chi 3 alone, at its limit (X9); every name in the first table of 3.1 is
+  caused by a case in each statement listed for it, `unrounded_range` among them.
 - **B, B2: L18, L20, L23, L35.** The engine carried exact fractions of two 128-bit numbers
   through every level; its test program rounded once at the top, nearest with halves away from
   zero, and threw the loss away. Scale and grid were one map. Trap: rounding in the child first
@@ -718,8 +828,10 @@ Each line gives the old fact, the trap and the test that should catch it here, b
   Here: decision 10, proved by a program that mixes the two and fails to build. That cannot be a
   case in the one test program (X3); the planner says how, with no outside code (H14), and a
   second program needs his word. The prototype's nesting used no doubles, and its test program
-  split each double by its bits, as here. Its engine had no tests of its own; one habit of its
-  checks is kept: a control that must change something (X6).
+  split each double by its bits, as here. The copy of the engine the seer read had no tests of
+  its own; a note names a test file in the original, and what it held was not seen (L26,
+  corrected 2026-12-10). One habit of the test program's checks is kept: a control that must
+  change something (X6).
 - **C: L27, L28.** A picture's angle was signed 64-bit nanodegrees, clockwise, from minus 180
   inclusive to plus 180 exclusive; outside was refused; nothing added two angles; the panel cast
   a double into nanodegrees. The older system had four angle types, and four places turned
@@ -755,9 +867,11 @@ fit the gate budgets of B3: 30 seconds Quick, 60 Full, 180 Deep.
 
 **X7.** The worked numbers in this brief are the expected results. The brief writer worked each
 one with exact whole-number and fraction arithmetic, in a script kept outside the repository.
-The second opinion had checked draft 2's numbers and changed none. Those new in draft 3, the
-child grid at 1,000, the unrounded counts and the bits and marks of 3.8, have had that one check
-only; the agreement check (W2) or the case writer works them again before they are trusted.
+The second opinion had checked draft 2's numbers and changed none. The second reply worked Chi
+4, Chi 7, Chi 13 and Dbl 4 as draft 3 had them and changed none. The rest of what draft 3 made
+new, and the cases this revision adds to Chi 13 and Dbl 4, have had the script's check and, for
+the second reply's own cases, the lead's; the agreement check (W2) or the case writer works them
+again before they are trusted.
 
 **X8.** A "never" is checked against every item where items can be counted: each direction,
 count of places, quarter-turn count, cause of refusal, mark and public operation. A claim over
@@ -779,10 +893,12 @@ minimum: the case writer adds one for any other rule a case cites. No case cites
 - N5: take 180,000,000,000 as an angle by Ang 2, or 90,000,000,000 as a skew; bring a rounded
   angle into range before rounding it; count an angle's loss from the stored count; check a
   skew's range before rounding it. N6: send (x, y) to (y, -x); do nothing on a turn.
-- N7: round to units before scaling; go down by 1,024; wrap past the limit going down; round
-  inside the scale of Chi 10; let a step through whose result does not fit; refuse a step whose
-  reduced result fits; leave an unrounded count out of lowest terms; round an unrounded count by
-  doubling its remainder.
+- N7: round to units before scaling; go down by 1,024, the old count; wrap past the limit going
+  down; round inside the scale of Chi 10; let a step through whose result does not fit; refuse a
+  step whose reduced result fits, by forming the origin times the bottom in the add, or by
+  multiplying by the 1,000 before it is cancelled in the scale; leave an unrounded count out of
+  lowest terms; round an unrounded count by doubling its remainder; check a rounded local
+  distance's range before its origin is added (decision 21).
 - N8: strip trailing zeros; carry the smaller count on add; round the inputs of a multiply;
   refuse a product whose rounded result fits; let a quotient of 19 digits through.
 - G1: store a sum of angles out of range. H5: let an out-of-range whole number become a length.
@@ -790,11 +906,12 @@ minimum: the case writer adds one for any other rule a case cites. No case cites
 - R10: refuse under the wrong fixed name; name 1 divided by 0 to 19 places `decimal_range`.
 - C3: check a ratio sum's limits before cancelling. I4: turn the ratio over in Len 6. I6: give
   1.20 and 1.2 different ratios. Rnd 4: double the remainder in 64 bits.
-- X9: go down and up by 1,024, so Chi 5 still passes and Chi 3 must catch it. X10: bring an
-  angle sum back one step too far.
+- X9: go down and up by 1,024, the old count, so Chi 5 still passes and Chi 3 must catch it. X10:
+  bring an angle sum back one step too far.
 - The rounding from a double. G1: round halves to even. T4: take the bits of a not-a-number as
   zero; read an exponent of 0 as an exponent of 1. I5: stop a huge double at the largest length;
-  report nothing lost for the double 0.1; give `just_below` where `almost_step_above` is due.
+  report nothing lost for the double 0.1; give `just_below` where `almost_step_above` is due;
+  give a mark by the bottom before it is reduced; take a mark's side from the double's sign.
 
 **Worst-case numbers:** the limits in Len 1, Len 3, Len 7, Rat 2, Rat 3, Rat 5, Rat 6, Dec 1,
 Dec 3, Dec 4, Dec 6, Dec 7, Ang 2, Ang 3, Skw 1, Chi 3, Chi 13 and Dbl 4; every row of the
@@ -814,7 +931,10 @@ done, so each has a single step checked beside it.
 - A chain of 300 levels by Chi 12: 150 times over, a level with ratio 1/3 from the child grid to
   units and origin 5 units, then a level with ratio 3/1 from units to the child grid and origin
   -15,000 child steps. From 7 child steps it ends at 7, with one rounding, nothing lost and no
-  refusal. (Level by level it ends at 0.) One pair alone must give 7 as well.
+  refusal. (Level by level it ends at 0.) One pair alone must give 7 as well. A build that
+  skipped each pair would pass both, so the first half of a pair is checked alone: 7 child steps
+  times 1/3 to units is the local distance 7/3,000, which Chi 11 rounds, nearest, to 0, lost
+  -7/3,000; with the origin 5 the place is 5.
 
 The generator and its seeds are the case writer's, with no outside code (H14).
 
@@ -841,12 +961,22 @@ gives the same, as halves go away from zero.
   differ somewhere; a count of 0 fails, and the count is logged. Under the 125/1 kind about one
   coordinate in 24 differs, so a part whose exact operations round on the way cannot pass by
   luck.
-- The fallback is proved by the fixed cases of Chi 13, not by the sample: the refusal's name,
-  each rounding's result, loss and cause, against the case writer's own working of the same
-  sequence. The sample never meets the limit.
+- The sample never meets the limit, so the fallback's cases are the fixed ones of Chi 13. Each
+  is followed by hand by Chi 12 and checked whole against the case writer's own working of the
+  same sequence: every refusal by its name, and every rounding's direction, result, loss and
+  cause, in order. They are: "the fallback" (a scale fails); "a failed add" (an add fails, and a
+  later zero must not hide it); "two fallbacks" (both middle losses, not only the last); "down,
+  through a fallback" and "down and up, with a scale below zero still to come" (the direction
+  turned, and not turned); "the 1,000 cancels" and the adding of -2 in "at the limit" (the two
+  methods of Gen 7); and "a local distance past the range" (decision 21).
+- At step 1 these prove the operations and fix the answers. A sequence followed by hand does not
+  prove placement work's walk. At step 9 the same cases are run through the walk itself, where a
+  walk that tested the fit of a whole level, kept only the last loss, or fell back in the asked
+  direction every time would fail them.
 
 **Not provable until a later part exists:** nesting to any depth, and that placement work's walk
-follows Chi 12 and hands on every loss (step 9); that a caller which takes a rounded number also
+follows Chi 12, turns each fallback's direction as it must, and hands on every loss in order
+(step 9); that a caller which takes a rounded number also
 reports its loss (T5, I2); X10's zooms, undos and redos (steps 3, 4, 10); that I4's 20 mm
 survives export (steps 12 to 14); that no other crate rounds for itself or casts a double (L9),
 which needs other crates; the used-by lists of later callers (H11); that the list of causes is
@@ -890,6 +1020,9 @@ the right one; T7's outward rounding of a box worked in doubles (step 7).
 
 ## 8. Changes from draft 2
 
+This section is history. Where it says "recommended" or "other choice" it speaks of the draft of
+that day; section 1 is what was ruled, and the last part below says what the ruling changed.
+
 Draft 1 to draft 2 answered the 27 findings of `docs/reviews/NUMBERS_BRIEF_BLIND_READ.md`; that
 list is in draft 2, in the repository's history. Draft 2 to draft 3:
 
@@ -902,7 +1035,7 @@ list is in draft 2, in the repository's history. Draft 2 to draft 3:
 - **Decision 9: once, at the top.** Chi 8 is rewritten and Chi 9 to Chi 13 are new: the
   unrounded count, its two exact operations, its rounding, the rule of the walk and the worked
   cases, the second opinion's among them. New: `unrounded_range`; the cause `working_limit`; Ang
-  6 on unrounded counts. Decisions 18 and 19 hold what the ruling left open.
+  6 on unrounded counts. Decisions 18, 19 and 21 hold what the ruling left open.
 - **Decision 14: bits in, and a mark that says the side.** 3.8 is rewritten: Dbl 1 takes 64
   bits; Dbl 2 says how each bit pattern is read; Dbl 3 has four marks; Dbl 4 gives the bits of
   each case. Gen 6 and section 2 now say no double type is in the part. Decision 20 holds the
@@ -947,3 +1080,53 @@ new statement. Section 4 names Chi 11 among the roundings.
 - Finding 3 was settled by the ruling on decision 17. Its point on I5 is taken, in decision 14
   and in `NUMBERS_GUIDE_CHANGES.md`; its picture and drawing cases are an importer's (step 12).
 - The terms under "Words" are still not in guide section 2, which the brief writer may not edit.
+
+**The revision of 2026-12-10, after the second reply, by its finding.** The lead worked the
+reply's cases for findings 1, 2, 3, 6, 8 and 9 again, and the brief writer's script works all
+of them.
+
+- **1.** Chi 12's bound was wrong for more than one fallback and lacked a size for a scale below
+  zero. It now adds half a step for each fallback, times the size of what was still to come.
+  "Two fallbacks" is worked in Chi 13. Decision 19a's reason says fewer roundings, not the
+  least error.
+- **2.** Decision 18 and Chi 12, step 2: fit is tested after the add and again after the scale,
+  and a later cancelling does not undo an earlier failure. "A failed add" is worked in Chi 13.
+  Fit as the result of a whole level is decision 18's other choice (a).
+- **3.** Decision 19c is changed. Draft 3 refused a walk asked for down or up that did not fit.
+  It now recommends the fallback, with the middle direction turned where the scales still to
+  come multiply to less than zero; carrying two ends, and refusal, are the other choices. Chi 12
+  has the rule, what a zero still to come means, and what the caller is told. Two cases are
+  worked in Chi 13.
+- **4.** The second table of 3.1 has a row for each of Chi 10's two operations, and the method
+  for each is written out under it. "The 1,000 cancels" is new in Chi 13.
+- **5.** Decision 18's other choice (b) is fairer: a middle origin has an exact place when scale
+  and offset are combined exactly, at the cost of a form and a fit rule of its own.
+- **6.** New decision 21: whether a rounded local distance must itself be a count. Chi 11 takes
+  the origin under the recommendation. Chi 12, step 3, says what "always fits" covers. "A local
+  distance past the range" is worked in Chi 13.
+- **7.** Section 6 lists the fixed cases for the walk, says they prove the operations and not
+  placement work's walk, and checks the first half of the chain's pair alone.
+- **8.** Dbl 4 has 2^-127 times 2/1 and 2^-127 times -1/1. Decision 20 is as it was.
+- **9.** Decision 17's note on the debt is corrected: a move to 1,024 keeps a count that 125
+  divides, and a finer multiple of 1,000 shortens the reach. Decision 8 says that only stored
+  coordinates are whole child steps.
+
+**Ruled 2026-12-10.** The owner ruled yes to every decision still open, each as recommended
+("Yes to all eighteen Numbers decisions"). This pass changed no behaviour and no number. It
+changed how the text reads:
+
+- **The head and section 1.** The brief is headed as ruled. Each decision states its ruling,
+  keeps its reason and cost, and names what was not taken in a clause; the argument for the
+  choices not taken is cut, and is in draft 3 as revised, in the repository's history.
+- **Sections 2 to 7.** Nothing hangs on a decision any more: N8 is a guide rule; the refusal
+  names are no longer called proposed; Rnd 5 lists the four causes ruled; Chi 11 and Chi 13 no
+  longer describe decision 21's other answer.
+- **The guide.** The words under "Words" are in its section 2, and N1 to N8, G1 and the flip's
+  row say what the decisions say. What is still proposed is named where it arises: four things
+  under decision 14, and H14's reach and the Numbers row of section 9 in section 2 of this
+  brief. All are in `NUMBERS_GUIDE_CHANGES.md`.
+- **The lesson cards.** Card B was corrected on 2026-12-10: the copy of the prototype that the
+  seer read had no tests of the engine's own, but the original held a test file that was not
+  seen. Section 5 now says "in the copy the seer read" for L17, L19, L22 and L26. The
+  corrections to card A (L9, where a line's height was rounded up) and card C (L28, how the old
+  engine folded an angle) touch nothing this brief cites.
