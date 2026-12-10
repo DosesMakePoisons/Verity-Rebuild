@@ -5,6 +5,15 @@
 [files]
 extend-exclude = ["/target"]
 
+# Names the lesson cards quote from the old system exactly as they were spelled there: a
+# file, a test and a search word. Each is matched whole, so the words stay typos elsewhere.
+[default]
+extend-ignore-re = [
+    "FALS-BROWSER\\.md",
+    "an_applys_geometry_\\w+",
+    "wrap, rotat, turn",
+]
+
 [default.extend-words]
 ODF = "ODF"
 Canva = "Canva"

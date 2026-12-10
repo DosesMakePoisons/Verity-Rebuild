@@ -21,7 +21,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | CLAUDE.md | 5 |
 | Cargo.toml | 41 |
 | README.md | 38 |
-| _typos.toml | 10 |
+| _typos.toml | 19 |
 | clippy.toml | 8 |
 | deny.toml | 15 |
 | docs/AGENT_ROSTER.md | 194 |
@@ -51,6 +51,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_DOCUMENT_I.md | 299 |
 | docs/lessons/LESSON_DOCUMENT_J.md | 295 |
 | docs/lessons/LESSON_DOCUMENT_K.md | 308 |
+| docs/lessons/LESSON_DOOR_1.md | 366 |
+| docs/lessons/LESSON_DOOR_2.md | 428 |
+| docs/lessons/LESSON_DOOR_3.md | 464 |
+| docs/lessons/LESSON_DOOR_4.md | 389 |
+| docs/lessons/LESSON_DOOR_5.md | 409 |
+| docs/lessons/LESSON_DOOR_6.md | 565 |
 | docs/lessons/LESSON_NUMBERS_A.md | 286 |
 | docs/lessons/LESSON_NUMBERS_B.md | 270 |
 | docs/lessons/LESSON_NUMBERS_B2.md | 141 |
@@ -62,6 +68,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_RECORD_O.md | 196 |
 | docs/lessons/LESSON_RECORD_P.md | 338 |
 | docs/lessons/LESSON_RECORD_Q.md | 166 |
+| docs/lessons/LESSON_SHAPE_1.md | 311 |
+| docs/lessons/LESSON_SHAPE_2.md | 276 |
+| docs/lessons/LESSON_SHAPE_3.md | 457 |
+| docs/lessons/LESSON_SHAPE_4.md | 254 |
+| docs/lessons/LESSON_SHAPE_5.md | 246 |
+| docs/lessons/LESSON_SHAPE_6.md | 370 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
 | docs/proofs/XTASK_FAULTS.md | 62 |
 | docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md | 249 |
