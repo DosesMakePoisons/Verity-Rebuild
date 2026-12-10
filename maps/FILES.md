@@ -45,7 +45,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
 | docs/handoffs/SEERS_NUMBERS.md | 39 |
 | docs/lessons/LESSON_DOCUMENT_E.md | 335 |
-| docs/lessons/LESSON_DOCUMENT_F.md | 375 |
+| docs/lessons/LESSON_DOCUMENT_F.md | 378 |
 | docs/lessons/LESSON_DOCUMENT_G.md | 362 |
 | docs/lessons/LESSON_DOCUMENT_H.md | 353 |
 | docs/lessons/LESSON_DOCUMENT_I.md | 299 |
@@ -56,7 +56,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_NUMBERS_B2.md | 141 |
 | docs/lessons/LESSON_NUMBERS_C.md | 146 |
 | docs/lessons/LESSON_NUMBERS_D.md | 84 |
-| docs/lessons/LESSON_RECORD_L.md | 258 |
+| docs/lessons/LESSON_RECORD_L.md | 260 |
 | docs/lessons/LESSON_RECORD_M.md | 235 |
 | docs/lessons/LESSON_RECORD_N.md | 238 |
 | docs/lessons/LESSON_RECORD_O.md | 196 |

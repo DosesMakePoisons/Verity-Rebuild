@@ -192,8 +192,10 @@ Older system:
 - At the limit: IdMinter adds one with a plain add (no checked add) [code: ids.rs]. No
   overflow-checks setting found in Cargo.toml files. P8-767 (SHOULD FIX; listed open by
   tools/ledger_sweep.py on 2026-12-05; repair on main at a934f718a: the command service
-  checks the transaction counter before minting and refuses at the maximum [code:
-  command/service.rs]): a checksum-valid journal whose
+  checks the transaction counter, and refuses at the maximum, only where undo or redo
+  mints a reversal, where a prepared asset edit opens its group, and in one replay path;
+  opening an ordinary transaction still adds one with no check [code: command/service.rs;
+  corrected 2026-12-05 after door card 3]): a checksum-valid journal whose
   transaction is the u32 maximum opened, then undo panicked (before the repair) "attempt to
   add with overflow" in
   IdMinter::transaction: panic [note]. Regression tests

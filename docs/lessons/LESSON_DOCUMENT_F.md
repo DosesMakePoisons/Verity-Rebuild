@@ -69,8 +69,11 @@ Old words used below, given once:
 - At the limit: the add of one on a 32-bit counter. Debug builds (how the tests run):
   **panic**. P8-767 reproduced a panic "attempt to add with overflow" in the transaction
   counter when a journal's transaction id was the 32-bit maximum [note]. At a934f718a the
-  command service checks the transaction counter before minting and refuses at the maximum;
-  the other kinds stay unchecked [code: command/service.rs, ids.rs; test
+  command service checks the transaction counter, and refuses at the maximum, only where
+  an undo or redo mints a reversal, where a prepared asset edit opens its group, and in one
+  replay path; opening an ordinary transaction (begin_transaction) still adds one with no
+  check, and the other kinds stay unchecked (corrected 2026-12-05 after door card 3)
+  [code: command/service.rs, ids.rs; test
   `p8_767_exhausted_reversals_preserve_the_minter_and_service_state`]. Release builds:
   **wrapped**, inferred and not run [note, P8-54]. No workspace setting for overflow checks
   was found [code: grep of every `Cargo.toml`].
