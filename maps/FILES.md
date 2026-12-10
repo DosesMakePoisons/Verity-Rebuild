@@ -21,7 +21,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | CLAUDE.md | 5 |
 | Cargo.toml | 41 |
 | README.md | 38 |
-| _typos.toml | 8 |
+| _typos.toml | 10 |
 | clippy.toml | 8 |
 | deny.toml | 15 |
 | docs/AGENT_ROSTER.md | 194 |

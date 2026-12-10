@@ -188,7 +188,7 @@ fn slow_repository(failures: &mut Vec<String>) -> Fixture {
         ),
         // The fixture is not a git repository, so no `.gitignore` hides its build folder
         // from the spelling check, and the compiler's random folder names can spell a typo.
-        ("_typos.toml", "[files]\nextend-exclude = [\"target\"]\n"),
+        ("_typos.toml", "[files]\nextend-exclude = [\"/target\"]\n"),
         ("crates/numbers/src/lib.rs", "//! Numbers.\n"),
         (
             "crates/numbers/build.rs",
