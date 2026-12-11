@@ -30,10 +30,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
-| docs/briefs/DOCUMENT_BRIEF.md | 1759 |
+| docs/briefs/DOCUMENT_BRIEF.md | 2201 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
-| docs/briefs/DOCUMENT_RULING_SHEET.md | 111 |
+| docs/briefs/DOCUMENT_RULING_SHEET.md | 142 |
 | docs/briefs/DOOR_BRIEF.md | 932 |
 | docs/briefs/DOOR_GUIDE_GAPS.md | 257 |
 | docs/briefs/DOOR_LOOKBACKS.md | 166 |
@@ -47,8 +47,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
 | docs/briefs/RECORD_RULING_SHEET.md | 99 |
 | docs/briefs/SCRIPT_HOST_LOOKBACKS.md | 314 |
-| docs/briefs/SHAPE_WORK_BRIEF.md | 771 |
-| docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 261 |
+| docs/briefs/SHAPE_WORK_BRIEF.md | 1053 |
+| docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 276 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
@@ -107,7 +107,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/NUMBERS_PLAN.md | 853 |
 | docs/plans/NUMBERS_TASKS.md | 689 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
-| docs/proofs/XTASK_FAULTS.md | 62 |
+| docs/proofs/XTASK_FAULTS.md | 63 |
 | docs/reviews/CARD_CORRECTIONS_AGAINST_BRIEFS_2026-12-10.md | 333 |
 | docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md | 249 |
 | docs/reviews/DOCUMENT_BRIEF_DRAFT_2_BLIND_READ.md | 553 |
@@ -136,7 +136,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/main.rs | 87 |
 | xtask/src/manifest.rs | 281 |
 | xtask/src/maps.rs | 193 |
-| xtask/src/parts.rs | 228 |
+| xtask/src/parts.rs | 235 |
 | xtask/src/report.rs | 25 |
 | xtask/src/steps.rs | 70 |
 | xtask/src/walk.rs | 77 |
@@ -150,5 +150,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/tests/cases/manifest_cases.rs | 340 |
 | xtask/tests/cases/quote_cases.rs | 150 |
 | xtask/tests/cases/shell_cases.rs | 206 |
+| xtask/tests/cases/test_use_cases.rs | 70 |
 | xtask/tests/cases/tree_cases.rs | 274 |
-| xtask/tests/cases.rs | 390 |
+| xtask/tests/cases.rs | 392 |

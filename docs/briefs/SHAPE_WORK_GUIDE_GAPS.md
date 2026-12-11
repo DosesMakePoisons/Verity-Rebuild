@@ -1,6 +1,7 @@
 # Shape work: gaps in the guide to settle with its brief
 
-**Drafted 2026-12-10 by the brief writer. Proposed; not ruled. The guide itself is unchanged.**
+**Drafted 2026-12-10 by the brief writer; revised the same day beside draft 2 of the brief, after
+its blind read. Proposed; not ruled. The guide itself is unchanged.**
 
 The owner asked the lead on 2026-12-10 to start the briefs ahead ("Yes, commit and start tracks
 B, C and D"). Step 7 is shape work. Before writing its brief, the brief writer listed the places
@@ -9,9 +10,9 @@ set out as the other gaps files do: what the guide says now, what is missing, th
 the brief writer's recommendation. A recommendation is not a ruling. `SHAPE_WORK_BRIEF.md` turns
 each into a numbered decision, or carries it as open, and says so here by "Brief:".
 
-"Card 1" to "card 6" are `docs/lessons/LESSON_SHAPE_1.md` to `6`. "The Numbers brief" and "the
-Document brief" are the drafts in this folder; neither is ruled beyond Numbers decisions 9, 14
-and 17.
+"Card 1" to "card 6" are `docs/lessons/LESSON_SHAPE_1.md` to `6`. The Numbers brief is ruled
+(2026-12-10, every decision, written into G1 and N1 to N8). The Document brief is draft 3 and
+unruled.
 
 | # | Gap | Rules | Holds up |
 |---|---|---|---|
@@ -49,9 +50,14 @@ and 17.
 - **Recommended: (a).** With (b), two parts answer one question, and which part answers turns on
   a test both must make alike. The old fault of one question judged in two places is on the cards
   (card 3, L115, item 5; card 6, P8-391). Cost: shape work holds whole-number work beside its
-  doubles, and the walk of Chi 12 is built at step 7, not step 9. T7 would gain: "Where every
-  level is a quarter turn with no skew, the box is worked in whole numbers and is exact."
-- **Brief:** decision 1.
+  doubles, and the walk of Chi 12 is built at step 7, not step 9. **That changes a ruled rule:**
+  N7 now says "placement work's own walk through nested levels is first proved at step 9", and
+  ruled Numbers decision 11 gives placement work the walk. The brief asks for the change by name
+  and gives withdrawal as its other choice. T7 would gain: "Where every level is a quarter turn
+  with no skew, the box of an object with straight edges is worked in whole numbers: exact while
+  the working fits, and a bound where it does not (N7)." A curve's box needs a square root and is
+  worked in doubles on every chain.
+- **Brief:** decisions 1 and 16(a).
 
 ## 2. The order of the six is unruled
 
@@ -63,7 +69,8 @@ and 17.
   so it cannot be built on a guess.
 - **Recommended.** Rule the Document brief's three decisions before the planner starts on shape
   work. The brief assumes them as written and says what changes if he rules otherwise.
-- **Brief:** decision 2. **Waits on:** the ruling on the Document brief.
+- **Brief:** section 2, the table of what it rests on. The direction of a positive angle and the
+  flip as a ratio below zero are now ruled (N6). **Waits on:** the ruling on the Document brief.
 
 ## 3. The functions F3 does not name
 
@@ -91,7 +98,9 @@ and 17.
   builder must carry more places than a double holds and show no case is rounded wrongly.
 - **Also missing.** T7 calls the box "a rebuildable answer, not a record". If the engine's lines
   are saved (open 6) and text flows round a box, a change of method moves what is saved (blind
-  read, 3.5). Under (a) there is no method to change. Under (b) the method is a published thing.
+  read, 3.5). Under (a) the sine has no method to change; the walk's formula, the curve workings
+  and the arc tangent are fixed methods all the same, and a kept box depends on the program's
+  version. Under (b) the sine's method is a published thing as well.
 - **Brief:** decisions 3 and 4.
 
 ## 5. What X11 proves, and what it cannot
@@ -129,7 +138,8 @@ and 17.
   result" can only be a refusal. And one matrix giving one six is a property of the taking apart,
   which is shape work's, not of each importer.
 - **Recommended.** I9 reads "set out in the shape work brief", and the fixed result for a flat
-  matrix and for a skew that rounds to a quarter turn is a refusal with a fixed name. What an
+  matrix, for an entry that is not finite or is out of range, and for a skew that rounds to a
+  quarter turn is a refusal with a fixed name. What an
   importer then does with such an object (a rendition, a loss in the author's terms) stays its own.
 - **Brief:** decision 9.
 
@@ -184,8 +194,12 @@ and 17.
 - **Missing.** The two promises. And whether "which side of an edge" may be judged exactly in
   whole numbers, which is not strict doubles. Cards 4 and 6 (L117, L124): the old combining judged
   by 10^-9, skipped a crossing near an end, and refused with "nudge a shape a hair".
-- **Recommended.** T5 gains the two promises for every baking that makes new points. Side-of-edge
-  and crossing tests are exact, in whole numbers with 128-bit working. Section 9's "Strict
+- **Recommended.** T5 gains, for every baking that makes new points: "rounding makes no crossing
+  that was not there, and a point two pieces share is rounded once". An overlap is not promised
+  against. T5's "worked in strict doubles, rounded once" would read "worked in strict doubles, or
+  in whole numbers where every level is a quarter turn with no skew; rounded once, or once more
+  at a level where the working does not fit (N7)". Side-of-edge and crossing tests are exact, in
+  whole numbers with 128-bit working. Section 9's "Strict
   doubles" for shape work reads "Strict doubles, and whole numbers through Numbers".
 - **Brief:** decision 12.
 
@@ -218,10 +232,11 @@ and 17.
 - **Overtaken while this was written.** Document draft 2, of the same day, proposes a stored form
   for both (its decision 32, Obj 7, Obj 9), unruled, and leaves two questions to shape work:
   whether an arc's radii reach its end point, and where a spline runs.
-- **Recommended.** He rules Document decision 32; draft 2 of the shape work brief then answers
-  those two questions and gives the box of each. Draft 1 fixes its answers for lines, quadratic
-  and cubic curves, rectangles with a corner radius, and whole ellipses.
-- **Brief:** carried as open (Crv 7).
+- **Recommended.** He rules Document decision 32 (kept in its draft 3). The brief assumes that
+  form and answers the two questions in words; the boxes and bakings of arcs and splines come at
+  step 12. It gives full workings for lines, quadratic and cubic curves, rectangles with a corner
+  radius, and whole ellipses.
+- **Brief:** decision 16; Crv 7.
 
 ## 15. The drawn picture and the settled box
 
@@ -245,17 +260,17 @@ ends with eight "new gaps for the shape work brief". Each is matched here; none 
 | Its gap | Here | Differs in |
 |---|---|---|
 | 1. Letters' outlines | Gap 13 | Nothing |
-| 2. Which functions; what X11 proves | Gaps 3, 4, 5 | Its tangent is its own; here a quotient |
-| 3. X11's cost in the Deep gate | Brief, section 6 | No timing exists before the crate does |
+| 2. Which functions; what X11 proves | Gaps 3, 4, 5 | The tangent: decision 4(a), both answers |
+| 3. X11's cost in the Deep gate | Decision 5(c) | No timing exists yet; both answers given |
 | 4. The words shape, outline, glyph | Brief, decision 15 | Nothing |
 | 5. The box at a right angle | Gap 1 | Here a ratio that is not whole still rounds outward |
-| 6. Combining levels | Gap 1 | It turns to doubles part way up; here the whole chain does |
+| 6. Combining levels | Gap 1 | Where doubles begin: decision 1(b), both answers |
 | 7. Rounding after combining | Gap 11 | Nothing |
 | 8. Shape work's causes | Brief, decision 14 | Taking apart is rounded under its caller's cause |
 
 ## Smaller points
 
 - **H5 and the standard.** Shape work must turn a length into a double. The standard bans the
-  language's cast; the brief names the one place it is allowed (Dbl 1 to Dbl 3 there).
+  language's cast; the brief names two conversions where it is allowed (Dbl 1 and Dbl 2 there).
 - **Section 2.** "Path" is used in T5 and O5 and is not defined. The brief lists the new terms it
   needs.
