@@ -8,6 +8,11 @@ the agreement check of W2. Nothing here is ruled: the plan proposes, and the gat
 decide. Where this plan and the brief differ, the brief governs, and the difference is a fault
 in this plan, to be reported to the lead.
 
+**Amended 2026-12-10** for the owner's ruling C16 ("Yes, a refusal": a branch no input can
+reach returns the refusal `working_fault`) and for two holes the fault planter found. Every
+other name and signature is unchanged. Each change is listed in the last section, "Amended
+2026-12-10", and marked "(amended)" where it stands.
+
 Statements are cited by the brief's names (Gen 1, Len 5, Chi 12 ...), rules by the guide's (N3,
 H11 ...). "Standard" is `docs/CODE_STANDARD.md`, and "decision n" is the brief's section 1.
 
@@ -86,6 +91,7 @@ pub enum Refusal {
     UnroundedRange,  // unrounded_range
     AngleRange,      // angle_range
     SkewRange,       // skew_range
+    WorkingFault,    // working_fault (amended: C16, section 3.12)
 }
 impl Refusal {
     pub fn name(self) -> &'static str;
@@ -195,7 +201,8 @@ impl ChildSteps {
         -> Result<Rounded<ChildSteps>, Refusal>;
     pub fn scale_to_length(self, ratio: Ratio, rounding: Rounding)
         -> Result<Rounded<Length>, Refusal>;
-    pub fn to_length(self, rounding: Rounding) -> Rounded<Length>;
+    pub fn to_length(self, rounding: Rounding)              // amended: C16
+        -> Result<Rounded<Length>, Refusal>;
 }
 
 // verity_numbers::unrounded
@@ -243,12 +250,13 @@ impl Decimal {
         -> Result<Rounded<Decimal>, Refusal>;
     pub fn divide(self, divisor: Decimal, places: u8, rounding: Rounding)
         -> Result<Rounded<Decimal>, Refusal>;
-    pub fn to_ratio(self) -> Ratio;
+    pub fn to_ratio(self) -> Result<Ratio, Refusal>;          // amended: C16
     pub fn to_length(self, measure: Ratio, rounding: Rounding)
         -> Result<Rounded<Length>, Refusal>;
     pub fn to_child_steps(self, measure: Ratio, rounding: Rounding)
         -> Result<Rounded<ChildSteps>, Refusal>;
-    pub fn to_angle(self, measure: Ratio, rounding: Rounding) -> Rounded<Angle>;
+    pub fn to_angle(self, measure: Ratio, rounding: Rounding) // amended: C16
+        -> Result<Rounded<Angle>, Refusal>;
     pub fn to_skew(self, measure: Ratio, rounding: Rounding)
         -> Result<Rounded<Skew>, Refusal>;
 }
@@ -309,7 +317,10 @@ pub fn skew_from_bits(bits: u64, measure: Ratio, rounding: Rounding)
 generic. 9 public constants: the seven measures, `Length::ZERO` and `ChildSteps::ZERO`. 78 public
 functions and methods, of which 18 are named roundings, each taking a `Rounding`. Four
 hand-written trait impls: `Display` and `Error` for `Refusal`, and the `PartialOrd` and `Ord`
-pair for `Ratio` and for `Decimal`.
+pair for `Ratio` and for `Decimal`. (Amended.) Of the 78, 43 return a `Result`, three more than
+before the amendment: `ChildSteps::to_length`, `Decimal::to_ratio` and `Decimal::to_angle`. No
+name, parameter or count of items changed. The amended signatures were compiled on 2026-12-10 as
+section 10 says.
 
 **Attributes on their own line.** Every `#[must_use]` and `#[derive]` stands on its own line
 above its item, as `rustfmt` leaves it. The map tool misses a declaration that follows an
@@ -318,9 +329,10 @@ attribute on the same line (`xtask/tests/cases/item_cases.rs`, "known limit").
 ## 3. What each item promises
 
 Every operation is a pure function of its inputs: no state, no cache, no global (brief section
-4). "Never refused" means the signature has no `Result`. A refusal is always
-`Err(Refusal::...)`; nothing panics, wraps, stops at a limit, or hands back a nearby value
-(Gen 3).
+4). "Never refused" means the signature has no `Result`. "Refused for no input" (amended) means
+the signature has a `Result` whose one refusal is `working_fault`, which no input causes
+(section 3.12). A refusal is always `Err(Refusal::...)`; nothing panics, wraps, stops at a
+limit, or hands back a nearby or made-up value (Gen 3).
 
 ### 3.1 `Refusal` (Gen 4, Gen 7; R10, H7; standard section 6)
 
@@ -330,14 +342,22 @@ order is the precedence of Gen 4: where two causes hold, the earlier variant is 
 enum is not `#[non_exhaustive]`, so a new variant forces every `match` on it to be visited (the
 lint `wildcard_enum_match_arm`).
 
+(Amended.) `WorkingFault` is declared last, after the ten of the brief's table. It is not a
+cause of the table: it says that the part's own working met a branch that no input can reach,
+and nothing about the input (ruling C16; section 3.12). It stands below every cause of the
+table: an operation returns `working_fault` only where it has met none of them, and never in
+place of one. No input reaches it, so no case can show that order; it is fixed so the two builds
+order their checks alike, and a check the brief puts "before anything else" (`zero_bottom`,
+`divide_by_zero`, `not_finite`) stays first.
+
 `name()` returns the fixed name: `not_finite`, `zero_bottom`, `divide_by_zero`, `ratio_range`,
 `decimal_range`, `length_range`, `child_step_range`, `unrounded_range`, `angle_range`,
-`skew_range`. The ten strings are published (standard section 9). Every refusal case checks the
-name.
+`skew_range`, and (amended) `working_fault`. The eleven strings are published (standard section
+9). Every refusal case checks the name.
 
 `Display` writes one plain sentence, kept on one line of source (standard section 6). The
 wording is proposed here so the two builds agree; the owner may rewrite it, and no case checks
-it.
+its words (amended: a case checks the form of the `working_fault` sentence, below).
 
 - `NotFinite`: "the number is not finite: it is not-a-number or an infinity"
 - `ZeroBottom`: "a ratio cannot have a bottom of zero"
@@ -349,6 +369,12 @@ it.
 - `UnroundedRange`: "the exact working value is too large to carry"
 - `AngleRange`: "the angle is not from -180 degrees up to but not including +180"
 - `SkewRange`: "the skew is not strictly between -90 and +90 degrees"
+- `WorkingFault` (amended): "a fault in Numbers itself: a step that no input can reach was
+  reached" (one line of source; it is wrapped here only for this page)
+
+The owner rewrites the wording of `working_fault`, as of every other refusal (ruling C16; task
+list C13). A case checks only that it is one non-empty line, different from the other ten
+(task list, K-Fault).
 
 ### 3.2 Named rounding (N3; Rnd 1 to Rnd 5; decisions 4, 5, 6, 20)
 
@@ -433,7 +459,9 @@ Both hold a whole count from -9,007,199,254,740,991 to 9,007,199,254,740,991 (de
   working value, rounded once, the loss in units (Chi 6, Chi 7). Refuses `length_range`.
 - `Length::to_child_steps()`: times 1,000, exact (Chi 3). Refuses `child_step_range`.
 - `ChildSteps::to_length(rounding)`: divided by 1,000, a named rounding, the loss in units (Chi
-  4). Never refused.
+  4). Refused for no input (amended): a count over 1,000 is always inside a length's limits, so
+  its one refusal is `working_fault` (section 3.12). It returns, for every input, exactly what
+  `scale_to_length` by 1/1 returns (task list C6).
 
 To divide a count by a ratio, the caller turns the ratio over first and then scales (Len 5, Chi
 6, Chi 10), so dividing by 0/1 is `divide_by_zero`, from `turn_over`. Numbers has no operation
@@ -490,12 +518,16 @@ last place kept or asked for.
 - `divide(divisor, places, rounding)`: the quotient rounded once to `places`; a zero dividend
   gives zero, nothing lost (Dec 6). Refuses `divide_by_zero` for a zero divisor (0, 0.0, 0.00
   ...) before anything else, then `decimal_range`.
-- `to_ratio()`: exact (Rat 7). Never refused.
+- `to_ratio()`: exact (Rat 7). Refused for no input (amended): the digits and ten to the places
+  are each at most 10^18 in size, inside a ratio's limits, so its one refusal is
+  `working_fault`. The `zero_bottom` or `ratio_range` of `Ratio::new`, if a build makes the ratio
+  that way, never passes through: it becomes `working_fault` (section 3.12).
 - `to_length`, `to_child_steps`, `to_skew`, each `(measure, rounding)`: the decimal times the
   measure, rounded once to whole steps; a skew is checked after it is rounded (Dec 7). Refuse
   the type's range name.
 - `to_angle(measure, rounding)`: the same, and the rounded count is brought into range by whole
-  turns after its loss is counted (Dec 7, decision 16). Never refused.
+  turns after its loss is counted (Dec 7, decision 16). Refused for no input (amended): its one
+  refusal is `working_fault`, never `angle_range` (section 3.12).
 
 ### 3.8 `Angle` and `Skew` (N5, N6; Ang 1 to Ang 5, Skw 1; decisions 12, 13, 16)
 
@@ -534,8 +566,14 @@ and otherwise a `Mark`, chosen by the sign of the product and never of the doubl
 - `length_from_bits`: refuses `not_finite` for an exponent of 2,047, whatever else is true,
   first; then `length_range`.
 - `child_steps_from_bits`: `not_finite`, then `child_step_range`.
-- `angle_from_bits`: `not_finite` only.
+- `angle_from_bits`: `not_finite` only. (Amended.) Any other failure in it is `working_fault`,
+  never `angle_range`, which keeps its one use in `Angle::new` (the brief's table: Ang 2 only).
 - `skew_from_bits`: `not_finite`, then `skew_range`.
+- (Amended.) In all four, `not_finite` is returned for an exponent of 2,047 and for nothing
+  else. A range name is returned only when the rounded result is outside its type, which
+  includes a power of two that would carry the top past 2^127 - 1 (the value is then more than
+  2^64 steps from zero). A power of two that would carry the bottom past 2^127 - 1 is no
+  failure: it gives a mark (Dbl 3). Every other step is one of section 3.12's.
 
 ### 3.11 Used-by lists at step 1 (H11)
 
@@ -564,6 +602,122 @@ each type is named by these items of the plan:
 - `UnroundedLength`, `UnroundedChildSteps`: each other's `scale_to_...`, `QuarterTurns`.
 - `Angle`, `Skew`: `Decimal::to_angle`, `Decimal::to_skew`, `double`.
 - `QuarterTurns`: `Angle::quarter_turns`.
+- `Refusal::WorkingFault` (amended): each operation that can return it (section 3.12).
+
+### 3.12 `working_fault`: the branches no input reaches (amended; ruling C16; Gen 3, Gen 4, R10)
+
+**The rule, as the owner ruled it on 2026-12-10.** A branch that no input can reach returns
+`Err(Refusal::WorkingFault)`: never a made-up value, and never another cause's name. So a real
+cause's name is returned only when that cause holds. "No input can reach" is shown by the bound
+or the method of section 7 for that step, written beside it (Gen 7). The rule binds private
+working too:
+
+- A private step that can fail only where no input reaches keeps that failure apart from any
+  failure that is real. No one `Option` or error carries both, so the operation can tell them
+  apart and turn the first into `working_fault` and the second into its real name.
+- An operation with no `Result` has no such branch at all (section 6). If a builder cannot write
+  one without such a branch, it stops and reports to the lead; the signature is fixed.
+- A refusal handed up from another operation of the part is passed on unchanged only where the
+  outer operation's own cause is the same; otherwise it is a branch no input reaches and becomes
+  `working_fault` (as in `Decimal::to_ratio`, below).
+
+**Where it may stand, by item.** The plan fixes methods, not bodies, so whether a given step is
+written as a branch at all is each build's own; a step that cannot fail may instead be written
+with a method that has no failure branch, its bound beside it. The list below names, for each of
+the 43 public operations that return a `Result`, the refusals a real cause gives and the steps
+that the method of section 7 shows cannot fail. Where a build writes one of those steps as a
+branch, that branch returns `working_fault`. Both builds then agree on every input: each real
+name exactly where its cause holds, and `working_fault` on none.
+
+Each line gives the item, its real refusals ("Real") and the steps that cannot fail
+("Cannot fail"), where a branch, if a build writes one, returns `working_fault`.
+
+- `Ratio::new`. Real: `zero_bottom`, a bottom of 0, first; `ratio_range`, the reduced ratio.
+  Cannot fail: the cancelling in 128 bits.
+- `Ratio::multiply`. Real: `ratio_range`, the result in lowest terms. Cannot fail: the
+  cancelling across (each part stays in 64 bits); the two products (126 bits).
+- `Ratio::plus`, `minus`. Real: `ratio_range`, after cancelling. Cannot fail: the cross products
+  and their sum (below 2^127); the cancelling.
+- `Ratio::turn_over`. Real: `divide_by_zero`, for 0/1. Cannot fail: none.
+- `Length`, `ChildSteps`: `new`, `plus`, `minus`. Real: the type's range name. Cannot fail: the
+  sum of two counts (54 bits).
+- `Length::scale`, `ChildSteps::scale`. Real: the type's range name, on the rounded result.
+  Cannot fail: the product (116 bits); the rounding of the fraction (Rnd 4).
+- `Length::scale_to_child_steps`. Real: `child_step_range`, on the rounded result. Cannot fail:
+  the product times 1,000 (126 bits); the rounding.
+- `ChildSteps::scale_to_length`. Real: `length_range`, on the rounded result. Cannot fail: the
+  bottom times 1,000 (73 bits); the rounding.
+- `Length::to_child_steps`. Real: `child_step_range`. Cannot fail: the count times 1,000 (63
+  bits).
+- `ChildSteps::to_length`. Real: none; refused for no input. Cannot fail: the rounding; the
+  range of a count over 1,000.
+- `UnroundedLength::plus`, `UnroundedChildSteps::plus`. Real: `unrounded_range`: the sum's top
+  in lowest terms past 2^127 - 1, which includes a whole part plus the count that passes 128
+  bits. Cannot fail: the division into whole part and remainder; the step moved between them;
+  putting the sign back.
+- The four unrounded `scale`s. Real: `unrounded_range`: a product that fails its check once
+  everything is cancelled. Cannot fail: finding a common factor; taking the size of a top or
+  bottom (each at most 2^127 - 1); putting the sign back.
+- `UnroundedLength::round`, `UnroundedChildSteps::round`. Real: the grid's range name, on the
+  origin plus the rounded number, which includes a sum that would pass 128 bits. Cannot fail:
+  the rounding of the fraction.
+- `Decimal::new`. Real: `decimal_range`. Cannot fail: none.
+- `Decimal::plus`, `minus`. Real: `decimal_range`. Cannot fail: the sum at the larger count of
+  places (below 2 x 10^36).
+- `Decimal::multiply`. Real: `decimal_range`. Cannot fail: the product of the digits (below
+  10^36); the sum of the places.
+- `Decimal::multiply_to_places`, `to_places`. Real: `decimal_range`: places above 18, or a
+  result past 18 digits, which includes a power of ten that would carry the top past 2^127 - 1.
+  Cannot fail: a power of ten on the bottom (at most 10^36); the rounding.
+- `Decimal::divide`. Real: `divide_by_zero`, first; then `decimal_range`, as for `to_places`
+  (Dec 6). Cannot fail: a power of ten on the bottom (below 10^36); the rounding.
+- `Decimal::to_ratio`. Real: none; refused for no input. Cannot fail: making the ratio, whose
+  limits the digits and 10^places are inside.
+- `Decimal::to_length`, `to_child_steps`, `to_skew`. Real: the type's range name, on the rounded
+  result. Cannot fail: the top and the bottom (each 123 bits); the rounding.
+- `Decimal::to_angle`. Real: none; refused for no input. Cannot fail: the top and the bottom;
+  the rounding; bringing into range by whole turns.
+- `Angle::new`, `Skew::new`. Real: `angle_range`, `skew_range`. Cannot fail: none.
+- `length_from_bits`, `child_steps_from_bits`, `skew_from_bits`. Real: `not_finite`, an exponent
+  of 2,047, first; then the type's range name (section 3.10). Cannot fail: reading the exponent
+  and the fraction; the whole number times the top (116 bits); the cancelling; putting the sign
+  back; the rounding.
+- `angle_from_bits`. Real: `not_finite`, an exponent of 2,047. Cannot fail: as the line above,
+  and taking out whole turns and bringing into range; `angle_range` is never returned.
+
+**What this replaces.** The three made-up values the clarity reader found (0/1 from
+`Decimal::to_ratio`, an angle of 0 with nothing lost from `Decimal::to_angle`, a zero length
+with nothing lost from `ChildSteps::to_length`); the `angle_range` that no input reaches in
+`angle_from_bits`; the range names that a failed rounding of an exact fraction was turned into
+(`length_range`, `child_step_range`, `decimal_range`, `skew_range`); the range names on the
+working steps of the table's last column; and `not_finite` for any failure in reading the bits
+other than the exponent of 2,047. The same holds for any private helper that hands back a
+made-up value where no input reaches, such as a count brought into range with a stand-in for a
+step that cannot fail.
+
+**What the plan cannot list.** Which private helpers a build has, and which of their branches a
+body reaches, depend on how each build is written. The plan cannot tell them from its own text,
+so it fixes the rule above and leaves the list of private branches to each builder, who writes
+the bound beside each (task list, T25). The reviewers check each against this section (task
+list C22).
+
+**What the cases owe in place of a cause (Gen 4; brief section 5, L17).** The brief asks that
+every cause of refusal be caused by a case. `working_fault` is the one refusal that no input can
+cause, so no case causes it, and the table of K-Gen7 lists it as caused by no input. In its
+place the cases owe:
+
+- its fixed name `working_fault`, its place as the last of the eleven, and the form of its
+  wording (one non-empty line, different from the other ten), checked from the list of refusals
+  (K-Gen4, K-Fault);
+- that no public operation returns it: every one of the 43 that return a `Result` is called at
+  the ends of each operand's range, at zero, each side of zero and on a fixed-seed sample, and
+  none returns it (K-Fault). By X8 this guards and proves no "never"; the proof is the bound
+  beside each step (Gen 7);
+- that a real cause is never renamed: every refusal case already checks the name, so a range
+  refusal turned into `working_fault` fails it.
+
+A fault planted inside a branch that no input reaches cannot be caught by any case, so rule X6
+cannot be met there by planting; the task list says what stands in its place (C22).
 
 ## 4. Derives and traits, and why
 
@@ -632,12 +786,14 @@ that leaves it out fails the gate). It is in the core, so `lib.rs` opens with th
 What the workspace lints bind here:
 
 - `as_conversions`, `cast_possible_truncation`, `cast_sign_loss`: no `as`. Every widening is
-  `i128::from`, every narrowing `i64::try_from(...)` turned into the range refusal (H5).
+  `i128::from`, every narrowing `i64::try_from(...)` turned into the range refusal (H5), or
+  into `working_fault` where the bound shows it cannot fail (amended; section 3.12).
 - `arithmetic_side_effects`: no bare `+ - * / %` and no unary `-` on whole numbers; every step is
   a `checked_` method. See below.
 - `unwrap_used`, `expect_used`, `panic`, `todo`, `unimplemented`, `indexing_slicing`: no hidden
-  failure. An `Option` from a checked step becomes a refusal or is handled; no `[]` indexing
-  (H7).
+  failure. An `Option` from a checked step becomes a refusal: its real name where its cause
+  holds, and `working_fault` where no input reaches it (amended; section 3.12). No `[]`
+  indexing (H7).
 - `too_many_arguments` (4, `self` counted): why `Rounding` joins the direction and the cause.
   `multiply_to_places` and `divide` have four parameters with it and would have five without.
 - `wildcard_enum_match_arm`: every `match` on `Direction`, `Cause`, `Mark`, `Refusal` or
@@ -646,22 +802,27 @@ What the workspace lints bind here:
   own type with no `Result`, that is each `negate`, `Angle::plus` and `Angle::minus`. The trial
   compile found it.
 - `missing_errors_doc` (pedantic): an `# Errors` section, naming the refusals, on every function
-  that returns a `Result`.
+  that returns a `Result`. (Amended.) It now binds `ChildSteps::to_length`, `Decimal::to_ratio`
+  and `Decimal::to_angle` too, whose section names `working_fault` as their one refusal and says
+  that no input causes it. Elsewhere it names `working_fault` where the body has such a branch.
+  No `#[must_use]` changes: a `Result` is must-use of itself, and `Rounded` keeps its own.
 - `missing_docs`, `unreachable_pub`: a comment on every public item, and `pub mod` for every
   public module.
 - `too_many_lines` (60), `excessive_nesting` (3), `cognitive_complexity` (15): the shape of every
   function (standard section 5).
 - `disallowed-types`: no `HashMap` or `HashSet` (H4).
 
-**Never-refused operations under `arithmetic_side_effects`.** Some operations have no `Result` by
-the brief, such as each `negate`, `Angle::plus`, `ChildSteps::to_length` and
-`Decimal::to_angle`, yet each checked step returns an `Option`. Where the bound of section 7
-shows that a step cannot fail on any input the types allow, the builder may use a method that
-cannot panic and that the bound shows never wraps, or may handle the `None` that cannot arise.
-Either way it writes the bound beside the step as a "why" comment (standard section 8), and it
-never uses `unwrap`, `expect`, `unreachable!` or `panic!`. In an operation that returns a
-`Result`, a `None` that cannot arise becomes that operation's own range refusal. The reviewers
-should know this is deliberate (task list, section 3, item C7).
+**Never-refused operations under `arithmetic_side_effects`** (amended). Some operations have no
+`Result` by the brief, such as each `negate`, `Angle::new_by_whole_turns`, `Angle::plus` and
+`Angle::minus`, yet each checked step returns an `Option`. Where the bound of section 7 shows
+that a step cannot fail on any input the types allow, the builder uses a method that cannot
+panic and that the bound shows never wraps, so the body has no branch that no input reaches
+(ruling C16: such a branch would need a made-up value). It writes the bound beside the step as a
+"why" comment (standard section 8), and it never uses `unwrap`, `expect`, `unreachable!` or
+`panic!`. In an operation that returns a `Result`, a `None` that cannot arise becomes
+`working_fault`, never a range name and never `not_finite` (section 3.12). `ChildSteps::to_length`
+and `Decimal::to_angle`, named here before the amendment, now return a `Result`. The reviewers
+should know this is deliberate (task list, section 3, items C7 and C22).
 
 ## 7. The 128-bit working, operation by operation (N2, Gen 7)
 
@@ -669,6 +830,8 @@ Every whole-number step fits a signed 128-bit number, and nothing is refused bec
 value is large, except as `unrounded_range` (Gen 7). The builder writes, beside each operation,
 the bound or the method that keeps every step inside 128 bits. **Fixed** means the brief fixes
 the method and the builder follows it; **free** means any method whose every step is bounded.
+(Amended.) A step a bound below shows cannot fail, if a build writes it as a checked step,
+returns `working_fault` should it ever fail, never another name (section 3.12).
 
 - `Length` and `ChildSteps` `plus`, `minus`: a sum of two counts, 54 bits. Free.
 - `scale` on one grid (Len 5, Chi 6): the count times the top, 116 bits. Free, with one rounding.
@@ -677,7 +840,8 @@ the method and the builder follows it; **free** means any method whose every ste
 - `ChildSteps::scale_to_length` (Chi 6): the bottom times 1,000, 73 bits. Free, in one working
   value with one rounding.
 - `Length::to_child_steps` (Chi 3): the count times 1,000, 63 bits. Free.
-- `ChildSteps::to_length` (Chi 4): a count over 1,000. Free.
+- `ChildSteps::to_length` (Chi 4): a count over 1,000. Free. (Amended.) The count is at most
+  2^53 - 1 in size, so the rounded result is inside a length's limits: refused for no input.
 - `Ratio::new` (Rat 2): -2^63 with its sign changed is 2^63, so the working is wider than 64
   bits. Free.
 - `Ratio::multiply` (Rat 3): each product at most (2^63 - 1)^2, 126 bits. **Fixed:** cancel
@@ -690,9 +854,14 @@ the method and the builder follows it; **free** means any method whose every ste
   exact product is formed whole and rounded once. The rest free.
 - `Decimal::divide` (Dec 6): powers of ten on the bottom stay below 10^36. On the top they are
   applied by checked steps, and if a step would pass 2^127 - 1 the answer is already
-  `decimal_range` and nothing larger is formed. **Fixed.**
+  `decimal_range` and nothing larger is formed. **Fixed.** (Amended.) A failure on the bottom
+  cannot arise, so it is `working_fault`; only a failure on the top is `decimal_range`.
 - `Decimal::to_length`, `to_child_steps`, `to_angle`, `to_skew` (Dec 7): at most
-  (10^18 - 1) x (2^63 - 1), top and bottom, 123 bits. Free.
+  (10^18 - 1) x (2^63 - 1), top and bottom, 123 bits. Free. (Amended.) For `to_angle` the
+  rounded count is at most 123 bits and is brought into range by whole turns, so it is refused
+  for no input.
+- `Decimal::to_ratio` (Rat 7, amended): the digits and 10^places, each at most 10^18, are inside
+  a ratio's limits, so it is refused for no input. Free.
 - The unrounded `scale`s (Chi 10): a zero ratio or a zero count gives 0/1. Otherwise the sign is
   kept apart, and every factor of the top (the count's top, the ratio's top, and the 1,000 where
   it multiplies) is cancelled against every factor of the bottom (the count's bottom, the
@@ -714,7 +883,11 @@ the method and the builder follows it; **free** means any method whose every ste
   116 bits; a power of two above 1 is applied only where the result can still fit or, for an
   angle, with whole turns taken out as it goes; the bottom times a power of two is formed only
   where it is at most 2^127 - 1; where whole turns are taken out first, a half still goes by the
-  sign of the exact value. **Fixed** as far as Dbl 2 says; the rest free.
+  sign of the exact value. **Fixed** as far as Dbl 2 says; the rest free. (Amended.) For a
+  length, a child-step count or a skew, a power of two that cannot be applied on the top is the
+  range name, as the value is then more than 2^64 steps from zero; for any of the four, one that
+  cannot be applied on the bottom gives a mark; every other failed step is `working_fault`
+  (sections 3.10 and 3.12).
 - Everything else: no product, at most a sum of two values inside their own limits. Free.
 
 ## 8. Tests: where they live, and what the plan fixes for them
@@ -741,8 +914,11 @@ the method and the builder follows it; **free** means any method whose every ste
     `ChildSteps`; the two compared with `==`; an `UnroundedChildSteps` rounded with a `Length`
     origin (decision 10); an `Angle` plus a `Skew` (Skw 1); a `Length` written as a struct
     literal, and an `ExactLoss` written as one (Gen 2); an unrounded count's field read; two
-    unrounded counts compared (Chi 9); a bare `steps.to_length(rounding);` whose result is
-    dropped (Rnd 1).
+    unrounded counts compared (Chi 9); a rounding whose `Rounded` is dropped (Rnd 1). (Amended.)
+    Since `to_length` returns a `Result`, this mistake is written `steps.to_length(rounding)?;`
+    in a function that returns `Result<(), Refusal>`: the `?` takes the `Result` apart and the
+    `Rounded` itself is dropped. A dropped `Result` would be refused by the `Result`'s own
+    must-use and would not show that `Rounded` has one. Tried on 2026-12-10 (section 10).
   - *The control*, every mistake put right, must not be named, or the case proves nothing
     (X6).
   Tried on 2026-12-10 against the stub crate (section 10): all nine mistake crates failed with
@@ -796,20 +972,35 @@ the method and the builder follows it; **free** means any method whose every ste
     brief's section 6 says. The gate program's comments also list their tests. Put to the lead.
 13. **Never-refused operations have no `Result`.** The brief says they are never refused, and a
     `Result` would make every caller handle a refusal that cannot come (standard section 9).
-    Section 6 says how the bodies stay inside the lints.
+    Section 6 says how the bodies stay inside the lints. (Amended, by ruling C16.) Three
+    operations the brief calls never refused, `ChildSteps::to_length` (Chi 4),
+    `Decimal::to_ratio` (Rat 7) and `Decimal::to_angle` (Dec 7), had a branch no input reaches
+    that could only hand back a made-up value. They now return a `Result` whose one refusal is
+    `working_fault`: refused for no input. Every other never-refused operation keeps no
+    `Result`, and its body has no such branch (section 6).
 14. **The `Display` wording of each refusal: section 3.1,** so the two builds agree. The owner
-    may rewrite it; no case checks it.
+    may rewrite it; no case checks its words. (Amended: eleven sentences, with `working_fault`'s.)
 15. **Where the rounding from a double lives: four free functions in `verity_numbers::double`,**
     not methods of the four count types. The double is not a type of this part (decision 14),
     and a reader of `Length` does not meet bits.
-16. **`ChildSteps::to_length` kept beside `scale_to_length`,** with no `Result`. Chi 4 is its
-    own statement and is never refused, which the signature then shows. It is close to
-    `scale_to_length` by 1/1 (standard section 9: no second helper under a new name). Put to
-    the lead.
+16. **`ChildSteps::to_length` kept beside `scale_to_length`** (restated, amended). It was kept
+    because Chi 4 is its own statement and its signature, with no `Result`, showed that it is
+    never refused. By ruling C16 it now returns `Result<Rounded<Length>, Refusal>`, as
+    `scale_to_length` does, and for every input it returns exactly what `scale_to_length` by
+    1/1 returns: neither is refused for any input. The signature no longer tells them apart;
+    only Chi 4's own statement and cases do (standard section 9: no second helper under a new
+    name). The plan keeps it, as one build and its cases already call it, and puts it to the
+    lead again (task list C6, restated).
 17. **Names for the brief's verbs:** `plus`, `minus`, `negate` (the brief's "changing the
     sign"), `multiply`, `scale` (Chi 10's own name for the operation), `turn_over` (section 2's
     "turning over"), `round`, `to_...` for a change of type or grid (standard section 3: `to_`
     costs something), `new` for the checked makers, `count` to read a count back.
+18. **Names the clarity reader questioned (amended):** `Angle::new_by_whole_turns`, the
+    parameter `count` of the two unrounded `plus` methods, `Rounded::result` and the module
+    `quarter_turn` holding `QuarterTurns`. None is renamed; one build and its cases rest on
+    them. Each is put to the owner with the reader's reason (task list C18 to C21).
+19. **The name of the refusal for a branch no input reaches: `working_fault`** (amended), the
+    lead's proposal under the owner's ruling C16, as `Refusal::WorkingFault`.
 
 ## 10. What was compiled and run to check this plan
 
@@ -851,3 +1042,62 @@ repository's lint list (the top `Cargo.toml` with `members` pointed at the stub 
 
 Nothing was run in the repository: no gate, no maps, no `cargo` command, and no git command
 that changes anything.
+
+**For the amendment, 2026-12-10** (amended), in a second throwaway folder outside the
+repository, `C:\Users\John\AppData\Local\Temp\claude\s\715464279992\scratchpad\amend_c16\`:
+
+- **The amended interface as stubs.** The stub crate above was copied, with the repository's
+  present lint list (which now holds `let_underscore_must_use`), and changed by
+  `patch_stub.py`: the variant `WorkingFault` last, with its name and wording; the three
+  signatures of section 2 now returning a `Result`, each with an `# Errors` section; the test
+  program calling them with `?`, checking the name `working_fault`, and matching every variant
+  of `Refusal` with no wildcard. `cargo fmt --check` passed after `cargo fmt`; `cargo clippy
+  --workspace --all-targets -- -D warnings` passed; `typos` found nothing; `cargo nextest run
+  --workspace` ran 3 tests, 3 passed.
+- **The changed mistake of section 8.** `a.to_length(...)?;` in a function returning
+  `Result<(), Refusal>`, under `#![deny(unused_must_use)]`, failed to build with a message
+  naming `Rounded`. With the `#[must_use]` on `Rounded` taken out by hand, the same crate built
+  and the test failed ("a bare dropped rounding built"); with it put back, all 3 passed again.
+- **The numbers the task list adds** (sections 4 and 5 of the task list: the 1,000 against a
+  top past 2^117, the odd factor in a double, and the second inputs for the thin catches) were
+  worked by a separate script, `check_numbers.py`, with whole numbers and exact fractions only,
+  no double formed: 54 checks, all agree. The case writer works them again (X7).
+
+Nothing of the amendment was run in the repository either: no gate, no maps, no `cargo`
+command, no git command.
+
+## Amended 2026-12-10
+
+For the owner's ruling C16 ("Yes, a refusal"; `docs/plans/NUMBERS_OPEN_POINTS.md`), the
+clarity read (`docs/reviews/NUMBERS_CLARITY_READ.md`, A1 to A7 and its names) and the holes of
+`docs/proofs/NUMBERS_FAULTS.md`. No section, task or case group was renumbered, and no name or
+parameter changed.
+
+- **Opening:** a note that the plan is amended, pointing here.
+- **Section 2:** `Refusal::WorkingFault` added last; `ChildSteps::to_length`,
+  `Decimal::to_ratio` and `Decimal::to_angle` now return a `Result`; the counts paragraph says
+  43 of the 78 return a `Result`.
+- **Section 3, opening:** the term "refused for no input"; "made-up" added to Gen 3's list.
+- **Section 3.1:** `WorkingFault`, its meaning, its place last and below every cause of the
+  table; its fixed name (eleven names now); its proposed wording, for the owner to rewrite; what
+  a case checks of that wording.
+- **Section 3.5:** `ChildSteps::to_length` refused for no input.
+- **Section 3.7:** `Decimal::to_ratio` and `Decimal::to_angle` refused for no input; the
+  refusal of `Ratio::new` never passes through `to_ratio`.
+- **Section 3.10:** `angle_from_bits` gives `working_fault`, never `angle_range`; `not_finite`
+  only for an exponent of 2,047; when a power of two is a range refusal and when a mark.
+- **Section 3.11:** the used-by entry for `WorkingFault`.
+- **Section 3.12, new:** the rule; where `working_fault` may stand, for each of the 43
+  operations that return a `Result`; what it replaces; what is left to each builder; what the
+  cases owe in place of a cause.
+- **Section 6:** narrowing and checked steps turn into `working_fault` where no input reaches
+  them; `missing_errors_doc` on the three; the paragraph on never-refused operations rewritten
+  (no unreachable branch where there is no `Result`; `working_fault` where there is one).
+- **Section 7:** the opening sentence on steps that cannot fail; `ChildSteps::to_length`,
+  `Decimal::divide`, `Decimal::to_angle`, `Decimal::to_ratio` (new line) and the four
+  functions of `double`.
+- **Section 8:** the dropped-rounding mistake written with `?`, so `Rounded`'s own must-use is
+  what refuses it.
+- **Section 9:** choices 13, 14 and 16 amended (16 restates open point C6); choices 18 (the
+  names put to the owner) and 19 (the name `working_fault`) added.
+- **Section 10:** what was compiled, run and worked for the amendment.

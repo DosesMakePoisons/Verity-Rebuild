@@ -7,6 +7,11 @@ Section 4 is the case writer's list. Section 5 maps the brief's planted faults t
 must catch them. Section 6 is the agreement check of W2. Nothing here is ruled, and nothing here
 says the part is done or right: the gate and the owner decide.
 
+**Amended 2026-12-10** for the owner's ruling C16 (`working_fault`; plan s3.12) and for the two
+holes and five thin catches of `docs/proofs/NUMBERS_FAULTS.md`. Tasks T23 to T27 are new; the
+case groups that change or are new are marked "(amended)". Every change is listed in the last
+section, "Amended 2026-12-10".
+
 ## 1. How to read this list
 
 - A task names what is built, in which file, the brief statements and guide rules it serves,
@@ -40,7 +45,9 @@ says the part is done or right: the gate and the owner decide.
   at the Quick gate of T22.
 
 **T2. The one error type.** `src/refusal.rs`: `Refusal` with its ten variants in the plan's
-order, `name()`, `Display` with the wording of plan s3.1, `std::error::Error`.
+order, `name()`, `Display` with the wording of plan s3.1, `std::error::Error`. (Amended.) The
+variants are eleven: `WorkingFault` last (plan s3.1, s3.12). A build begun from the amended plan
+writes all eleven here; the build that exists adds the eleventh by T23.
 - Serves: Gen 4, Gen 7 (the names and what each means); H7; R10; standard sections 6 and 9.
 - Needs: T1.
 - Checked by: **K-Gen4**; every refusal case in section 4 checks a name.
@@ -100,7 +107,9 @@ by cross products.
 
 **T10. Child steps, and the exact step down and the rounded step up.** `src/child_steps.rs`:
 `ChildSteps::ZERO`, `new`, `count`, `plus`, `minus`, `negate`, the derived order,
-`ChildSteps::to_length`; and in `src/length.rs`, `Length::to_child_steps`.
+`ChildSteps::to_length`; and in `src/length.rs`, `Length::to_child_steps`. (Amended.)
+`ChildSteps::to_length` returns `Result<Rounded<Length>, Refusal>`, refused for no input (plan
+s3.5, s3.12); for the build that exists, T24.
 - Serves: N7; decisions 8, 10, 17; Chi 1 to Chi 5; X9 (Chi 3 alone proves the step down).
 - Needs: T4, T8.
 - Checked by: **K-Chi1** to **K-Chi5**, **K-Build** (mixing the grids).
@@ -128,7 +137,8 @@ by cross products.
 
 **T14. Decimals, exactly.** `src/decimal.rs`: `Decimal::new`, `digits`, `places`, the derived
 `Eq`, `compare_amount`, the hand-written `Ord`, `plus`, `minus`, `negate`, `multiply`,
-`to_ratio`.
+`to_ratio`. (Amended.) `to_ratio` returns `Result<Ratio, Refusal>`, refused for no input (plan
+s3.7, s3.12); for the build that exists, T24.
 - Serves: N8; decision 1; Dec 1 to Dec 3; Dec 4 (exact multiply); Rat 7; I6; C3.
 - Needs: T2, T5.
 - Checked by: **K-Dec1**, **K-Dec2**, **K-Dec3**, **K-Dec4** (exact), **K-Rat7**.
@@ -141,7 +151,10 @@ by cross products.
 
 **T16. A typed decimal becomes whole steps.** `src/decimal.rs`: `to_length`,
 `to_child_steps`, `to_angle`, `to_skew`. If `decimal.rs` would pass 400 lines, the shared
-working moves to a private module (plan s1.1).
+working moves to a private module (plan s1.1). (Amended.) `to_angle` returns
+`Result<Rounded<Angle>, Refusal>`, refused for no input; a failed rounding of the exact fraction
+in any of the four is `working_fault`, never a range name (plan s3.12); for the build that
+exists, T24 and T25.
 - Serves: Dec 7; decision 16; N5 (a rounded angle into range, a rounded skew checked after);
   Rnd 4 (its cases go through Dec 7); L31.
 - Needs: T8, T10, T12, T15.
@@ -163,7 +176,9 @@ working moves to a private module (plan s1.1).
 - Checked by: **K-Chi10**, **K-Chi11**, **K-Chi13**, **K-X10-chain**, **K-13000**.
 
 **T19. The rounding from a double's bits.** `src/double.rs`: the four functions of plan s3.10,
-and the private reading of the bits.
+and the private reading of the bits. (Amended.) `not_finite` for an exponent of 2,047 and for
+nothing else; `angle_from_bits` never `angle_range`; every step that cannot fail is
+`working_fault` (plan s3.10, s3.12); for the build that exists, T25.
 - Serves: G1; decisions 14, 20; Dbl 1 to Dbl 4; Gen 6; F1, H3; the Numbers side of T4, I5, T5
   and T7 (one named rounding for a double); L9, L10.
 - Needs: T4, T8, T10, T12.
@@ -192,6 +207,63 @@ module.
 `cargo xtask gate quick`. The builder stops when Quick passes (roster, builder role).
 - Serves: B2, B8; M1, M2 (the maps); M4 (the new public items are pointed out to the owner).
 - Needs: T21.
+- Checked by: the gate.
+
+**Tasks for the amendment (amended 2026-12-10; ruling C16).** T23 to T27 are owed by the builder
+whose build exists. A build begun from the amended plan, such as the twin builder's, does not
+do them as separate tasks: it writes T2, T10, T14, T16 and T19 as amended, and follows plan
+s3.12 in every task from T5 on. The twin builder follows plan s3.12 alone and does not read the
+clarity read, which describes the other build's code.
+
+**T23. The refusal for a branch no input reaches.** `src/refusal.rs`: the variant
+`WorkingFault`, declared last; `name()` gives `working_fault`; `Display` gives the sentence of
+plan s3.1, on one line of source; the item comment says what it means and that no input causes
+it.
+- Serves: ruling C16; Gen 3, Gen 4, Gen 7 ("a refusal says what its name says and no more");
+  R10; H7; standard sections 6 (a short fixed name) and 9 (a published name).
+- Needs: T22.
+- Checked by: **K-Gen4**, **K-Fault**, **K-Gen7** (its row "caused by no input").
+
+**T24. The three operations that were never refused.** `ChildSteps::to_length`,
+`Decimal::to_ratio` and `Decimal::to_angle` take the signatures of plan s2. Each made-up value
+is removed: where the working cannot fail, its branch returns `Err(Refusal::WorkingFault)`. In
+`to_ratio`, a refusal of `Ratio::new` never passes through. A private helper that brings a count
+into range with a stand-in value for a step that cannot fail hands back a failure instead, and
+its callers, now all with a `Result`, turn it into `working_fault`. Each `# Errors` section
+names `working_fault` and says no input causes it.
+- Serves: ruling C16; Gen 3 (no made-up value); Rat 7, Chi 4, Dec 7 and decision 16 (refused for
+  no input, the results unchanged); N5 (an angle is still brought into range, never refused for
+  range); standard section 6.
+- Needs: T23.
+- Checked by: **K-Rat7**, **K-Chi4**, **K-Chi5**, **K-Chi7**, **K-Dec7**, **K-Gen5**,
+  **K-Fault**, **K-Build** (the dropped `Rounded`, as amended).
+
+**T25. Every other branch no input reaches.** Across the crate, each branch listed in plan s3.12
+under "Cannot fail", and each private branch the builder finds of the same kind, returns
+`working_fault`, never a range name and never `not_finite`. Where one private `Option` carries
+both a real failure and one no input reaches, the two are split so each operation can name the
+real one (plan s3.12, the first rule). For the build that exists this covers at least the
+clarity read's A5 (`angle_from_bits`), A6 (the one failure of the private rounding turned into
+four range names and a made-up value) and A7 (the reading of the bits reported as
+`not_finite`). The real refusal of every operation is unchanged.
+- Serves: ruling C16; Gen 4 (a name only where its cause holds), Gen 7; R10; N2 (each bound
+  stated); standard section 6.
+- Needs: T24.
+- Checked by: every refusal case of section 4 (each checks its name), **K-Fault**; the branches
+  no case can reach, by the reviewers (item C22).
+
+**T26. The words for the amendment.** Beside each branch of T24 and T25, a "why" comment giving
+the bound that keeps it unreached (plan s7); the `# Errors` sections; used-by lists naming
+`Refusal::WorkingFault` where it is returned (plan s3.11). The owner writes or rewrites them.
+- Serves: H11; standard section 8; Gen 7 ("the builder shows, for each operation, a bound").
+- Needs: T25.
+- Checked by: the reviewers (roster step 9).
+
+**T27. The Quick gate again.** As T22: new files added to git, then `cargo xtask maps` and
+`cargo xtask gate quick`. The map difference shows the new variant and the three changed return
+types, for the owner (M3, M4).
+- Serves: B2, B8; M1 to M4.
+- Needs: T26.
 - Checked by: the gate.
 
 ## 3. For the lead: contradictions and open points
@@ -229,11 +301,22 @@ or the owner may turn any of them.
 - **C6. A near-duplicate operation.** `ChildSteps::to_length(rounding)` equals
   `scale_to_length` by 1/1, but cannot be refused, so its signature has no `Result` (Chi 4).
   Standard section 9 asks for no second helper under a new name. The plan keeps both.
+  **Restated 2026-12-10 (amended), after ruling C16.** `to_length` now returns
+  `Result<Rounded<Length>, Refusal>`, the same shape as `scale_to_length`, and for every input
+  it returns exactly what `scale_to_length` by 1/1 returns: neither is refused for any input. The
+  reason given for keeping both, that the signature shows `to_length` is never refused, is
+  gone; what is left is that Chi 4 is its own statement with its own worked cases. The plan
+  keeps it, since one build and its cases call it and this amendment keeps every name. Whether
+  to remove it is the lead's, or the owner's if a public item at step 1 counts as published
+  (standard section 9).
 - **C7. Never-refused operations and "no operation wraps round" (Gen 3).** Under the lint
   `arithmetic_side_effects` every step is a checked method that returns an `Option`. In an
   operation with no `Result`, the builder either uses a method that the bound shows never wraps,
   or handles a `None` that cannot arise; either way the bound is written beside it (plan s6).
-  Reviewers should see this as deliberate, not as a hidden wrap.
+  Reviewers should see this as deliberate, not as a hidden wrap. (Amended, by ruling C16.) The
+  second way is withdrawn: handling a `None` that cannot arise in an operation with no `Result`
+  needs a made-up value. Such an operation uses a method with no failure branch; one with a
+  `Result` turns the `None` into `working_fault`.
 - **C8. Who writes the builder's tests.** Guide section 18 says the builder "writes the part and
   its tests"; the roster, which governs, gives the cases to the case writer and keeps the
   builder from them. The plan gives the builder's own checks the file
@@ -259,7 +342,8 @@ or the owner may turn any of them.
   whether it covers the tests. Both have proposed wording in `NUMBERS_GUIDE_CHANGES.md`
   (changes 10 and 11). The plan follows the brief, and the gate already refuses a test use.
 - **C13. A refusal's wording.** The `Display` sentences of plan s3.1 are the planner's. R10 wants
-  a refusal shown plainly, and the owner writes what users read.
+  a refusal shown plainly, and the owner writes what users read. (Amended.) Eleven sentences
+  now; the one for `working_fault` is new and is the owner's to rewrite, as the ruling says.
 - **C14. Writing files while a gate runs.** The build-failure case writes and removes a
   throwaway folder under `target/tmp` (`CARGO_TARGET_TMPDIR`) while the gate's test step runs.
   B7 says "no file changes while a gate runs"; the guard blocks edits to a worktree's source and
@@ -268,6 +352,37 @@ or the owner may turn any of them.
   L12) are not owed as such: the plan offers no such maker (plan s9, choice 8). Their point,
   rounding with a bottom above 2^126 and no doubled remainder, is proved by Chi 13 "at the
   limit" and by Dbl 3's fractions.
+
+Added 2026-12-10 (amended):
+
+- **C16. Ruled by the owner, 2026-12-10: a branch no input reaches is a refusal.** Written into
+  plan s3.1, s3.12, s6 and s7, and into tasks T23 to T27. The name `working_fault` is the
+  lead's proposal, taken; its wording is the owner's to rewrite (C13). It changes C6 and C7.
+- **C17. Words in the brief and the guide that the ruling outruns.** The brief's Gen 4 ("the
+  first table gives every name at step 1"), Gen 7 ("`unrounded_range` alone speaks of the
+  working"), its section 5 (L17: every refusal name is caused by a case), and Rat 7, Chi 4 and
+  Dec 7, which call `to_ratio`, `to_length` and `to_angle` never refused; and guide N5, ruled,
+  which says a rounded angle "is never refused". The plan reads "never refused" there as
+  "refused for no input" (plan s3), which keeps every behaviour the brief fixes. The brief's
+  words are the lead's to bring into line with the ruling, and N5's are the owner's. Until
+  then the ruling, the owner's later word, governs where the plan and the brief differ on this.
+- **C18. For the owner: `Angle::new_by_whole_turns`.** The clarity reader: the name does not say
+  that it brings a count into range. Not renamed (one build and its cases call it).
+- **C19. For the owner: the parameter `count` of `UnroundedLength::plus` and
+  `UnroundedChildSteps::plus`.** The reader: it is a length or a count of child steps, not a
+  plain count. A parameter's name is not written at a Rust call, so a rename would break no
+  caller and no case; only the comments and the plan would change.
+- **C20. For the owner: `Rounded::result`.** The reader: it sounds like Rust's `Result` when
+  spoken. Not renamed.
+- **C21. For the owner: the module `quarter_turn` holds the type `QuarterTurns`.** The reader:
+  one is singular and the other plural. Not renamed; a module path is part of the interface
+  (plan s1.1).
+- **C22. A branch no input reaches cannot be proved by a case.** No input reaches it, so no
+  case can show that it returns `working_fault` and not a made-up value or another name, and a
+  fault planted inside it cannot be caught (X6). What stands in its place: the bound beside each
+  such branch (T26), the list and rule of plan s3.12, and the reviewers, who check each branch
+  against both. The fault planter plants instead the faults of section 5 marked C16, which a
+  case can catch: a real cause renamed `working_fault`, and a valid input refused as one.
 
 ## 4. The cases owed (for the case writer)
 
@@ -292,6 +407,10 @@ a/b" means `Loss::Exact` with `top() == a` and `bottom() == b`. Every refusal ca
 - **K-Gen4** (R10). The ten names, each from `name()`, exactly as plan s3.1. Precedence: an
   infinity's bits times 0/1, by `double::length_from_bits`, is `not_finite`; `1 / 0` to 19
   places by `Decimal::divide` is `divide_by_zero`; `Ratio::new(i64::MIN, 0)` is `zero_bottom`.
+  (Amended.) Eleven names: `working_fault` last. A second input for the precedence of
+  `divide_by_zero` over a count of places (fault f37 had one case alone): -5.5,
+  `Decimal::new(-55, 1)`, divided by 0.00, `Decimal::new(0, 2)`, to 255 places, is
+  `divide_by_zero`.
 - **K-Gen5** (N3, X8). For each of the 18 named roundings, called once with each `Direction`
   and once with each `Cause`, the `cause()` handed back is the one given. The 18:
   `Length::scale`, `Length::scale_to_child_steps`, `ChildSteps::scale`,
@@ -299,15 +418,45 @@ a/b" means `Loss::Exact` with `top() == a` and `bottom() == b`. Every refusal ca
   `Decimal::multiply_to_places`, `to_places`, `divide`, `to_length`, `to_child_steps`,
   `to_angle`, `to_skew`, and the four functions of `double`. A `match` with no wildcard over
   `Direction` and over `Cause` in the case makes a new variant fail to build until the case is
-  visited.
+  visited. (Amended.) `ChildSteps::to_length` and `Decimal::to_angle` now return a `Result`;
+  the cause is read from the `Ok`.
 - **K-Gen6** (H3, X8). Every file under `env!("CARGO_MANIFEST_DIR")/src` is read; none holds
   the word `f32` or `f64`. A control: the same scan over a string holding `f64` finds it.
+  (Amended.) A second control: the scan over a string holding `f32` finds it, so each of the
+  two words is shown to be looked for. Fault f52 had one case alone, and it has no second input:
+  the one input is the crate's own source.
 - **K-Gen7** (N2). One case per row of the brief's first table and each statement listed for
   it, so every refusal name is caused in each statement that names it (brief section 5,
   L17): the refusal cases of 4.2 to 4.9 cover them; this group holds a table that names, for
   each (refusal, statement) pair, the case that causes it, and fails if any pair has none.
+  (Amended.) `working_fault` has no row of the brief's table and no input causes it (plan
+  s3.12). The table lists it as "caused by no input (C16)", with K-Fault in its place, and the
+  group fails if any of the other ten names has a pair with no case.
 - **K-Build** (N7 decision 10, Gen 2, Chi 9, Skw 1, Rnd 1, X6). The build-failure case of plan
   s8: nine mistake crates, each named in a "could not compile" line; the control not named.
+  (Amended.) The dropped-rounding mistake is now `steps.to_length(rounding)?;` in a function
+  that returns `Result<(), Refusal>`, so the `Rounded` itself is dropped (plan s8); the control
+  keeps the `Rounded` and handles the `Result`. Without this change the control would not build
+  against the new signature, and a dropped `Result` would hide fault f60 (the `#[must_use]`
+  taken off `Rounded`).
+- **K-Fault** (R10, Gen 3, Gen 4; ruling C16). New, 2026-12-10 (amended). What the cases owe for
+  the one refusal no input causes (plan s3.12):
+  - `Refusal::WorkingFault.name()` is `working_fault`, the last of the eleven of K-Gen4. Its
+    `Display` is one line, not empty, and differs from each of the other ten; its words are not
+    checked, since the owner rewrites them.
+  - Each of the 43 public operations that return a `Result` (plan s3.12) is called on both ends
+    of each operand's range, zero, one each side of zero, and a fixed-seed sample of at least
+    1,000 inputs (X12). None returns `Err(Refusal::WorkingFault)`. This guards; it proves no
+    "never" (X8): the proof is the bound beside each step (plan s7).
+  - The three refused for no input, each in all three directions: `Decimal::to_ratio` of the
+    largest and smallest digits and 0, at every count of places from 0 to 18;
+    `ChildSteps::to_length` of `LIMIT`, `-LIMIT`, 0, 1, -1, 500, -500 and 1,000; and
+    `Decimal::to_angle` of 999,999,999,999,999,999 and its negative, at 0 and at 18 places, by
+    `NANODEGREES_PER_DEGREE` and by (2^63 - 1)/1. Each is `Ok`. Likewise `angle_from_bits` of the
+    largest finite double, 0x7FEFFFFFFFFFFFFF, and its negative, 0xFFEFFFFFFFFFFFFF, by
+    `NANODEGREES_PER_DEGREE` and by (2^63 - 1)/1: `Ok`, never `angle_range`.
+  - A `match` over `Refusal` with no wildcard arm, so a later variant fails to build until this
+    group and K-Gen4 are visited.
 
 ### 4.2 Length (N1, N2)
 
@@ -342,10 +491,13 @@ a/b" means `Loss::Exact` with `top() == a` and `bottom() == b`. Every refusal ca
 - **K-Rat4** (N4). 0/1 turned over is `divide_by_zero`; -2/3 turned over is -3/2; `negate`
   twice gives the same ratio; 0/1 negated is 0/1.
 - **K-Rat5** (C3). 1/6 plus 1/3 is 1/2; 1/2^62 plus 1/2^62 is 1/2^61; 1/(2^63 - 1) plus
-  1/(2^63 - 2) is `ratio_range`.
+  1/(2^63 - 2) is `ratio_range`. (Amended; fault f38 had one case alone.) By `minus`:
+  (2^62 + 1)/2^62 minus 1/2^62 is 1/1. Before cancelling, the top and the bottom are each 2^124,
+  past a ratio's limits; checking them first would refuse it.
 - **K-Rat6** (N4). (2^63 - 1)/(2^63 - 2) is less than (2^63 - 2)/(2^63 - 3).
 - **K-Rat7** (I6). 0.02 is 1/50; 1.20 and 1.2 both give 6/5; the largest decimal with 18
-  places gives a ratio, never refused.
+  places gives a ratio, never refused. (Amended.) `to_ratio` returns a `Result`: each is `Ok`,
+  and K-Fault holds the rest of the limits.
 
 ### 4.4 Named rounding (N3)
 
@@ -373,7 +525,10 @@ a/b" means `Loss::Exact` with `top() == a` and `bottom() == b`. Every refusal ca
   `decimal_range`; 123456789.123456789 times 2.000000001 is `decimal_range`; 0.0000000001
   squared is `decimal_range`. To places: the first, to 9 places nearest, is
   246913578.370370367, lost -123,456,789/1,000,000,000; the second, to 18 places nearest, is
-  0, lost -1/100; 1.20 times 1.2 to 3 and to 5 places loses nothing.
+  0, lost -1/100; 1.20 times 1.2 to 3 and to 5 places loses nothing. (Amended; fault f30, the
+  inputs rounded first, had one case alone, 0.35 times 0.35.) 1.45 times 1.45 to 1 place,
+  nearest, is 2.1, lost -1/40: the exact product is 2.1025. Rounded to 1 place first, the inputs
+  give 1.4 times 1.4, which is 2.0 to 1 place, or 1.5 times 1.5, which is 2.3.
 - **K-Dec5** (N8, L32). 1.2 to 2 places is 1.20, nothing lost; to 1 place the same value; 1.25
   to 1 place nearest is 1.3, lost +1/2; 20.695475 to 2 places: nearest and up 20.70, lost
   +181/400; down 20.69, lost -219/400; 999,999,999,999,999,999 to 1 place is
@@ -388,7 +543,8 @@ a/b" means `Loss::Exact` with `top() == a` and `bottom() == b`. Every refusal ca
   -179,999,999,999, lost +1/2; skew 89.9999999995 is `skew_range` nearest and up, and
   89,999,999,999 down, lost -1/2; -89.9999999995 is `skew_range` nearest and down, and
   -89,999,999,999 up, lost +1/2. 999,999,999,999,999,999 millimetres is `length_range` by
-  `to_length` and `child_step_range` by `to_child_steps`.
+  `to_length` and `child_step_range` by `to_child_steps`. (Amended.) `to_angle` returns a
+  `Result`: its results here are each `Ok`.
 
 ### 4.6 Angle, skew and quarter turns (N5, N6)
 
@@ -421,19 +577,41 @@ a/b" means `Loss::Exact` with `top() == a` and `bottom() == b`. Every refusal ca
   9,007,199,254,741 and its negative are `child_step_range`.
 - **K-Chi4** (N7). As the brief: 1,500 nearest 2, down 1; -500 nearest -1, up 0; 1 nearest 0,
   lost -1/1,000, up 1, lost +999/1,000; 125 nearest 0, lost -1/8; 1,000 is 1, nothing lost.
+  (Amended.) `to_length` returns a `Result`: each is `Ok`.
 - **K-Chi5** (N7, X10). Down then up gives the same length, nothing lost, for 1,000 fixed-seed
-  lengths that fit, and at 9,007,199,254,740 and its negative.
+  lengths that fit, and at 9,007,199,254,740 and its negative. (Amended: up is `Ok`.)
 - **K-Chi6** (N7). One case for each crossing: unit to unit (`Length::scale`), unit to child
   (`Length::scale_to_child_steps`), child to child (`ChildSteps::scale`), child to unit
   (`ChildSteps::scale_to_length`), each with a loss in steps of the grid landed on; a zero
   ratio gives zero; each type's range refusal by an out-of-range result.
 - **K-Chi7** (N7, L20). 1,331 child steps times 5/4 to units: 2, lost +269/800. The trap,
   shown: `to_length` nearest is 1, lost -331/1,000, and 1 times 5/4 nearest is 1, lost -1/4.
+  (Amended: `to_length` is `Ok`.)
 - **K-Chi9** (N7). An unrounded count made from `LIMIT`, `-LIMIT` and 0 of each grid, rounded
   with origin `ZERO`, gives the count back, nothing lost; negated, its negative.
 - **K-Chi10** (N7). "At the limit" plus the count -2 fits (seen through `round`); plus +2 is
   `unrounded_range`. A zero ratio gives zero. A count's range is not checked: `LIMIT` units
   scaled by 2/1 is taken (seen in K-Chi13, "a local distance past the range").
+  (Amended; fault f24, and a second case for f24b.) *The 1,000 against a top past 2^117.* Chi
+  10 refuses only on the reduced result; this is a step to the child grid whose count's top is
+  so large that multiplying it by the 1,000 first passes 2^127 - 1, while the 1,000 cancels and
+  the reduced result fits. Write M for 2^63 - 1 and T for 3 x `LIMIT` x M, which is
+  249,230,249,209,671,698,472,326,115,474,014,211 (118 bits); T times 1,000 is
+  249,230,249,209,671,698,472,326,115,474,014,211,000 (128 bits, past 2^127 - 1).
+  - (a) The 1,000 cancels against the count's bottom and the ratio's: `UnroundedLength::new`
+    of `LIMIT`, `scale` by M/125, `scale` by 3/1 (exactly T/125), then `scale_to_child_steps`
+    by 1/8. It is `Ok`: exactly T/1, as 1,000 is 125 times 8. Then `scale` by 1/M (exactly
+    3 x `LIMIT`), `scale` by 2/7 (exactly 6 x `LIMIT`/7, where 6 x `LIMIT` is
+    54,043,195,528,445,946), and `round(ChildSteps::ZERO, ...)`, cause `parent_grid`: nearest
+    7,720,456,504,063,707, lost +3/7; down 7,720,456,504,063,706, lost -4/7; up
+    7,720,456,504,063,707, lost +3/7.
+  - (b) The 1,000 cancels against the ratio's bottom alone: `UnroundedLength::new` of `LIMIT`,
+    `scale` by M/1, `scale` by 3/1 (exactly T/1), then `scale_to_child_steps` by 7/1,000. It is
+    `Ok`: exactly 21 x `LIMIT` x M over 1, which is
+    1,744,611,744,467,701,889,306,282,808,318,099,477 (121 bits). Then `scale` by 1/M and by
+    2/49 give 6 x `LIMIT`/7 again, and the same three roundings.
+  Multiplying the 1,000 into the top first (f24), or forming all the tops before cancelling
+  (f24b), refuses each `scale_to_child_steps` as `unrounded_range`.
 - **K-Chi11** (N7, X12). For a fixed-seed sample of counts and ratios, both ends included, and
   every direction: `new`, the matching `scale`, then `round(ZERO, ...)` equals the matching
   `scale` of K-Chi6, as whole `Result`s. With an origin, the range is checked on the sum
@@ -481,6 +659,17 @@ a/b" means `Loss::Exact` with `top() == a` and `bottom() == b`. Every refusal ca
   smallest double in all three directions with their marks, -2^-127, 2^-127 times -1/1,
   2^-127 times 2/1 (a fraction, not a mark), 2^53 and the double nearest 10^308 refused as
   `length_range`, and 180.0 and the double nearest 10^308 in degrees.
+  (Amended; fault f50.) *The test is on the bottom in lowest terms, with an odd factor.* By
+  `length_from_bits`, in units:
+  - 3 x 2^-126, 0x3828000000000000, times the measure 5/3: the 3 of the double's whole number
+    cancels the 3 of the measure's bottom, so the product is exactly 5/2^126. Nearest and down
+    0, lost -5/2^126; up 1, lost +(2^126 - 5)/2^126. Each is a fraction, not a mark. With the 3
+    left in, the bottom would be 3 x 2^126, past 2^127 - 1, and a mark would be given.
+  - 7 x 2^-124, 0x385C000000000000, times 1/21: exactly 1/(3 x 2^124). Nearest 0, lost
+    -1/(3 x 2^124); up 1, lost +(3 x 2^124 - 1)/(3 x 2^124). With the 7 left in, the bottom
+    would be 21 x 2^124, past 2^127 - 1.
+  - 2^126 is 85,070,591,730,234,615,865,843,651,857,942,052,864, and 3 x 2^124 is
+    63,802,943,797,675,961,899,382,738,893,456,539,648.
 
 ### 4.9 Repetition and the long checks (X10, X12)
 
@@ -536,21 +725,21 @@ other rule a case cites.
 | N7 | round inside the scale of Chi 10 | K-Chi13, K-X10-chain |
 | N7 | let a step through whose result does not fit | K-Chi10, K-Chi13 |
 | N7 | refuse a step that fits: origin times bottom in the add | K-Chi10 ("at the limit", -2) |
-| N7 | refuse a step that fits: the 1,000 multiplied before cancelling | K-Chi13 (the 1,000) |
+| N7 | refuse a step that fits: the 1,000 multiplied first | K-Chi13; K-Chi10 (amended) |
 | N7 | leave an unrounded count out of lowest terms | K-Chi13, K-Chi11 |
 | N7 | round an unrounded count by doubling its remainder | K-Chi13 ("at the limit") |
 | N7 | check a rounded local distance's range before the origin | K-Chi13 (past the range) |
 | N8 | strip trailing zeros | K-Dec2, K-Dec3 |
 | N8 | carry the smaller count on add | K-Dec3 |
-| N8 | round the inputs of a multiply | K-Dec4 |
+| N8 | round the inputs of a multiply | K-Dec4 (0.35 and 1.45 squared, amended) |
 | N8 | refuse a product whose rounded result fits | K-Dec4 |
 | N8 | let a quotient of 19 digits through | K-Dec6 |
 | G1 | store a sum of angles out of range | K-Ang4, K-X10-angles |
 | H5 | let an out-of-range whole number become a length | K-Len2 |
 | H7 | hand back the largest length for a sum out of range | K-Len3 |
 | R10 | refuse under the wrong fixed name | K-Gen4 |
-| R10 | name 1 by 0 to 19 places `decimal_range` | K-Gen4 |
-| C3 | check a ratio sum's limits before cancelling | K-Rat5 (1/2^62 twice) |
+| R10 | name 1 by 0 to 19 places `decimal_range` | K-Gen4 (and -5.5 by 0.00, amended) |
+| C3 | check a ratio sum's limits before cancelling | K-Rat5 (1/2^62 twice; a minus, amended) |
 | I4 | turn the ratio over in Len 6 | K-Len6 |
 | I6 | give 1.20 and 1.2 different ratios | K-Rat7 |
 | Rnd 4 | double the remainder in 64 bits | K-Rnd4 |
@@ -562,10 +751,31 @@ other rule a case cites.
 | I5 | stop a huge double at the largest length | K-Dbl4 |
 | I5 | report nothing lost for the double 0.1 | K-Dbl4 |
 | I5 | `just_below` where `almost_step_above` is due | K-Dbl4 |
-| I5 | a mark by the bottom before it is reduced | K-Dbl4 (2^-127 times 2/1) |
+| I5 | a mark by the bottom before it is reduced | K-Dbl4 (2^-127 by 2/1; odd factor, amended) |
 | I5 | a mark's side from the double's sign | K-Dbl4 (2^-127 times -1/1) |
 
 No case cites T6 or D3 (brief section 6), so neither has a row.
+
+**Rows added 2026-12-10 (amended).** The first is a rule the cases cite that had no row here (the
+fault planter's f52). The rest are the faults of ruling C16 that a case can catch (item C22).
+
+- H3: a double type named in a source file. Caught by K-Gen6, with its two controls.
+- Rnd 1: the `#[must_use]` taken off `Rounded`, now that `to_length` returns a `Result`. Caught
+  by K-Build, its mistake written with `?`.
+- R10 (C16): a real cause renamed, `Length::scale`'s range refusal returned as `working_fault`.
+  Caught by K-Len5, K-Len7.
+- R10 (C16): the double's range refusal returned as `working_fault` (2^53 units). Caught by
+  K-Dbl1, K-Dbl4.
+- R10 (C16): `angle_from_bits` refuses a finite double (the double nearest 10^308, in degrees).
+  Caught by K-Dbl4, K-Fault.
+- Gen 3 (C16): `Decimal::to_ratio` refuses a valid decimal (18 places) as `working_fault`.
+  Caught by K-Rat7, K-Fault.
+- Gen 3 (C16): `ChildSteps::to_length` refuses at the end of the range (`LIMIT`). Caught by
+  K-Fault.
+- Gen 3 (C16): `Decimal::to_angle` refuses a typed 180 degrees. Caught by K-Dec7, K-Fault.
+
+Not plantable, and why: a fault inside a branch that no input reaches, such as a made-up value
+put back in place of `working_fault`, cannot be caught by any case (item C22).
 
 ## 6. The agreement check (W2)
 
@@ -687,3 +897,89 @@ Listed in full in section 3; none is settled by choosing a side in secret. In sh
 
 Nothing in the plan contradicts a ruled rule of the guide (G1, N1 to N8, H11, B3, B7) in what
 it fixes, as far as the planner can see; C14 is the nearest.
+
+### 6.5 The agreement check for the amendment (amended 2026-12-10)
+
+Run by the planner on 2026-12-10, for the changed items only: the statements and rules the
+amendment touches, against the tasks; and the new tasks T23 to T27, against their statements
+and rules. It is the planner's reading, not a tool's. Sections 6.1 to 6.4 stand for the rest.
+
+**Changed statements and rules, against the tasks.**
+
+| Statement or rule | Tasks | Cases |
+|---|---|---|
+| Ruling C16 | T23, T24, T25, T26, T27 | K-Fault, K-Gen4, K-Gen7 |
+| Gen 3 (no made-up value) | T24, T25 | K-Fault, K-Rat7, K-Chi4, K-Dec7 |
+| Gen 4 (a name only where its cause holds) | T2, T23, T25 | K-Gen4, every refusal case |
+| Gen 7 (a refusal says what its name says) | T23, T25, T26 | K-Gen7 |
+| Rat 7 | T14, T24 | K-Rat7, K-Fault |
+| Chi 4 | T10, T24 | K-Chi4, K-Chi5, K-Chi7, K-Fault |
+| Dec 7, decision 16 | T16, T24 | K-Dec7, K-Fault |
+| Chi 10 (the test on the reduced result) | T18, unchanged | K-Chi10 (added cases) |
+| Dbl 2, Dbl 4 (`not_finite` alone; the reduced bottom) | T19, T25 | K-Dbl4 (added cases), K-Fault |
+| Rnd 1 | T3, unchanged | K-Build (the mistake changed) |
+| Dec 4, C3, R10 (the thin catches) | T15, T6, T15, unchanged | K-Dec4, K-Rat5, K-Gen4 (added) |
+| H3 | T1, unchanged | K-Gen6 (a control added) |
+| R10, H7 | T2, T23, T25 | K-Gen4, K-Fault |
+| N2 (each bound shown) | T25, T26 | none (the bounds are read, C22) |
+| N5 (a rounded angle never refused for range) | T24, T25 | K-Dec7, K-Dbl4, K-Fault |
+| H11 | T26 | none (C3) |
+| X6 | section 5, rows added | C22 for what cannot be planted |
+| X7 | plan s10 (54 checks) | every added number, worked again by the case writer |
+| X8, X12 | none | K-Fault |
+| B2, B8, M1 to M4 | T27 | the gate |
+
+**Changed statements or rules with no task: none.** N2's bounds for branches no input reaches,
+and X6 for those branches, have tasks (T25, T26) but no case can prove them; item C22 says so.
+
+**New tasks, against their statements and rules.**
+
+| Task | Statements and rules |
+|---|---|
+| T23 | C16; Gen 3, Gen 4, Gen 7; R10; H7; standard s6, s9 |
+| T24 | C16; Gen 3; Rat 7, Chi 4, Dec 7; decision 16; N5; standard s6 |
+| T25 | C16; Gen 4, Gen 7; R10; N2; standard s6 |
+| T26 | H11; Gen 7; standard s8 |
+| T27 | B2, B8; M1 to M4 |
+
+**New tasks with no statement or rule: none.**
+
+**Contradictions found by the amendment,** each listed in section 3, none settled in secret:
+
+- with the brief: C17 (Gen 4, Gen 7, section 5's L17, and Rat 7, Chi 4 and Dec 7's "never
+  refused", against the ruling);
+- with the guide: C17 (N5's "never refused", read as "refused for no input"), C22 (X6 cannot
+  be met by planting in a branch no input reaches);
+- with the standard: C6, restated (section 9, a second helper under a new name).
+
+Nothing in the amended plan contradicts a ruled rule of the guide in what it fixes, as far as
+the planner can see; N5's wording (C17) is the nearest, and the behaviour N5 fixes is unchanged.
+
+## Amended 2026-12-10
+
+For the owner's ruling C16 (`docs/plans/NUMBERS_OPEN_POINTS.md`), the clarity read's names
+(`docs/reviews/NUMBERS_CLARITY_READ.md`) and the holes and thin catches of
+`docs/proofs/NUMBERS_FAULTS.md`. No task, case group or section was renumbered.
+
+- **Opening:** a note that the list is amended, pointing here.
+- **Section 2:** T2 (eleven variants), T10 (`to_length` returns a `Result`), T14 (`to_ratio`),
+  T16 (`to_angle`, and a failed rounding is `working_fault`), T19 (`not_finite` alone,
+  `angle_from_bits` never `angle_range`) amended; a note on how a build begun from the amended
+  plan takes the new tasks; new tasks T23 (the variant), T24 (the three signatures), T25 (every
+  other branch no input reaches), T26 (the words), T27 (the Quick gate again).
+- **Section 3:** C6 restated; C7 and C13 amended; C16 (the ruling) to C22 added: C17 the brief's
+  and the guide's words, C18 to C21 the four names put to the owner, C22 what no case can prove.
+- **Section 4, groups changed:** K-Gen4 (eleven names; a second input for f37), K-Gen5 (two
+  operations now return a `Result`), K-Gen6 (a second control, for f52), K-Gen7 (`working_fault`
+  caused by no input), K-Build (the dropped-rounding mistake and the control), K-Rat5 (a second
+  input for f38), K-Rat7, K-Dec4 (a second input for f30), K-Dec7, K-Chi4, K-Chi5, K-Chi7 (each
+  `Ok`), K-Chi10 (the 1,000 against a top past 2^117, for f24 and a second for f24b), K-Dbl4 (an
+  odd factor, for f50).
+- **Section 4, group added:** K-Fault (the name, the form of the wording, and no operation
+  returning `working_fault`).
+- **Section 5:** five rows given their added cases; eight faults added, as a list (H3, Rnd 1,
+  and six for C16); a note on what cannot be planted.
+- **Section 6.5, new:** the agreement check for the changed items.
+
+Every number added here was worked by a separate script with whole numbers and exact fractions
+only (plan s10): 54 checks, all agree.
