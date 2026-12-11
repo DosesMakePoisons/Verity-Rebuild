@@ -2,6 +2,161 @@
 
 Made by `cargo xtask maps`. Do not edit by hand.
 
+## crates/numbers/src/angle.rs
+
+- `pub struct Angle`
+- `pub fn new`
+- `pub fn new_by_whole_turns`
+- `pub fn count`
+- `pub fn plus`
+- `pub fn minus`
+- `pub fn negate`
+- `pub fn quarter_turns`
+
+## crates/numbers/src/child_steps.rs
+
+- `pub struct ChildSteps`
+- `pub const ZERO: ChildSteps`
+- `pub fn new`
+- `pub fn count`
+- `pub fn plus`
+- `pub fn minus`
+- `pub fn negate`
+- `pub fn scale`
+- `pub fn scale_to_length`
+- `pub fn to_length`
+
+## crates/numbers/src/decimal.rs
+
+- `pub struct Decimal`
+- `pub fn new`
+- `pub fn digits`
+- `pub fn places`
+- `pub fn compare_amount`
+- `pub fn plus`
+- `pub fn minus`
+- `pub fn negate`
+- `pub fn multiply`
+- `pub fn multiply_to_places`
+- `pub fn to_places`
+- `pub fn divide`
+- `pub fn to_ratio`
+- `pub fn to_length`
+- `pub fn to_child_steps`
+- `pub fn to_angle`
+- `pub fn to_skew`
+
+## crates/numbers/src/double.rs
+
+- `pub fn length_from_bits`
+- `pub fn child_steps_from_bits`
+- `pub fn angle_from_bits`
+- `pub fn skew_from_bits`
+
+## crates/numbers/src/length.rs
+
+- `pub struct Length`
+- `pub const ZERO: Length`
+- `pub fn new`
+- `pub fn count`
+- `pub fn plus`
+- `pub fn minus`
+- `pub fn negate`
+- `pub fn scale`
+- `pub fn scale_to_child_steps`
+- `pub fn to_child_steps`
+
+## crates/numbers/src/lib.rs
+
+- `pub mod angle`
+- `pub mod child_steps`
+- `pub mod decimal`
+- `pub mod double`
+- `pub mod length`
+- `pub mod measure`
+- `pub mod quarter_turn`
+- `pub mod ratio`
+- `pub mod refusal`
+- `pub mod rounding`
+- `pub mod skew`
+- `pub mod unrounded`
+
+## crates/numbers/src/measure.rs
+
+- `pub const UNITS_PER_POINT: Ratio`
+- `pub const UNITS_PER_INCH: Ratio`
+- `pub const UNITS_PER_MILLIMETRE: Ratio`
+- `pub const CHILD_STEPS_PER_POINT: Ratio`
+- `pub const CHILD_STEPS_PER_INCH: Ratio`
+- `pub const CHILD_STEPS_PER_MILLIMETRE: Ratio`
+- `pub const NANODEGREES_PER_DEGREE: Ratio`
+
+## crates/numbers/src/quarter_turn.rs
+
+- `pub enum QuarterTurns`
+- `pub fn turn_lengths`
+- `pub fn turn_child_steps`
+- `pub fn turn_unrounded_lengths`
+- `pub fn turn_unrounded_child_steps`
+
+## crates/numbers/src/ratio.rs
+
+- `pub struct Ratio`
+- `pub fn new`
+- `pub fn top`
+- `pub fn bottom`
+- `pub fn multiply`
+- `pub fn turn_over`
+- `pub fn negate`
+- `pub fn plus`
+- `pub fn minus`
+
+## crates/numbers/src/refusal.rs
+
+- `pub enum Refusal`
+- `pub fn name`
+
+## crates/numbers/src/rounding.rs
+
+- `pub enum Direction`
+- `pub enum Cause`
+- `pub fn name`
+- `pub struct Rounding`
+- `pub enum Mark`
+- `pub fn name`
+- `pub struct ExactLoss`
+- `pub fn top`
+- `pub fn bottom`
+- `pub enum Loss`
+- `pub struct Rounded<T>`
+- `pub fn result`
+- `pub fn lost`
+- `pub fn cause`
+
+## crates/numbers/src/skew.rs
+
+- `pub struct Skew`
+- `pub fn new`
+- `pub fn count`
+- `pub fn negate`
+
+## crates/numbers/src/unrounded.rs
+
+- `pub struct UnroundedLength`
+- `pub fn new`
+- `pub fn negate`
+- `pub fn plus`
+- `pub fn scale`
+- `pub fn scale_to_child_steps`
+- `pub fn round`
+- `pub struct UnroundedChildSteps`
+- `pub fn new`
+- `pub fn negate`
+- `pub fn plus`
+- `pub fn scale`
+- `pub fn scale_to_length`
+- `pub fn round`
+
 ## xtask/src/budget.rs
 
 - `pub fn budget`

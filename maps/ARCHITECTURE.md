@@ -23,4 +23,5 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 | Crate | Uses | Tests also use |
 |---|---|---|
+| verity-numbers | nothing | nothing |
 | xtask | nothing | nothing |
