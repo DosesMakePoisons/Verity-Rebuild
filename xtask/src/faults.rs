@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
 
-use crate::report;
 use crate::steps::{self, StepResult};
+use crate::{exemptions, report};
 
 /// The branch a change is compared with to find the code it touches. The owner ruled on
 /// 2026-12-04 ("Yes, changed code") that the Deep gate plants faults only in the code
@@ -145,6 +145,7 @@ pub fn plant_faults(root: &Path) -> StepResult {
             return StepResult {
                 name,
                 passed: false,
+                exit_code: None,
                 seconds: started.elapsed().as_secs(),
                 output: line,
             };
@@ -155,5 +156,7 @@ pub fn plant_faults(root: &Path) -> StepResult {
             "fault planting: nothing changed since `{BASE_BRANCH}`, so no faults are planted"
         ));
     }
-    steps::run(&name, "cargo", FAULT_PLANTING_ARGS)
+    let mut step = steps::run(&name, "cargo", FAULT_PLANTING_ARGS);
+    exemptions::apply(root, &mut step);
+    step
 }

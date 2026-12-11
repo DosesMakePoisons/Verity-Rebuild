@@ -20,6 +20,8 @@ pub struct StepResult {
     pub name: String,
     /// Whether the command reported success.
     pub passed: bool,
+    /// The command's native exit code, absent if it could not run or was interrupted.
+    pub exit_code: Option<i32>,
     /// How long it took, in whole seconds.
     pub seconds: u64,
     /// Everything the command wrote.
@@ -38,17 +40,18 @@ pub fn run(name: &str, program: &str, args: &[&str]) -> StepResult {
     if watchdog.join().is_err() {
         report::say("watchdog: stopped unexpectedly");
     }
-    let (passed, output) = match outcome {
+    let (exit_code, output) = match outcome {
         Ok(done) => {
             let mut text = String::from_utf8_lossy(&done.stdout).into_owned();
             text.push_str(&String::from_utf8_lossy(&done.stderr));
-            (done.status.success(), text)
+            (done.status.code(), text)
         }
-        Err(cause) => (false, format!("could not start {program}: {cause}")),
+        Err(cause) => (None, format!("could not start {program}: {cause}")),
     };
     StepResult {
         name: name.to_owned(),
-        passed,
+        passed: exit_code == Some(0),
+        exit_code,
         seconds: started.elapsed().as_secs(),
         output,
     }

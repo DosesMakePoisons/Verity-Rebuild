@@ -9,6 +9,7 @@
 
 pub mod budget;
 pub mod error;
+pub mod exemptions;
 pub mod faults;
 pub mod gate;
 pub mod hook;

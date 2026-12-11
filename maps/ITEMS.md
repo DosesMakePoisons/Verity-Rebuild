@@ -10,6 +10,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub enum GateError`
 
+## xtask/src/exemptions.rs
+
+- `pub fn apply`
+
 ## xtask/src/faults.rs
 
 - `pub const BASE_BRANCH: &str`
@@ -54,6 +58,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub mod budget`
 - `pub mod error`
+- `pub mod exemptions`
 - `pub mod faults`
 - `pub mod gate`
 - `pub mod hook`

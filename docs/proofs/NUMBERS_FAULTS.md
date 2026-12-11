@@ -490,7 +490,8 @@ and c12 are mistake crates changed to fail for another reason.
 
 c11 and c12: the harness now says what it saw. For c11 the failing case reads "got (true, true,
 ["length_rebuilt\\src\\lib.rs:14:30: error[E0422]: cannot find struct, variant or union type
-`Len-th` (a planted misspelling of the type) in this scope"]), want (true, true, [])": it fails, and shows the compiler's own line
+`Len-th` (a planted misspelling of the type) in this scope"]), want (true, true, [])": it fails,
+and shows the compiler's own line
 that does not hold "private". A mistake that fails for a different reason is reported, not
 passed.
 
@@ -734,3 +735,79 @@ unviable). Only the bound written in each function's comment and a reader guard 
 
 After the last fault the copy was run again:
 `Summary [   0.558s] 54 tests run: 54 passed, 0 skipped`.
+
+## Fourth round, 2026-12-10, the two source scans
+
+Planted in a new throwaway copy (`faults4`) after the case writer added two scans of `src/`
+(`interface_cases.rs`, `interface_scan.rs`): no struct of the part may have a public field, and
+the public items of the part must equal the plan's list in both directions. Nothing was
+committed. This proposes; the gate decides. Nothing here says the cases are sufficient.
+
+Starting point: `Summary [   0.535s] 57 tests run: 57 passed, 0 skipped`. After the last
+fault the same command gave `Summary [   0.486s] 57 tests run: 57 passed, 0 skipped`. Same
+script method, with the SHA-256 of every changed file checked after each fault. Case names are
+quoted in full. No automatic run this round.
+
+### The two open holes
+
+| Id | Fault planted | Cases that failed |
+|---|---|---|
+| f61 | the `Deref` that reaches a public `top`, as before (adds a public struct `Parts`) | `interface_cases::public_item_cases`: "M4 plan s2 the part makes nothing public that plan section 2 does not fix" (got `struct Parts`); `interface_cases::public_field_cases`: "N1 Gen 2 no struct of the part has a field visible outside the crate but those the plan makes public" (got `Parts.top`) |
+| f61b | a public method `UnroundedLength::top` that reads the top back; the field stays private | `interface_cases::public_item_cases`: "N7 Chi 9 UnroundedLength has no public method the plan does not fix, so nothing reads one back" and "M4 plan s2 the part makes nothing public that plan section 2 does not fix" (both got `UnroundedLength::fn top`) |
+| c10a | only `ExactLoss.top` made public | `interface_cases::public_field_cases`: the "N1 Gen 2 no struct of the part has a field visible outside the crate" case (got `ExactLoss.top`) |
+| c10b | only `Ratio.top` made public | the same case (got `Ratio.top`) |
+| c10c | only `Decimal.digits` made public | the same case (got `Decimal.digits`) |
+
+### Trying to get past the scans
+
+| Id | Plant | Result |
+|---|---|---|
+| b01 | an accessor declared `pub(crate)` and used inside the crate | nothing failed, as it should: it is no fault |
+| b02 | `impl From<UnroundedLength> for i128` that returns the top | nothing caught it: all 57 tests passed |
+| b03 | `impl Display for UnroundedLength` that prints the top | nothing caught it: all 57 tests passed |
+| b04 | `pub use crate::length::Length as AlsoLength;` in `lib.rs` | caught by `public_item_cases`, "M4 plan s2 the part makes nothing public that plan section 2 does not fix" (got `use crate`) |
+| b05 | a public method in a second `impl Ratio` block in another file (`measure.rs`) | caught by `public_item_cases`, the same M4 case |
+| b06 | a public field written across two lines (`pub` then `top` on the next line) | caught by `public_field_cases` (got `ExactLoss.top`) |
+| b07 | a public field with an attribute before it (`#[doc(hidden)]`) | caught by `public_field_cases` (got `ExactLoss.top`) |
+| b08 | an extra public constant in `measure.rs` | caught by `public_item_cases`, the same M4 case |
+| b09 | a public item removed from the plan's list (`NANODEGREES_PER_DEGREE` renamed) | the test program does not compile: "error: could not compile `verity-numbers` (test "cases") due to 6 previous errors", with `unresolved import` for the name in `decimal_rounding_cases.rs`. No test runs, so no case is named; the run is red. |
+
+b09 shows the scan's other direction (a plan item missing from the source) only through a
+compile failure, since a test already names that item. A plan item that no test names was not
+tried, so whether the scan reports it, and by what case, is not shown here.
+
+### Round three's builds again
+
+| Id | Fault | Cases that failed |
+|---|---|---|
+| f58 | exact loss, both fields public | `build_failure_cases::build_failure_cases`: "N3 Gen 2 an exact loss written by struct update does not build: a field is private"; `public_field_cases` (got `ExactLoss.bottom`, `ExactLoss.top`) |
+| f59 | two unrounded counts compared builds (`PartialEq` derived) | `build_failure_cases::build_failure_cases`, 2 cases |
+| f60 | `#[must_use]` taken off `Rounded` | `build_failure_cases::build_failure_cases`, 2 cases |
+| r1 | review (a): `Ratio::multiply` returns `working_fault` for (2^63-1)/1 times 1/2 | `fault_sample_cases::no_working_fault_cases`, 1 case |
+| r2 | review (b): `skew_from_bits` range-checks the nearest result first | `double_limit_cases::double_across_the_limit_cases`, 4 cases |
+| r3 | review (c): unrounded fields public | `build_failure_cases`, `public_field_cases` (got `Fraction.bottom`, `Fraction.top`, `UnroundedLength.place`) and `public_item_cases` (got `struct Fraction`) |
+
+Nothing was lost.
+
+### Holes (fourth round)
+
+Closed:
+
+- **f61**, an accessor that reads an unrounded count back with the field private: caught, as a
+  public method (f61b) and as a public type reached through `Deref` (f61), by the item scan.
+- **c10**, one public field of a type with two fields: caught for `ExactLoss`, `Ratio` and
+  `Decimal`, and for a field written across two lines or after an attribute.
+- Also closed in passing: a `pub use`, a public method in another file's `impl` block and an
+  extra public constant are each caught by the item scan.
+
+Still open:
+
+- **b02 and b03**: an accessor added through a trait impl the plan does not fix (`From` to
+  `i128`, `Display` printing the top) builds and passes all 57 tests. Brief statement left
+  unguarded: Chi 9 ("nothing reads one back"). The scan passes over trait impl bodies by
+  design, since the plan fixes which traits are implemented; it does not check that list.
+- The double scan and the interface scan read `src/` only, and each is one case per rule.
+- A plan item missing from the source with no test naming it was not tried (see b09).
+
+What no case can guard: the `working_fault` branches, unchanged from round three (29 plants
+made with every test passing; the bound in each function's comment is the only guard).

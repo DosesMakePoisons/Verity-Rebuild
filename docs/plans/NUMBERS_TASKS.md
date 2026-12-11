@@ -822,8 +822,8 @@ Decisions 1 to 21 are served through the statements that carry them: 1 (T14, T15
 13 (T12), 14 (T19), 16 (T16), 17 (T7, T10), 18 and 19 (T18), 20 (T3, T19), 21 (T17). Decision
 15 is a pointer and asks for no task.
 
-**Statements with no task: none.** Chi 8 and Chi 12 fix a rule that placement work builds at
-step 9; at step 1 they are served by T18's exact operations and by the cases that follow the
+**Statements with no task: none.** Chi 8 and Chi 12 fix a rule that shape work builds at
+step 7; at step 1 they are served by T18's exact operations and by the cases that follow the
 rule by hand (K-Chi13, K-X10-chain, K-13000), as decision 11 rules.
 
 ### 6.2 Every rule the brief cites, against the tasks

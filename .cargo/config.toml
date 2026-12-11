@@ -1,2 +1,6 @@
 [alias]
 xtask = "run --quiet --package xtask --"
+
+[env]
+# Deep runs all selected mutations in six isolated workers by default.
+CARGO_MUTANTS_JOBS = "6"

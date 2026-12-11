@@ -147,7 +147,9 @@ guide carries the rulings in G1, N1 to N8, section 2 and the table of section 6.
     one exact chain of 300 levels (section 6). That proves the operations. D3's "any depth", and
     placement work's own walk through more than two levels, are first proved at step 9. Reason:
     the prototype ran one level only, was never reviewed, and measured no limit (L21, L34, L35).
-    No other choice was offered.
+    No other choice was offered. **Amended by ruling, 2026-12-10** (the briefs' ruling sheet,
+    question 1): the walk is shape work's, built and first proved at step 7; placement work
+    calls the same walk at step 9. Nothing in what step 1 builds or proves changes.
 12. **The range of a stored angle. Ruled 2026-12-10** (N5): from -180 degrees inclusive to +180
     exclusive, which is -180,000,000,000 to 179,999,999,999 nanodegrees; a sum comes back into
     range by whole turns. Reason: each direction then has one spelling, so equal turns compare
@@ -276,7 +278,7 @@ section 9.
 - Double arithmetic, and any double type (F1, H3; decision 14). A double's 64 bits come in as a
   whole number and are worked as one.
 - Records, and how the save writes a number: Record (G4, E1). The walk through nested levels:
-  placement work, step 9; Chi 12 fixes the rule it follows. Any cache or kept state (standard
+  shape work, step 7; Chi 12 fixes the rule it follows. Any cache or kept state (standard
   section 4).
 
 ## 3. The behaviour
@@ -568,7 +570,7 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
   fits, and level by level only where it does not (decision 9). Numbers knows nothing of
   depth: it has no list of levels and no walk. It supplies the unrounded count (Chi 9), two
   exact operations on it (Chi 10) and its rounding (Chi 11); and this brief fixes the rule a
-  walk follows (Chi 12), which placement work builds at step 9 and a step-1 case follows by hand
+  walk follows (Chi 12), which shape work builds at step 7 and a step-1 case follows by hand
   for a few levels (decision 11).
 - **Chi 9.** An unrounded count is a point's exact place on one grid: a fraction of that grid's
   steps, a signed whole number over a positive one, in lowest terms, each at most 2^127 - 1 in
@@ -988,13 +990,13 @@ gives the same, as halves go away from zero.
   turned, and not turned); "the 1,000 cancels" and the adding of -2 in "at the limit" (the two
   methods of Gen 7); and "a local distance past the range" (decision 21).
 - At step 1 these prove the operations and fix the answers. A sequence followed by hand does not
-  prove placement work's walk. At step 9 the same cases are run through the walk itself, where a
+  prove shape work's walk. At step 7 the same cases are run through the walk itself, where a
   walk that tested the fit of a whole level, kept only the last loss, or fell back in the asked
   direction every time would fail them.
 
-**Not provable until a later part exists:** nesting to any depth, and that placement work's walk
+**Not provable until a later part exists:** nesting to any depth, and that shape work's walk
 follows Chi 12, turns each fallback's direction as it must, and hands on every loss in order
-(step 9); that a caller which takes a rounded number also
+(step 7); that a caller which takes a rounded number also
 reports its loss (T5, I2); X10's zooms, undos and redos (steps 3, 4, 10); that I4's 20 mm
 survives export (steps 12 to 14); that no other crate rounds for itself or casts a double (L9),
 which needs other crates; the used-by lists of later callers (H11); that the list of causes is

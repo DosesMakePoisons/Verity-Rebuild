@@ -141,6 +141,7 @@ fn step(name: &str, passed: bool) -> StepResult {
     StepResult {
         name: name.to_owned(),
         passed,
+        exit_code: Some(i32::from(!passed)),
         seconds: 1,
         output: String::new(),
     }
