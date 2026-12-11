@@ -32,6 +32,10 @@ const OUTSIDE_MAY_USE: &[&str] = &[NUMBERS, DOCUMENT, SHAPES, DOOR];
 /// until the owner rules one in (build guide H14).
 const APPROVED_OUTSIDE_CODE: &[(&str, &str)] = &[];
 
+/// Parts whose tests may use only what the part itself may use: not the stand-in engine and
+/// not any other part (H8, H14; the Numbers brief, section 2, ruled 2026-12-10).
+const ALONE_IN_TESTS: &[&str] = &[NUMBERS];
+
 /// One row of the parts table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PartRule {
@@ -177,8 +181,9 @@ pub fn allowed_for(krate: &str) -> Option<Vec<&'static str>> {
     Some(rule.may_use.to_vec())
 }
 
-/// Checks one crate against the parts table. A crate's tests may also use the stand-in
-/// engine.
+/// Checks one crate against the parts table. A crate's tests may use what the crate may use,
+/// and also the stand-in engine, except a part listed in `ALONE_IN_TESTS`, whose tests may
+/// use only what the part itself may use.
 pub fn check(manifest: &Manifest) -> Vec<Violation> {
     let krate = manifest.name.as_str();
     let mut found = Vec::new();
@@ -194,7 +199,9 @@ pub fn check(manifest: &Manifest) -> Vec<Violation> {
         return found;
     };
     let mut in_tests = allowed.clone();
-    in_tests.push(STAND_IN);
+    if !ALONE_IN_TESTS.contains(&krate) {
+        in_tests.push(STAND_IN);
+    }
     found.extend(
         manifest
             .uses

@@ -17,6 +17,7 @@ run, and the code was put back. Planted on 2026-12-03 by the lead, by script.
 | A2 | the old-code guard is case-sensitive | old_code_guard_cases -- A2 a forward-slash path into the old repository is blocked; A2 a doubled-backslash path is blocked; A2 capital letters do not get past the guard |
 | A2 | the old-code guard ignores backslash paths | old_code_guard_cases -- A2 a doubled-backslash path is blocked |
 | standard s1 | a file holding a common misspelling of "the" is added under docs/ (planted by hand, 2026-12-03, second lead session) | the gate's spelling step: `cargo xtask gate quick` failed on it and passed once it was removed |
+| H8 | Numbers' tests are allowed the stand-in engine again (planted by hand by the builder, 2026-12-10) | test_use_cases -- H8 numbers' tests may not use the stand-in engine |
 
 ## Automatic fault planting (cargo-mutants), 2026-12-03
 
