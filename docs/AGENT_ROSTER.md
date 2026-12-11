@@ -58,7 +58,7 @@ Effort is how hard the model is told to think. "Other family" means rule A3.
 | **Lookup** | Haiku 5.5 | Low | The new code, the guide | Nothing | One found fact: where a thing is defined, what uses it |
 | **Supervisor** | The family that did not build the part | High | Everything | Nothing | A decision when two agents disagree. Writes no code. **(ruled)** |
 
-## 4. Three standing watches
+## 4. Four standing watches
 
 These do not belong to one part. Each guards something that a passing gate does not prove.
 They come from what the old system taught. Their effort was ruled on 2026-12-04.
@@ -68,6 +68,15 @@ They come from what the old system taught. Their effort was ruled on 2026-12-04.
 | **Record keeper** | The guide and the code still agree. A ruling made in talk has been written down. | Sonnet 5.5 | Medium | Before a part starts; after any ruling | A proposed correction to the guide, or "no difference", naming what it checked |
 | **End-to-end watch** | The proofs still pass: the package return trip (X14), the lab handout (X13), and from build step 15 the open-file test (X15). | Opus 5.5 | High | Any change to the save, an importer, an exporter or the door; and from step 15, to the reader's view, its writable fields or the code that applies outside changes | A failing case with the smallest document that shows it, or a new case added |
 | **Save safety watch** | Saving, crashing mid-save, reopening, snapshots and undo. Faults here survive a green gate. | Opus 5.5; the other family reviews | High | Any change to the record part | Planted faults that were caught, or one that was not, with the case that should have caught it |
+| **Word keeper** | The words. Every word the code, its comments and its descriptions use has a written meaning, and no two meanings of one word conflict. | Sonnet 5.5 *(proposed)* | Medium *(proposed)* | After a part is built and before the clarity reader; after any change to guide section 2; before a brief is ruled | The word list `docs/WORDS.md`, kept current: each word, its meanings, and the public items that use it. A list of words used without a meaning, words used against their meaning, and meanings that conflict, each with the file and line |
+
+The word keeper was added on 2026-12-10, on the owner's word: he asked for another worker that
+keeps a defined set of words for the Verity code, with the functions and operations that use
+them, so that comments and descriptions use precise and well-defined language. A word may
+have more than one meaning; two meanings may not conflict. Guide section 2 remains where a
+word is defined (H10). The word keeper may change only `docs/WORDS.md` and its own report. It proposes changes
+to section 2 to the lead and changes to names and comments to the builder; it changes
+neither itself. Its model and effort are the lead's proposal until the owner rules.
 
 ## 5. Four working methods
 
@@ -192,3 +201,5 @@ The owner ruled yes on all six on 2026-12-03.
 5. **The three hooks of section 7.** Their purposes are ruled. They are not called enforced
    until they have been tried through both families' real tools.
 6. **Improving the roles by trial (section 9).**
+7. **The word keeper (section 4),** ruled in on 2026-12-10. Its model and effort are not yet
+   ruled.
