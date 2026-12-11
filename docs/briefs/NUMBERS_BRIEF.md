@@ -12,6 +12,18 @@ after a second opinion on decisions 18 to 20; and this ruled text. Section 8 lis
 The few things still labelled **proposed** here rest on a guide rule the owner has not ruled, or
 on another part's brief, and each such place says which.
 
+**Amended 2026-12-10 for the owner's ruling C16 ("Yes, a refusal").** A step that no input can
+reach returns one refusal of its own, `working_fault`, never a made-up value and never another
+cause's name. It is the eleventh name in the table of 3.1, stands last, and is returned only
+where no other cause holds. So "never refused" in this brief means never refused for any
+input: `Decimal::to_ratio`, `Decimal::to_angle` and `ChildSteps::to_length` can return
+`working_fault`, and nothing else. Gen 4's "every name" now counts eleven. Gen 7's
+"`unrounded_range` alone speaks of the working" means the working's size; `working_fault`
+says the working itself failed. Where section 5 or 6 says every name in that table is caused
+by a case, `working_fault` is the exception: no input causes it, and the cases owe instead
+that no operation returns it (the task list's group K-Fault). Plan section 3.12 lists every
+place that returns it.
+
 Rules are cited by their guide names; "standard" is `docs/CODE_STANDARD.md`; the roles and W1 to
 W4 are those of `docs/AGENT_ROSTER.md`. L1 to L35 are the look-backs in `NUMBERS_LOOKBACKS.md`,
 answered by cards A, B, B2, C and D in `docs/lessons/`. "The second opinion" is Part A of
@@ -167,7 +179,8 @@ guide carries the rulings in G1, N1 to N8, section 2 and the table of section 6.
     the owner there.
 16. **A rounded angle or skew out of range. Ruled 2026-12-10** (N5; Dec 7, Dbl 1): an angle is
     rounded, its loss counted, and then brought into range by whole turns as a sum is (decision
-    12); it is never refused: a typed 180 degrees is stored as -180,000,000,000. Its loss is the
+    12); it is never refused for any input: a typed 180 degrees is stored as -180,000,000,000. Its
+    loss is the
     rounded count before it comes into range, minus the exact value; counted from the stored
     count it would be a whole turn out. A skew has no whole turns, and its range is checked
     after it is rounded: 89.9999999995 degrees of skew is refused nearest or up, and is
@@ -308,6 +321,7 @@ planner's; a new term goes into guide section 2 first (H10).
 | `length_range` | A length out of range | Len 2, 3, 5; Chi 6; Chi 11; Dec 7; Dbl 1 |
 | `child_step_range` | A child-step count out of range | Chi 2, 3, 6; Chi 11; Dec 7; Dbl 1 |
 | `unrounded_range` | An unrounded count with a top or bottom past 2^127 - 1 | Chi 10 only |
+| `working_fault` | A step of Numbers' own working that no input can reach was reached | No statement; no input causes it (ruling C16) |
 | `angle_range` | An angle out of range | Ang 2 only (decision 16) |
 | `skew_range` | A skew out of range | Skw 1; Dec 7; Dbl 1 |
 
@@ -319,9 +333,10 @@ planner's; a new term goes into guide section 2 first (H10).
 | Rat 3 | Cancelled across first; each product is then at most (2^63-1)^2: 126 bits |
 | Rat 5 | At most 2 x (2^63-1)^2, which is below 2^127; the bottom is at most 126 bits |
 | Rat 6 | Two cross products of 126 bits |
-| Dec 3 to Dec 5 | Below 2 x 10^36: 121 bits |
+| Dec 3; Dec 4's exact multiply; comparing | Below 2 x 10^36: 121 bits |
+| Dec 4's multiply to places; Dec 5 | The exact product is below 10^36. A power of ten put on the top is applied by checked steps up to 2^127 - 1; a step that would pass it means more than 18 digits or more than 18 places, so `decimal_range` is certain and nothing larger is formed. On the bottom, at most 10^36 (corrected 2026-12-10, review finding 4a) |
 | Dec 6 | Powers of ten on the bottom: below 10^36. On the top: see Dec 6 |
-| Dec 7 | At most (10^18-1) x (2^63-1), top and bottom: 123 bits |
+| Dec 7 | The top at most (10^18-1) x (2^63-1), the bottom at most 10^18 x (2^63-1): each 123 bits (corrected 2026-12-10, review finding 4b) |
 | Chi 3 | The count times 1,000: 63 bits |
 | Chi 6 | The count times the top times 1,000: 126 bits. The bottom times 1,000: 73 bits |
 | Chi 10, scale | Every factor cancelled across first, the 1,000 too; see below the table |
@@ -398,7 +413,8 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
   1/(2^63-2) is a refusal.
 - **Rat 6.** Compare is exact, by cross products in 128 bits. (2^63-1)/(2^63-2) is less than
   (2^63-2)/(2^63-3); the cross products differ by exactly 1, and as doubles the two are equal.
-- **Rat 7.** A decimal becomes a ratio exactly and is never refused (I6): digits and bottom are
+- **Rat 7.** A decimal becomes a ratio exactly and is never refused for any input (I6): digits and
+  bottom are
   at most 10^18, inside decision 3. 0.02 is 1/50; 1.20 and 1.2 are both 6/5. No ratio operation
   rounds.
 
@@ -466,7 +482,8 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
   0.0000000001 squared has 20 places, so the exact kind refuses it; to 18 places, nearest, it is
   zero, lost -1/100.
 - **Dec 5.** To more places is exact (1.2 to 1.20), or a refusal when the digits would pass 18;
-  to the same count is the same value. To fewer is a named rounding, never refused: 1.25 to one
+  to the same count is the same value. To fewer is a named rounding, never refused for any input:
+  1.25 to one
   place, nearest, is 1.3, lost +1/2; 20.695475 to two places is 20.70 nearest or up, lost
   +181/400, and 20.69 down, lost -219/400. Lost is counted in steps of the last place kept.
 - **Dec 6.** Divide takes the places, the direction and the cause from the caller, and lost is
@@ -532,7 +549,8 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
 - **Chi 3.** Down, from units to child steps, is times 1,000: exact, no rounding.
   9,007,199,254,740 units is 9,007,199,254,740,000 child steps; plus or minus 9,007,199,254,741
   units is refused (X9).
-- **Chi 4.** Up, from child steps to units, is a named rounding and is never refused. 1,500 is
+- **Chi 4.** Up, from child steps to units, is a named rounding and is never refused for any input.
+  1,500 is
   1.5 units: nearest 2, down 1. Minus 500 is -0.5: nearest -1, up 0. 1 child step: nearest 0,
   lost -1/1,000; up 1, lost +999/1,000. 125 is an eighth: nearest 0, lost -1/8. 1,000 is 1 unit,
   nothing lost.

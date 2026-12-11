@@ -20,11 +20,9 @@ new words in section 2. Decision 21 was ruled without a second opinion, as the l
 ## The three ruled first
 
 The owner ruled on three decisions on 2026-12-10, after ChatGPT's second opinion and the
-lead's check of it ("that is a yes to all three recommendations"). The other thirteen (1 to
-8, 10 to 13 and 16; 15 is a pointer) are still unruled, and so are decisions 18 to 21, which draft 3 added for the detail the three
-rulings left open. Draft 3 has every worked number at 1,000. Decisions 18 to 20 had their
-second opinion on 2026-12-10 (`docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY_2.md`); the
-brief was revised for it, and decision 21 came out of it.
+lead's check of it ("that is a yes to all three recommendations"). The rest were ruled later the same day (see above). Draft 3 worked every number again at
+1,000, and decision 21 came out of the second opinion on decisions 18 to 20
+(`docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY_2.md`).
 
 | # | Ruled | In place of |
 |---|---|---|
@@ -103,7 +101,7 @@ Decision 15 is a pointer to `NUMBERS_GUIDE_CHANGES.md`, not a decision.
 
 1. The lead writes each ruling into the brief and the guide, with the date, and redrafts
    `NUMBERS_GUIDE_CHANGES.md` to match.
-2. The gate program is tightened so that the tests of Numbers cannot use the stand-in
-   engine, which the gate allows today and the brief forbids.
+2. Done on 2026-12-10 (commit de8a188): the gate keeps the tests of Numbers from using the
+   stand-in engine or any other part.
 3. The planner fixes the public interface and the task list. The agreement check runs.
 4. The case writer, the builder and the twin builder start, each apart from the others.

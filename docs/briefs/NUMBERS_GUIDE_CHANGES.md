@@ -88,6 +88,57 @@ the part. Section 9 is proposed in the guide.
   that covers the part's tests. The brief reads it as yes. Proposed: "Numbers uses no
   outside code, in its tests too."
 
+## Found by the record keeper on 2026-12-10, after the build
+
+The record keeper compared that day's rulings with the guide, the brief, the plan and the
+built code. The brief and the ruling sheet are brought into line by the lead (done the same
+day). These are the guide's, so they wait on the owner. Each is proposed.
+
+**12. The refusal ruling is in no guide rule (ruling C16).** The owner ruled "Yes, a
+refusal", and it is written only in the plan and the open points.
+
+- Proposed, a new sentence in H7: "A step that no input can reach returns one refusal of its
+  own, `working_fault`, never a made-up value or another cause's name."
+- N5 now says a rounded angle "comes back into that range by whole turns and is never
+  refused". The operation behind it can return `working_fault`. Proposed: "A sum comes back
+  into that range by whole turns and is never refused. A rounded angle comes back the same
+  way and is never refused for any input; its loss is counted before it does."
+- R10 says a refusal "names its cause"; `working_fault` is not a cause. Proposed, if he
+  wants it said: "names its cause, or, for `working_fault`, says the fault is Numbers' own".
+
+**13. Section 1 against N7.** Section 1, labelled ruled, says a page placed inside another
+"may use a finer grid of its own". N7, ruled since, says "there is no other finer grid, at
+any depth". Proposed for section 1: "may use the one finer grid Verity has, the child grid".
+
+**14. The Deep budget (B3).** B3 and `gate-budget.txt` give Deep 180 seconds, and going
+over fails. Fault planting in Numbers alone took 272 seconds, then 239 after the amendment
+(`docs/proofs/NUMBERS_FAULTS.md`); nearly all of it is rebuilding. The whole Deep gate has
+not been timed. The owner chooses: a larger budget, or Deep plants fewer faults.
+
+**15. The watchdog (B6).** B6, ruled, says the watchdog "reports if the gate goes silent for
+three minutes", on Full and Deep. The gate program reports each time a step has run another
+three minutes, on every gate, and cannot tell a silent step from a busy one. Either the code
+changes or B6 reads: "A watchdog runs beside every step of a gate and reports each time a
+step has been running another three minutes."
+
+**16. Section 9 and the tests of Numbers.** Section 9 says the tests of Numbers "use nothing
+but Numbers (H14; ruled with the Numbers brief)". H14 itself does not say "in its tests
+too", and no numbered decision of the brief ruled it. Change 11 above proposes the words
+for H14; until he rules them, section 9's "ruled" rests on the brief's reading.
+
+**17. Labels and small things.** Section 2 carries no label for the words ruled with the
+brief. The guide's header says the rulings are in "G1 and N1 to N8" and leaves out section
+2's words, the flip's row in section 6 and section 9's sentence. The flip's row has no label
+of its own. The debt flagged with 1,000 child steps is in N7 but has no row in section 24;
+proposed row 18: "Whether 1,000 child steps to the unit stays, once nested images and deep
+zooms are built. | Steps 9 and 12". The causes `typed`, `scale`, `parent_grid` and
+`working_limit` are named only in the brief, the plan and the code.
+
+**18. Word definitions that would reword a ruled rule.** Of the word keeper's 34 proposed
+lines for section 2, five touch a ruled rule's wording: flip (N6), working value (N2),
+position in place of point (N7), never refused (N5, and false after ruling C16 as it is
+worded), and exact (N3, N4). They are in `docs/reviews/NUMBERS_WORD_READ.md`.
+
 ## Not drafted here
 
 These also wait on the owner, or on another part's brief. No wording is offered for them.

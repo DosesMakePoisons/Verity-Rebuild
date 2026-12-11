@@ -849,15 +849,20 @@ returns `working_fault` should it ever fail, never another name (section 3.12).
 - `Ratio::plus`, `minus` (Rat 5): at most 2 x (2^63 - 1)^2, below 2^127; the bottom at most 126
   bits. **Fixed:** work exactly, cancel, then check the limits. (The C3 fault checks first.)
 - `Ratio` `Ord` (Rat 6): two cross products of 126 bits. **Fixed:** by cross products.
-- `Decimal` `plus`, `minus`, `multiply`, `multiply_to_places`, `to_places`, `compare_amount`,
-  `Ord` (Dec 2 to Dec 5): below 2 x 10^36, 121 bits. **Fixed** for `multiply_to_places`: the
-  exact product is formed whole and rounded once. The rest free.
+- `Decimal` `plus`, `minus`, `multiply`, `compare_amount`, `Ord` (Dec 2 to Dec 4): below
+  2 x 10^36, 121 bits. Free.
+- `Decimal` `multiply_to_places`, `to_places` (Dec 4, Dec 5): the exact product is below
+  10^36. **Fixed** for `multiply_to_places`: the exact product is formed whole and rounded
+  once. A power of ten on the top is applied by checked steps up to 2^127 - 1, and a failure
+  there is `decimal_range`, as for `divide`; a power of ten on the bottom keeps it at most
+  10^36. (Corrected 2026-12-10, review finding 4a: the row said below 2 x 10^36 for both.)
 - `Decimal::divide` (Dec 6): powers of ten on the bottom stay below 10^36. On the top they are
   applied by checked steps, and if a step would pass 2^127 - 1 the answer is already
   `decimal_range` and nothing larger is formed. **Fixed.** (Amended.) A failure on the bottom
   cannot arise, so it is `working_fault`; only a failure on the top is `decimal_range`.
-- `Decimal::to_length`, `to_child_steps`, `to_angle`, `to_skew` (Dec 7): at most
-  (10^18 - 1) x (2^63 - 1), top and bottom, 123 bits. Free. (Amended.) For `to_angle` the
+- `Decimal::to_length`, `to_child_steps`, `to_angle`, `to_skew` (Dec 7): the top at
+  most (10^18 - 1) x (2^63 - 1), the bottom at most 10^18 x (2^63 - 1), each 123 bits
+  (corrected 2026-12-10, review finding 4b). Free. (Amended.) For `to_angle` the
   rounded count is at most 123 bits and is brought into range by whole turns, so it is refused
   for no input.
 - `Decimal::to_ratio` (Rat 7, amended): the digits and 10^places, each at most 10^18, are inside
