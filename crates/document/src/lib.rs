@@ -1,0 +1,46 @@
+//! Project creation, stable identities and ordered peer dockets for Document.
+//!
+//! Used by: the Document cases and the Record snapshot boundary.
+
+#![forbid(unsafe_code)]
+
+mod change;
+mod document;
+mod findings;
+mod formats;
+mod identity;
+mod model;
+mod order;
+mod refusal;
+mod replay;
+mod rows;
+mod validation;
+mod values;
+
+/// Author changes and successful outcomes for command callers.
+/// Used by: consumers of the crate-root foundation interface.
+pub use change::{Change, Outcome};
+/// The checked revision used by editing and recovery callers.
+/// Used by: consumers of the crate-root foundation interface.
+pub use document::Document;
+/// Stored-state diagnostics for recovery callers.
+/// Used by: consumers of the crate-root foundation interface.
+pub use findings::{Broken, Finding};
+/// Checked identities and spent counters for authoring and recovery.
+/// Used by: consumers of the crate-root foundation interface.
+pub use identity::{Identity, IdentityCounter};
+/// Transport rows and explicit input facts for project creation and Record.
+/// Used by: consumers of the crate-root foundation interface.
+pub use model::{
+    Alignment, BaseStyle, DocketFacts, Facing, Formats, Own, PageFacts, PageFormat, PageSize,
+    ProjectFacts, ProjectStart, Row, Slant, Snapshot,
+};
+/// The named failure returned to command callers.
+/// Used by: consumers of the crate-root foundation interface.
+pub use refusal::Refusal;
+/// The reversible write interface for Record.
+/// Used by: consumers of the crate-root foundation interface.
+pub use replay::{Direction, ReplayError, Write};
+/// Borrowed row access for order and own-value readers.
+/// Used by: consumers of the crate-root foundation interface.
+pub use rows::LiveRow;

@@ -2,6 +2,99 @@
 
 Made by `cargo xtask maps`. Do not edit by hand.
 
+## crates/document/src/change.rs
+
+- `pub enum Change`
+- `pub enum Outcome`
+- `pub fn apply`
+
+## crates/document/src/document.rs
+
+- `pub struct Document`
+- `pub fn new`
+- `pub fn snapshot`
+- `pub fn open`
+- `pub fn row`
+- `pub fn dockets`
+- `pub fn pages`
+
+## crates/document/src/findings.rs
+
+- `pub enum Broken`
+- `pub struct Finding`
+- `pub const fn name`
+- `pub const fn sentence`
+
+## crates/document/src/formats.rs
+
+- `pub fn page_format`
+- `pub fn page_definition`
+
+## crates/document/src/identity.rs
+
+- `pub struct Identity`
+- `pub struct IdentityCounter`
+- `pub const PROJECT: Self`
+- `pub const STARTING_DOCKET: Self`
+- `pub const BASE_STYLE: Self`
+- `pub const fn new`
+- `pub const fn value`
+- `pub const START: Self`
+- `pub const fn from_saved`
+- `pub const fn value`
+- `pub fn reserve`
+- `pub fn including`
+
+## crates/document/src/lib.rs
+
+- `pub use change::{Change, Outcome}`
+- `pub use document::Document`
+- `pub use findings::{Broken, Finding}`
+- `pub use identity::{Identity, IdentityCounter}`
+- `pub use model::{`
+- `pub use refusal::Refusal`
+- `pub use replay::{Direction, ReplayError, Write}`
+- `pub use rows::LiveRow`
+
+## crates/document/src/model.rs
+
+- `pub enum Facing`
+- `pub enum Slant`
+- `pub enum Alignment`
+- `pub struct Formats`
+- `pub struct ProjectFacts`
+- `pub struct DocketFacts`
+- `pub struct BaseStyle`
+- `pub struct ProjectStart`
+- `pub struct PageSize`
+- `pub struct PageFacts`
+- `pub struct PageFormat`
+- `pub enum Own`
+- `pub struct Row`
+- `pub struct Snapshot`
+
+## crates/document/src/refusal.rs
+
+- `pub enum Refusal`
+- `pub const fn part`
+- `pub const fn name`
+- `pub const fn thing`
+- `pub const fn limit`
+- `pub const fn sentence`
+
+## crates/document/src/replay.rs
+
+- `pub enum Direction`
+- `pub enum Write`
+- `pub enum ReplayError`
+- `pub fn replay`
+
+## crates/document/src/rows.rs
+
+- `pub struct LiveRow`
+- `pub fn order`
+- `pub fn to_row`
+
 ## crates/numbers/src/angle.rs
 
 - `pub struct Angle`

@@ -3,6 +3,13 @@
 version = 4
 
 [[package]]
+name = "verity-document"
+version = "0.0.0"
+dependencies = [
+ "verity-numbers",
+]
+
+[[package]]
 name = "verity-numbers"
 version = "0.0.0"
 
