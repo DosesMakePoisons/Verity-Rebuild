@@ -1,6 +1,7 @@
 //! Reads verified asset chunks from the captured file.
 //! Used by: Record asset lookup and callers consuming an original picture or font.
 use crate::digest::ASSET_CHUNK;
+use crate::digest::Fingerprint;
 use crate::fingerprint;
 use std::fs::File;
 use std::io::{self, BufRead, Cursor, Read, Take};
@@ -10,12 +11,12 @@ use std::io::{self, BufRead, Cursor, Read, Take};
 #[derive(Debug)]
 pub struct AssetBytes<'a> {
     reader: Take<&'a mut File>,
-    remaining: std::vec::IntoIter<[u8; 32]>,
+    remaining: std::vec::IntoIter<Fingerprint>,
     checked: Cursor<Vec<u8>>,
 }
 
 impl<'a> AssetBytes<'a> {
-    pub(crate) fn new(file: &'a mut File, length: u64, hashes: Vec<[u8; 32]>) -> Self {
+    pub(crate) fn new(file: &'a mut File, length: u64, hashes: Vec<Fingerprint>) -> Self {
         Self {
             reader: file.take(length),
             remaining: hashes.into_iter(),

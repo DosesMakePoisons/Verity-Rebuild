@@ -1,6 +1,7 @@
 //! Decode the four saved write shapes using the kind evidence available at each write.
 //! Used by: the captured-file scanner before deciding whether a record joins.
 use super::History;
+use crate::grammar::RecordKind;
 use crate::project::{self, Projection, ThingKind};
 use crate::snapshot::Record;
 use crate::{FieldValue, RecordError};
@@ -41,7 +42,9 @@ impl Declarations {
         for (id, kind) in declarations.observed {
             self.insert(id, kind);
         }
-        let (2, [_, _, _, FieldValue::List(rows)]) = (record.kind, record.content) else {
+        let (RecordKind::Snapshot, [_, _, _, FieldValue::List(rows)]) =
+            (record.kind, record.content)
+        else {
             return;
         };
         for (id, kind) in rows.iter().filter_map(declared_row) {

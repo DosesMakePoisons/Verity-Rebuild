@@ -211,7 +211,7 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
     }
     let part_len = bytes
         .checked_sub(UNDO_RESERVE)
-        .and_then(|n| n.checked_add(crate::wire::PART_OVERHEAD))
+        .and_then(|n| n.checked_add(crate::wire::to_count(crate::wire::PART_OVERHEAD)))
         .ok_or(WORKING)?;
     if part_len >= MIN_SNAPSHOT_INTERVAL_BYTES {
         return Ok(Judgment::Inspect(PilotBoundary::CheckpointOutsidePilot));

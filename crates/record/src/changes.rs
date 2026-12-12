@@ -1,6 +1,7 @@
 //! Bounded forward replay from an authenticated starting snapshot.
 //! Used by: native callers of `inspect_changes` and the physical journal walker.
 mod saved;
+use crate::digest::Fingerprint;
 use crate::grammar::dependency;
 use crate::journal::{
     Issue, Progress, RULES, WORKING, name_exists, normalized_names, replay_issue, valid_given,
@@ -51,7 +52,7 @@ pub fn inspect_changes(path: &Path) -> Result<ChangeInspection, FileFailure> {
 pub(crate) struct History {
     ceiling: u64,
     kinds: BTreeMap<Identity, ThingKind>,
-    assets: BTreeMap<Identity, [u8; 32]>,
+    assets: BTreeMap<Identity, Fingerprint>,
     pub(crate) scan_kinds: Declarations,
 }
 

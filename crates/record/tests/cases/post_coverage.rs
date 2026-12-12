@@ -391,3 +391,9 @@ fn a_rejected_group_does_not_install_its_trial_kind() {
     );
     assert_eq!(fs::read(dir.path()).expect("unchanged file"), file.bytes);
 }
+
+#[test]
+fn rec_3_unproved_owner_still_admits_reading_order_items() {
+    let write = splice(77, 2, Group(vec![Whole(3), Nothing]));
+    inspect_tail(&File::given(), write, Tail::Unproved);
+}

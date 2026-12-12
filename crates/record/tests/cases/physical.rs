@@ -220,3 +220,14 @@ fn all_write_shapes_and_metadata_can_join_without_applying() {
 
 #[path = "grammar_edges.rs"]
 mod grammar_edges;
+
+#[test]
+fn fil_1_empty_opaque_part_fits_exactly_at_end_of_file() {
+    let dir = Folder::new("empty-opaque");
+    let mut file = ATLAS.to_vec();
+    file.extend(part(99, &[], fingerprint(&[])));
+    fs::write(dir.path(), &file).expect("closed case");
+    let view = inspect_first_file(&dir.path()).expect("Atlas with an opaque part");
+    assert_eq!(view.report.verified_end, 1_337 + 53);
+    assert!(view.report.findings.is_empty());
+}

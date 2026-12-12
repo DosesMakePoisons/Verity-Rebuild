@@ -12,6 +12,8 @@
 //! written big end first. Tag 2 and tags from 7 up are not sound.
 //! Used by: native creation, inspection and version-prefix checks.
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::digest::{FINGERPRINT_BYTES, Fingerprint};
+use crate::types::ProjectId;
 use crate::{FieldValue, fingerprint};
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
@@ -20,8 +22,69 @@ pub(crate) const MARKER: [u8; 8] = [0x89, b'V', b'E', b'R', b'I', b'T', b'Y', 10
 const MAX_NESTING: u8 = 16;
 const CHECKED_PREFIX: usize = 17;
 const HEAD_BYTES: usize = 21;
-const FINGERPRINT_BYTES: usize = 32;
-pub(crate) const PART_OVERHEAD: u64 = 53;
+pub(crate) const PART_OVERHEAD: usize = HEAD_BYTES + FINGERPRINT_BYTES;
+
+/// Fil 2 leaves unknown part kinds opaque. Only known kinds can be written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PartKind {
+    Header,
+    Record,
+    Asset,
+    Mark,
+}
+
+impl PartKind {
+    /// Creation and append put this number immediately after the marker.
+    fn saved_number(self) -> u8 {
+        match self {
+            Self::Header => 1,
+            Self::Record => 2,
+            Self::Asset => 3,
+            Self::Mark => 4,
+        }
+    }
+
+    /// The scanner can skip an unknown part by its extent.
+    fn parse(number: u8) -> Option<Self> {
+        use PartKind::{Asset, Header, Mark, Record};
+        [Header, Record, Asset, Mark]
+            .into_iter()
+            .find(|kind| kind.saved_number() == number)
+    }
+}
+
+/// Sea 1 leaves tag 2 unassigned.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ItemTag {
+    Nothing,
+    Whole,
+    Text,
+    Bytes,
+    List,
+    Group,
+}
+
+impl ItemTag {
+    /// Item encoding and prefix checks share the same first byte.
+    fn saved_number(self) -> u8 {
+        match self {
+            Self::Nothing => 0,
+            Self::Whole => 1,
+            Self::Text => 3,
+            Self::Bytes => 4,
+            Self::List => 5,
+            Self::Group => 6,
+        }
+    }
+
+    /// A full item cannot be decoded without a known tag.
+    fn parse(number: u8) -> Option<Self> {
+        use ItemTag::{Bytes, Group, List, Nothing, Text, Whole};
+        [Nothing, Whole, Text, Bytes, List, Group]
+            .into_iter()
+            .find(|tag| tag.saved_number() == number)
+    }
+}
 
 /// Export, creation and append save already bounded identities and counters as signed wholes.
 pub(crate) fn whole(value: u64) -> FieldValue {
@@ -36,23 +99,28 @@ fn count(out: &mut Vec<u8>, len: usize) {
 }
 pub(crate) fn encode(value: &FieldValue, out: &mut Vec<u8>) {
     match value {
-        Nothing => out.push(0),
+        Nothing => out.push(ItemTag::Nothing.saved_number()),
         Whole(n) => {
-            out.push(1);
+            out.push(ItemTag::Whole.saved_number());
             out.extend(n.to_be_bytes());
         }
         Text(s) => {
-            out.push(3);
+            out.push(ItemTag::Text.saved_number());
             count(out, s.len());
             out.extend(s.as_bytes());
         }
         Bytes(data) => {
-            out.push(4);
+            out.push(ItemTag::Bytes.saved_number());
             count(out, data.len());
             out.extend(data);
         }
         List(items) | Group(items) => {
-            out.push(if matches!(value, List(_)) { 5 } else { 6 });
+            let tag = if matches!(value, List(_)) {
+                ItemTag::List
+            } else {
+                ItemTag::Group
+            };
+            out.push(tag.saved_number());
             count(out, items.len());
             for item in items {
                 encode(item, out);
@@ -60,22 +128,18 @@ pub(crate) fn encode(value: &FieldValue, out: &mut Vec<u8>) {
         }
     }
 }
-pub(crate) fn header(project: &[u8; FINGERPRINT_BYTES]) -> FieldValue {
+pub(crate) fn header(project: &ProjectId) -> FieldValue {
     Group(vec![
         Text("Verity save".to_owned()),
         Whole(1),
         Bytes(project.to_vec()),
     ])
 }
-pub(crate) fn append_part(
-    out: &mut Vec<u8>,
-    kind: u8,
-    value: &FieldValue,
-) -> [u8; FINGERPRINT_BYTES] {
+pub(crate) fn append_part(out: &mut Vec<u8>, kind: PartKind, value: &FieldValue) -> Fingerprint {
     let mut body = Vec::new();
     encode(value, &mut body);
     let mut head = MARKER.to_vec();
-    head.push(kind);
+    head.push(kind.saved_number());
     count(&mut head, body.len());
     let check = fingerprint(&head);
     let seal = fingerprint(&body);
@@ -94,24 +158,27 @@ fn tag(input: &mut &[u8]) -> Option<u8> {
     *input = rest;
     Some(*tag)
 }
+/// Sea 9 counts must fit both a signed whole and the reader's address space.
+fn read_count(input: &mut &[u8]) -> Option<usize> {
+    usize::try_from(i64::try_from(unsigned(input)?).ok()?).ok()
+}
+
+/// Text and byte items must fit in the remaining body.
+fn counted_bytes<'a>(input: &mut &'a [u8]) -> Option<&'a [u8]> {
+    let amount = read_count(input)?;
+    input.split_off(..amount)
+}
 fn item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
-    let tag = tag(input)?;
-    if tag == 0 {
-        return Some(Nothing);
-    }
-    let number = unsigned(input)?;
-    if tag == 1 {
-        return Some(Whole(i64::from_be_bytes(number.to_be_bytes())));
-    }
-    let amount = usize::try_from(i64::try_from(number).ok()?).ok()?;
+    let tag = ItemTag::parse(tag(input)?)?;
     match tag {
-        3 => Some(Text(
-            std::str::from_utf8(input.split_off(..amount)?)
-                .ok()?
-                .to_owned(),
+        ItemTag::Nothing => Some(Nothing),
+        ItemTag::Whole => Some(Whole(i64::from_be_bytes(unsigned(input)?.to_be_bytes()))),
+        ItemTag::Text => Some(Text(
+            std::str::from_utf8(counted_bytes(input)?).ok()?.to_owned(),
         )),
-        4 => Some(Bytes(input.split_off(..amount)?.to_vec())),
-        5 | 6 => {
+        ItemTag::Bytes => Some(Bytes(counted_bytes(input)?.to_vec())),
+        ItemTag::List | ItemTag::Group => {
+            let amount = read_count(input)?;
             // Every child needs a tag byte. Reject an impossible count before visiting any child.
             if amount > input.len() {
                 return None;
@@ -121,13 +188,12 @@ fn item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
             for _ in 0..amount {
                 values.push(item(input, child_depth)?);
             }
-            Some(if tag == 5 {
+            Some(if tag == ItemTag::List {
                 List(values)
             } else {
                 Group(values)
             })
         }
-        _ => None,
     }
 }
 pub(crate) fn decode(mut bytes: &[u8]) -> Option<FieldValue> {
@@ -135,7 +201,7 @@ pub(crate) fn decode(mut bytes: &[u8]) -> Option<FieldValue> {
     bytes.is_empty().then_some(result)
 }
 pub(crate) fn prefix<const N: usize>(mut bytes: &[u8]) -> Option<[FieldValue; N]> {
-    if tag(&mut bytes)? != 6 {
+    if tag(&mut bytes)? != ItemTag::Group.saved_number() {
         return None;
     }
     let count = unsigned(&mut bytes)?;
@@ -155,15 +221,15 @@ pub(crate) struct Part {
     pub(crate) body: u64,
     pub(crate) length: u64,
     pub(crate) end: u64,
-    pub(crate) kind: u8,
-    pub(crate) seal: [u8; FINGERPRINT_BYTES],
+    pub(crate) kind: Option<PartKind>,
+    pub(crate) seal: Fingerprint,
 }
 pub(crate) fn part_at(
     file: &mut (impl Read + Seek),
     offset: u64,
     extent: u64,
 ) -> io::Result<Option<Part>> {
-    if extent.saturating_sub(offset) < PART_OVERHEAD {
+    if extent.saturating_sub(offset) < to_count(PART_OVERHEAD) {
         return Ok(None);
     }
     file.seek(SeekFrom::Start(offset))?;
@@ -200,7 +266,7 @@ pub(crate) fn part_at(
         body,
         length,
         end,
-        kind: *kind,
+        kind: PartKind::parse(*kind),
         seal,
     }))
 }
@@ -217,13 +283,13 @@ pub(crate) fn read_body(file: &mut (impl Read + Seek), part: Part) -> io::Result
 
 pub(crate) struct VerifiedAsset {
     pub(crate) part: Part,
-    pub(crate) chunks: Vec<[u8; FINGERPRINT_BYTES]>,
+    pub(crate) chunks: Vec<Fingerprint>,
 }
 
 pub(crate) fn verified_copy(
     file: &mut File,
     copies: &[Part],
-    hash: [u8; FINGERPRINT_BYTES],
+    hash: Fingerprint,
 ) -> io::Result<Option<VerifiedAsset>> {
     for &part in copies.iter().rev() {
         file.seek(SeekFrom::Start(part.body))?;

@@ -1,4 +1,4 @@
-//! Exercise operating-system outcomes that cannot be requested on a normal Windows file.
+//! Check storage failures and the item depth that valid record shapes cannot reach.
 //! Used by: the Record library's test target.
 #![allow(
     clippy::expect_used,
@@ -149,5 +149,25 @@ fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
             "rollback_verify"
         );
         assert_eq!(fs::read(&fixture.0).expect("original bytes"), b"baseother");
+    }
+}
+
+#[test]
+fn windows_lock_violation_is_a_conflict() {
+    assert!(super::is_lock_conflict(&io::Error::from_raw_os_error(33)));
+    assert!(!super::is_lock_conflict(&io::Error::from_raw_os_error(34)));
+}
+
+/// Sea 2 and decision 23i count the outermost list or group as the first level.
+#[test]
+fn sea_2_accepts_sixteen_nested_lists_and_rejects_seventeen() {
+    for (depth, accepted) in [(16, true), (17, false)] {
+        let mut bytes = [5, 0, 0, 0, 0, 0, 0, 0, 1].repeat(depth);
+        bytes.push(0);
+        assert_eq!(
+            crate::wire::decode(&bytes).is_some(),
+            accepted,
+            "depth {depth}"
+        );
     }
 }

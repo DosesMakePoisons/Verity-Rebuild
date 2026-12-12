@@ -119,3 +119,31 @@ fn explicit_list_names_are_resolved_before_the_metadata_boundary() {
         check(request, AppendProbe::default(), expected);
     }
 }
+
+#[test]
+fn rec_8_reserves_exactly_seventeen_bytes_for_undo() {
+    // The frozen change has a 336-byte body. A one-letter given item adds
+    // 28 bytes of framing and label, then 1,024 bytes of data. Both snapshots fit.
+    for (limit, expected) in [(1_404, "record_bytes"), (1_405, "metadata")] {
+        let mut request = edit(PRESENT.0, PRESENT.1);
+        request.given = vec![("x".into(), vec![0; 1_024])];
+        check(
+            request,
+            AppendProbe {
+                record_limit: Some(limit),
+                ..AppendProbe::default()
+            },
+            expected,
+        );
+    }
+}
+
+#[test]
+fn snp_4_counts_the_whole_part_at_the_snapshot_interval() {
+    // The frozen change part is 389 bytes. The given item costs 28 plus its data.
+    for (size, expected) in [(65_118, "metadata"), (65_119, "checkpoint")] {
+        let mut request = edit(PRESENT.0, PRESENT.1);
+        request.given = vec![("x".into(), vec![0; size])];
+        check(request, AppendProbe::default(), expected);
+    }
+}

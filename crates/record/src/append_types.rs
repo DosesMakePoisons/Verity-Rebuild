@@ -1,5 +1,6 @@
 //! Owned inputs, capability limits and evidence for a one-shot append.
 //! Used by: `append_title`, `append_io::commit` and `tests/cases/title_append.rs`.
+use crate::types::ProjectId;
 use crate::{Actor, Cause, FileFailure, FileRefusal, Head, Position, Report, UnsupportedRecord};
 use std::num::NonZeroU8;
 use verity_document::{Document, Identity, Write};
@@ -66,7 +67,7 @@ pub enum PilotBoundary {
 pub struct CheckedState {
     /// Verified project identifier.
     /// Used by: `append::ordinary`.
-    pub project: [u8; 32],
+    pub project: ProjectId,
     /// Checked roll.
     /// Used by: `append::ordinary`.
     pub roll: Vec<Actor>,
@@ -95,7 +96,7 @@ pub enum AppendOutcome {
     Accepted {
         /// Project identifier.
         /// Used by: `append_io::commit`, `title_append::process_entry`.
-        project: [u8; 32],
+        project: ProjectId,
         /// Accepted change head.
         /// Used by: `append_io::commit`, `title_append::process_entry`.
         change: Head,

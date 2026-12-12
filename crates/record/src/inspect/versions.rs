@@ -1,17 +1,19 @@
 //! Authenticated version evidence on a captured file.
 use super::Walk;
+use crate::grammar::RecordKind;
 use crate::types::MAX_NUMBER;
+use crate::types::ProjectId;
 use crate::wire::{self, Part};
 use crate::{Cause, FieldValue, FileFailure};
 
 /// Sea 5's first five fields, after their whole part's fingerprint was checked.
-fn newer_form(bytes: &[u8]) -> Option<([u8; 32], i64)> {
+fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
     let [form, project, number, seal, kind] = wire::prefix(bytes)?;
     let found = form.whole().filter(|v| *v > 1)?;
     let claimed = project.bytes()?.try_into().ok()?;
     ((1..=MAX_NUMBER).contains(&number.whole()?)
-        && seal.bytes()?.len() == 32
-        && (1..=5).contains(&kind.whole()?))
+        && seal.bytes()?.len() == crate::digest::FINGERPRINT_BYTES
+        && RecordKind::parse(kind.whole()?).is_some())
     .then_some((claimed, found))
 }
 impl Walk<'_> {

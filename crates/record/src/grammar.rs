@@ -6,6 +6,67 @@ use crate::{ActorKind, FieldValue};
 use FieldValue::{Bytes, List, Nothing, Text, Whole};
 use std::collections::BTreeSet;
 
+/// Sea 5's record kinds. The reader and both writers share the saved numbers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RecordKind {
+    Roll,
+    Snapshot,
+    Change,
+    Undo,
+    Redo,
+}
+
+impl RecordKind {
+    /// Writers and reports use the same number regardless of journal position.
+    pub(crate) fn saved_number(self) -> u8 {
+        match self {
+            Self::Roll => 1,
+            Self::Snapshot => 2,
+            Self::Change => 3,
+            Self::Undo => 4,
+            Self::Redo => 5,
+        }
+    }
+
+    /// Both form readers reject unknown kinds, including values outside one byte.
+    pub(crate) fn parse(number: i64) -> Option<Self> {
+        use RecordKind::{Change, Redo, Roll, Snapshot, Undo};
+        [Roll, Snapshot, Change, Undo, Redo]
+            .into_iter()
+            .find(|kind| i64::from(kind.saved_number()) == number)
+    }
+}
+
+/// Snp 2 reserves reason 3 for upgrades in a later form.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SnapshotReason {
+    First,
+    Due,
+    Repair,
+    CleanCopy,
+}
+
+impl SnapshotReason {
+    /// Creation and snapshot sizing write this whole as the first content field.
+    pub(crate) fn saved_number(self) -> i64 {
+        match self {
+            Self::First => 1,
+            Self::Due => 2,
+            Self::Repair => 4,
+            Self::CleanCopy => 5,
+        }
+    }
+
+    /// Grammar and replay recognise only the reasons allowed in form one.
+    pub(crate) fn parse(field: &FieldValue) -> Option<Self> {
+        use SnapshotReason::{CleanCopy, Due, First, Repair};
+        let number = field.whole()?;
+        [First, Due, Repair, CleanCopy]
+            .into_iter()
+            .find(|reason| reason.saved_number() == number)
+    }
+}
+
 fn identity(value: &FieldValue) -> bool {
     value.whole().is_some_and(|n| (0..=MAX_NUMBER).contains(&n))
 }
@@ -26,8 +87,8 @@ pub(crate) fn dependency(value: &FieldValue) -> Option<(i64, Option<i64>)> {
     }
     Some((id, list))
 }
-pub(crate) fn metadata(kind: i64, given: &[FieldValue], worked: &[FieldValue]) -> bool {
-    if kind != 3 {
+pub(crate) fn metadata(kind: RecordKind, given: &[FieldValue], worked: &[FieldValue]) -> bool {
+    if kind != RecordKind::Change {
         return given.is_empty() && worked.is_empty();
     }
     let mut seen = BTreeSet::new();
@@ -76,29 +137,22 @@ pub(crate) fn writes(items: &[FieldValue]) -> bool {
     items.iter().all(write)
 }
 pub(crate) fn content(
-    kind: i64,
+    kind: RecordKind,
     number: u64,
     fields: &[FieldValue],
     check_writes: impl FnOnce(&[FieldValue]) -> bool,
 ) -> bool {
     match (kind, fields) {
-        (1, [id, kind, earlier, new]) => roll(id, kind, earlier, new),
+        (RecordKind::Roll, [id, kind, earlier, new]) => roll(id, kind, earlier, new),
         // Opn 7 checks the reason in context, roll membership and which rows the ceiling covers.
-        (
-            2,
-            [
-                Whole(1 | 2 | 4 | 5),
-                List(actors),
-                Whole(counter),
-                List(rows),
-            ],
-        ) => {
-            (0..=MAX_NUMBER).contains(counter)
+        (RecordKind::Snapshot, [reason, List(actors), Whole(counter), List(rows)]) => {
+            SnapshotReason::parse(reason).is_some()
+                && (0..=MAX_NUMBER).contains(counter)
                 && actors.iter().all(roll_entry_shape)
                 && rows.iter().all(has_row_shape)
         }
-        (3, [List(writes)]) => check_writes(writes),
-        (4 | 5, [Whole(target), List(writes)]) => {
+        (RecordKind::Change, [List(writes)]) => check_writes(writes),
+        (RecordKind::Undo | RecordKind::Redo, [Whole(target), List(writes)]) => {
             u64::try_from(*target).is_ok_and(|t| t > 0 && t < number) && check_writes(writes)
         }
         _ => false,

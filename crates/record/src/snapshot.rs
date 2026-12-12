@@ -1,13 +1,16 @@
 //! Form-one record headers, first-roll and snapshot content checks.
 //! Used by: inspection after the physical extent and digest verify.
+use crate::digest::Fingerprint;
+use crate::grammar::{RecordKind, SnapshotReason};
+use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::{Actor, ActorKind, Cause, DocumentFields, FieldValue, RecordError, open_document};
 use verity_document::{Document, Own};
 pub(crate) struct Record<'a> {
-    pub(crate) project: [u8; 32],
+    pub(crate) project: ProjectId,
     pub(crate) number: u64,
-    pub(crate) previous: [u8; 32],
-    pub(crate) kind: i64,
+    pub(crate) previous: Fingerprint,
+    pub(crate) kind: RecordKind,
     pub(crate) maker: u64,
     pub(crate) time: Option<i64>,
     pub(crate) given: &'a [FieldValue],
@@ -40,9 +43,9 @@ pub(crate) fn record(
     else {
         return None;
     };
-    let kind = kind.whole()?;
+    let kind = RecordKind::parse(kind.whole()?)?;
     let maker = maker.whole()?;
-    if form.whole() != Some(1) || !(1..=5).contains(&kind) || !(0..=MAX_NUMBER).contains(&maker) {
+    if form.whole() != Some(1) || !(0..=MAX_NUMBER).contains(&maker) {
         return None;
     }
     let time = time.optional_whole()?;
@@ -82,12 +85,13 @@ fn actor(id: &FieldValue, kind: &FieldValue, name: &FieldValue) -> Option<Actor>
     })
 }
 pub(crate) fn first_actor(record: &Record<'_>) -> Option<Actor> {
-    let [id, kind, FieldValue::Nothing, name] = record.content else {
+    let (1, RecordKind::Roll, [id, kind, FieldValue::Nothing, name]) =
+        (record.number, record.kind, record.content)
+    else {
         return None;
     };
     let actor = actor(id, kind, name)?;
-    (record.number == 1 && record.kind == 1 && record.maker == 1 && actor.identity == 1)
-        .then_some(actor)
+    (record.maker == 1 && actor.identity == 1).then_some(actor)
 }
 fn roll_entry(value: &FieldValue) -> Option<Actor> {
     let [id, kind, name] = value.group()? else {
@@ -130,11 +134,15 @@ pub(crate) fn checked(
     let [reason, roll, counter, rows] = record.content else {
         return Err(unreadable());
     };
+    let reason = SnapshotReason::parse(reason);
     let valid_context = record.number == 2
         && record.maker == 1
         && record.time == time
         && matches!(roll.list(), Some([entry]) if roll_entry(entry).as_ref() == Some(first))
-        && matches!(reason.whole(), Some(1 | 5));
+        && matches!(
+            reason,
+            Some(SnapshotReason::First | SnapshotReason::CleanCopy)
+        );
     let rows = rows.list().ok_or_else(unreadable)?;
     let ceiling = counter
         .whole()
@@ -150,7 +158,7 @@ pub(crate) fn checked(
         _ => return Err(unreadable()),
     };
     let ids = rows.iter().filter_map(|v| v.group()?.first()?.whole());
-    if !ids.is_sorted() || (reason.whole() == Some(1) && !is_initial(&doc)) {
+    if !ids.is_sorted() || (reason == Some(SnapshotReason::First) && !is_initial(&doc)) {
         return Err(unreadable());
     }
     Ok(doc)

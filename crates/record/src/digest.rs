@@ -1,6 +1,10 @@
 //! SHA-256 compression and final padding for Record seals.
 //! Used by: part heads, part bodies and asset verification.
 
+/// Sea 4 fixes the size of every SHA-256 result, including seals and asset hashes.
+pub(crate) const FINGERPRINT_BYTES: usize = 32;
+pub(crate) type Fingerprint = [u8; FINGERPRINT_BYTES];
+
 const INITIAL: [u32; 8] = [
     0x6a09_e667,
     0xbb67_ae85,
@@ -208,7 +212,7 @@ fn schedule_word(
 }
 /// Computes the 32 SHA-256 bytes of the exact input.
 /// Used by: `wire::append_part`, `Walk::metadata_part`.
-pub fn fingerprint(bytes: &[u8]) -> [u8; 32] {
+pub fn fingerprint(bytes: &[u8]) -> Fingerprint {
     let mut state = INITIAL;
     let (blocks, tail) = bytes.as_chunks::<64>();
     for block in blocks {
@@ -221,7 +225,7 @@ pub(crate) const ASSET_CHUNK: usize = 8192;
 pub(crate) fn asset_fingerprints(
     input: &mut impl std::io::Read,
     length: u64,
-) -> std::io::Result<([u8; 32], Vec<[u8; 32]>)> {
+) -> std::io::Result<(Fingerprint, Vec<Fingerprint>)> {
     let mut state = INITIAL;
     let mut buffer = [0; ASSET_CHUNK];
     let mut chunks = Vec::new();
@@ -246,7 +250,7 @@ pub(crate) fn asset_fingerprints(
     }
     Ok((finish(state, &[], length), chunks))
 }
-fn finish(mut state: [u32; 8], tail: &[u8], length: u64) -> [u8; 32] {
+fn finish(mut state: [u32; 8], tail: &[u8], length: u64) -> Fingerprint {
     let mut final_block = [0_u8; 64];
     for (target, byte) in final_block
         .iter_mut()
@@ -266,7 +270,7 @@ fn finish(mut state: [u32; 8], tail: &[u8], length: u64) -> [u8; 32] {
         *target = byte;
     }
     compress(&mut state, &final_block);
-    let mut digest = [0; 32];
+    let mut digest = [0; FINGERPRINT_BYTES];
     for (target, word) in digest.as_chunks_mut::<4>().0.iter_mut().zip(state) {
         target.copy_from_slice(&word.to_be_bytes());
     }

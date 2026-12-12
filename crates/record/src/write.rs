@@ -2,9 +2,12 @@
 //! Used by: native first-save callers.
 mod staging;
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::digest::Fingerprint;
 use crate::faults::{self, IoPoint};
+use crate::grammar::{RecordKind, SnapshotReason};
+use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, valid_name};
-use crate::wire::{append_part, header, to_count, whole};
+use crate::wire::{PartKind, append_part, header, to_count, whole};
 use crate::{
     ActorKind, Cause, Created, FieldValue, FileFailure, FileRefusal, Head, Report, document_fields,
     inspect_first_file,
@@ -18,29 +21,34 @@ use std::{
 use verity_document::{Document, ProjectStart};
 
 struct FirstRecords {
-    project: [u8; 32],
+    project: ProjectId,
     time: Option<i64>,
 }
 impl FirstRecords {
-    fn append(&self, out: &mut Vec<u8>, previous: [u8; 32], record: (i64, FieldValue)) -> [u8; 32] {
-        let (number, content) = record;
+    fn append(
+        &self,
+        out: &mut Vec<u8>,
+        previous: Fingerprint,
+        record: (i64, RecordKind, FieldValue),
+    ) -> Fingerprint {
+        let (number, kind, content) = record;
         let fields = Group(vec![
             Whole(1),
             Bytes(self.project.to_vec()),
             Whole(number),
             Bytes(previous.to_vec()),
-            Whole(number),
+            Whole(i64::from(kind.saved_number())),
             Whole(1),
             self.time.map_or(Nothing, Whole),
             List(vec![]),
             List(vec![]),
             content,
         ]);
-        append_part(out, 2, &fields)
+        append_part(out, PartKind::Record, &fields)
     }
     fn file(self, actor_kind: ActorKind, name: &str, document: &Document) -> (Vec<u8>, Created) {
         let mut bytes = Vec::new();
-        let initial = append_part(&mut bytes, 1, &header(&self.project));
+        let initial = append_part(&mut bytes, PartKind::Header, &header(&self.project));
         let actor = vec![Whole(1), Whole(actor_kind.number()), Text(name.to_owned())];
         let roll = Group(vec![
             Whole(1),
@@ -48,15 +56,15 @@ impl FirstRecords {
             Nothing,
             Text(name.to_owned()),
         ]);
-        let first = self.append(&mut bytes, initial, (1, roll));
+        let first = self.append(&mut bytes, initial, (1, RecordKind::Roll, roll));
         let doc = document_fields(document);
         let snapshot = Group(vec![
-            Whole(1),
+            Whole(SnapshotReason::First.saved_number()),
             List(vec![Group(actor)]),
             whole(doc.counter),
             List(doc.rows),
         ]);
-        let seal = self.append(&mut bytes, first, (2, snapshot));
+        let seal = self.append(&mut bytes, first, (2, RecordKind::Snapshot, snapshot));
         let created = Created {
             project: self.project,
             head: Head { number: 2, seal },
@@ -76,7 +84,7 @@ impl FirstRecords {
 )]
 pub fn create_new(
     path: &Path,
-    project: [u8; 32],
+    project: ProjectId,
     actor_kind: ActorKind,
     actor_name: &str,
     time: Option<i64>,
@@ -227,7 +235,7 @@ fn collision(temp: Temporary) -> FileFailure {
     failure
 }
 pub(crate) fn initial_evidence(
-    project: [u8; 32],
+    project: ProjectId,
     time: Option<i64>,
     actor: &crate::Actor,
     document: &Document,

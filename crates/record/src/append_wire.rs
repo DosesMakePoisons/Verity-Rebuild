@@ -1,6 +1,7 @@
 //! Construct and size exactly the form-one title record and the reachable timed snapshots.
 //! Used by: `append::judge` to encode a change and check the size of each reachable state.
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::grammar::{RecordKind, SnapshotReason};
 use crate::wire::whole;
 use crate::{Actor, CheckedState, FieldValue, SourceName, document_fields};
 use verity_document::{Document, Identity, Own, ProjectFacts, Write};
@@ -58,7 +59,7 @@ pub(crate) fn change(
         Bytes(state.project.to_vec()),
         Whole(3),
         Bytes(state.starting_snapshot.seal.to_vec()),
-        Whole(3),
+        Whole(i64::from(RecordKind::Change.saved_number())),
         whole(actor),
         time.map_or(Nothing, Whole),
         List(given),
@@ -105,13 +106,13 @@ pub(crate) fn snapshot_size(state: &CheckedState, doc: &Document) -> Option<u64>
         Bytes(state.project.to_vec()),
         Whole(4),
         Bytes(state.starting_snapshot.seal.to_vec()),
-        Whole(2),
+        Whole(i64::from(RecordKind::Snapshot.saved_number())),
         Whole(0),
         Whole(0),
         List(vec![]),
         List(vec![]),
         Group(vec![
-            Whole(2),
+            Whole(SnapshotReason::Due.saved_number()),
             List(roll),
             whole(fields.counter),
             List(fields.rows),

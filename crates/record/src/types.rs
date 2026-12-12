@@ -1,7 +1,11 @@
 //! Typed outcomes, saved actors and the evidence retained after a read or failed publication.
 //! Used by: `create_new`, `inspect_first_file` and `Inspection::asset_bytes`.
 use crate::FieldGroup;
+use crate::digest::Fingerprint;
 use verity_document::{Finding, Refusal};
+
+/// Sea 9 gives the project identity the same width as a seal.
+pub(crate) type ProjectId = [u8; crate::digest::FINGERPRINT_BYTES];
 
 /// Actor kind carried on the saved roll.
 /// Used by: `create_new`, `snapshot::actor`.
@@ -73,7 +77,7 @@ pub struct Head {
     pub number: u64,
     /// Fingerprint of its seal form.
     /// Used by: `Walk::apply`.
-    pub seal: [u8; 32],
+    pub seal: Fingerprint,
 }
 /// Published initial save.
 /// Used by: `create_new`, `write::recovery`.
@@ -81,7 +85,7 @@ pub struct Head {
 pub struct Created {
     /// Project identity.
     /// Used by: `write::recovery`.
-    pub project: [u8; 32],
+    pub project: ProjectId,
     /// Total published size.
     /// Used by: `write::recovery`.
     pub byte_len: u64,
@@ -171,7 +175,7 @@ pub enum Cause {
     },
     /// Fingerprint of unavailable bytes.
     /// Used by: `Inspection::asset_bytes`, `native_file::diagnostic::detail`.
-    Fingerprint([u8; 32]),
+    Fingerprint(Fingerprint),
     /// Name of a limit.
     /// Used by: `create_new`.
     Limit(&'static str),

@@ -289,7 +289,7 @@ pub(crate) fn commit(
     let mut bytes = Vec::new();
     let head = Head {
         number: 3,
-        seal: crate::wire::append_part(&mut bytes, 2, body),
+        seal: crate::wire::append_part(&mut bytes, crate::wire::PartKind::Record, body),
     };
     let start = state.report.captured_len;
     let Some(end) = start.checked_add(crate::wire::to_count(bytes.len())) else {

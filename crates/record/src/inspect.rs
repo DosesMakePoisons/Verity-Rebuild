@@ -3,11 +3,14 @@
 mod assets;
 mod recovery;
 use crate::changes::{Declarations, History, SavedGroup};
+use crate::digest::Fingerprint;
+use crate::grammar::{RecordKind, SnapshotReason};
 use crate::journal::{Joined, Progress};
+use crate::types::ProjectId;
 mod versions;
 use crate::snapshot::{self, Record};
 use crate::types::finding;
-use crate::wire::{self, Part};
+use crate::wire::{self, Part, PartKind};
 use crate::{Actor, Cause, Coverage, FieldValue, FileFailure, Head, Report, fingerprint};
 pub use assets::AssetBytes;
 use std::{collections::BTreeMap, fs::File, path::Path};
@@ -22,7 +25,7 @@ pub struct Inspection {
     pub coverage: Coverage,
     /// Project from the verified header or record.
     /// Used by: `write::recovery`.
-    pub project: [u8; 32],
+    pub project: ProjectId,
     /// Checked roll in identity order.
     /// Used by: `tests/native_file/publication.rs`.
     pub roll: Vec<Actor>,
@@ -36,10 +39,10 @@ pub struct Inspection {
     /// Used by: `write::recovery`.
     pub report: Report,
     pub(crate) file: File,
-    assets: BTreeMap<[u8; 32], Vec<Part>>,
+    assets: BTreeMap<Fingerprint, Vec<Part>>,
     asset_neighbors: Option<assets::Neighbors>,
 }
-fn asset_hash(own: &Own) -> Option<[u8; 32]> {
+fn asset_hash(own: &Own) -> Option<Fingerprint> {
     if let Own::Asset { fingerprint, .. } = own {
         Some(*fingerprint)
     } else {
@@ -64,13 +67,13 @@ fn decoded<'a>(
 #[derive(Default)]
 struct Walk<'a> {
     journal: Option<&'a mut Progress>,
-    project: Option<[u8; 32]>,
+    project: Option<ProjectId>,
     previous: Option<Head>,
-    header_seal: Option<[u8; 32]>,
+    header_seal: Option<Fingerprint>,
     first: Option<Actor>,
     time: Option<i64>,
     doc: Option<Document>,
-    assets: BTreeMap<[u8; 32], Vec<Part>>,
+    assets: BTreeMap<Fingerprint, Vec<Part>>,
     asset_neighbors: Option<assets::Neighbors>,
     report: Report,
     bad_start: Option<u64>,
@@ -96,12 +99,12 @@ impl<'a> Walk<'a> {
     }
     fn state(&mut self, record: &Record<'_>, head: Head) -> Result<(), (&'static str, Cause)> {
         match (record.number, record.kind) {
-            (1, 1) => {
+            (1, RecordKind::Roll) => {
                 self.first =
                     Some(snapshot::first_actor(record).ok_or(("not_by_the_rules", Cause::None))?);
                 self.time = record.time;
             }
-            (2, 2) => self.start_snapshot(record, head)?,
+            (2, RecordKind::Snapshot) => self.start_snapshot(record, head)?,
             _ => return Err(("not_by_the_rules", Cause::None)),
         }
         Ok(())
@@ -123,7 +126,8 @@ impl<'a> Walk<'a> {
         if let Some(journal) = &mut self.journal {
             journal.starting_snapshot = Some(head);
             journal.clean_initial = self.report.findings.is_empty()
-                && matches!(record.content.first(), Some(FieldValue::Whole(1)));
+                && record.content.first().and_then(SnapshotReason::parse)
+                    == Some(SnapshotReason::First);
         }
         self.doc = Some(doc);
         Ok(())
@@ -256,13 +260,13 @@ impl<'a> Walk<'a> {
     }
     fn accept(&mut self, file: &mut File, part: Part) -> Result<bool, FileFailure> {
         match part.kind {
-            1 | 2 => self.metadata_part(file, part),
-            3 => {
+            Some(PartKind::Header | PartKind::Record) => self.metadata_part(file, part),
+            Some(PartKind::Asset) => {
                 self.note_asset(part);
                 Ok(true)
             }
-            4 => Ok(false),
-            _ => Ok(true),
+            Some(PartKind::Mark) => Ok(false),
+            None => Ok(true),
         }
     }
     fn metadata_part(&mut self, file: &mut File, part: Part) -> Result<bool, FileFailure> {
@@ -270,7 +274,7 @@ impl<'a> Walk<'a> {
         if fingerprint(&bytes) != part.seal {
             return Ok(false);
         }
-        if part.kind == 1 {
+        if part.kind == Some(PartKind::Header) {
             self.header(part, &bytes)
         } else {
             self.record(part, &bytes)
@@ -290,7 +294,7 @@ impl<'a> Walk<'a> {
         wire::next_marker(file, offset.saturating_add(1), extent).map_err(FileFailure::read)
     }
     fn check_missing_header(&mut self, part: Part) {
-        if part.offset == 0 && part.kind != 1 {
+        if part.offset == 0 && part.kind != Some(PartKind::Header) {
             self.report.findings.insert(
                 0,
                 finding(

@@ -1,6 +1,7 @@
 //! Verified access to original asset bytes in one captured file.
 //! Used by: Record's inspection path and callers reading saved assets.
 use super::Inspection;
+use crate::digest::Fingerprint;
 use crate::types::finding;
 use crate::{Cause, FileFailure, wire};
 use std::collections::BTreeMap;
@@ -15,12 +16,12 @@ type Sides = (Option<u64>, Option<u64>);
 #[derive(Debug, Default)]
 pub(super) struct Neighbors {
     preceding: Option<u64>,
-    pending: Vec<[u8; 32]>,
-    copies: BTreeMap<[u8; 32], Sides>,
+    pending: Vec<Fingerprint>,
+    copies: BTreeMap<Fingerprint, Sides>,
 }
 
 impl Neighbors {
-    pub(super) fn asset(&mut self, hash: [u8; 32]) {
+    pub(super) fn asset(&mut self, hash: Fingerprint) {
         self.copies.insert(hash, (self.preceding, None));
         self.pending.push(hash);
     }
@@ -32,7 +33,7 @@ impl Neighbors {
         self.preceding = Some(number);
     }
 
-    fn sides(&self, hash: &[u8; 32]) -> Sides {
+    fn sides(&self, hash: &Fingerprint) -> Sides {
         self.copies
             .get(hash)
             .copied()
@@ -45,7 +46,7 @@ impl Inspection {
     /// # Errors
     /// Records missing or corrupt copies, or preserves an I/O error within the captured extent.
     /// Used by: `native_file::assets::read_asset`.
-    pub fn asset_bytes(&mut self, hash: [u8; 32]) -> Result<AssetBytes<'_>, FileFailure> {
+    pub fn asset_bytes(&mut self, hash: Fingerprint) -> Result<AssetBytes<'_>, FileFailure> {
         let copies = self.assets.get(&hash).map_or(&[][..], Vec::as_slice);
         if let Some(verified) = wire::verified_copy(&mut self.file, copies, hash)
             .map_err(|e| FileFailure::read(e).reported(&self.report))?
@@ -65,7 +66,7 @@ impl Inspection {
                 .reported(&self.report),
         )
     }
-    pub(super) fn missing(&mut self, hash: [u8; 32]) {
+    pub(super) fn missing(&mut self, hash: Fingerprint) {
         let cause = Cause::Fingerprint(hash);
         if self.report.findings.iter().any(|f| f.cause == cause) {
             return;

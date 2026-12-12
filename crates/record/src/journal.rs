@@ -1,7 +1,7 @@
 //! Read-only replay of single project-title changes from a checked first snapshot.
 //! Used by: the disposable journal proof and its public cases.
 use crate::changes::{History, SavedGroup};
-use crate::grammar::dependency;
+use crate::grammar::{RecordKind, SnapshotReason, dependency};
 use crate::project::project_facts;
 use crate::snapshot::Record;
 use crate::{Actor, Cause, FieldValue, FileFailure, Head, Inspection};
@@ -181,17 +181,20 @@ fn title_write(record: &Record<'_>, document: &Document) -> Result<Option<Write>
 
 fn actor_allowed(record: &Record<'_>, first: &Actor) -> bool {
     match record.kind {
-        1 => {
+        RecordKind::Roll => {
             record.maker == first.identity
                 || matches!(record.content,
             [id, _, FieldValue::Nothing, _] if id.whole().and_then(|n| u64::try_from(n).ok()) == Some(record.maker))
         }
-        2 => {
+        RecordKind::Snapshot => {
             record.maker == 0
                 && record.time.is_none()
-                && matches!(record.content.first(), Some(FieldValue::Whole(2 | 4)))
+                && matches!(
+                    record.content.first().and_then(SnapshotReason::parse),
+                    Some(SnapshotReason::Due | SnapshotReason::Repair)
+                )
         }
-        _ => record.maker == first.identity,
+        RecordKind::Change | RecordKind::Undo | RecordKind::Redo => record.maker == first.identity,
     }
 }
 
@@ -224,7 +227,7 @@ impl Progress {
         let boundary = UnsupportedRecord {
             head,
             offset: extent.0,
-            kind: u8::try_from(record.kind).map_err(|_| WORKING)?,
+            kind: record.kind.saved_number(),
         };
         if matches!(saved, Some(SavedGroup::UnknownKind)) {
             self.unsupported = Some(boundary);
@@ -233,7 +236,7 @@ impl Progress {
         if self.clean_initial && !actor_allowed(record, first) {
             return Err(RULES);
         }
-        if !self.clean_initial || record.kind != 3 {
+        if !self.clean_initial || record.kind != RecordKind::Change {
             self.unsupported = Some(boundary);
             return Ok(None);
         }
