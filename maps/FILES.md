@@ -161,7 +161,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/native_file/versions.rs | 90 |
 | deny.toml | 24 |
 | docs/AGENT_ROSTER.md | 205 |
-| docs/BUILD_GUIDE.md | 868 |
+| docs/BUILD_GUIDE.md | 903 |
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
@@ -182,10 +182,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/PACKAGE_BRIEF.md | 673 |
 | docs/briefs/PLACEMENT_WORK_BRIEF.md | 800 |
 | docs/briefs/PLACEMENT_WORK_LOOKBACKS.md | 330 |
-| docs/briefs/RECORD_BRIEF.md | 2096 |
+| docs/briefs/RECORD_BRIEF.md | 2441 |
 | docs/briefs/RECORD_GUIDE_GAPS.md | 149 |
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
-| docs/briefs/RECORD_RULING_SHEET.md | 151 |
+| docs/briefs/RECORD_RULING_SHEET.md | 200 |
 | docs/briefs/SCRIPT_HOST_BRIEF.md | 725 |
 | docs/briefs/SCRIPT_HOST_LOOKBACKS.md | 314 |
 | docs/briefs/SHAPE_WORK_BRIEF.md | 1053 |
@@ -198,6 +198,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/NUMBERS_REVIEW.md | 102 |
 | docs/handoffs/NUMBERS_TWIN_BUILDER.md | 89 |
 | docs/handoffs/RECORD_REPAIRS_REVIEW.md | 129 |
+| docs/handoffs/RECORD_SLIMMING_PROPOSAL.md | 173 |
 | docs/handoffs/SEERS_NUMBERS.md | 39 |
 | docs/lessons/LESSON_DOCUMENT_E.md | 337 |
 | docs/lessons/LESSON_DOCUMENT_F.md | 380 |

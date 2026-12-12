@@ -79,9 +79,14 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 
 **The document**
 
-- **Project:** the whole document. It holds dockets.
+- **Project:** the whole document. It holds dockets. Stored links use stable project-wide
+  numbers. Reserve 0 for the project, 1 for its starting docket and 2 for its base style.
+  Renaming, moving and regrouping keep the number. Copies receive fresh numbers and Undo of
+  deletion restores the original. **(ruled 2026-12-11, Document 1 and 2)**
 - **Docket:** a run of pages together with the text that flows through them. A project has
-  one master docket and may have more.
+  one or more peer dockets. Docket 1 starts the project and can be deleted once another exists.
+  Its number stays spent. Derive the whole-project view from the dockets in project order.
+  **(ruled 2026-12-11, Document 8)**
 - **Page:** one sheet in a docket.
 - **Parent page:** a page whose contents repeat on every page that points to it, such as
   running heads and page numbers.
@@ -101,7 +106,7 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   and print without the tool that made it.
 - **Linked text:** the text a docket owns. It flows through that docket's frames in order.
 - **Distributor:** the part that sends linked text into frames.
-- **Style:** a named set of formats. Text points to a style by name.
+- **Style:** a named set of formats. Text points to a style by its stable identity.
 - **Format mark:** a format applied directly to a run of text, over its style.
 - **Role:** what a piece of text is, such as heading or body.
 - **Reading order:** the order in which a reader, or a program reading aloud, meets the
@@ -130,7 +135,7 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 - **Clean copy:** a save that holds the present state and none of the history.
 - **Refusal:** the program declining to do something, with the reason given.
 - **Master copy and slave copy:** in shared work, the master copy orders the changes and the
-  slave copy follows it. (This is a different use of "master" from the master docket.)
+  slave copy follows it.
 
 **The parts**
 
@@ -221,6 +226,9 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   distance measured from an origin is rounded first, and the origin is added after. A named
   rounding hands back the result, what was lost as an exact fraction of one step, and its
   cause, which is one of a fixed list kept in Numbers. **(ruled 2026-12-10)**
+  At step 2, rounding requested by a formula carries `formula`. Rounding its answer
+  for display carries `shown`. Return the losses in that order, each in its own step.
+  Later calculations use the formula’s answer. **(ruled 2026-12-11, Document 41)**
   A loss from a double that is too fine to state as a fraction is handed back as a mark,
   which says which side of the exact value the result lies on, and whether the loss is
   almost nothing or almost a whole step. **(ruled 2026-12-10)**
@@ -244,8 +252,11 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   mixed with a length. Each level keeps its numbers on its own grid, so depth never makes a
   stored number larger. A scale and a change of grid at one level are one named rounding,
   never two. A number that will not fit is a refusal, never a wrap-around. Step 1 proves the
-  operations, on fixed cases and one long chain; placement work's own walk through nested
-  levels is first proved at step 9. **(ruled 2026-12-10)**
+  operations, on fixed cases and one long chain. Shape work builds the exact walk through
+  nested levels and first proves it at step 7; placement work calls that same walk at step 9.
+  The walk keeps the ruled working: the fallback, the losses handed on, and the origin added
+  after rounding. **(ruled 2026-12-10; the walk's home ruled the same day, in place of
+  "placement work's own walk ... first proved at step 9")**
   - The count of 1,000 was ruled in place of the prototype's 1,024.
   - Through several levels, the scales are combined first and the point is rounded once, at
     the top, wherever the working fits; it is rounded level by level only where it does not.
@@ -341,12 +352,19 @@ The table sums up the rules above and the number rules of section 4.
 - **D1.** A project holds dockets. A docket owns its pages and its linked text. A page holds
   frames and other objects. **(ruled)**
 - **D2.** Anything that spans more than one page belongs to the docket, and pages point to
-  it by name. **(ruled)**
+  it by its stable identity. **(ruled)**
 - **D3.** A child page nests to any depth. **(proposed)**
 - **D4.** An object larger than its page is kept, across the fold between facing pages or off
   the page. It is never dropped or shrunk. **(ruled)**
 - **D5.** A page may point to a parent page and shows that page's contents beneath its own.
   **(proposed)**
+  **Page formats (Document 9a, ruled 2026-12-11).** The project owns reusable working
+  formats. Pages across peer dockets may share a format, be excluded from an edit, or
+  join a different variation. An imported original stays untouched as a read-only
+  reference that can be hidden. The working format determines the page's appearance.
+  **Artwork inheritance (Document 9b, provisional).** A page may have one parent, which
+  may itself inherit artwork. Allow any finite chain. Refuse a link that closes a cycle
+  and retain the previous links. Revisit the rule after the owner's hands-on editor trial.
 - **D6.** An inline object sits in a line of text and moves with it. **(proposed)**
 - **D7.** A circle, an arc and a spline are stored as what they are, not as approximations.
   **(proposed)**
@@ -357,14 +375,14 @@ The table sums up the rules above and the number rules of section 4.
 
 - **D9.** Every piece of text has a role, and the document has a reading order. **(proposed)**
 - **D10.** Anything can be given an anchor and a description. **(proposed)**
-- **D11.** A relation links two things by their anchors and says what the link is: a caption
+- **D11.** A relation links two things by their stable identities and says what the link is: a caption
   to its figure, a header cell to its rows, a reference to the equation it cites. A relation
   survives a move, a page break, a refresh and a change of output. **(proposed)**
 - **D12.** A project carries its own facts: title, author, language. **(proposed)**
 
 **Styles**
 
-- **D13.** Text points to a style by name. Changing the style changes all text that points to
+- **D13.** Text points to a style by its stable identity. Changing the style changes all text that points to
   it. A format mark overrides the style for one run. **(proposed)**
 
 **Figures that can be refreshed**
@@ -396,6 +414,9 @@ adding them later would change what is saved.
   replay old records. **(proposed; open 5)**
 - **R9.** A document is never stranded. A damaged one is opened as far as it can be,
   repaired, and reported, and the user is asked at most one question. **(ruled)**
+  When Record rebuilds after a known failure, tell the author even if every recovered
+  change verifies. Say what was recovered, what the journal verifies and what remains
+  uncertain. Surface any unresolved fidelity issue on opening. **(ruled 2026-12-11)**
 - **R10.** A refusal is shown plainly and names its cause. **(ruled)**
 - **R11.** The rebuild does not have to open files saved by the old system.
   **(proposed; open 14)**
@@ -446,6 +467,9 @@ step and extended by any later step that names something it holds. **(proposed)*
 1. Numbers.
 2. Document.
 3. Record, with the save file and the clean copy.
+   For native four-page alpha saves, both Record builds must write identical bytes from the same
+   inputs and each reopen the other's closed file in a fresh process before editor integration.
+   Review public file compatibility before the first user release. [Alpha ruling and technical debt](briefs/RECORD_RULING_SHEET.md#native-alpha-saves)
 4. The door, the command-line tool, and a very small XHTML writer. The writer is a running
    proof that the document holds enough meaning. The door is begun here and takes in each
    later core part as that part is built. The program is begun here too, and the project map
@@ -517,7 +541,18 @@ exports. **(ruled)** There are three kinds of code, and they are kept apart.
   a core ability. **(ruled)**
 - **C2. A value may carry a unit, an uncertainty and a count of significant figures,** and
   keeps them distinct. **(proposed)**
-- **C3. Value arithmetic uses whole numbers, exact ratios and decimals.** **(proposed; open 7)**
+  Each occurrence of a value in text chooses its display precision. It can show the stored
+  value, request decimal places in the coefficient, or request significant figures. The
+  value's own significant-figure count is metadata. A display rounding reports its loss
+  in the original step, including its power of ten. **(ruled 2026-12-11, Document 30)**
+  From step 2, Document spells shown values for the page, script reads and XHTML export.
+  It supplies the scalar spelling before display rounding and the visible text, including
+  any unit, alongside the typed result and rounding loss. **(ruled 2026-12-11, Document 47)**
+- **C3. Step 2 formula arithmetic uses whole numbers, exact ratios and decimals.** Round only
+  where the formula asks for it. Roots, fractional powers, sine and logarithms are deferred.
+  **(ruled 2026-12-11, Document 20)**
+  When a formula asks for a decimal from a ratio, Numbers rounds the ratio once at the
+  requested places in the requested direction. **(ruled for step 2, Document 28d)**
 - **C4. A formula is the first kind of code.** It is stored as an instruction and worked
   again whenever its inputs change. Its answer can be thrown away and is not a record.
   **(proposed)**
@@ -846,7 +881,7 @@ against it.
 | 4 | How the master copy settles two people editing one page. | Step 17 |
 | 5 | Whether a snapshot at every upgrade (R8) is accepted. | Step 3 |
 | 6 | Whether the engine's lines are saved as records or only kept as rebuildable answers; and whether Typst is used as it is or changed to work in units. | Steps 3, 8 and 11 |
-| 7 | Whether formulas may also use doubles through a named rounding. | Step 2 |
+| 7 | *Ruled 2026-12-11, Document 20.* Step 2 formulas use whole numbers, exact ratios and decimals. Rounding must be explicit in the formula (C3). | Nothing now |
 | 8 | Whether anything besides WebAssembly runs in the app. Typst code written by the user, including Typst equations, would tie documents to Typst and cut across rule S3. | Steps 5, 8 and 12 |
 | 9 | Whether "ODF" was meant as the OpenDocument format, with formulas carried across. | Step 18 |
 | 10 | Whose key signs a save, where it is kept, and what happens when it is lost. | Step 18 |
