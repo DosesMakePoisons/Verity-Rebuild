@@ -69,7 +69,7 @@ pub struct UnsupportedRecord {
 #[derive(Default)]
 pub(crate) struct Progress {
     pub(crate) starting_snapshot: Option<SealedRecord>,
-    pub(crate) clean_initial: bool,
+    pub(crate) can_replay: bool,
     pub(crate) changes: Option<History>,
     last_change: Option<AppliedTitle>,
     pub(crate) unsupported: Option<UnsupportedRecord>,
@@ -234,10 +234,10 @@ impl Progress {
             self.unsupported = Some(boundary);
             return Ok(None);
         }
-        if self.clean_initial && !actor_allowed(record, first) {
+        if self.can_replay && !actor_allowed(record, first) {
             return Err(RULES);
         }
-        if !self.clean_initial || record.kind != RecordKind::Change {
+        if !self.can_replay || record.kind != RecordKind::Change {
             self.unsupported = Some(boundary);
             return Ok(None);
         }

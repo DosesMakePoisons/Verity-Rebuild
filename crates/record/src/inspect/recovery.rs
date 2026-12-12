@@ -11,16 +11,12 @@ impl Walk<'_> {
             .first_unapplied
             .get_or_insert(Position { offset, number });
     }
-    pub(super) fn run(&mut self, end: u64, next: Option<u64>) {
-        let Some(start) = self.bad_start.take() else {
+    /// Opn 2 and 6. A byte gap ends verification, but only the records decide what joins.
+    pub(super) fn run(&mut self, start: u64, end: u64, next: Option<u64>) {
+        if start == end {
             return;
-        };
-        // An initial run can include more than the header. Record 1 joins the header's
-        // fingerprint as worked from the project, whether or not the header's own part is
-        // sound (Opn 5), so the run is reported and the records after it decide what joins.
-        // Later runs also stop replay.
-        let header = start == 0;
-        let name = if header {
+        }
+        let name = if start == 0 {
             RecordRefusal::HeaderUnsound
         } else {
             RecordRefusal::UnsoundRun
@@ -31,9 +27,17 @@ impl Walk<'_> {
             (self.previous.map(|p| p.number), next),
             InTheWay::None,
         ));
-        if !header {
-            self.chain_broken = true;
-            self.stop(start, None);
+    }
+    /// Keep the first incomplete tail position when no later record supplied a number.
+    pub(super) fn trailing_damage(&mut self) {
+        if let Some(gap) = self
+            .report
+            .findings
+            .iter()
+            .skip(self.numbered_findings)
+            .find(|f| f.name == RecordRefusal::UnsoundRun.name())
+        {
+            self.stop(gap.offset, None);
         }
     }
     pub(super) fn problem(

@@ -116,9 +116,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/fields.rs | 131 |
 | crates/record/src/grammar.rs | 160 |
 | crates/record/src/inspect/assets.rs | 94 |
-| crates/record/src/inspect/recovery.rs | 88 |
+| crates/record/src/inspect/parts.rs | 53 |
+| crates/record/src/inspect/recovery.rs | 92 |
 | crates/record/src/inspect/versions.rs | 80 |
-| crates/record/src/inspect.rs | 400 |
+| crates/record/src/inspect.rs | 399 |
 | crates/record/src/journal.rs | 287 |
 | crates/record/src/lib.rs | 51 |
 | crates/record/src/project/kind.rs | 78 |
@@ -137,10 +138,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/eof_regression.rs | 117 |
 | crates/record/tests/cases/folder.rs | 31 |
 | crates/record/tests/cases/grammar_edges.rs | 255 |
-| crates/record/tests/cases/header_gap.rs | 28 |
+| crates/record/tests/cases/header_gap.rs | 74 |
 | crates/record/tests/cases/journal_admission.rs | 297 |
 | crates/record/tests/cases/journal_read.rs | 390 |
-| crates/record/tests/cases/open_scan.rs | 215 |
+| crates/record/tests/cases/open_scan.rs | 365 |
 | crates/record/tests/cases/physical.rs | 233 |
 | crates/record/tests/cases/post_coverage.rs | 399 |
 | crates/record/tests/cases/record_limits.rs | 38 |

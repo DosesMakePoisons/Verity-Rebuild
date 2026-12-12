@@ -1,0 +1,53 @@
+//! Physical part recognition within the single captured extent (Fil 2 and Opn 2).
+//! Used by: the opening scan before project, grammar and chain checks.
+use crate::wire::{self, Part, PartKind};
+use crate::{FileFailure, fingerprint};
+use std::{fs::File, io};
+
+/// Only metadata bodies are read here. Asset bytes are checked on demand (Ast 2).
+pub(super) enum Contents {
+    Header(Vec<u8>),
+    Record(Vec<u8>),
+    Asset,
+    Opaque,
+}
+
+/// Check framing and authenticate metadata before inspecting even the version prefix (Opn 4).
+fn candidate(file: &mut File, offset: u64, end: u64) -> io::Result<Option<(Part, Contents)>> {
+    let Some(part) = wire::part_at(file, offset, end)? else {
+        return Ok(None);
+    };
+    let contents = match part.kind {
+        Some(PartKind::Header | PartKind::Record) => {
+            let bytes = wire::read_body(file, part)?;
+            if fingerprint(&bytes) != part.seal {
+                return Ok(None);
+            }
+            if part.kind == Some(PartKind::Header) {
+                Contents::Header(bytes)
+            } else {
+                Contents::Record(bytes)
+            }
+        }
+        Some(PartKind::Asset) => Contents::Asset,
+        Some(PartKind::Mark) => return Ok(None),
+        None => Contents::Opaque,
+    };
+    Ok(Some((part, contents)))
+}
+
+/// Opn 2. Rejected candidates can contain valid parts. Resume one byte after their marker.
+pub(super) fn next(
+    file: &mut File,
+    start: u64,
+    end: u64,
+) -> Result<Option<(Part, Contents)>, FileFailure> {
+    let mut search = start..end;
+    while let Some(offset) = search.next() {
+        if let Some(found) = candidate(file, offset, end).map_err(FileFailure::read)? {
+            return Ok(Some(found));
+        }
+        search.start = wire::next_marker(file, search.start, end).map_err(FileFailure::read)?;
+    }
+    Ok(None)
+}
