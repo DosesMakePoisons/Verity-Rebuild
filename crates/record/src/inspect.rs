@@ -5,7 +5,6 @@ mod chain;
 mod parts;
 mod recovery;
 use crate::RecordRefusal;
-use crate::changes::{Declarations, History, SavedGroup};
 use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::journal::{Issue, Joined, Progress};
@@ -13,7 +12,7 @@ mod versions;
 use crate::snapshot::{self, Record};
 use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
 use crate::wire::{self, Part, PartKind};
-use crate::{Actor, Coverage, FieldValue, FileFailure, Report, fingerprint};
+use crate::{Actor, Coverage, FileFailure, Report, fingerprint};
 pub use assets::AssetBytes;
 use std::{collections::BTreeMap, fs::File, path::Path};
 use verity_document::{Document, Own};
@@ -50,21 +49,6 @@ fn asset_hash(own: &Own) -> Option<Fingerprint> {
     } else {
         None
     }
-}
-fn decoded<'a>(
-    fields: &'a FieldValue,
-    history: Option<&History>,
-    declarations: &mut Declarations,
-) -> Option<(Record<'a>, Option<SavedGroup>)> {
-    let Some(history) = history else {
-        return Some((snapshot::record(fields, crate::grammar::writes)?, None));
-    };
-    let mut saved = None;
-    let record = snapshot::record(fields, |writes| {
-        saved = history.decode(writes, declarations);
-        saved.is_some()
-    })?;
-    Some((record, saved))
 }
 #[derive(Default)]
 struct Walk<'a> {
@@ -138,9 +122,7 @@ impl<'a> Walk<'a> {
         let head = entry.head;
         if let chain::Link::Break(reason) = link {
             self.problem((entry.extent.0, 0), head.number, (reason, InTheWay::None));
-        } else if self.previous == self.report.last_joined
-            && !matches!(entry.saved, Some(SavedGroup::UnknownKind))
-        {
+        } else if self.previous == self.report.last_joined {
             self.report.last_joined = Some(head);
         }
         if self.report.first_unapplied.is_none() {
@@ -180,9 +162,7 @@ impl<'a> Walk<'a> {
         let Some(fields) = wire::decode(bytes) else {
             return Ok(false);
         };
-        let history = self.journal.as_ref().and_then(|p| p.changes.as_ref());
-        let mut declarations = Declarations::default();
-        let Some((record, saved)) = decoded(&fields, history, &mut declarations) else {
+        let Some(record) = snapshot::record(&fields, crate::grammar::writes) else {
             return Ok(false);
         };
         if self.project.is_some_and(|p| record.project != p) {
@@ -205,7 +185,6 @@ impl<'a> Walk<'a> {
         self.number_findings(record.number);
         self.run(start, part.offset, Some(record.number));
         self.numbered_findings = self.report.findings.len();
-        let already_stopped = self.report.first_unapplied.is_some();
         let entry = Joined {
             record: &record,
             head: SealedRecord {
@@ -213,17 +192,9 @@ impl<'a> Walk<'a> {
                 seal: part.seal,
             },
             extent: (part.offset, part.end.saturating_sub(part.offset)),
-            saved,
         };
         self.apply(entry, link);
         self.update_verified_end(part);
-        if self.previous == self.report.last_joined
-            && let Some(journal) = self.journal.as_mut()
-            && (already_stopped || journal.unsupported.is_some())
-            && let Some(history) = journal.changes.as_mut()
-        {
-            history.scan_kinds.observe(declarations, &record);
-        }
         Ok(true)
     }
     fn note_asset(&mut self, part: Part) {

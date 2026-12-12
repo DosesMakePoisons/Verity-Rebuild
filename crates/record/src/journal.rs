@@ -1,7 +1,7 @@
 //! Read-only replay of single project-title changes from a checked first snapshot.
 //! Used by: the disposable journal proof and its public cases.
 use crate::RecordRefusal;
-use crate::changes::{History, SavedGroup};
+use crate::changes::History;
 use crate::grammar::{RecordKind, SnapshotReason, dependency};
 use crate::project::project_facts;
 use crate::snapshot::Record;
@@ -80,11 +80,11 @@ pub(crate) const MAX_GIVEN_ITEMS: usize = 64;
 pub(crate) const MAX_GIVEN_BYTES: usize = 16_777_216;
 pub(crate) const RULES: Issue = (RecordRefusal::NotByTheRules, InTheWay::None);
 
+#[derive(Clone, Copy)]
 pub(crate) struct Joined<'a> {
     pub(crate) record: &'a Record<'a>,
     pub(crate) head: SealedRecord,
     pub(crate) extent: (u64, u64),
-    pub(crate) saved: Option<SavedGroup>,
 }
 
 pub(crate) fn valid_given(given: &[FieldValue]) -> bool {
@@ -223,17 +223,12 @@ impl Progress {
             record,
             head,
             extent,
-            saved,
         } = joined;
         let boundary = UnsupportedRecord {
             head,
             offset: extent.0,
             kind: record.kind.saved_number(),
         };
-        if matches!(saved, Some(SavedGroup::UnknownKind)) {
-            self.unsupported = Some(boundary);
-            return Ok(None);
-        }
         if self.can_replay && !actor_allowed(record, first) {
             return Err(RULES);
         }
@@ -242,7 +237,7 @@ impl Progress {
             return Ok(None);
         }
         if let Some(history) = &mut self.changes {
-            let next = history.apply(record, saved.ok_or(WORKING)?, document)?;
+            let next = history.apply(record, document)?;
             self.unsupported = next.is_none().then_some(boundary);
             return Ok(next);
         }

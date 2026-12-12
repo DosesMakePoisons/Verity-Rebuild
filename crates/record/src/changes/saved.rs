@@ -1,69 +1,17 @@
-//! Decode the four saved write shapes using the kind evidence available at each write.
-//! Used by: the captured-file scanner before deciding whether a record joins.
+//! Project structurally sound Change writes against the active Document (Rec 4).
+//! Used by: `History::apply` after the record has joined.
 use super::History;
-use crate::grammar::RecordKind;
+use crate::journal::{Issue, WORKING, replay_issue};
 use crate::project::{self, Projection, ThingKind};
 use crate::snapshot::Record;
 use crate::{FieldValue, RecordError};
 use std::collections::BTreeMap;
-use verity_document::{Identity, Write};
-
-#[derive(Debug)]
-pub(crate) enum SavedGroup {
-    Writes(Vec<Write>),
-    Populated(RecordError),
-    UnknownKind,
-}
-
-/// Explicit declarations used only to check the grammar after replay has stopped.
-#[derive(Debug, Default)]
-pub(crate) struct Declarations {
-    validated: BTreeMap<Identity, ThingKind>,
-    observed: BTreeMap<Identity, Option<ThingKind>>,
-}
-
-impl Declarations {
-    fn kind(&self, id: Identity) -> Option<ThingKind> {
-        self.validated
-            .get(&id)
-            .copied()
-            .or_else(|| self.observed.get(&id).copied().flatten())
-    }
-    fn insert(&mut self, id: Identity, kind: Option<ThingKind>) {
-        let prior = self.observed.entry(id).or_insert(kind);
-        if *prior != kind {
-            *prior = None;
-        }
-    }
-    pub(super) fn confirm(&mut self, values: BTreeMap<Identity, ThingKind>) {
-        self.validated.extend(values);
-    }
-    pub(crate) fn observe(&mut self, declarations: Self, record: &Record<'_>) {
-        for (id, kind) in declarations.observed {
-            self.insert(id, kind);
-        }
-        let (RecordKind::Snapshot, [_, _, _, FieldValue::List(rows)]) =
-            (record.kind, record.content)
-        else {
-            return;
-        };
-        for (id, kind) in rows.iter().filter_map(declared_row) {
-            self.insert(id, Some(kind));
-        }
-    }
-}
-fn declared_row(row: &FieldValue) -> Option<(Identity, ThingKind)> {
-    let [id, FieldValue::Whole(kind), ..] = row.group()? else {
-        return None;
-    };
-    Some((project::id(id)?, ThingKind::parse(*kind)?))
-}
+use verity_document::{Identity, Refusal, ReplayError, Write};
 
 #[derive(Debug)]
 struct Decoder<'a> {
     known: &'a History,
     local: BTreeMap<Identity, ThingKind>,
-    declarations: &'a mut Declarations,
 }
 #[derive(Debug)]
 struct Occurrence<'a> {
@@ -80,24 +28,20 @@ impl Occurrence<'_> {
         id: Identity,
         kind: Option<ThingKind>,
         [earlier, new]: [&FieldValue; 2],
-    ) -> Result<Option<Write>, RecordError> {
-        let Some(kind) = kind else {
-            return project::has_own_pair(earlier, new)
-                .then_some(None)
-                .ok_or_else(|| self.malformed());
-        };
-        Ok(Some(Write::Own {
+    ) -> Result<Write, RecordError> {
+        let kind = kind.ok_or_else(|| self.malformed())?;
+        Ok(Write::Own {
             id,
             earlier: project::saved_own(self.index, kind, earlier, self.mode)?,
             new: project::saved_own(self.index, kind, new, self.mode)?,
-        }))
+        })
     }
     fn list(
         self,
         id: Identity,
         kind: Option<ThingKind>,
         tail: &[FieldValue],
-    ) -> Result<Option<Write>, RecordError> {
+    ) -> Result<Write, RecordError> {
         let [
             FieldValue::Whole(slot),
             FieldValue::Whole(place),
@@ -109,22 +53,16 @@ impl Occurrence<'_> {
         };
         let list = u8::try_from(*slot).map_err(|_| self.malformed())?;
         let place = usize::try_from(*place).map_err(|_| self.malformed())?;
-        // Docket lists admit all allocated shapes when the actual owner kind is unproved.
-        let address = (kind.unwrap_or(ThingKind::Docket), list);
-        let mode = if kind.is_some() {
-            self.mode
-        } else {
-            &mut Projection::Physical
-        };
-        let earlier = project::saved_run(self.index, address, earlier, mode)?;
-        let new = project::saved_run(self.index, address, new, mode)?;
-        Ok(kind.map(|_| Write::List {
+        let address = (kind.ok_or_else(|| self.malformed())?, list);
+        let earlier = project::saved_run(self.index, address, earlier, self.mode)?;
+        let new = project::saved_run(self.index, address, new, self.mode)?;
+        Ok(Write::List {
             id,
             list,
             place,
             earlier,
             new,
-        }))
+        })
     }
 }
 
@@ -134,28 +72,19 @@ impl Decoder<'_> {
             .get(&owner)
             .or_else(|| self.known.kinds.get(&owner))
             .copied()
-            .or_else(|| self.known.scan_kinds.kind(owner))
     }
-    fn write(
-        &mut self,
-        at: Occurrence<'_>,
-        item: &FieldValue,
-    ) -> Result<Option<Write>, RecordError> {
+    fn write(&mut self, at: Occurrence<'_>, item: &FieldValue) -> Result<Write, RecordError> {
         match item.group().ok_or_else(|| at.malformed())? {
             [FieldValue::Whole(1), raw] => {
                 let row = project::row(at.index, raw, at.mode)?;
-                self.declarations
-                    .insert(row.id, Some(ThingKind::of(&row.own)));
                 self.local.insert(row.id, ThingKind::of(&row.own));
-                Ok(Some(Write::Made(row)))
+                Ok(Write::Made(row))
             }
             [FieldValue::Whole(2), raw] => {
                 let row = project::row(at.index, raw, at.mode)?;
-                self.declarations
-                    .insert(row.id, Some(ThingKind::of(&row.own)));
                 let kind = self.kind(row.id).unwrap_or_else(|| ThingKind::of(&row.own));
                 self.local.insert(row.id, kind);
-                Ok(Some(Write::Removed(row)))
+                Ok(Write::Removed(row))
             }
             [FieldValue::Whole(3), owner, earlier, new] => {
                 let id = project::id(owner).ok_or_else(|| at.malformed())?;
@@ -169,36 +98,39 @@ impl Decoder<'_> {
         }
     }
 }
+/// The physical grammar already proved an allocated shape. A different owner kind fails Rec 4.
+fn mismatch(item: &FieldValue) -> Issue {
+    let Some([FieldValue::Whole(3 | 4), owner, ..]) = item.group() else {
+        return WORKING;
+    };
+    let Some(id) = project::id(owner) else {
+        return WORKING;
+    };
+    replay_issue(ReplayError::Refused(Refusal::DoesNotFit(id)))
+}
+
 impl History {
-    pub(crate) fn decode(
-        &self,
-        items: &[FieldValue],
-        declarations: &mut Declarations,
-    ) -> Option<SavedGroup> {
+    /// Decode only the record being applied. A skipped record cannot declare an owner's kind.
+    pub(super) fn decode(&self, record: &Record<'_>) -> Result<Vec<Write>, Issue> {
+        let [FieldValue::List(items)] = record.content else {
+            return Err(WORKING);
+        };
         let mut decoder = Decoder {
             known: self,
             local: BTreeMap::new(),
-            declarations,
         };
         let mut writes = Vec::new();
         let mut projection = Projection::Saved(None);
-        let mut unknown = false;
         for (index, item) in items.iter().enumerate() {
             let at = Occurrence {
                 index,
                 mode: &mut projection,
             };
-            match decoder.write(at, item).ok()? {
-                Some(write) => writes.push(write),
-                None => unknown = true,
-            }
+            writes.push(decoder.write(at, item).map_err(|_| mismatch(item))?);
         }
-        Some(if unknown {
-            SavedGroup::UnknownKind
-        } else if let Projection::Saved(Some(field)) = projection {
-            SavedGroup::Populated(field.error())
-        } else {
-            SavedGroup::Writes(writes)
-        })
+        if let Projection::Saved(Some(field)) = projection {
+            return Err(crate::snapshot::issue(field.error()));
+        }
+        Ok(writes)
     }
 }

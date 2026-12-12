@@ -9,7 +9,6 @@ use crate::journal::{
 use crate::project::ThingKind;
 use crate::snapshot::Record;
 use crate::{FileFailure, Inspection, SealedRecord, UnsupportedRecord};
-pub(crate) use saved::{Declarations, SavedGroup};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
@@ -53,7 +52,6 @@ pub(crate) struct History {
     ceiling: u64,
     kinds: BTreeMap<Identity, ThingKind>,
     assets: BTreeMap<Identity, Fingerprint>,
-    pub(crate) scan_kinds: Declarations,
 }
 
 fn is_joinable(left: &Write, right: &Write) -> bool {
@@ -192,20 +190,29 @@ impl History {
     pub(crate) fn apply(
         &mut self,
         record: &Record<'_>,
-        group: SavedGroup,
         document: &Document,
     ) -> Result<Option<Document>, Issue> {
-        let writes = match group {
-            SavedGroup::Writes(writes) => writes,
-            SavedGroup::Populated(error) => return Err(crate::snapshot::issue(error)),
-            SavedGroup::UnknownKind => return Ok(None),
-        };
-        if !is_normal(&writes) || !normalized_names(record.worked) || !valid_given(record.given) {
+        // Opn 6 and 11: a bad source or metadata refusal precedes any failure of fit.
+        if !normalized_names(record.worked)
+            || !valid_given(record.given)
+            || !record.worked.iter().all(|name| name_exists(document, name))
+        {
+            return Err(RULES);
+        }
+        let writes = self.decode(record)?;
+        if !is_normal(&writes) {
             return Err(RULES);
         }
         let mut facts = GroupFacts::default();
         for write in &writes {
             facts.add(write, self)?;
+        }
+        if !record
+            .worked
+            .iter()
+            .all(|name| facts.has_valid_name(name, document))
+        {
+            return Err(RULES);
         }
         let next = document
             .replay(&writes, Direction::Forward)
@@ -218,16 +225,10 @@ impl History {
                 .touched
                 .iter()
                 .all(|&id| has_kept_original(document, &next, id))
-            || !record
-                .worked
-                .iter()
-                .all(|name| facts.has_valid_name(name, document))
         {
             return Err(RULES);
         }
         if !record.given.is_empty() {
-            // Its Document remains unpublished, but the fitting group proves these row kinds.
-            self.scan_kinds.confirm(facts.new_history.kinds);
             return Ok(None);
         }
         let added = facts.new_history;

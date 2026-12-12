@@ -108,8 +108,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append_types.rs | 197 |
 | crates/record/src/append_wire.rs | 122 |
 | crates/record/src/asset_stream.rs | 52 |
-| crates/record/src/changes/saved.rs | 204 |
-| crates/record/src/changes.rs | 239 |
+| crates/record/src/changes/saved.rs | 136 |
+| crates/record/src/changes.rs | 240 |
 | crates/record/src/digest.rs | 278 |
 | crates/record/src/export.rs | 126 |
 | crates/record/src/faults.rs | 128 |
@@ -120,8 +120,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/parts.rs | 53 |
 | crates/record/src/inspect/recovery.rs | 107 |
 | crates/record/src/inspect/versions.rs | 80 |
-| crates/record/src/inspect.rs | 362 |
-| crates/record/src/journal.rs | 287 |
+| crates/record/src/inspect.rs | 333 |
+| crates/record/src/journal.rs | 282 |
 | crates/record/src/lib.rs | 51 |
 | crates/record/src/project/kind.rs | 78 |
 | crates/record/src/project/values.rs | 66 |
@@ -145,7 +145,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/journal_read.rs | 390 |
 | crates/record/tests/cases/open_scan.rs | 365 |
 | crates/record/tests/cases/physical.rs | 233 |
-| crates/record/tests/cases/post_coverage.rs | 399 |
+| crates/record/tests/cases/post_coverage.rs | 391 |
 | crates/record/tests/cases/record_limits.rs | 38 |
 | crates/record/tests/cases/record_spelling.rs | 27 |
 | crates/record/tests/cases/refusals.rs | 287 |

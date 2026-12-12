@@ -252,9 +252,9 @@ fn duplicate_names_bad_types_and_empty_unknown_owners_are_distinguished() {
     read(&double, (2, 2, 2), Some("unsound_run"));
     for (earlier, new) in [(title("Atlas"), title("Next")), (page(9), page(8))] {
         let missing = change(ATLAS, 3, vec![own(99, earlier, new)], vec![]);
-        let stop = read(&missing, (2, 2, 2), None);
-        assert_eq!(stop.report.verified_end, 1337);
-        assert_eq!(stop.unsupported, Some(3));
+        // Ruling 3 (Rec 4): allocated shapes join, but the missing owner cannot fit.
+        let stop = read(&missing, (2, 3, 2), Some("does_not_fit"));
+        assert!(stop.unsupported.is_none());
     }
     let reserved = Group(vec![
         Whole(4),

@@ -115,17 +115,11 @@ fn a_gap_names_the_record_immediately_after_it_even_when_another_follows() {
     }
 }
 
-#[derive(Copy, Clone)]
-enum Tail {
-    Joined,
-    Malformed,
-    Unproved,
+// Ruling 3, Opn 5 and Rec 4. Physical joins after a stop do not depend on trial kinds.
+fn inspect_tail(prefix: &File, tail: FieldValue) {
+    inspect_after(prefix, tail, 3);
 }
-
-fn inspect_tail(prefix: &File, tail: FieldValue, expected: Tail) {
-    inspect_after(prefix, tail, expected, 3);
-}
-fn inspect_after(prefix: &File, tail: FieldValue, expected: Tail, boundary_kind: u8) {
+fn inspect_after(prefix: &File, tail: FieldValue, boundary_kind: u8) {
     let dir = Folder::new("post-coverage");
     let mut file = prefix.clone();
     file.append(3, vec![], vec![List(vec![tail])]);
@@ -152,47 +146,30 @@ fn inspect_after(prefix: &File, tail: FieldValue, expected: Tail, boundary_kind:
         (1337, 3, boundary_kind)
     );
     let eof = u64::try_from(file.bytes.len()).expect("case size");
-    let start = u64::try_from(prefix.bytes.len()).expect("prefix size");
     assert_eq!(r.captured_len, eof);
-    let joined = matches!(expected, Tail::Joined);
-    assert_eq!(r.verified_end, if joined { eof } else { start });
-    let proved = if joined { &file } else { prefix };
-    let head = r.last_joined.expect("known physical head");
-    assert_eq!(head.number, proved.number);
-    assert_eq!(&head.seal, proved.bytes.last_chunk::<32>().expect("seal"));
-    if matches!(expected, Tail::Malformed) {
-        let [finding] = r.findings.as_slice() else {
-            unreachable!("one unsound part")
-        };
-        assert_eq!(
-            (finding.name, finding.offset, finding.byte_count),
-            ("unsound_run", start, eof.saturating_sub(start))
-        );
-        assert!(r.warning.is_some());
-    } else {
-        assert!(r.findings.is_empty() && r.warning.is_none());
-    }
+    assert_eq!(r.verified_end, eof);
+    let head = r.last_joined.expect("physical head");
+    assert_eq!(head.number, file.number);
+    assert_eq!(&head.seal, file.bytes.last_chunk::<32>().expect("seal"));
+    assert!(r.findings.is_empty() && r.warning.is_none());
     assert_eq!(fs::read(dir.path()).expect("unchanged input"), file.bytes);
 }
 
 #[test]
-fn validated_given_made_page_proves_own_and_list_grammar() {
+fn own_and_list_shapes_join_after_a_given_item() {
     let prefix = File::given();
-    for (tail, outcome) in [
-        (own(3, page_own(8), page_own(9)), Tail::Joined),
-        (own(3, project_own("A"), project_own("B")), Tail::Malformed),
-        (splice(3, 1, Whole(7)), Tail::Joined),
-        (
-            splice(3, 2, Group(vec![Whole(7), Nothing])),
-            Tail::Malformed,
-        ),
+    for tail in [
+        own(3, page_own(8), page_own(9)),
+        own(3, project_own("A"), project_own("B")),
+        splice(3, 1, Whole(7)),
+        splice(3, 2, Group(vec![Whole(7), Nothing])),
     ] {
-        inspect_tail(&prefix, tail, outcome);
+        inspect_tail(&prefix, tail);
     }
 }
 
 #[test]
-fn later_joined_whole_rows_and_snapshots_supply_field_grammar() {
+fn allocated_shapes_join_after_whole_rows_and_snapshots() {
     let mut rows = document_fields(&Document::new(start()).expect("base")).rows;
     let Group(docket) = &mut rows[1] else {
         unreachable!("Atlas docket")
@@ -214,17 +191,13 @@ fn later_joined_whole_rows_and_snapshots_supply_field_grammar() {
     ] {
         let mut prefix = File::given();
         prefix.append(kind, vec![], content);
-        inspect_tail(&prefix, own(7, page_own(8), page_own(9)), Tail::Joined);
-        inspect_tail(
-            &prefix,
-            splice(7, 2, Group(vec![Whole(3), Nothing])),
-            Tail::Malformed,
-        );
+        inspect_tail(&prefix, own(7, page_own(8), page_own(9)));
+        inspect_tail(&prefix, splice(7, 2, Group(vec![Whole(3), Nothing])));
     }
 }
 
 #[test]
-fn contradictory_later_declarations_preserve_only_proved_kinds() {
+fn contradictory_later_declarations_do_not_change_physical_joins() {
     let mut prefix = File::given();
     let project_row = |id| {
         Group(vec![
@@ -240,25 +213,17 @@ fn contradictory_later_declarations_preserve_only_proved_kinds() {
         vec![List(vec![whole(1, project_row(3)), whole(1, page(7))])],
     );
     prefix.append(3, vec![], vec![List(vec![whole(1, project_row(7))])]);
-    inspect_tail(
-        &prefix,
-        own(3, project_own("A"), project_own("B")),
-        Tail::Malformed,
-    );
-    inspect_tail(&prefix, own(7, page_own(8), page_own(9)), Tail::Unproved);
+    inspect_tail(&prefix, own(3, project_own("A"), project_own("B")));
+    inspect_tail(&prefix, own(7, page_own(8), page_own(9)));
 }
 
 #[test]
-fn agreeing_later_declarations_preserve_the_known_former_kind() {
+fn agreeing_later_declarations_do_not_change_physical_joins() {
     let mut prefix = File::given();
     prefix.append(3, vec![], vec![List(vec![whole(1, page(7))])]);
     prefix.append(3, vec![], vec![List(vec![whole(2, page(7))])]);
-    inspect_tail(&prefix, own(7, page_own(8), page_own(9)), Tail::Joined);
-    inspect_tail(
-        &prefix,
-        own(7, project_own("A"), project_own("B")),
-        Tail::Malformed,
-    );
+    inspect_tail(&prefix, own(7, page_own(8), page_own(9)));
+    inspect_tail(&prefix, own(7, project_own("A"), project_own("B")));
 }
 
 #[test]
@@ -317,16 +282,11 @@ fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
 }
 
 #[test]
-fn the_first_unsupported_undo_supplies_its_declared_kind() {
+fn an_unsupported_undo_does_not_change_physical_joins() {
     let mut prefix = File::atlas();
     prefix.append(4, vec![], vec![Whole(2), List(vec![whole(1, page(7))])]);
-    inspect_after(&prefix, own(7, page_own(8), page_own(9)), Tail::Joined, 4);
-    inspect_after(
-        &prefix,
-        own(7, project_own("A"), project_own("B")),
-        Tail::Malformed,
-        4,
-    );
+    inspect_after(&prefix, own(7, page_own(8), page_own(9)), 4);
+    inspect_after(&prefix, own(7, project_own("A"), project_own("B")), 4);
 }
 
 #[test]
@@ -368,7 +328,6 @@ fn a_joined_declaration_after_a_semantic_failure_can_prove_a_later_write() {
 fn a_rejected_group_does_not_install_its_trial_kind() {
     let mut file = File::atlas();
     file.append(3, vec![], vec![List(vec![whole(1, page(3))])]);
-    let start = u64::try_from(file.bytes.len()).expect("record size");
     file.append(
         3,
         vec![],
@@ -383,8 +342,9 @@ fn a_rejected_group_does_not_install_its_trial_kind() {
         Document::new(super::start()).expect("initial Document")
     );
     let report = &view.inspection.report;
-    assert_eq!(report.last_joined.expect("physical head").number, 3);
-    assert_eq!(report.verified_end, start);
+    // Ruling 3: the failed trial cannot invalidate a later, structurally sound record.
+    assert_eq!(report.last_joined.expect("physical head").number, 4);
+    assert_eq!(report.verified_end, report.captured_len);
     assert_eq!(
         report.findings.iter().map(|f| f.name).collect::<Vec<_>>(),
         ["state_broken"]
@@ -395,5 +355,37 @@ fn a_rejected_group_does_not_install_its_trial_kind() {
 #[test]
 fn rec_3_unproved_owner_still_admits_reading_order_items() {
     let write = splice(77, 2, Group(vec![Whole(3), Nothing]));
-    inspect_tail(&File::given(), write, Tail::Unproved);
+    inspect_tail(&File::given(), write);
+}
+
+/// Rulings 3 and 4. The shape joins before fit, and a broken rule precedes a misfit.
+#[test]
+fn a_wrong_kind_is_a_joined_misfit_unless_a_rule_already_failed() {
+    let folder = Folder::new("wrong-kind");
+    let path = folder.path();
+    for (id, given, expected) in [
+        (0, vec![], "does_not_fit"),
+        (99, vec![], "does_not_fit"),
+        (
+            0,
+            vec![Group(vec![Text("input".into()), Bytes(vec![])]); 2],
+            "not_by_the_rules",
+        ),
+    ] {
+        let mut file = File::atlas();
+        let write = own(id, page_own(8), page_own(9));
+        file.append(3, given, vec![List(vec![write])]);
+        fs::write(&path, &file.bytes).expect("write wrong owner kind");
+        let view = inspect_changes(&path).expect("base revision");
+        let report = view.inspection.report;
+        assert_eq!(report.state_at, Some(view.starting_snapshot));
+        assert_eq!(report.last_joined.expect("joined").number, 3);
+        assert_eq!(report.verified_end, report.captured_len);
+        assert_eq!(report.findings.len(), 1);
+        let finding = &report.findings[0];
+        assert_eq!(finding.name, expected);
+        assert_eq!(finding.offset, 1337);
+        assert_eq!(finding.byte_count, report.captured_len - 1337);
+        assert!(view.unsupported.is_none());
+    }
 }
