@@ -118,9 +118,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/assets.rs | 90 |
 | crates/record/src/inspect/chain.rs | 31 |
 | crates/record/src/inspect/parts.rs | 53 |
-| crates/record/src/inspect/recovery.rs | 99 |
+| crates/record/src/inspect/recovery.rs | 114 |
+| crates/record/src/inspect/state.rs | 77 |
 | crates/record/src/inspect/versions.rs | 80 |
-| crates/record/src/inspect.rs | 324 |
+| crates/record/src/inspect.rs | 265 |
 | crates/record/src/journal.rs | 196 |
 | crates/record/src/lib.rs | 50 |
 | crates/record/src/project/kind.rs | 78 |

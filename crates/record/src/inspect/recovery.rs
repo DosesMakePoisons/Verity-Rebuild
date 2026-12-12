@@ -7,6 +7,21 @@ use crate::wire::Part;
 use crate::{InTheWay, Position};
 
 impl Walk {
+    /// Report the replay result at the extent of its own record.
+    pub(super) fn outcome(
+        &mut self,
+        head: crate::SealedRecord,
+        extent: (u64, u64),
+        outcome: super::state::Outcome,
+    ) {
+        use super::state::Outcome;
+        match outcome {
+            Outcome::Unchanged => {}
+            Outcome::Applied => self.report.state_at = Some(head),
+            Outcome::Unsupported => self.stop(extent.0, Some(head.number)),
+            Outcome::Failed(issue) => self.problem(extent, head.number, issue),
+        }
+    }
     pub(super) fn stop(&mut self, offset: u64, number: Option<u64>) {
         self.report
             .first_unapplied

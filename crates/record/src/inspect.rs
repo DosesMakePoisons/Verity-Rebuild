@@ -4,12 +4,12 @@ mod assets;
 mod chain;
 mod parts;
 mod recovery;
+mod state;
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
-use crate::grammar::{RecordKind, SnapshotReason};
-use crate::journal::{Issue, Joined, Progress};
+use crate::journal::Joined;
 mod versions;
-use crate::snapshot::{self, Record};
+use crate::snapshot;
 use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
 use crate::wire::{self, Part, PartKind};
 use crate::{Actor, Coverage, FileFailure, Report, fingerprint};
@@ -61,13 +61,11 @@ fn asset_hash(own: &Own) -> Option<Fingerprint> {
 }
 #[derive(Default)]
 struct Walk {
-    journal: Progress,
+    replay: state::Replay,
     project: Option<ProjectId>,
     previous: Option<SealedRecord>,
     header_seal: Option<Fingerprint>,
-    first: Option<Actor>,
-    time: Option<i64>,
-    doc: Option<Document>,
+    header_present: bool,
     assets: BTreeMap<Fingerprint, Vec<Part>>,
     asset_neighbors: assets::Neighbors,
     report: Report,
@@ -84,76 +82,17 @@ impl Walk {
             ..Self::default()
         }
     }
-    fn state(&mut self, record: &Record<'_>, head: SealedRecord) -> Result<(), Issue> {
-        match (record.number, record.kind) {
-            (1, RecordKind::Roll) => {
-                self.first = Some(
-                    snapshot::first_actor(record)
-                        .ok_or((RecordRefusal::NotByTheRules, InTheWay::None))?,
-                );
-                self.time = record.time;
-            }
-            (2, RecordKind::Snapshot) => self.start_snapshot(record, head)?,
-            _ => return Err((RecordRefusal::NotByTheRules, InTheWay::None)),
-        }
-        Ok(())
-    }
-    fn start_snapshot(&mut self, record: &Record<'_>, head: SealedRecord) -> Result<(), Issue> {
-        let first = self
-            .first
-            .as_ref()
-            .ok_or((RecordRefusal::SnapshotUnreadable, InTheWay::None))?;
-        let doc = snapshot::checked(record, first, self.time)?;
-        self.report.state_at = Some(head);
-        self.journal.changes.start(&doc);
-        self.journal.starting_snapshot = Some(head);
-        self.journal.can_replay = record.content.first().and_then(SnapshotReason::parse)
-            == Some(SnapshotReason::First)
-            && !self
-                .report
-                .findings
-                .iter()
-                .any(|f| f.name == RecordRefusal::HeaderUnsound.name());
-        self.doc = Some(doc);
-        Ok(())
-    }
-    /// Opn 5. Only an in-turn record can become the predecessor of the next record.
+    /// Only the unbroken prefix enters replay. Later breaks still need reporting.
     fn apply(&mut self, entry: Joined<'_>, link: chain::Link) {
         let head = entry.head;
         if let chain::Link::Break(reason) = link {
             self.problem((entry.extent.0, 0), head.number, (reason, InTheWay::None));
         } else if self.previous == self.report.last_joined {
             self.report.last_joined = Some(head);
-        }
-        if self.report.first_unapplied.is_none() {
-            self.apply_joined(entry);
+            let result = self.replay.advance(entry, self.header_present);
+            self.outcome(head, entry.extent, result);
         }
         self.previous = Some(head);
-    }
-    fn apply_joined(&mut self, joined: Joined<'_>) {
-        if joined.record.number > 2 {
-            self.continue_journal(joined);
-            return;
-        }
-        if let Err(issue) = self.state(joined.record, joined.head) {
-            // The physical grammar checked this joined record before state application.
-            self.problem(joined.extent, joined.head.number, issue);
-        }
-    }
-    fn continue_journal(&mut self, joined: Joined<'_>) {
-        let (head, extent) = (joined.head, joined.extent);
-        let (Some(document), Some(first)) = (&self.doc, &self.first) else {
-            self.stop(extent.0, Some(head.number));
-            return;
-        };
-        match self.journal.apply(joined, first, document) {
-            Ok(Some(next)) => {
-                self.doc = Some(next);
-                self.report.state_at = Some(head);
-            }
-            Ok(None) => self.stop(extent.0, Some(head.number)),
-            Err(issue) => self.problem(extent, head.number, issue),
-        }
     }
     fn record(&mut self, start: u64, part: Part, bytes: &[u8]) -> Result<bool, FileFailure> {
         self.check_form(bytes)?;
@@ -226,7 +165,8 @@ impl Walk {
         match contents {
             parts::Contents::Record(bytes) => return self.record(start, part, &bytes),
             parts::Contents::Header(bytes) if !self.header(part, &bytes)? => return Ok(false),
-            parts::Contents::Header(_) | parts::Contents::Opaque => {}
+            parts::Contents::Header(_) => self.header_present = true,
+            parts::Contents::Opaque => {}
             parts::Contents::Asset => self.note_asset(part),
         }
         self.run(start, part.offset, None);
@@ -250,7 +190,8 @@ impl Walk {
             .ok_or_else(|| {
                 FileFailure::record(RecordRefusal::NotASave, InTheWay::None).reported(&self.report)
             })?;
-        let document = self.doc.ok_or_else(|| {
+        let (doc, first, time, journal) = self.replay.finish();
+        let document = doc.ok_or_else(|| {
             FileFailure::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
                 .reported(&self.report)
         })?;
@@ -267,17 +208,17 @@ impl Walk {
             Coverage::Prefix
         };
         let mut view = Inspection {
-            starting_snapshot: self.journal.starting_snapshot.ok_or_else(|| {
+            starting_snapshot: journal.starting_snapshot.ok_or_else(|| {
                 FileFailure::record(RecordRefusal::WorkingFault, InTheWay::None)
                     .reported(&self.report)
             })?,
-            last_change: self.journal.last_change,
-            unsupported: self.journal.unsupported,
+            last_change: journal.last_change,
+            unsupported: journal.unsupported,
             coverage,
             project,
             document,
-            snapshot_time: self.time,
-            roll: self.first.into_iter().collect(),
+            snapshot_time: time,
+            roll: first.into_iter().collect(),
             report: self.report,
             file,
             assets: self.assets,
