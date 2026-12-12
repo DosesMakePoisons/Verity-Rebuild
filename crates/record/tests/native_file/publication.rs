@@ -9,7 +9,7 @@ use super::diagnostic::refusal;
 use super::expected::{
     ATLAS_HEAD, ATLAS_PROJECT, ATLAS_TIME, TIDAL_PROJECT, atlas_start, tidal_start,
 };
-use super::support::Cause;
+use super::support::InTheWay;
 use super::support::{checked, digest, refused, unexpected, with_fixture, with_target};
 
 #[test]
@@ -96,7 +96,7 @@ fn invalid_start_preserves_the_document_refusal_and_absent_target() -> io::Resul
         assert_eq!(note.part, origin.part());
         assert_eq!(note.name, origin.name());
         assert_eq!(note.sentence, origin.sentence());
-        assert_eq!(note.cause, Cause::Document(origin));
+        assert_eq!(note.cause, InTheWay::Document(origin));
         assert!(!path.try_exists()?);
         Ok(())
     })
@@ -110,7 +110,7 @@ fn missing_file_reports_the_system_cause() -> io::Result<()> {
         assert_eq!(note.part, "record");
         assert_eq!(note.name, "file_not_read");
         assert_eq!(note.sentence, "That file could not be read.");
-        assert!(matches!(note.cause, Cause::System(words) if !words.trim().is_empty()));
+        assert!(matches!(note.cause, InTheWay::System(words) if !words.trim().is_empty()));
         assert!(!path.try_exists()?);
         Ok(())
     })

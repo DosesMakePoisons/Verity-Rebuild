@@ -13,7 +13,7 @@ mod changes;
 mod digest;
 pub use append::append_title;
 pub use append_types::{
-    AppendFailure, AppendOutcome, AttemptedAppend, CheckedState, PilotBoundary, SourceName,
+    AppendFailure, AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, SourceName,
     StorageError, TitleEdit,
 };
 mod faults;
@@ -43,7 +43,7 @@ pub use inspect::{AssetBytes, Inspection, inspect_first_file};
 pub use journal::{AppliedTitle, JournalInspection, UnsupportedRecord, inspect_journal};
 pub use project::open_document;
 pub use types::{
-    Actor, ActorKind, Cause, Coverage, Created, FileFailure, FileFinding, FileRefusal, Head,
-    Position, Report,
+    Actor, ActorKind, Coverage, Created, FileFailure, FileFinding, FileRefusal, InTheWay, Position,
+    Report, SealedRecord,
 };
 pub use write::create_new;

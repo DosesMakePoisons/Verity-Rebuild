@@ -6,12 +6,11 @@ use crate::changes::{Declarations, History, SavedGroup};
 use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::journal::{Joined, Progress};
-use crate::types::ProjectId;
 mod versions;
 use crate::snapshot::{self, Record};
-use crate::types::finding;
+use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
 use crate::wire::{self, Part, PartKind};
-use crate::{Actor, Cause, Coverage, FieldValue, FileFailure, Head, Report, fingerprint};
+use crate::{Actor, Coverage, FieldValue, FileFailure, Report, fingerprint};
 pub use assets::AssetBytes;
 use std::{collections::BTreeMap, fs::File, path::Path};
 use verity_document::{Document, Own};
@@ -68,7 +67,7 @@ fn decoded<'a>(
 struct Walk<'a> {
     journal: Option<&'a mut Progress>,
     project: Option<ProjectId>,
-    previous: Option<Head>,
+    previous: Option<SealedRecord>,
     header_seal: Option<Fingerprint>,
     first: Option<Actor>,
     time: Option<i64>,
@@ -97,27 +96,32 @@ impl<'a> Walk<'a> {
             ..Self::default()
         }
     }
-    fn state(&mut self, record: &Record<'_>, head: Head) -> Result<(), (&'static str, Cause)> {
+    fn state(
+        &mut self,
+        record: &Record<'_>,
+        head: SealedRecord,
+    ) -> Result<(), (&'static str, InTheWay)> {
         match (record.number, record.kind) {
             (1, RecordKind::Roll) => {
-                self.first =
-                    Some(snapshot::first_actor(record).ok_or(("not_by_the_rules", Cause::None))?);
+                self.first = Some(
+                    snapshot::first_actor(record).ok_or(("not_by_the_rules", InTheWay::None))?,
+                );
                 self.time = record.time;
             }
             (2, RecordKind::Snapshot) => self.start_snapshot(record, head)?,
-            _ => return Err(("not_by_the_rules", Cause::None)),
+            _ => return Err(("not_by_the_rules", InTheWay::None)),
         }
         Ok(())
     }
     fn start_snapshot(
         &mut self,
         record: &Record<'_>,
-        head: Head,
-    ) -> Result<(), (&'static str, Cause)> {
+        head: SealedRecord,
+    ) -> Result<(), (&'static str, InTheWay)> {
         let first = self
             .first
             .as_ref()
-            .ok_or(("snapshot_unreadable", Cause::None))?;
+            .ok_or(("snapshot_unreadable", InTheWay::None))?;
         let doc = snapshot::checked(record, first, self.time)?;
         self.report.state_at = Some(head);
         if let Some(history) = self.journal.as_mut().and_then(|p| p.changes.as_mut()) {
@@ -137,7 +141,11 @@ impl<'a> Walk<'a> {
         let previous_number = self.previous.map_or(0, |p| p.number);
         if record.number <= previous_number {
             self.chain_broken = true;
-            self.problem(extent, record.number, ("record_out_of_turn", Cause::None));
+            self.problem(
+                extent,
+                record.number,
+                ("record_out_of_turn", InTheWay::None),
+            );
             return;
         }
         let previous = self.previous.map(|p| p.seal).or(self.header_seal);
@@ -146,17 +154,17 @@ impl<'a> Walk<'a> {
             self.problem(
                 (part.offset, 0),
                 record.number,
-                ("record_missing", Cause::None),
+                ("record_missing", InTheWay::None),
             );
         } else if previous != Some(record.previous) {
             self.chain_broken = true;
             self.problem(
                 (part.offset, 0),
                 record.number,
-                ("does_not_join", Cause::None),
+                ("does_not_join", InTheWay::None),
             );
         }
-        let head = Head {
+        let head = SealedRecord {
             number: record.number,
             seal: part.seal,
         };
@@ -301,7 +309,7 @@ impl<'a> Walk<'a> {
                     "header_unsound",
                     (0, 0),
                     (None, self.previous.map(|p| p.number)),
-                    Cause::None,
+                    InTheWay::None,
                 ),
             );
         }
@@ -323,16 +331,19 @@ impl<'a> Walk<'a> {
     }
     fn finish(mut self, file: File) -> Result<Inspection, FileFailure> {
         if self.report.captured_len == 0 {
-            self.report
-                .findings
-                .push(finding("header_unsound", (0, 0), (None, None), Cause::None));
+            self.report.findings.push(finding(
+                "header_unsound",
+                (0, 0),
+                (None, None),
+                InTheWay::None,
+            ));
         }
         self.report.warning = self.recovery_warning();
-        let project = self
-            .project
-            .ok_or_else(|| FileFailure::record("not_a_save", Cause::None).reported(&self.report))?;
+        let project = self.project.ok_or_else(|| {
+            FileFailure::record("not_a_save", InTheWay::None).reported(&self.report)
+        })?;
         let document = self.doc.ok_or_else(|| {
-            FileFailure::record("no_snapshot_readable", Cause::None).reported(&self.report)
+            FileFailure::record("no_snapshot_readable", InTheWay::None).reported(&self.report)
         })?;
         let missing: Vec<_> = document
             .snapshot()

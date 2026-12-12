@@ -7,7 +7,7 @@ use verity_record::{Coverage, Report, inspect_first_file};
 
 use super::diagnostic::{evidence, refusal};
 use super::expected::{ATLAS_HEAD, ATLAS_TIME, atlas_start};
-use super::support::{Cause, Notice};
+use super::support::{InTheWay, Notice};
 use super::support::{checked, digest, refused, unexpected, with_fixture};
 
 fn finding<'a>(report: &'a Report, name: &str, offset: u64, count: u64) -> io::Result<Notice<'a>> {
@@ -116,11 +116,11 @@ fn broken_record_reports_its_position_and_the_previous_checked_state() -> io::Re
 }
 
 fn assert_document_findings(
-    cause: &Cause<'_>,
+    cause: &InTheWay<'_>,
     expected: &[(Broken, Vec<u64>)],
     name: &str,
 ) -> io::Result<()> {
-    let Cause::Findings(rows) = cause else {
+    let InTheWay::Findings(rows) = cause else {
         return Err(Error::other("Missing originating Document findings"));
     };
     assert_eq!(rows.len(), expected.len(), "{name}");

@@ -4,7 +4,7 @@ use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, valid_name};
-use crate::{Actor, ActorKind, Cause, DocumentFields, FieldValue, RecordError, open_document};
+use crate::{Actor, ActorKind, DocumentFields, FieldValue, InTheWay, RecordError, open_document};
 use verity_document::{Document, Own};
 pub(crate) struct Record<'a> {
     pub(crate) project: ProjectId,
@@ -99,9 +99,11 @@ fn roll_entry(value: &FieldValue) -> Option<Actor> {
     };
     actor(id, kind, name)
 }
-pub(crate) fn issue(error: RecordError) -> (&'static str, Cause) {
+pub(crate) fn issue(error: RecordError) -> (&'static str, InTheWay) {
     match error {
-        RecordError::BrokenDocument(findings) => ("snapshot_unreadable", Cause::Findings(findings)),
+        RecordError::BrokenDocument(findings) => {
+            ("snapshot_unreadable", InTheWay::Findings(findings))
+        }
         RecordError::FieldNotSupported {
             row,
             kind,
@@ -109,14 +111,14 @@ pub(crate) fn issue(error: RecordError) -> (&'static str, Cause) {
             slot,
         } => (
             "field_not_supported",
-            Cause::Field {
+            InTheWay::Field {
                 row,
                 kind,
                 group,
                 slot,
             },
         ),
-        RecordError::MalformedField { .. } => ("unsound_run", Cause::None),
+        RecordError::MalformedField { .. } => ("unsound_run", InTheWay::None),
         RecordError::WorkingFault => crate::journal::WORKING,
     }
 }
@@ -129,8 +131,8 @@ pub(crate) fn checked(
     record: &Record<'_>,
     first: &Actor,
     time: Option<i64>,
-) -> Result<Document, (&'static str, Cause)> {
-    let unreadable = || ("snapshot_unreadable", Cause::None);
+) -> Result<Document, (&'static str, InTheWay)> {
+    let unreadable = || ("snapshot_unreadable", InTheWay::None);
     let [reason, roll, counter, rows] = record.content else {
         return Err(unreadable());
     };

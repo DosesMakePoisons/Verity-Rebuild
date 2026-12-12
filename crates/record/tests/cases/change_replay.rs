@@ -6,7 +6,7 @@ use super::{ATLAS, Folder, field, part, project};
 use std::fs;
 use verity_document::{Document, Identity, Own};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
-use verity_record::{Cause, Coverage, FieldGroup, Report, fingerprint, inspect_changes};
+use verity_record::{Coverage, FieldGroup, InTheWay, Report, fingerprint, inspect_changes};
 
 fn change(base: &[u8], number: i64, writes: Vec<FieldValue>, names: Vec<FieldValue>) -> Vec<u8> {
     change_with_metadata(base, number, writes, (vec![], names))
@@ -268,7 +268,7 @@ fn duplicate_names_bad_types_and_empty_unknown_owners_are_distinguished() {
     let view = read(&data, (2, 3, 2), Some("field_not_supported"));
     assert_eq!(
         view.report.findings[0].cause,
-        Cause::Field {
+        InTheWay::Field {
             row: 1,
             kind: 2,
             group: FieldGroup::Lists,

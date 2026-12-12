@@ -3,7 +3,7 @@
 use super::{ATLAS, Folder, Group, Whole, asset, change, fingerprint, inspect_changes, part, row};
 use std::{fs, io::Read};
 use verity_record::{
-    Cause, Coverage, FileFinding, Inspection, inspect_first_file, inspect_journal,
+    Coverage, FileFinding, InTheWay, Inspection, inspect_first_file, inspect_journal,
 };
 
 const ORIGINAL: &[u8] = b"other file";
@@ -30,7 +30,7 @@ fn missing(
         byte_count: u64::try_from(bytes).expect("asset extent"),
         before,
         after,
-        cause: Cause::Fingerprint(fingerprint(ORIGINAL)),
+        cause: InTheWay::Fingerprint(fingerprint(ORIGINAL)),
     }
 }
 

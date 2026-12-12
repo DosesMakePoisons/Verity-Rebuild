@@ -4,8 +4,8 @@ use crate::append_probe::AppendProbe;
 use crate::faults::{self, IoPoint};
 use crate::journal::WORKING;
 use crate::{
-    AppendFailure, AppendOutcome, AttemptedAppend, Cause, CheckedState, FieldValue, FileFailure,
-    Head, StorageError,
+    AppendFailure, AppendOutcome, AttemptedAppend, CheckedState, FieldValue, FileFailure, InTheWay,
+    SealedRecord, StorageError,
 };
 use std::{
     fs::{File, OpenOptions},
@@ -40,14 +40,14 @@ pub(crate) fn open_locked(path: &Path) -> Result<File, FileFailure> {
     }
     let file = options.open(path).map_err(|error| {
         if cfg!(windows) && is_lock_conflict(&error) {
-            FileFailure::record("open_elsewhere", Cause::None)
+            FileFailure::record("open_elsewhere", InTheWay::None)
         } else {
             FileFailure::read(error)
         }
     })?;
     #[cfg(not(windows))]
     file.try_lock().map_err(|error| match error {
-        std::fs::TryLockError::WouldBlock => FileFailure::record("open_elsewhere", Cause::None),
+        std::fs::TryLockError::WouldBlock => FileFailure::record("open_elsewhere", InTheWay::None),
         std::fs::TryLockError::Error(e) => FileFailure::read(e),
     })?;
     Ok(file)
@@ -63,7 +63,7 @@ fn store_error((operation, error): StepError) -> StorageError {
 fn disk(state: Box<CheckedState>, step: StepError) -> AppendFailure {
     let error = store_error(step);
     let mut failure =
-        AppendFailure::checked("disk_refused", Cause::System(error.words.clone()), state);
+        AppendFailure::checked("disk_refused", InTheWay::System(error.words.clone()), state);
     failure.errors.push(error);
     failure
 }
@@ -211,7 +211,7 @@ fn rebuild(
     faults::at(IoPoint::RecoveryOpen).map_err(|e| ("recovery_open", e))?;
     let fresh = fresh_reader(path, original)?;
     let view = crate::journal::inspect_handle(fresh).map_err(|e| {
-        let words = if let Cause::System(words) = e.refusal.cause {
+        let words = if let InTheWay::System(words) = e.refusal.cause {
             words
         } else {
             format!("{}: {}", e.refusal.name, e.refusal.sentence)
@@ -267,7 +267,8 @@ fn uncertain(
     let damage = state.report.warning.take().unwrap_or_default();
     state.report.warning = Some(format!("{words}. {observation} Showing record {}. Verified through byte {}. The attempted change's durability is uncertain. {damage}",
         state.report.state_at.map_or(0,|h|h.number), state.report.verified_end).trim_end().to_owned());
-    let mut failure = AppendFailure::checked("write_outcome_unknown", Cause::System(words), state);
+    let mut failure =
+        AppendFailure::checked("write_outcome_unknown", InTheWay::System(words), state);
     failure.attempted = Some(attempt);
     failure.errors = errors;
     failure
@@ -287,7 +288,7 @@ pub(crate) fn commit(
     probe: &AppendProbe,
 ) -> Result<AppendOutcome, AppendFailure> {
     let mut bytes = Vec::new();
-    let head = Head {
+    let head = SealedRecord {
         number: 3,
         seal: crate::wire::append_part(&mut bytes, crate::wire::PartKind::Record, body),
     };
@@ -295,7 +296,7 @@ pub(crate) fn commit(
     let Some(end) = start.checked_add(crate::wire::to_count(bytes.len())) else {
         return Err(AppendFailure::checked(
             "record_too_large",
-            Cause::Limit("record_bytes"),
+            InTheWay::Limit("record_bytes"),
             state,
         ));
     };
@@ -312,7 +313,7 @@ pub(crate) fn commit(
         Ok(info) if info.len() != start => {
             return Err(AppendFailure::checked(
                 "changed_elsewhere",
-                Cause::None,
+                InTheWay::None,
                 state,
             ));
         }

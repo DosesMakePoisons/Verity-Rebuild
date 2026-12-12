@@ -6,7 +6,7 @@ use verity_record::inspect_first_file;
 
 use super::diagnostic::refusal;
 use super::expected::{ATLAS_TIME, atlas_start};
-use super::support::Cause;
+use super::support::InTheWay;
 use super::support::{checked, refused, unexpected, with_fixture};
 
 #[test]
@@ -27,7 +27,7 @@ fn evidence_for_a_newer_layout_or_form_refuses_the_entire_open() -> io::Result<(
             assert_eq!(note.sentence, sentence, "{name}");
             assert_eq!(
                 note.cause,
-                Cause::Version {
+                InTheWay::Version {
                     found,
                     supported: 1
                 },

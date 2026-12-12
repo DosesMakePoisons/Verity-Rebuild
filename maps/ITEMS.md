@@ -263,7 +263,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct TitleEdit`
 - `pub enum SourceName`
-- `pub enum PilotBoundary`
+- `pub enum NotYetBuilt`
 - `pub struct CheckedState`
 - `pub enum AppendOutcome`
 - `pub struct AttemptedAppend`
@@ -344,11 +344,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub enum ActorKind`
 - `pub struct Actor`
-- `pub struct Head`
+- `pub struct SealedRecord`
 - `pub struct Created`
 - `pub enum Coverage`
 - `pub struct Position`
-- `pub enum Cause`
+- `pub enum InTheWay`
 - `pub struct FileFinding`
 - `pub struct Report`
 - `pub struct FileRefusal`

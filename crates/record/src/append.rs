@@ -4,8 +4,8 @@ use crate::append_probe::AppendProbe;
 use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::{
-    AppendFailure, AppendOutcome, Cause, CheckedState, FileFailure, JournalInspection,
-    PilotBoundary, Position, SourceName, TitleEdit, append_io, append_wire,
+    AppendFailure, AppendOutcome, CheckedState, FileFailure, InTheWay, JournalInspection,
+    NotYetBuilt, Position, SourceName, TitleEdit, append_io, append_wire,
 };
 use std::{collections::BTreeSet, fs::File, path::Path};
 use verity_document::{Change, Direction, Document, Identity, Outcome, Own, ProjectStart, Write};
@@ -68,9 +68,9 @@ fn ordinary(state: &CheckedState) -> bool {
         && state.report.captured_len == expected.byte_len
 }
 
-fn boundary(state: &CheckedState) -> Option<PilotBoundary> {
+fn boundary(state: &CheckedState) -> Option<NotYetBuilt> {
     if let Some(first) = &state.unsupported {
-        return Some(PilotBoundary::UnprovedHistory {
+        return Some(NotYetBuilt::UnprovedHistory {
             first: Position {
                 offset: first.offset,
                 number: Some(first.head.number),
@@ -78,7 +78,7 @@ fn boundary(state: &CheckedState) -> Option<PilotBoundary> {
         });
     }
     if state.report.findings.is_empty() && !ordinary(state) {
-        return Some(PilotBoundary::StartingFileRequired);
+        return Some(NotYetBuilt::StartingFileRequired);
     }
     None
 }
@@ -105,7 +105,7 @@ fn names(
         .iter()
         .find(|name| !valid_source(&state.document, **name))
     {
-        return Err(("name_not_found", Cause::Source(*bad)));
+        return Err(("name_not_found", InTheWay::Source(*bad)));
     }
     if explicit.contains(&SourceName::WholeDocument) {
         return Ok(vec![SourceName::WholeDocument]);
@@ -125,7 +125,7 @@ fn names(
 }
 
 fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
-    let fail = |limit| ("given_not_allowed", Cause::Limit(limit));
+    let fail = |limit| ("given_not_allowed", InTheWay::Limit(limit));
     if items.len() > MAX_GIVEN_ITEMS {
         return Err(fail("given_items"));
     }
@@ -143,7 +143,7 @@ fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
 
 enum Judgment {
     Nothing,
-    Inspect(PilotBoundary),
+    Inspect(NotYetBuilt),
     Append {
         body: crate::FieldValue,
         writes: Vec<Write>,
@@ -164,7 +164,7 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
         .map_err(|refusal| {
             (
                 "change_refused",
-                Cause::Change {
+                InTheWay::Change {
                     command: 1,
                     refusal,
                 },
@@ -174,16 +174,16 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
         return Ok(Judgment::Nothing);
     };
     if !state.report.findings.is_empty() {
-        return Err(("word_needed", Cause::None));
+        return Err(("word_needed", InTheWay::None));
     }
     if !state.roll.iter().any(|actor| actor.identity == edit.actor) {
-        return Err(("unknown_actor", Cause::Actor(edit.actor)));
+        return Err(("unknown_actor", InTheWay::Actor(edit.actor)));
     }
     if edit
         .time
         .is_some_and(|time| !(0..=MAX_NUMBER).contains(&time))
     {
-        return Err(("time_not_allowed", Cause::Limit("time")));
+        return Err(("time_not_allowed", InTheWay::Limit("time")));
     }
     check_given(&edit.given)?;
     let names = names(state, edit.worked_from, reads)?;
@@ -194,7 +194,7 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
     let bytes = append_wire::encoded_size(&body)
         .and_then(|n| n.checked_add(UNDO_RESERVE))
         .filter(|n| *n <= limit)
-        .ok_or(("record_too_large", Cause::Limit("record_bytes")))?;
+        .ok_or(("record_too_large", InTheWay::Limit("record_bytes")))?;
     let prior = next
         .replay(&writes, Direction::Backward)
         .map_err(|_| WORKING)?;
@@ -203,21 +203,21 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
     }
     for doc in [&next, &prior] {
         if append_wire::snapshot_size(state, doc).is_none_or(|n| n > limit) {
-            return Err(("state_too_large", Cause::Limit("record_bytes")));
+            return Err(("state_too_large", InTheWay::Limit("record_bytes")));
         }
     }
     if probe.number_limit.is_some_and(|n| n < 3) {
-        return Err(("journal_full", Cause::Limit("record_number")));
+        return Err(("journal_full", InTheWay::Limit("record_number")));
     }
     let part_len = bytes
         .checked_sub(UNDO_RESERVE)
         .and_then(|n| n.checked_add(crate::wire::to_count(crate::wire::PART_OVERHEAD)))
         .ok_or(WORKING)?;
     if part_len >= MIN_SNAPSHOT_INTERVAL_BYTES {
-        return Ok(Judgment::Inspect(PilotBoundary::CheckpointOutsidePilot));
+        return Ok(Judgment::Inspect(NotYetBuilt::CheckpointOutsidePilot));
     }
     if !readable {
-        return Ok(Judgment::Inspect(PilotBoundary::MetadataOutsideReader));
+        return Ok(Judgment::Inspect(NotYetBuilt::MetadataOutsideReader));
     }
     Ok(Judgment::Append { body, writes })
 }

@@ -4,7 +4,7 @@ use crate::grammar::RecordKind;
 use crate::types::MAX_NUMBER;
 use crate::types::ProjectId;
 use crate::wire::{self, Part};
-use crate::{Cause, FieldValue, FileFailure};
+use crate::{FieldValue, FileFailure, InTheWay};
 
 /// Sea 5's first five fields, after their whole part's fingerprint was checked.
 fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
@@ -43,7 +43,7 @@ impl Walk<'_> {
     fn version(&self, name: &'static str, found: i64) -> FileFailure {
         FileFailure::record(
             name,
-            Cause::Version {
+            InTheWay::Version {
                 found,
                 supported: 1,
             },

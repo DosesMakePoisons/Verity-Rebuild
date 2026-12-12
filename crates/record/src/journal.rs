@@ -4,7 +4,7 @@ use crate::changes::{History, SavedGroup};
 use crate::grammar::{RecordKind, SnapshotReason, dependency};
 use crate::project::project_facts;
 use crate::snapshot::Record;
-use crate::{Actor, Cause, FieldValue, FileFailure, Head, Inspection};
+use crate::{Actor, FieldValue, FileFailure, InTheWay, Inspection, SealedRecord};
 use std::{collections::BTreeSet, path::Path};
 use verity_document::{Direction, Document, Identity, Own, ProjectFacts, ReplayError, Write};
 
@@ -17,7 +17,7 @@ pub struct JournalInspection {
     pub inspection: Inspection,
     /// Stable identity of the snapshot used to build the checked state.
     /// Used by: `append::split`.
-    pub starting_snapshot: Head,
+    pub starting_snapshot: SealedRecord,
     /// Latest successfully replayed change, if any.
     /// Used by: `title_append::check_reopen`.
     pub last_change: Option<AppliedTitle>,
@@ -32,7 +32,7 @@ pub struct JournalInspection {
 pub struct AppliedTitle {
     /// Verified number and seal.
     /// Used by: `title_append::check_reopen`.
-    pub head: Head,
+    pub head: SealedRecord,
     /// Start of the saved part.
     /// Used by: `tests/cases/journal_read.rs`.
     pub offset: u64,
@@ -56,7 +56,7 @@ pub struct AppliedTitle {
 pub struct UnsupportedRecord {
     /// Verified number and seal.
     /// Used by: `append::boundary`.
-    pub head: Head,
+    pub head: SealedRecord,
     /// Start of the record's part.
     /// Used by: `append::boundary`.
     pub offset: u64,
@@ -67,21 +67,21 @@ pub struct UnsupportedRecord {
 
 #[derive(Default)]
 pub(crate) struct Progress {
-    pub(crate) starting_snapshot: Option<Head>,
+    pub(crate) starting_snapshot: Option<SealedRecord>,
     pub(crate) clean_initial: bool,
     pub(crate) changes: Option<History>,
     last_change: Option<AppliedTitle>,
     pub(crate) unsupported: Option<UnsupportedRecord>,
 }
-pub(crate) type Issue = (&'static str, Cause);
-pub(crate) const WORKING: Issue = ("working_fault", Cause::None);
+pub(crate) type Issue = (&'static str, InTheWay);
+pub(crate) const WORKING: Issue = ("working_fault", InTheWay::None);
 pub(crate) const MAX_GIVEN_ITEMS: usize = 64;
 pub(crate) const MAX_GIVEN_BYTES: usize = 16_777_216;
-pub(crate) const RULES: Issue = ("not_by_the_rules", Cause::None);
+pub(crate) const RULES: Issue = ("not_by_the_rules", InTheWay::None);
 
 pub(crate) struct Joined<'a> {
     pub(crate) record: &'a Record<'a>,
-    pub(crate) head: Head,
+    pub(crate) head: SealedRecord,
     pub(crate) extent: (u64, u64),
     pub(crate) saved: Option<SavedGroup>,
 }
@@ -200,8 +200,8 @@ fn actor_allowed(record: &Record<'_>, first: &Actor) -> bool {
 
 pub(crate) fn replay_issue(error: ReplayError) -> Issue {
     match error {
-        ReplayError::Refused(refusal) => ("does_not_fit", Cause::Document(refusal)),
-        ReplayError::Broken(findings) => ("state_broken", Cause::Findings(findings)),
+        ReplayError::Refused(refusal) => ("does_not_fit", InTheWay::Document(refusal)),
+        ReplayError::Broken(findings) => ("state_broken", InTheWay::Findings(findings)),
     }
 }
 

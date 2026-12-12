@@ -1,7 +1,9 @@
 //! Owned inputs, capability limits and evidence for a one-shot append.
 //! Used by: `append_title`, `append_io::commit` and `tests/cases/title_append.rs`.
 use crate::types::ProjectId;
-use crate::{Actor, Cause, FileFailure, FileRefusal, Head, Position, Report, UnsupportedRecord};
+use crate::{
+    Actor, FileFailure, FileRefusal, InTheWay, Position, Report, SealedRecord, UnsupportedRecord,
+};
 use std::num::NonZeroU8;
 use verity_document::{Document, Identity, Write};
 
@@ -43,7 +45,7 @@ pub enum SourceName {
 /// The prerequisite outside this proof's admitted domain.
 /// Used by: `AppendOutcome::InspectionOnly`, `append::judge`.
 #[derive(Debug, PartialEq, Eq)]
-pub enum PilotBoundary {
+pub enum NotYetBuilt {
     /// Only the unmodified initial save is writable.
     /// Used by: `append::boundary`.
     StartingFileRequired,
@@ -76,7 +78,7 @@ pub struct CheckedState {
     pub document: Document,
     /// Starting snapshot head.
     /// Used by: `append::ordinary`.
-    pub starting_snapshot: Head,
+    pub starting_snapshot: SealedRecord,
     /// Time of the starting snapshot.
     /// Used by: `append::ordinary`.
     pub snapshot_time: Option<i64>,
@@ -99,7 +101,7 @@ pub enum AppendOutcome {
         project: ProjectId,
         /// Accepted change head.
         /// Used by: `append_io::commit`, `title_append::process_entry`.
-        change: Head,
+        change: SealedRecord,
         /// Finished extent.
         /// Used by: `append_io::commit`, `title_append::process_entry`.
         byte_len: u64,
@@ -112,14 +114,14 @@ pub enum AppendOutcome {
     NothingToAdd {
         /// Unchanged head.
         /// Used by: `append_title`.
-        head: Head,
+        head: SealedRecord,
     },
     /// Inspected and left the file intact.
     /// Used by: `append_title`.
     InspectionOnly {
         /// Missing prerequisite.
         /// Used by: `append_title`.
-        reason: PilotBoundary,
+        reason: NotYetBuilt,
         /// Last checked state.
         /// Used by: `append_title`.
         state: Box<CheckedState>,
@@ -131,7 +133,7 @@ pub enum AppendOutcome {
 pub struct AttemptedAppend {
     /// Intended record head.
     /// Used by: `append_io::uncertain`.
-    pub head: Head,
+    pub head: SealedRecord,
     /// First byte of the attempted part.
     /// Used by: `append_io::uncertain`.
     pub start: u64,
@@ -184,7 +186,7 @@ impl From<FileFailure> for AppendFailure {
     }
 }
 impl AppendFailure {
-    pub(crate) fn checked(name: &'static str, cause: Cause, state: Box<CheckedState>) -> Self {
+    pub(crate) fn checked(name: &'static str, cause: InTheWay, state: Box<CheckedState>) -> Self {
         let failure = FileFailure::record(name, cause).reported(&state.report);
         Self {
             state: Some(state),

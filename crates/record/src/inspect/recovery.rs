@@ -2,7 +2,7 @@
 //! Used by: the captured-file scanner and its open result.
 use super::Walk;
 use crate::types::finding;
-use crate::{Cause, Position};
+use crate::{InTheWay, Position};
 
 impl Walk<'_> {
     pub(super) fn stop(&mut self, offset: u64, number: Option<u64>) {
@@ -28,7 +28,7 @@ impl Walk<'_> {
             name,
             (start, end.saturating_sub(start)),
             (self.previous.map(|p| p.number), next),
-            Cause::None,
+            InTheWay::None,
         ));
         if !header {
             self.chain_broken = true;
@@ -39,7 +39,7 @@ impl Walk<'_> {
         &mut self,
         extent: (u64, u64),
         number: u64,
-        issue: (&'static str, Cause),
+        issue: (&'static str, InTheWay),
     ) {
         let after = if extent.1 > 0 && self.journal.as_ref().is_some_and(|p| p.changes.is_some()) {
             self.record_finding = Some(self.report.findings.len());
@@ -66,7 +66,7 @@ impl Walk<'_> {
             ),
         };
         if self.journal.as_ref().is_some_and(|p| p.changes.is_some())
-            && let Cause::Field {
+            && let InTheWay::Field {
                 kind, group, slot, ..
             } = f.cause
         {

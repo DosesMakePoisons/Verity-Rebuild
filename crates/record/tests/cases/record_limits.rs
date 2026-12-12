@@ -1,7 +1,7 @@
 //! Rec 8 at the production record limit, through the public title command on Atlas.
-use super::{ATLAS, AppendOutcome, Folder, PRESENT, PilotBoundary, append_title, edit};
+use super::{ATLAS, AppendOutcome, Folder, NotYetBuilt, PRESENT, append_title, edit};
 use std::fs;
-use verity_record::Cause;
+use verity_record::InTheWay;
 
 #[test]
 fn rec_8_admits_the_last_byte_and_refuses_one_more() {
@@ -22,7 +22,7 @@ fn rec_8_admits_the_last_byte_and_refuses_one_more() {
                 matches!(
                     result,
                     Ok(AppendOutcome::InspectionOnly {
-                        reason: PilotBoundary::CheckpointOutsidePilot,
+                        reason: NotYetBuilt::CheckpointOutsidePilot,
                         ..
                     })
                 ),
@@ -31,7 +31,7 @@ fn rec_8_admits_the_last_byte_and_refuses_one_more() {
         } else {
             let error = result.expect_err("one byte past the limit");
             assert_eq!(error.refusal.name, "record_too_large");
-            assert_eq!(error.refusal.cause, Cause::Limit("record_bytes"));
+            assert_eq!(error.refusal.cause, InTheWay::Limit("record_bytes"));
         }
         assert_eq!(fs::read(&path).expect("unchanged file"), ATLAS);
     }

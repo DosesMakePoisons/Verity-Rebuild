@@ -87,7 +87,7 @@ pub(super) fn digest(hex: &str) -> io::Result<[u8; 32]> {
 
 /// Observable typed details used by the independent cases.
 #[derive(Debug, PartialEq, Eq)]
-pub(super) enum Cause<'a> {
+pub(super) enum InTheWay<'a> {
     Other,
     Version { found: i64, supported: i64 },
     System(&'a str),
@@ -100,5 +100,5 @@ pub(super) struct Notice<'a> {
     pub(super) part: &'static str,
     pub(super) name: &'static str,
     pub(super) sentence: &'static str,
-    pub(super) cause: Cause<'a>,
+    pub(super) cause: InTheWay<'a>,
 }

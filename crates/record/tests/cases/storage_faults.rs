@@ -1,6 +1,6 @@
 //! Injected public-operation checks for read, publication and rollback evidence.
 use super::{
-    ATLAS, ActorKind, Cause, Folder, create_new, fs, inspect_first_file, project, start,
+    ATLAS, ActorKind, Folder, InTheWay, create_new, fs, inspect_first_file, project, start,
     write_atlas,
 };
 use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
@@ -33,7 +33,7 @@ fn a_failed_file_finish_is_rolled_back_before_publication() {
         assert_eq!(failure.refusal.name, "disk_refused");
         assert_eq!(
             failure.refusal.cause,
-            Cause::System("builder disk fault".into())
+            InTheWay::System("builder disk fault".into())
         );
         assert!(!path.exists());
         assert_eq!(fs::read_dir(&folder.0).expect("directory").count(), 0);
@@ -67,7 +67,7 @@ fn a_target_collision_preserves_the_winner_and_reports_unconfirmed_cleanup() {
 
     let failure = interrupted_create(&path, IoPoint::CollisionCleanup);
     assert_eq!(failure.refusal.name, "file_exists");
-    assert_eq!(failure.refusal.cause, Cause::None);
+    assert_eq!(failure.refusal.cause, InTheWay::None);
     let report = failure.report.expect("leftover evidence");
     let warning = report.warning.expect("cleanup warning");
     assert!(warning.contains("Temporary file cleanup could not be confirmed."));
@@ -110,7 +110,7 @@ fn a_read_error_inside_the_snapshot_reports_the_prior_chain() {
     assert_eq!(failed.refusal.name, "file_not_read");
     assert_eq!(
         failed.refusal.cause,
-        Cause::System("builder disk fault".into())
+        InTheWay::System("builder disk fault".into())
     );
     let report = failed.report.expect("captured evidence");
     assert_eq!((report.captured_len, report.verified_end), (1337, 379));
@@ -126,7 +126,7 @@ fn a_failed_link_with_confirmed_absence_finishes_cleanup() {
     assert_eq!(failure.refusal.name, "disk_refused");
     assert_eq!(
         failure.refusal.cause,
-        Cause::System("builder disk fault".into())
+        InTheWay::System("builder disk fault".into())
     );
     assert_eq!(
         fs::read_dir(&folder.0).expect("finished rollback").count(),
@@ -226,6 +226,6 @@ fn read_budget_includes_the_last_permitted_byte() {
     assert_eq!(failure.refusal.name, "file_not_read");
     assert_eq!(
         failure.refusal.cause,
-        Cause::System("builder disk fault".into())
+        InTheWay::System("builder disk fault".into())
     );
 }

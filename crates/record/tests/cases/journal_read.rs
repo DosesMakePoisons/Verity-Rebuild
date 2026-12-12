@@ -10,7 +10,8 @@ use std::{
 use verity_document::{Broken, Document, Identity, Own, Refusal, Write};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{
-    Cause, Coverage, JournalInspection, Position, fingerprint, inspect_first_file, inspect_journal,
+    Coverage, InTheWay, JournalInspection, Position, fingerprint, inspect_first_file,
+    inspect_journal,
 };
 
 fn fixtures() -> PathBuf {
@@ -147,7 +148,7 @@ fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     );
     assert_eq!(
         f.cause,
-        Cause::Document(Refusal::DoesNotFit(Identity::PROJECT))
+        InTheWay::Document(Refusal::DoesNotFit(Identity::PROJECT))
     );
     assert_eq!(f.sentence, "A change here does not fit the document.");
     assert!(
@@ -332,7 +333,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
                 "A change in this file would have left the document broken."
             );
             assert!(
-                matches!(&f.cause, Cause::Findings(items) if matches!(items.as_slice(), [item] if item.kind == Broken::CharacterNotAllowed && item.things == [Identity::PROJECT]))
+                matches!(&f.cause, InTheWay::Findings(items) if matches!(items.as_slice(), [item] if item.kind == Broken::CharacterNotAllowed && item.things == [Identity::PROJECT]))
             );
         } else {
             assert_eq!(
@@ -353,7 +354,7 @@ fn newer_form_after_stopped_application_refuses_the_whole_open() {
     assert_eq!(failed.refusal.name, "newer_form");
     assert_eq!(
         failed.refusal.cause,
-        Cause::Version {
+        InTheWay::Version {
             found: 19,
             supported: 1
         }
@@ -379,7 +380,7 @@ fn captured_read_error_preserves_system_words_and_the_last_checked_state() {
     assert_eq!(failed.refusal.name, "file_not_read");
     assert_eq!(
         failed.refusal.cause,
-        Cause::System("failed inside saved title".into())
+        InTheWay::System("failed inside saved title".into())
     );
     let report = failed.report.expect("partial read evidence");
     assert_eq!((report.captured_len, report.verified_end), (1726, 1337));

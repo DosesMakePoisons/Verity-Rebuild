@@ -3,7 +3,7 @@ use super::failed;
 use super::{Target, inspect, start};
 use std::fs;
 #[cfg(feature = "io-fault-tests")]
-use verity_record::Cause;
+use verity_record::InTheWay;
 use verity_record::{
     ActorKind, FieldGroup, FieldValue, RecordError, create_new, document_fields, open_document,
 };
@@ -139,7 +139,7 @@ fn nested_io_scope_and_uncertain_target_preserve_exact_words() {
     with_io_faults(vec![fail(IoPoint::DirectoryFinish, "outer")], || {
         with_io_faults(vec![fail(IoPoint::ReadAt(875), "inner")], || {
             let err = failed("atlas");
-            assert_eq!(err.refusal.cause, Cause::System("inner".into()));
+            assert_eq!(err.refusal.cause, InTheWay::System("inner".into()));
         });
         let err = create_new(&path, [0; 32], ActorKind::Person, "A", None, start)
             .expect_err("directory interrupted");

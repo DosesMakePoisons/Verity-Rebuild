@@ -1,11 +1,11 @@
 //! Public boundary cases for the author's metadata, reservations and journal number.
 use super::{
-    ATLAS, AppendOutcome, Folder, Identity, PRESENT, PilotBoundary, SourceName, TitleEdit,
+    ATLAS, AppendOutcome, Folder, Identity, NotYetBuilt, PRESENT, SourceName, TitleEdit,
     append_title, edit,
 };
 use std::fs;
 use std::num::NonZeroU8;
-use verity_record::Cause;
+use verity_record::InTheWay;
 use verity_record::test_support::{AppendProbe, with_append_probe};
 
 fn check(edit: TitleEdit, probe: AppendProbe, expected: &str) {
@@ -16,9 +16,9 @@ fn check(edit: TitleEdit, probe: AppendProbe, expected: &str) {
     let tag = match result {
         Ok(AppendOutcome::Accepted { .. }) => "accepted",
         Ok(AppendOutcome::InspectionOnly { reason, .. }) => match reason {
-            PilotBoundary::MetadataOutsideReader => "metadata",
-            PilotBoundary::CheckpointOutsidePilot => "checkpoint",
-            PilotBoundary::StartingFileRequired | PilotBoundary::UnprovedHistory { .. } => {
+            NotYetBuilt::MetadataOutsideReader => "metadata",
+            NotYetBuilt::CheckpointOutsidePilot => "checkpoint",
+            NotYetBuilt::StartingFileRequired | NotYetBuilt::UnprovedHistory { .. } => {
                 "unexpected boundary"
             }
         },
@@ -32,7 +32,7 @@ fn check(edit: TitleEdit, probe: AppendProbe, expected: &str) {
                 other => unreachable!("unexpected author refusal {other}"),
             };
             assert_eq!(error.refusal.sentence, words);
-            if let Cause::Limit(limit) = error.refusal.cause {
+            if let InTheWay::Limit(limit) = error.refusal.cause {
                 limit
             } else {
                 error.refusal.name

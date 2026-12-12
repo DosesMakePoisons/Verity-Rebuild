@@ -3,7 +3,7 @@
 use super::Inspection;
 use crate::digest::Fingerprint;
 use crate::types::finding;
-use crate::{Cause, FileFailure, wire};
+use crate::{FileFailure, InTheWay, wire};
 use std::collections::BTreeMap;
 use std::io::{Seek, SeekFrom};
 
@@ -62,12 +62,12 @@ impl Inspection {
         }
         self.missing(hash);
         Err(
-            FileFailure::record("asset_bytes_missing", Cause::Fingerprint(hash))
+            FileFailure::record("asset_bytes_missing", InTheWay::Fingerprint(hash))
                 .reported(&self.report),
         )
     }
     pub(super) fn missing(&mut self, hash: Fingerprint) {
-        let cause = Cause::Fingerprint(hash);
+        let cause = InTheWay::Fingerprint(hash);
         if self.report.findings.iter().any(|f| f.cause == cause) {
             return;
         }

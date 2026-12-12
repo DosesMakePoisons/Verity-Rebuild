@@ -1,23 +1,23 @@
 //! Views of the public Record diagnostics used by the native file cases.
-use super::support::{Cause, Notice};
-use verity_record::{Cause as FileCause, FileFinding, FileRefusal};
+use super::support::{InTheWay, Notice};
+use verity_record::{FileFinding, FileRefusal, InTheWay as FileCause};
 
-fn detail(cause: &FileCause) -> Cause<'_> {
+fn detail(cause: &FileCause) -> InTheWay<'_> {
     match cause {
-        FileCause::Version { found, supported } => Cause::Version {
+        FileCause::Version { found, supported } => InTheWay::Version {
             found: *found,
             supported: *supported,
         },
-        FileCause::System(words) => Cause::System(words),
-        FileCause::Document(origin) => Cause::Document(*origin),
-        FileCause::Findings(rows) => Cause::Findings(rows),
-        FileCause::Fingerprint(bytes) => Cause::Fingerprint(*bytes),
+        FileCause::System(words) => InTheWay::System(words),
+        FileCause::Document(origin) => InTheWay::Document(*origin),
+        FileCause::Findings(rows) => InTheWay::Findings(rows),
+        FileCause::Fingerprint(bytes) => InTheWay::Fingerprint(*bytes),
         FileCause::Change { .. }
         | FileCause::Actor(_)
         | FileCause::Source(_)
         | FileCause::Field { .. }
         | FileCause::None
-        | FileCause::Limit(_) => Cause::Other,
+        | FileCause::Limit(_) => InTheWay::Other,
     }
 }
 

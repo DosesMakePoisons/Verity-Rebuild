@@ -234,6 +234,6 @@ fn native_counter_must_fit_the_file_before_document_validation() {
         "Opn 7 preserves every Document finding"
     );
     assert!(
-        matches!(&mixed.findings[0].cause, verity_record::Cause::Findings(findings) if findings.len() == 2)
+        matches!(&mixed.findings[0].cause, verity_record::InTheWay::Findings(findings) if findings.len() == 2)
     );
 }

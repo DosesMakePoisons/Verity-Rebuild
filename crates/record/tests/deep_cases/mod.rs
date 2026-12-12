@@ -14,7 +14,7 @@ use std::{
 };
 use verity_document::{Alignment, Facing, Own, ProjectStart, Slant};
 use verity_record::{
-    ActorKind, Cause, Coverage, FileFailure, Inspection, Report, create_new, fingerprint,
+    ActorKind, Coverage, FileFailure, InTheWay, Inspection, Report, create_new, fingerprint,
     inspect_first_file,
 };
 
@@ -120,7 +120,7 @@ fn asset_evidence_deduplicates_per_fingerprint_and_preserves_distinct_losses() {
         assert_eq!(view.report.findings.len(), initial);
         for _ in 0..2 {
             let err = view.asset_bytes(hash).expect_err(case);
-            assert_eq!(err.refusal.cause, Cause::Fingerprint(hash));
+            assert_eq!(err.refusal.cause, InTheWay::Fingerprint(hash));
             assert_eq!(
                 err.refusal.sentence,
                 "The bytes of a picture or font are lost or wrong."
@@ -135,7 +135,10 @@ fn asset_evidence_deduplicates_per_fingerprint_and_preserves_distinct_losses() {
         let another = fingerprint(b"different");
         assert!(view.asset_bytes(another).is_err());
         assert_eq!(view.report.findings.len(), 2);
-        assert_eq!(view.report.findings[1].cause, Cause::Fingerprint(another));
+        assert_eq!(
+            view.report.findings[1].cause,
+            InTheWay::Fingerprint(another)
+        );
     }
 }
 #[test]
@@ -248,7 +251,7 @@ fn framing_and_versions_are_decided_from_the_verified_prefix() {
         );
         assert_eq!(
             failure.refusal.cause,
-            Cause::Version {
+            InTheWay::Version {
                 found: 7,
                 supported: 1
             }
@@ -266,7 +269,7 @@ fn framing_and_versions_are_decided_from_the_verified_prefix() {
         );
         assert_eq!(
             failure.refusal.cause,
-            Cause::Version {
+            InTheWay::Version {
                 found,
                 supported: 1
             }

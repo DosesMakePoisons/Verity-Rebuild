@@ -264,7 +264,7 @@ fn agreeing_later_declarations_preserve_the_known_former_kind() {
 #[test]
 fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
     let item = |id| Group(vec![Whole(id), Nothing]);
-    let location = verity_record::Cause::Field {
+    let location = verity_record::InTheWay::Field {
         row: 0,
         kind: 2,
         group: verity_record::FieldGroup::Lists,
@@ -275,7 +275,7 @@ fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
             vec![],
             vec![],
             "not_by_the_rules",
-            verity_record::Cause::None,
+            verity_record::InTheWay::None,
         ),
         (
             vec![item(1)],

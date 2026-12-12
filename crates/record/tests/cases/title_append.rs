@@ -7,7 +7,7 @@ use super::{ATLAS, Folder, project, start};
 use std::{fs, path::Path, process::Command};
 use verity_document::{Document, Identity, Own, Write};
 use verity_record::{
-    ActorKind, AppendOutcome, PilotBoundary, SourceName, TitleEdit, append_title, create_new,
+    ActorKind, AppendOutcome, NotYetBuilt, SourceName, TitleEdit, append_title, create_new,
     inspect_journal,
 };
 
@@ -186,7 +186,7 @@ fn both_oracles_across_process_exits_and_real_lock() {
         assert!(matches!(
             append_title(&path, edit("second title", None)),
             Ok(AppendOutcome::InspectionOnly {
-                reason: PilotBoundary::StartingFileRequired,
+                reason: NotYetBuilt::StartingFileRequired,
                 ..
             })
         ));

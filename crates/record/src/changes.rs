@@ -8,7 +8,7 @@ use crate::journal::{
 };
 use crate::project::ThingKind;
 use crate::snapshot::Record;
-use crate::{FileFailure, Head, Inspection, UnsupportedRecord};
+use crate::{FileFailure, Inspection, SealedRecord, UnsupportedRecord};
 pub(crate) use saved::{Declarations, SavedGroup};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -25,7 +25,7 @@ pub struct ChangeInspection {
     pub inspection: Inspection,
     /// Record number and seal of the checked base snapshot.
     /// Used by: `change_replay::read`.
-    pub starting_snapshot: Head,
+    pub starting_snapshot: SealedRecord,
     /// The first authenticated operation outside this reader's coverage.
     /// Used by: `change_replay::read`.
     pub unsupported: Option<UnsupportedRecord>,

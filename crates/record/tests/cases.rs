@@ -19,8 +19,8 @@ use verity_document::{
 use verity_numbers::length::Length;
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{
-    ActorKind, Cause, Coverage, FieldGroup, RecordError, create_new, document_fields, fingerprint,
-    inspect_first_file, open_document,
+    ActorKind, Coverage, FieldGroup, InTheWay, RecordError, create_new, document_fields,
+    fingerprint, inspect_first_file, open_document,
 };
 
 const ATLAS: &[u8] = include_bytes!("atlas.bin");
@@ -235,7 +235,7 @@ fn joined_prefix_and_applied_state_are_independent() {
     let error = inspect_first_file(&path).expect_err("later form beyond replay");
     assert_eq!(
         error.refusal.cause,
-        Cause::Version {
+        InTheWay::Version {
             found: 8,
             supported: 1
         }
@@ -262,7 +262,7 @@ fn rejected_candidate_retains_join_and_findings() {
         (finding.name, finding.offset, finding.byte_count),
         ("snapshot_unreadable", 379, 958)
     );
-    assert!(matches!(&finding.cause,Cause::Findings(v) if !v.is_empty()));
+    assert!(matches!(&finding.cause,InTheWay::Findings(v) if !v.is_empty()));
 }
 #[test]
 fn asset_lookup_uses_captured_extent_and_verified_bytes() {
@@ -290,7 +290,7 @@ fn asset_lookup_uses_captured_extent_and_verified_bytes() {
     let missing = view
         .asset_bytes(other)
         .expect_err("append outside captured extent");
-    assert_eq!(missing.refusal.cause, Cause::Fingerprint(other));
+    assert_eq!(missing.refusal.cause, InTheWay::Fingerprint(other));
     assert_eq!(
         view.report.findings.last().expect("missing").name,
         "asset_bytes_missing"

@@ -3,7 +3,7 @@ use super::{ATLAS, Folder, checked, expected, field, part, project};
 use std::{fs, path::Path};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{
-    AppendOutcome, PilotBoundary, TitleEdit, append_title, document_fields, fingerprint,
+    AppendOutcome, NotYetBuilt, TitleEdit, append_title, document_fields, fingerprint,
 };
 
 struct Record {
@@ -239,7 +239,7 @@ fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() {
         else {
             unreachable!("ordinary source required")
         };
-        assert_eq!(reason, PilotBoundary::StartingFileRequired);
+        assert_eq!(reason, NotYetBuilt::StartingFileRequired);
         assert_eq!(fs::read(&path).expect("closed input"), data);
     }
 }
@@ -255,7 +255,7 @@ fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() {
             Some(-1),
             "word_needed",
             "This file is damaged, and your word is needed to go on.",
-            verity_record::Cause::None,
+            verity_record::InTheWay::None,
         ),
         (
             ATLAS,
@@ -263,7 +263,7 @@ fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() {
             Some(-1),
             "unknown_actor",
             "Nobody of that number is on this project's roll.",
-            verity_record::Cause::Actor(0),
+            verity_record::InTheWay::Actor(0),
         ),
         (
             ATLAS,
@@ -271,7 +271,7 @@ fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() {
             Some(-1),
             "time_not_allowed",
             "A record cannot hold that time.",
-            verity_record::Cause::Limit("time"),
+            verity_record::InTheWay::Limit("time"),
         ),
     ] {
         let path = dir.path();

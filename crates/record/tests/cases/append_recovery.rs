@@ -1,7 +1,7 @@
 //! Observations from a fresh open after failed writes and failed rollback.
 use super::{ATLAS, Folder, PRESENT, append_title, edit};
 use std::fs;
-use verity_record::Cause;
+use verity_record::InTheWay;
 use verity_record::test_support::{
     AppendProbe, IoFault, IoPoint, with_append_probe, with_io_faults,
 };
@@ -13,7 +13,7 @@ fn missing_path_preserves_system_error_before_judgment() {
     let system = fs::File::open(&path).expect_err("missing").to_string();
     let failure = append_title(&path, edit(PRESENT.0, PRESENT.1)).expect_err("missing");
     assert_eq!(failure.refusal.name, "file_not_read");
-    assert_eq!(failure.refusal.cause, Cause::System(system));
+    assert_eq!(failure.refusal.cause, InTheWay::System(system));
     assert!(failure.state.is_none());
 }
 
@@ -56,7 +56,7 @@ fn rejected_title_identifies_the_failed_command_and_preserves_the_file() {
     );
     assert!(matches!(
         failure.refusal.cause,
-        Cause::Change { command: 1, .. }
+        InTheWay::Change { command: 1, .. }
     ));
     assert_eq!(fs::read(path).expect("retained project"), ATLAS);
 }

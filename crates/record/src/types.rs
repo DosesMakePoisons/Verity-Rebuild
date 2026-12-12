@@ -71,7 +71,7 @@ pub struct Actor {
 /// Record number and its verified seal.
 /// Used by: `Report::last_joined`, `Report::state_at`, `Created::head`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub struct Head {
+pub struct SealedRecord {
     /// One-based record number.
     /// Used by: `Walk::apply`.
     pub number: u64,
@@ -91,7 +91,7 @@ pub struct Created {
     pub byte_len: u64,
     /// Initial snapshot's revision.
     /// Used by: `write::recovery`.
-    pub head: Head,
+    pub head: SealedRecord,
 }
 /// Extent of the recovered state.
 /// Used by: `Inspection::coverage`.
@@ -118,7 +118,7 @@ pub struct Position {
 /// Structured evidence accompanying the fixed diagnostic name.
 /// Used by: `FileFinding::cause`, `FileRefusal::cause`.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Cause {
+pub enum InTheWay {
     /// No further information.
     /// Used by: `create_new`, `Walk::apply`.
     None,
@@ -207,7 +207,7 @@ pub struct FileFinding {
     pub after: Option<u64>,
     /// Typed details.
     /// Used by: `native_file::diagnostic::evidence`.
-    pub cause: Cause,
+    pub cause: InTheWay,
 }
 /// Evidence accumulated during inspection.
 /// Used by: `Inspection::report`, `FileFailure::reported`.
@@ -221,10 +221,10 @@ pub struct Report {
     pub verified_end: u64,
     /// Last joined record, including joins against a reconstructed header (Opn 5).
     /// Used by: `Walk::apply`, `tests/native_file/reports.rs`.
-    pub last_joined: Option<Head>,
+    pub last_joined: Option<SealedRecord>,
     /// Record supplying the checked Document.
     /// Used by: `write::recovery`.
-    pub state_at: Option<Head>,
+    pub state_at: Option<SealedRecord>,
     /// Start of the first unapplied bytes.
     /// Used by: `Walk::stop`, `Walk::finish`.
     pub first_unapplied: Option<Position>,
@@ -250,7 +250,7 @@ pub struct FileRefusal {
     pub sentence: &'static str,
     /// Typed details.
     /// Used by: `native_file::diagnostic::refusal`.
-    pub cause: Cause,
+    pub cause: InTheWay,
 }
 /// Failure with any available inspection evidence.
 /// Used by: `create_new`, `inspect_first_file`, `Inspection::asset_bytes`.
@@ -264,7 +264,7 @@ pub struct FileFailure {
     pub report: Option<Box<Report>>,
 }
 impl FileFailure {
-    pub(crate) fn record(name: &'static str, cause: Cause) -> Self {
+    pub(crate) fn record(name: &'static str, cause: InTheWay) -> Self {
         Self {
             refusal: FileRefusal {
                 part: "record",
@@ -284,7 +284,7 @@ impl FileFailure {
         reason = "Result::map_err transfers the operating system error to this adapter."
     )]
     pub(crate) fn read(error: std::io::Error) -> Self {
-        Self::record("file_not_read", Cause::System(error.to_string()))
+        Self::record("file_not_read", InTheWay::System(error.to_string()))
     }
 }
 pub(crate) fn sentence(name: &str) -> &'static str {
@@ -340,7 +340,7 @@ pub(crate) fn finding(
     name: &'static str,
     extent: (u64, u64),
     neighbors: (Option<u64>, Option<u64>),
-    cause: Cause,
+    cause: InTheWay,
 ) -> FileFinding {
     FileFinding {
         part: "record",

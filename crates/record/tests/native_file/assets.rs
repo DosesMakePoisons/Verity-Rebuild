@@ -53,7 +53,7 @@ use verity_record::{ActorKind, Coverage, Inspection, Report};
 
 use super::diagnostic::{evidence, refusal};
 use super::expected::{ORIGINAL, TIDAL_PROJECT, populated};
-use super::support::Cause;
+use super::support::InTheWay;
 use super::support::{checked, digest, refused, unexpected, with_fixture};
 
 const SNAPSHOT_SEAL: &str = "789e00e08db71d117945aefd79c4072fa2e68b8ea6372caab0512c6f312c6a51";
@@ -123,7 +123,7 @@ fn has_missing_finding(report: &Report, fingerprint: [u8; 32]) -> bool {
         finding.part == "record"
             && finding.name == "asset_bytes_missing"
             && finding.sentence == "The bytes of a picture or font are lost or wrong."
-            && finding.cause == Cause::Fingerprint(fingerprint)
+            && finding.cause == InTheWay::Fingerprint(fingerprint)
     })
 }
 
@@ -187,7 +187,7 @@ fn absent_or_unverifiable_asset_reports_the_requested_fingerprint() -> io::Resul
                 note.sentence, "The bytes of a picture or font are lost or wrong.",
                 "{name}"
             );
-            assert_eq!(note.cause, Cause::Fingerprint(fingerprint), "{name}");
+            assert_eq!(note.cause, InTheWay::Fingerprint(fingerprint), "{name}");
             assert!(has_missing_finding(&file.report, fingerprint), "{name}");
             assert_checked_state(&file, length)
         })?;

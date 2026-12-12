@@ -2,7 +2,7 @@
 use super::{ATLAS, Folder, edit_record, field, part, project};
 use std::{fs, path::Path};
 use verity_record::FieldValue::{Bytes, Group, Whole};
-use verity_record::{Cause, FileFailure, Report, fingerprint, inspect_first_file};
+use verity_record::{FileFailure, InTheWay, Report, fingerprint, inspect_first_file};
 
 fn opens(path: &Path) -> Vec<Result<Report, FileFailure>> {
     vec![
@@ -45,7 +45,7 @@ fn check_row(result: Result<Report, FileFailure>, name: &str, found: Option<i64>
     assert_eq!(failure.refusal.name, name);
     assert_eq!(
         failure.refusal.cause,
-        found.map_or(Cause::None, |found| Cause::Version {
+        found.map_or(InTheWay::None, |found| InTheWay::Version {
             found,
             supported: 1
         })
@@ -134,7 +134,7 @@ fn check_form_evidence(result: Result<Report, FileFailure>, valid: bool) {
         assert_eq!(failure.refusal.name, "newer_form");
         assert_eq!(
             failure.refusal.cause,
-            Cause::Version {
+            InTheWay::Version {
                 found: 8,
                 supported: 1
             }
