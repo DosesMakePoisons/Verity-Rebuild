@@ -59,10 +59,10 @@ fn a_repeated_number_and_a_lower_number_do_not_strand_the_next_edit() {
             assert!(r.first_unapplied.is_none());
             assert_eq!(r.findings.len(), 1);
             let f = &r.findings[0];
-            assert_eq!((f.name, f.offset), ("record_out_of_turn", 1726));
+            assert_eq!((f.refusal.name, f.offset), ("record_out_of_turn", 1726));
             assert_eq!(usize::try_from(f.byte_count), Ok(skipped.len()));
             assert_eq!((f.before, f.after), (Some(3), Some(4)));
-            assert_eq!(f.cause, InTheWay::None);
+            assert_eq!(f.refusal.cause, InTheWay::None);
         }
         assert_eq!(fs::read(&path).expect("unchanged"), bytes);
     }
@@ -86,7 +86,7 @@ fn an_edit_joined_only_to_a_skipped_seal_is_a_break() {
         let n = u64::try_from(number).expect("number");
         assert_eq!(r.findings.len(), 2);
         let f = &r.findings[1];
-        assert_eq!((f.name, f.byte_count, f.offset), (reason, 0, stop));
+        assert_eq!((f.refusal.name, f.byte_count, f.offset), (reason, 0, stop));
         assert_eq!((f.before, f.after), (Some(3), Some(n)));
         assert_eq!(r.findings[0].after, Some(n));
     }
@@ -102,7 +102,7 @@ fn pending_gaps_and_skipped_records_share_the_next_in_turn_neighbor() {
     fs::write(&path, bytes).expect("write repeated rolls");
     let r = open_file(&path).expect("final revision").report;
     assert_eq!(r.findings.len(), 3);
-    assert_eq!(r.findings[0].name, "unsound_run");
+    assert_eq!(r.findings[0].refusal.name, "unsound_run");
     for f in r.findings {
         assert_eq!((f.before, f.after), (Some(3), Some(4)));
     }

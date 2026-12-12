@@ -46,7 +46,7 @@ fn has_expected_state(folder: &Folder, bytes: &[u8], expected: &Document, damage
         && report
             .warning
             .is_some_and(|warning| warning.contains("Showing record 2."))
-        && (finding.name, finding.offset, finding.byte_count) == (name, offset, length)
+        && (finding.refusal.name, finding.offset, finding.byte_count) == (name, offset, length)
         && (finding.before, finding.after) == neighbors
 }
 

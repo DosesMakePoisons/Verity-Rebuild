@@ -73,7 +73,7 @@ pub enum RecordRefusal {
 
 impl RecordRefusal {
     /// The fixed name carried by a refusal or finding.
-    /// Used by: `RecordError::record` and `types::finding`.
+    /// Used by: `FileRefusal::record`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::ChangeRefused => "change_refused",
@@ -112,7 +112,7 @@ impl RecordRefusal {
     }
 
     /// The sentence paired with this name in the file report.
-    /// Used by: `RecordError::record` and `types::finding`.
+    /// Used by: `FileRefusal::record`.
     pub const fn sentence(self) -> &'static str {
         match self {
             Self::ChangeRefused => "One of the changes cannot be made, so none was.",

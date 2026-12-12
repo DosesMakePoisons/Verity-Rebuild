@@ -174,16 +174,16 @@ impl Evidence {
         let mut warning = match self.report.verified_end {
             0 => format!(
                 "{} At byte {}. The file could not be verified from the start.",
-                f.sentence, f.offset
+                f.refusal.sentence, f.offset
             ),
             end => format!(
                 "{} At byte {}. The first {end} bytes verified.",
-                f.sentence, f.offset
+                f.refusal.sentence, f.offset
             ),
         };
         if let InTheWay::Field {
             kind, group, slot, ..
-        } = f.cause
+        } = f.refusal.cause
         {
             use std::fmt::Write;
             write!(warning, " Kind {kind}, {group:?} field {slot}.").ok()?;

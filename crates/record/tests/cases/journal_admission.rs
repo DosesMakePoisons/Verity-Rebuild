@@ -113,7 +113,7 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
             unreachable!("one rule finding")
         };
         assert_eq!(
-            (finding.name, finding.offset, finding.after),
+            (finding.refusal.name, finding.offset, finding.after),
             // Ruling 6: no successor at EOF.
             ("not_by_the_rules", offset, None)
         );

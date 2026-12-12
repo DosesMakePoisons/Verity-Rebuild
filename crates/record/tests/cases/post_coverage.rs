@@ -108,7 +108,7 @@ fn a_gap_names_the_record_immediately_after_it_even_when_another_follows() {
         let [gap] = report.findings.as_slice() else {
             unreachable!("one missing record")
         };
-        assert_eq!((gap.name, gap.byte_count), ("record_missing", 0));
+        assert_eq!((gap.refusal.name, gap.byte_count), ("record_missing", 0));
         assert_eq!((gap.before, gap.after), (Some(2), Some(4)));
         assert_eq!(gap.offset, 1337);
         assert_eq!(report.last_joined, Some(view.starting_snapshot));
@@ -271,7 +271,7 @@ fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
             unreachable!("one rejection")
         };
         assert_eq!(
-            (finding.name, &finding.cause, finding.offset),
+            (finding.refusal.name, &finding.refusal.cause, finding.offset),
             (name, &cause, 1337)
         );
         assert_eq!(fs::read(dir.path()).expect("unchanged file"), file.bytes);
@@ -304,10 +304,8 @@ fn a_joined_declaration_after_a_semantic_failure_can_prove_a_later_write() {
     let report = &view.report;
     assert_eq!(report.last_joined.expect("physical head").number, 5);
     assert_eq!(usize::try_from(report.verified_end), Ok(file.bytes.len()));
-    assert_eq!(
-        report.findings.iter().map(|f| f.name).collect::<Vec<_>>(),
-        ["state_broken"]
-    );
+    let names: Vec<_> = report.findings.iter().map(|f| f.refusal.name).collect();
+    assert_eq!(names, ["state_broken"]);
     assert_eq!(
         report.first_unapplied,
         Some(Position {
@@ -339,10 +337,8 @@ fn a_rejected_group_does_not_install_its_trial_kind() {
     // Ruling 3: the failed trial cannot invalidate a later, structurally sound record.
     assert_eq!(report.last_joined.expect("physical head").number, 4);
     assert_eq!(report.verified_end, report.captured_len);
-    assert_eq!(
-        report.findings.iter().map(|f| f.name).collect::<Vec<_>>(),
-        ["state_broken"]
-    );
+    let names: Vec<_> = report.findings.iter().map(|f| f.refusal.name).collect();
+    assert_eq!(names, ["state_broken"]);
     assert_eq!(fs::read(dir.path()).expect("unchanged file"), file.bytes);
 }
 
@@ -387,7 +383,7 @@ fn a_wrong_kind_is_a_joined_misfit_unless_a_rule_already_failed() {
         assert_eq!(report.verified_end, report.captured_len);
         assert_eq!(report.findings.len(), 1);
         let finding = &report.findings[0];
-        assert_eq!(finding.name, expected, "row {row}");
+        assert_eq!(finding.refusal.name, expected, "row {row}");
         assert_eq!(finding.offset, 1337);
         assert_eq!(finding.byte_count, report.captured_len - 1337);
         assert!(view.unsupported.is_none());

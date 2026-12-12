@@ -255,10 +255,10 @@ fn rejected_candidate_retains_join_and_findings() {
     assert!(report.state_at.is_none());
     let finding = &report.findings[0];
     assert_eq!(
-        (finding.name, finding.offset, finding.byte_count),
+        (finding.refusal.name, finding.offset, finding.byte_count),
         ("snapshot_unreadable", 379, 958)
     );
-    assert!(matches!(&finding.cause,InTheWay::Findings(v) if !v.is_empty()));
+    assert!(matches!(&finding.refusal.cause,InTheWay::Findings(v) if !v.is_empty()));
 }
 #[test]
 fn asset_lookup_uses_captured_extent_and_verified_bytes() {
@@ -288,7 +288,7 @@ fn asset_lookup_uses_captured_extent_and_verified_bytes() {
         .expect_err("append outside captured extent");
     assert_eq!(missing.refusal.cause, InTheWay::Fingerprint(other));
     assert_eq!(
-        view.report.findings.last().expect("missing").name,
+        view.report.findings.last().expect("missing").refusal.name,
         "asset_bytes_missing"
     );
     drop(view);

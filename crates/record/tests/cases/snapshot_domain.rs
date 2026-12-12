@@ -88,7 +88,7 @@ fn check_physical_stop(number: i64, facts: &Fixture, rows: &[FieldValue], path: 
         unreachable!("one unsound run")
     };
     assert_eq!(
-        (f.name, f.offset, f.byte_count),
+        (f.refusal.name, f.offset, f.byte_count),
         (
             "unsound_run",
             offset,
@@ -169,7 +169,7 @@ fn legal_wire_values_reach_contextual_checks() {
         assert_eq!(result.last_joined.expect("joined").number, 2);
         assert!(result.state_at.is_none());
         assert_eq!(
-            result.findings.first().expect("candidate").name,
+            result.findings.first().expect("candidate").refusal.name,
             "snapshot_unreadable"
         );
     }
@@ -187,7 +187,11 @@ fn legal_wire_values_reach_contextual_checks() {
         assert_eq!(result.state_at.expect("Atlas").number, 2);
         // Ruling 6: check admission after the physical join.
         assert_eq!(
-            result.findings.iter().map(|f| f.name).collect::<Vec<_>>(),
+            result
+                .findings
+                .iter()
+                .map(|f| f.refusal.name)
+                .collect::<Vec<_>>(),
             if matches!(reason, 2 | 4) {
                 vec![]
             } else {
@@ -229,7 +233,12 @@ fn native_counter_must_fit_the_file_before_document_validation() {
     let checked = report(&path, &file(2, &too_low, &rows));
     assert_eq!(checked.last_joined.expect("joined candidate").number, 2);
     assert_eq!(
-        checked.findings.first().expect("candidate finding").name,
+        checked
+            .findings
+            .first()
+            .expect("candidate finding")
+            .refusal
+            .name,
         "snapshot_unreadable"
     );
     let invalid_roll = Fixture {
@@ -242,6 +251,6 @@ fn native_counter_must_fit_the_file_before_document_validation() {
         "Opn 7 preserves every Document finding"
     );
     assert!(
-        matches!(&mixed.findings[0].cause, verity_record::InTheWay::Findings(findings) if findings.len() == 2)
+        matches!(&mixed.findings[0].refusal.cause, verity_record::InTheWay::Findings(findings) if findings.len() == 2)
     );
 }

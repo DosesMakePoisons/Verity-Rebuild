@@ -271,7 +271,7 @@ fn the_first_record_must_be_a_roll() {
     fs::write(folder.path(), [&ATLAS[..132], &record].concat()).expect("write joined change");
     let failure = open_file(&folder.path()).expect_err("no first roll");
     let report = failure.report.expect("opening evidence");
-    assert_eq!(report.findings[0].name, "not_by_the_rules");
+    assert_eq!(report.findings[0].refusal.name, "not_by_the_rules");
 }
 
 // Opn 2 and 8 require the next record number even across an opaque part.
@@ -283,5 +283,5 @@ fn the_missing_header_names_the_roll_after_an_opaque_part() {
     fs::write(folder.path(), [&opaque[..], &ATLAS[132..]].concat()).expect("write header gap");
     let view = open_file(&folder.path()).expect("roll and snapshot");
     let gap = &view.report.findings[0];
-    assert_eq!((gap.name, gap.after), ("header_unsound", Some(1)));
+    assert_eq!((gap.refusal.name, gap.after), ("header_unsound", Some(1)));
 }

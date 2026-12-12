@@ -136,7 +136,7 @@ fn asset_evidence_deduplicates_per_fingerprint_and_preserves_distinct_losses() {
         assert!(view.asset_bytes(another).is_err());
         assert_eq!(view.report.findings.len(), 2);
         assert_eq!(
-            view.report.findings[1].cause,
+            view.report.findings[1].refusal.cause,
             InTheWay::Fingerprint(another)
         );
     }
@@ -154,8 +154,11 @@ fn filed_reports_preserve_error_extent_and_contract_sentence() {
         let r = e.report.expect(case);
         assert_eq!(r.findings.len(), 1);
         let f = &r.findings[0];
-        assert_eq!((f.name, f.offset, f.byte_count), ("header_unsound", 0, end));
-        assert_eq!(f.sentence, "The start of this file is damaged.");
+        assert_eq!(
+            (f.refusal.name, f.offset, f.byte_count),
+            ("header_unsound", 0, end)
+        );
+        assert_eq!(f.refusal.sentence, "The start of this file is damaged.");
     }
     for (case, sentence) in [
         (
@@ -180,11 +183,8 @@ fn filed_reports_preserve_error_extent_and_contract_sentence() {
             err.refusal.sentence,
             "The document in this file cannot be built."
         );
-        assert_eq!(
-            err.report.expect(case).findings[0].sentence,
-            sentence,
-            "{case}"
-        );
+        let report = err.report.expect(case);
+        assert_eq!(report.findings[0].refusal.sentence, sentence, "{case}");
     }
     for (case, message) in [
         (
@@ -200,7 +200,7 @@ fn filed_reports_preserve_error_extent_and_contract_sentence() {
             "A change in this file does not follow from the one before it.",
         ),
     ] {
-        assert_eq!(inspect(case).report.findings[0].sentence, message);
+        assert_eq!(inspect(case).report.findings[0].refusal.sentence, message);
     }
 }
 #[test]
@@ -222,10 +222,14 @@ fn entry_checks_preserve_timestamp_and_reject_bad_actor_reason_or_roll() {
     ] {
         let r = report(case);
         assert_eq!(r.state_at, None, "{case}");
-        assert_eq!(r.findings[0].name, "snapshot_unreadable", "{case}");
+        assert_eq!(r.findings[0].refusal.name, "snapshot_unreadable", "{case}");
     }
     for case in ["bad-roll-id", "bad-roll-maker"] {
-        assert_eq!(report(case).findings[0].name, "not_by_the_rules", "{case}");
+        assert_eq!(
+            report(case).findings[0].refusal.name,
+            "not_by_the_rules",
+            "{case}"
+        );
     }
     for case in [
         "snapshot-bad-reason",
@@ -236,7 +240,7 @@ fn entry_checks_preserve_timestamp_and_reject_bad_actor_reason_or_roll() {
         "untyped-snapshot-row",
     ] {
         let r = report(case);
-        assert_eq!(r.findings[0].name, "unsound_run", "{case}");
+        assert_eq!(r.findings[0].refusal.name, "unsound_run", "{case}");
         assert_eq!(r.verified_end, 379, "{case}");
         assert_eq!(r.last_joined.expect(case).number, 1, "{case}");
     }
@@ -287,7 +291,7 @@ fn framing_and_versions_are_decided_from_the_verified_prefix() {
     assert_eq!(inspect("empty-opaque").coverage, Coverage::Current);
     let mark = inspect("malformed-mark");
     assert_eq!(mark.coverage, Coverage::Prefix);
-    assert_eq!(mark.report.findings[0].name, "unsound_run");
+    assert_eq!(mark.report.findings[0].refusal.name, "unsound_run");
     assert_eq!(mark.report.verified_end, 1337);
 }
 #[test]
@@ -322,7 +326,7 @@ fn malformed_nested_write_ends_physical_verification_at_the_snapshot() {
     assert_eq!(view.coverage, Coverage::Prefix);
     assert_eq!(view.report.verified_end, 1337);
     assert_eq!(view.report.last_joined.expect("snapshot").number, 2);
-    assert_eq!(view.report.findings[0].name, "unsound_run");
+    assert_eq!(view.report.findings[0].refusal.name, "unsound_run");
 }
 
 #[path = "publication_and_fields.rs"]

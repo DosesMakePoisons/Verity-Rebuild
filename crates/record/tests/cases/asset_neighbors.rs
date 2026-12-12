@@ -2,7 +2,7 @@
 //! Used by: the public Change replay tests.
 use super::{ATLAS, Folder, Group, Whole, asset, change, fingerprint, part, row};
 use std::{fs, io::Read};
-use verity_record::{Coverage, FileFinding, InTheWay, Inspection, open_file};
+use verity_record::{Coverage, FileFinding, FileRefusal, InTheWay, Inspection, open_file};
 
 const ORIGINAL: &[u8] = b"other file";
 
@@ -21,14 +21,16 @@ fn missing(
     (before, after): (Option<u64>, Option<u64>),
 ) -> FileFinding {
     FileFinding {
-        part: "record",
-        name: "asset_bytes_missing",
-        sentence: "The bytes of a picture or font are lost or wrong.",
+        refusal: FileRefusal {
+            cause: InTheWay::Fingerprint(fingerprint(ORIGINAL)),
+            part: "record",
+            name: "asset_bytes_missing",
+            sentence: "The bytes of a picture or font are lost or wrong.",
+        },
         offset: u64::try_from(offset).expect("asset offset"),
         byte_count: u64::try_from(bytes).expect("asset extent"),
         before,
         after,
-        cause: InTheWay::Fingerprint(fingerprint(ORIGINAL)),
     }
 }
 
@@ -36,10 +38,10 @@ fn check_failed_lookup(view: &mut Inspection, expected: &FileFinding) {
     let failure = view
         .asset_bytes(fingerprint(ORIGINAL))
         .expect_err("no intact copy");
-    assert_eq!(failure.refusal.part, expected.part);
-    assert_eq!(failure.refusal.name, expected.name);
-    assert_eq!(failure.refusal.sentence, expected.sentence);
-    assert_eq!(failure.refusal.cause, expected.cause);
+    assert_eq!(failure.refusal.part, expected.refusal.part);
+    assert_eq!(failure.refusal.name, expected.refusal.name);
+    assert_eq!(failure.refusal.sentence, expected.refusal.sentence);
+    assert_eq!(failure.refusal.cause, expected.refusal.cause);
     assert_eq!(view.report.findings, std::slice::from_ref(expected));
     assert_eq!(failure.report.as_deref(), Some(&view.report));
     assert!(view.report.warning.is_none());

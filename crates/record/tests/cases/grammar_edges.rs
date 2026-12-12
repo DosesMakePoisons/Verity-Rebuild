@@ -40,7 +40,7 @@ fn check_joined(tail: &[u8], applied: bool, findings: &[&str]) {
         view.report
             .findings
             .iter()
-            .map(|f| f.name)
+            .map(|f| f.refusal.name)
             .collect::<Vec<_>>(),
         findings
     );
@@ -285,7 +285,7 @@ fn undo_target_is_positive_and_strictly_before_its_record() {
             .report
             .findings
             .iter()
-            .map(|f| (f.name, f.offset, f.byte_count))
+            .map(|f| (f.refusal.name, f.offset, f.byte_count))
             .collect();
         let bad = vec![(
             "unsound_run",

@@ -141,7 +141,7 @@ fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Resul
             view.report
                 .findings
                 .iter()
-                .map(|f| f.name)
+                .map(|f| f.refusal.name)
                 .collect::<Vec<_>>(),
             ["unsound_run"]
         );
@@ -151,7 +151,7 @@ fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Resul
             .report
             .findings
             .iter()
-            .map(|f| (f.offset, f.name))
+            .map(|f| (f.offset, f.refusal.name))
             .collect();
         assert_eq!(
             ordered,

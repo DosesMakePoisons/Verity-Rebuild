@@ -117,7 +117,7 @@ pub struct Position {
     pub number: Option<u64>,
 }
 /// Structured evidence accompanying the fixed diagnostic name.
-/// Used by: `FileFinding::cause`, `FileRefusal::cause`.
+/// Used by: `FileRefusal::cause`, `append::judge`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InTheWay {
     /// No further information.
@@ -192,15 +192,9 @@ pub enum InTheWay {
 /// Used by: `Report::findings`, `native_file::diagnostic::evidence`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileFinding {
-    /// Originating part.
-    /// Used by: `native_file::diagnostic::evidence`.
-    pub part: &'static str,
-    /// Stable diagnostic.
-    /// Used by: `native_file::diagnostic::evidence`.
-    pub name: &'static str,
-    /// User-facing description.
-    /// Used by: `native_file::diagnostic::evidence`.
-    pub sentence: &'static str,
+    /// The same diagnostic returned when the operation has to stop.
+    /// Used by: `Evidence::recovery_warning`, `native_file::diagnostic::evidence`.
+    pub refusal: FileRefusal,
     /// Start byte.
     /// Used by: `native_file::reports::finding`.
     pub offset: u64,
@@ -213,9 +207,6 @@ pub struct FileFinding {
     /// Following record if known.
     /// Used by: `tests/cases/physical.rs`.
     pub after: Option<u64>,
-    /// Typed details.
-    /// Used by: `native_file::diagnostic::evidence`.
-    pub cause: InTheWay,
 }
 /// Evidence accumulated during inspection.
 /// Used by: `Inspection::report`, `RecordError::reported`.
@@ -243,7 +234,7 @@ pub struct Report {
     /// Used by: `write::recovery`.
     pub warning: Option<String>,
 }
-/// Refusal returned at a file boundary.
+/// The four fields of Gen 3, shared by a refusal and a finding.
 /// Used by: `RecordError::record`, `native_file::diagnostic::refusal`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileRefusal {
@@ -259,6 +250,17 @@ pub struct FileRefusal {
     /// Typed details.
     /// Used by: `native_file::diagnostic::refusal`.
     pub cause: InTheWay,
+}
+impl FileRefusal {
+    /// Pair the fixed name and sentence at the point a diagnostic leaves Record.
+    fn record(name: RecordRefusal, cause: InTheWay) -> Self {
+        Self {
+            part: "record",
+            name: name.name(),
+            sentence: name.sentence(),
+            cause,
+        }
+    }
 }
 /// A Record operation failed. File operations also retain any available recovery evidence.
 /// Used by: `open_document`, `create_new`, `open_file`, `Inspection::asset_bytes`, `append_title`.
@@ -298,12 +300,7 @@ impl RecordError {
         failure
     }
     pub(crate) fn record(name: RecordRefusal, cause: InTheWay) -> Self {
-        Self::new(FileRefusal {
-            part: "record",
-            name: name.name(),
-            sentence: name.sentence(),
-            cause,
-        })
+        Self::new(FileRefusal::record(name, cause))
     }
     pub(crate) fn reported(mut self, report: &Report) -> Self {
         self.report = Some(Box::new(report.clone()));
@@ -339,13 +336,10 @@ pub(crate) fn finding(
     cause: InTheWay,
 ) -> FileFinding {
     FileFinding {
-        part: "record",
-        name: name.name(),
-        sentence: name.sentence(),
+        refusal: FileRefusal::record(name, cause),
         offset: extent.0,
         byte_count: extent.1,
         before: neighbors.0,
         after: neighbors.1,
-        cause,
     }
 }

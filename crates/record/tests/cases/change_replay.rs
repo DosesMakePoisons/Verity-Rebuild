@@ -55,7 +55,7 @@ fn read(bytes: &[u8], (state, joined, ceiling): (u64, u64, u64), issue: Option<&
     );
     assert_eq!(report.last_joined.expect("joined").number, joined);
     assert_eq!(view.document.snapshot().counter, ceiling);
-    assert_eq!(report.findings.first().map(|f| f.name), issue);
+    assert_eq!(report.findings.first().map(|f| f.refusal.name), issue);
     assert_eq!(report.findings.len(), usize::from(issue.is_some()));
     if let Some(warning) = &report.warning {
         assert!(warning.contains("unverified"));
@@ -267,7 +267,7 @@ fn duplicate_names_bad_types_and_empty_unknown_owners_are_distinguished() {
     let data = change(ATLAS, 3, vec![made(3), reserved], vec![]);
     let view = read(&data, (2, 3, 2), Some("field_not_supported"));
     assert_eq!(
-        view.report.findings[0].cause,
+        view.report.findings[0].refusal.cause,
         InTheWay::Field {
             row: 1,
             kind: 2,

@@ -39,7 +39,7 @@ fn missing_header_reopens_joined_records_with_a_warning() {
     };
     assert_eq!(
         (
-            finding.name,
+            finding.refusal.name,
             finding.offset,
             finding.byte_count,
             finding.before,
@@ -63,7 +63,7 @@ fn opaque_first_part_and_damaged_header_have_distinct_extents() {
             unreachable!("one header finding")
         };
         assert_eq!(
-            (f.name, f.offset, f.byte_count),
+            (f.refusal.name, f.offset, f.byte_count),
             ("header_unsound", 0, length)
         );
         assert!(report.warning.is_some());
@@ -90,7 +90,7 @@ fn check_unsound(tail: &[u8]) {
         unreachable!("one bad extent")
     };
     assert_eq!(
-        (f.name, f.offset, f.byte_count),
+        (f.refusal.name, f.offset, f.byte_count),
         (
             "unsound_run",
             1337,
@@ -220,7 +220,7 @@ fn all_write_shapes_and_metadata_can_join_without_applying() {
         view.report
             .findings
             .iter()
-            .map(|f| f.name)
+            .map(|f| f.refusal.name)
             .collect::<Vec<_>>(),
         ["state_broken"]
     );
@@ -288,7 +288,10 @@ fn list_neighbors_touch_at_both_endpoints_before_owner_fit() {
         assert_eq!(r.state_at, Some(view.starting_snapshot), "{label}");
         assert_eq!(r.verified_end, r.captured_len, "{label}");
         assert_eq!(
-            r.findings.iter().map(|f| f.name).collect::<Vec<_>>(),
+            r.findings
+                .iter()
+                .map(|f| f.refusal.name)
+                .collect::<Vec<_>>(),
             [expected],
             "{label}"
         );

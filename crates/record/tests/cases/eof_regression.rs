@@ -41,7 +41,7 @@ fn check_single_byte(folder: &Path) -> io::Result<()> {
         ));
     };
     assert_eq!(
-        (finding.name, finding.offset, finding.byte_count),
+        (finding.refusal.name, finding.offset, finding.byte_count),
         ("header_unsound", 0, 1)
     );
     fs::write(folder.join("verified"), [])

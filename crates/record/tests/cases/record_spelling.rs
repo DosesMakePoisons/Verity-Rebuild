@@ -22,6 +22,6 @@ fn an_empty_list_instead_of_a_write_does_not_extend_the_verified_chain() {
         view.report
             .findings
             .iter()
-            .any(|f| f.name == "unsound_run" && f.offset == 1337 && f.byte_count == 234)
+            .any(|f| f.refusal.name == "unsound_run" && f.offset == 1337 && f.byte_count == 234)
     );
 }

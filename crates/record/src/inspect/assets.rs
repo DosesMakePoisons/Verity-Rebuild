@@ -70,7 +70,12 @@ impl Inspection {
     }
     pub(super) fn missing(&mut self, hash: Fingerprint) {
         let cause = InTheWay::Fingerprint(hash);
-        if self.report.findings.iter().any(|f| f.cause == cause) {
+        if self
+            .report
+            .findings
+            .iter()
+            .any(|f| f.refusal.cause == cause)
+        {
             return;
         }
         let part = self.assets.get(&hash).and_then(|p| p.last());

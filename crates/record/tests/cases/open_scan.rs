@@ -27,7 +27,11 @@ fn check_damaged_header(report: &Report) {
     assert!(report.first_unapplied.is_none());
     assert_eq!(report.state_at.map(|h| h.number), Some(2), "{report:?}");
     assert_eq!(report.last_joined.map(|h| h.number), Some(2));
-    let found: Vec<_> = report.findings.iter().map(|f| (f.name, f.offset)).collect();
+    let found: Vec<_> = report
+        .findings
+        .iter()
+        .map(|f| (f.refusal.name, f.offset))
+        .collect();
     assert_eq!(found, [("header_unsound", 0)]);
 }
 
@@ -159,7 +163,7 @@ fn rescanning_foreign_version_keeps_the_reconstructed_header_seal() {
         let findings = report
             .findings
             .iter()
-            .map(|f| (f.name, f.offset, f.byte_count, f.after))
+            .map(|f| (f.refusal.name, f.offset, f.byte_count, f.after))
             .collect::<Vec<_>>();
         assert_eq!(
             findings,
@@ -197,7 +201,7 @@ fn non_records_end_ranges_but_allow_later_record_neighbors() {
         let gaps = report
             .findings
             .iter()
-            .map(|f| (f.name, f.offset, f.byte_count, f.before, f.after))
+            .map(|f| (f.refusal.name, f.offset, f.byte_count, f.before, f.after))
             .collect::<Vec<_>>();
         assert_eq!(
             gaps,
@@ -245,7 +249,7 @@ fn replay_can_pass_damage_without_verifying_the_gap() {
             assert_eq!(r.findings.len(), 1);
             let gap = &r.findings[0];
             assert_eq!(
-                (gap.name, gap.offset, gap.byte_count),
+                (gap.refusal.name, gap.offset, gap.byte_count),
                 ("unsound_run", offset, length)
             );
             assert_eq!((gap.before, gap.after), (before, Some(after)));
@@ -329,7 +333,7 @@ fn a_gap_before_a_break_does_not_hide_the_break() {
     assert_eq!(r.last_joined.expect("snapshot").number, 2);
     let stop = r.first_unapplied.expect("break");
     assert_eq!((stop.offset, stop.number), (1340, Some(3)));
-    let names: Vec<_> = r.findings.iter().map(|f| f.name).collect();
+    let names: Vec<_> = r.findings.iter().map(|f| f.refusal.name).collect();
     assert_eq!(names, ["unsound_run", "does_not_join"]);
 }
 

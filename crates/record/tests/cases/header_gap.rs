@@ -10,7 +10,7 @@ use verity_record::{FileFinding, open_file};
 fn missing_header(findings: &[FileFinding]) -> bool {
     findings
         .iter()
-        .any(|f| f.name == "header_unsound" && f.offset == 0 && f.byte_count == 0)
+        .any(|f| f.refusal.name == "header_unsound" && f.offset == 0 && f.byte_count == 0)
 }
 #[test]
 fn missing_header_with_no_project_supplies_evidence_on_the_refusal() {
@@ -52,7 +52,7 @@ fn absent_or_damaged_header_keeps_a_later_title_inspection_only() {
         assert_eq!(r.findings.len(), 1);
         let f = &r.findings[0];
         assert_eq!(
-            (f.name, f.offset, f.byte_count),
+            (f.refusal.name, f.offset, f.byte_count),
             ("header_unsound", 0, length)
         );
         assert_eq!(view.unsupported.expect("boundary").head.number, 3);

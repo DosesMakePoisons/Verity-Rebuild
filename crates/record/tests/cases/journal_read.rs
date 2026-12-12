@@ -140,7 +140,7 @@ fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     assert_eq!(report.last_joined.expect("physical head").number, 4);
     assert_eq!((report.captured_len, report.verified_end), (2122, 2122));
     assert_eq!(
-        (f.name, f.offset, f.byte_count, f.before, f.after),
+        (f.refusal.name, f.offset, f.byte_count, f.before, f.after),
         (
             "does_not_fit",
             1337,
@@ -150,10 +150,13 @@ fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
         )
     );
     assert_eq!(
-        f.cause,
+        f.refusal.cause,
         InTheWay::Document(Refusal::DoesNotFit(Identity::PROJECT))
     );
-    assert_eq!(f.sentence, "A change here does not fit the document.");
+    assert_eq!(
+        f.refusal.sentence,
+        "A change here does not fit the document."
+    );
     assert!(
         report
             .warning
@@ -194,7 +197,7 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
         assert_eq!(report.state_at, report.last_joined);
         stopped(report, offset, None);
         assert_eq!(
-            (f.name, f.offset, f.byte_count, f.before, f.after),
+            (f.refusal.name, f.offset, f.byte_count, f.before, f.after),
             ("unsound_run", offset, count, Some(head), None)
         );
         assert_eq!(view.document, expected(title));
@@ -223,7 +226,7 @@ fn two_writes_fail_together_and_later_parts_still_join() {
         unreachable!("one misfit")
     };
     assert_eq!(
-        (f.name, f.offset, f.before, f.after),
+        (f.refusal.name, f.offset, f.before, f.after),
         ("does_not_fit", 1726, Some(3), Some(5))
     );
 }
@@ -235,7 +238,7 @@ fn wrong_predecessor_is_a_zero_byte_break_before_record_three() {
         unreachable!("one break")
     };
     assert_eq!(
-        (f.name, f.offset, f.byte_count, f.before, f.after),
+        (f.refusal.name, f.offset, f.byte_count, f.before, f.after),
         ("does_not_join", 1337, 0, Some(2), Some(3))
     );
     stopped(report, 1337, Some(3));
@@ -323,7 +326,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
             unreachable!("one rejected record")
         };
         assert_eq!(
-            (f.name, f.offset, f.byte_count),
+            (f.refusal.name, f.offset, f.byte_count),
             (problem, 1337, report.captured_len.saturating_sub(1337))
         );
         assert_eq!(report.last_joined.expect("physical head").number, 3);
@@ -334,15 +337,15 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
         assert!(view.unsupported.is_none());
         if problem == "state_broken" {
             assert_eq!(
-                f.sentence,
+                f.refusal.sentence,
                 "A change in this file would have left the document broken."
             );
             assert!(
-                matches!(&f.cause, InTheWay::Findings(items) if matches!(items.as_slice(), [item] if item.kind == Broken::CharacterNotAllowed && item.things == [Identity::PROJECT]))
+                matches!(&f.refusal.cause, InTheWay::Findings(items) if matches!(items.as_slice(), [item] if item.kind == Broken::CharacterNotAllowed && item.things == [Identity::PROJECT]))
             );
         } else {
             assert_eq!(
-                f.sentence,
+                f.refusal.sentence,
                 "A change in this file breaks Verity's rules and was not used."
             );
         }

@@ -33,10 +33,10 @@ pub(super) fn refusal(file: &FileRefusal) -> Notice<'_> {
 
 pub(super) fn evidence(finding: &FileFinding) -> (Notice<'_>, u64) {
     let note = Notice {
-        part: finding.part,
-        name: finding.name,
-        sentence: finding.sentence,
-        cause: detail(&finding.cause),
+        part: finding.refusal.part,
+        name: finding.refusal.name,
+        sentence: finding.refusal.sentence,
+        cause: detail(&finding.refusal.cause),
     };
     (note, finding.byte_count)
 }
