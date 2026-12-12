@@ -250,6 +250,114 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn scale_to_length`
 - `pub fn round`
 
+## crates/record/src/append.rs
+
+- `pub fn append_title`
+
+## crates/record/src/append_probe.rs
+
+- `pub struct AppendProbe`
+- `pub fn with_append_probe<T>`
+
+## crates/record/src/append_types.rs
+
+- `pub struct TitleEdit`
+- `pub enum SourceName`
+- `pub enum PilotBoundary`
+- `pub struct CheckedState`
+- `pub enum AppendOutcome`
+- `pub struct AttemptedAppend`
+- `pub struct StorageError`
+- `pub struct AppendFailure`
+
+## crates/record/src/asset_stream.rs
+
+- `pub struct AssetBytes<'a>`
+
+## crates/record/src/changes.rs
+
+- `pub struct ChangeInspection`
+- `pub fn inspect_changes`
+
+## crates/record/src/digest.rs
+
+- `pub fn fingerprint`
+
+## crates/record/src/export.rs
+
+- `pub fn document_fields`
+
+## crates/record/src/faults.rs
+
+- `pub enum IoPoint`
+- `pub struct IoFault`
+- `pub fn with_io_faults<T>`
+- `pub use active::{IoFault, with_io_faults}`
+
+## crates/record/src/fields.rs
+
+- `pub struct DocumentFields`
+- `pub enum FieldValue`
+- `pub enum FieldGroup`
+- `pub enum RecordError`
+
+## crates/record/src/inspect/assets.rs
+
+- `pub use crate::asset_stream::AssetBytes`
+- `pub fn asset_bytes`
+
+## crates/record/src/inspect.rs
+
+- `pub use assets::AssetBytes`
+- `pub struct Inspection`
+- `pub fn inspect_first_file`
+
+## crates/record/src/journal.rs
+
+- `pub struct JournalInspection`
+- `pub struct AppliedTitle`
+- `pub struct UnsupportedRecord`
+- `pub fn inspect_journal`
+
+## crates/record/src/lib.rs
+
+- `pub use append::append_title`
+- `pub use append_types::{`
+- `pub mod test_support`
+- `pub use crate::append_probe::{AppendProbe, with_append_probe}`
+- `pub use crate::faults::{IoFault, IoPoint, with_io_faults}`
+- `pub use changes::{ChangeInspection, inspect_changes}`
+- `pub use digest::fingerprint`
+- `pub use export::document_fields`
+- `pub use fields::{DocumentFields, FieldGroup, FieldValue, RecordError}`
+- `pub use inspect::{AssetBytes, Inspection, inspect_first_file}`
+- `pub use journal::{AppliedTitle, JournalInspection, UnsupportedRecord, inspect_journal}`
+- `pub use project::open_document`
+- `pub use types::{`
+- `pub use write::create_new`
+
+## crates/record/src/project.rs
+
+- `pub fn open_document`
+
+## crates/record/src/types.rs
+
+- `pub enum ActorKind`
+- `pub struct Actor`
+- `pub struct Head`
+- `pub struct Created`
+- `pub enum Coverage`
+- `pub struct Position`
+- `pub enum Cause`
+- `pub struct FileFinding`
+- `pub struct Report`
+- `pub struct FileRefusal`
+- `pub struct FileFailure`
+
+## crates/record/src/write.rs
+
+- `pub fn create_new`
+
 ## xtask/src/budget.rs
 
 - `pub fn budget`

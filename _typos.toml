@@ -9,6 +9,8 @@ extend-exclude = ["/target"]
 # file, a test and a search word. Each is matched whole, so the words stay typos elsewhere.
 [default]
 extend-ignore-re = [
+    # French docket name in the independent Record foundation fixture.
+    '"Amont"',
     "FALS-BROWSER\\.md",
     "an_applys_geometry_\\w+",
     "wrap, rotat, turn",

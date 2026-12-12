@@ -14,5 +14,13 @@ name = "verity-numbers"
 version = "0.0.0"
 
 [[package]]
+name = "verity-record"
+version = "0.0.0"
+dependencies = [
+ "verity-document",
+ "verity-numbers",
+]
+
+[[package]]
 name = "xtask"
 version = "0.0.0"

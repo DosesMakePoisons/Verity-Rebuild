@@ -1,0 +1,86 @@
+//! Verified access to original asset bytes in one captured file.
+//! Used by: Record's inspection path and callers reading saved assets.
+use super::Inspection;
+use crate::types::finding;
+use crate::{Cause, FileFailure, wire};
+use std::collections::BTreeMap;
+use std::io::{Seek, SeekFrom};
+
+pub use crate::asset_stream::AssetBytes;
+
+type Sides = (Option<u64>, Option<u64>);
+
+/// The Change reader locates a failed lookup at the last copy, or EOF if none exists.
+/// Keep only the latest pair for each fingerprint, even on a long journal.
+#[derive(Debug, Default)]
+pub(super) struct Neighbors {
+    preceding: Option<u64>,
+    pending: Vec<[u8; 32]>,
+    copies: BTreeMap<[u8; 32], Sides>,
+}
+
+impl Neighbors {
+    pub(super) fn asset(&mut self, hash: [u8; 32]) {
+        self.copies.insert(hash, (self.preceding, None));
+        self.pending.push(hash);
+    }
+
+    pub(super) fn record(&mut self, number: u64) {
+        for hash in self.pending.drain(..) {
+            self.copies.insert(hash, (self.preceding, Some(number)));
+        }
+        self.preceding = Some(number);
+    }
+
+    fn sides(&self, hash: &[u8; 32]) -> Sides {
+        self.copies
+            .get(hash)
+            .copied()
+            .unwrap_or((self.preceding, None))
+    }
+}
+
+impl Inspection {
+    /// Finds the newest verified copy of these original bytes and reads only its captured extent.
+    /// # Errors
+    /// Records missing or corrupt copies, or preserves an I/O error within the captured extent.
+    /// Used by: `native_file::assets::read_asset`.
+    pub fn asset_bytes(&mut self, hash: [u8; 32]) -> Result<AssetBytes<'_>, FileFailure> {
+        let copies = self.assets.get(&hash).map_or(&[][..], Vec::as_slice);
+        if let Some(verified) = wire::verified_copy(&mut self.file, copies, hash)
+            .map_err(|e| FileFailure::read(e).reported(&self.report))?
+        {
+            self.file
+                .seek(SeekFrom::Start(verified.part.body))
+                .map_err(FileFailure::read)?;
+            return Ok(AssetBytes::new(
+                &mut self.file,
+                verified.part.length,
+                verified.chunks,
+            ));
+        }
+        self.missing(hash);
+        Err(
+            FileFailure::record("asset_bytes_missing", Cause::Fingerprint(hash))
+                .reported(&self.report),
+        )
+    }
+    pub(super) fn missing(&mut self, hash: [u8; 32]) {
+        let cause = Cause::Fingerprint(hash);
+        if self.report.findings.iter().any(|f| f.cause == cause) {
+            return;
+        }
+        let part = self.assets.get(&hash).and_then(|p| p.last());
+        let offset = part.map_or(self.report.captured_len, |p| p.offset);
+        let len = part.map_or(0, |p| p.end.saturating_sub(p.offset));
+        let findings = &mut self.report.findings;
+        let (position, sides) = if let Some(neighbors) = &self.asset_neighbors {
+            let position = findings.partition_point(|f| f.offset <= offset);
+            (position, neighbors.sides(&hash))
+        } else {
+            (findings.len(), (None, None))
+        };
+        let entry = finding("asset_bytes_missing", (offset, len), sides, cause);
+        findings.insert(position, entry);
+    }
+}

@@ -1,0 +1,356 @@
+//! Typed projection of raw row occurrences. Semantic checks belong to Document.
+//! Used by: native snapshot inspection and the public field interface.
+use crate::{DocumentFields, FieldGroup, FieldValue, RecordError};
+use verity_document::{
+    BaseStyle, DocketFacts, Document, Facing, Identity, Own, PageFacts, PageFormat, PageSize,
+    ProjectFacts, Row, Snapshot,
+};
+mod values;
+pub(crate) use values::id;
+use values::{flag, formats, length, optional_id};
+
+#[derive(Debug, Copy, Clone)]
+enum Fixed {
+    Anchor,
+    Description,
+    Extensions,
+    Link,
+    Identities,
+    Reading,
+}
+impl Fixed {
+    fn is_empty(self, value: &FieldValue) -> Option<bool> {
+        match self {
+            Self::Anchor => (*value == FieldValue::Nothing)
+                .then_some(true)
+                .or_else(|| value.text().map(|_| false)),
+            Self::Description => Some(value.text()?.is_empty()),
+            Self::Link => Some(optional_id(value)?.is_none()),
+            Self::Identities => {
+                let list = value.list()?;
+                list.iter()
+                    .all(|v| id(v).is_some())
+                    .then_some(list.is_empty())
+            }
+            Self::Reading => {
+                let list = value.list()?;
+                list.iter().all(is_reading_item).then_some(list.is_empty())
+            }
+            Self::Extensions => {
+                let list = value.list()?;
+                list.iter().all(is_extension).then_some(list.is_empty())
+            }
+        }
+    }
+}
+fn is_extension(value: &FieldValue) -> bool {
+    matches!(value.group(),Some([package,name,data]) if package.text().is_some() && name.text().is_some() && data.bytes().is_some())
+}
+pub(crate) fn is_reading_item(value: &FieldValue) -> bool {
+    matches!(value.group(),Some([target,after]) if id(target).is_some() && optional_id(after).is_some())
+}
+
+#[derive(Debug)]
+pub(crate) enum Projection {
+    Physical,
+    Foundation,
+    Saved(Option<Populated>),
+}
+
+#[derive(Debug)]
+pub(crate) struct Populated {
+    row: usize,
+    kind: u8,
+    group: FieldGroup,
+    slot: usize,
+}
+impl Populated {
+    pub(crate) fn error(self) -> RecordError {
+        let Self {
+            row,
+            kind,
+            group,
+            slot,
+        } = self;
+        RecordError::FieldNotSupported {
+            row,
+            kind,
+            group,
+            slot,
+        }
+    }
+}
+impl Projection {
+    fn populated(&mut self, field: Populated) -> Result<(), RecordError> {
+        match self {
+            Self::Physical => Ok(()),
+            Self::Foundation => Err(field.error()),
+            Self::Saved(first) => {
+                first.get_or_insert(field);
+                Ok(())
+            }
+        }
+    }
+}
+
+pub(crate) fn project_facts(own: &[FieldValue]) -> Option<ProjectFacts> {
+    let [title, author, language, _] = own else {
+        return None;
+    };
+    Some(ProjectFacts {
+        title: title.text()?.to_owned(),
+        author: author.text()?.to_owned(),
+        language: language.text()?.to_owned(),
+    })
+}
+
+#[derive(Debug)]
+struct InputRow<'a> {
+    mode: &'a mut Projection,
+    index: usize,
+    kind: u8,
+    own: &'a [FieldValue],
+    lists: &'a [FieldValue],
+}
+impl InputRow<'_> {
+    fn malformed(&self) -> RecordError {
+        RecordError::MalformedField { row: self.index }
+    }
+    fn fixed(&mut self, group: FieldGroup, slot: usize, shape: Fixed) -> Result<(), RecordError> {
+        let items = match group {
+            FieldGroup::Own => self.own,
+            FieldGroup::Lists => self.lists,
+        };
+        let empty = items
+            .get(slot.saturating_sub(1))
+            .and_then(|v| shape.is_empty(v))
+            .ok_or_else(|| self.malformed())?;
+        if empty {
+            Ok(())
+        } else {
+            self.mode.populated(Populated {
+                row: self.index,
+                kind: self.kind,
+                group,
+                slot,
+            })
+        }
+    }
+    fn check_own(&mut self) -> Result<(), RecordError> {
+        let own_count = match self.kind {
+            1 => 4,
+            2 | 3 => 6,
+            4 => 8,
+            5..=7 => 5,
+            _ => return Err(self.malformed()),
+        };
+        if self.own.len() != own_count {
+            return Err(self.malformed());
+        }
+        if self.kind == 1 {
+            return self.fixed(FieldGroup::Own, 4, Fixed::Extensions);
+        }
+        match self.kind {
+            3 => self.fixed(FieldGroup::Own, 2, Fixed::Link)?,
+            4 => {
+                self.fixed(FieldGroup::Own, 3, Fixed::Link)?;
+                self.fixed(FieldGroup::Own, 5, Fixed::Identities)?;
+            }
+            _ => {}
+        }
+        for (slot, shape) in (own_count.saturating_sub(2)..).zip([
+            Fixed::Anchor,
+            Fixed::Description,
+            Fixed::Extensions,
+        ]) {
+            self.fixed(FieldGroup::Own, slot, shape)?;
+        }
+        Ok(())
+    }
+    fn check_lists(&mut self) -> Result<(), RecordError> {
+        let count = match self.kind {
+            1 | 4 => 1,
+            2 => 2,
+            _ => 0,
+        };
+        if self.lists.len() != count {
+            return Err(self.malformed());
+        }
+        match self.kind {
+            2 => self.fixed(FieldGroup::Lists, 2, Fixed::Reading),
+            4 => self.fixed(FieldGroup::Lists, 1, Fixed::Identities),
+            _ => Ok(()),
+        }
+    }
+    fn own(&self) -> Option<Own> {
+        Some(match (self.kind, self.own) {
+            (1, fields) => Own::Project(project_facts(fields)?),
+            (2, [name, facing, first, ..]) => Own::Docket(DocketFacts {
+                name: name.text()?.to_owned(),
+                facing: match facing.whole()? {
+                    1 => Facing::Single,
+                    2 => Facing::FirstRight,
+                    3 => Facing::FirstLeft,
+                    _ => return None,
+                },
+                first_number: u32::try_from(first.whole()?).ok()?,
+            }),
+            (3, [name, _, values, ..]) => Own::Style(BaseStyle {
+                name: name.text()?.to_owned(),
+                formats: formats(values)?,
+            }),
+            (4, [width, height, _, working, ..]) => Own::Page(PageFacts {
+                size: PageSize {
+                    width: length(width)?,
+                    height: length(height)?,
+                },
+                working: optional_id(working)?,
+            }),
+            (5, [hash, label, ..]) => Own::Asset {
+                fingerprint: hash.bytes()?.try_into().ok()?,
+                label: label.text()?.to_owned(),
+            },
+            (6, [asset, hidden, ..]) => Own::Original {
+                asset: id(asset)?,
+                hidden: flag(hidden)?,
+            },
+            (7, [original, border, ..]) => Own::Format {
+                original: optional_id(original)?,
+                definition: PageFormat {
+                    border_width: length(border)?,
+                },
+            },
+            _ => return None,
+        })
+    }
+}
+pub(crate) fn row(
+    index: usize,
+    value: &FieldValue,
+    mode: &mut Projection,
+) -> Result<Row, RecordError> {
+    let malformed = || RecordError::MalformedField { row: index };
+    let Some([identity, kind, own, lists]) = value.group() else {
+        return Err(malformed());
+    };
+    let mut input = InputRow {
+        index,
+        mode,
+        kind: kind
+            .whole()
+            .and_then(|n| u8::try_from(n).ok())
+            .ok_or_else(malformed)?,
+        own: own.group().ok_or_else(malformed)?,
+        lists: lists.list().ok_or_else(malformed)?,
+    };
+    input.check_own()?;
+    input.check_lists()?;
+    let order = if matches!(input.kind, 1 | 2) {
+        let items = input
+            .lists
+            .first()
+            .and_then(FieldValue::list)
+            .ok_or_else(malformed)?;
+        items
+            .iter()
+            .map(id)
+            .collect::<Option<Vec<_>>>()
+            .ok_or_else(malformed)?
+    } else {
+        Vec::new()
+    };
+    Ok(Row {
+        id: id(identity).ok_or_else(malformed)?,
+        own: input.own().ok_or_else(malformed)?,
+        order,
+    })
+}
+pub(crate) fn has_row_shape(value: &FieldValue) -> bool {
+    row(0, value, &mut Projection::Physical).is_ok()
+}
+pub(crate) fn saved_own(
+    index: usize,
+    kind: u8,
+    value: &FieldValue,
+    mode: &mut Projection,
+) -> Result<Own, RecordError> {
+    let mut input = InputRow {
+        index,
+        kind,
+        mode,
+        own: value
+            .group()
+            .ok_or(RecordError::MalformedField { row: index })?,
+        lists: &[],
+    };
+    input.check_own()?;
+    input.own().ok_or_else(|| input.malformed())
+}
+pub(crate) fn saved_run(
+    index: usize,
+    address: (u8, u8),
+    value: &FieldValue,
+    mode: &mut Projection,
+) -> Result<Vec<Identity>, RecordError> {
+    let (kind, slot) = address;
+    let malformed = || RecordError::MalformedField { row: index };
+    let shape = match (kind, slot) {
+        (1 | 2, 1) => {
+            return value
+                .list()
+                .ok_or_else(malformed)?
+                .iter()
+                .map(id)
+                .collect::<Option<Vec<_>>>()
+                .ok_or_else(malformed);
+        }
+        (2, 2) => Fixed::Reading,
+        (4, 1) => Fixed::Identities,
+        _ => return Err(malformed()),
+    };
+    let empty = shape.is_empty(value).ok_or_else(malformed)?;
+    if !empty {
+        mode.populated(Populated {
+            row: index,
+            kind,
+            group: FieldGroup::Lists,
+            slot: usize::from(slot),
+        })?;
+    }
+    Ok(Vec::new())
+}
+pub(crate) fn has_own_pair(earlier: &FieldValue, new: &FieldValue) -> bool {
+    let (Some(earlier), Some(new)) = (earlier.group(), new.group()) else {
+        return false;
+    };
+    // Rec 3 carries no kind on an own change. Both sides must have the same allocated shape.
+    (1..=7).any(|kind| {
+        [earlier, new].into_iter().all(|own| {
+            let mut row = InputRow {
+                mode: &mut Projection::Physical,
+                index: 0,
+                kind,
+                own,
+                lists: &[],
+            };
+            row.check_own().is_ok() && row.own().is_some()
+        })
+    })
+}
+/// Checks field shapes and passes every representable row and the raw ceiling to Document.
+/// # Errors
+/// Returns the first unrepresentable or unsupported field, or the complete Document findings.
+/// Used by: `snapshot::checked`, `tests/foundation/mod.rs`.
+pub fn open_document(fields: DocumentFields) -> Result<Document, RecordError> {
+    let rows = fields
+        .rows
+        .into_iter()
+        .enumerate()
+        .map(|(index, value)| row(index, &value, &mut Projection::Foundation))
+        .collect::<Result<_, _>>()?;
+    Document::open(Snapshot {
+        counter: fields.counter,
+        rows,
+    })
+    .map_err(RecordError::BrokenDocument)
+}

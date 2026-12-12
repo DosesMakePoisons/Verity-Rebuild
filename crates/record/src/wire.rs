@@ -1,0 +1,225 @@
+//! Big-endian self-delimiting Record items and physical part framing.
+//! Used by: native creation, inspection and version-prefix checks.
+use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::{FieldValue, fingerprint};
+use std::fs::File;
+use std::io::{self, Read, Seek, SeekFrom};
+pub(crate) const MARKER: [u8; 8] = [0x89, b'V', b'E', b'R', b'I', b'T', b'Y', 10];
+
+pub(crate) fn size(length: usize) -> u64 {
+    u64::try_from(length).unwrap_or(u64::MAX)
+}
+fn count(out: &mut Vec<u8>, len: usize) {
+    out.extend(size(len).to_be_bytes());
+}
+pub(crate) fn encode(value: &FieldValue, out: &mut Vec<u8>) {
+    match value {
+        Nothing => out.push(0),
+        Whole(n) => {
+            out.push(1);
+            out.extend(n.to_be_bytes());
+        }
+        Text(s) => {
+            out.push(3);
+            count(out, s.len());
+            out.extend(s.as_bytes());
+        }
+        Bytes(data) => {
+            out.push(4);
+            count(out, data.len());
+            out.extend(data);
+        }
+        List(items) | Group(items) => {
+            out.push(if matches!(value, List(_)) { 5 } else { 6 });
+            count(out, items.len());
+            for item in items {
+                encode(item, out);
+            }
+        }
+    }
+}
+pub(crate) fn header(project: &[u8; 32]) -> FieldValue {
+    Group(vec![
+        Text("Verity save".to_owned()),
+        Whole(1),
+        Bytes(project.to_vec()),
+    ])
+}
+pub(crate) fn append_part(out: &mut Vec<u8>, kind: u8, value: &FieldValue) -> [u8; 32] {
+    let mut body = Vec::new();
+    encode(value, &mut body);
+    let mut head = MARKER.to_vec();
+    head.push(kind);
+    count(&mut head, body.len());
+    let check = fingerprint(&head);
+    let seal = fingerprint(&body);
+    out.extend(head);
+    out.extend(check.iter().take(4));
+    out.extend(body);
+    out.extend(seal);
+    seal
+}
+
+fn unsigned(input: &mut &[u8]) -> Option<u64> {
+    Some(u64::from_be_bytes(input.split_off(..8)?.try_into().ok()?))
+}
+fn tag(input: &mut &[u8]) -> Option<u8> {
+    let (tag, rest) = input.split_first()?;
+    *input = rest;
+    Some(*tag)
+}
+fn item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
+    let tag = tag(input)?;
+    if tag == 0 {
+        return Some(Nothing);
+    }
+    let number = unsigned(input)?;
+    if tag == 1 {
+        return Some(Whole(i64::from_be_bytes(number.to_be_bytes())));
+    }
+    let amount = usize::try_from(i64::try_from(number).ok()?).ok()?;
+    match tag {
+        3 => Some(Text(
+            std::str::from_utf8(input.split_off(..amount)?)
+                .ok()?
+                .to_owned(),
+        )),
+        4 => Some(Bytes(input.split_off(..amount)?.to_vec())),
+        5 | 6 => {
+            // Every child needs a tag byte. Reject an impossible count before visiting any child.
+            if amount > input.len() {
+                return None;
+            }
+            let child_depth = depth.checked_sub(1)?;
+            let mut values = Vec::new();
+            for _ in 0..amount {
+                values.push(item(input, child_depth)?);
+            }
+            Some(if tag == 5 {
+                List(values)
+            } else {
+                Group(values)
+            })
+        }
+        _ => None,
+    }
+}
+pub(crate) fn decode(mut bytes: &[u8]) -> Option<FieldValue> {
+    let result = item(&mut bytes, 16)?;
+    bytes.is_empty().then_some(result)
+}
+pub(crate) fn prefix<const N: usize>(mut bytes: &[u8]) -> Option<[FieldValue; N]> {
+    if tag(&mut bytes)? != 6 {
+        return None;
+    }
+    let count = unsigned(&mut bytes)?;
+    if count < size(N) || i64::try_from(count).is_err() {
+        return None;
+    }
+    let mut fields = Vec::new();
+    for _ in 0..N {
+        fields.push(item(&mut bytes, 0)?);
+    }
+    fields.try_into().ok()
+}
+/// An extent already checked against the captured file length.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Part {
+    pub(crate) offset: u64,
+    pub(crate) body: u64,
+    pub(crate) length: u64,
+    pub(crate) end: u64,
+    pub(crate) kind: u8,
+    pub(crate) seal: [u8; 32],
+}
+pub(crate) fn part_at(
+    file: &mut (impl Read + Seek),
+    offset: u64,
+    extent: u64,
+) -> io::Result<Option<Part>> {
+    if extent.saturating_sub(offset) < 53 {
+        return Ok(None);
+    }
+    file.seek(SeekFrom::Start(offset))?;
+    let mut head = [0; 21];
+    crate::faults::reading(offset, 21)?;
+    file.read_exact(&mut head)?;
+    let (prefix, check) = head.split_at(17);
+    if !prefix.starts_with(&MARKER) || !fingerprint(prefix).starts_with(check) {
+        return Ok(None);
+    }
+    let Some([kind, length @ ..]) = prefix.get(8..) else {
+        return Ok(None);
+    };
+    let Ok(length) = <[u8; 8]>::try_from(length) else {
+        return Ok(None);
+    };
+    let length = u64::from_be_bytes(length);
+    let body = offset.saturating_add(21);
+    let Some(trailer) = body.checked_add(length) else {
+        return Ok(None);
+    };
+    let Some(end) = trailer.checked_add(32).filter(|n| *n <= extent) else {
+        return Ok(None);
+    };
+    file.seek(SeekFrom::Start(trailer))?;
+    let mut seal = [0; 32];
+    crate::faults::reading(trailer, 32)?;
+    file.read_exact(&mut seal)?;
+    Ok(Some(Part {
+        offset,
+        body,
+        length,
+        end,
+        kind: *kind,
+        seal,
+    }))
+}
+pub(crate) fn read_body(file: &mut (impl Read + Seek), part: Part) -> io::Result<Vec<u8>> {
+    file.seek(SeekFrom::Start(part.body))?;
+    crate::faults::reading(part.body, part.length)?;
+    let mut bytes = Vec::new();
+    file.take(part.length).read_to_end(&mut bytes)?;
+    if size(bytes.len()) != part.length {
+        return Err(io::ErrorKind::UnexpectedEof.into());
+    }
+    Ok(bytes)
+}
+
+pub(crate) struct VerifiedAsset {
+    pub(crate) part: Part,
+    pub(crate) chunks: Vec<[u8; 32]>,
+}
+
+pub(crate) fn verified_copy(
+    file: &mut File,
+    copies: &[Part],
+    hash: [u8; 32],
+) -> io::Result<Option<VerifiedAsset>> {
+    for &part in copies.iter().rev() {
+        file.seek(SeekFrom::Start(part.body))?;
+        crate::faults::reading(part.body, part.length)?;
+        let (found, chunks) = crate::digest::asset_fingerprints(file, part.length)?;
+        if found == hash {
+            return Ok(Some(VerifiedAsset { part, chunks }));
+        }
+    }
+    Ok(None)
+}
+
+pub(crate) fn next_marker(file: &mut File, mut offset: u64, end: u64) -> io::Result<u64> {
+    file.seek(SeekFrom::Start(offset))?;
+    let mut buffer = [0; 8192];
+    while offset < end {
+        let count = usize::try_from(end.saturating_sub(offset).min(size(buffer.len())))
+            .map_err(io::Error::other)?;
+        let bytes = buffer.get_mut(..count).ok_or(io::ErrorKind::InvalidData)?;
+        crate::faults::reading(offset, size(count))?;
+        file.read_exact(bytes)?;
+        if let Some(index) = bytes.iter().position(|b| Some(b) == MARKER.first()) {
+            return Ok(offset.saturating_add(size(index)));
+        }
+        offset = offset.saturating_add(size(count));
+    }
+    Ok(end)
+}

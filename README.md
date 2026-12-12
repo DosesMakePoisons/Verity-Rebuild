@@ -33,6 +33,7 @@ The guards in `.claude/settings.json` use the built gate program, so build it on
 - `xtask/`: the gate program. It is a tool, not a part of Verity.
 - `maps/`: the living maps, made by the gate program. Never edit them by hand.
 - `docs/briefs/`: one brief per part.
+- [Technical debt](docs/TECH_DEBT.md) tracks open work and when to revisit it.
 - `docs/lessons/`: lesson cards from the seers, and each role's lessons file.
 - `docs/proofs/`: for each part, the list of planted faults and the test that caught each.
 - `.claude/agents/`: one file per role.

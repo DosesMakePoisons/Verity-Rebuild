@@ -1,0 +1,255 @@
+//! Saved form-one field boundaries through the public physical inspector.
+use super::super::{ATLAS, Folder, edit_record, field, part, project};
+use super::{check_unsound, malformed_write, third, writes};
+use std::fs;
+use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
+use verity_record::{Coverage, Position, fingerprint, inspect_first_file};
+
+fn empty() -> FieldValue {
+    List(vec![])
+}
+fn check_joined(tail: &[u8]) {
+    let folder = Folder::new("physical-valid");
+    let path = folder.path();
+    let bytes = [ATLAS, tail].concat();
+    fs::write(&path, &bytes).expect("write record");
+    let view = inspect_first_file(&path).expect("read checked prefix");
+    assert_eq!(view.coverage, Coverage::Prefix);
+    assert_eq!(view.report.last_joined.expect("physical record").number, 3);
+    assert_eq!(view.report.verified_end, view.report.captured_len);
+    assert_eq!(view.report.state_at.expect("checked revision").number, 2);
+    assert_eq!(
+        view.report.first_unapplied,
+        Some(Position {
+            offset: 1337,
+            number: Some(3)
+        })
+    );
+    assert!(view.report.findings.is_empty());
+    assert_eq!(fs::read(path).expect("source preserved"), bytes);
+}
+fn project_own(title: &str) -> FieldValue {
+    Group(vec![
+        Text(title.into()),
+        Text("Ada".into()),
+        Text("en".into()),
+        empty(),
+    ])
+}
+fn title_write(before: &str, after: &str) -> FieldValue {
+    Group(vec![
+        Whole(3),
+        Whole(0),
+        project_own(before),
+        project_own(after),
+    ])
+}
+fn with_reads(worked: Vec<FieldValue>) -> Vec<u8> {
+    third(
+        3,
+        writes(vec![title_write("Atlas", "Civil atlas")]),
+        empty(),
+        List(worked),
+    )
+}
+#[test]
+fn worked_from_positive_list_sentinel_and_thing() {
+    let name = |id, slot| Group(vec![Whole(id), slot]);
+    check_joined(&with_reads(vec![name(0, Whole(1)), name(1, Nothing)]));
+    check_joined(&with_reads(vec![name(0, Whole(0))]));
+    for wrong in [
+        name(1, Whole(0)),
+        name(0, Whole(-1)),
+        name(1, Whole(-1)),
+        name(-1, Nothing),
+    ] {
+        check_unsound(&with_reads(vec![wrong]));
+    }
+    check_unsound(&with_reads(vec![name(0, Whole(1)), name(0, Whole(1))]));
+    let wrong_given = List(vec![Group(vec![Text(" barred".into()), Bytes(vec![])])]);
+    check_unsound(&third(
+        3,
+        writes(vec![title_write("Atlas", "World")]),
+        wrong_given,
+        empty(),
+    ));
+}
+fn splice(owner: i64, slot: i64, place: i64, new: FieldValue) -> FieldValue {
+    Group(vec![
+        Whole(4),
+        Whole(owner),
+        Whole(slot),
+        Whole(place),
+        empty(),
+        List(vec![new]),
+    ])
+}
+#[test]
+fn splice_owner_places_and_items_have_separate_shapes() {
+    let reading = Group(vec![Whole(7), Nothing]);
+    check_joined(&malformed_write(splice(1, 2, 0, reading.clone())));
+    check_joined(&malformed_write(splice(0, 1, 1, Whole(1))));
+    for wrong in [
+        splice(-1, 1, 0, Whole(1)),
+        splice(0, 1, -1, Whole(1)),
+        splice(0, 1, 0, reading),
+        splice(1, 2, 0, Whole(7)),
+        splice(0, 1, 0, Whole(9_007_199_254_740_992)),
+    ] {
+        check_unsound(&malformed_write(wrong));
+    }
+}
+fn asset_own(label: &str) -> FieldValue {
+    Group(vec![
+        Bytes(vec![12; 32]),
+        Text(label.into()),
+        Nothing,
+        Text(String::new()),
+        empty(),
+    ])
+}
+#[test]
+fn own_requires_one_kind_and_both_typed_sides() {
+    let own = |id, earlier, new| Group(vec![Whole(3), Whole(id), earlier, new]);
+    check_joined(&malformed_write(own(5, asset_own("Old"), asset_own("New"))));
+    check_unsound(&malformed_write(own(
+        -1,
+        asset_own("Old"),
+        asset_own("New"),
+    )));
+    check_unsound(&malformed_write(own(
+        5,
+        project_own("Atlas"),
+        asset_own("New"),
+    )));
+    let wrong_slot = Group(vec![
+        Text("title".into()),
+        Text("Ada".into()),
+        Text("en".into()),
+        Nothing,
+    ]);
+    check_unsound(&malformed_write(own(0, wrong_slot, project_own("New"))));
+    let wrong_type = Group(vec![
+        Whole(5),
+        Text("Ada".into()),
+        Text("en".into()),
+        empty(),
+    ]);
+    check_unsound(&malformed_write(own(0, project_own("Atlas"), wrong_type)));
+}
+fn snapshot(actors: FieldValue, counter: i64, rows: Vec<FieldValue>) -> Vec<u8> {
+    third(
+        2,
+        Group(vec![Whole(2), actors, Whole(counter), List(rows)]),
+        empty(),
+        empty(),
+    )
+}
+#[test]
+fn snapshot_counter_row_and_actor_have_distinct_wire_shapes() {
+    let actor = List(vec![Group(vec![Whole(1), Whole(1), Text("Ada".into())])]);
+    let row = Group(vec![Whole(7), Whole(5), asset_own("scan"), empty()]);
+    // Zero is physically representable. Document judges the whole state when used as a snapshot.
+    check_joined(&snapshot(actor.clone(), 0, vec![]));
+    check_joined(&snapshot(actor.clone(), 7, vec![row.clone()]));
+    check_unsound(&snapshot(actor.clone(), -1, vec![row.clone()]));
+    check_unsound(&snapshot(
+        actor,
+        7,
+        vec![Group(vec![Whole(7), Whole(5), asset_own("scan"), Nothing])],
+    ));
+    check_unsound(&snapshot(
+        List(vec![Group(vec![Whole(1), Whole(1), Whole(1)])]),
+        7,
+        vec![row],
+    ));
+}
+#[test]
+fn added_actor_and_rename_check_each_field() {
+    let roll = |id, kind, earlier, new| {
+        third(
+            1,
+            Group(vec![Whole(id), Whole(kind), earlier, Text(new)]),
+            empty(),
+            empty(),
+        )
+    };
+    check_joined(&roll(2, 6, Nothing, "Importer".into()));
+    check_joined(&roll(1, 1, Text("Ada".into()), "Ada L.".into()));
+    for wrong in [
+        roll(0, 1, Nothing, "A".into()),
+        roll(-1, 1, Nothing, "A".into()),
+        roll(1, 7, Nothing, "A".into()),
+        roll(1, 1, Whole(1), "A".into()),
+        roll(1, 1, Text(String::new()), "A".into()),
+        roll(1, 1, Nothing, String::new()),
+    ] {
+        check_unsound(&wrong);
+    }
+}
+fn fourth_undo(first_edit: &[u8], target: i64) -> Vec<u8> {
+    let (seal, _) = first_edit
+        .last_chunk::<32>()
+        .expect("change trailer")
+        .split_at(32);
+    let body = field(&Group(vec![
+        Whole(1),
+        Bytes(project().to_vec()),
+        Whole(4),
+        Bytes(seal.into()),
+        Whole(4),
+        Whole(1),
+        Nothing,
+        empty(),
+        empty(),
+        Group(vec![
+            Whole(target),
+            List(vec![title_write("New Atlas", "Atlas")]),
+        ]),
+    ]));
+    part(2, &body, fingerprint(&body))
+}
+#[test]
+fn undo_target_is_positive_and_strictly_before_its_record() {
+    let edit = edit_record(1);
+    let folder = Folder::new("undo-domain");
+    let path = folder.path();
+    let before = u64::try_from(ATLAS.len().saturating_add(edit.len())).expect("fixture length");
+    for (target, expected) in [(3, 4), (0, 3), (4, 3), (5, 3), (-1, 3)] {
+        let undo = fourth_undo(&edit, target);
+        let bytes = [ATLAS, &edit, &undo].concat();
+        fs::write(&path, &bytes).expect("write undo");
+        let view = inspect_first_file(&path).expect("prefix");
+        assert_eq!(
+            view.report.last_joined.expect("physical head").number,
+            expected
+        );
+        assert_eq!(view.report.state_at.expect("applied head").number, 2);
+        assert_eq!(
+            view.report.first_unapplied,
+            Some(Position {
+                offset: 1337,
+                number: Some(3)
+            })
+        );
+        let end = if target == 3 {
+            view.report.captured_len
+        } else {
+            before
+        };
+        assert_eq!(view.report.verified_end, end);
+        let extents: Vec<_> = view
+            .report
+            .findings
+            .iter()
+            .map(|f| (f.name, f.offset, f.byte_count))
+            .collect();
+        let bad = vec![(
+            "unsound_run",
+            before,
+            u64::try_from(undo.len()).expect("undo size"),
+        )];
+        assert_eq!(extents, if target == 3 { vec![] } else { bad });
+        assert_eq!(fs::read(&path).expect("unchanged"), bytes);
+    }
+}

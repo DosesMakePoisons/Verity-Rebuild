@@ -16,3 +16,6 @@ exclude_re = [
     # ruling of 2026-12-04 ("Yes, skip it").
     'replace == with != in plant_faults',
 ]
+
+# Include the opt-in Record I/O failures in changed-code fault planting.
+all_features = true

@@ -1,0 +1,132 @@
+//! Exercise operating-system outcomes that cannot be requested on a normal Windows file.
+//! Used by: the Record library's test target.
+#![allow(
+    clippy::expect_used,
+    reason = "Each expected storage outcome is an assertion in this test module."
+)]
+use super::{
+    AppendProbe, CheckedState, Path, Write, io, open_locked, rebuild, rollback,
+    verify_file_identity, write_bytes,
+};
+use std::fs;
+use std::path::PathBuf;
+
+#[test]
+fn reopened_file_must_match_both_device_and_inode() {
+    let original = (17, 43);
+    verify_file_identity(original, original).expect("same device and inode");
+    for named in [(18, 43), (17, 44)] {
+        let (operation, error) = verify_file_identity(original, named).expect_err("different file");
+        assert_eq!(operation, "recovery_identity");
+        assert_eq!(error.to_string(), "The path now names another file.");
+    }
+}
+
+struct InterruptOnce {
+    attempted: bool,
+    result: Vec<u8>,
+}
+
+impl Write for InterruptOnce {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        if !self.attempted {
+            self.attempted = true;
+            return Err(io::ErrorKind::Interrupted.into());
+        }
+        self.result.write(bytes)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn interrupted_write_retries_the_unwritten_bytes() {
+    let mut output = InterruptOnce {
+        attempted: false,
+        result: vec![],
+    };
+    let mut count = 0;
+    let bytes = b"preserve the original sealed record";
+    write_bytes(
+        &mut output,
+        bytes,
+        &mut count,
+        &AppendProbe {
+            write_chunk: Some(3),
+            ..AppendProbe::default()
+        },
+    )
+    .expect("retry");
+    assert_eq!(count, bytes.len());
+    assert_eq!(output.result, bytes);
+}
+
+struct Temp(PathBuf);
+
+impl Temp {
+    fn new(name: &str, bytes: &[u8]) -> Self {
+        let path =
+            std::env::temp_dir().join(format!("verity-append-{}-{name}", std::process::id()));
+        let mut file = fs::File::create_new(&path).expect("unique path");
+        file.write_all(bytes).expect("initial bytes");
+        Self(path)
+    }
+}
+
+impl Drop for Temp {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            drop(fs::remove_file(&self.0));
+        } else {
+            fs::remove_file(&self.0).expect("test fixture released");
+        }
+    }
+}
+
+fn checked(path: &Path) -> Box<CheckedState> {
+    crate::append::split(crate::inspect_journal(path).expect("checked ordinary file")).1
+}
+
+#[test]
+fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
+    let fixture = Temp::new(
+        "identity",
+        include_bytes!("../../tests/journal_fixtures/complete-append.verity"),
+    );
+    let file = open_locked(&fixture.0).expect("exclusive claim");
+    let mut state = checked(&fixture.0);
+    rebuild(&fixture.0, &file, &state).expect("same identity");
+    let original_project = state.project;
+    state.project = [32; 32];
+    assert_eq!(
+        rebuild(&fixture.0, &file, &state)
+            .expect_err("different original project")
+            .0,
+        "recovery_identity"
+    );
+    state.project = original_project;
+    state.starting_snapshot.seal = [17; 32];
+    assert_eq!(
+        rebuild(&fixture.0, &file, &state)
+            .expect_err("different sealed base")
+            .0,
+        "recovery_identity"
+    );
+}
+
+#[test]
+fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
+    let fixture = Temp::new("tail", b"baseother");
+    let mut file = open_locked(&fixture.0).expect("claim");
+    for intended in [b"shorter!".as_slice(), b"tried".as_slice()] {
+        assert_eq!(
+            rollback(&mut file, 4, intended)
+                .expect_err("unowned bytes")
+                .0,
+            "rollback_verify"
+        );
+        assert_eq!(fs::read(&fixture.0).expect("original bytes"), b"baseother");
+    }
+}
