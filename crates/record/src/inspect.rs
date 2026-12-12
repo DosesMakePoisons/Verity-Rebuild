@@ -1,6 +1,7 @@
 //! Captured-extent read-only inspection of a native alpha save.
 //! Used by: open callers, verified asset lookup and failed-publication recovery.
 mod assets;
+mod chain;
 mod parts;
 mod recovery;
 use crate::RecordRefusal;
@@ -78,9 +79,7 @@ struct Walk<'a> {
     asset_neighbors: Option<assets::Neighbors>,
     report: Report,
     numbered_findings: usize,
-    record_finding: Option<usize>,
     unbound_version: bool,
-    chain_broken: bool,
 }
 impl<'a> Walk<'a> {
     fn new(captured_len: u64, journal: Option<&'a mut Progress>) -> Self {
@@ -134,51 +133,18 @@ impl<'a> Walk<'a> {
         self.doc = Some(doc);
         Ok(())
     }
-    fn apply(&mut self, part: Part, record: &Record<'_>, saved: Option<SavedGroup>) {
-        let extent = (part.offset, part.end.saturating_sub(part.offset));
-        let previous_number = self.previous.map_or(0, |p| p.number);
-        if record.number <= previous_number {
-            self.chain_broken = true;
-            self.problem(
-                extent,
-                record.number,
-                (RecordRefusal::RecordOutOfTurn, InTheWay::None),
-            );
-            return;
-        }
-        let previous = self.previous.map(|p| p.seal).or(self.header_seal);
-        if record.number != previous_number.saturating_add(1) {
-            self.chain_broken = true;
-            self.problem(
-                (part.offset, 0),
-                record.number,
-                (RecordRefusal::RecordMissing, InTheWay::None),
-            );
-        } else if previous != Some(record.previous) {
-            self.chain_broken = true;
-            self.problem(
-                (part.offset, 0),
-                record.number,
-                (RecordRefusal::DoesNotJoin, InTheWay::None),
-            );
-        }
-        let head = SealedRecord {
-            number: record.number,
-            seal: part.seal,
-        };
-        if matches!(saved, Some(SavedGroup::UnknownKind)) {
-            self.chain_broken = true;
+    /// Opn 5. Only an in-turn record can become the predecessor of the next record.
+    fn apply(&mut self, entry: Joined<'_>, link: chain::Link) {
+        let head = entry.head;
+        if let chain::Link::Break(reason) = link {
+            self.problem((entry.extent.0, 0), head.number, (reason, InTheWay::None));
+        } else if self.previous == self.report.last_joined
+            && !matches!(entry.saved, Some(SavedGroup::UnknownKind))
+        {
+            self.report.last_joined = Some(head);
         }
         if self.report.first_unapplied.is_none() {
-            self.apply_joined(Joined {
-                record,
-                head,
-                extent,
-                saved,
-            });
-        }
-        if !self.chain_broken {
-            self.report.last_joined = Some(head);
+            self.apply_joined(entry);
         }
         self.previous = Some(head);
     }
@@ -222,39 +188,36 @@ impl<'a> Walk<'a> {
         if self.project.is_some_and(|p| record.project != p) {
             return Ok(false);
         }
-        if let Some(neighbors) = &mut self.asset_neighbors {
-            neighbors.record(record.number);
-        }
-        if let Some(finding) = self
-            .record_finding
-            .take()
-            .and_then(|i| self.report.findings.get_mut(i))
-        {
-            finding.after = Some(record.number);
-        }
         if self.project.is_none() {
             self.project = Some(record.project);
             let mut header = Vec::new();
             wire::encode(&wire::header(&record.project), &mut header);
             self.header_seal = Some(fingerprint(&header));
         }
-        // A sound asset or opaque part ends a damaged byte range but supplies no record number.
-        let gaps = self.report.findings.iter_mut().skip(self.numbered_findings);
-        for gap in gaps.filter(|f| {
-            f.after.is_none()
-                && [
-                    RecordRefusal::UnsoundRun.name(),
-                    RecordRefusal::HeaderUnsound.name(),
-                ]
-                .contains(&f.name)
-        }) {
-            gap.after = Some(record.number);
+        let Some(link) = chain::link(self.previous, self.header_seal, &record) else {
+            self.run(start, part.offset, None);
+            self.out_of_turn(part);
+            return Ok(true);
+        };
+        if let Some(neighbors) = &mut self.asset_neighbors {
+            neighbors.record(record.number);
         }
+        self.number_findings(record.number);
         self.run(start, part.offset, Some(record.number));
         self.numbered_findings = self.report.findings.len();
         let already_stopped = self.report.first_unapplied.is_some();
-        self.apply(part, &record, saved);
-        if !self.chain_broken
+        let entry = Joined {
+            record: &record,
+            head: SealedRecord {
+                number: record.number,
+                seal: part.seal,
+            },
+            extent: (part.offset, part.end.saturating_sub(part.offset)),
+            saved,
+        };
+        self.apply(entry, link);
+        self.update_verified_end(part);
+        if self.previous == self.report.last_joined
             && let Some(journal) = self.journal.as_mut()
             && (already_stopped || journal.unsupported.is_some())
             && let Some(history) = journal.changes.as_mut()
@@ -284,7 +247,7 @@ impl<'a> Walk<'a> {
     }
     fn update_verified_end(&mut self, part: Part) {
         // A reconstructed header can anchor a record chain but cannot fill a byte gap.
-        if !self.chain_broken && self.report.verified_end == part.offset {
+        if self.previous == self.report.last_joined && self.report.verified_end == part.offset {
             self.report.verified_end = part.end;
         }
     }
@@ -297,11 +260,12 @@ impl<'a> Walk<'a> {
     ) -> Result<bool, FileFailure> {
         match contents {
             parts::Contents::Record(bytes) => return self.record(start, part, &bytes),
-            parts::Contents::Header(bytes) => return self.header(part, &bytes),
+            parts::Contents::Header(bytes) if !self.header(part, &bytes)? => return Ok(false),
+            parts::Contents::Header(_) | parts::Contents::Opaque => {}
             parts::Contents::Asset => self.note_asset(part),
-            parts::Contents::Opaque => {}
         }
         self.run(start, part.offset, None);
+        self.update_verified_end(part);
         Ok(true)
     }
     fn finish(mut self, file: File) -> Result<Inspection, FileFailure> {
@@ -365,7 +329,6 @@ fn scan(walk: &mut Walk<'_>, file: &mut File) -> Result<(), FileFailure> {
             continue;
         }
         walk.check_missing_header(part);
-        walk.update_verified_end(part);
         start = walk.next_version_offset(part.end);
         search = start;
     }

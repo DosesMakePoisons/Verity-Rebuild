@@ -391,3 +391,6 @@ mod change_replay;
 
 #[path = "cases/refusals.rs"]
 mod refusals;
+
+#[path = "cases/chain.rs"]
+mod chain;

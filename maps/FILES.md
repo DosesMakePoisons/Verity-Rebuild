@@ -116,10 +116,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/fields.rs | 131 |
 | crates/record/src/grammar.rs | 160 |
 | crates/record/src/inspect/assets.rs | 94 |
+| crates/record/src/inspect/chain.rs | 31 |
 | crates/record/src/inspect/parts.rs | 53 |
-| crates/record/src/inspect/recovery.rs | 92 |
+| crates/record/src/inspect/recovery.rs | 107 |
 | crates/record/src/inspect/versions.rs | 80 |
-| crates/record/src/inspect.rs | 399 |
+| crates/record/src/inspect.rs | 362 |
 | crates/record/src/journal.rs | 287 |
 | crates/record/src/lib.rs | 51 |
 | crates/record/src/project/kind.rs | 78 |
@@ -134,6 +135,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/append_limits.rs | 149 |
 | crates/record/tests/cases/append_recovery.rs | 126 |
 | crates/record/tests/cases/asset_neighbors.rs | 151 |
+| crates/record/tests/cases/chain.rs | 117 |
 | crates/record/tests/cases/change_replay.rs | 399 |
 | crates/record/tests/cases/eof_regression.rs | 117 |
 | crates/record/tests/cases/folder.rs | 31 |
@@ -151,7 +153,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/snapshot_domain.rs | 239 |
 | crates/record/tests/cases/storage_faults.rs | 231 |
 | crates/record/tests/cases/title_append.rs | 300 |
-| crates/record/tests/cases.rs | 393 |
+| crates/record/tests/cases.rs | 396 |
 | crates/record/tests/deep_cases/mod.rs | 329 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 154 |
 | crates/record/tests/foundation/examples.rs | 291 |
@@ -161,7 +163,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/native_file/expected.rs | 168 |
 | crates/record/tests/native_file/mod.rs | 9 |
 | crates/record/tests/native_file/publication.rs | 117 |
-| crates/record/tests/native_file/reports.rs | 178 |
+| crates/record/tests/native_file/reports.rs | 185 |
 | crates/record/tests/native_file/support.rs | 104 |
 | crates/record/tests/native_file/versions.rs | 90 |
 | deny.toml | 24 |

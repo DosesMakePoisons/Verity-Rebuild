@@ -85,9 +85,16 @@ fn broken_record_reports_its_position_and_the_previous_checked_state() -> io::Re
             "A change in this file is out of its order and was not used.",
         ),
     ] {
+        // Ruling 2 (Opn 5): an out-of-turn record is left out, even at EOF.
+        let skipped = diagnostic == "record_out_of_turn";
+        let coverage = if skipped {
+            Coverage::Current
+        } else {
+            Coverage::Prefix
+        };
         with_fixture(name, |path| {
             let file = checked(path)?;
-            assert_eq!(file.coverage, Coverage::Prefix, "{name}");
+            assert_eq!(file.coverage, coverage, "{name}");
             assert_eq!(file.snapshot_time, Some(ATLAS_TIME), "{name}");
             assert_eq!(file.document.snapshot(), expected, "{name}");
             let report = &file.report;
@@ -101,7 +108,7 @@ fn broken_record_reports_its_position_and_the_previous_checked_state() -> io::Re
             assert_eq!(report.state_at.map(|h| h.number), Some(2), "{name}");
             assert_eq!(
                 report.first_unapplied.map(|p| (p.offset, p.number)),
-                Some((1337, Some(number))),
+                (!skipped).then_some((1337, Some(number))),
                 "{name}"
             );
             assert_eq!(

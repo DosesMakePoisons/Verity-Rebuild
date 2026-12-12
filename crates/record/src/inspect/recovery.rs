@@ -3,6 +3,7 @@
 use super::Walk;
 use crate::RecordRefusal;
 use crate::types::finding;
+use crate::wire::Part;
 use crate::{InTheWay, Position};
 
 impl Walk<'_> {
@@ -40,6 +41,21 @@ impl Walk<'_> {
             self.stop(gap.offset, None);
         }
     }
+    /// Opn 5 and 8. Skipped records have an extent, but supply neither neighbor.
+    pub(super) fn out_of_turn(&mut self, part: Part) {
+        self.report.findings.push(finding(
+            RecordRefusal::RecordOutOfTurn,
+            (part.offset, part.end.saturating_sub(part.offset)),
+            (self.previous.map(|p| p.number), None),
+            InTheWay::None,
+        ));
+    }
+    /// Fill only outstanding right neighbors. Never overwrite a break's own number.
+    pub(super) fn number_findings(&mut self, next: u64) {
+        for entry in self.report.findings.iter_mut().skip(self.numbered_findings) {
+            entry.after.get_or_insert(next);
+        }
+    }
     pub(super) fn problem(
         &mut self,
         extent: (u64, u64),
@@ -47,7 +63,6 @@ impl Walk<'_> {
         issue: crate::journal::Issue,
     ) {
         let after = if extent.1 > 0 && self.journal.as_ref().is_some_and(|p| p.changes.is_some()) {
-            self.record_finding = Some(self.report.findings.len());
             None
         } else {
             Some(number)
