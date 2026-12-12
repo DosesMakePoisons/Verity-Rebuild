@@ -13,8 +13,7 @@ mod changes;
 mod digest;
 pub use append::append_title;
 pub use append_types::{
-    AppendFailure, AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, SourceName,
-    StorageError, TitleEdit,
+    AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, SourceName, StorageError, TitleEdit,
 };
 mod faults;
 /// Disk fault injection available only in instrumented test builds.

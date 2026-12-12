@@ -1,8 +1,8 @@
 //! Typed outcomes, saved actors and the evidence retained after a read or failed publication.
 //! Used by: `create_new`, `open_file` and `Inspection::asset_bytes`.
-use crate::FieldGroup;
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
+use crate::{AttemptedAppend, CheckedState, FieldGroup, StorageError};
 use verity_document::{Finding, Refusal};
 
 /// Sea 9 gives the project identity the same width as a seal.
@@ -254,27 +254,49 @@ pub struct FileRefusal {
     pub cause: InTheWay,
 }
 /// Failure with any available inspection evidence.
-/// Used by: `create_new`, `open_file`, `Inspection::asset_bytes`.
+/// Used by: `create_new`, `open_file`, `Inspection::asset_bytes`, `append_title`.
 #[derive(Debug)]
 pub struct FileFailure {
     /// Originating refusal.
     /// Used by: `write::recovery`.
-    pub refusal: FileRefusal,
+    pub refusal: Box<FileRefusal>,
     /// Evidence available when the operation stopped.
     /// Used by: `write::recovery`.
     pub report: Option<Box<Report>>,
+    /// Available checked state.
+    /// Used by: `FileFailure::checked`, `tests/cases/title_append.rs`.
+    pub state: Option<Box<CheckedState>>,
+    /// Separately identified attempted change when its outcome is uncertain.
+    /// Used by: `append_io::uncertain`.
+    pub attempted: Option<AttemptedAppend>,
+    /// Storage failures in operation order.
+    /// Used by: `append_io::uncertain`.
+    pub errors: Vec<StorageError>,
 }
 impl FileFailure {
-    pub(crate) fn record(name: RecordRefusal, cause: InTheWay) -> Self {
+    /// Before any inspection or write, only the original diagnostic is available.
+    pub(crate) fn new(refusal: FileRefusal) -> Self {
         Self {
-            refusal: FileRefusal {
-                part: "record",
-                name: name.name(),
-                sentence: name.sentence(),
-                cause,
-            },
+            refusal: Box::new(refusal),
             report: None,
+            state: None,
+            attempted: None,
+            errors: Vec::new(),
         }
+    }
+    /// Keep the report available independently of the checked state returned to the writer.
+    pub(crate) fn checked(name: RecordRefusal, cause: InTheWay, state: Box<CheckedState>) -> Self {
+        let mut failure = Self::record(name, cause).reported(&state.report);
+        failure.state = Some(state);
+        failure
+    }
+    pub(crate) fn record(name: RecordRefusal, cause: InTheWay) -> Self {
+        Self::new(FileRefusal {
+            part: "record",
+            name: name.name(),
+            sentence: name.sentence(),
+            cause,
+        })
     }
     pub(crate) fn reported(mut self, report: &Report) -> Self {
         self.report = Some(Box::new(report.clone()));

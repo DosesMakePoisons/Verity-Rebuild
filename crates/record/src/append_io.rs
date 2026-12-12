@@ -6,8 +6,8 @@ use crate::faults::{self, IoPoint};
 use crate::journal::WORKING;
 use crate::refusal::LimitMet;
 use crate::{
-    AppendFailure, AppendOutcome, AttemptedAppend, CheckedState, FieldValue, FileFailure, InTheWay,
-    SealedRecord, StorageError,
+    AppendOutcome, AttemptedAppend, CheckedState, FieldValue, FileFailure, InTheWay, SealedRecord,
+    StorageError,
 };
 use std::{
     fs::{File, OpenOptions},
@@ -64,9 +64,9 @@ fn store_error((operation, error): StepError) -> StorageError {
     }
 }
 
-fn disk(state: Box<CheckedState>, step: StepError) -> AppendFailure {
+fn disk(state: Box<CheckedState>, step: StepError) -> FileFailure {
     let error = store_error(step);
-    let mut failure = AppendFailure::checked(
+    let mut failure = FileFailure::checked(
         RecordRefusal::DiskRefused,
         InTheWay::System(error.words.clone()),
         state,
@@ -246,7 +246,7 @@ fn uncertain(
     attempt: AttemptedAppend,
     initial: StepError,
     rollback: StepError,
-) -> AppendFailure {
+) -> FileFailure {
     let mut errors = vec![store_error(initial), store_error(rollback)];
     let observation = match rebuild(path, file, &state) {
         Ok(recovered) => {
@@ -274,7 +274,7 @@ fn uncertain(
     let damage = state.report.warning.take().unwrap_or_default();
     state.report.warning = Some(format!("{words}. {observation} Showing record {}. Verified through byte {}. The attempted change's durability is uncertain. {damage}",
         state.report.state_at.map_or(0,|h|h.number), state.report.verified_end).trim_end().to_owned());
-    let mut failure = AppendFailure::checked(
+    let mut failure = FileFailure::checked(
         RecordRefusal::WriteOutcomeUnknown,
         InTheWay::System(words),
         state,
@@ -286,7 +286,6 @@ fn uncertain(
 
 #[allow(
     clippy::too_many_arguments,
-    clippy::result_large_err,
     reason = "The one-shot commit owns the checked opening and returns the specified evidence-bearing public refusal."
 )]
 pub(crate) fn commit(
@@ -296,7 +295,7 @@ pub(crate) fn commit(
     body: &FieldValue,
     writes: Vec<DocumentWrite>,
     probe: &AppendProbe,
-) -> Result<AppendOutcome, AppendFailure> {
+) -> Result<AppendOutcome, FileFailure> {
     let mut bytes = Vec::new();
     let head = SealedRecord {
         number: 3,
@@ -304,7 +303,7 @@ pub(crate) fn commit(
     };
     let start = state.report.captured_len;
     let Some(end) = start.checked_add(crate::wire::to_count(bytes.len())) else {
-        return Err(AppendFailure::checked(
+        return Err(FileFailure::checked(
             RecordRefusal::RecordTooLarge,
             InTheWay::Limit(LimitMet::RecordBytes.name()),
             state,
@@ -321,7 +320,7 @@ pub(crate) fn commit(
     }
     match file.metadata() {
         Ok(info) if info.len() != start => {
-            return Err(AppendFailure::checked(
+            return Err(FileFailure::checked(
                 RecordRefusal::ChangedElsewhere,
                 InTheWay::None,
                 state,
@@ -336,7 +335,7 @@ pub(crate) fn commit(
     let mut count = 0;
     if let Err(initial) = write_part(&mut file, &bytes, &mut count, probe) {
         let Some(written) = bytes.get(..count) else {
-            return Err(AppendFailure::checked(WORKING.0, WORKING.1, state));
+            return Err(FileFailure::checked(WORKING.0, WORKING.1, state));
         };
         return match rollback(&mut file, start, written) {
             Ok(()) => Err(disk(state, initial)),

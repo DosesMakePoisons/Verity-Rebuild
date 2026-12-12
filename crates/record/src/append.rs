@@ -6,8 +6,8 @@ use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::refusal::LimitMet;
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::{
-    AppendFailure, AppendOutcome, CheckedState, FileFailure, InTheWay, Inspection, NotYetBuilt,
-    Position, SourceName, TitleEdit, append_io, append_wire,
+    AppendOutcome, CheckedState, FileFailure, InTheWay, Inspection, NotYetBuilt, Position,
+    SourceName, TitleEdit, append_io, append_wire,
 };
 use std::{collections::BTreeSet, fs::File, path::Path};
 use verity_document::{Change, Direction, Document, Identity, Outcome, Own, ProjectStart, Write};
@@ -234,11 +234,7 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
 /// # Errors
 /// Returns the complete originating refusal, opening evidence and any unresolved storage evidence.
 /// Used by: `title_append::process_entry`.
-#[allow(
-    clippy::result_large_err,
-    reason = "The published caller interface carries original typed refusals and recovery evidence."
-)]
-pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, AppendFailure> {
+pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, FileFailure> {
     let probe = crate::append_probe::current();
     let file = append_io::open_locked(path)?;
     #[cfg(feature = "io-fault-tests")]
@@ -247,7 +243,7 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Appen
     }
     let (file, state) = split(crate::inspect::inspect_handle(file)?);
     match judge(&state, edit, &probe) {
-        Err((name, cause)) => Err(AppendFailure::checked(name, cause, state)),
+        Err((name, cause)) => Err(FileFailure::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
             head: state
                 .report

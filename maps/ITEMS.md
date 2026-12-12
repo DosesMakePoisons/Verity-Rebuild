@@ -268,7 +268,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum AppendOutcome`
 - `pub struct AttemptedAppend`
 - `pub struct StorageError`
-- `pub struct AppendFailure`
 
 ## crates/record/src/asset_stream.rs
 

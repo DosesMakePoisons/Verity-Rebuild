@@ -92,14 +92,13 @@ pub fn create_new(
     time: Option<i64>,
     start: ProjectStart,
 ) -> Result<Created, FileFailure> {
-    let document = Document::new(start).map_err(|cause| FileFailure {
-        refusal: FileRefusal {
+    let document = Document::new(start).map_err(|cause| {
+        FileFailure::new(FileRefusal {
             part: cause.part(),
             name: cause.name(),
             sentence: cause.sentence(),
             cause: InTheWay::Document(cause),
-        },
-        report: None,
+        })
     })?;
     if !valid_name(actor_name) {
         return Err(FileFailure::record(
@@ -152,14 +151,12 @@ fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
             report
         }
     };
-    FileFailure {
-        refusal: FileFailure::record(
-            RecordRefusal::WriteOutcomeUnknown,
-            InTheWay::System(error.to_string()),
-        )
-        .refusal,
-        report: Some(Box::new(report)),
-    }
+    let mut failure = FileFailure::record(
+        RecordRefusal::WriteOutcomeUnknown,
+        InTheWay::System(error.to_string()),
+    );
+    failure.report = Some(Box::new(report));
+    failure
 }
 #[allow(
     clippy::needless_pass_by_value,

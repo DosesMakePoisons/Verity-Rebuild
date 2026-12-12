@@ -1,10 +1,7 @@
 //! Owned inputs, capability limits and evidence for a one-shot append.
 //! Used by: `append_title`, `append_io::commit` and `tests/cases/title_append.rs`.
-use crate::RecordRefusal;
 use crate::types::ProjectId;
-use crate::{
-    Actor, FileFailure, FileRefusal, InTheWay, Position, Report, SealedRecord, UnsupportedRecord,
-};
+use crate::{Actor, Position, Report, SealedRecord, UnsupportedRecord};
 use std::num::NonZeroU8;
 use verity_document::{Document, Identity, Write};
 
@@ -65,7 +62,7 @@ pub enum NotYetBuilt {
     MetadataOutsideReader,
 }
 /// Owned evidence from a checked opening.
-/// Used by: `append::ordinary`, `AppendFailure::checked`.
+/// Used by: `append::ordinary`, `FileFailure::checked`.
 #[derive(Debug)]
 pub struct CheckedState {
     /// Verified project identifier.
@@ -84,7 +81,7 @@ pub struct CheckedState {
     /// Used by: `append::ordinary`.
     pub snapshot_time: Option<i64>,
     /// Physical and application evidence.
-    /// Used by: `append::ordinary`, `AppendFailure::checked`.
+    /// Used by: `append::ordinary`, `FileFailure::checked`.
     pub report: Report,
     /// First joined operation beyond this reader, if reached.
     /// Used by: `append::boundary`.
@@ -143,7 +140,7 @@ pub struct AttemptedAppend {
     pub end: u64,
 }
 /// A storage error with its stage in execution order.
-/// Used by: `append_io::store_error`, `AppendFailure::errors`.
+/// Used by: `append_io::store_error`, `FileFailure::errors`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct StorageError {
     /// Failed operation.
@@ -152,46 +149,4 @@ pub struct StorageError {
     /// Operating-system words or injected equivalent.
     /// Used by: `append_io::uncertain`.
     pub words: String,
-}
-/// Refusal and any checked evidence retained after closing.
-/// Used by: `append_title`, `append_io::commit`.
-#[derive(Debug)]
-pub struct AppendFailure {
-    /// Fixed name, part, typed cause and sentence.
-    /// Used by: `title_append::process_entry`.
-    pub refusal: FileRefusal,
-    /// Available inspection evidence.
-    /// Used by: `AppendFailure::from`.
-    pub report: Option<Box<Report>>,
-    /// Available checked state.
-    /// Used by: `AppendFailure::checked`, `tests/cases/title_append.rs`.
-    pub state: Option<Box<CheckedState>>,
-    /// Separately identified attempted change when its outcome is uncertain.
-    /// Used by: `append_io::uncertain`.
-    pub attempted: Option<AttemptedAppend>,
-    /// Storage failures in operation order.
-    /// Used by: `append_io::uncertain`.
-    pub errors: Vec<StorageError>,
-}
-impl From<FileFailure> for AppendFailure {
-    /// Transfers the file refusal and report without attaching checked state or an attempted change.
-    /// Used by: `append_title` and `AppendFailure::checked`.
-    fn from(failure: FileFailure) -> Self {
-        Self {
-            refusal: failure.refusal,
-            report: failure.report,
-            state: None,
-            attempted: None,
-            errors: vec![],
-        }
-    }
-}
-impl AppendFailure {
-    pub(crate) fn checked(name: RecordRefusal, cause: InTheWay, state: Box<CheckedState>) -> Self {
-        let failure = FileFailure::record(name, cause).reported(&state.report);
-        Self {
-            state: Some(state),
-            ..failure.into()
-        }
-    }
 }
