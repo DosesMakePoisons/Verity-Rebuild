@@ -3,7 +3,7 @@
 use std::io::{self, Error};
 
 use verity_document::{Broken, Document};
-use verity_record::{Coverage, Report, inspect_first_file};
+use verity_record::{Coverage, Report, open_file};
 
 use super::diagnostic::{evidence, refusal};
 use super::expected::{ATLAS_HEAD, ATLAS_TIME, atlas_start};
@@ -28,7 +28,7 @@ fn finding<'a>(report: &'a Report, name: &str, offset: u64, count: u64) -> io::R
 #[test]
 fn truncated_snapshot_preserves_the_actor_record_and_reports_unreadable_bytes() -> io::Result<()> {
     with_fixture("cut-head", |path| {
-        let failure = refused(inspect_first_file(path))?;
+        let failure = refused(open_file(path))?;
         let note = refusal(&failure.refusal);
         assert_eq!(note.part, "record");
         assert_eq!(note.name, "no_snapshot_readable");
@@ -163,7 +163,7 @@ fn first_snapshot_retains_its_ordered_document_findings() -> io::Result<()> {
         ),
     ] {
         with_fixture(name, |path| {
-            let failure = refused(inspect_first_file(path))?;
+            let failure = refused(open_file(path))?;
             let note = refusal(&failure.refusal);
             assert_eq!(note.part, "record", "{name}");
             assert_eq!(note.name, "no_snapshot_readable", "{name}");

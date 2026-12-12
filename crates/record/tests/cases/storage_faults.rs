@@ -1,7 +1,6 @@
 //! Injected public-operation checks for read, publication and rollback evidence.
 use super::{
-    ATLAS, ActorKind, Folder, InTheWay, create_new, fs, inspect_first_file, project, start,
-    write_atlas,
+    ATLAS, ActorKind, Folder, InTheWay, create_new, fs, open_file, project, start, write_atlas,
 };
 use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
 
@@ -52,7 +51,7 @@ fn a_failed_directory_finish_retains_verified_state_and_uncertainty() {
     assert!(warning.contains("builder disk fault") && warning.contains("uncertain"));
     assert_eq!(fs::read(&path).expect("complete bytes"), ATLAS);
     assert!(
-        inspect_first_file(&path)
+        open_file(&path)
             .expect("routine open")
             .report
             .warning
@@ -103,10 +102,8 @@ fn a_read_error_inside_the_snapshot_reports_the_prior_chain() {
     let folder = Folder::new("read");
     let path = folder.path();
     write_atlas(&path);
-    let failed = with_io_faults(vec![fault(IoPoint::ReadAt(875))], || {
-        inspect_first_file(&path)
-    })
-    .expect_err("failed read");
+    let failed = with_io_faults(vec![fault(IoPoint::ReadAt(875))], || open_file(&path))
+        .expect_err("failed read");
     assert_eq!(failed.refusal.name, "file_not_read");
     assert_eq!(
         failed.refusal.cause,
@@ -215,11 +212,8 @@ fn read_budget_includes_the_last_permitted_byte() {
     let folder = Folder::new("exact-budget");
     let path = folder.path();
     write_atlas(&path);
-    let inspect = |limit| {
-        with_io_faults(vec![fault(IoPoint::ReadBudget(limit))], || {
-            inspect_first_file(&path)
-        })
-    };
+    let inspect =
+        |limit| with_io_faults(vec![fault(IoPoint::ReadBudget(limit))], || open_file(&path));
     let complete = inspect(1_337).expect("the final byte fits");
     assert_eq!(complete.report.verified_end, 1_337);
     let failure = inspect(1_336).expect_err("one byte short");

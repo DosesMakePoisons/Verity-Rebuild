@@ -5,7 +5,7 @@
     reason = "The case must fail when its checked public result is missing."
 )]
 use std::path::Path;
-use verity_record::{FileFinding, inspect_first_file};
+use verity_record::{FileFinding, open_file};
 
 fn missing_header(findings: &[FileFinding]) -> bool {
     findings
@@ -15,7 +15,7 @@ fn missing_header(findings: &[FileFinding]) -> bool {
 #[test]
 fn missing_header_with_no_project_supplies_evidence_on_the_refusal() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/opaque-only.bin");
-    let error = inspect_first_file(&path).expect_err("no project supported by this file");
+    let error = open_file(&path).expect_err("no project supported by this file");
     assert_eq!(error.refusal.name, "not_a_save");
     assert!(missing_header(&error.report.expect("report").findings));
 }
@@ -23,7 +23,7 @@ fn missing_header_with_no_project_supplies_evidence_on_the_refusal() {
 fn deriving_the_project_from_the_first_roll_preserves_the_missing_header_finding() {
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/roll-snapshot-no-header.bin");
-    let view = inspect_first_file(&path).expect("recoverable snapshot");
+    let view = open_file(&path).expect("recoverable snapshot");
     assert!(missing_header(&view.report.findings));
 }
 
@@ -38,7 +38,7 @@ fn absent_or_damaged_header_keeps_a_later_title_inspection_only() {
     broken[0] ^= 1;
     for (bytes, offset, length) in [(&broken[..], 1337, 132), (&original[132..], 1205, 0)] {
         std::fs::write(&path, bytes).expect("write fixture");
-        let view = verity_record::inspect_journal(&path).expect("checked snapshot");
+        let view = verity_record::open_file(&path).expect("checked snapshot");
         let first = Position {
             offset,
             number: Some(3),

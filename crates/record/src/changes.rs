@@ -1,25 +1,13 @@
 //! Bounded forward replay from an authenticated starting snapshot.
-//! Used by: native callers of `inspect_changes` and the physical journal walker.
+//! Used by: native callers of `open_file` and the physical journal walker.
 mod saved;
 use crate::digest::Fingerprint;
 use crate::grammar::dependency;
 use crate::journal::{Issue, RULES, name_exists, normalized_names, replay_issue, valid_given};
 use crate::project::ThingKind;
 use crate::snapshot::Record;
-use crate::{FileFailure, Inspection};
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    path::Path,
-};
+use std::collections::{BTreeMap, BTreeSet};
 use verity_document::{Direction, Document, Identity, Own, Write};
-
-/// Checks one captured file extent and replays ordinary Changes from a reason-one snapshot.
-/// # Errors
-/// Returns physical read and whole-open version failures, or the evidence when no base is available.
-/// Used by: `change_replay::read`, `tests/cases/post_coverage.rs`.
-pub fn inspect_changes(path: &Path) -> Result<Inspection, FileFailure> {
-    crate::inspect_first_file(path)
-}
 
 #[derive(Debug, Default)]
 pub(crate) struct History {

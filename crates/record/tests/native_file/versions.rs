@@ -2,7 +2,7 @@
 
 use std::io;
 use verity_document::Document;
-use verity_record::inspect_first_file;
+use verity_record::open_file;
 
 use super::diagnostic::refusal;
 use super::expected::{ATLAS_TIME, atlas_start};
@@ -20,7 +20,7 @@ fn evidence_for_a_newer_layout_or_form_refuses_the_entire_open() -> io::Result<(
         ("form-after-damaged-run", "newer_form", 29, form),
     ] {
         with_fixture(name, |path| {
-            let failure = refused(inspect_first_file(path))?;
+            let failure = refused(open_file(path))?;
             let note = refusal(&failure.refusal);
             assert_eq!(note.part, "record", "{name}");
             assert_eq!(note.name, diagnostic, "{name}");
@@ -48,7 +48,7 @@ fn damaged_or_incomplete_layout_evidence_does_not_identify_a_save() -> io::Resul
         "layout-zero",
     ] {
         with_fixture(name, |path| {
-            let failure = refused(inspect_first_file(path))?;
+            let failure = refused(open_file(path))?;
             let note = refusal(&failure.refusal);
             assert_eq!(note.part, "record", "{name}");
             assert_eq!(note.name, "not_a_save", "{name}");

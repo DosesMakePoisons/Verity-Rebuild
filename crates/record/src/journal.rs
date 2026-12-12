@@ -4,8 +4,8 @@ use crate::RecordRefusal;
 use crate::changes::History;
 use crate::grammar::{RecordKind, SnapshotReason, dependency};
 use crate::snapshot::Record;
-use crate::{Actor, FieldValue, FileFailure, InTheWay, Inspection, SealedRecord};
-use std::{collections::BTreeSet, path::Path};
+use crate::{Actor, FieldValue, InTheWay, SealedRecord};
+use std::collections::BTreeSet;
 use verity_document::{Document, Identity, Own, ReplayError, Write};
 
 /// Public evidence for one title change which fit the checked revision.
@@ -193,12 +193,4 @@ impl Progress {
         }
         Ok(Some(next))
     }
-}
-
-/// Opens a single captured handle, checks the physical history and replays ordinary joined Changes.
-/// # Errors
-/// Returns first-file failures, including newer forms anywhere in the captured extent and system read errors.
-/// Used by: `journal_read::checked`, `title_append::check_reopen`.
-pub fn inspect_journal(path: &Path) -> Result<Inspection, FileFailure> {
-    crate::inspect_first_file(path)
 }

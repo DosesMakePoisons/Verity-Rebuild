@@ -274,10 +274,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct AssetBytes<'a>`
 
-## crates/record/src/changes.rs
-
-- `pub fn inspect_changes`
-
 ## crates/record/src/digest.rs
 
 - `pub fn fingerprint`
@@ -309,13 +305,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub use assets::AssetBytes`
 - `pub struct Inspection`
-- `pub fn inspect_first_file`
+- `pub fn open_file`
 
 ## crates/record/src/journal.rs
 
 - `pub struct AppliedTitle`
 - `pub struct UnsupportedRecord`
-- `pub fn inspect_journal`
 
 ## crates/record/src/lib.rs
 
@@ -324,12 +319,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub mod test_support`
 - `pub use crate::append_probe::{AppendProbe, with_append_probe}`
 - `pub use crate::faults::{IoFault, IoPoint, with_io_faults}`
-- `pub use changes::inspect_changes`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`
 - `pub use fields::{DocumentFields, FieldGroup, FieldValue, RecordError}`
-- `pub use inspect::{AssetBytes, Inspection, inspect_first_file}`
-- `pub use journal::{AppliedTitle, UnsupportedRecord, inspect_journal}`
+- `pub use inspect::{AssetBytes, Inspection, open_file}`
+- `pub use journal::{AppliedTitle, UnsupportedRecord}`
 - `pub use project::open_document`
 - `pub use refusal::RecordRefusal`
 - `pub use types::{`

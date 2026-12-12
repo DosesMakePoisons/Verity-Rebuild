@@ -107,7 +107,7 @@ impl Drop for Temp {
 }
 
 fn checked(path: &Path) -> Box<CheckedState> {
-    crate::append::split(crate::inspect_journal(path).expect("checked ordinary file")).1
+    crate::append::split(crate::open_file(path).expect("checked ordinary file")).1
 }
 
 #[test]

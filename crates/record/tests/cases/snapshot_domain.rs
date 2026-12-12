@@ -2,7 +2,7 @@
 use super::{ATLAS, Folder, field, part, project, write_atlas};
 use FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use std::{fs, path::Path};
-use verity_record::{FieldValue, Report, document_fields, fingerprint, inspect_first_file};
+use verity_record::{FieldValue, Report, document_fields, fingerprint, open_file};
 
 struct Fixture {
     counter: i64,
@@ -53,11 +53,11 @@ fn file(number: i64, facts: &Fixture, rows: &[FieldValue]) -> Vec<u8> {
 }
 fn atlas_rows(path: &Path) -> Vec<FieldValue> {
     write_atlas(path);
-    document_fields(&inspect_first_file(path).expect("Atlas").document).rows
+    document_fields(&open_file(path).expect("Atlas").document).rows
 }
 fn report(path: &Path, bytes: &[u8]) -> Report {
     fs::write(path, bytes).expect("test snapshot");
-    let result = match inspect_first_file(path) {
+    let result = match open_file(path) {
         Ok(view) => view.report,
         Err(failure) => {
             assert_eq!(failure.refusal.name, "no_snapshot_readable");

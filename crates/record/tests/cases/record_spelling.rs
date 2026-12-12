@@ -5,13 +5,13 @@
     reason = "The case must fail when its checked public result is missing."
 )]
 use std::path::Path;
-use verity_record::inspect_first_file;
+use verity_record::open_file;
 
 #[test]
 fn an_empty_list_instead_of_a_write_does_not_extend_the_verified_chain() {
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/malformed-shallow-write.bin");
-    let view = inspect_first_file(&path).expect("earlier checked snapshot");
+    let view = open_file(&path).expect("earlier checked snapshot");
     assert_eq!(view.report.state_at.expect("snapshot").number, 2);
     assert_eq!(
         view.report.last_joined.expect("verified snapshot").number,

@@ -15,7 +15,7 @@ use std::{
 use verity_document::{Alignment, Facing, Own, ProjectStart, Slant};
 use verity_record::{
     ActorKind, Coverage, FileFailure, InTheWay, Inspection, Report, create_new, fingerprint,
-    inspect_first_file,
+    open_file,
 };
 
 fn fixture(name: &str) -> PathBuf {
@@ -24,10 +24,10 @@ fn fixture(name: &str) -> PathBuf {
         .join(format!("{name}.bin"))
 }
 fn inspect(name: &str) -> Inspection {
-    inspect_first_file(&fixture(name)).expect(name)
+    open_file(&fixture(name)).expect(name)
 }
 fn failed(name: &str) -> FileFailure {
-    inspect_first_file(&fixture(name)).expect_err(name)
+    open_file(&fixture(name)).expect_err(name)
 }
 fn report(name: &str) -> Report {
     *failed(name).report.expect("file report")
@@ -309,7 +309,7 @@ fn all_actor_kinds_and_nondefault_formats_reopen() {
             [Alignment::End, Alignment::Centre, Alignment::Justified][i % 3];
         inputs.docket.facing = [Facing::FirstRight, Facing::FirstLeft][i % 2];
         create_new(&path, [17; 32], kind, "名", Some(0), inputs.clone()).expect("create");
-        let view = inspect_first_file(&path).expect("reopen");
+        let view = open_file(&path).expect("reopen");
         let rows = view.document.snapshot().rows;
         assert_eq!(rows[1].own, Own::Docket(inputs.docket));
         assert_eq!(rows[2].own, Own::Style(inputs.style));

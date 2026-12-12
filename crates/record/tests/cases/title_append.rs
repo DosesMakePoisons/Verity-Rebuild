@@ -8,7 +8,7 @@ use std::{fs, path::Path, process::Command};
 use verity_document::{Document, Identity, Own, Write};
 use verity_record::{
     ActorKind, AppendOutcome, NotYetBuilt, SourceName, TitleEdit, append_title, create_new,
-    inspect_journal,
+    open_file,
 };
 
 #[path = "record_limits.rs"]
@@ -116,7 +116,7 @@ fn process_entry() {
 }
 
 fn check_admitted_read(path: &Path) {
-    let view = inspect_journal(path).expect("independent process can inspect with writer admitted");
+    let view = open_file(path).expect("independent process can inspect with writer admitted");
     assert_eq!(view.report.state_at, Some(view.starting_snapshot));
     assert_eq!(view.report.captured_len, 1337);
     assert_eq!(view.document, Document::new(start()).expect("baseline"));
@@ -137,7 +137,7 @@ fn check_reopen(
     time: Option<i64>,
     bytes: &[u8],
 ) {
-    let view = inspect_journal(path).expect("recover the closed file through public journal API");
+    let view = open_file(path).expect("recover the closed file through public journal API");
     let last = view.last_change.expect("replayed change");
     assert_eq!(view.starting_snapshot.number, 2);
     assert_eq!(view.starting_snapshot.seal, write_seal(ATLAS));
@@ -209,7 +209,7 @@ fn another_ordinary_base_from_public_creation() {
         matches!(append_title(&path,edit("Amber",None)),Ok(AppendOutcome::Accepted {project, ..}) if project == [85;32])
     );
     values.project.title = "Amber".into();
-    let read = inspect_journal(&path).expect("reopen");
+    let read = open_file(&path).expect("reopen");
     assert_eq!(
         read.document.snapshot(),
         Document::new(values).expect("state").snapshot()
@@ -264,7 +264,7 @@ fn reader_and_competing_append_while_public_writer_is_admitted() {
     let folder = Folder::new("live-writer");
     let path = folder.path();
     fs::write(&path, ATLAS).expect("clean project");
-    let already_reading = inspect_journal(&path).expect("existing read handle");
+    let already_reading = open_file(&path).expect("existing read handle");
     let outcome = with_append_probe(
         AppendProbe {
             on_locked: Some(admitted),

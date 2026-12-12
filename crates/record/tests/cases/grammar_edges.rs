@@ -3,7 +3,7 @@ use super::super::{ATLAS, Folder, edit_record, field, part, project};
 use super::{check_unsound, malformed_write, third, writes};
 use std::fs;
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
-use verity_record::{Coverage, Position, fingerprint, inspect_first_file};
+use verity_record::{Coverage, Position, fingerprint, open_file};
 
 fn empty() -> FieldValue {
     List(vec![])
@@ -14,7 +14,7 @@ fn check_joined(tail: &[u8], applied: bool, findings: &[&str]) {
     let path = folder.path();
     let bytes = [ATLAS, tail].concat();
     fs::write(&path, &bytes).expect("write record");
-    let view = inspect_first_file(&path).expect("read checked prefix");
+    let view = open_file(&path).expect("read checked prefix");
     assert_eq!(
         view.coverage,
         if applied {
@@ -261,7 +261,7 @@ fn undo_target_is_positive_and_strictly_before_its_record() {
         let undo = fourth_undo(&edit, target);
         let bytes = [ATLAS, &edit, &undo].concat();
         fs::write(&path, &bytes).expect("write undo");
-        let view = inspect_first_file(&path).expect("prefix");
+        let view = open_file(&path).expect("prefix");
         assert_eq!(
             view.report.last_joined.expect("physical head").number,
             expected

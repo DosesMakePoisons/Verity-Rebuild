@@ -4,7 +4,7 @@ use super::{
     start,
 };
 use verity_document::Document;
-use verity_record::{Coverage, InTheWay, inspect_changes, inspect_first_file, inspect_journal};
+use verity_record::{Coverage, InTheWay, open_file};
 
 const THIRD: &[u8] = include_bytes!("../journal_fixtures/complete-append.verity");
 
@@ -46,10 +46,8 @@ fn a_repeated_number_and_a_lower_number_do_not_strand_the_next_edit() {
     for skipped in [&THIRD[1337..], &other, &ATLAS[132..379], &ATLAS[379..]] {
         let bytes = [THIRD, skipped, &fourth].concat();
         fs::write(&path, &bytes).expect("write out-of-turn part");
-        for view in [
-            inspect_journal(&path).expect("title"),
-            inspect_changes(&path).expect("changes"),
-        ] {
+        {
+            let view = open_file(&path).expect("checked file");
             assert_eq!(view.document, document);
             assert_eq!(view.coverage, Coverage::Current);
             let r = view.report;
@@ -66,8 +64,6 @@ fn a_repeated_number_and_a_lower_number_do_not_strand_the_next_edit() {
             assert_eq!((f.before, f.after), (Some(3), Some(4)));
             assert_eq!(f.cause, InTheWay::None);
         }
-        let prefix = inspect_first_file(&path).expect("physical history");
-        assert_eq!(prefix.report.last_joined.expect("fourth").number, 4);
         assert_eq!(fs::read(&path).expect("unchanged"), bytes);
     }
 }
@@ -82,7 +78,7 @@ fn an_edit_joined_only_to_a_skipped_seal_is_a_break() {
         let next = edit(number, &skipped, "Atlas revised", "Invalid");
         let later = edit(number + 1, &next, "Invalid", "Later");
         fs::write(&path, [THIRD, &skipped, &next, &later].concat()).expect("write broken history");
-        let r = inspect_changes(&path).expect("prefix").report;
+        let r = open_file(&path).expect("prefix").report;
         assert_eq!(r.state_at.expect("last applied").number, 3);
         assert_eq!(r.last_joined, r.state_at);
         assert_eq!(r.verified_end, 1726);
@@ -104,7 +100,7 @@ fn pending_gaps_and_skipped_records_share_the_next_in_turn_neighbor() {
     let skipped = &ATLAS[132..379];
     let bytes = [THIRD, b"gap", skipped, skipped, &fourth].concat();
     fs::write(&path, bytes).expect("write repeated rolls");
-    let r = inspect_changes(&path).expect("final revision").report;
+    let r = open_file(&path).expect("final revision").report;
     assert_eq!(r.findings.len(), 3);
     assert_eq!(r.findings[0].name, "unsound_run");
     for f in r.findings {

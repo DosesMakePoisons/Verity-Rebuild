@@ -2,7 +2,7 @@
 use super::{ATLAS, Folder, edit_record, field, part, project};
 use FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use std::fs;
-use verity_record::{Coverage, FieldValue, Position, fingerprint, inspect_first_file};
+use verity_record::{Coverage, FieldValue, Position, fingerprint, open_file};
 
 fn third(kind: i64, content: FieldValue, given: FieldValue, worked: FieldValue) -> Vec<u8> {
     let bytes = field(&Group(vec![
@@ -28,7 +28,7 @@ fn missing_header_reopens_joined_records_with_a_warning() {
     let path = dir.path();
     let records = &ATLAS[132..];
     fs::write(&path, records).expect("headerless records");
-    let view = inspect_first_file(&path).expect("reopen from record project");
+    let view = open_file(&path).expect("reopen from record project");
     assert_eq!(view.project, project());
     assert_eq!(view.report.state_at.expect("snapshot").number, 2);
     assert_eq!(view.report.last_joined.expect("joined").number, 2);
@@ -56,7 +56,7 @@ fn opaque_first_part_and_damaged_header_have_distinct_extents() {
     let opaque = part(99, b"opaque", fingerprint(b"opaque"));
     for (file, length) in [(opaque, 0), (vec![0xaa, 0xbb], 2), (vec![], 0)] {
         fs::write(&path, &file).expect("write fixture");
-        let failure = inspect_first_file(&path).expect_err("no project");
+        let failure = open_file(&path).expect_err("no project");
         assert_eq!(failure.refusal.name, "not_a_save");
         let report = failure.report.expect("report");
         let [f] = report.findings.as_slice() else {
@@ -74,7 +74,7 @@ fn check_unsound(tail: &[u8]) {
     let path = dir.path();
     let bytes = [ATLAS, tail].concat();
     fs::write(&path, &bytes).expect("write malformed record");
-    let view = inspect_first_file(&path).expect("read-only prefix");
+    let view = open_file(&path).expect("read-only prefix");
     assert_eq!(view.coverage, Coverage::Prefix);
     assert_eq!(view.report.state_at.expect("snapshot").number, 2);
     assert_eq!(view.report.verified_end, 1337);
@@ -107,7 +107,7 @@ fn a_list_cannot_stand_for_a_write() {
     let path = dir.path();
     fs::write(&path, [ATLAS, &tail, &edit_record(5)].concat()).expect("future record");
     assert_eq!(
-        inspect_first_file(&path)
+        open_file(&path)
             .expect_err("verified newer form")
             .refusal
             .name,
@@ -211,7 +211,7 @@ fn all_write_shapes_and_metadata_can_join_without_applying() {
     let dir = Folder::new("valid-write-shapes");
     let path = dir.path();
     fs::write(&path, [ATLAS, &tail].concat()).expect("fixture");
-    let view = inspect_first_file(&path).expect("join without replay");
+    let view = open_file(&path).expect("join without replay");
     assert_eq!(view.report.last_joined.expect("joined").number, 3);
     assert_eq!(view.report.state_at.expect("applied state").number, 2);
     assert_eq!(view.report.verified_end, view.report.captured_len);
@@ -235,7 +235,7 @@ fn fil_1_empty_opaque_part_fits_exactly_at_end_of_file() {
     let mut file = ATLAS.to_vec();
     file.extend(part(99, &[], fingerprint(&[])));
     fs::write(dir.path(), &file).expect("closed case");
-    let view = inspect_first_file(&dir.path()).expect("Atlas with an opaque part");
+    let view = open_file(&dir.path()).expect("Atlas with an opaque part");
     assert_eq!(view.report.verified_end, 1_337 + 53);
     assert!(view.report.findings.is_empty());
 }

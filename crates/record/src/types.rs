@@ -1,5 +1,5 @@
 //! Typed outcomes, saved actors and the evidence retained after a read or failed publication.
-//! Used by: `create_new`, `inspect_first_file` and `Inspection::asset_bytes`.
+//! Used by: `create_new`, `open_file` and `Inspection::asset_bytes`.
 use crate::FieldGroup;
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
@@ -254,7 +254,7 @@ pub struct FileRefusal {
     pub cause: InTheWay,
 }
 /// Failure with any available inspection evidence.
-/// Used by: `create_new`, `inspect_first_file`, `Inspection::asset_bytes`.
+/// Used by: `create_new`, `open_file`, `Inspection::asset_bytes`.
 #[derive(Debug)]
 pub struct FileFailure {
     /// Originating refusal.

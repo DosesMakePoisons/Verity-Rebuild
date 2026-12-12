@@ -20,7 +20,7 @@ use verity_numbers::length::Length;
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{
     ActorKind, Coverage, FieldGroup, InTheWay, RecordError, create_new, document_fields,
-    fingerprint, inspect_first_file, open_document,
+    fingerprint, open_document, open_file,
 };
 
 const ATLAS: &[u8] = include_bytes!("atlas.bin");
@@ -203,12 +203,7 @@ fn create_matches_every_byte_and_preserves_other_names() {
     );
     let other = dir.0.join("absent-time");
     create_new(&other, project(), ActorKind::Ai, "A", None, start()).expect("untimed");
-    assert_eq!(
-        inspect_first_file(&other)
-            .expect("untimed open")
-            .snapshot_time,
-        None
-    );
+    assert_eq!(open_file(&other).expect("untimed open").snapshot_time, None);
 }
 #[test]
 fn joined_edit_replays_before_a_future_form() {
@@ -217,7 +212,7 @@ fn joined_edit_replays_before_a_future_form() {
     let mut bytes = ATLAS.to_vec();
     bytes.extend(edit_record(1));
     fs::write(&path, &bytes).expect("append joined edit");
-    let view = inspect_first_file(&path).expect("checked prefix");
+    let view = open_file(&path).expect("checked prefix");
     // Ruling 6: the common reader applies the joined edit.
     assert_eq!(view.coverage, Coverage::Current);
     assert_eq!(view.report.state_at.expect("edit").number, 3);
@@ -233,7 +228,7 @@ fn joined_edit_replays_before_a_future_form() {
     drop(view);
     bytes.extend(edit_record(8));
     fs::write(&path, &bytes).expect("add future form");
-    let error = inspect_first_file(&path).expect_err("later form beyond replay");
+    let error = open_file(&path).expect_err("later form beyond replay");
     assert_eq!(
         error.refusal.cause,
         InTheWay::Version {
@@ -252,7 +247,7 @@ fn rejected_candidate_retains_join_and_findings() {
     let seal = fingerprint(&bytes[400..1305]);
     bytes[1305..].copy_from_slice(&seal);
     fs::write(&path, &bytes).expect("write verified broken candidate");
-    let failure = inspect_first_file(&path).expect_err("invalid counter");
+    let failure = open_file(&path).expect_err("invalid counter");
     assert_eq!(failure.refusal.name, "no_snapshot_readable");
     let report = failure.report.expect("candidate evidence");
     assert_eq!(report.last_joined.expect("joined candidate").number, 2);
@@ -274,7 +269,7 @@ fn asset_lookup_uses_captured_extent_and_verified_bytes() {
     let good = part(3, &original, hash);
     let bad = part(3, b"bad", hash);
     fs::write(&path, [ATLAS, &good, &bad].concat()).expect("write candidates");
-    let mut view = inspect_first_file(&path).expect("open");
+    let mut view = open_file(&path).expect("open");
     let mut read = Vec::new();
     view.asset_bytes(hash)
         .expect("fallback")
@@ -298,7 +293,7 @@ fn asset_lookup_uses_captured_extent_and_verified_bytes() {
     );
     drop(view);
     fs::write(&path, [ATLAS, &bad].concat()).expect("only corrupt");
-    let mut view = inspect_first_file(&path).expect("defer body check");
+    let mut view = open_file(&path).expect("defer body check");
     assert!(view.report.findings.is_empty());
     assert!(view.asset_bytes(hash).is_err());
 }
@@ -307,7 +302,7 @@ fn seven_kinds_keep_links_members_and_spent_holes() {
     let dir = Folder::new("fields");
     let path = dir.path();
     write_atlas(&path);
-    let view = inspect_first_file(&path).expect("open");
+    let view = open_file(&path).expect("open");
     let mut fields = document_fields(&view.document);
     let Group(docket) = &mut fields.rows[1] else {
         unreachable!("docket row")

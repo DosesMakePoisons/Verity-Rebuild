@@ -1,10 +1,8 @@
 //! Record numbers around missing asset bytes, both at open and on demand (Opn 8, Ast 2).
 //! Used by: the public Change replay tests.
-use super::{ATLAS, Folder, Group, Whole, asset, change, fingerprint, inspect_changes, part, row};
+use super::{ATLAS, Folder, Group, Whole, asset, change, fingerprint, part, row};
 use std::{fs, io::Read};
-use verity_record::{
-    Coverage, FileFinding, InTheWay, Inspection, inspect_first_file, inspect_journal,
-};
+use verity_record::{Coverage, FileFinding, InTheWay, Inspection, open_file};
 
 const ORIGINAL: &[u8] = b"other file";
 
@@ -51,7 +49,7 @@ fn check_change(bytes: &[u8], expected: &FileFinding) {
     let dir = Folder::new("asset-neighbors");
     let path = dir.path();
     fs::write(&path, bytes).expect("closed native file");
-    let result = inspect_changes(&path).expect("Change inspection");
+    let result = open_file(&path).expect("Change inspection");
     assert!(result.unsupported.is_none());
     let mut view = result;
     if expected.byte_count == 0 {
@@ -118,7 +116,7 @@ fn an_earlier_good_copy_prevents_a_missing_finding() {
     let dir = Folder::new("asset-fallback");
     let path = dir.path();
     fs::write(&path, &bytes).expect("closed native file");
-    let mut view = inspect_changes(&path).expect("Change inspection");
+    let mut view = open_file(&path).expect("Change inspection");
     let mut retrieved = Vec::new();
     view.asset_bytes(fingerprint(ORIGINAL))
         .expect("earlier intact copy")
@@ -137,10 +135,8 @@ fn asset_lookup_reports_both_neighbors() {
     let bad = corrupt_copy();
     let bytes = [&ATLAS[..379], &bad, &ATLAS[379..]].concat();
     fs::write(&path, &bytes).expect("closed native file");
-    for mut view in [
-        inspect_first_file(&path).expect("first file"),
-        inspect_journal(&path).expect("title journal"),
-    ] {
+    {
+        let mut view = open_file(&path).expect("checked file");
         assert!(view.report.findings.is_empty());
         check_failed_lookup(&mut view, &missing(379, bad.len(), (Some(1), Some(2))));
         assert_eq!(view.coverage, Coverage::Current);

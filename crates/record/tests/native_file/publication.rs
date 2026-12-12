@@ -3,7 +3,7 @@
 use std::fs;
 use std::io;
 use verity_document::Document;
-use verity_record::{ActorKind, Coverage, create_new, inspect_first_file};
+use verity_record::{ActorKind, Coverage, create_new, open_file};
 
 use super::diagnostic::refusal;
 use super::expected::{
@@ -105,7 +105,7 @@ fn invalid_start_preserves_the_document_refusal_and_absent_target() -> io::Resul
 #[test]
 fn missing_file_reports_the_system_cause() -> io::Result<()> {
     with_target("missing-source-path", |path| {
-        let failure = refused(inspect_first_file(path))?;
+        let failure = refused(open_file(path))?;
         let note = refusal(&failure.refusal);
         assert_eq!(note.part, "record");
         assert_eq!(note.name, "file_not_read");

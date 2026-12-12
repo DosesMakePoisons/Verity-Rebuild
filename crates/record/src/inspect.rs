@@ -18,7 +18,7 @@ use std::{collections::BTreeMap, fs::File, path::Path};
 use verity_document::{Document, Own};
 
 /// Read-only view backed by one open file and a captured extent.
-/// Used by: `inspect_first_file`, `native_file::assets::read_asset`.
+/// Used by: `open_file`, `native_file::assets::read_asset`.
 #[derive(Debug)]
 pub struct Inspection {
     /// Whether the checked state reaches the captured end.
@@ -311,7 +311,7 @@ fn scan(walk: &mut Walk, file: &mut File) -> Result<(), FileFailure> {
 /// # Errors
 /// Returns a version refusal, a read error, or a report when no first Document can be built.
 /// Used by: `write::recovery`, `native_file::support::checked`.
-pub fn inspect_first_file(path: &Path) -> Result<Inspection, FileFailure> {
+pub fn open_file(path: &Path) -> Result<Inspection, FileFailure> {
     inspect_handle(File::open(path).map_err(FileFailure::read)?)
 }
 pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, FileFailure> {

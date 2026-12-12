@@ -6,7 +6,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use verity_record::inspect_first_file;
+use verity_record::open_file;
 
 const CHILD_FOLDER: &str = "VERITY_RECORD_TEST_CAPTURED_EOF_CHILD";
 const START_LIMIT: Duration = Duration::from_secs(6);
@@ -27,7 +27,7 @@ fn fixture_folder() -> io::Result<PathBuf> {
 
 fn check_single_byte(folder: &Path) -> io::Result<()> {
     fs::write(folder.join("ready"), [])?;
-    let error = inspect_first_file(&folder.join("one-byte.verity"))
+    let error = open_file(&folder.join("one-byte.verity"))
         .err()
         .ok_or_else(|| io::Error::other("the one-byte file unexpectedly supplied a Document"))?;
     assert_eq!(error.refusal.name, "not_a_save");

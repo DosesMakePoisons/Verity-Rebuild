@@ -3,7 +3,7 @@ use super::{ATLAS, Folder, field, part, project, start};
 use std::fs;
 use verity_document::Document;
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
-use verity_record::{Coverage, Position, document_fields, fingerprint, inspect_changes};
+use verity_record::{Coverage, Position, document_fields, fingerprint, open_file};
 
 #[derive(Clone)]
 struct File {
@@ -103,7 +103,7 @@ fn a_gap_names_the_record_immediately_after_it_even_when_another_follows() {
         let edit = own(0, project_own(old), project_own(new));
         file.append(3, vec![], vec![List(vec![edit])]);
         fs::write(dir.path(), &file.bytes).expect("closed case");
-        let view = inspect_changes(&dir.path()).expect("checked Atlas");
+        let view = open_file(&dir.path()).expect("checked Atlas");
         let report = &view.report;
         let [gap] = report.findings.as_slice() else {
             unreachable!("one missing record")
@@ -124,7 +124,7 @@ fn inspect_after(prefix: &File, tail: FieldValue, boundary_kind: u8) {
     let mut file = prefix.clone();
     file.append(3, vec![], vec![List(vec![tail])]);
     fs::write(dir.path(), &file.bytes).expect("write the closed case");
-    let view = inspect_changes(&dir.path()).expect("checked Atlas base");
+    let view = open_file(&dir.path()).expect("checked Atlas base");
     assert_eq!(
         view.document,
         Document::new(start()).expect("initial Document")
@@ -261,7 +261,7 @@ fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
         file.append(3, vec![], vec![List(vec![write])]);
         let dir = Folder::new("reading-order");
         fs::write(dir.path(), &file.bytes).expect("closed case");
-        let view = inspect_changes(&dir.path()).expect("checked Atlas");
+        let view = open_file(&dir.path()).expect("checked Atlas");
         assert!(view.unsupported.is_none());
         assert_eq!(view.document, Document::new(start()).expect("base"));
         let report = &view.report;
@@ -298,7 +298,7 @@ fn a_joined_declaration_after_a_semantic_failure_can_prove_a_later_write() {
     );
     let dir = Folder::new("joined-after-failure");
     fs::write(dir.path(), &file.bytes).expect("closed case");
-    let view = inspect_changes(&dir.path()).expect("checked base");
+    let view = open_file(&dir.path()).expect("checked base");
     assert!(view.unsupported.is_none());
     assert_eq!(view.document, Document::new(start()).expect("base"));
     let report = &view.report;
@@ -329,7 +329,7 @@ fn a_rejected_group_does_not_install_its_trial_kind() {
     );
     let dir = Folder::new("rejected-declaration");
     fs::write(dir.path(), &file.bytes).expect("closed case");
-    let view = inspect_changes(&dir.path()).expect("checked base");
+    let view = open_file(&dir.path()).expect("checked base");
     assert!(view.unsupported.is_none());
     assert_eq!(
         view.document,
@@ -370,7 +370,7 @@ fn a_wrong_kind_is_a_joined_misfit_unless_a_rule_already_failed() {
         let write = own(id, page_own(8), page_own(9));
         file.append(3, given, vec![List(vec![write])]);
         fs::write(&path, &file.bytes).expect("write wrong owner kind");
-        let view = inspect_changes(&path).expect("base revision");
+        let view = open_file(&path).expect("base revision");
         let report = view.report;
         assert_eq!(report.state_at, Some(view.starting_snapshot));
         assert_eq!(report.last_joined.expect("joined").number, 3);

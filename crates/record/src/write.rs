@@ -12,7 +12,7 @@ use crate::types::{MAX_NUMBER, valid_name};
 use crate::wire::{PartKind, append_part, header, to_count, whole};
 use crate::{
     ActorKind, Created, FieldValue, FileFailure, FileRefusal, InTheWay, Report, SealedRecord,
-    document_fields, inspect_first_file,
+    document_fields, open_file,
 };
 use staging::Temporary;
 use std::{
@@ -119,7 +119,7 @@ pub fn create_new(
 }
 
 fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
-    let report = match inspect_first_file(path) {
+    let report = match open_file(path) {
         Ok(inspection) => {
             let agrees = inspection.report.findings.is_empty()
                 && inspection.project == intended.project

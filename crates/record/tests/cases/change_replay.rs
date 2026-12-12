@@ -6,7 +6,7 @@ use super::{ATLAS, Folder, field, part, project};
 use std::fs;
 use verity_document::{Document, Identity, Own};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
-use verity_record::{Coverage, FieldGroup, InTheWay, Report, fingerprint, inspect_changes};
+use verity_record::{Coverage, FieldGroup, InTheWay, Report, fingerprint, open_file};
 
 fn change(base: &[u8], number: i64, writes: Vec<FieldValue>, names: Vec<FieldValue>) -> Vec<u8> {
     change_with_metadata(base, number, writes, (vec![], names))
@@ -44,7 +44,7 @@ fn read(bytes: &[u8], (state, joined, ceiling): (u64, u64, u64), issue: Option<&
     let dir = Folder::new("change-history");
     let path = dir.path();
     fs::write(&path, bytes).expect("closed native file");
-    let view = inspect_changes(&path).expect("initial Document");
+    let view = open_file(&path).expect("initial Document");
     assert_eq!(fs::read(&path).expect("unchanged file"), bytes);
     let report = &view.report;
     assert_eq!(view.starting_snapshot.number, 2);

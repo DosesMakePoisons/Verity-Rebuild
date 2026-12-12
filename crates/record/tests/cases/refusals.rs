@@ -251,8 +251,8 @@ fn an_empty_label_refuses_the_given_item() {
 #[test]
 fn the_first_record_must_be_a_roll() {
     use super::{
-        ATLAS, Bytes, Folder, Group, List, Nothing, Whole, field, fingerprint, fs,
-        inspect_first_file, part, project,
+        ATLAS, Bytes, Folder, Group, List, Nothing, Whole, field, fingerprint, fs, open_file, part,
+        project,
     };
     let folder = Folder::new("wrong-first-kind");
     let body = field(&Group(vec![
@@ -269,7 +269,7 @@ fn the_first_record_must_be_a_roll() {
     ]));
     let record = part(2, &body, fingerprint(&body));
     fs::write(folder.path(), [&ATLAS[..132], &record].concat()).expect("write joined change");
-    let failure = inspect_first_file(&folder.path()).expect_err("no first roll");
+    let failure = open_file(&folder.path()).expect_err("no first roll");
     let report = failure.report.expect("opening evidence");
     assert_eq!(report.findings[0].name, "not_by_the_rules");
 }
@@ -277,11 +277,11 @@ fn the_first_record_must_be_a_roll() {
 // Opn 2 and 8 require the next record number even across an opaque part.
 #[test]
 fn the_missing_header_names_the_roll_after_an_opaque_part() {
-    use super::{ATLAS, Folder, fingerprint, fs, inspect_first_file, part};
+    use super::{ATLAS, Folder, fingerprint, fs, open_file, part};
     let folder = Folder::new("opaque-before-roll");
     let opaque = part(39, b"xyz", fingerprint(b"xyz"));
     fs::write(folder.path(), [&opaque[..], &ATLAS[132..]].concat()).expect("write header gap");
-    let view = inspect_first_file(&folder.path()).expect("roll and snapshot");
+    let view = open_file(&folder.path()).expect("roll and snapshot");
     let gap = &view.report.findings[0];
     assert_eq!((gap.name, gap.after), ("header_unsound", Some(1)));
 }

@@ -1,14 +1,11 @@
-//! Captured scan regressions for Opn 2-5 and 8, exercised through the public opening calls.
+//! Captured scan regressions for Opn 2-5 and 8, exercised through the public opening call.
 use super::{ATLAS, Folder, edit_record, field, part, project};
 use std::{fs, path::Path};
 use verity_record::FieldValue::{Bytes, Group, Whole};
-use verity_record::{FileFailure, InTheWay, Report, fingerprint, inspect_first_file};
+use verity_record::{FileFailure, InTheWay, Report, fingerprint, open_file};
 
-fn opens(path: &Path) -> Vec<Result<Report, FileFailure>> {
-    vec![
-        inspect_first_file(path).map(|view| view.report),
-        verity_record::inspect_journal(path).map(|view| view.report),
-    ]
+fn read_report(path: &Path) -> Result<Report, FileFailure> {
+    open_file(path).map(|view| view.report)
 }
 
 fn version(form: i64, project: [u8; 32], (number, seal, kind): (i64, &[u8], i64)) -> Vec<u8> {
@@ -96,7 +93,8 @@ fn late_project_uses_earliest_matching_authenticated_version() {
     ] {
         let data = fragments.concat();
         fs::write(&path, &data).expect("create private input");
-        for result in opens(&path) {
+        {
+            let result = read_report(&path);
             check_row(result, name, found);
         }
         assert_eq!(fs::read(&path).expect("read-only calls"), data);
@@ -121,7 +119,8 @@ fn every_authenticated_form_prefix_field_must_be_in_range() {
         let suffix = version(8, project(), (number, &vec![0x12; seal_length], kind));
         let data = [ATLAS, &suffix].concat();
         fs::write(&path, &data).expect("write fingerprinted form evidence");
-        for result in opens(&path) {
+        {
+            let result = read_report(&path);
             check_form_evidence(result, valid);
         }
         assert_eq!(fs::read(&path).expect("read-only open"), data);
@@ -153,7 +152,8 @@ fn rescanning_foreign_version_keeps_the_reconstructed_header_seal() {
     let foreign = version(9, [65; 32], (3, &ATLAS[1305..], 3));
     let data = [&foreign[..], &ATLAS[132..]].concat();
     fs::write(&path, &data).expect("write foreign prefix and headerless ordinary records");
-    for result in opens(&path) {
+    {
+        let result = read_report(&path);
         let report = result.expect("records 1 and 2 join the reconstructed header seal");
         check_damaged_header(&report);
         let findings = report
@@ -191,7 +191,8 @@ fn non_records_end_ranges_but_allow_later_record_neighbors() {
     data.extend([0x7d]);
     data.extend(&opaque);
     fs::write(&path, &data).expect("create private input");
-    for result in opens(&path) {
+    {
+        let result = read_report(&path);
         let report = result.expect("checked prefix");
         let gaps = report
             .findings
@@ -218,7 +219,7 @@ fn non_records_end_ranges_but_allow_later_record_neighbors() {
 /// Ruling 1, Opn 2/6/8. Damage can precede either base record or the joined title.
 #[test]
 fn replay_can_pass_damage_without_verifying_the_gap() {
-    use verity_record::{Coverage, inspect_changes, inspect_journal};
+    use verity_record::Coverage;
     let original = include_bytes!("../journal_fixtures/complete-append.verity");
     let folder = Folder::new("replay-after-gap");
     let path = folder.path();
@@ -232,10 +233,8 @@ fn replay_can_pass_damage_without_verifying_the_gap() {
         let bytes = [&original[..at], &asset, &original[at..]].concat();
         fs::write(&path, &bytes).expect("write damaged asset");
         let offset = u64::try_from(at).expect("small fixture");
-        for view in [
-            inspect_journal(&path).expect("title"),
-            inspect_changes(&path).expect("changes"),
-        ] {
+        {
+            let view = open_file(&path).expect("checked file");
             assert_eq!(view.document, document, "gap at {at}");
             assert_eq!(view.coverage, Coverage::Current);
             let r = view.report;
@@ -272,10 +271,8 @@ fn cuts_on_each_side_of_the_first_seal() {
         } else {
             "no_snapshot_readable"
         };
-        for result in opens(&path)
-            .into_iter()
-            .chain([verity_record::inspect_changes(&path).map(|v| v.report)])
         {
+            let result = read_report(&path);
             let failure = result.expect_err("incomplete project");
             assert_eq!(failure.refusal.name, expected, "end {end}");
             let report = failure.report.expect("captured evidence");
@@ -301,7 +298,7 @@ fn only_rejected_parts_are_searched_for_nested_records() {
     ] {
         let wrapper = part(kind, title, seal);
         fs::write(&path, [ATLAS, &wrapper].concat()).expect("write nested record");
-        let view = verity_record::inspect_changes(&path).expect("base opens");
+        let view = verity_record::open_file(&path).expect("base opens");
         let r = view.report;
         assert_eq!(r.state_at.expect("revision").number, number, "kind {kind}");
         if number == 3 {
@@ -327,9 +324,7 @@ fn a_gap_before_a_break_does_not_hide_the_break() {
     let folder = Folder::new("gap-then-break");
     let path = folder.path();
     fs::write(&path, [ATLAS, b"gap", &broken[ATLAS.len()..]].concat()).expect("write wrong seal");
-    let r = verity_record::inspect_changes(&path)
-        .expect("snapshot")
-        .report;
+    let r = verity_record::open_file(&path).expect("snapshot").report;
     assert_eq!(r.verified_end, 1337);
     assert_eq!(r.last_joined.expect("snapshot").number, 2);
     let stop = r.first_unapplied.expect("break");

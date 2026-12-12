@@ -9,9 +9,7 @@ use std::{
 };
 use verity_document::{Broken, Document, Identity, Own, Refusal, Write};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
-use verity_record::{
-    Coverage, InTheWay, Inspection, Position, fingerprint, inspect_first_file, inspect_journal,
-};
+use verity_record::{Coverage, InTheWay, Inspection, Position, fingerprint, open_file};
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests")
@@ -21,7 +19,7 @@ fn journal_file(name: &str) -> PathBuf {
 }
 fn checked(path: &Path) -> Inspection {
     let before = fs::read(path).expect("closed input");
-    let result = inspect_journal(path).expect("checked Document");
+    let result = open_file(path).expect("checked Document");
     assert_eq!(fs::read(path).expect("unchanged file"), before);
     result
 }
@@ -42,7 +40,7 @@ fn stopped(report: &verity_record::Report, offset: u64, number: Option<u64>) {
 fn base_faults_and_version_refusals_preserve_first_file_evidence() {
     let path = fixtures().join("atlas.bin");
     let base = checked(&path);
-    let first = inspect_first_file(&path).expect("first file");
+    let first = open_file(&path).expect("first file");
     assert_eq!(base.document, expected("Atlas"));
     assert_eq!(base.report, first.report);
     assert_eq!(base.roll, first.roll);
@@ -53,10 +51,10 @@ fn base_faults_and_version_refusals_preserve_first_file_evidence() {
     for name in ["empty", "cut-head", "layout-seven", "form-nineteen"] {
         let path = fixtures().join("fixtures").join(format!("{name}.bin"));
         let before = fs::read(&path).expect("fixture");
-        let first = inspect_first_file(&path).expect_err("first-file failure");
-        let journal = inspect_journal(&path).expect_err("journal failure");
-        assert_eq!(journal.refusal, first.refusal);
-        assert_eq!(journal.report, first.report);
+        let first = open_file(&path).expect_err("first open failed");
+        let repeated = open_file(&path).expect_err("repeat open failed");
+        assert_eq!(repeated.refusal, first.refusal);
+        assert_eq!(repeated.report, first.report);
         assert_eq!(fs::read(&path).expect("unchanged"), before);
     }
 }
@@ -89,7 +87,7 @@ fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
     for (name, title, time, end, seal) in TITLE_CASES {
         let path = journal_file(name);
         let view = checked(&path);
-        let first = inspect_first_file(&path).expect("first-file comparison");
+        let first = open_file(&path).expect("repeat open");
         let report = &view.report;
         assert_eq!(report.captured_len, end);
         assert_eq!(report.verified_end, end);
@@ -357,7 +355,7 @@ fn newer_form_after_stopped_application_refuses_the_whole_open() {
     bytes.extend(super::edit_record(19));
     let path = dir.path();
     fs::write(&path, &bytes).expect("closed input");
-    let failed = inspect_journal(&path).expect_err("later newer form");
+    let failed = open_file(&path).expect_err("later newer form");
     assert_eq!(failed.refusal.name, "newer_form");
     assert_eq!(
         failed.refusal.cause,
@@ -383,7 +381,7 @@ fn captured_read_error_preserves_system_words_and_the_last_checked_state() {
         message: "failed inside saved title".into(),
     };
     let failed =
-        with_io_faults(vec![fault], || inspect_journal(&path)).expect_err("captured read failed");
+        with_io_faults(vec![fault], || open_file(&path)).expect_err("captured read failed");
     assert_eq!(failed.refusal.name, "file_not_read");
     assert_eq!(
         failed.refusal.cause,

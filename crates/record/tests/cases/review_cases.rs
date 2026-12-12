@@ -1,9 +1,9 @@
-//! Opn 2, Opn 5 and R9. Check both readers against an independent Atlas document.
+//! Opn 2, Opn 5 and R9. Check the recovered state against an independent Atlas document.
 //! Used by: the public Record file tests.
 use super::{ATLAS, Folder, part, project, start};
 use std::fs;
 use verity_document::Document;
-use verity_record::{Coverage, fingerprint, inspect_first_file, inspect_journal};
+use verity_record::{Coverage, fingerprint, open_file};
 
 #[derive(Debug, Copy, Clone)]
 enum Damage {
@@ -25,30 +25,29 @@ fn has_expected_state(folder: &Folder, bytes: &[u8], expected: &Document, damage
             (Some(2), None),
         ),
     };
-    let views = [inspect_first_file(&path), inspect_journal(&path)];
-    views.into_iter().all(|result| {
-        let Ok(view) = result else { return false };
-        let report = view.report;
-        let [finding] = report.findings.as_slice() else {
-            return false;
-        };
-        view.project == project()
-            && view.document == *expected
-            && view.coverage == coverage
-            && report.verified_end == offset
-            && report.captured_len == u64::try_from(bytes.len()).expect("small file")
-            && report
-                .state_at
-                .is_some_and(|head| head.number == 2 && head.seal == ATLAS[1305..])
-            && report.last_joined == report.state_at
-            && report.first_unapplied.map(|stop| stop.offset)
-                == (coverage == Coverage::Prefix).then_some(offset)
-            && report
-                .warning
-                .is_some_and(|warning| warning.contains("Showing record 2."))
-            && (finding.name, finding.offset, finding.byte_count) == (name, offset, length)
-            && (finding.before, finding.after) == neighbors
-    })
+    let Ok(view) = open_file(&path) else {
+        return false;
+    };
+    let report = view.report;
+    let [finding] = report.findings.as_slice() else {
+        return false;
+    };
+    view.project == project()
+        && view.document == *expected
+        && view.coverage == coverage
+        && report.verified_end == offset
+        && report.captured_len == u64::try_from(bytes.len()).expect("small file")
+        && report
+            .state_at
+            .is_some_and(|head| head.number == 2 && head.seal == ATLAS[1305..])
+        && report.last_joined == report.state_at
+        && report.first_unapplied.map(|stop| stop.offset)
+            == (coverage == Coverage::Prefix).then_some(offset)
+        && report
+            .warning
+            .is_some_and(|warning| warning.contains("Showing record 2."))
+        && (finding.name, finding.offset, finding.byte_count) == (name, offset, length)
+        && (finding.before, finding.after) == neighbors
 }
 
 #[test]
