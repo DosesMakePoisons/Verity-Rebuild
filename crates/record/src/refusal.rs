@@ -63,7 +63,7 @@ pub enum RecordRefusal {
     SnapshotUnreadable,
     /// Ast 2.
     AssetBytesMissing,
-    /// `RecordError::FieldNotSupported` (absent from the brief table).
+    /// `InTheWay::Field` (absent from the brief table).
     FieldNotSupported,
     /// Opn 11.
     NotByTheRules,
@@ -73,7 +73,7 @@ pub enum RecordRefusal {
 
 impl RecordRefusal {
     /// The fixed name carried by a refusal or finding.
-    /// Used by: `FileFailure::record` and `types::finding`.
+    /// Used by: `RecordError::record` and `types::finding`.
     pub const fn name(self) -> &'static str {
         match self {
             Self::ChangeRefused => "change_refused",
@@ -112,7 +112,7 @@ impl RecordRefusal {
     }
 
     /// The sentence paired with this name in the file report.
-    /// Used by: `FileFailure::record` and `types::finding`.
+    /// Used by: `RecordError::record` and `types::finding`.
     pub const fn sentence(self) -> &'static str {
         match self {
             Self::ChangeRefused => "One of the changes cannot be made, so none was.",

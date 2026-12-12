@@ -293,7 +293,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct DocumentFields`
 - `pub enum FieldValue`
 - `pub enum FieldGroup`
-- `pub enum RecordError`
 
 ## crates/record/src/inspect/assets.rs
 
@@ -320,7 +319,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use crate::faults::{IoFault, IoPoint, with_io_faults}`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`
-- `pub use fields::{DocumentFields, FieldGroup, FieldValue, RecordError}`
+- `pub use fields::{DocumentFields, FieldGroup, FieldValue}`
 - `pub use inspect::{AssetBytes, Inspection, open_file}`
 - `pub use journal::{AppliedTitle, UnsupportedRecord}`
 - `pub use project::open_document`
@@ -350,7 +349,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct FileFinding`
 - `pub struct Report`
 - `pub struct FileRefusal`
-- `pub struct FileFailure`
+- `pub struct RecordError`
 
 ## crates/record/src/write.rs
 

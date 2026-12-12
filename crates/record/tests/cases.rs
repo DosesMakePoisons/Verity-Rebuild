@@ -19,8 +19,8 @@ use verity_document::{
 use verity_numbers::length::Length;
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{
-    ActorKind, Coverage, FieldGroup, InTheWay, RecordError, create_new, document_fields,
-    fingerprint, open_document, open_file,
+    ActorKind, Coverage, FieldGroup, InTheWay, create_new, document_fields, fingerprint,
+    open_document, open_file,
 };
 
 const ATLAS: &[u8] = include_bytes!("atlas.bin");
@@ -339,8 +339,8 @@ fn seven_kinds_keep_links_members_and_spent_holes() {
     };
     own[2] = Whole(0);
     assert!(matches!(
-        open_document(fields),
-        Err(RecordError::FieldNotSupported {
+        open_document(fields).map_err(|error| error.refusal.cause),
+        Err(InTheWay::Field {
             row: 6,
             kind: 4,
             group: FieldGroup::Own,

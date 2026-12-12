@@ -150,28 +150,35 @@ pub enum InTheWay {
         supported: i64,
     },
     /// Operating system's words.
-    /// Used by: `FileFailure::read`, `native_file::diagnostic::detail`.
+    /// Used by: `RecordError::read`, `native_file::diagnostic::detail`.
     System(String),
     /// Originating Document refusal.
     /// Used by: `create_new`, `native_file::diagnostic::detail`.
     Document(Refusal),
     /// Complete ordered findings from a rejected Document.
-    /// Used by: `snapshot::issue`, `native_file::diagnostic::detail`.
+    /// Used by: `snapshot::checked`, `native_file::diagnostic::detail`.
     Findings(Vec<Finding>),
+    /// Zero-based occurrence that could not be projected into a typed row.
+    /// Used by: `open_document`, `foundation::expect_malformed`.
+    MalformedField {
+        /// Input occurrence.
+        /// Used by: `foundation::expect_malformed`.
+        row: usize,
+    },
     /// Location of a populated foundation slot.
-    /// Used by: `snapshot::issue`.
+    /// Used by: `snapshot::checked`.
     Field {
         /// Input occurrence.
-        /// Used by: `snapshot::issue`.
+        /// Used by: `snapshot::checked`.
         row: usize,
         /// Kind of thing.
-        /// Used by: `snapshot::issue`.
+        /// Used by: `snapshot::checked`.
         kind: u8,
         /// Area of the row.
-        /// Used by: `snapshot::issue`.
+        /// Used by: `snapshot::checked`.
         group: FieldGroup,
         /// One-based slot.
-        /// Used by: `snapshot::issue`.
+        /// Used by: `snapshot::checked`.
         slot: usize,
     },
     /// Fingerprint of unavailable bytes.
@@ -211,7 +218,7 @@ pub struct FileFinding {
     pub cause: InTheWay,
 }
 /// Evidence accumulated during inspection.
-/// Used by: `Inspection::report`, `FileFailure::reported`.
+/// Used by: `Inspection::report`, `RecordError::reported`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Report {
     /// Size obtained from the read handle.
@@ -237,7 +244,7 @@ pub struct Report {
     pub warning: Option<String>,
 }
 /// Refusal returned at a file boundary.
-/// Used by: `FileFailure::record`, `native_file::diagnostic::refusal`.
+/// Used by: `RecordError::record`, `native_file::diagnostic::refusal`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileRefusal {
     /// Originating part.
@@ -253,10 +260,10 @@ pub struct FileRefusal {
     /// Used by: `native_file::diagnostic::refusal`.
     pub cause: InTheWay,
 }
-/// Failure with any available inspection evidence.
-/// Used by: `create_new`, `open_file`, `Inspection::asset_bytes`, `append_title`.
+/// A Record operation failed. File operations also retain any available recovery evidence.
+/// Used by: `open_document`, `create_new`, `open_file`, `Inspection::asset_bytes`, `append_title`.
 #[derive(Debug)]
-pub struct FileFailure {
+pub struct RecordError {
     /// Originating refusal.
     /// Used by: `write::recovery`.
     pub refusal: Box<FileRefusal>,
@@ -264,7 +271,7 @@ pub struct FileFailure {
     /// Used by: `write::recovery`.
     pub report: Option<Box<Report>>,
     /// Available checked state.
-    /// Used by: `FileFailure::checked`, `tests/cases/title_append.rs`.
+    /// Used by: `RecordError::checked`, `tests/cases/title_append.rs`.
     pub state: Option<Box<CheckedState>>,
     /// Separately identified attempted change when its outcome is uncertain.
     /// Used by: `append_io::uncertain`.
@@ -273,7 +280,7 @@ pub struct FileFailure {
     /// Used by: `append_io::uncertain`.
     pub errors: Vec<StorageError>,
 }
-impl FileFailure {
+impl RecordError {
     /// Before any inspection or write, only the original diagnostic is available.
     pub(crate) fn new(refusal: FileRefusal) -> Self {
         Self {

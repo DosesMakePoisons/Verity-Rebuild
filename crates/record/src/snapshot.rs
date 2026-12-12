@@ -5,7 +5,7 @@ use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, valid_name};
-use crate::{Actor, ActorKind, DocumentFields, FieldValue, InTheWay, RecordError, open_document};
+use crate::{Actor, ActorKind, DocumentFields, FieldValue, InTheWay};
 use verity_document::{Document, Own};
 pub(crate) struct Record<'a> {
     pub(crate) project: ProjectId,
@@ -100,30 +100,6 @@ fn roll_entry(value: &FieldValue) -> Option<Actor> {
     };
     actor(id, kind, name)
 }
-pub(crate) fn issue(error: RecordError) -> crate::journal::Issue {
-    match error {
-        RecordError::BrokenDocument(findings) => (
-            RecordRefusal::SnapshotUnreadable,
-            InTheWay::Findings(findings),
-        ),
-        RecordError::FieldNotSupported {
-            row,
-            kind,
-            group,
-            slot,
-        } => (
-            RecordRefusal::FieldNotSupported,
-            InTheWay::Field {
-                row,
-                kind,
-                group,
-                slot,
-            },
-        ),
-        RecordError::MalformedField { .. } => (RecordRefusal::UnsoundRun, InTheWay::None),
-        RecordError::WorkingFault => crate::journal::WORKING,
-    }
-}
 fn is_initial(doc: &Document) -> bool {
     let state = doc.snapshot();
     matches!(state.rows.as_slice(),[project,docket,style] if matches!(project.own,Own::Project(_))
@@ -152,13 +128,15 @@ pub(crate) fn checked(
         .whole()
         .and_then(|v| u64::try_from(v).ok())
         .ok_or_else(unreadable)?;
-    let checked = open_document(DocumentFields {
+    let checked = crate::project::project(DocumentFields {
         counter: ceiling,
         rows: rows.to_vec(),
     });
+    // The grammar has already checked each row shape. Document findings take precedence
+    // even when the surrounding snapshot is inconsistent with the initial roll.
     let doc = match checked {
-        Err(error @ RecordError::BrokenDocument(_)) => return Err(issue(error)),
-        result if valid_context => result.map_err(issue)?,
+        Err(issue @ (_, InTheWay::Findings(_))) => return Err(issue),
+        result if valid_context => result?,
         _ => return Err(unreadable()),
     };
     let ids = rows.iter().filter_map(|v| v.group()?.first()?.whole());

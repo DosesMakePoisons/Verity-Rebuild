@@ -62,7 +62,7 @@ pub enum NotYetBuilt {
     MetadataOutsideReader,
 }
 /// Owned evidence from a checked opening.
-/// Used by: `append::ordinary`, `FileFailure::checked`.
+/// Used by: `append::ordinary`, `RecordError::checked`.
 #[derive(Debug)]
 pub struct CheckedState {
     /// Verified project identifier.
@@ -81,7 +81,7 @@ pub struct CheckedState {
     /// Used by: `append::ordinary`.
     pub snapshot_time: Option<i64>,
     /// Physical and application evidence.
-    /// Used by: `append::ordinary`, `FileFailure::checked`.
+    /// Used by: `append::ordinary`, `RecordError::checked`.
     pub report: Report,
     /// First joined operation beyond this reader, if reached.
     /// Used by: `append::boundary`.
@@ -140,7 +140,7 @@ pub struct AttemptedAppend {
     pub end: u64,
 }
 /// A storage error with its stage in execution order.
-/// Used by: `append_io::store_error`, `FileFailure::errors`.
+/// Used by: `append_io::store_error`, `RecordError::errors`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct StorageError {
     /// Failed operation.

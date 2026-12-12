@@ -1,6 +1,5 @@
 //! Allocated in-memory Document field forms used by the writer and the checked projection.
 //! Used by: `document_fields`, `open_document` and `wire::encode`.
-use verity_document::Finding;
 
 /// Field tree with the spent ceiling kept independently of the rows.
 /// Used by: `document_fields`, `open_document`.
@@ -46,40 +45,6 @@ pub enum FieldGroup {
     /// Ordered list slots of the thing.
     /// Used by: `InputRow::fixed`.
     Lists,
-}
-/// Refusal to project raw fields into a checked Document.
-/// Used by: `open_document`, `snapshot::issue`.
-#[derive(Debug)]
-pub enum RecordError {
-    /// The row cannot be represented by its typed transport shape.
-    /// Used by: `InputRow::malformed`, `snapshot::issue`.
-    MalformedField {
-        /// Zero-based occurrence in the raw input.
-        /// Used by: `foundation::expect_malformed`.
-        row: usize,
-    },
-    /// A well-typed slot belongs to a later foundation feature.
-    /// Used by: `InputRow::fixed`, `snapshot::issue`.
-    FieldNotSupported {
-        /// Zero-based occurrence in the raw input.
-        /// Used by: `InputRow::fixed`, `snapshot::issue`.
-        row: usize,
-        /// Allocated kind of thing.
-        /// Used by: `InputRow::fixed`, `snapshot::issue`.
-        kind: u8,
-        /// Area containing the slot.
-        /// Used by: `InputRow::fixed`, `snapshot::issue`.
-        group: FieldGroup,
-        /// One-based field number within that area.
-        /// Used by: `InputRow::fixed`, `snapshot::issue`.
-        slot: usize,
-    },
-    /// Ordered findings returned by Document's whole-state check.
-    /// Used by: `open_document`, `snapshot::issue`.
-    BrokenDocument(Vec<Finding>),
-    /// Record reached an inconsistent internal state.
-    /// Used by: `snapshot::issue`.
-    WorkingFault,
 }
 impl FieldValue {
     pub(crate) fn whole(&self) -> Option<i64> {

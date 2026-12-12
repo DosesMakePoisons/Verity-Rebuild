@@ -6,7 +6,7 @@ use crate::snapshot::{self, Record};
 use crate::types::MAX_NUMBER;
 use crate::types::ProjectId;
 use crate::wire::{self, Part};
-use crate::{FieldValue, FileFailure, InTheWay};
+use crate::{FieldValue, InTheWay, RecordError};
 
 /// Sea 5's first five fields, after their whole part's fingerprint was checked.
 fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
@@ -42,7 +42,7 @@ impl Source {
         Some(record)
     }
 
-    pub(super) fn check_form(&mut self, bytes: &[u8]) -> Result<(), FileFailure> {
+    pub(super) fn check_form(&mut self, bytes: &[u8]) -> Result<(), RecordError> {
         let Some((claimed, found)) = newer_form(bytes) else {
             return Ok(());
         };
@@ -59,8 +59,8 @@ impl Source {
         }
         std::mem::take(&mut self.unbound_version)
     }
-    fn version(name: RecordRefusal, found: i64) -> FileFailure {
-        FileFailure::record(
+    fn version(name: RecordRefusal, found: i64) -> RecordError {
+        RecordError::record(
             name,
             InTheWay::Version {
                 found,
@@ -68,7 +68,7 @@ impl Source {
             },
         )
     }
-    pub(super) fn header(&mut self, part: Part, bytes: &[u8]) -> Result<bool, FileFailure> {
+    pub(super) fn header(&mut self, part: Part, bytes: &[u8]) -> Result<bool, RecordError> {
         if part.offset != 0 {
             return Ok(false);
         }

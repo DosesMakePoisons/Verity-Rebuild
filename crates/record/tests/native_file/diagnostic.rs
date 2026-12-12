@@ -15,6 +15,7 @@ fn detail(cause: &FileCause) -> InTheWay<'_> {
         FileCause::Change { .. }
         | FileCause::Actor(_)
         | FileCause::Source(_)
+        | FileCause::MalformedField { .. }
         | FileCause::Field { .. }
         | FileCause::None
         | FileCause::Limit(_) => InTheWay::Other,

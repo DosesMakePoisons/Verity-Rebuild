@@ -2,9 +2,9 @@
 use super::{ATLAS, Folder, edit_record, field, part, project};
 use std::{fs, path::Path};
 use verity_record::FieldValue::{Bytes, Group, Whole};
-use verity_record::{FileFailure, InTheWay, Report, fingerprint, open_file};
+use verity_record::{InTheWay, RecordError, Report, fingerprint, open_file};
 
-fn read_report(path: &Path) -> Result<Report, FileFailure> {
+fn read_report(path: &Path) -> Result<Report, RecordError> {
     open_file(path).map(|view| view.report)
 }
 
@@ -33,7 +33,7 @@ fn check_damaged_header(report: &Report) {
 
 /// Checks one opening of a row: either it opens at its snapshot behind a damaged header,
 /// or it is refused under `name`, with the newer form found where one was confirmed.
-fn check_row(result: Result<Report, FileFailure>, name: &str, found: Option<i64>) {
+fn check_row(result: Result<Report, RecordError>, name: &str, found: Option<i64>) {
     if name == OPENS {
         check_damaged_header(&result.expect("records 1 and 2 join a damaged header"));
         return;
@@ -127,7 +127,7 @@ fn every_authenticated_form_prefix_field_must_be_in_range() {
     }
 }
 
-fn check_form_evidence(result: Result<Report, FileFailure>, valid: bool) {
+fn check_form_evidence(result: Result<Report, RecordError>, valid: bool) {
     if valid {
         let failure = result.expect_err("recognized authenticated newer form");
         assert_eq!(failure.refusal.name, "newer_form");

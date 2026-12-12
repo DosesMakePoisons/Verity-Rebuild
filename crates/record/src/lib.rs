@@ -37,13 +37,13 @@ mod write;
 
 pub use digest::fingerprint;
 pub use export::document_fields;
-pub use fields::{DocumentFields, FieldGroup, FieldValue, RecordError};
+pub use fields::{DocumentFields, FieldGroup, FieldValue};
 pub use inspect::{AssetBytes, Inspection, open_file};
 pub use journal::{AppliedTitle, UnsupportedRecord};
 pub use project::open_document;
 pub use refusal::RecordRefusal;
 pub use types::{
-    Actor, ActorKind, Coverage, Created, FileFailure, FileFinding, FileRefusal, InTheWay, Position,
+    Actor, ActorKind, Coverage, Created, FileFinding, FileRefusal, InTheWay, Position, RecordError,
     Report, SealedRecord,
 };
 pub use write::create_new;

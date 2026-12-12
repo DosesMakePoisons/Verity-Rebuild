@@ -2,10 +2,8 @@
 use super::failed;
 use super::{Target, inspect, start};
 use std::fs;
-#[cfg(feature = "io-fault-tests")]
-use verity_record::InTheWay;
 use verity_record::{
-    ActorKind, FieldGroup, FieldValue, RecordError, create_new, document_fields, open_document,
+    ActorKind, FieldGroup, FieldValue, InTheWay, create_new, document_fields, open_document,
 };
 
 #[cfg(feature = "io-fault-tests")]
@@ -89,8 +87,8 @@ fn full_row_arity_and_deferred_slots_have_distinct_errors() {
     };
     own.push(FieldValue::Nothing);
     assert!(matches!(
-        open_document(shape),
-        Err(RecordError::MalformedField { row: 0 })
+        open_document(shape).map_err(|error| error.refusal.cause),
+        Err(InTheWay::MalformedField { row: 0 })
     ));
     let mut style = document_fields(&inspect("atlas").document);
     let FieldValue::Group(row) = &mut style.rows[2] else {
@@ -101,8 +99,8 @@ fn full_row_arity_and_deferred_slots_have_distinct_errors() {
     };
     own[1] = FieldValue::Whole(2);
     assert!(matches!(
-        open_document(style),
-        Err(RecordError::FieldNotSupported {
+        open_document(style).map_err(|error| error.refusal.cause),
+        Err(InTheWay::Field {
             row: 2,
             kind: 3,
             group: FieldGroup::Own,
@@ -115,8 +113,8 @@ fn full_row_arity_and_deferred_slots_have_distinct_errors() {
     };
     row[3] = FieldValue::List(vec![FieldValue::List(vec![FieldValue::Whole(7)])]);
     assert!(matches!(
-        open_document(page),
-        Err(RecordError::FieldNotSupported {
+        open_document(page).map_err(|error| error.refusal.cause),
+        Err(InTheWay::Field {
             row: 3,
             kind: 4,
             group: FieldGroup::Lists,

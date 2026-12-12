@@ -11,7 +11,7 @@ use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::wire::{PartKind, append_part, header, to_count, whole};
 use crate::{
-    ActorKind, Created, FieldValue, FileFailure, FileRefusal, InTheWay, Report, SealedRecord,
+    ActorKind, Created, FieldValue, FileRefusal, InTheWay, RecordError, Report, SealedRecord,
     document_fields, open_file,
 };
 use staging::Temporary;
@@ -91,9 +91,9 @@ pub fn create_new(
     actor_name: &str,
     time: Option<i64>,
     start: ProjectStart,
-) -> Result<Created, FileFailure> {
+) -> Result<Created, RecordError> {
     let document = Document::new(start).map_err(|cause| {
-        FileFailure::new(FileRefusal {
+        RecordError::new(FileRefusal {
             part: cause.part(),
             name: cause.name(),
             sentence: cause.sentence(),
@@ -101,13 +101,13 @@ pub fn create_new(
         })
     })?;
     if !valid_name(actor_name) {
-        return Err(FileFailure::record(
+        return Err(RecordError::record(
             RecordRefusal::NameNotAllowed,
             InTheWay::None,
         ));
     }
     if time.is_some_and(|v| !(0..=MAX_NUMBER).contains(&v)) {
-        return Err(FileFailure::record(
+        return Err(RecordError::record(
             RecordRefusal::TimeNotAllowed,
             InTheWay::Limit(LimitMet::Time.name()),
         ));
@@ -117,7 +117,7 @@ pub fn create_new(
     Ok(created)
 }
 
-fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
+fn recovery(path: &Path, intended: &Created, error: &io::Error) -> RecordError {
     let report = match open_file(path) {
         Ok(inspection) => {
             let agrees = inspection.report.findings.is_empty()
@@ -151,7 +151,7 @@ fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
             report
         }
     };
-    let mut failure = FileFailure::record(
+    let mut failure = RecordError::record(
         RecordRefusal::WriteOutcomeUnknown,
         InTheWay::System(error.to_string()),
     );
@@ -162,13 +162,13 @@ fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
     clippy::needless_pass_by_value,
     reason = "Result::map_err transfers the operating system error to this adapter."
 )]
-fn disk(error: io::Error) -> FileFailure {
-    FileFailure::record(
+fn disk(error: io::Error) -> RecordError {
+    RecordError::record(
         RecordRefusal::DiskRefused,
         InTheWay::System(error.to_string()),
     )
 }
-fn publish(path: &Path, bytes: &[u8], created: &Created) -> Result<(), FileFailure> {
+fn publish(path: &Path, bytes: &[u8], created: &Created) -> Result<(), RecordError> {
     if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
         return Err(disk(io::ErrorKind::InvalidFilename.into()));
     }
@@ -197,7 +197,7 @@ fn publish(path: &Path, bytes: &[u8], created: &Created) -> Result<(), FileFailu
 
 /// An invalid name or confirmed absence permits rollback. A failed lookup leaves it uncertain.
 /// Used by: `publish`.
-fn failed_link(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> FileFailure {
+fn failed_link(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> RecordError {
     if error.kind() == io::ErrorKind::AlreadyExists {
         return collision(temp);
     }
@@ -219,7 +219,7 @@ fn failed_link(temp: Temporary, path: &Path, created: &Created, error: io::Error
 
 /// Confirm cleanup before reporting that no save reached the target.
 /// Used by: `publish`, `failed_link`.
-fn abandon(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> FileFailure {
+fn abandon(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> RecordError {
     match temp.finish(IoPoint::RollbackFinish) {
         Ok(()) => disk(error),
         Err(rollback) => recovery(
@@ -230,8 +230,8 @@ fn abandon(temp: Temporary, path: &Path, created: &Created, error: io::Error) ->
     }
 }
 
-fn collision(temp: Temporary) -> FileFailure {
-    let mut failure = FileFailure::record(RecordRefusal::FileExists, InTheWay::None);
+fn collision(temp: Temporary) -> RecordError {
+    let mut failure = RecordError::record(RecordRefusal::FileExists, InTheWay::None);
     if let Err(error) = temp.finish(IoPoint::CollisionCleanup) {
         failure.report = Some(Box::new(Report {
             warning: Some(format!(

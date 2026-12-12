@@ -5,7 +5,7 @@ use std::fs;
 use std::io::{self, Error, ErrorKind};
 use std::path::{Path, PathBuf};
 
-use verity_record::{FileFailure, Inspection, open_file};
+use verity_record::{Inspection, RecordError, open_file};
 
 struct Directory(PathBuf);
 
@@ -63,7 +63,7 @@ pub(super) fn checked(path: &Path) -> io::Result<Inspection> {
     open_file(path).map_err(unexpected)
 }
 
-pub(super) fn refused<T>(operation: Result<T, FileFailure>) -> io::Result<FileFailure> {
+pub(super) fn refused<T>(operation: Result<T, RecordError>) -> io::Result<RecordError> {
     operation
         .err()
         .ok_or_else(|| Error::other("Expected a file refusal"))

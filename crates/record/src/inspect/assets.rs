@@ -4,7 +4,7 @@ use super::Inspection;
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::types::finding;
-use crate::{FileFailure, InTheWay, wire};
+use crate::{InTheWay, RecordError, wire};
 use std::collections::BTreeMap;
 use std::io::{Seek, SeekFrom};
 
@@ -47,14 +47,14 @@ impl Inspection {
     /// # Errors
     /// Records missing or corrupt copies, or preserves an I/O error within the captured extent.
     /// Used by: `native_file::assets::read_asset`.
-    pub fn asset_bytes(&mut self, hash: Fingerprint) -> Result<AssetBytes<'_>, FileFailure> {
+    pub fn asset_bytes(&mut self, hash: Fingerprint) -> Result<AssetBytes<'_>, RecordError> {
         let copies = self.assets.get(&hash).map_or(&[][..], Vec::as_slice);
         if let Some(verified) = wire::verified_copy(&mut self.file, copies, hash)
-            .map_err(|e| FileFailure::read(e).reported(&self.report))?
+            .map_err(|e| RecordError::read(e).reported(&self.report))?
         {
             self.file
                 .seek(SeekFrom::Start(verified.part.body))
-                .map_err(FileFailure::read)?;
+                .map_err(RecordError::read)?;
             return Ok(AssetBytes::new(
                 &mut self.file,
                 verified.part.length,
@@ -62,7 +62,7 @@ impl Inspection {
             ));
         }
         self.missing(hash);
-        Err(FileFailure::record(
+        Err(RecordError::record(
             RecordRefusal::AssetBytesMissing,
             InTheWay::Fingerprint(hash),
         )

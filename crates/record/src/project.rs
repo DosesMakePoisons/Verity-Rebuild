@@ -1,6 +1,7 @@
 //! Typed projection of raw row occurrences. Semantic checks belong to Document.
 //! Used by: native snapshot inspection and the public field interface.
-use crate::{DocumentFields, FieldGroup, FieldValue, RecordError};
+use crate::journal::Issue;
+use crate::{DocumentFields, FieldGroup, FieldValue, InTheWay, RecordError, RecordRefusal};
 use verity_document::{
     BaseStyle, DocketFacts, Document, Facing, Identity, Own, PageFacts, PageFormat, PageSize,
     ProjectFacts, Row, Snapshot,
@@ -66,24 +67,31 @@ pub(crate) struct Populated {
     group: FieldGroup,
     slot: usize,
 }
+/// A raw field caller needs the original occurrence, even before there is a file.
+pub(crate) fn malformed_field(row: usize) -> Issue {
+    (RecordRefusal::UnsoundRun, InTheWay::MalformedField { row })
+}
 impl Populated {
-    pub(crate) fn error(self) -> RecordError {
+    pub(crate) fn error(self) -> Issue {
         let Self {
             row,
             kind,
             group,
             slot,
         } = self;
-        RecordError::FieldNotSupported {
-            row,
-            kind,
-            group,
-            slot,
-        }
+        (
+            RecordRefusal::FieldNotSupported,
+            InTheWay::Field {
+                row,
+                kind,
+                group,
+                slot,
+            },
+        )
     }
 }
 impl Projection {
-    fn populated(&mut self, field: Populated) -> Result<(), RecordError> {
+    fn populated(&mut self, field: Populated) -> Result<(), Issue> {
         match self {
             Self::Physical => Ok(()),
             Self::Foundation => Err(field.error()),
@@ -115,10 +123,10 @@ struct InputRow<'a> {
     lists: &'a [FieldValue],
 }
 impl InputRow<'_> {
-    fn malformed(&self) -> RecordError {
-        RecordError::MalformedField { row: self.index }
+    fn malformed(&self) -> Issue {
+        malformed_field(self.index)
     }
-    fn fixed(&mut self, group: FieldGroup, slot: usize, shape: Fixed) -> Result<(), RecordError> {
+    fn fixed(&mut self, group: FieldGroup, slot: usize, shape: Fixed) -> Result<(), Issue> {
         let items = match group {
             FieldGroup::Own => self.own,
             FieldGroup::Lists => self.lists,
@@ -138,7 +146,7 @@ impl InputRow<'_> {
             })
         }
     }
-    fn check_own(&mut self) -> Result<(), RecordError> {
+    fn check_own(&mut self) -> Result<(), Issue> {
         use ThingKind::{Asset, Docket, Format, Original, Page, Project, Style};
         let own_count = self.kind.own_count();
         if self.own.len() != own_count {
@@ -162,7 +170,7 @@ impl InputRow<'_> {
         }
         Ok(())
     }
-    fn check_lists(&mut self) -> Result<(), RecordError> {
+    fn check_lists(&mut self) -> Result<(), Issue> {
         use ThingKind::{Asset, Docket, Format, Original, Page, Project, Style};
         if self.lists.len() != self.kind.list_count() {
             return Err(self.malformed());
@@ -215,12 +223,8 @@ impl InputRow<'_> {
         })
     }
 }
-pub(crate) fn row(
-    index: usize,
-    value: &FieldValue,
-    mode: &mut Projection,
-) -> Result<Row, RecordError> {
-    let malformed = || RecordError::MalformedField { row: index };
+pub(crate) fn row(index: usize, value: &FieldValue, mode: &mut Projection) -> Result<Row, Issue> {
+    let malformed = || malformed_field(index);
     let Some([identity, kind, own, lists]) = value.group() else {
         return Err(malformed());
     };
@@ -264,14 +268,12 @@ pub(crate) fn saved_own(
     kind: ThingKind,
     value: &FieldValue,
     mode: &mut Projection,
-) -> Result<Own, RecordError> {
+) -> Result<Own, Issue> {
     let mut input = InputRow {
         index,
         kind,
         mode,
-        own: value
-            .group()
-            .ok_or(RecordError::MalformedField { row: index })?,
+        own: value.group().ok_or_else(|| malformed_field(index))?,
         lists: &[],
     };
     input.check_own()?;
@@ -282,9 +284,9 @@ pub(crate) fn saved_run(
     address: (ThingKind, u8),
     value: &FieldValue,
     mode: &mut Projection,
-) -> Result<Vec<Identity>, RecordError> {
+) -> Result<Vec<Identity>, Issue> {
     let (kind, slot) = address;
-    let malformed = || RecordError::MalformedField { row: index };
+    let malformed = || malformed_field(index);
     let shape = match (kind, slot) {
         (ThingKind::Project | ThingKind::Docket, 1) => {
             return value
@@ -331,8 +333,12 @@ pub(crate) fn has_own_pair(earlier: &FieldValue, new: &FieldValue) -> bool {
 /// Checks field shapes and passes every representable row and the raw ceiling to Document.
 /// # Errors
 /// Returns the first unrepresentable or unsupported field, or the complete Document findings.
-/// Used by: `snapshot::checked`, `tests/foundation/mod.rs`.
+/// Used by: `tests/foundation/mod.rs`, `tests/deep_cases/publication_and_fields.rs`.
 pub fn open_document(fields: DocumentFields) -> Result<Document, RecordError> {
+    project(fields).map_err(|(name, cause)| RecordError::record(name, cause))
+}
+/// Project a raw document once, retaining the same typed refusal for the snapshot reader.
+pub(crate) fn project(fields: DocumentFields) -> Result<Document, Issue> {
     let rows = fields
         .rows
         .into_iter()
@@ -343,5 +349,10 @@ pub fn open_document(fields: DocumentFields) -> Result<Document, RecordError> {
         counter: fields.counter,
         rows,
     })
-    .map_err(RecordError::BrokenDocument)
+    .map_err(|findings| {
+        (
+            RecordRefusal::SnapshotUnreadable,
+            InTheWay::Findings(findings),
+        )
+    })
 }

@@ -14,7 +14,7 @@ use std::{
 };
 use verity_document::{Alignment, Facing, Own, ProjectStart, Slant};
 use verity_record::{
-    ActorKind, Coverage, FileFailure, InTheWay, Inspection, Report, create_new, fingerprint,
+    ActorKind, Coverage, InTheWay, Inspection, RecordError, Report, create_new, fingerprint,
     open_file,
 };
 
@@ -26,7 +26,7 @@ fn fixture(name: &str) -> PathBuf {
 fn inspect(name: &str) -> Inspection {
     open_file(&fixture(name)).expect(name)
 }
-fn failed(name: &str) -> FileFailure {
+fn failed(name: &str) -> RecordError {
     open_file(&fixture(name)).expect_err(name)
 }
 fn report(name: &str) -> Report {

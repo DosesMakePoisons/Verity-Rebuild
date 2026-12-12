@@ -1,7 +1,7 @@
 //! Physical part recognition within the single captured extent (Fil 2 and Opn 2).
 //! Used by: the opening scan before project, grammar and chain checks.
 use crate::wire::{self, Part, PartKind};
-use crate::{FileFailure, fingerprint};
+use crate::{RecordError, fingerprint};
 use std::{fs::File, io};
 
 /// Only metadata bodies are read here. Asset bytes are checked on demand (Ast 2).
@@ -41,13 +41,13 @@ pub(super) fn next(
     file: &mut File,
     start: u64,
     end: u64,
-) -> Result<Option<(Part, Contents)>, FileFailure> {
+) -> Result<Option<(Part, Contents)>, RecordError> {
     let mut search = start..end;
     while let Some(offset) = search.next() {
-        if let Some(found) = candidate(file, offset, end).map_err(FileFailure::read)? {
+        if let Some(found) = candidate(file, offset, end).map_err(RecordError::read)? {
             return Ok(Some(found));
         }
-        search.start = wire::next_marker(file, search.start, end).map_err(FileFailure::read)?;
+        search.start = wire::next_marker(file, search.start, end).map_err(RecordError::read)?;
     }
     Ok(None)
 }

@@ -6,7 +6,7 @@ use crate::faults::{self, IoPoint};
 use crate::journal::WORKING;
 use crate::refusal::LimitMet;
 use crate::{
-    AppendOutcome, AttemptedAppend, CheckedState, FieldValue, FileFailure, InTheWay, SealedRecord,
+    AppendOutcome, AttemptedAppend, CheckedState, FieldValue, InTheWay, RecordError, SealedRecord,
     StorageError,
 };
 use std::{
@@ -31,7 +31,7 @@ fn is_lock_conflict(error: &io::Error) -> bool {
     )
 }
 
-pub(crate) fn open_locked(path: &Path) -> Result<File, FileFailure> {
+pub(crate) fn open_locked(path: &Path) -> Result<File, RecordError> {
     let mut options = OpenOptions::new();
     options.read(true).write(true);
     // Keep the opened name pinned while the original handle lives on Windows.
@@ -42,17 +42,17 @@ pub(crate) fn open_locked(path: &Path) -> Result<File, FileFailure> {
     }
     let file = options.open(path).map_err(|error| {
         if cfg!(windows) && is_lock_conflict(&error) {
-            FileFailure::record(RecordRefusal::OpenElsewhere, InTheWay::None)
+            RecordError::record(RecordRefusal::OpenElsewhere, InTheWay::None)
         } else {
-            FileFailure::read(error)
+            RecordError::read(error)
         }
     })?;
     #[cfg(not(windows))]
     file.try_lock().map_err(|error| match error {
         std::fs::TryLockError::WouldBlock => {
-            FileFailure::record(RecordRefusal::OpenElsewhere, InTheWay::None)
+            RecordError::record(RecordRefusal::OpenElsewhere, InTheWay::None)
         }
-        std::fs::TryLockError::Error(e) => FileFailure::read(e),
+        std::fs::TryLockError::Error(e) => RecordError::read(e),
     })?;
     Ok(file)
 }
@@ -64,9 +64,9 @@ fn store_error((operation, error): StepError) -> StorageError {
     }
 }
 
-fn disk(state: Box<CheckedState>, step: StepError) -> FileFailure {
+fn disk(state: Box<CheckedState>, step: StepError) -> RecordError {
     let error = store_error(step);
-    let mut failure = FileFailure::checked(
+    let mut failure = RecordError::checked(
         RecordRefusal::DiskRefused,
         InTheWay::System(error.words.clone()),
         state,
@@ -246,7 +246,7 @@ fn uncertain(
     attempt: AttemptedAppend,
     initial: StepError,
     rollback: StepError,
-) -> FileFailure {
+) -> RecordError {
     let mut errors = vec![store_error(initial), store_error(rollback)];
     let observation = match rebuild(path, file, &state) {
         Ok(recovered) => {
@@ -274,7 +274,7 @@ fn uncertain(
     let damage = state.report.warning.take().unwrap_or_default();
     state.report.warning = Some(format!("{words}. {observation} Showing record {}. Verified through byte {}. The attempted change's durability is uncertain. {damage}",
         state.report.state_at.map_or(0,|h|h.number), state.report.verified_end).trim_end().to_owned());
-    let mut failure = FileFailure::checked(
+    let mut failure = RecordError::checked(
         RecordRefusal::WriteOutcomeUnknown,
         InTheWay::System(words),
         state,
@@ -295,7 +295,7 @@ pub(crate) fn commit(
     body: &FieldValue,
     writes: Vec<DocumentWrite>,
     probe: &AppendProbe,
-) -> Result<AppendOutcome, FileFailure> {
+) -> Result<AppendOutcome, RecordError> {
     let mut bytes = Vec::new();
     let head = SealedRecord {
         number: 3,
@@ -303,7 +303,7 @@ pub(crate) fn commit(
     };
     let start = state.report.captured_len;
     let Some(end) = start.checked_add(crate::wire::to_count(bytes.len())) else {
-        return Err(FileFailure::checked(
+        return Err(RecordError::checked(
             RecordRefusal::RecordTooLarge,
             InTheWay::Limit(LimitMet::RecordBytes.name()),
             state,
@@ -320,7 +320,7 @@ pub(crate) fn commit(
     }
     match file.metadata() {
         Ok(info) if info.len() != start => {
-            return Err(FileFailure::checked(
+            return Err(RecordError::checked(
                 RecordRefusal::ChangedElsewhere,
                 InTheWay::None,
                 state,
@@ -335,7 +335,7 @@ pub(crate) fn commit(
     let mut count = 0;
     if let Err(initial) = write_part(&mut file, &bytes, &mut count, probe) {
         let Some(written) = bytes.get(..count) else {
-            return Err(FileFailure::checked(WORKING.0, WORKING.1, state));
+            return Err(RecordError::checked(WORKING.0, WORKING.1, state));
         };
         return match rollback(&mut file, start, written) {
             Ok(()) => Err(disk(state, initial)),

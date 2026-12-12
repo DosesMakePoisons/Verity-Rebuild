@@ -11,7 +11,7 @@ use crate::journal::Joined;
 mod versions;
 use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
 use crate::wire::{self, Part};
-use crate::{Actor, Coverage, FileFailure, Report};
+use crate::{Actor, Coverage, RecordError, Report};
 pub use assets::AssetBytes;
 use std::{collections::BTreeMap, fs::File, path::Path};
 use verity_document::{Document, Own};
@@ -63,7 +63,7 @@ fn finish(
     project: Option<ProjectId>,
     replay: state::Replay,
     mut evidence: recovery::Evidence,
-) -> Result<Inspection, FileFailure> {
+) -> Result<Inspection, RecordError> {
     if evidence.report.captured_len == 0 {
         evidence.report.findings.push(finding(
             RecordRefusal::HeaderUnsound,
@@ -75,11 +75,11 @@ fn finish(
     evidence.report.warning = evidence.recovery_warning();
     // Opn 3 and Dmg 5: a header alone supplies no record, even if it identifies the project.
     let project = project.filter(|_| evidence.has_record()).ok_or_else(|| {
-        FileFailure::record(RecordRefusal::NotASave, InTheWay::None).reported(&evidence.report)
+        RecordError::record(RecordRefusal::NotASave, InTheWay::None).reported(&evidence.report)
     })?;
     let (doc, first, time, journal) = replay.finish();
     let document = doc.ok_or_else(|| {
-        FileFailure::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
+        RecordError::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
             .reported(&evidence.report)
     })?;
     let missing: Vec<_> = document
@@ -96,7 +96,7 @@ fn finish(
     };
     let mut view = Inspection {
         starting_snapshot: journal.starting_snapshot.ok_or_else(|| {
-            FileFailure::record(RecordRefusal::WorkingFault, InTheWay::None)
+            RecordError::record(RecordRefusal::WorkingFault, InTheWay::None)
                 .reported(&evidence.report)
         })?,
         last_change: journal.last_change,
@@ -154,7 +154,7 @@ fn scan(
     end: u64,
     evidence: &mut recovery::Evidence,
     source: &mut versions::Source,
-) -> Result<Option<state::Replay>, FileFailure> {
+) -> Result<Option<state::Replay>, RecordError> {
     let mut chain = chain::Chain::default();
     let mut replay = state::Replay::default();
     let mut start = 0;
@@ -195,11 +195,11 @@ fn scan(
 /// # Errors
 /// Returns a version refusal, a read error, or a report when no first Document can be built.
 /// Used by: `write::recovery`, `native_file::support::checked`.
-pub fn open_file(path: &Path) -> Result<Inspection, FileFailure> {
-    inspect_handle(File::open(path).map_err(FileFailure::read)?)
+pub fn open_file(path: &Path) -> Result<Inspection, RecordError> {
+    inspect_handle(File::open(path).map_err(RecordError::read)?)
 }
-pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, FileFailure> {
-    let captured_len = file.metadata().map_err(FileFailure::read)?.len();
+pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, RecordError> {
+    let captured_len = file.metadata().map_err(RecordError::read)?.len();
     // Opn 4. The first record may establish the project for a single second pass.
     let mut source = versions::Source::default();
     for _ in 0..2 {
@@ -210,7 +210,7 @@ pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, FileFailure> 
             return finish(file, source.project, replay, evidence);
         }
     }
-    Err(FileFailure::record(
+    Err(RecordError::record(
         RecordRefusal::WorkingFault,
         InTheWay::None,
     ))

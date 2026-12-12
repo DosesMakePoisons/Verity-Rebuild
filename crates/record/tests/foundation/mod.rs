@@ -18,8 +18,7 @@ use FieldValue::{Bytes, Group, List, Nothing, Whole};
 use examples::{PRINT, TOP, fields, list, minimal, replace, row, text, typed};
 use verity_document::Document;
 use verity_record::{
-    DocumentFields, FieldGroup, FieldValue, RecordError, document_fields, fingerprint,
-    open_document,
+    DocumentFields, FieldGroup, FieldValue, InTheWay, document_fields, fingerprint, open_document,
 };
 
 fn from_hex(spelling: &str) -> Vec<u8> {
@@ -158,12 +157,12 @@ fn each_populated_unsupported_slot_is_located_before_projection() {
     for (occurrence, kind, lists, slot, populated) in cases {
         let mut bad = fields();
         replace(&mut bad.rows[occurrence], lists, slot, populated);
-        let Err(RecordError::FieldNotSupported {
+        let Err(InTheWay::Field {
             row,
             kind: found,
             group,
             slot: found_slot,
-        }) = open_document(bad)
+        }) = open_document(bad).map_err(|error| error.refusal.cause)
         else {
             panic!("expected unsupported field for kind {kind}, lists={lists}, slot {slot}")
         };
@@ -180,8 +179,8 @@ fn each_populated_unsupported_slot_is_located_before_projection() {
 }
 
 fn expect_malformed(v: DocumentFields, index: usize) {
-    match open_document(v) {
-        Err(RecordError::MalformedField { row }) => assert_eq!(row, index),
+    match open_document(v).map_err(|error| error.refusal.cause) {
+        Err(InTheWay::MalformedField { row }) => assert_eq!(row, index),
         other => panic!("expected malformed field on occurrence {index}, received {other:?}"),
     }
 }
@@ -216,8 +215,8 @@ fn malformed_item_shape_and_outside_typed_domains() {
 }
 
 fn diagnoses(fields: DocumentFields) -> Vec<(&'static str, Vec<u64>)> {
-    match open_document(fields) {
-        Err(RecordError::BrokenDocument(findings)) => findings
+    match open_document(fields).map_err(|error| error.refusal.cause) {
+        Err(InTheWay::Findings(findings)) => findings
             .into_iter()
             .map(|finding| {
                 assert_eq!(finding.part, "document");

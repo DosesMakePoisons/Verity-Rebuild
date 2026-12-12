@@ -1,11 +1,11 @@
 //! Project structurally sound Change writes against the active Document (Rec 4).
 //! Used by: `History::apply` after the record has joined.
 use super::{GroupFacts, History};
+use crate::FieldValue;
 use crate::FieldValue::{List, Whole};
 use crate::journal::{Issue, RULES, WORKING, replay_issue};
 use crate::project::{self, Projection, ThingKind};
 use crate::snapshot::Record;
-use crate::{FieldValue, RecordError};
 use std::collections::BTreeMap;
 use verity_document::{Identity, Refusal, ReplayError, Write};
 
@@ -21,15 +21,15 @@ struct Occurrence<'a> {
 }
 
 impl Occurrence<'_> {
-    fn malformed(&self) -> RecordError {
-        RecordError::MalformedField { row: self.index }
+    fn malformed(&self) -> Issue {
+        project::malformed_field(self.index)
     }
     fn own(
         self,
         id: Identity,
         kind: Option<ThingKind>,
         [earlier, new]: [&FieldValue; 2],
-    ) -> Result<Write, RecordError> {
+    ) -> Result<Write, Issue> {
         let kind = kind.ok_or_else(|| self.malformed())?;
         Ok(Write::Own {
             id,
@@ -42,7 +42,7 @@ impl Occurrence<'_> {
         id: Identity,
         kind: Option<ThingKind>,
         tail: &[FieldValue],
-    ) -> Result<Write, RecordError> {
+    ) -> Result<Write, Issue> {
         let [
             FieldValue::Whole(slot),
             FieldValue::Whole(place),
@@ -74,7 +74,7 @@ impl Decoder<'_> {
             .or_else(|| self.known.kinds.get(&owner))
             .copied()
     }
-    fn write(&mut self, at: Occurrence<'_>, item: &FieldValue) -> Result<Write, RecordError> {
+    fn write(&mut self, at: Occurrence<'_>, item: &FieldValue) -> Result<Write, Issue> {
         match item.group().ok_or_else(|| at.malformed())? {
             [FieldValue::Whole(1), raw] => {
                 let row = project::row(at.index, raw, at.mode)?;
@@ -183,7 +183,7 @@ pub(super) fn decode(
         return Err(mismatch(item));
     }
     if let Projection::Saved(Some(field)) = projection {
-        return Err(crate::snapshot::issue(field.error()));
+        return Err(field.error());
     }
     Ok((writes, facts))
 }

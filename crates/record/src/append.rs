@@ -6,7 +6,7 @@ use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::refusal::LimitMet;
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::{
-    AppendOutcome, CheckedState, FileFailure, InTheWay, Inspection, NotYetBuilt, Position,
+    AppendOutcome, CheckedState, InTheWay, Inspection, NotYetBuilt, Position, RecordError,
     SourceName, TitleEdit, append_io, append_wire,
 };
 use std::{collections::BTreeSet, fs::File, path::Path};
@@ -234,7 +234,7 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
 /// # Errors
 /// Returns the complete originating refusal, opening evidence and any unresolved storage evidence.
 /// Used by: `title_append::process_entry`.
-pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, FileFailure> {
+pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, RecordError> {
     let probe = crate::append_probe::current();
     let file = append_io::open_locked(path)?;
     #[cfg(feature = "io-fault-tests")]
@@ -243,12 +243,12 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, FileF
     }
     let (file, state) = split(crate::inspect::inspect_handle(file)?);
     match judge(&state, edit, &probe) {
-        Err((name, cause)) => Err(FileFailure::checked(name, cause, state)),
+        Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
             head: state
                 .report
                 .state_at
-                .ok_or_else(|| FileFailure::record(WORKING.0, WORKING.1).reported(&state.report))?,
+                .ok_or_else(|| RecordError::record(WORKING.0, WORKING.1).reported(&state.report))?,
         }),
         Ok(Judgment::Inspect(reason)) => Ok(AppendOutcome::InspectionOnly { reason, state }),
         Ok(Judgment::Append { body, writes }) => {

@@ -10,7 +10,7 @@ fn fault(point: IoPoint) -> IoFault {
         message: "builder disk fault".into(),
     }
 }
-fn interrupted_create(path: &std::path::Path, point: IoPoint) -> verity_record::FileFailure {
+fn interrupted_create(path: &std::path::Path, point: IoPoint) -> verity_record::RecordError {
     with_io_faults(vec![fault(point)], || {
         create_new(
             path,
