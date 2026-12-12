@@ -9,10 +9,9 @@ use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::journal::Joined;
 mod versions;
-use crate::snapshot;
 use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
 use crate::wire::{self, Part};
-use crate::{Actor, Coverage, FileFailure, Report, fingerprint};
+use crate::{Actor, Coverage, FileFailure, Report};
 pub use assets::AssetBytes;
 use std::{collections::BTreeMap, fs::File, path::Path};
 use verity_document::{Document, Own};
@@ -59,162 +58,138 @@ fn asset_hash(own: &Own) -> Option<Fingerprint> {
         None
     }
 }
-#[derive(Default)]
-struct Walk {
-    replay: state::Replay,
+fn finish(
+    file: File,
     project: Option<ProjectId>,
-    chain: chain::Chain,
-    header_seal: Option<Fingerprint>,
-    header_present: bool,
-    assets: BTreeMap<Fingerprint, Vec<Part>>,
-    evidence: recovery::Evidence,
-    unbound_version: bool,
+    replay: state::Replay,
+    mut evidence: recovery::Evidence,
+) -> Result<Inspection, FileFailure> {
+    if evidence.report.captured_len == 0 {
+        evidence.report.findings.push(finding(
+            RecordRefusal::HeaderUnsound,
+            (0, 0),
+            (None, None),
+            InTheWay::None,
+        ));
+    }
+    evidence.report.warning = evidence.recovery_warning();
+    // Opn 3 and Dmg 5: a header alone supplies no record, even if it identifies the project.
+    let project = project.filter(|_| evidence.has_record()).ok_or_else(|| {
+        FileFailure::record(RecordRefusal::NotASave, InTheWay::None).reported(&evidence.report)
+    })?;
+    let (doc, first, time, journal) = replay.finish();
+    let document = doc.ok_or_else(|| {
+        FileFailure::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
+            .reported(&evidence.report)
+    })?;
+    let missing: Vec<_> = document
+        .snapshot()
+        .rows
+        .into_iter()
+        .filter_map(|r| asset_hash(&r.own))
+        .filter(|f| !evidence.assets.contains_key(f))
+        .collect();
+    let coverage = if evidence.report.first_unapplied.is_none() {
+        Coverage::Current
+    } else {
+        Coverage::Prefix
+    };
+    let mut view = Inspection {
+        starting_snapshot: journal.starting_snapshot.ok_or_else(|| {
+            FileFailure::record(RecordRefusal::WorkingFault, InTheWay::None)
+                .reported(&evidence.report)
+        })?,
+        last_change: journal.last_change,
+        unsupported: journal.unsupported,
+        coverage,
+        project,
+        document,
+        snapshot_time: time,
+        roll: first.into_iter().collect(),
+        report: evidence.report,
+        file,
+        assets: evidence.assets,
+        asset_neighbors: evidence.neighbors,
+    };
+    for hash in missing {
+        view.missing(hash);
+    }
+    Ok(view)
 }
-impl Walk {
-    fn new(captured_len: u64) -> Self {
-        Self {
-            evidence: recovery::Evidence::new(captured_len),
-            ..Self::default()
-        }
-    }
-    fn record(&mut self, start: u64, part: Part, bytes: &[u8]) -> Result<bool, FileFailure> {
-        self.check_form(bytes)?;
-        let Some(fields) = wire::decode(bytes) else {
-            return Ok(false);
-        };
-        let Some(record) = snapshot::record(&fields, crate::grammar::writes) else {
-            return Ok(false);
-        };
-        if self.project.is_some_and(|p| record.project != p) {
-            return Ok(false);
-        }
-        if self.project.is_none() {
-            self.project = Some(record.project);
-            let mut header = Vec::new();
-            wire::encode(&wire::header(&record.project), &mut header);
-            self.header_seal = Some(fingerprint(&header));
-        }
-        let entry = Joined {
-            record: &record,
-            head: SealedRecord {
-                number: record.number,
-                seal: part.seal,
-            },
-            extent: (part.offset, part.end.saturating_sub(part.offset)),
-        };
-        let link = self.chain.advance(self.header_seal, entry);
-        let outcome = if matches!(link, Some(chain::Link::Joined)) {
-            self.replay.advance(entry, self.header_present)
-        } else {
-            state::Outcome::Unchanged
-        };
-        self.evidence.record(
-            start,
-            part,
-            recovery::Decision {
-                head: entry.head,
-                link,
-                outcome,
-            },
-        );
-        Ok(true)
-    }
-    fn note_asset(&mut self, part: Part) {
-        self.evidence.neighbors.asset(part.seal);
-        self.assets.entry(part.seal).or_default().push(part);
-    }
-    /// A record is sound only after checking its project and grammar (Opn 2 and 3).
-    fn accept(
-        &mut self,
-        start: u64,
-        part: Part,
-        contents: parts::Contents,
-    ) -> Result<bool, FileFailure> {
-        match contents {
-            parts::Contents::Record(bytes) => return self.record(start, part, &bytes),
-            parts::Contents::Header(bytes) if !self.header(part, &bytes)? => return Ok(false),
-            parts::Contents::Header(_) => self.header_present = true,
-            parts::Contents::Opaque => {}
-            parts::Contents::Asset => self.note_asset(part),
-        }
-        self.evidence.part(start, part, None);
-        self.evidence.verified(part);
-        Ok(true)
-    }
-    fn finish(mut self, file: File) -> Result<Inspection, FileFailure> {
-        if self.evidence.report.captured_len == 0 {
-            self.evidence.report.findings.push(finding(
-                RecordRefusal::HeaderUnsound,
-                (0, 0),
-                (None, None),
-                InTheWay::None,
-            ));
-        }
-        self.evidence.report.warning = self.evidence.recovery_warning();
-        // Opn 3 and Dmg 5: a header alone supplies no record, even if it identifies the project.
-        let project = self
-            .project
-            .filter(|_| self.evidence.has_record())
-            .ok_or_else(|| {
-                FileFailure::record(RecordRefusal::NotASave, InTheWay::None)
-                    .reported(&self.evidence.report)
-            })?;
-        let (doc, first, time, journal) = self.replay.finish();
-        let document = doc.ok_or_else(|| {
-            FileFailure::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
-                .reported(&self.evidence.report)
-        })?;
-        let missing: Vec<_> = document
-            .snapshot()
-            .rows
-            .into_iter()
-            .filter_map(|r| asset_hash(&r.own))
-            .filter(|f| !self.assets.contains_key(f))
-            .collect();
-        let coverage = if self.evidence.report.first_unapplied.is_none() {
-            Coverage::Current
-        } else {
-            Coverage::Prefix
-        };
-        let mut view = Inspection {
-            starting_snapshot: journal.starting_snapshot.ok_or_else(|| {
-                FileFailure::record(RecordRefusal::WorkingFault, InTheWay::None)
-                    .reported(&self.evidence.report)
-            })?,
-            last_change: journal.last_change,
-            unsupported: journal.unsupported,
-            coverage,
-            project,
-            document,
-            snapshot_time: time,
-            roll: first.into_iter().collect(),
-            report: self.evidence.report,
-            file,
-            assets: self.assets,
-            asset_neighbors: self.evidence.neighbors,
-        };
-        for hash in missing {
-            view.missing(hash);
-        }
-        Ok(view)
-    }
+
+/// Only joined records reach replay. No stage reads the report to decide what to do.
+fn decide(
+    source: &mut versions::Source,
+    chain: &mut chain::Chain,
+    replay: &mut state::Replay,
+    input: (Part, &[u8]),
+) -> Option<recovery::Decision> {
+    let (part, bytes) = input;
+    let fields = wire::decode(bytes)?;
+    let record = source.record(&fields)?;
+    let entry = Joined {
+        record: &record,
+        head: SealedRecord {
+            number: record.number,
+            seal: part.seal,
+        },
+        extent: (part.offset, part.end.saturating_sub(part.offset)),
+    };
+    let link = chain.advance(source.header_seal, entry);
+    let outcome = if matches!(link, Some(chain::Link::Joined)) {
+        replay.advance(entry, source.header_present)
+    } else {
+        state::Outcome::Unchanged
+    };
+    Some(recovery::Decision {
+        head: entry.head,
+        link,
+        outcome,
+    })
 }
-/// The start of each search is also the start of any damage before its result.
-fn scan(walk: &mut Walk, file: &mut File) -> Result<(), FileFailure> {
-    let end = walk.evidence.report.captured_len;
+
+/// Read one candidate at a time. Rejected bytes remain searchable for nested parts.
+fn scan(
+    file: &mut File,
+    end: u64,
+    evidence: &mut recovery::Evidence,
+    source: &mut versions::Source,
+) -> Result<Option<state::Replay>, FileFailure> {
+    let mut chain = chain::Chain::default();
+    let mut replay = state::Replay::default();
     let mut start = 0;
     let mut search = start;
     while let Some((part, contents)) = parts::next(file, search, end)? {
-        if !walk.accept(start, part, contents)? {
-            search = part.offset.saturating_add(1);
-            continue;
+        search = part.offset.saturating_add(1);
+        let decision = match contents {
+            parts::Contents::Record(bytes) => {
+                source.check_form(&bytes)?;
+                decide(source, &mut chain, &mut replay, (part, &bytes))
+            }
+            parts::Contents::Header(bytes) if !source.header(part, &bytes)? => continue,
+            parts::Contents::Header(_) | parts::Contents::Opaque => None,
+            parts::Contents::Asset => {
+                evidence.asset(part);
+                None
+            }
+        };
+        match decision {
+            Some(result) => evidence.record(start, part, result),
+            None if part.kind == Some(wire::PartKind::Record) => continue,
+            None => {
+                evidence.part(start, part, None);
+                evidence.verified(part);
+            }
         }
-        start = walk.next_version_offset(part.end);
+        start = part.end;
+        if source.restart() {
+            return Ok(None);
+        }
         search = start;
     }
-    walk.evidence.run(start, end, None);
-    walk.evidence.trailing_damage();
-    Ok(())
+    evidence.run(start, end, None);
+    evidence.trailing_damage();
+    Ok(Some(replay))
 }
 /// Opens one read-only handle and checks its captured extent, including later version evidence.
 /// # Errors
@@ -225,9 +200,18 @@ pub fn open_file(path: &Path) -> Result<Inspection, FileFailure> {
 }
 pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, FileFailure> {
     let captured_len = file.metadata().map_err(FileFailure::read)?.len();
-    let mut walk = Walk::new(captured_len);
-    if let Err(failure) = scan(&mut walk, &mut file) {
-        return Err(failure.reported(&walk.evidence.report));
+    // Opn 4. The first record may establish the project for a single second pass.
+    let mut source = versions::Source::default();
+    for _ in 0..2 {
+        let mut evidence = recovery::Evidence::new(captured_len);
+        let result = scan(&mut file, captured_len, &mut evidence, &mut source)
+            .map_err(|error| error.reported(&evidence.report))?;
+        if let Some(replay) = result {
+            return finish(file, source.project, replay, evidence);
+        }
     }
-    walk.finish(file)
+    Err(FileFailure::record(
+        RecordRefusal::WorkingFault,
+        InTheWay::None,
+    ))
 }

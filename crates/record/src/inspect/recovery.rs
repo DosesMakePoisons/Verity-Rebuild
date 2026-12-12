@@ -12,6 +12,7 @@ use crate::{Report, SealedRecord};
 pub(super) struct Evidence {
     pub(super) report: Report,
     pub(super) neighbors: assets::Neighbors,
+    pub(super) assets: std::collections::BTreeMap<crate::digest::Fingerprint, Vec<Part>>,
     previous: Option<u64>,
     numbered_findings: usize,
     tail: Option<u64>,
@@ -25,6 +26,11 @@ pub(super) struct Decision {
 }
 
 impl Evidence {
+    /// Retain framed asset locations. The content is authenticated on demand.
+    pub(super) fn asset(&mut self, part: Part) {
+        self.neighbors.asset(part.seal);
+        self.assets.entry(part.seal).or_default().push(part);
+    }
     pub(super) fn has_record(&self) -> bool {
         self.previous.is_some()
     }

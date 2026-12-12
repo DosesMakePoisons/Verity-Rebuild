@@ -1,7 +1,8 @@
 //! Authenticated version evidence on a captured file.
-use super::Walk;
 use crate::RecordRefusal;
+use crate::digest::Fingerprint;
 use crate::grammar::RecordKind;
+use crate::snapshot::{self, Record};
 use crate::types::MAX_NUMBER;
 use crate::types::ProjectId;
 use crate::wire::{self, Part};
@@ -17,31 +18,48 @@ fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
         && RecordKind::parse(kind.whole()?).is_some())
     .then_some((claimed, found))
 }
-impl Walk {
+/// Project and version evidence is private to physical recognition.
+#[derive(Default)]
+pub(super) struct Source {
+    pub(super) project: Option<ProjectId>,
+    pub(super) header_seal: Option<Fingerprint>,
+    pub(super) header_present: bool,
+    unbound_version: bool,
+}
+impl Source {
+    /// The first admitted record can establish the project even without the header.
+    pub(super) fn record<'a>(&mut self, fields: &'a FieldValue) -> Option<Record<'a>> {
+        let record = snapshot::record(fields, crate::grammar::writes)?;
+        if self.project.is_some_and(|p| record.project != p) {
+            return None;
+        }
+        if self.project.is_none() {
+            self.project = Some(record.project);
+            let mut header = Vec::new();
+            wire::encode(&wire::header(&record.project), &mut header);
+            self.header_seal = Some(crate::fingerprint(&header));
+        }
+        Some(record)
+    }
+
     pub(super) fn check_form(&mut self, bytes: &[u8]) -> Result<(), FileFailure> {
         let Some((claimed, found)) = newer_form(bytes) else {
             return Ok(());
         };
         if self.project == Some(claimed) {
-            return Err(self.version(RecordRefusal::NewerForm, found));
+            return Err(Self::version(RecordRefusal::NewerForm, found));
         }
         self.unbound_version |= self.project.is_none();
         Ok(())
     }
-    pub(super) fn next_version_offset(&mut self, next: u64) -> u64 {
-        if !self.unbound_version || self.project.is_none() {
-            return next;
+    /// Revisit earlier authenticated prefixes once the project becomes known.
+    pub(super) fn restart(&mut self) -> bool {
+        if self.project.is_none() {
+            return false;
         }
-        // A sound form-one record now identifies the project. Rewalk once to judge any
-        // earlier version prefixes in file order without retaining a table of strangers.
-        *self = Self {
-            project: self.project,
-            header_seal: self.header_seal,
-            ..Self::new(self.evidence.report.captured_len)
-        };
-        0
+        std::mem::take(&mut self.unbound_version)
     }
-    fn version(&self, name: RecordRefusal, found: i64) -> FileFailure {
+    fn version(name: RecordRefusal, found: i64) -> FileFailure {
         FileFailure::record(
             name,
             InTheWay::Version {
@@ -49,7 +67,6 @@ impl Walk {
                 supported: 1,
             },
         )
-        .reported(&self.evidence.report)
     }
     pub(super) fn header(&mut self, part: Part, bytes: &[u8]) -> Result<bool, FileFailure> {
         if part.offset != 0 {
@@ -62,7 +79,7 @@ impl Walk {
             return Ok(false);
         }
         if let Some(found) = version.whole().filter(|n| *n > 1) {
-            return Err(self.version(RecordRefusal::NewerLayout, found));
+            return Err(Self::version(RecordRefusal::NewerLayout, found));
         }
         let Some(FieldValue::Group(fields)) = wire::decode(bytes) else {
             return Ok(false);
@@ -75,6 +92,7 @@ impl Walk {
         };
         self.project = Some(project);
         self.header_seal = Some(part.seal);
+        self.header_present = true;
         Ok(true)
     }
 }
