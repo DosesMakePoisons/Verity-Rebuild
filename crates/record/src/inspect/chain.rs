@@ -8,6 +8,7 @@ use crate::{RecordRefusal, SealedRecord};
 #[derive(Clone, Copy)]
 pub(super) enum Link {
     Joined,
+    BeyondBreak,
     Break(RecordRefusal),
 }
 
@@ -28,4 +29,29 @@ pub(super) fn link(
         return Some(Link::Break(RecordRefusal::DoesNotJoin));
     }
     Some(Link::Joined)
+}
+
+/// Keep predecessor evidence independent of the document and its findings.
+#[derive(Default)]
+pub(super) struct Chain {
+    previous: Option<SealedRecord>,
+    broken: bool,
+}
+
+impl Chain {
+    /// After a break, still check each new link without extending the joined prefix.
+    pub(super) fn advance(
+        &mut self,
+        header: Option<Fingerprint>,
+        entry: crate::journal::Joined<'_>,
+    ) -> Option<Link> {
+        let link = link(self.previous, header, entry.record)?;
+        self.previous = Some(entry.head);
+        match link {
+            Link::Break(_) => self.broken = true,
+            Link::Joined if self.broken => return Some(Link::BeyondBreak),
+            Link::Joined | Link::BeyondBreak => {}
+        }
+        Some(link)
+    }
 }

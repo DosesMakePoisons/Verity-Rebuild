@@ -1,20 +1,109 @@
 //! Reports physical damage and the state retained after a replay stop.
 //! Used by: the captured-file scanner and its open result.
-use super::Walk;
+use super::{assets, chain::Link, state::Outcome};
 use crate::RecordRefusal;
 use crate::types::finding;
-use crate::wire::Part;
+use crate::wire::{Part, PartKind};
 use crate::{InTheWay, Position};
+use crate::{Report, SealedRecord};
 
-impl Walk {
+/// Only this stage owns the evidence needed to place findings.
+#[derive(Default)]
+pub(super) struct Evidence {
+    pub(super) report: Report,
+    pub(super) neighbors: assets::Neighbors,
+    previous: Option<u64>,
+    numbered_findings: usize,
+    tail: Option<u64>,
+}
+
+/// A chain decision and the result of applying this record, without its saved bytes.
+pub(super) struct Decision {
+    pub(super) head: SealedRecord,
+    pub(super) link: Option<Link>,
+    pub(super) outcome: Outcome,
+}
+
+impl Evidence {
+    pub(super) fn has_record(&self) -> bool {
+        self.previous.is_some()
+    }
+    pub(super) fn new(captured_len: u64) -> Self {
+        Self {
+            report: Report {
+                captured_len,
+                ..Report::default()
+            },
+            ..Self::default()
+        }
+    }
+    /// A part at zero can prove the header absent without leaving a byte gap.
+    pub(super) fn part(&mut self, start: u64, part: Part, number: Option<u64>) {
+        if part.offset == 0 && part.kind != Some(PartKind::Header) {
+            self.report.findings.push(finding(
+                RecordRefusal::HeaderUnsound,
+                (0, 0),
+                (None, number),
+                InTheWay::None,
+            ));
+        }
+        if let Some(next) = number {
+            self.neighbors.record(next);
+            self.number_findings(next);
+        }
+        self.run(start, part.offset, number);
+        if number.is_some() {
+            self.tail = None;
+            self.numbered_findings = self.report.findings.len();
+        }
+    }
+
+    /// A broken link has zero extent. A failed application has the full record extent.
+    pub(super) fn record(
+        &mut self,
+        start: u64,
+        part: Part,
+        Decision {
+            head,
+            link,
+            outcome,
+        }: Decision,
+    ) {
+        self.part(start, part, link.map(|_| head.number));
+        match link {
+            None => {
+                self.out_of_turn(part);
+                return;
+            }
+            Some(Link::Break(reason)) => {
+                self.problem((part.offset, 0), head.number, (reason, InTheWay::None));
+            }
+            Some(Link::BeyondBreak) => {}
+            Some(Link::Joined) => {
+                self.report.last_joined = Some(head);
+                self.outcome(
+                    head,
+                    (part.offset, part.end.saturating_sub(part.offset)),
+                    outcome,
+                );
+                self.verified(part);
+            }
+        }
+        self.previous = Some(head.number);
+    }
+    pub(super) fn verified(&mut self, part: Part) {
+        if self.report.verified_end == part.offset {
+            self.report.verified_end = part.end;
+        }
+    }
+
     /// Report the replay result at the extent of its own record.
-    pub(super) fn outcome(
+    fn outcome(
         &mut self,
         head: crate::SealedRecord,
         extent: (u64, u64),
         outcome: super::state::Outcome,
     ) {
-        use super::state::Outcome;
         match outcome {
             Outcome::Unchanged => {}
             Outcome::Applied => self.report.state_at = Some(head),
@@ -22,7 +111,7 @@ impl Walk {
             Outcome::Failed(issue) => self.problem(extent, head.number, issue),
         }
     }
-    pub(super) fn stop(&mut self, offset: u64, number: Option<u64>) {
+    fn stop(&mut self, offset: u64, number: Option<u64>) {
         self.report
             .first_unapplied
             .get_or_insert(Position { offset, number });
@@ -35,50 +124,40 @@ impl Walk {
         let name = if start == 0 {
             RecordRefusal::HeaderUnsound
         } else {
+            self.tail.get_or_insert(start);
             RecordRefusal::UnsoundRun
         };
         self.report.findings.push(finding(
             name,
             (start, end.saturating_sub(start)),
-            (self.previous.map(|p| p.number), next),
+            (self.previous, next),
             InTheWay::None,
         ));
     }
     /// Keep the first incomplete tail position when no later record supplied a number.
     pub(super) fn trailing_damage(&mut self) {
-        if let Some(gap) = self
-            .report
-            .findings
-            .iter()
-            .skip(self.numbered_findings)
-            .find(|f| f.name == RecordRefusal::UnsoundRun.name())
-        {
-            self.stop(gap.offset, None);
+        if let Some(offset) = self.tail {
+            self.stop(offset, None);
         }
     }
     /// Opn 5 and 8. Skipped records have an extent, but supply neither neighbor.
-    pub(super) fn out_of_turn(&mut self, part: Part) {
+    fn out_of_turn(&mut self, part: Part) {
         self.report.findings.push(finding(
             RecordRefusal::RecordOutOfTurn,
             (part.offset, part.end.saturating_sub(part.offset)),
-            (self.previous.map(|p| p.number), None),
+            (self.previous, None),
             InTheWay::None,
         ));
     }
     /// Fill only outstanding right neighbors. Never overwrite a break's own number.
-    pub(super) fn number_findings(&mut self, next: u64) {
+    fn number_findings(&mut self, next: u64) {
         for entry in self.report.findings.iter_mut().skip(self.numbered_findings) {
             entry.after.get_or_insert(next);
         }
     }
-    pub(super) fn problem(
-        &mut self,
-        extent: (u64, u64),
-        number: u64,
-        issue: crate::journal::Issue,
-    ) {
+    fn problem(&mut self, extent: (u64, u64), number: u64, issue: crate::journal::Issue) {
         let after = if extent.1 > 0 { None } else { Some(number) };
-        let neighbors = (self.previous.map(|p| p.number), after);
+        let neighbors = (self.previous, after);
         self.report
             .findings
             .push(finding(issue.0, extent, neighbors, issue.1));

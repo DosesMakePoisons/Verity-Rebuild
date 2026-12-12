@@ -11,7 +11,7 @@ use crate::journal::Joined;
 mod versions;
 use crate::snapshot;
 use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
-use crate::wire::{self, Part, PartKind};
+use crate::wire::{self, Part};
 use crate::{Actor, Coverage, FileFailure, Report, fingerprint};
 pub use assets::AssetBytes;
 use std::{collections::BTreeMap, fs::File, path::Path};
@@ -63,36 +63,19 @@ fn asset_hash(own: &Own) -> Option<Fingerprint> {
 struct Walk {
     replay: state::Replay,
     project: Option<ProjectId>,
-    previous: Option<SealedRecord>,
+    chain: chain::Chain,
     header_seal: Option<Fingerprint>,
     header_present: bool,
     assets: BTreeMap<Fingerprint, Vec<Part>>,
-    asset_neighbors: assets::Neighbors,
-    report: Report,
-    numbered_findings: usize,
+    evidence: recovery::Evidence,
     unbound_version: bool,
 }
 impl Walk {
     fn new(captured_len: u64) -> Self {
         Self {
-            report: Report {
-                captured_len,
-                ..Report::default()
-            },
+            evidence: recovery::Evidence::new(captured_len),
             ..Self::default()
         }
-    }
-    /// Only the unbroken prefix enters replay. Later breaks still need reporting.
-    fn apply(&mut self, entry: Joined<'_>, link: chain::Link) {
-        let head = entry.head;
-        if let chain::Link::Break(reason) = link {
-            self.problem((entry.extent.0, 0), head.number, (reason, InTheWay::None));
-        } else if self.previous == self.report.last_joined {
-            self.report.last_joined = Some(head);
-            let result = self.replay.advance(entry, self.header_present);
-            self.outcome(head, entry.extent, result);
-        }
-        self.previous = Some(head);
     }
     fn record(&mut self, start: u64, part: Part, bytes: &[u8]) -> Result<bool, FileFailure> {
         self.check_form(bytes)?;
@@ -111,15 +94,6 @@ impl Walk {
             wire::encode(&wire::header(&record.project), &mut header);
             self.header_seal = Some(fingerprint(&header));
         }
-        let Some(link) = chain::link(self.previous, self.header_seal, &record) else {
-            self.run(start, part.offset, None);
-            self.out_of_turn(part);
-            return Ok(true);
-        };
-        self.asset_neighbors.record(record.number);
-        self.number_findings(record.number);
-        self.run(start, part.offset, Some(record.number));
-        self.numbered_findings = self.report.findings.len();
         let entry = Joined {
             record: &record,
             head: SealedRecord {
@@ -128,32 +102,26 @@ impl Walk {
             },
             extent: (part.offset, part.end.saturating_sub(part.offset)),
         };
-        self.apply(entry, link);
-        self.update_verified_end(part);
+        let link = self.chain.advance(self.header_seal, entry);
+        let outcome = if matches!(link, Some(chain::Link::Joined)) {
+            self.replay.advance(entry, self.header_present)
+        } else {
+            state::Outcome::Unchanged
+        };
+        self.evidence.record(
+            start,
+            part,
+            recovery::Decision {
+                head: entry.head,
+                link,
+                outcome,
+            },
+        );
         Ok(true)
     }
     fn note_asset(&mut self, part: Part) {
-        self.asset_neighbors.asset(part.seal);
+        self.evidence.neighbors.asset(part.seal);
         self.assets.entry(part.seal).or_default().push(part);
-    }
-    fn check_missing_header(&mut self, part: Part) {
-        if part.offset == 0 && part.kind != Some(PartKind::Header) {
-            self.report.findings.insert(
-                0,
-                finding(
-                    RecordRefusal::HeaderUnsound,
-                    (0, 0),
-                    (None, self.previous.map(|p| p.number)),
-                    InTheWay::None,
-                ),
-            );
-        }
-    }
-    fn update_verified_end(&mut self, part: Part) {
-        // A reconstructed header can anchor a record chain but cannot fill a byte gap.
-        if self.previous == self.report.last_joined && self.report.verified_end == part.offset {
-            self.report.verified_end = part.end;
-        }
     }
     /// A record is sound only after checking its project and grammar (Opn 2 and 3).
     fn accept(
@@ -169,31 +137,32 @@ impl Walk {
             parts::Contents::Opaque => {}
             parts::Contents::Asset => self.note_asset(part),
         }
-        self.run(start, part.offset, None);
-        self.update_verified_end(part);
+        self.evidence.part(start, part, None);
+        self.evidence.verified(part);
         Ok(true)
     }
     fn finish(mut self, file: File) -> Result<Inspection, FileFailure> {
-        if self.report.captured_len == 0 {
-            self.report.findings.push(finding(
+        if self.evidence.report.captured_len == 0 {
+            self.evidence.report.findings.push(finding(
                 RecordRefusal::HeaderUnsound,
                 (0, 0),
                 (None, None),
                 InTheWay::None,
             ));
         }
-        self.report.warning = self.recovery_warning();
+        self.evidence.report.warning = self.evidence.recovery_warning();
         // Opn 3 and Dmg 5: a header alone supplies no record, even if it identifies the project.
         let project = self
             .project
-            .filter(|_| self.previous.is_some())
+            .filter(|_| self.evidence.has_record())
             .ok_or_else(|| {
-                FileFailure::record(RecordRefusal::NotASave, InTheWay::None).reported(&self.report)
+                FileFailure::record(RecordRefusal::NotASave, InTheWay::None)
+                    .reported(&self.evidence.report)
             })?;
         let (doc, first, time, journal) = self.replay.finish();
         let document = doc.ok_or_else(|| {
             FileFailure::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
-                .reported(&self.report)
+                .reported(&self.evidence.report)
         })?;
         let missing: Vec<_> = document
             .snapshot()
@@ -202,7 +171,7 @@ impl Walk {
             .filter_map(|r| asset_hash(&r.own))
             .filter(|f| !self.assets.contains_key(f))
             .collect();
-        let coverage = if self.report.first_unapplied.is_none() {
+        let coverage = if self.evidence.report.first_unapplied.is_none() {
             Coverage::Current
         } else {
             Coverage::Prefix
@@ -210,7 +179,7 @@ impl Walk {
         let mut view = Inspection {
             starting_snapshot: journal.starting_snapshot.ok_or_else(|| {
                 FileFailure::record(RecordRefusal::WorkingFault, InTheWay::None)
-                    .reported(&self.report)
+                    .reported(&self.evidence.report)
             })?,
             last_change: journal.last_change,
             unsupported: journal.unsupported,
@@ -219,10 +188,10 @@ impl Walk {
             document,
             snapshot_time: time,
             roll: first.into_iter().collect(),
-            report: self.report,
+            report: self.evidence.report,
             file,
             assets: self.assets,
-            asset_neighbors: self.asset_neighbors,
+            asset_neighbors: self.evidence.neighbors,
         };
         for hash in missing {
             view.missing(hash);
@@ -232,7 +201,7 @@ impl Walk {
 }
 /// The start of each search is also the start of any damage before its result.
 fn scan(walk: &mut Walk, file: &mut File) -> Result<(), FileFailure> {
-    let end = walk.report.captured_len;
+    let end = walk.evidence.report.captured_len;
     let mut start = 0;
     let mut search = start;
     while let Some((part, contents)) = parts::next(file, search, end)? {
@@ -240,12 +209,11 @@ fn scan(walk: &mut Walk, file: &mut File) -> Result<(), FileFailure> {
             search = part.offset.saturating_add(1);
             continue;
         }
-        walk.check_missing_header(part);
         start = walk.next_version_offset(part.end);
         search = start;
     }
-    walk.run(start, end, None);
-    walk.trailing_damage();
+    walk.evidence.run(start, end, None);
+    walk.evidence.trailing_damage();
     Ok(())
 }
 /// Opens one read-only handle and checks its captured extent, including later version evidence.
@@ -259,7 +227,7 @@ pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, FileFailure> 
     let captured_len = file.metadata().map_err(FileFailure::read)?.len();
     let mut walk = Walk::new(captured_len);
     if let Err(failure) = scan(&mut walk, &mut file) {
-        return Err(failure.reported(&walk.report));
+        return Err(failure.reported(&walk.evidence.report));
     }
     walk.finish(file)
 }

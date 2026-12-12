@@ -37,7 +37,7 @@ impl Walk {
         *self = Self {
             project: self.project,
             header_seal: self.header_seal,
-            ..Self::new(self.report.captured_len)
+            ..Self::new(self.evidence.report.captured_len)
         };
         0
     }
@@ -49,7 +49,7 @@ impl Walk {
                 supported: 1,
             },
         )
-        .reported(&self.report)
+        .reported(&self.evidence.report)
     }
     pub(super) fn header(&mut self, part: Part, bytes: &[u8]) -> Result<bool, FileFailure> {
         if part.offset != 0 {
