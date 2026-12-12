@@ -8,24 +8,42 @@ use verity_record::{Coverage, Position, fingerprint, inspect_first_file};
 fn empty() -> FieldValue {
     List(vec![])
 }
-fn check_joined(tail: &[u8]) {
+// Ruling 6: physical joins also carry the replay result.
+fn check_joined(tail: &[u8], applied: bool, findings: &[&str]) {
     let folder = Folder::new("physical-valid");
     let path = folder.path();
     let bytes = [ATLAS, tail].concat();
     fs::write(&path, &bytes).expect("write record");
     let view = inspect_first_file(&path).expect("read checked prefix");
-    assert_eq!(view.coverage, Coverage::Prefix);
+    assert_eq!(
+        view.coverage,
+        if applied {
+            Coverage::Current
+        } else {
+            Coverage::Prefix
+        }
+    );
     assert_eq!(view.report.last_joined.expect("physical record").number, 3);
     assert_eq!(view.report.verified_end, view.report.captured_len);
-    assert_eq!(view.report.state_at.expect("checked revision").number, 2);
+    assert_eq!(
+        view.report.state_at.expect("checked revision").number,
+        if applied { 3 } else { 2 }
+    );
     assert_eq!(
         view.report.first_unapplied,
-        Some(Position {
+        (!applied).then_some(Position {
             offset: 1337,
             number: Some(3)
         })
     );
-    assert!(view.report.findings.is_empty());
+    assert_eq!(
+        view.report
+            .findings
+            .iter()
+            .map(|f| f.name)
+            .collect::<Vec<_>>(),
+        findings
+    );
     assert_eq!(fs::read(path).expect("source preserved"), bytes);
 }
 fn project_own(title: &str) -> FieldValue {
@@ -55,8 +73,12 @@ fn with_reads(worked: Vec<FieldValue>) -> Vec<u8> {
 #[test]
 fn worked_from_positive_list_sentinel_and_thing() {
     let name = |id, slot| Group(vec![Whole(id), slot]);
-    check_joined(&with_reads(vec![name(0, Whole(1)), name(1, Nothing)]));
-    check_joined(&with_reads(vec![name(0, Whole(0))]));
+    check_joined(
+        &with_reads(vec![name(0, Whole(1)), name(1, Nothing)]),
+        true,
+        &[],
+    );
+    check_joined(&with_reads(vec![name(0, Whole(0))]), true, &[]);
     for wrong in [
         name(1, Whole(0)),
         name(0, Whole(-1)),
@@ -87,8 +109,16 @@ fn splice(owner: i64, slot: i64, place: i64, new: FieldValue) -> FieldValue {
 #[test]
 fn splice_owner_places_and_items_have_separate_shapes() {
     let reading = Group(vec![Whole(7), Nothing]);
-    check_joined(&malformed_write(splice(1, 2, 0, reading.clone())));
-    check_joined(&malformed_write(splice(0, 1, 1, Whole(1))));
+    check_joined(
+        &malformed_write(splice(1, 2, 0, reading.clone())),
+        false,
+        &["field_not_supported"],
+    );
+    check_joined(
+        &malformed_write(splice(0, 1, 1, Whole(1))),
+        false,
+        &["state_broken"],
+    );
     for wrong in [
         splice(-1, 1, 0, Whole(1)),
         splice(0, 1, -1, Whole(1)),
@@ -111,7 +141,11 @@ fn asset_own(label: &str) -> FieldValue {
 #[test]
 fn own_requires_one_kind_and_both_typed_sides() {
     let own = |id, earlier, new| Group(vec![Whole(3), Whole(id), earlier, new]);
-    check_joined(&malformed_write(own(5, asset_own("Old"), asset_own("New"))));
+    check_joined(
+        &malformed_write(own(5, asset_own("Old"), asset_own("New"))),
+        false,
+        &["does_not_fit"],
+    );
     check_unsound(&malformed_write(own(
         -1,
         asset_own("Old"),
@@ -150,8 +184,16 @@ fn snapshot_counter_row_and_actor_have_distinct_wire_shapes() {
     let actor = List(vec![Group(vec![Whole(1), Whole(1), Text("Ada".into())])]);
     let row = Group(vec![Whole(7), Whole(5), asset_own("scan"), empty()]);
     // Zero is physically representable. Document judges the whole state when used as a snapshot.
-    check_joined(&snapshot(actor.clone(), 0, vec![]));
-    check_joined(&snapshot(actor.clone(), 7, vec![row.clone()]));
+    check_joined(
+        &snapshot(actor.clone(), 0, vec![]),
+        false,
+        &["not_by_the_rules"],
+    );
+    check_joined(
+        &snapshot(actor.clone(), 7, vec![row.clone()]),
+        false,
+        &["not_by_the_rules"],
+    );
     check_unsound(&snapshot(actor.clone(), -1, vec![row.clone()]));
     check_unsound(&snapshot(
         actor,
@@ -174,8 +216,8 @@ fn added_actor_and_rename_check_each_field() {
             empty(),
         )
     };
-    check_joined(&roll(2, 6, Nothing, "Importer".into()));
-    check_joined(&roll(1, 1, Text("Ada".into()), "Ada L.".into()));
+    check_joined(&roll(2, 6, Nothing, "Importer".into()), false, &[]);
+    check_joined(&roll(1, 1, Text("Ada".into()), "Ada L.".into()), false, &[]);
     for wrong in [
         roll(0, 1, Nothing, "A".into()),
         roll(-1, 1, Nothing, "A".into()),
@@ -224,12 +266,13 @@ fn undo_target_is_positive_and_strictly_before_its_record() {
             view.report.last_joined.expect("physical head").number,
             expected
         );
-        assert_eq!(view.report.state_at.expect("applied head").number, 2);
+        // Ruling 6: apply the edit before testing the undo.
+        assert_eq!(view.report.state_at.expect("applied head").number, 3);
         assert_eq!(
             view.report.first_unapplied,
             Some(Position {
-                offset: 1337,
-                number: Some(3)
+                offset: before,
+                number: (target == 3).then_some(4)
             })
         );
         let end = if target == 3 {

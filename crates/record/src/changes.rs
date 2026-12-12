@@ -3,9 +3,7 @@
 mod saved;
 use crate::digest::Fingerprint;
 use crate::grammar::dependency;
-use crate::journal::{
-    Issue, Progress, RULES, WORKING, name_exists, normalized_names, replay_issue, valid_given,
-};
+use crate::journal::{Issue, RULES, name_exists, normalized_names, replay_issue, valid_given};
 use crate::project::ThingKind;
 use crate::snapshot::Record;
 use crate::{FileFailure, Inspection, SealedRecord, UnsupportedRecord};
@@ -35,15 +33,16 @@ pub struct ChangeInspection {
 /// Returns physical read and whole-open version failures, or the evidence when no base is available.
 /// Used by: `change_replay::read`, `tests/cases/post_coverage.rs`.
 pub fn inspect_changes(path: &Path) -> Result<ChangeInspection, FileFailure> {
-    let mut progress = Progress::for_changes();
-    let inspection = crate::inspect::inspect(path, Some(&mut progress))?;
-    let starting_snapshot = progress
-        .starting_snapshot
-        .ok_or_else(|| FileFailure::record(WORKING.0, WORKING.1).reported(&inspection.report))?;
+    let crate::JournalInspection {
+        inspection,
+        starting_snapshot,
+        unsupported,
+        ..
+    } = crate::inspect_journal(path)?;
     Ok(ChangeInspection {
         inspection,
         starting_snapshot,
-        unsupported: progress.unsupported,
+        unsupported,
     })
 }
 
@@ -191,7 +190,7 @@ impl History {
         &mut self,
         record: &Record<'_>,
         document: &Document,
-    ) -> Result<Option<Document>, Issue> {
+    ) -> Result<Option<(Document, Vec<Write>)>, Issue> {
         // Opn 6 and 11: a bad source or metadata refusal precedes any failure of fit.
         if !normalized_names(record.worked)
             || !valid_given(record.given)
@@ -235,6 +234,6 @@ impl History {
         self.ceiling = self.ceiling.max(added.ceiling);
         self.kinds.extend(added.kinds);
         self.assets.extend(added.assets);
-        Ok(Some(next))
+        Ok(Some((next, writes)))
     }
 }

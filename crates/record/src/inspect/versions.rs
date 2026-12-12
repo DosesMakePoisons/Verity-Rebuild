@@ -17,7 +17,7 @@ fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
         && RecordKind::parse(kind.whole()?).is_some())
     .then_some((claimed, found))
 }
-impl Walk<'_> {
+impl Walk {
     pub(super) fn check_form(&mut self, bytes: &[u8]) -> Result<(), FileFailure> {
         let Some((claimed, found)) = newer_form(bytes) else {
             return Ok(());
@@ -37,7 +37,7 @@ impl Walk<'_> {
         *self = Self {
             project: self.project,
             header_seal: self.header_seal,
-            ..Self::new(self.report.captured_len, self.journal.take())
+            ..Self::new(self.report.captured_len)
         };
         0
     }

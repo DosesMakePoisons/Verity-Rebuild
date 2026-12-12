@@ -98,9 +98,9 @@ fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
         assert_eq!(view.inspection.snapshot_time, Some(1_796_904_000));
         assert_eq!(view.inspection.roll, first.roll);
         assert_eq!(view.inspection.project, project());
-        assert_eq!(first.document, expected("Atlas"));
-        assert_eq!(Some(view.starting_snapshot), first.report.state_at);
-        stopped(&first.report, 1337, Some(3));
+        // Ruling 6: every opening applies the same title.
+        assert_eq!(first.document, expected(title));
+        assert_eq!(first.report, *report);
         assert_eq!(view.starting_snapshot.number, 2);
         assert_eq!(view.inspection.coverage, Coverage::Current);
         assert!(
@@ -144,7 +144,13 @@ fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     assert_eq!((report.captured_len, report.verified_end), (2122, 2122));
     assert_eq!(
         (f.name, f.offset, f.byte_count, f.before, f.after),
-        ("does_not_fit", 1337, 398, Some(2), Some(3))
+        (
+            "does_not_fit",
+            1337,
+            398,
+            Some(2),
+            Some(4) // Ruling 6: next record.
+        )
     );
     assert_eq!(
         f.cause,
@@ -206,7 +212,7 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
     }
 }
 #[test]
-fn two_writes_stop_for_scope_and_later_parts_still_join() {
+fn two_writes_fail_together_and_later_parts_still_join() {
     let view = checked(&journal_file("atomic-misfit.verity"));
     let report = &view.inspection.report;
     assert_eq!((report.captured_len, report.verified_end), (2683, 2683));
@@ -214,11 +220,14 @@ fn two_writes_stop_for_scope_and_later_parts_still_join() {
     assert_eq!(report.state_at.expect("checked revision").number, 3);
     assert_eq!(report.last_joined.expect("physical head").number, 5);
     assert_eq!(view.inspection.document, expected("Atlas revised"));
-    assert!(report.findings.is_empty() && report.warning.is_none());
-    let boundary = view.unsupported.expect("intact multiple-write change");
+    // Rulings 3 and 6: check the complete group for fit.
+    assert!(report.warning.is_some() && view.unsupported.is_none());
+    let [f] = report.findings.as_slice() else {
+        unreachable!("one misfit")
+    };
     assert_eq!(
-        (boundary.head.number, boundary.offset, boundary.kind),
-        (4, 1726, 3)
+        (f.name, f.offset, f.before, f.after),
+        ("does_not_fit", 1726, Some(3), Some(5))
     );
 }
 #[test]

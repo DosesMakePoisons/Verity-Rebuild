@@ -185,7 +185,15 @@ fn legal_wire_values_reach_contextual_checks() {
         assert_eq!(result.last_joined.expect("joined").number, 3);
         assert_eq!(result.verified_end, result.captured_len);
         assert_eq!(result.state_at.expect("Atlas").number, 2);
-        assert!(result.findings.is_empty());
+        // Ruling 6: check admission after the physical join.
+        assert_eq!(
+            result.findings.iter().map(|f| f.name).collect::<Vec<_>>(),
+            if matches!(reason, 2 | 4) {
+                vec![]
+            } else {
+                vec!["not_by_the_rules"]
+            }
+        );
     }
 }
 

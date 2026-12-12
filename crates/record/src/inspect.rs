@@ -41,7 +41,7 @@ pub struct Inspection {
     pub report: Report,
     pub(crate) file: File,
     assets: BTreeMap<Fingerprint, Vec<Part>>,
-    asset_neighbors: Option<assets::Neighbors>,
+    asset_neighbors: assets::Neighbors,
 }
 fn asset_hash(own: &Own) -> Option<Fingerprint> {
     if let Own::Asset { fingerprint, .. } = own {
@@ -51,8 +51,8 @@ fn asset_hash(own: &Own) -> Option<Fingerprint> {
     }
 }
 #[derive(Default)]
-struct Walk<'a> {
-    journal: Option<&'a mut Progress>,
+struct Walk {
+    journal: Progress,
     project: Option<ProjectId>,
     previous: Option<SealedRecord>,
     header_seal: Option<Fingerprint>,
@@ -60,19 +60,14 @@ struct Walk<'a> {
     time: Option<i64>,
     doc: Option<Document>,
     assets: BTreeMap<Fingerprint, Vec<Part>>,
-    asset_neighbors: Option<assets::Neighbors>,
+    asset_neighbors: assets::Neighbors,
     report: Report,
     numbered_findings: usize,
     unbound_version: bool,
 }
-impl<'a> Walk<'a> {
-    fn new(captured_len: u64, journal: Option<&'a mut Progress>) -> Self {
+impl Walk {
+    fn new(captured_len: u64) -> Self {
         Self {
-            asset_neighbors: journal
-                .as_ref()
-                .is_some_and(|p| p.changes.is_some())
-                .then(assets::Neighbors::default),
-            journal,
             report: Report {
                 captured_len,
                 ..Report::default()
@@ -101,19 +96,15 @@ impl<'a> Walk<'a> {
             .ok_or((RecordRefusal::SnapshotUnreadable, InTheWay::None))?;
         let doc = snapshot::checked(record, first, self.time)?;
         self.report.state_at = Some(head);
-        if let Some(history) = self.journal.as_mut().and_then(|p| p.changes.as_mut()) {
-            history.start(&doc);
-        }
-        if let Some(journal) = &mut self.journal {
-            journal.starting_snapshot = Some(head);
-            journal.can_replay = record.content.first().and_then(SnapshotReason::parse)
-                == Some(SnapshotReason::First)
-                && !self
-                    .report
-                    .findings
-                    .iter()
-                    .any(|f| f.name == RecordRefusal::HeaderUnsound.name());
-        }
+        self.journal.changes.start(&doc);
+        self.journal.starting_snapshot = Some(head);
+        self.journal.can_replay = record.content.first().and_then(SnapshotReason::parse)
+            == Some(SnapshotReason::First)
+            && !self
+                .report
+                .findings
+                .iter()
+                .any(|f| f.name == RecordRefusal::HeaderUnsound.name());
         self.doc = Some(doc);
         Ok(())
     }
@@ -142,13 +133,11 @@ impl<'a> Walk<'a> {
     }
     fn continue_journal(&mut self, joined: Joined<'_>) {
         let (head, extent) = (joined.head, joined.extent);
-        let (Some(journal), Some(document), Some(first)) =
-            (&mut self.journal, &self.doc, &self.first)
-        else {
+        let (Some(document), Some(first)) = (&self.doc, &self.first) else {
             self.stop(extent.0, Some(head.number));
             return;
         };
-        match journal.apply(joined, first, document) {
+        match self.journal.apply(joined, first, document) {
             Ok(Some(next)) => {
                 self.doc = Some(next);
                 self.report.state_at = Some(head);
@@ -179,9 +168,7 @@ impl<'a> Walk<'a> {
             self.out_of_turn(part);
             return Ok(true);
         };
-        if let Some(neighbors) = &mut self.asset_neighbors {
-            neighbors.record(record.number);
-        }
+        self.asset_neighbors.record(record.number);
         self.number_findings(record.number);
         self.run(start, part.offset, Some(record.number));
         self.numbered_findings = self.report.findings.len();
@@ -198,9 +185,7 @@ impl<'a> Walk<'a> {
         Ok(true)
     }
     fn note_asset(&mut self, part: Part) {
-        if let Some(neighbors) = &mut self.asset_neighbors {
-            neighbors.asset(part.seal);
-        }
+        self.asset_neighbors.asset(part.seal);
         self.assets.entry(part.seal).or_default().push(part);
     }
     fn check_missing_header(&mut self, part: Part) {
@@ -290,7 +275,7 @@ impl<'a> Walk<'a> {
     }
 }
 /// The start of each search is also the start of any damage before its result.
-fn scan(walk: &mut Walk<'_>, file: &mut File) -> Result<(), FileFailure> {
+fn scan(walk: &mut Walk, file: &mut File) -> Result<(), FileFailure> {
     let end = walk.report.captured_len;
     let mut start = 0;
     let mut search = start;
@@ -312,22 +297,17 @@ fn scan(walk: &mut Walk<'_>, file: &mut File) -> Result<(), FileFailure> {
 /// Returns a version refusal, a read error, or a report when no first Document can be built.
 /// Used by: `write::recovery`, `native_file::support::checked`.
 pub fn inspect_first_file(path: &Path) -> Result<Inspection, FileFailure> {
-    inspect(path, None)
-}
-pub(crate) fn inspect(
-    path: &Path,
-    journal: Option<&mut Progress>,
-) -> Result<Inspection, FileFailure> {
-    inspect_handle(File::open(path).map_err(FileFailure::read)?, journal)
+    crate::inspect_journal(path).map(|view| view.inspection)
 }
 pub(crate) fn inspect_handle(
     mut file: File,
-    journal: Option<&mut Progress>,
+    journal: &mut Progress,
 ) -> Result<Inspection, FileFailure> {
     let captured_len = file.metadata().map_err(FileFailure::read)?.len();
-    let mut walk = Walk::new(captured_len, journal);
+    let mut walk = Walk::new(captured_len);
     if let Err(failure) = scan(&mut walk, &mut file) {
         return Err(failure.reported(&walk.report));
     }
+    *journal = std::mem::take(&mut walk.journal);
     walk.finish(file)
 }

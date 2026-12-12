@@ -6,7 +6,7 @@ use crate::types::finding;
 use crate::wire::Part;
 use crate::{InTheWay, Position};
 
-impl Walk<'_> {
+impl Walk {
     pub(super) fn stop(&mut self, offset: u64, number: Option<u64>) {
         self.report
             .first_unapplied
@@ -62,11 +62,7 @@ impl Walk<'_> {
         number: u64,
         issue: crate::journal::Issue,
     ) {
-        let after = if extent.1 > 0 && self.journal.as_ref().is_some_and(|p| p.changes.is_some()) {
-            None
-        } else {
-            Some(number)
-        };
+        let after = if extent.1 > 0 { None } else { Some(number) };
         let neighbors = (self.previous.map(|p| p.number), after);
         self.report
             .findings
@@ -85,10 +81,9 @@ impl Walk<'_> {
                 f.sentence, f.offset
             ),
         };
-        if self.journal.as_ref().is_some_and(|p| p.changes.is_some())
-            && let InTheWay::Field {
-                kind, group, slot, ..
-            } = f.cause
+        if let InTheWay::Field {
+            kind, group, slot, ..
+        } = f.cause
         {
             use std::fmt::Write;
             write!(warning, " Kind {kind}, {group:?} field {slot}.").ok()?;
@@ -96,12 +91,9 @@ impl Walk<'_> {
         let Some(head) = self.report.state_at else {
             return Some(warning);
         };
-        if self.journal.as_ref().is_some_and(|p| p.changes.is_some()) {
-            return Some(format!(
-                "{warning} Showing record {}. Any edits beyond this revision remain unverified.",
-                head.number
-            ));
-        }
-        Some(format!("{warning} Showing record {}.", head.number))
+        Some(format!(
+            "{warning} Showing record {}. Any edits beyond this revision remain unverified.",
+            head.number
+        ))
     }
 }

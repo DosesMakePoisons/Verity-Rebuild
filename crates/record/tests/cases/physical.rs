@@ -215,7 +215,15 @@ fn all_write_shapes_and_metadata_can_join_without_applying() {
     assert_eq!(view.report.last_joined.expect("joined").number, 3);
     assert_eq!(view.report.state_at.expect("applied state").number, 2);
     assert_eq!(view.report.verified_end, view.report.captured_len);
-    assert!(view.report.findings.is_empty());
+    // Ruling 6: check admission after the physical join.
+    assert_eq!(
+        view.report
+            .findings
+            .iter()
+            .map(|f| f.name)
+            .collect::<Vec<_>>(),
+        ["state_broken"]
+    );
 }
 
 #[path = "grammar_edges.rs"]

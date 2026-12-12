@@ -186,7 +186,6 @@ fn non_records_end_ranges_but_allow_later_record_neighbors() {
     data.extend(&asset);
     data.extend([0x7e, 0x7e]);
     data.extend(&opaque);
-    let third = u64::try_from(data.len()).expect("start of record 3");
     data.extend(&record);
     let last = u64::try_from(data.len()).expect("small case");
     data.extend([0x7d]);
@@ -208,10 +207,10 @@ fn non_records_end_ranges_but_allow_later_record_neighbors() {
             ]
         );
         assert_eq!(report.verified_end, 1337);
-        // Ruling 1 (Opn 6): gaps do not break the join. This edit is outside both readers' scope.
+        // Rulings 1 and 6: replay past the gap up to the incomplete tail.
         assert_eq!(report.last_joined.map(|head| head.number), Some(3));
-        assert_eq!(report.state_at.map(|head| head.number), Some(2));
-        assert_eq!(report.first_unapplied.map(|p| p.offset), Some(third));
+        assert_eq!(report.state_at.map(|head| head.number), Some(3));
+        assert_eq!(report.first_unapplied.map(|p| p.offset), Some(last));
     }
     assert_eq!(fs::read(&path).expect("read-only calls"), data);
 }

@@ -62,7 +62,7 @@ fn framed(record: Record, number: i64, previous: &[u8]) -> Vec<u8> {
 
 #[derive(PartialEq)]
 enum Disposition {
-    Replayed,
+    Replayed(&'static str, &'static str),
     Outside,
     Rejected,
 }
@@ -79,9 +79,21 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
     assert_eq!(head.number, 3);
     assert_eq!(report.verified_end, report.captured_len);
     let offset = u64::try_from(base.len()).expect("small base");
-    if *outcome == Replayed {
+    // Ruling 6: replay the complete project write.
+    if let Replayed(author, language) = *outcome {
         assert!(report.findings.is_empty() && view.unsupported.is_none());
-        assert_eq!(view.inspection.document, expected("New"));
+        let mut values = super::start();
+        values.project.title = "New".into();
+        values.project.author = author.into();
+        values.project.language = language.into();
+        assert_eq!(
+            view.inspection.document,
+            verity_document::Document::new(values).expect("expected")
+        );
+        assert_eq!(
+            view.last_change.is_some(),
+            author == "Ada" && language == "en"
+        );
         assert_eq!(report.state_at, Some(head));
         return;
     }
@@ -102,7 +114,8 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
         };
         assert_eq!(
             (finding.name, finding.offset, finding.after),
-            ("not_by_the_rules", offset, Some(3))
+            // Ruling 6: no successor at EOF.
+            ("not_by_the_rules", offset, None)
         );
     }
 }
@@ -127,8 +140,8 @@ fn journal_metadata_limits_distinguish_invalid_records_from_intact_metadata() {
         );
     }
     for (worked, want) in [
-        (vec![name(0, Nothing)], Replayed),
-        (vec![name(0, Whole(0))], Outside),
+        (vec![name(0, Nothing)], Replayed("Ada", "en")),
+        (vec![name(0, Whole(0))], Replayed("Ada", "en")),
         (vec![name(1, Nothing), name(0, Nothing)], Rejected),
         (vec![name(0, Nothing), name(0, Whole(1))], Rejected),
         (vec![name(0, Whole(0)), name(1, Nothing)], Rejected),
@@ -143,8 +156,18 @@ fn journal_metadata_limits_distinguish_invalid_records_from_intact_metadata() {
             &want,
         );
     }
-    check(&dir.path(), ATLAS, title("Another", "en"), &Outside);
-    check(&dir.path(), ATLAS, title("Ada", "fr"), &Outside);
+    check(
+        &dir.path(),
+        ATLAS,
+        title("Another", "en"),
+        &Replayed("Another", "en"),
+    );
+    check(
+        &dir.path(),
+        ATLAS,
+        title("Ada", "fr"),
+        &Replayed("Ada", "fr"),
+    );
     check(
         &dir.path(),
         ATLAS,

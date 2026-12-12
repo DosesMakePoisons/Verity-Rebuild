@@ -211,15 +211,16 @@ fn create_matches_every_byte_and_preserves_other_names() {
     );
 }
 #[test]
-fn joined_prefix_and_applied_state_are_independent() {
+fn joined_edit_replays_before_a_future_form() {
     let dir = Folder::new("chain");
     let path = dir.path();
     let mut bytes = ATLAS.to_vec();
     bytes.extend(edit_record(1));
     fs::write(&path, &bytes).expect("append joined edit");
     let view = inspect_first_file(&path).expect("checked prefix");
-    assert_eq!(view.coverage, Coverage::Prefix);
-    assert_eq!(view.report.state_at.expect("snapshot").number, 2);
+    // Ruling 6: the common reader applies the joined edit.
+    assert_eq!(view.coverage, Coverage::Current);
+    assert_eq!(view.report.state_at.expect("edit").number, 3);
     assert_eq!(
         view.report
             .last_joined
@@ -228,7 +229,7 @@ fn joined_prefix_and_applied_state_are_independent() {
         3
     );
     assert_eq!(view.report.verified_end, view.report.captured_len);
-    assert_eq!(view.report.first_unapplied.expect("edit").offset, 1337);
+    assert!(view.report.first_unapplied.is_none());
     drop(view);
     bytes.extend(edit_record(8));
     fs::write(&path, &bytes).expect("add future form");

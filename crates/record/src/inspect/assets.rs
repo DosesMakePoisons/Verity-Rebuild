@@ -77,12 +77,8 @@ impl Inspection {
         let offset = part.map_or(self.report.captured_len, |p| p.offset);
         let len = part.map_or(0, |p| p.end.saturating_sub(p.offset));
         let findings = &mut self.report.findings;
-        let (position, sides) = if let Some(neighbors) = &self.asset_neighbors {
-            let position = findings.partition_point(|f| f.offset <= offset);
-            (position, neighbors.sides(&hash))
-        } else {
-            (findings.len(), (None, None))
-        };
+        let position = findings.partition_point(|f| f.offset <= offset);
+        let sides = self.asset_neighbors.sides(&hash);
         let entry = finding(
             RecordRefusal::AssetBytesMissing,
             (offset, len),

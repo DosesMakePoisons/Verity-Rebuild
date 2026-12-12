@@ -132,7 +132,8 @@ fn an_earlier_good_copy_prevents_a_missing_finding() {
 }
 
 #[test]
-fn earlier_readers_keep_their_original_asset_lookup_reports() {
+// Ruling 6: asset evidence includes both neighbors on every open.
+fn asset_lookup_reports_both_neighbors() {
     let dir = Folder::new("earlier-asset-reports");
     let path = dir.path();
     let bad = corrupt_copy();
@@ -143,7 +144,7 @@ fn earlier_readers_keep_their_original_asset_lookup_reports() {
         inspect_journal(&path).expect("title journal").inspection,
     ] {
         assert!(view.report.findings.is_empty());
-        check_failed_lookup(&mut view, &missing(379, bad.len(), (None, None)));
+        check_failed_lookup(&mut view, &missing(379, bad.len(), (Some(1), Some(2))));
         assert_eq!(view.coverage, Coverage::Current);
         assert_eq!(view.report.state_at.expect("base").number, 2);
     }
