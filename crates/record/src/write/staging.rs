@@ -25,8 +25,8 @@ impl Temporary {
     /// Deny moves, deletions and competing writes until the original handle closes.
     /// Delete-on-close belongs to that handle even when another process reuses the name.
     pub(super) fn new(target: &Path) -> io::Result<Self> {
+        use crate::append_io::FILE_SHARE_READ;
         use std::os::windows::fs::OpenOptionsExt;
-        const FILE_SHARE_READ: u32 = 1;
         const FILE_FLAG_DELETE_ON_CLOSE: u32 = 0x0400_0000;
         let mut options = File::options();
         options

@@ -74,6 +74,9 @@ pub(crate) struct Progress {
     pub(crate) unsupported: Option<UnsupportedRecord>,
 }
 pub(crate) type Issue = (&'static str, Cause);
+pub(crate) const WORKING: Issue = ("working_fault", Cause::None);
+pub(crate) const MAX_GIVEN_ITEMS: usize = 64;
+pub(crate) const MAX_GIVEN_BYTES: usize = 16_777_216;
 pub(crate) const RULES: Issue = ("not_by_the_rules", Cause::None);
 
 pub(crate) struct Joined<'a> {
@@ -85,10 +88,10 @@ pub(crate) struct Joined<'a> {
 
 pub(crate) fn valid_given(given: &[FieldValue]) -> bool {
     let mut labels = BTreeSet::new();
-    given.len() <= 64
+    given.len() <= MAX_GIVEN_ITEMS
         && given.iter().all(|item| {
             matches!(item.group(), Some([FieldValue::Text(label), FieldValue::Bytes(bytes)])
-            if bytes.len() <= 16_777_216 && labels.insert(label))
+            if bytes.len() <= MAX_GIVEN_BYTES && labels.insert(label))
         })
 }
 
@@ -137,7 +140,7 @@ pub(crate) fn name_exists(document: &Document, name: &FieldValue) -> bool {
 
 fn title_write(record: &Record<'_>, document: &Document) -> Result<Option<Write>, Issue> {
     let [FieldValue::List(writes)] = record.content else {
-        return Err(("working_fault", Cause::None));
+        return Err(WORKING);
     };
     if writes.is_empty() || !valid_given(record.given) || !normalized_names(record.worked) {
         return Err(RULES);
@@ -221,7 +224,7 @@ impl Progress {
         let boundary = UnsupportedRecord {
             head,
             offset: extent.0,
-            kind: u8::try_from(record.kind).map_err(|_| ("working_fault", Cause::None))?,
+            kind: u8::try_from(record.kind).map_err(|_| WORKING)?,
         };
         if matches!(saved, Some(SavedGroup::UnknownKind)) {
             self.unsupported = Some(boundary);
@@ -235,11 +238,7 @@ impl Progress {
             return Ok(None);
         }
         if let Some(history) = &mut self.changes {
-            let next = history.apply(
-                record,
-                saved.ok_or(("working_fault", Cause::None))?,
-                document,
-            )?;
+            let next = history.apply(record, saved.ok_or(WORKING)?, document)?;
             self.unsupported = next.is_none().then_some(boundary);
             return Ok(next);
         }
@@ -272,9 +271,9 @@ pub fn inspect_journal(path: &Path) -> Result<JournalInspection, FileFailure> {
 pub(crate) fn inspect_handle(file: std::fs::File) -> Result<JournalInspection, FileFailure> {
     let mut progress = Progress::default();
     let inspection = crate::inspect::inspect_handle(file, Some(&mut progress))?;
-    let starting_snapshot = progress.starting_snapshot.ok_or_else(|| {
-        FileFailure::record("working_fault", Cause::None).reported(&inspection.report)
-    })?;
+    let starting_snapshot = progress
+        .starting_snapshot
+        .ok_or_else(|| FileFailure::record(WORKING.0, WORKING.1).reported(&inspection.report))?;
     Ok(JournalInspection {
         inspection,
         starting_snapshot,

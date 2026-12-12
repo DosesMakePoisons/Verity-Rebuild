@@ -113,7 +113,7 @@ pub(crate) fn issue(error: RecordError) -> (&'static str, Cause) {
             },
         ),
         RecordError::MalformedField { .. } => ("unsound_run", Cause::None),
-        RecordError::WorkingFault => ("working_fault", Cause::None),
+        RecordError::WorkingFault => crate::journal::WORKING,
     }
 }
 fn is_initial(doc: &Document) -> bool {

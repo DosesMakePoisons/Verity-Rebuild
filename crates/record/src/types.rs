@@ -320,6 +320,8 @@ pub(crate) fn sentence(name: &str) -> &'static str {
         _ => "Verity reached a point in its records it should never reach.",
     }
 }
+/// The Record brief ("Top numbers" and decision 23) sets the limit at 2^53 - 1
+/// so tools that read numbers as doubles can represent every permitted whole exactly.
 pub(crate) const MAX_NUMBER: i64 = 9_007_199_254_740_991;
 pub(crate) fn valid_name(name: &str) -> bool {
     (1..=200).contains(&name.chars().count())

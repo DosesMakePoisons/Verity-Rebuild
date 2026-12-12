@@ -1,13 +1,9 @@
 //! Construct and size exactly the form-one title record and the reachable timed snapshots.
 //! Used by: `append::judge` to encode a change and check the size of each reachable state.
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::wire::whole;
 use crate::{Actor, CheckedState, FieldValue, SourceName, document_fields};
 use verity_document::{Document, Identity, Own, ProjectFacts, Write};
-
-fn whole(value: u64) -> FieldValue {
-    // All source identities, roll numbers and counters have already passed the 53-bit boundary.
-    Whole(i64::from_be_bytes(value.to_be_bytes()))
-}
 
 fn own(p: &ProjectFacts) -> FieldValue {
     Group(vec![
@@ -72,15 +68,15 @@ pub(crate) fn change(
 }
 
 /// The length of the very same field tree fed to `wire::encode`. Checked to avoid overflow on a large tree.
-pub(crate) fn size(value: &FieldValue) -> Option<u64> {
+pub(crate) fn encoded_size(value: &FieldValue) -> Option<u64> {
     let length = match value {
         Nothing => return Some(1),
         Whole(_) => return Some(9),
-        Bytes(bytes) => crate::wire::size(bytes.len()),
-        Text(text) => crate::wire::size(text.len()),
+        Bytes(bytes) => crate::wire::to_count(bytes.len()),
+        Text(text) => crate::wire::to_count(text.len()),
         Group(items) | List(items) => items
             .iter()
-            .try_fold(0_u64, |n, item| n.checked_add(size(item)?))?,
+            .try_fold(0_u64, |n, item| n.checked_add(encoded_size(item)?))?,
     };
     length.checked_add(9)
 }
@@ -121,5 +117,5 @@ pub(crate) fn snapshot_size(state: &CheckedState, doc: &Document) -> Option<u64>
             List(fields.rows),
         ]),
     ]);
-    size(&body)
+    encoded_size(&body)
 }

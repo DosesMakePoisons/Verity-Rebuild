@@ -1,7 +1,7 @@
 //! Decode the four saved write shapes using the kind evidence available at each write.
 //! Used by: the captured-file scanner before deciding whether a record joins.
-use super::{History, kind_of};
-use crate::project::{self, Projection};
+use super::History;
+use crate::project::{self, Projection, ThingKind};
 use crate::snapshot::Record;
 use crate::{FieldValue, RecordError};
 use std::collections::BTreeMap;
@@ -17,24 +17,24 @@ pub(crate) enum SavedGroup {
 /// Explicit declarations used only to check the grammar after replay has stopped.
 #[derive(Debug, Default)]
 pub(crate) struct Declarations {
-    validated: BTreeMap<Identity, u8>,
-    observed: BTreeMap<Identity, Option<u8>>,
+    validated: BTreeMap<Identity, ThingKind>,
+    observed: BTreeMap<Identity, Option<ThingKind>>,
 }
 
 impl Declarations {
-    fn kind(&self, id: Identity) -> Option<u8> {
+    fn kind(&self, id: Identity) -> Option<ThingKind> {
         self.validated
             .get(&id)
             .copied()
             .or_else(|| self.observed.get(&id).copied().flatten())
     }
-    fn insert(&mut self, id: Identity, kind: Option<u8>) {
+    fn insert(&mut self, id: Identity, kind: Option<ThingKind>) {
         let prior = self.observed.entry(id).or_insert(kind);
         if *prior != kind {
             *prior = None;
         }
     }
-    pub(super) fn confirm(&mut self, values: BTreeMap<Identity, u8>) {
+    pub(super) fn confirm(&mut self, values: BTreeMap<Identity, ThingKind>) {
         self.validated.extend(values);
     }
     pub(crate) fn observe(&mut self, declarations: Self, record: &Record<'_>) {
@@ -49,17 +49,17 @@ impl Declarations {
         }
     }
 }
-fn declared_row(row: &FieldValue) -> Option<(Identity, u8)> {
+fn declared_row(row: &FieldValue) -> Option<(Identity, ThingKind)> {
     let [id, FieldValue::Whole(kind), ..] = row.group()? else {
         return None;
     };
-    Some((project::id(id)?, u8::try_from(*kind).ok()?))
+    Some((project::id(id)?, ThingKind::parse(*kind)?))
 }
 
 #[derive(Debug)]
 struct Decoder<'a> {
     known: &'a History,
-    local: BTreeMap<Identity, u8>,
+    local: BTreeMap<Identity, ThingKind>,
     declarations: &'a mut Declarations,
 }
 #[derive(Debug)]
@@ -75,7 +75,7 @@ impl Occurrence<'_> {
     fn own(
         self,
         id: Identity,
-        kind: Option<u8>,
+        kind: Option<ThingKind>,
         [earlier, new]: [&FieldValue; 2],
     ) -> Result<Option<Write>, RecordError> {
         let Some(kind) = kind else {
@@ -92,7 +92,7 @@ impl Occurrence<'_> {
     fn list(
         self,
         id: Identity,
-        kind: Option<u8>,
+        kind: Option<ThingKind>,
         tail: &[FieldValue],
     ) -> Result<Option<Write>, RecordError> {
         let [
@@ -107,7 +107,7 @@ impl Occurrence<'_> {
         let list = u8::try_from(*slot).map_err(|_| self.malformed())?;
         let place = usize::try_from(*place).map_err(|_| self.malformed())?;
         // Docket lists admit all allocated shapes when the actual owner kind is unproved.
-        let address = (kind.unwrap_or(2), list);
+        let address = (kind.unwrap_or(ThingKind::Docket), list);
         let mode = if kind.is_some() {
             self.mode
         } else {
@@ -126,7 +126,7 @@ impl Occurrence<'_> {
 }
 
 impl Decoder<'_> {
-    fn kind(&self, owner: Identity) -> Option<u8> {
+    fn kind(&self, owner: Identity) -> Option<ThingKind> {
         self.local
             .get(&owner)
             .or_else(|| self.known.kinds.get(&owner))
@@ -141,14 +141,16 @@ impl Decoder<'_> {
         match item.group().ok_or_else(|| at.malformed())? {
             [FieldValue::Whole(1), raw] => {
                 let row = project::row(at.index, raw, at.mode)?;
-                self.declarations.insert(row.id, Some(kind_of(&row.own)));
-                self.local.insert(row.id, kind_of(&row.own));
+                self.declarations
+                    .insert(row.id, Some(ThingKind::of(&row.own)));
+                self.local.insert(row.id, ThingKind::of(&row.own));
                 Ok(Some(Write::Made(row)))
             }
             [FieldValue::Whole(2), raw] => {
                 let row = project::row(at.index, raw, at.mode)?;
-                self.declarations.insert(row.id, Some(kind_of(&row.own)));
-                let kind = self.kind(row.id).unwrap_or_else(|| kind_of(&row.own));
+                self.declarations
+                    .insert(row.id, Some(ThingKind::of(&row.own)));
+                let kind = self.kind(row.id).unwrap_or_else(|| ThingKind::of(&row.own));
                 self.local.insert(row.id, kind);
                 Ok(Some(Write::Removed(row)))
             }

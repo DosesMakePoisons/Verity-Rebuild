@@ -2,6 +2,7 @@
 //! Used by: `append_title` for writer admission, commit and recovery.
 use crate::append_probe::AppendProbe;
 use crate::faults::{self, IoPoint};
+use crate::journal::WORKING;
 use crate::{
     AppendFailure, AppendOutcome, AttemptedAppend, Cause, CheckedState, FieldValue, FileFailure,
     Head, StorageError,
@@ -13,7 +14,20 @@ use std::{
 };
 use verity_document::Write as DocumentWrite;
 
+#[cfg(windows)]
+pub(crate) const FILE_SHARE_READ: u32 = 1;
+const ERROR_SHARING_VIOLATION: i32 = 32;
+const ERROR_LOCK_VIOLATION: i32 = 33;
+
 type StepError = (&'static str, io::Error);
+
+/// Admission and recovery recognise both Windows errors for a competing handle.
+fn is_lock_conflict(error: &io::Error) -> bool {
+    matches!(
+        error.raw_os_error(),
+        Some(ERROR_SHARING_VIOLATION | ERROR_LOCK_VIOLATION)
+    )
+}
 
 pub(crate) fn open_locked(path: &Path) -> Result<File, FileFailure> {
     let mut options = OpenOptions::new();
@@ -22,10 +36,10 @@ pub(crate) fn open_locked(path: &Path) -> Result<File, FileFailure> {
     #[cfg(windows)]
     {
         use std::os::windows::fs::OpenOptionsExt;
-        options.share_mode(1);
+        options.share_mode(FILE_SHARE_READ);
     }
     let file = options.open(path).map_err(|error| {
-        if cfg!(windows) && matches!(error.raw_os_error(), Some(32 | 33)) {
+        if cfg!(windows) && is_lock_conflict(&error) {
             FileFailure::record("open_elsewhere", Cause::None)
         } else {
             FileFailure::read(error)
@@ -111,7 +125,7 @@ fn write_bytes(
 fn rollback(file: &mut File, start: u64, written: &[u8]) -> Result<(), StepError> {
     let verify = |e| ("rollback_verify", e);
     let expected = start
-        .checked_add(crate::wire::size(written.len()))
+        .checked_add(crate::wire::to_count(written.len()))
         .ok_or_else(|| verify(io::Error::other("Extent overflow.")))?;
     if file.metadata().map_err(verify)?.len() != expected {
         return Err(verify(io::Error::other(
@@ -143,7 +157,7 @@ fn fresh_reader(path: &Path, original: &File) -> Result<File, StepError> {
         // even a sharing conflict cannot prove identity, so read from the original file object.
         let _named_reader = named;
         match OpenOptions::new().write(true).open(path) {
-            Err(error) if matches!(error.raw_os_error(), Some(32 | 33)) => {
+            Err(error) if is_lock_conflict(&error) => {
                 original.try_clone().map_err(|e| ("recovery_open", e))
             }
             Ok(_) => Err((
@@ -278,7 +292,7 @@ pub(crate) fn commit(
         seal: crate::wire::append_part(&mut bytes, 2, body),
     };
     let start = state.report.captured_len;
-    let Some(end) = start.checked_add(crate::wire::size(bytes.len())) else {
+    let Some(end) = start.checked_add(crate::wire::to_count(bytes.len())) else {
         return Err(AppendFailure::checked(
             "record_too_large",
             Cause::Limit("record_bytes"),
@@ -311,7 +325,7 @@ pub(crate) fn commit(
     let mut count = 0;
     if let Err(initial) = write_part(&mut file, &bytes, &mut count, probe) {
         let Some(written) = bytes.get(..count) else {
-            return Err(AppendFailure::checked("working_fault", Cause::None, state));
+            return Err(AppendFailure::checked(WORKING.0, WORKING.1, state));
         };
         return match rollback(&mut file, start, written) {
             Ok(()) => Err(disk(state, initial)),

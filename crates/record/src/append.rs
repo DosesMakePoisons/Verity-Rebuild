@@ -1,6 +1,7 @@
 //! Admission for the single locked title append from an ordinary first save.
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
 use crate::append_probe::AppendProbe;
+use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::{
     AppendFailure, AppendOutcome, Cause, CheckedState, FileFailure, JournalInspection,
@@ -9,8 +10,10 @@ use crate::{
 use std::{collections::BTreeSet, fs::File, path::Path};
 use verity_document::{Change, Direction, Document, Identity, Outcome, Own, ProjectStart, Write};
 
-type Issue = (&'static str, Cause);
-const WORKING: Issue = ("working_fault", Cause::None);
+const MAX_RECORD_BYTES: u64 = 1_073_741_824;
+// Rec 8 reserves a target whole and a possible time for undo or redo.
+const UNDO_RESERVE: u64 = 17;
+const MIN_SNAPSHOT_INTERVAL_BYTES: u64 = 65_536;
 
 pub(crate) fn split(view: JournalInspection) -> (File, Box<CheckedState>) {
     let JournalInspection {
@@ -123,12 +126,12 @@ fn names(
 
 fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
     let fail = |limit| ("given_not_allowed", Cause::Limit(limit));
-    if items.len() > 64 {
+    if items.len() > MAX_GIVEN_ITEMS {
         return Err(fail("given_items"));
     }
     let mut labels = BTreeSet::new();
     for (label, bytes) in items {
-        if bytes.len() > 16_777_216 {
+        if bytes.len() > MAX_GIVEN_BYTES {
             return Err(fail("given_bytes"));
         }
         if !valid_name(label) || !labels.insert(label) {
@@ -187,9 +190,9 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
     let readable = edit.given.is_empty() && names == [SourceName::Thing(Identity::PROJECT)];
     let body = append_wire::change(state, edit.actor, edit.time, &writes, edit.given, names)
         .ok_or(WORKING)?;
-    let limit = probe.record_limit.unwrap_or(1_073_741_824);
-    let bytes = append_wire::size(&body)
-        .and_then(|n| n.checked_add(17))
+    let limit = probe.record_limit.unwrap_or(MAX_RECORD_BYTES);
+    let bytes = append_wire::encoded_size(&body)
+        .and_then(|n| n.checked_add(UNDO_RESERVE))
         .filter(|n| *n <= limit)
         .ok_or(("record_too_large", Cause::Limit("record_bytes")))?;
     let prior = next
@@ -207,10 +210,10 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
         return Err(("journal_full", Cause::Limit("record_number")));
     }
     let part_len = bytes
-        .checked_sub(17)
-        .and_then(|n| n.checked_add(53))
+        .checked_sub(UNDO_RESERVE)
+        .and_then(|n| n.checked_add(crate::wire::PART_OVERHEAD))
         .ok_or(WORKING)?;
-    if part_len >= 65_536 {
+    if part_len >= MIN_SNAPSHOT_INTERVAL_BYTES {
         return Ok(Judgment::Inspect(PilotBoundary::CheckpointOutsidePilot));
     }
     if !readable {
@@ -238,9 +241,10 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Appen
     match judge(&state, edit, &probe) {
         Err((name, cause)) => Err(AppendFailure::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
-            head: state.report.state_at.ok_or_else(|| {
-                FileFailure::record("working_fault", Cause::None).reported(&state.report)
-            })?,
+            head: state
+                .report
+                .state_at
+                .ok_or_else(|| FileFailure::record(WORKING.0, WORKING.1).reported(&state.report))?,
         }),
         Ok(Judgment::Inspect(reason)) => Ok(AppendOutcome::InspectionOnly { reason, state }),
         Ok(Judgment::Append { body, writes }) => {

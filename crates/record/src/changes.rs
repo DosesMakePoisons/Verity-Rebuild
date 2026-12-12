@@ -3,10 +3,11 @@
 mod saved;
 use crate::grammar::dependency;
 use crate::journal::{
-    Issue, Progress, RULES, name_exists, normalized_names, replay_issue, valid_given,
+    Issue, Progress, RULES, WORKING, name_exists, normalized_names, replay_issue, valid_given,
 };
+use crate::project::ThingKind;
 use crate::snapshot::Record;
-use crate::{Cause, FileFailure, Head, Inspection, UnsupportedRecord};
+use crate::{FileFailure, Head, Inspection, UnsupportedRecord};
 pub(crate) use saved::{Declarations, SavedGroup};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -36,9 +37,9 @@ pub struct ChangeInspection {
 pub fn inspect_changes(path: &Path) -> Result<ChangeInspection, FileFailure> {
     let mut progress = Progress::for_changes();
     let inspection = crate::inspect::inspect(path, Some(&mut progress))?;
-    let starting_snapshot = progress.starting_snapshot.ok_or_else(|| {
-        FileFailure::record("working_fault", Cause::None).reported(&inspection.report)
-    })?;
+    let starting_snapshot = progress
+        .starting_snapshot
+        .ok_or_else(|| FileFailure::record(WORKING.0, WORKING.1).reported(&inspection.report))?;
     Ok(ChangeInspection {
         inspection,
         starting_snapshot,
@@ -49,22 +50,11 @@ pub fn inspect_changes(path: &Path) -> Result<ChangeInspection, FileFailure> {
 #[derive(Debug, Default)]
 pub(crate) struct History {
     ceiling: u64,
-    kinds: BTreeMap<Identity, u8>,
+    kinds: BTreeMap<Identity, ThingKind>,
     assets: BTreeMap<Identity, [u8; 32]>,
     pub(crate) scan_kinds: Declarations,
 }
 
-fn kind_of(own: &Own) -> u8 {
-    match own {
-        Own::Project(_) => 1,
-        Own::Docket(_) => 2,
-        Own::Style(_) => 3,
-        Own::Page(_) => 4,
-        Own::Asset { .. } => 5,
-        Own::Original { .. } => 6,
-        Own::Format { .. } => 7,
-    }
-}
 fn is_joinable(left: &Write, right: &Write) -> bool {
     match (left, right) {
         (Write::Own { id, .. }, Write::Own { id: other, .. }) => id == other,
@@ -177,7 +167,7 @@ impl GroupFacts {
 
 impl History {
     fn remember(&mut self, row: &verity_document::Row) {
-        self.kinds.insert(row.id, kind_of(&row.own));
+        self.kinds.insert(row.id, ThingKind::of(&row.own));
         self.ceiling = self.ceiling.max(row.id.value());
         if let Own::Asset { fingerprint, .. } = row.own {
             self.assets.insert(row.id, fingerprint);

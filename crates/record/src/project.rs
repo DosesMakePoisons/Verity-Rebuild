@@ -5,6 +5,8 @@ use verity_document::{
     BaseStyle, DocketFacts, Document, Facing, Identity, Own, PageFacts, PageFormat, PageSize,
     ProjectFacts, Row, Snapshot,
 };
+mod kind;
+pub(crate) use kind::ThingKind;
 mod values;
 pub(crate) use values::id;
 use values::{flag, formats, length, optional_id};
@@ -108,7 +110,7 @@ pub(crate) fn project_facts(own: &[FieldValue]) -> Option<ProjectFacts> {
 struct InputRow<'a> {
     mode: &'a mut Projection,
     index: usize,
-    kind: u8,
+    kind: ThingKind,
     own: &'a [FieldValue],
     lists: &'a [FieldValue],
 }
@@ -130,33 +132,26 @@ impl InputRow<'_> {
         } else {
             self.mode.populated(Populated {
                 row: self.index,
-                kind: self.kind,
+                kind: self.kind.saved_number(),
                 group,
                 slot,
             })
         }
     }
     fn check_own(&mut self) -> Result<(), RecordError> {
-        let own_count = match self.kind {
-            1 => 4,
-            2 | 3 => 6,
-            4 => 8,
-            5..=7 => 5,
-            _ => return Err(self.malformed()),
-        };
+        use ThingKind::{Asset, Docket, Format, Original, Page, Project, Style};
+        let own_count = self.kind.own_count();
         if self.own.len() != own_count {
             return Err(self.malformed());
         }
-        if self.kind == 1 {
-            return self.fixed(FieldGroup::Own, 4, Fixed::Extensions);
-        }
         match self.kind {
-            3 => self.fixed(FieldGroup::Own, 2, Fixed::Link)?,
-            4 => {
+            Project => return self.fixed(FieldGroup::Own, own_count, Fixed::Extensions),
+            Style => self.fixed(FieldGroup::Own, 2, Fixed::Link)?,
+            Page => {
                 self.fixed(FieldGroup::Own, 3, Fixed::Link)?;
                 self.fixed(FieldGroup::Own, 5, Fixed::Identities)?;
             }
-            _ => {}
+            Docket | Asset | Original | Format => {}
         }
         for (slot, shape) in (own_count.saturating_sub(2)..).zip([
             Fixed::Anchor,
@@ -168,24 +163,20 @@ impl InputRow<'_> {
         Ok(())
     }
     fn check_lists(&mut self) -> Result<(), RecordError> {
-        let count = match self.kind {
-            1 | 4 => 1,
-            2 => 2,
-            _ => 0,
-        };
-        if self.lists.len() != count {
+        use ThingKind::{Asset, Docket, Format, Original, Page, Project, Style};
+        if self.lists.len() != self.kind.list_count() {
             return Err(self.malformed());
         }
         match self.kind {
-            2 => self.fixed(FieldGroup::Lists, 2, Fixed::Reading),
-            4 => self.fixed(FieldGroup::Lists, 1, Fixed::Identities),
-            _ => Ok(()),
+            Docket => self.fixed(FieldGroup::Lists, 2, Fixed::Reading),
+            Page => self.fixed(FieldGroup::Lists, 1, Fixed::Identities),
+            Project | Style | Asset | Original | Format => Ok(()),
         }
     }
     fn own(&self) -> Option<Own> {
         Some(match (self.kind, self.own) {
-            (1, fields) => Own::Project(project_facts(fields)?),
-            (2, [name, facing, first, ..]) => Own::Docket(DocketFacts {
+            (ThingKind::Project, fields) => Own::Project(project_facts(fields)?),
+            (ThingKind::Docket, [name, facing, first, ..]) => Own::Docket(DocketFacts {
                 name: name.text()?.to_owned(),
                 facing: match facing.whole()? {
                     1 => Facing::Single,
@@ -195,26 +186,26 @@ impl InputRow<'_> {
                 },
                 first_number: u32::try_from(first.whole()?).ok()?,
             }),
-            (3, [name, _, values, ..]) => Own::Style(BaseStyle {
+            (ThingKind::Style, [name, _, values, ..]) => Own::Style(BaseStyle {
                 name: name.text()?.to_owned(),
                 formats: formats(values)?,
             }),
-            (4, [width, height, _, working, ..]) => Own::Page(PageFacts {
+            (ThingKind::Page, [width, height, _, working, ..]) => Own::Page(PageFacts {
                 size: PageSize {
                     width: length(width)?,
                     height: length(height)?,
                 },
                 working: optional_id(working)?,
             }),
-            (5, [hash, label, ..]) => Own::Asset {
+            (ThingKind::Asset, [hash, label, ..]) => Own::Asset {
                 fingerprint: hash.bytes()?.try_into().ok()?,
                 label: label.text()?.to_owned(),
             },
-            (6, [asset, hidden, ..]) => Own::Original {
+            (ThingKind::Original, [asset, hidden, ..]) => Own::Original {
                 asset: id(asset)?,
                 hidden: flag(hidden)?,
             },
-            (7, [original, border, ..]) => Own::Format {
+            (ThingKind::Format, [original, border, ..]) => Own::Format {
                 original: optional_id(original)?,
                 definition: PageFormat {
                     border_width: length(border)?,
@@ -238,14 +229,14 @@ pub(crate) fn row(
         mode,
         kind: kind
             .whole()
-            .and_then(|n| u8::try_from(n).ok())
+            .and_then(ThingKind::parse)
             .ok_or_else(malformed)?,
         own: own.group().ok_or_else(malformed)?,
         lists: lists.list().ok_or_else(malformed)?,
     };
     input.check_own()?;
     input.check_lists()?;
-    let order = if matches!(input.kind, 1 | 2) {
+    let order = if matches!(input.kind, ThingKind::Project | ThingKind::Docket) {
         let items = input
             .lists
             .first()
@@ -270,7 +261,7 @@ pub(crate) fn has_row_shape(value: &FieldValue) -> bool {
 }
 pub(crate) fn saved_own(
     index: usize,
-    kind: u8,
+    kind: ThingKind,
     value: &FieldValue,
     mode: &mut Projection,
 ) -> Result<Own, RecordError> {
@@ -288,14 +279,14 @@ pub(crate) fn saved_own(
 }
 pub(crate) fn saved_run(
     index: usize,
-    address: (u8, u8),
+    address: (ThingKind, u8),
     value: &FieldValue,
     mode: &mut Projection,
 ) -> Result<Vec<Identity>, RecordError> {
     let (kind, slot) = address;
     let malformed = || RecordError::MalformedField { row: index };
     let shape = match (kind, slot) {
-        (1 | 2, 1) => {
+        (ThingKind::Project | ThingKind::Docket, 1) => {
             return value
                 .list()
                 .ok_or_else(malformed)?
@@ -304,15 +295,15 @@ pub(crate) fn saved_run(
                 .collect::<Option<Vec<_>>>()
                 .ok_or_else(malformed);
         }
-        (2, 2) => Fixed::Reading,
-        (4, 1) => Fixed::Identities,
+        (ThingKind::Docket, 2) => Fixed::Reading,
+        (ThingKind::Page, 1) => Fixed::Identities,
         _ => return Err(malformed()),
     };
     let empty = shape.is_empty(value).ok_or_else(malformed)?;
     if !empty {
         mode.populated(Populated {
             row: index,
-            kind,
+            kind: kind.saved_number(),
             group: FieldGroup::Lists,
             slot: usize::from(slot),
         })?;
@@ -324,7 +315,7 @@ pub(crate) fn has_own_pair(earlier: &FieldValue, new: &FieldValue) -> bool {
         return false;
     };
     // Rec 3 carries no kind on an own change. Both sides must have the same allocated shape.
-    (1..=7).any(|kind| {
+    ThingKind::ALL.into_iter().any(|kind| {
         [earlier, new].into_iter().all(|own| {
             let mut row = InputRow {
                 mode: &mut Projection::Physical,

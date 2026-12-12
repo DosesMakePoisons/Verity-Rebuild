@@ -228,7 +228,7 @@ pub(crate) fn asset_fingerprints(
     for offset in (0..length).step_by(ASSET_CHUNK) {
         let take = length
             .saturating_sub(offset)
-            .min(crate::wire::size(ASSET_CHUNK));
+            .min(crate::wire::to_count(ASSET_CHUNK));
         let amount = usize::try_from(take).map_err(std::io::Error::other)?;
         let bytes = buffer
             .get_mut(..amount)

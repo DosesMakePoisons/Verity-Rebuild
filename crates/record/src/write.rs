@@ -4,7 +4,7 @@ mod staging;
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::faults::{self, IoPoint};
 use crate::types::{MAX_NUMBER, valid_name};
-use crate::wire::{append_part, header, size};
+use crate::wire::{append_part, header, to_count, whole};
 use crate::{
     ActorKind, Cause, Created, FieldValue, FileFailure, FileRefusal, Head, Report, document_fields,
     inspect_first_file,
@@ -53,14 +53,14 @@ impl FirstRecords {
         let snapshot = Group(vec![
             Whole(1),
             List(vec![Group(actor)]),
-            Whole(i64::from_be_bytes(doc.counter.to_be_bytes())),
+            whole(doc.counter),
             List(doc.rows),
         ]);
         let seal = self.append(&mut bytes, first, (2, snapshot));
         let created = Created {
             project: self.project,
             head: Head { number: 2, seal },
-            byte_len: size(bytes.len()),
+            byte_len: to_count(bytes.len()),
         };
         (bytes, created)
     }

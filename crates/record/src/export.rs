@@ -1,12 +1,12 @@
 //! Conversion of checked Document rows into native field slots.
 //! Used by: native creation and the field transport API.
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::project::ThingKind;
 use crate::{DocumentFields, FieldValue};
 use verity_document::{Alignment, Document, Facing, Formats, Identity, Own, Row, Slant};
 
 fn identity(id: Identity) -> FieldValue {
-    // Document bounds all public identities to 53 bits.
-    Whole(i64::from_be_bytes(id.value().to_be_bytes()))
+    crate::wire::whole(id.value())
 }
 fn formats(value: Formats) -> FieldValue {
     let slant = match value.slant {
@@ -48,9 +48,9 @@ fn formats(value: Formats) -> FieldValue {
 fn row_fields(row: Row) -> FieldValue {
     let empty = || List(Vec::new());
     let members = || List(row.order.into_iter().map(identity).collect());
-    let (kind, mut own, lists) = match row.own {
+    let kind = ThingKind::of(&row.own);
+    let (mut own, lists) = match row.own {
         Own::Project(value) => (
-            1,
             vec![
                 Text(value.title),
                 Text(value.author),
@@ -66,7 +66,6 @@ fn row_fields(row: Row) -> FieldValue {
                 Facing::FirstLeft => 3,
             };
             (
-                2,
                 vec![
                     Text(value.name),
                     Whole(facing),
@@ -76,12 +75,10 @@ fn row_fields(row: Row) -> FieldValue {
             )
         }
         Own::Style(value) => (
-            3,
             vec![Text(value.name), Nothing, formats(value.formats)],
             vec![],
         ),
         Own::Page(value) => (
-            4,
             vec![
                 Whole(value.size.width.count()),
                 Whole(value.size.height.count()),
@@ -92,16 +89,15 @@ fn row_fields(row: Row) -> FieldValue {
             vec![empty()],
         ),
         Own::Asset { fingerprint, label } => {
-            (5, vec![Bytes(fingerprint.to_vec()), Text(label)], vec![])
+            (vec![Bytes(fingerprint.to_vec()), Text(label)], vec![])
         }
         Own::Original { asset, hidden } => {
-            (6, vec![identity(asset), Whole(i64::from(hidden))], vec![])
+            (vec![identity(asset), Whole(i64::from(hidden))], vec![])
         }
         Own::Format {
             original,
             definition,
         } => (
-            7,
             vec![
                 original.map_or(Nothing, identity),
                 Whole(definition.border_width.count()),
@@ -109,10 +105,15 @@ fn row_fields(row: Row) -> FieldValue {
             vec![],
         ),
     };
-    if kind != 1 {
+    if kind != ThingKind::Project {
         own.extend([Nothing, Text(String::new()), empty()]);
     }
-    Group(vec![identity(row.id), Whole(kind), Group(own), List(lists)])
+    Group(vec![
+        identity(row.id),
+        Whole(i64::from(kind.saved_number())),
+        Group(own),
+        List(lists),
+    ])
 }
 /// Exports every checked row and its ordered members without reassigning identities.
 /// Used by: `FirstRecords::file`, `tests/foundation/mod.rs`.
