@@ -239,3 +239,59 @@ fn fil_1_empty_opaque_part_fits_exactly_at_end_of_file() {
     assert_eq!(view.report.verified_end, 1_337 + 53);
     assert!(view.report.findings.is_empty());
 }
+
+/// Rec 5 and ruling 4. A non-normal pair fails before the missing owner is consulted.
+#[test]
+fn list_neighbors_touch_at_both_endpoints_before_owner_fit() {
+    let dir = Folder::new("splice-bounds");
+    let path = dir.path();
+    let edit = |id, list, place, old, new| {
+        Group(vec![
+            Whole(4),
+            Whole(id),
+            Whole(list),
+            Whole(place),
+            List(old),
+            List(new),
+        ])
+    };
+    let first = edit(99, 1, 3, vec![], vec![Whole(1), Whole(2)]);
+    let remove = |id, place| edit(id, 1, place, vec![Whole(1), Whole(2)], vec![]);
+    let rules = "not_by_the_rules";
+    let fit = "does_not_fit";
+    let other = edit(99, 2, 3, vec![], vec![Group(vec![Whole(1), Nothing])]);
+    for (label, second, worked, expected) in [
+        ("other owner", remove(98, 3), vec![], fit),
+        ("other list", other, vec![], fit),
+        ("right edge", remove(99, 5), vec![], rules),
+        ("past right", remove(99, 6), vec![], fit),
+        ("left edge", remove(99, 1), vec![], rules),
+        ("past left", remove(99, 0), vec![], fit),
+        (
+            "invalid source",
+            remove(99, 6),
+            vec![Group(vec![Whole(98), Nothing])],
+            rules,
+        ),
+    ] {
+        let tail = third(
+            3,
+            writes(vec![first.clone(), second]),
+            List(vec![]),
+            List(worked),
+        );
+        let bytes = [ATLAS, &tail].concat();
+        fs::write(&path, &bytes).expect("write saved pair");
+        let view = open_file(&path).expect("initial snapshot");
+        let r = view.report;
+        assert_eq!(r.last_joined.expect("joined").number, 3, "{label}");
+        assert_eq!(r.state_at, Some(view.starting_snapshot), "{label}");
+        assert_eq!(r.verified_end, r.captured_len, "{label}");
+        assert_eq!(
+            r.findings.iter().map(|f| f.name).collect::<Vec<_>>(),
+            [expected],
+            "{label}"
+        );
+        assert_eq!(fs::read(&path).expect("unchanged"), bytes, "{label}");
+    }
+}

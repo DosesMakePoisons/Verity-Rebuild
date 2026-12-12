@@ -16,49 +16,11 @@ pub(crate) struct History {
     assets: BTreeMap<Identity, Fingerprint>,
 }
 
-fn is_joinable(left: &Write, right: &Write) -> bool {
-    match (left, right) {
-        (Write::Own { id, .. }, Write::Own { id: other, .. }) => id == other,
-        (
-            Write::List {
-                id,
-                list,
-                place: left_place,
-                new,
-                ..
-            },
-            Write::List {
-                id: other,
-                list: other_list,
-                place: right_place,
-                earlier,
-                ..
-            },
-        ) => {
-            id == other
-                && list == other_list
-                && *right_place <= left_place.saturating_add(new.len())
-                && right_place.saturating_add(earlier.len()) >= *left_place
-        }
-        _ => false,
-    }
-}
 fn owner(write: &Write) -> Identity {
     match write {
         Write::Own { id, .. } | Write::List { id, .. } => *id,
         Write::Made(row) | Write::Removed(row) => row.id,
     }
-}
-fn is_normal(writes: &[Write]) -> bool {
-    !writes.is_empty()
-        && writes.iter().all(|write| match write {
-            Write::Own { earlier, new, .. } => earlier != new,
-            Write::List { earlier, new, .. } => earlier != new,
-            Write::Made(_) | Write::Removed(_) => true,
-        })
-        && !writes
-            .windows(2)
-            .any(|pair| matches!(pair, [left, right] if is_joinable(left, right)))
 }
 fn has_kept_original(before: &Document, after: &Document, id: Identity) -> bool {
     let Some(Own::Format {
@@ -155,27 +117,10 @@ impl History {
         document: &Document,
     ) -> Result<Option<(Document, Vec<Write>)>, Issue> {
         // Opn 6 and 11: a bad source or metadata refusal precedes any failure of fit.
-        if !normalized_names(record.worked)
-            || !valid_given(record.given)
-            || !record.worked.iter().all(|name| name_exists(document, name))
-        {
+        if !normalized_names(record.worked) || !valid_given(record.given) {
             return Err(RULES);
         }
-        let writes = self.decode(record)?;
-        if !is_normal(&writes) {
-            return Err(RULES);
-        }
-        let mut facts = GroupFacts::default();
-        for write in &writes {
-            facts.add(write, self)?;
-        }
-        if !record
-            .worked
-            .iter()
-            .all(|name| facts.has_valid_name(name, document))
-        {
-            return Err(RULES);
-        }
+        let (writes, facts) = saved::decode(self, record, document)?;
         let next = document
             .replay(&writes, Direction::Forward)
             .map_err(replay_issue)?;

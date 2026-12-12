@@ -1,7 +1,8 @@
 //! Project structurally sound Change writes against the active Document (Rec 4).
 //! Used by: `History::apply` after the record has joined.
-use super::History;
-use crate::journal::{Issue, WORKING, replay_issue};
+use super::{GroupFacts, History};
+use crate::FieldValue::{List, Whole};
+use crate::journal::{Issue, RULES, WORKING, replay_issue};
 use crate::project::{self, Projection, ThingKind};
 use crate::snapshot::Record;
 use crate::{FieldValue, RecordError};
@@ -109,28 +110,80 @@ fn mismatch(item: &FieldValue) -> Issue {
     replay_issue(ReplayError::Refused(Refusal::DoesNotFit(id)))
 }
 
-impl History {
-    /// Decode only the record being applied. A skipped record cannot declare an owner's kind.
-    pub(super) fn decode(&self, record: &Record<'_>) -> Result<Vec<Write>, Issue> {
-        let [FieldValue::List(items)] = record.content else {
-            return Err(WORKING);
-        };
-        let mut decoder = Decoder {
-            known: self,
-            local: BTreeMap::new(),
-        };
-        let mut writes = Vec::new();
-        let mut projection = Projection::Saved(None);
-        for (index, item) in items.iter().enumerate() {
-            let at = Occurrence {
-                index,
-                mode: &mut projection,
-            };
-            writes.push(decoder.write(at, item).map_err(|_| mismatch(item))?);
+/// Rec 5 applies to the saved sides, even if the owner never existed.
+fn joinable(left: &FieldValue, right: &FieldValue) -> bool {
+    match (left.group(), right.group()) {
+        (Some([Whole(3), id, ..]), Some([Whole(3), other, ..])) => id == other,
+        (
+            Some([Whole(4), id, list, Whole(a), _, List(new)]),
+            Some([Whole(4), other, slot, Whole(b), List(old), _]),
+        ) => {
+            id == other
+                && list == slot
+                && *b <= a.saturating_add(i64::try_from(new.len()).unwrap_or(i64::MAX))
+                && *a <= b.saturating_add(i64::try_from(old.len()).unwrap_or(i64::MAX))
         }
-        if let Projection::Saved(Some(field)) = projection {
-            return Err(crate::snapshot::issue(field.error()));
-        }
-        Ok(writes)
+        _ => false,
     }
+}
+
+/// Opn 11. Neither a redundant write nor a joinable pair is in normal form.
+fn normal(items: &[FieldValue]) -> bool {
+    !items.is_empty()
+        && items.iter().all(|item| match item.group() {
+            Some([Whole(3 | 4), .., before, after]) => before != after,
+            _ => true,
+        })
+        && !items
+            .windows(2)
+            .any(|pair| matches!(pair, [a, b] if joinable(a, b)))
+}
+
+/// Decode only the record being applied. A skipped record cannot declare an owner's kind.
+pub(super) fn decode(
+    known: &History,
+    record: &Record<'_>,
+    document: &verity_document::Document,
+) -> Result<(Vec<Write>, GroupFacts), Issue> {
+    let [FieldValue::List(items)] = record.content else {
+        return Err(WORKING);
+    };
+    if !normal(items) {
+        return Err(RULES);
+    }
+    let mut facts = GroupFacts::default();
+    let mut bad_owner = None;
+    let mut decoder = Decoder {
+        known,
+        local: BTreeMap::new(),
+    };
+    let mut writes = Vec::new();
+    let mut projection = Projection::Saved(None);
+    for (index, item) in items.iter().enumerate() {
+        let at = Occurrence {
+            index,
+            mode: &mut projection,
+        };
+        // Ruling 4: even a later creation or removal can invalidate the record.
+        let Ok(write) = decoder.write(at, item) else {
+            bad_owner.get_or_insert(item);
+            continue;
+        };
+        facts.add(&write, known)?;
+        writes.push(write);
+    }
+    if !record
+        .worked
+        .iter()
+        .all(|name| facts.has_valid_name(name, document))
+    {
+        return Err(RULES);
+    }
+    if let Some(item) = bad_owner {
+        return Err(mismatch(item));
+    }
+    if let Projection::Saved(Some(field)) = projection {
+        return Err(crate::snapshot::issue(field.error()));
+    }
+    Ok((writes, facts))
 }

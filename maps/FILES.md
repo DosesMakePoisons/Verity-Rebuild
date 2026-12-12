@@ -108,8 +108,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append_types.rs | 197 |
 | crates/record/src/append_wire.rs | 122 |
 | crates/record/src/asset_stream.rs | 52 |
-| crates/record/src/changes/saved.rs | 136 |
-| crates/record/src/changes.rs | 202 |
+| crates/record/src/changes/saved.rs | 189 |
+| crates/record/src/changes.rs | 147 |
 | crates/record/src/digest.rs | 278 |
 | crates/record/src/export.rs | 126 |
 | crates/record/src/faults.rs | 128 |
@@ -144,8 +144,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/journal_admission.rs | 320 |
 | crates/record/tests/cases/journal_read.rs | 395 |
 | crates/record/tests/cases/open_scan.rs | 358 |
-| crates/record/tests/cases/physical.rs | 241 |
-| crates/record/tests/cases/post_coverage.rs | 385 |
+| crates/record/tests/cases/physical.rs | 297 |
+| crates/record/tests/cases/post_coverage.rs | 395 |
 | crates/record/tests/cases/record_limits.rs | 38 |
 | crates/record/tests/cases/record_spelling.rs | 27 |
 | crates/record/tests/cases/refusals.rs | 287 |
