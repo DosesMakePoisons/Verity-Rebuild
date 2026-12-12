@@ -47,8 +47,8 @@ fn a_repeated_number_and_a_lower_number_do_not_strand_the_next_edit() {
         let bytes = [THIRD, skipped, &fourth].concat();
         fs::write(&path, &bytes).expect("write out-of-turn part");
         for view in [
-            inspect_journal(&path).expect("title").inspection,
-            inspect_changes(&path).expect("changes").inspection,
+            inspect_journal(&path).expect("title"),
+            inspect_changes(&path).expect("changes"),
         ] {
             assert_eq!(view.document, document);
             assert_eq!(view.coverage, Coverage::Current);
@@ -82,7 +82,7 @@ fn an_edit_joined_only_to_a_skipped_seal_is_a_break() {
         let next = edit(number, &skipped, "Atlas revised", "Invalid");
         let later = edit(number + 1, &next, "Invalid", "Later");
         fs::write(&path, [THIRD, &skipped, &next, &later].concat()).expect("write broken history");
-        let r = inspect_changes(&path).expect("prefix").inspection.report;
+        let r = inspect_changes(&path).expect("prefix").report;
         assert_eq!(r.state_at.expect("last applied").number, 3);
         assert_eq!(r.last_joined, r.state_at);
         assert_eq!(r.verified_end, 1726);
@@ -104,10 +104,7 @@ fn pending_gaps_and_skipped_records_share_the_next_in_turn_neighbor() {
     let skipped = &ATLAS[132..379];
     let bytes = [THIRD, b"gap", skipped, skipped, &fourth].concat();
     fs::write(&path, bytes).expect("write repeated rolls");
-    let r = inspect_changes(&path)
-        .expect("final revision")
-        .inspection
-        .report;
+    let r = inspect_changes(&path).expect("final revision").report;
     assert_eq!(r.findings.len(), 3);
     assert_eq!(r.findings[0].name, "unsound_run");
     for f in r.findings {

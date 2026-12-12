@@ -36,12 +36,12 @@ mod types;
 mod wire;
 mod write;
 
-pub use changes::{ChangeInspection, inspect_changes};
+pub use changes::inspect_changes;
 pub use digest::fingerprint;
 pub use export::document_fields;
 pub use fields::{DocumentFields, FieldGroup, FieldValue, RecordError};
 pub use inspect::{AssetBytes, Inspection, inspect_first_file};
-pub use journal::{AppliedTitle, JournalInspection, UnsupportedRecord, inspect_journal};
+pub use journal::{AppliedTitle, UnsupportedRecord, inspect_journal};
 pub use project::open_document;
 pub use refusal::RecordRefusal;
 pub use types::{

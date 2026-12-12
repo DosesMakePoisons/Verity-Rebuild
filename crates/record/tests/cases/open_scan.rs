@@ -7,7 +7,7 @@ use verity_record::{FileFailure, InTheWay, Report, fingerprint, inspect_first_fi
 fn opens(path: &Path) -> Vec<Result<Report, FileFailure>> {
     vec![
         inspect_first_file(path).map(|view| view.report),
-        verity_record::inspect_journal(path).map(|view| view.inspection.report),
+        verity_record::inspect_journal(path).map(|view| view.report),
     ]
 }
 
@@ -233,8 +233,8 @@ fn replay_can_pass_damage_without_verifying_the_gap() {
         fs::write(&path, &bytes).expect("write damaged asset");
         let offset = u64::try_from(at).expect("small fixture");
         for view in [
-            inspect_journal(&path).expect("title").inspection,
-            inspect_changes(&path).expect("changes").inspection,
+            inspect_journal(&path).expect("title"),
+            inspect_changes(&path).expect("changes"),
         ] {
             assert_eq!(view.document, document, "gap at {at}");
             assert_eq!(view.coverage, Coverage::Current);
@@ -274,7 +274,7 @@ fn cuts_on_each_side_of_the_first_seal() {
         };
         for result in opens(&path)
             .into_iter()
-            .chain([verity_record::inspect_changes(&path).map(|v| v.inspection.report)])
+            .chain([verity_record::inspect_changes(&path).map(|v| v.report)])
         {
             let failure = result.expect_err("incomplete project");
             assert_eq!(failure.refusal.name, expected, "end {end}");
@@ -302,7 +302,7 @@ fn only_rejected_parts_are_searched_for_nested_records() {
         let wrapper = part(kind, title, seal);
         fs::write(&path, [ATLAS, &wrapper].concat()).expect("write nested record");
         let view = verity_record::inspect_changes(&path).expect("base opens");
-        let r = view.inspection.report;
+        let r = view.report;
         assert_eq!(r.state_at.expect("revision").number, number, "kind {kind}");
         if number == 3 {
             assert_eq!(r.verified_end, 1337);
@@ -329,7 +329,6 @@ fn a_gap_before_a_break_does_not_hide_the_break() {
     fs::write(&path, [ATLAS, b"gap", &broken[ATLAS.len()..]].concat()).expect("write wrong seal");
     let r = verity_record::inspect_changes(&path)
         .expect("snapshot")
-        .inspection
         .report;
     assert_eq!(r.verified_end, 1337);
     assert_eq!(r.last_joined.expect("snapshot").number, 2);

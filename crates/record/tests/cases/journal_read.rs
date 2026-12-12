@@ -10,8 +10,7 @@ use std::{
 use verity_document::{Broken, Document, Identity, Own, Refusal, Write};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{
-    Coverage, InTheWay, JournalInspection, Position, fingerprint, inspect_first_file,
-    inspect_journal,
+    Coverage, InTheWay, Inspection, Position, fingerprint, inspect_first_file, inspect_journal,
 };
 
 fn fixtures() -> PathBuf {
@@ -20,7 +19,7 @@ fn fixtures() -> PathBuf {
 fn journal_file(name: &str) -> PathBuf {
     fixtures().join("journal_fixtures").join(name)
 }
-fn checked(path: &Path) -> JournalInspection {
+fn checked(path: &Path) -> Inspection {
     let before = fs::read(path).expect("closed input");
     let result = inspect_journal(path).expect("checked Document");
     assert_eq!(fs::read(path).expect("unchanged file"), before);
@@ -44,11 +43,11 @@ fn base_faults_and_version_refusals_preserve_first_file_evidence() {
     let path = fixtures().join("atlas.bin");
     let base = checked(&path);
     let first = inspect_first_file(&path).expect("first file");
-    assert_eq!(base.inspection.document, expected("Atlas"));
-    assert_eq!(base.inspection.report, first.report);
-    assert_eq!(base.inspection.roll, first.roll);
-    assert_eq!(base.inspection.project, project());
-    assert_eq!(base.inspection.snapshot_time, Some(1_796_904_000));
+    assert_eq!(base.document, expected("Atlas"));
+    assert_eq!(base.report, first.report);
+    assert_eq!(base.roll, first.roll);
+    assert_eq!(base.project, project());
+    assert_eq!(base.snapshot_time, Some(1_796_904_000));
     assert_eq!(Some(base.starting_snapshot), first.report.state_at);
     assert!(base.last_change.is_none() && base.unsupported.is_none());
     for name in ["empty", "cut-head", "layout-seven", "form-nineteen"] {
@@ -91,18 +90,18 @@ fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
         let path = journal_file(name);
         let view = checked(&path);
         let first = inspect_first_file(&path).expect("first-file comparison");
-        let report = &view.inspection.report;
+        let report = &view.report;
         assert_eq!(report.captured_len, end);
         assert_eq!(report.verified_end, end);
-        assert_eq!(view.inspection.document, expected(title));
-        assert_eq!(view.inspection.snapshot_time, Some(1_796_904_000));
-        assert_eq!(view.inspection.roll, first.roll);
-        assert_eq!(view.inspection.project, project());
+        assert_eq!(view.document, expected(title));
+        assert_eq!(view.snapshot_time, Some(1_796_904_000));
+        assert_eq!(view.roll, first.roll);
+        assert_eq!(view.project, project());
         // Ruling 6: every opening applies the same title.
         assert_eq!(first.document, expected(title));
         assert_eq!(first.report, *report);
         assert_eq!(view.starting_snapshot.number, 2);
-        assert_eq!(view.inspection.coverage, Coverage::Current);
+        assert_eq!(view.coverage, Coverage::Current);
         assert!(
             report.first_unapplied.is_none()
                 && report.findings.is_empty()
@@ -133,11 +132,11 @@ fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
 #[test]
 fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     let view = checked(&journal_file("earlier-mismatch-and-successor.bin"));
-    let report = &view.inspection.report;
+    let report = &view.report;
     let (f, rest) = report.findings.split_first().expect("fit finding");
     assert!(rest.is_empty());
-    assert_eq!(view.inspection.document, expected("Atlas"));
-    assert_eq!(view.inspection.snapshot_time, Some(1_796_904_000));
+    assert_eq!(view.document, expected("Atlas"));
+    assert_eq!(view.snapshot_time, Some(1_796_904_000));
     assert_eq!(report.state_at, Some(view.starting_snapshot));
     stopped(report, 1337, Some(3));
     assert_eq!(report.last_joined.expect("physical head").number, 4);
@@ -185,7 +184,7 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
         ),
     ] {
         let view = checked(&journal_file(name));
-        let report = &view.inspection.report;
+        let report = &view.report;
         let [f] = report.findings.as_slice() else {
             unreachable!("one damaged extent")
         };
@@ -200,8 +199,8 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
             (f.name, f.offset, f.byte_count, f.before, f.after),
             ("unsound_run", offset, count, Some(head), None)
         );
-        assert_eq!(view.inspection.document, expected(title));
-        assert_eq!(view.inspection.coverage, Coverage::Prefix);
+        assert_eq!(view.document, expected(title));
+        assert_eq!(view.coverage, Coverage::Prefix);
         assert!(
             report
                 .warning
@@ -214,12 +213,12 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
 #[test]
 fn two_writes_fail_together_and_later_parts_still_join() {
     let view = checked(&journal_file("atomic-misfit.verity"));
-    let report = &view.inspection.report;
+    let report = &view.report;
     assert_eq!((report.captured_len, report.verified_end), (2683, 2683));
     stopped(report, 1726, Some(4));
     assert_eq!(report.state_at.expect("checked revision").number, 3);
     assert_eq!(report.last_joined.expect("physical head").number, 5);
-    assert_eq!(view.inspection.document, expected("Atlas revised"));
+    assert_eq!(view.document, expected("Atlas revised"));
     // Rulings 3 and 6: check the complete group for fit.
     assert!(report.warning.is_some() && view.unsupported.is_none());
     let [f] = report.findings.as_slice() else {
@@ -233,7 +232,7 @@ fn two_writes_fail_together_and_later_parts_still_join() {
 #[test]
 fn wrong_predecessor_is_a_zero_byte_break_before_record_three() {
     let view = checked(&fixtures().join("native_file/fixtures/wrong-predecessor.bin"));
-    let report = &view.inspection.report;
+    let report = &view.report;
     let [f] = report.findings.as_slice() else {
         unreachable!("one break")
     };
@@ -245,7 +244,7 @@ fn wrong_predecessor_is_a_zero_byte_break_before_record_three() {
     assert_eq!(report.state_at, Some(view.starting_snapshot));
     assert_eq!(report.verified_end, 1337);
     assert_eq!(report.last_joined, Some(view.starting_snapshot));
-    assert_eq!(view.inspection.document, expected("Atlas"));
+    assert_eq!(view.document, expected("Atlas"));
     assert!(view.unsupported.is_none() && view.last_change.is_none());
 }
 #[test]
@@ -263,8 +262,7 @@ fn asset_reader_uses_the_original_handle_after_the_path_changes() {
     fs::write(&path, ATLAS).expect("different project at the original path");
     let payload = include_bytes!("../native_file/fixtures/original-payload.bin");
     let mut got = Vec::new();
-    view.inspection
-        .asset_bytes(fingerprint(payload))
+    view.asset_bytes(fingerprint(payload))
         .expect("original asset")
         .read_to_end(&mut got)
         .expect("whole asset");
@@ -322,7 +320,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
         let path = dir.path();
         fs::write(&path, &bytes).expect("closed file");
         let view = checked(&path);
-        let report = &view.inspection.report;
+        let report = &view.report;
         let [f] = report.findings.as_slice() else {
             unreachable!("one rejected record")
         };
@@ -334,7 +332,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
         assert_eq!(report.verified_end, report.captured_len);
         stopped(report, 1337, Some(3));
         assert_eq!(report.state_at, Some(view.starting_snapshot));
-        assert_eq!(view.inspection.document, expected("Atlas"));
+        assert_eq!(view.document, expected("Atlas"));
         assert!(view.unsupported.is_none());
         if problem == "state_broken" {
             assert_eq!(

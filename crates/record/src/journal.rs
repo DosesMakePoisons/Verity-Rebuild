@@ -1,4 +1,4 @@
-//! Read-only replay of single project-title changes from a checked first snapshot.
+//! Admission and replay of joined records after the starting snapshot.
 //! Used by: the disposable journal proof and its public cases.
 use crate::RecordRefusal;
 use crate::changes::History;
@@ -8,26 +8,8 @@ use crate::{Actor, FieldValue, FileFailure, InTheWay, Inspection, SealedRecord};
 use std::{collections::BTreeSet, path::Path};
 use verity_document::{Document, Identity, Own, ReplayError, Write};
 
-/// Checked journal state with separate starting-snapshot and replay evidence.
-/// Used by: `inspect_journal`, `append::split`.
-#[derive(Debug)]
-pub struct JournalInspection {
-    /// Checked state, original handle for assets, and the ordered physical and application evidence.
-    /// Used by: `append::split`.
-    pub inspection: Inspection,
-    /// Stable identity of the snapshot used to build the checked state.
-    /// Used by: `append::split`.
-    pub starting_snapshot: SealedRecord,
-    /// Latest successfully replayed change, if any.
-    /// Used by: `title_append::check_reopen`.
-    pub last_change: Option<AppliedTitle>,
-    /// First joined record that requires a broader application check.
-    /// Used by: `append::split`.
-    pub unsupported: Option<UnsupportedRecord>,
-}
-
 /// Public evidence for one title change which fit the checked revision.
-/// Used by: `Progress::apply`, `JournalInspection::last_change`.
+/// Used by: `Progress::apply`, `Inspection::last_change`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct AppliedTitle {
     /// Verified number and seal.
@@ -51,7 +33,7 @@ pub struct AppliedTitle {
 }
 
 /// An authenticated record at the read-only application boundary.
-/// Used by: `Progress::apply`, `JournalInspection::unsupported`.
+/// Used by: `Progress::apply`, `Inspection::unsupported`.
 #[derive(Debug, PartialEq, Eq)]
 pub struct UnsupportedRecord {
     /// Verified number and seal.
@@ -70,7 +52,7 @@ pub(crate) struct Progress {
     pub(crate) starting_snapshot: Option<SealedRecord>,
     pub(crate) can_replay: bool,
     pub(crate) changes: History,
-    last_change: Option<AppliedTitle>,
+    pub(crate) last_change: Option<AppliedTitle>,
     pub(crate) unsupported: Option<UnsupportedRecord>,
 }
 pub(crate) type Issue = (RecordRefusal, InTheWay);
@@ -217,19 +199,6 @@ impl Progress {
 /// # Errors
 /// Returns first-file failures, including newer forms anywhere in the captured extent and system read errors.
 /// Used by: `journal_read::checked`, `title_append::check_reopen`.
-pub fn inspect_journal(path: &Path) -> Result<JournalInspection, FileFailure> {
-    inspect_handle(std::fs::File::open(path).map_err(FileFailure::read)?)
-}
-pub(crate) fn inspect_handle(file: std::fs::File) -> Result<JournalInspection, FileFailure> {
-    let mut progress = Progress::default();
-    let inspection = crate::inspect::inspect_handle(file, &mut progress)?;
-    let starting_snapshot = progress
-        .starting_snapshot
-        .ok_or_else(|| FileFailure::record(WORKING.0, WORKING.1).reported(&inspection.report))?;
-    Ok(JournalInspection {
-        inspection,
-        starting_snapshot,
-        last_change: progress.last_change,
-        unsupported: progress.unsupported,
-    })
+pub fn inspect_journal(path: &Path) -> Result<Inspection, FileFailure> {
+    crate::inspect_first_file(path)
 }

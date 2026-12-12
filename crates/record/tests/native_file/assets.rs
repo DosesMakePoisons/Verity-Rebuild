@@ -136,9 +136,7 @@ fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Resul
         ]
         .concat();
         std::fs::write(path, &bytes)?;
-        let mut view = verity_record::inspect_changes(path)
-            .map_err(unexpected)?
-            .inspection;
+        let mut view = verity_record::inspect_changes(path).map_err(unexpected)?;
         assert_eq!(
             view.report
                 .findings

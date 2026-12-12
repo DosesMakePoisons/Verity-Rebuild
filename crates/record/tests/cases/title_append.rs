@@ -117,15 +117,9 @@ fn process_entry() {
 
 fn check_admitted_read(path: &Path) {
     let view = inspect_journal(path).expect("independent process can inspect with writer admitted");
-    assert_eq!(
-        view.inspection.report.state_at,
-        Some(view.starting_snapshot)
-    );
-    assert_eq!(view.inspection.report.captured_len, 1337);
-    assert_eq!(
-        view.inspection.document,
-        Document::new(start()).expect("baseline")
-    );
+    assert_eq!(view.report.state_at, Some(view.starting_snapshot));
+    assert_eq!(view.report.captured_len, 1337);
+    assert_eq!(view.document, Document::new(start()).expect("baseline"));
     assert_eq!(
         fs::read(path).expect("bytes from independent handle"),
         ATLAS
@@ -150,17 +144,17 @@ fn check_reopen(
     assert_eq!(&last.write, own);
     assert_eq!(last.time, time);
     assert_eq!(last.head.seal, write_seal(bytes));
-    assert_eq!(view.inspection.report.state_at, Some(last.head));
+    assert_eq!(view.report.state_at, Some(last.head));
     assert_eq!(
-        view.inspection.document.snapshot(),
+        view.document.snapshot(),
         Document::new(expected)
             .expect("checked Document")
             .snapshot()
     );
-    assert_eq!(view.inspection.roll.len(), 1);
-    assert_eq!(view.inspection.roll[0].name, "Ada");
-    assert_eq!(view.inspection.snapshot_time, Some(1_796_904_000));
-    assert_eq!(view.inspection.project, project());
+    assert_eq!(view.roll.len(), 1);
+    assert_eq!(view.roll[0].name, "Ada");
+    assert_eq!(view.snapshot_time, Some(1_796_904_000));
+    assert_eq!(view.project, project());
 }
 
 fn write_seal(bytes: &[u8]) -> [u8; 32] {
@@ -217,10 +211,10 @@ fn another_ordinary_base_from_public_creation() {
     values.project.title = "Amber".into();
     let read = inspect_journal(&path).expect("reopen");
     assert_eq!(
-        read.inspection.document.snapshot(),
+        read.document.snapshot(),
         Document::new(values).expect("state").snapshot()
     );
-    assert_eq!(read.inspection.roll[0].name, "Scriptwriter");
+    assert_eq!(read.roll[0].name, "Scriptwriter");
 }
 
 #[cfg(feature = "io-fault-tests")]
@@ -282,7 +276,7 @@ fn reader_and_competing_append_while_public_writer_is_admitted() {
         matches!(outcome, Ok(AppendOutcome::Accepted { .. })),
         "{outcome:?}"
     );
-    assert_eq!(already_reading.inspection.report.captured_len, 1337);
+    assert_eq!(already_reading.report.captured_len, 1337);
     drop(already_reading);
     child("read", &path, "present");
 }

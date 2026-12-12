@@ -217,7 +217,7 @@ fn rebuild(
 ) -> Result<Box<CheckedState>, StepError> {
     faults::at(IoPoint::RecoveryOpen).map_err(|e| ("recovery_open", e))?;
     let fresh = fresh_reader(path, original)?;
-    let view = crate::journal::inspect_handle(fresh).map_err(|e| {
+    let view = crate::inspect::inspect_handle(fresh).map_err(|e| {
         let words = if let InTheWay::System(words) = e.refusal.cause {
             words
         } else {

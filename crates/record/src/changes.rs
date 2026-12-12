@@ -6,44 +6,19 @@ use crate::grammar::dependency;
 use crate::journal::{Issue, RULES, name_exists, normalized_names, replay_issue, valid_given};
 use crate::project::ThingKind;
 use crate::snapshot::Record;
-use crate::{FileFailure, Inspection, SealedRecord, UnsupportedRecord};
+use crate::{FileFailure, Inspection};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
 };
 use verity_document::{Direction, Document, Identity, Own, Write};
 
-/// A read-only Document and the evidence for the accepted prefix of native Changes.
-/// Used by: `inspect_changes`.
-#[derive(Debug)]
-pub struct ChangeInspection {
-    /// Checked state, roll, optional snapshot time, retained asset access and physical evidence.
-    /// Used by: `change_replay::read`.
-    pub inspection: Inspection,
-    /// Record number and seal of the checked base snapshot.
-    /// Used by: `change_replay::read`.
-    pub starting_snapshot: SealedRecord,
-    /// The first authenticated operation outside this reader's coverage.
-    /// Used by: `change_replay::read`.
-    pub unsupported: Option<UnsupportedRecord>,
-}
-
 /// Checks one captured file extent and replays ordinary Changes from a reason-one snapshot.
 /// # Errors
 /// Returns physical read and whole-open version failures, or the evidence when no base is available.
 /// Used by: `change_replay::read`, `tests/cases/post_coverage.rs`.
-pub fn inspect_changes(path: &Path) -> Result<ChangeInspection, FileFailure> {
-    let crate::JournalInspection {
-        inspection,
-        starting_snapshot,
-        unsupported,
-        ..
-    } = crate::inspect_journal(path)?;
-    Ok(ChangeInspection {
-        inspection,
-        starting_snapshot,
-        unsupported,
-    })
+pub fn inspect_changes(path: &Path) -> Result<Inspection, FileFailure> {
+    crate::inspect_first_file(path)
 }
 
 #[derive(Debug, Default)]

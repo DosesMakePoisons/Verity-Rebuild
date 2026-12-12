@@ -46,7 +46,7 @@ fn read(bytes: &[u8], (state, joined, ceiling): (u64, u64, u64), issue: Option<&
     fs::write(&path, bytes).expect("closed native file");
     let view = inspect_changes(&path).expect("initial Document");
     assert_eq!(fs::read(&path).expect("unchanged file"), bytes);
-    let report = &view.inspection.report;
+    let report = &view.report;
     assert_eq!(view.starting_snapshot.number, 2);
     assert_eq!(
         report.state_at.expect("applied").number,
@@ -54,7 +54,7 @@ fn read(bytes: &[u8], (state, joined, ceiling): (u64, u64, u64), issue: Option<&
         "{report:?}"
     );
     assert_eq!(report.last_joined.expect("joined").number, joined);
-    assert_eq!(view.inspection.document.snapshot().counter, ceiling);
+    assert_eq!(view.document.snapshot().counter, ceiling);
     assert_eq!(report.findings.first().map(|f| f.name), issue);
     assert_eq!(report.findings.len(), usize::from(issue.is_some()));
     if let Some(warning) = &report.warning {
@@ -70,10 +70,10 @@ fn read(bytes: &[u8], (state, joined, ceiling): (u64, u64, u64), issue: Option<&
     } else {
         Coverage::Prefix
     };
-    assert_eq!(view.inspection.coverage, coverage);
+    assert_eq!(view.coverage, coverage);
     Observed {
-        document: view.inspection.document,
-        report: view.inspection.report,
+        document: view.document,
+        report: view.report,
         unsupported: view.unsupported.map(|marker| marker.head.number),
     }
 }

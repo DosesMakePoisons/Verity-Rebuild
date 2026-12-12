@@ -53,7 +53,7 @@ fn check_change(bytes: &[u8], expected: &FileFinding) {
     fs::write(&path, bytes).expect("closed native file");
     let result = inspect_changes(&path).expect("Change inspection");
     assert!(result.unsupported.is_none());
-    let mut view = result.inspection;
+    let mut view = result;
     if expected.byte_count == 0 {
         assert_eq!(view.report.findings, std::slice::from_ref(expected));
     } else {
@@ -118,9 +118,7 @@ fn an_earlier_good_copy_prevents_a_missing_finding() {
     let dir = Folder::new("asset-fallback");
     let path = dir.path();
     fs::write(&path, &bytes).expect("closed native file");
-    let mut view = inspect_changes(&path)
-        .expect("Change inspection")
-        .inspection;
+    let mut view = inspect_changes(&path).expect("Change inspection");
     let mut retrieved = Vec::new();
     view.asset_bytes(fingerprint(ORIGINAL))
         .expect("earlier intact copy")
@@ -141,7 +139,7 @@ fn asset_lookup_reports_both_neighbors() {
     fs::write(&path, &bytes).expect("closed native file");
     for mut view in [
         inspect_first_file(&path).expect("first file"),
-        inspect_journal(&path).expect("title journal").inspection,
+        inspect_journal(&path).expect("title journal"),
     ] {
         assert!(view.report.findings.is_empty());
         check_failed_lookup(&mut view, &missing(379, bad.len(), (Some(1), Some(2))));

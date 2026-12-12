@@ -6,8 +6,8 @@ use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::refusal::LimitMet;
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::{
-    AppendFailure, AppendOutcome, CheckedState, FileFailure, InTheWay, JournalInspection,
-    NotYetBuilt, Position, SourceName, TitleEdit, append_io, append_wire,
+    AppendFailure, AppendOutcome, CheckedState, FileFailure, InTheWay, Inspection, NotYetBuilt,
+    Position, SourceName, TitleEdit, append_io, append_wire,
 };
 use std::{collections::BTreeSet, fs::File, path::Path};
 use verity_document::{Change, Direction, Document, Identity, Outcome, Own, ProjectStart, Write};
@@ -17,23 +17,17 @@ const MAX_RECORD_BYTES: u64 = 1_073_741_824;
 const UNDO_RESERVE: u64 = 17;
 const MIN_SNAPSHOT_INTERVAL_BYTES: u64 = 65_536;
 
-pub(crate) fn split(view: JournalInspection) -> (File, Box<CheckedState>) {
-    let JournalInspection {
-        inspection,
-        starting_snapshot,
-        unsupported,
-        ..
-    } = view;
+pub(crate) fn split(inspection: Inspection) -> (File, Box<CheckedState>) {
     (
         inspection.file,
         Box::new(CheckedState {
             project: inspection.project,
             document: inspection.document,
             roll: inspection.roll,
-            starting_snapshot,
+            starting_snapshot: inspection.starting_snapshot,
             snapshot_time: inspection.snapshot_time,
             report: inspection.report,
-            unsupported,
+            unsupported: inspection.unsupported,
         }),
     )
 }
@@ -251,7 +245,7 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Appen
     if let Some(on_locked) = probe.on_locked {
         on_locked(path);
     }
-    let (file, state) = split(crate::journal::inspect_handle(file)?);
+    let (file, state) = split(crate::inspect::inspect_handle(file)?);
     match judge(&state, edit, &probe) {
         Err((name, cause)) => Err(AppendFailure::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {

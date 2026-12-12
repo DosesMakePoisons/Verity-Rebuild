@@ -25,10 +25,7 @@ fn has_expected_state(folder: &Folder, bytes: &[u8], expected: &Document, damage
             (Some(2), None),
         ),
     };
-    let views = [
-        inspect_first_file(&path),
-        inspect_journal(&path).map(|journal| journal.inspection),
-    ];
+    let views = [inspect_first_file(&path), inspect_journal(&path)];
     views.into_iter().all(|result| {
         let Ok(view) = result else { return false };
         let report = view.report;

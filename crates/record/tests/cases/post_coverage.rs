@@ -104,7 +104,7 @@ fn a_gap_names_the_record_immediately_after_it_even_when_another_follows() {
         file.append(3, vec![], vec![List(vec![edit])]);
         fs::write(dir.path(), &file.bytes).expect("closed case");
         let view = inspect_changes(&dir.path()).expect("checked Atlas");
-        let report = &view.inspection.report;
+        let report = &view.report;
         let [gap] = report.findings.as_slice() else {
             unreachable!("one missing record")
         };
@@ -126,11 +126,11 @@ fn inspect_after(prefix: &File, tail: FieldValue, boundary_kind: u8) {
     fs::write(dir.path(), &file.bytes).expect("write the closed case");
     let view = inspect_changes(&dir.path()).expect("checked Atlas base");
     assert_eq!(
-        view.inspection.document,
+        view.document,
         Document::new(start()).expect("initial Document")
     );
-    assert_eq!(view.inspection.coverage, Coverage::Prefix);
-    let r = &view.inspection.report;
+    assert_eq!(view.coverage, Coverage::Prefix);
+    let r = &view.report;
     assert_eq!(r.state_at, Some(view.starting_snapshot));
     assert_eq!(r.state_at.expect("base").number, 2);
     assert_eq!(
@@ -263,11 +263,8 @@ fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
         fs::write(dir.path(), &file.bytes).expect("closed case");
         let view = inspect_changes(&dir.path()).expect("checked Atlas");
         assert!(view.unsupported.is_none());
-        assert_eq!(
-            view.inspection.document,
-            Document::new(start()).expect("base")
-        );
-        let report = &view.inspection.report;
+        assert_eq!(view.document, Document::new(start()).expect("base"));
+        let report = &view.report;
         assert_eq!(report.last_joined.expect("physical head").number, 3);
         assert_eq!(usize::try_from(report.verified_end), Ok(file.bytes.len()));
         let [finding] = report.findings.as_slice() else {
@@ -303,11 +300,8 @@ fn a_joined_declaration_after_a_semantic_failure_can_prove_a_later_write() {
     fs::write(dir.path(), &file.bytes).expect("closed case");
     let view = inspect_changes(&dir.path()).expect("checked base");
     assert!(view.unsupported.is_none());
-    assert_eq!(
-        view.inspection.document,
-        Document::new(start()).expect("base")
-    );
-    let report = &view.inspection.report;
+    assert_eq!(view.document, Document::new(start()).expect("base"));
+    let report = &view.report;
     assert_eq!(report.last_joined.expect("physical head").number, 5);
     assert_eq!(usize::try_from(report.verified_end), Ok(file.bytes.len()));
     assert_eq!(
@@ -338,10 +332,10 @@ fn a_rejected_group_does_not_install_its_trial_kind() {
     let view = inspect_changes(&dir.path()).expect("checked base");
     assert!(view.unsupported.is_none());
     assert_eq!(
-        view.inspection.document,
+        view.document,
         Document::new(super::start()).expect("initial Document")
     );
-    let report = &view.inspection.report;
+    let report = &view.report;
     // Ruling 3: the failed trial cannot invalidate a later, structurally sound record.
     assert_eq!(report.last_joined.expect("physical head").number, 4);
     assert_eq!(report.verified_end, report.captured_len);
@@ -377,7 +371,7 @@ fn a_wrong_kind_is_a_joined_misfit_unless_a_rule_already_failed() {
         file.append(3, given, vec![List(vec![write])]);
         fs::write(&path, &file.bytes).expect("write wrong owner kind");
         let view = inspect_changes(&path).expect("base revision");
-        let report = view.inspection.report;
+        let report = view.report;
         assert_eq!(report.state_at, Some(view.starting_snapshot));
         assert_eq!(report.last_joined.expect("joined").number, 3);
         assert_eq!(report.verified_end, report.captured_len);

@@ -39,6 +39,15 @@ pub struct Inspection {
     /// Captured inspection evidence.
     /// Used by: `write::recovery`.
     pub report: Report,
+    /// Snapshot from which replay began.
+    /// Used by: `append::split`.
+    pub starting_snapshot: SealedRecord,
+    /// Latest applied single project title write.
+    /// Used by: `title_append::check_reopen`.
+    pub last_change: Option<crate::AppliedTitle>,
+    /// First joined record outside replay coverage.
+    /// Used by: `append::split`.
+    pub unsupported: Option<crate::UnsupportedRecord>,
     pub(crate) file: File,
     assets: BTreeMap<Fingerprint, Vec<Part>>,
     asset_neighbors: assets::Neighbors,
@@ -258,6 +267,12 @@ impl Walk {
             Coverage::Prefix
         };
         let mut view = Inspection {
+            starting_snapshot: self.journal.starting_snapshot.ok_or_else(|| {
+                FileFailure::record(RecordRefusal::WorkingFault, InTheWay::None)
+                    .reported(&self.report)
+            })?,
+            last_change: self.journal.last_change,
+            unsupported: self.journal.unsupported,
             coverage,
             project,
             document,
@@ -297,17 +312,13 @@ fn scan(walk: &mut Walk, file: &mut File) -> Result<(), FileFailure> {
 /// Returns a version refusal, a read error, or a report when no first Document can be built.
 /// Used by: `write::recovery`, `native_file::support::checked`.
 pub fn inspect_first_file(path: &Path) -> Result<Inspection, FileFailure> {
-    crate::inspect_journal(path).map(|view| view.inspection)
+    inspect_handle(File::open(path).map_err(FileFailure::read)?)
 }
-pub(crate) fn inspect_handle(
-    mut file: File,
-    journal: &mut Progress,
-) -> Result<Inspection, FileFailure> {
+pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, FileFailure> {
     let captured_len = file.metadata().map_err(FileFailure::read)?.len();
     let mut walk = Walk::new(captured_len);
     if let Err(failure) = scan(&mut walk, &mut file) {
         return Err(failure.reported(&walk.report));
     }
-    *journal = std::mem::take(&mut walk.journal);
     walk.finish(file)
 }

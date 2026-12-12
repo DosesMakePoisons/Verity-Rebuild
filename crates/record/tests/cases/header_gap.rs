@@ -43,8 +43,8 @@ fn absent_or_damaged_header_keeps_a_later_title_inspection_only() {
             offset,
             number: Some(3),
         };
-        assert_eq!(view.inspection.coverage, Coverage::Prefix);
-        let r = &view.inspection.report;
+        assert_eq!(view.coverage, Coverage::Prefix);
+        let r = &view.report;
         assert_eq!(r.state_at, Some(view.starting_snapshot));
         assert_eq!(r.last_joined.expect("joined").number, 3);
         assert_eq!(r.first_unapplied, Some(first));

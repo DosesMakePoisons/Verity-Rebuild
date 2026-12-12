@@ -276,7 +276,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/record/src/changes.rs
 
-- `pub struct ChangeInspection`
 - `pub fn inspect_changes`
 
 ## crates/record/src/digest.rs
@@ -314,7 +313,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/record/src/journal.rs
 
-- `pub struct JournalInspection`
 - `pub struct AppliedTitle`
 - `pub struct UnsupportedRecord`
 - `pub fn inspect_journal`
@@ -326,12 +324,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub mod test_support`
 - `pub use crate::append_probe::{AppendProbe, with_append_probe}`
 - `pub use crate::faults::{IoFault, IoPoint, with_io_faults}`
-- `pub use changes::{ChangeInspection, inspect_changes}`
+- `pub use changes::inspect_changes`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`
 - `pub use fields::{DocumentFields, FieldGroup, FieldValue, RecordError}`
 - `pub use inspect::{AssetBytes, Inspection, inspect_first_file}`
-- `pub use journal::{AppliedTitle, JournalInspection, UnsupportedRecord, inspect_journal}`
+- `pub use journal::{AppliedTitle, UnsupportedRecord, inspect_journal}`
 - `pub use project::open_document`
 - `pub use refusal::RecordRefusal`
 - `pub use types::{`

@@ -74,7 +74,7 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
     let data = [base, &opaque].concat();
     fs::write(path, &data).expect("write closed input");
     let view = checked(path);
-    let report = &view.inspection.report;
+    let report = &view.report;
     let head = report.last_joined.expect("physically joined record");
     assert_eq!(head.number, 3);
     assert_eq!(report.verified_end, report.captured_len);
@@ -87,7 +87,7 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
         values.project.author = author.into();
         values.project.language = language.into();
         assert_eq!(
-            view.inspection.document,
+            view.document,
             verity_document::Document::new(values).expect("expected")
         );
         assert_eq!(
@@ -98,7 +98,7 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
         return;
     }
     assert_eq!(report.state_at, Some(view.starting_snapshot));
-    assert_eq!(view.inspection.document, expected("Atlas"));
+    assert_eq!(view.document, expected("Atlas"));
     super::stopped(report, offset, Some(3));
     if *outcome == Outside {
         assert!(report.findings.is_empty());
@@ -248,8 +248,8 @@ fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() {
     for data in [copy, extra] {
         fs::write(&path, &data).expect("write checked non-ordinary starting file");
         let before = checked(&path);
-        assert_eq!(before.inspection.document, expected("Atlas"));
-        assert!(before.inspection.report.findings.is_empty());
+        assert_eq!(before.document, expected("Atlas"));
+        assert!(before.report.findings.is_empty());
         let edit = TitleEdit {
             title: "New".into(),
             time: None,
