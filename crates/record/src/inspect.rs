@@ -2,10 +2,11 @@
 //! Used by: open callers, verified asset lookup and failed-publication recovery.
 mod assets;
 mod recovery;
+use crate::RecordRefusal;
 use crate::changes::{Declarations, History, SavedGroup};
 use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
-use crate::journal::{Joined, Progress};
+use crate::journal::{Issue, Joined, Progress};
 mod versions;
 use crate::snapshot::{self, Record};
 use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
@@ -96,32 +97,25 @@ impl<'a> Walk<'a> {
             ..Self::default()
         }
     }
-    fn state(
-        &mut self,
-        record: &Record<'_>,
-        head: SealedRecord,
-    ) -> Result<(), (&'static str, InTheWay)> {
+    fn state(&mut self, record: &Record<'_>, head: SealedRecord) -> Result<(), Issue> {
         match (record.number, record.kind) {
             (1, RecordKind::Roll) => {
                 self.first = Some(
-                    snapshot::first_actor(record).ok_or(("not_by_the_rules", InTheWay::None))?,
+                    snapshot::first_actor(record)
+                        .ok_or((RecordRefusal::NotByTheRules, InTheWay::None))?,
                 );
                 self.time = record.time;
             }
             (2, RecordKind::Snapshot) => self.start_snapshot(record, head)?,
-            _ => return Err(("not_by_the_rules", InTheWay::None)),
+            _ => return Err((RecordRefusal::NotByTheRules, InTheWay::None)),
         }
         Ok(())
     }
-    fn start_snapshot(
-        &mut self,
-        record: &Record<'_>,
-        head: SealedRecord,
-    ) -> Result<(), (&'static str, InTheWay)> {
+    fn start_snapshot(&mut self, record: &Record<'_>, head: SealedRecord) -> Result<(), Issue> {
         let first = self
             .first
             .as_ref()
-            .ok_or(("snapshot_unreadable", InTheWay::None))?;
+            .ok_or((RecordRefusal::SnapshotUnreadable, InTheWay::None))?;
         let doc = snapshot::checked(record, first, self.time)?;
         self.report.state_at = Some(head);
         if let Some(history) = self.journal.as_mut().and_then(|p| p.changes.as_mut()) {
@@ -144,7 +138,7 @@ impl<'a> Walk<'a> {
             self.problem(
                 extent,
                 record.number,
-                ("record_out_of_turn", InTheWay::None),
+                (RecordRefusal::RecordOutOfTurn, InTheWay::None),
             );
             return;
         }
@@ -154,14 +148,14 @@ impl<'a> Walk<'a> {
             self.problem(
                 (part.offset, 0),
                 record.number,
-                ("record_missing", InTheWay::None),
+                (RecordRefusal::RecordMissing, InTheWay::None),
             );
         } else if previous != Some(record.previous) {
             self.chain_broken = true;
             self.problem(
                 (part.offset, 0),
                 record.number,
-                ("does_not_join", InTheWay::None),
+                (RecordRefusal::DoesNotJoin, InTheWay::None),
             );
         }
         let head = SealedRecord {
@@ -242,9 +236,14 @@ impl<'a> Walk<'a> {
         }
         // A sound asset or opaque part ends a damaged byte range but supplies no record number.
         let gaps = self.report.findings.iter_mut().skip(self.numbered_findings);
-        for gap in
-            gaps.filter(|f| f.after.is_none() && matches!(f.name, "unsound_run" | "header_unsound"))
-        {
+        for gap in gaps.filter(|f| {
+            f.after.is_none()
+                && [
+                    RecordRefusal::UnsoundRun.name(),
+                    RecordRefusal::HeaderUnsound.name(),
+                ]
+                .contains(&f.name)
+        }) {
             gap.after = Some(record.number);
         }
         self.run(part.offset, Some(record.number));
@@ -306,7 +305,7 @@ impl<'a> Walk<'a> {
             self.report.findings.insert(
                 0,
                 finding(
-                    "header_unsound",
+                    RecordRefusal::HeaderUnsound,
                     (0, 0),
                     (None, self.previous.map(|p| p.number)),
                     InTheWay::None,
@@ -332,7 +331,7 @@ impl<'a> Walk<'a> {
     fn finish(mut self, file: File) -> Result<Inspection, FileFailure> {
         if self.report.captured_len == 0 {
             self.report.findings.push(finding(
-                "header_unsound",
+                RecordRefusal::HeaderUnsound,
                 (0, 0),
                 (None, None),
                 InTheWay::None,
@@ -340,10 +339,11 @@ impl<'a> Walk<'a> {
         }
         self.report.warning = self.recovery_warning();
         let project = self.project.ok_or_else(|| {
-            FileFailure::record("not_a_save", InTheWay::None).reported(&self.report)
+            FileFailure::record(RecordRefusal::NotASave, InTheWay::None).reported(&self.report)
         })?;
         let document = self.doc.ok_or_else(|| {
-            FileFailure::record("no_snapshot_readable", InTheWay::None).reported(&self.report)
+            FileFailure::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
+                .reported(&self.report)
         })?;
         let missing: Vec<_> = document
             .snapshot()

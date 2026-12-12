@@ -1,5 +1,6 @@
 //! Read-only replay of single project-title changes from a checked first snapshot.
 //! Used by: the disposable journal proof and its public cases.
+use crate::RecordRefusal;
 use crate::changes::{History, SavedGroup};
 use crate::grammar::{RecordKind, SnapshotReason, dependency};
 use crate::project::project_facts;
@@ -73,11 +74,11 @@ pub(crate) struct Progress {
     last_change: Option<AppliedTitle>,
     pub(crate) unsupported: Option<UnsupportedRecord>,
 }
-pub(crate) type Issue = (&'static str, InTheWay);
-pub(crate) const WORKING: Issue = ("working_fault", InTheWay::None);
+pub(crate) type Issue = (RecordRefusal, InTheWay);
+pub(crate) const WORKING: Issue = (RecordRefusal::WorkingFault, InTheWay::None);
 pub(crate) const MAX_GIVEN_ITEMS: usize = 64;
 pub(crate) const MAX_GIVEN_BYTES: usize = 16_777_216;
-pub(crate) const RULES: Issue = ("not_by_the_rules", InTheWay::None);
+pub(crate) const RULES: Issue = (RecordRefusal::NotByTheRules, InTheWay::None);
 
 pub(crate) struct Joined<'a> {
     pub(crate) record: &'a Record<'a>,
@@ -200,8 +201,8 @@ fn actor_allowed(record: &Record<'_>, first: &Actor) -> bool {
 
 pub(crate) fn replay_issue(error: ReplayError) -> Issue {
     match error {
-        ReplayError::Refused(refusal) => ("does_not_fit", InTheWay::Document(refusal)),
-        ReplayError::Broken(findings) => ("state_broken", InTheWay::Findings(findings)),
+        ReplayError::Refused(refusal) => (RecordRefusal::DoesNotFit, InTheWay::Document(refusal)),
+        ReplayError::Broken(findings) => (RecordRefusal::StateBroken, InTheWay::Findings(findings)),
     }
 }
 

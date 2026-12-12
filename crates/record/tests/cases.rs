@@ -388,3 +388,6 @@ mod review_cases;
 
 #[path = "cases/change_replay.rs"]
 mod change_replay;
+
+#[path = "cases/refusals.rs"]
+mod refusals;

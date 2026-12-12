@@ -333,12 +333,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use inspect::{AssetBytes, Inspection, inspect_first_file}`
 - `pub use journal::{AppliedTitle, JournalInspection, UnsupportedRecord, inspect_journal}`
 - `pub use project::open_document`
+- `pub use refusal::RecordRefusal`
 - `pub use types::{`
 - `pub use write::create_new`
 
 ## crates/record/src/project.rs
 
 - `pub fn open_document`
+
+## crates/record/src/refusal.rs
+
+- `pub enum RecordRefusal`
+- `pub const fn name`
+- `pub const fn sentence`
 
 ## crates/record/src/types.rs
 

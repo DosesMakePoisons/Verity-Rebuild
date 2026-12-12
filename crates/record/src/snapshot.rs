@@ -1,5 +1,6 @@
 //! Form-one record headers, first-roll and snapshot content checks.
 //! Used by: inspection after the physical extent and digest verify.
+use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::types::ProjectId;
@@ -99,18 +100,19 @@ fn roll_entry(value: &FieldValue) -> Option<Actor> {
     };
     actor(id, kind, name)
 }
-pub(crate) fn issue(error: RecordError) -> (&'static str, InTheWay) {
+pub(crate) fn issue(error: RecordError) -> crate::journal::Issue {
     match error {
-        RecordError::BrokenDocument(findings) => {
-            ("snapshot_unreadable", InTheWay::Findings(findings))
-        }
+        RecordError::BrokenDocument(findings) => (
+            RecordRefusal::SnapshotUnreadable,
+            InTheWay::Findings(findings),
+        ),
         RecordError::FieldNotSupported {
             row,
             kind,
             group,
             slot,
         } => (
-            "field_not_supported",
+            RecordRefusal::FieldNotSupported,
             InTheWay::Field {
                 row,
                 kind,
@@ -118,7 +120,7 @@ pub(crate) fn issue(error: RecordError) -> (&'static str, InTheWay) {
                 slot,
             },
         ),
-        RecordError::MalformedField { .. } => ("unsound_run", InTheWay::None),
+        RecordError::MalformedField { .. } => (RecordRefusal::UnsoundRun, InTheWay::None),
         RecordError::WorkingFault => crate::journal::WORKING,
     }
 }
@@ -131,8 +133,8 @@ pub(crate) fn checked(
     record: &Record<'_>,
     first: &Actor,
     time: Option<i64>,
-) -> Result<Document, (&'static str, InTheWay)> {
-    let unreadable = || ("snapshot_unreadable", InTheWay::None);
+) -> Result<Document, crate::journal::Issue> {
+    let unreadable = || (RecordRefusal::SnapshotUnreadable, InTheWay::None);
     let [reason, roll, counter, rows] = record.content else {
         return Err(unreadable());
     };

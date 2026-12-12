@@ -1,6 +1,7 @@
 //! Typed outcomes, saved actors and the evidence retained after a read or failed publication.
 //! Used by: `create_new`, `inspect_first_file` and `Inspection::asset_bytes`.
 use crate::FieldGroup;
+use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use verity_document::{Finding, Refusal};
 
@@ -264,12 +265,12 @@ pub struct FileFailure {
     pub report: Option<Box<Report>>,
 }
 impl FileFailure {
-    pub(crate) fn record(name: &'static str, cause: InTheWay) -> Self {
+    pub(crate) fn record(name: RecordRefusal, cause: InTheWay) -> Self {
         Self {
             refusal: FileRefusal {
                 part: "record",
-                name,
-                sentence: sentence(name),
+                name: name.name(),
+                sentence: name.sentence(),
                 cause,
             },
             report: None,
@@ -284,44 +285,10 @@ impl FileFailure {
         reason = "Result::map_err transfers the operating system error to this adapter."
     )]
     pub(crate) fn read(error: std::io::Error) -> Self {
-        Self::record("file_not_read", InTheWay::System(error.to_string()))
-    }
-}
-pub(crate) fn sentence(name: &str) -> &'static str {
-    match name {
-        "change_refused" => "One of the changes cannot be made, so none was.",
-        "word_needed" => "This file is damaged, and your word is needed to go on.",
-        "unknown_actor" => "Nobody of that number is on this project's roll.",
-        "name_not_found" => "This change names a source that is not in the document.",
-        "given_not_allowed" => "Something given with this change is too large or misnamed.",
-        "journal_full" => "This project can hold no more records.",
-        "record_too_large" => "This is too large to save as one step.",
-        "state_too_large" => "This would make the document too large.",
-        "changed_elsewhere" => "Another program has changed this open file.",
-        "name_not_allowed" => "That name is empty, too long or holds a barred character.",
-        "time_not_allowed" => "A record cannot hold that time.",
-        "disk_refused" => "The disk could not be written.",
-        "write_outcome_unknown" => "The write may have reached the file.",
-        "file_not_read" => "That file could not be read.",
-        "file_exists" => "There is already a file of that name.",
-        "open_elsewhere" => "This file is open in another program.",
-        "not_a_save" => "No Verity project can be found in this file.",
-        "no_snapshot_readable" => "The document in this file cannot be built.",
-        "newer_form" => "This project was saved by a newer Verity.",
-        "newer_layout" => "This file is laid out by a newer Verity.",
-        "unsound_run" => "Part of this file is unfinished or damaged and was not used.",
-        "header_unsound" => "The start of this file is damaged.",
-        "record_out_of_turn" => "A change in this file is out of its order and was not used.",
-        "record_missing" => "One or more changes are missing from this file.",
-        "does_not_join" => "A change in this file does not follow from the one before it.",
-        "does_not_fit" => "A change here does not fit the document.",
-        "state_broken" => "A change in this file would have left the document broken.",
-        "snapshot_unreadable" => "A whole state saved in this file is broken and was passed over.",
-        "asset_bytes_missing" => "The bytes of a picture or font are lost or wrong.",
-        "field_not_supported" => "A saved field is not supported by this version.",
-        "not_by_the_rules" => "A change in this file breaks Verity's rules and was not used.",
-        "leftover_beside" => "A file from a save that did not finish lies beside this one.",
-        _ => "Verity reached a point in its records it should never reach.",
+        Self::record(
+            RecordRefusal::FileNotRead,
+            InTheWay::System(error.to_string()),
+        )
     }
 }
 /// The Record brief ("Top numbers" and decision 23) sets the limit at 2^53 - 1
@@ -337,15 +304,15 @@ pub(crate) fn valid_name(name: &str) -> bool {
 }
 
 pub(crate) fn finding(
-    name: &'static str,
+    name: RecordRefusal,
     extent: (u64, u64),
     neighbors: (Option<u64>, Option<u64>),
     cause: InTheWay,
 ) -> FileFinding {
     FileFinding {
         part: "record",
-        name,
-        sentence: sentence(name),
+        name: name.name(),
+        sentence: name.sentence(),
         offset: extent.0,
         byte_count: extent.1,
         before: neighbors.0,

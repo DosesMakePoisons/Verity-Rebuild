@@ -1,5 +1,6 @@
 //! Authenticated version evidence on a captured file.
 use super::Walk;
+use crate::RecordRefusal;
 use crate::grammar::RecordKind;
 use crate::types::MAX_NUMBER;
 use crate::types::ProjectId;
@@ -22,7 +23,7 @@ impl Walk<'_> {
             return Ok(());
         };
         if self.project == Some(claimed) {
-            return Err(self.version("newer_form", found));
+            return Err(self.version(RecordRefusal::NewerForm, found));
         }
         self.unbound_version |= self.project.is_none();
         Ok(())
@@ -40,7 +41,7 @@ impl Walk<'_> {
         };
         0
     }
-    fn version(&self, name: &'static str, found: i64) -> FileFailure {
+    fn version(&self, name: RecordRefusal, found: i64) -> FileFailure {
         FileFailure::record(
             name,
             InTheWay::Version {
@@ -61,7 +62,7 @@ impl Walk<'_> {
             return Ok(false);
         }
         if let Some(found) = version.whole().filter(|n| *n > 1) {
-            return Err(self.version("newer_layout", found));
+            return Err(self.version(RecordRefusal::NewerLayout, found));
         }
         let Some(FieldValue::Group(fields)) = wire::decode(bytes) else {
             return Ok(false);

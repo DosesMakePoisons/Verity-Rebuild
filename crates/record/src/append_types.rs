@@ -1,5 +1,6 @@
 //! Owned inputs, capability limits and evidence for a one-shot append.
 //! Used by: `append_title`, `append_io::commit` and `tests/cases/title_append.rs`.
+use crate::RecordRefusal;
 use crate::types::ProjectId;
 use crate::{
     Actor, FileFailure, FileRefusal, InTheWay, Position, Report, SealedRecord, UnsupportedRecord,
@@ -186,7 +187,7 @@ impl From<FileFailure> for AppendFailure {
     }
 }
 impl AppendFailure {
-    pub(crate) fn checked(name: &'static str, cause: InTheWay, state: Box<CheckedState>) -> Self {
+    pub(crate) fn checked(name: RecordRefusal, cause: InTheWay, state: Box<CheckedState>) -> Self {
         let failure = FileFailure::record(name, cause).reported(&state.report);
         Self {
             state: Some(state),

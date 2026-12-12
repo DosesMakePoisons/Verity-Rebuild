@@ -30,6 +30,7 @@ mod grammar;
 mod inspect;
 mod journal;
 mod project;
+mod refusal;
 mod snapshot;
 mod types;
 mod wire;
@@ -42,6 +43,7 @@ pub use fields::{DocumentFields, FieldGroup, FieldValue, RecordError};
 pub use inspect::{AssetBytes, Inspection, inspect_first_file};
 pub use journal::{AppliedTitle, JournalInspection, UnsupportedRecord, inspect_journal};
 pub use project::open_document;
+pub use refusal::RecordRefusal;
 pub use types::{
     Actor, ActorKind, Coverage, Created, FileFailure, FileFinding, FileRefusal, InTheWay, Position,
     Report, SealedRecord,

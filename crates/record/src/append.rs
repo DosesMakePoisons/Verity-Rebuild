@@ -1,7 +1,9 @@
 //! Admission for the single locked title append from an ordinary first save.
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
+use crate::RecordRefusal;
 use crate::append_probe::AppendProbe;
 use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
+use crate::refusal::LimitMet;
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::{
     AppendFailure, AppendOutcome, CheckedState, FileFailure, InTheWay, JournalInspection,
@@ -105,7 +107,7 @@ fn names(
         .iter()
         .find(|name| !valid_source(&state.document, **name))
     {
-        return Err(("name_not_found", InTheWay::Source(*bad)));
+        return Err((RecordRefusal::NameNotFound, InTheWay::Source(*bad)));
     }
     if explicit.contains(&SourceName::WholeDocument) {
         return Ok(vec![SourceName::WholeDocument]);
@@ -125,17 +127,17 @@ fn names(
 }
 
 fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
-    let fail = |limit| ("given_not_allowed", InTheWay::Limit(limit));
+    let fail = |limit| (RecordRefusal::GivenNotAllowed, InTheWay::Limit(limit));
     if items.len() > MAX_GIVEN_ITEMS {
-        return Err(fail("given_items"));
+        return Err(fail(LimitMet::GivenItems.name()));
     }
     let mut labels = BTreeSet::new();
     for (label, bytes) in items {
         if bytes.len() > MAX_GIVEN_BYTES {
-            return Err(fail("given_bytes"));
+            return Err(fail(LimitMet::GivenBytes.name()));
         }
         if !valid_name(label) || !labels.insert(label) {
-            return Err(fail("label"));
+            return Err(fail(LimitMet::Label.name()));
         }
     }
     Ok(())
@@ -163,7 +165,7 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
         .apply(Change::SetTitle(edit.title))
         .map_err(|refusal| {
             (
-                "change_refused",
+                RecordRefusal::ChangeRefused,
                 InTheWay::Change {
                     command: 1,
                     refusal,
@@ -174,16 +176,19 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
         return Ok(Judgment::Nothing);
     };
     if !state.report.findings.is_empty() {
-        return Err(("word_needed", InTheWay::None));
+        return Err((RecordRefusal::WordNeeded, InTheWay::None));
     }
     if !state.roll.iter().any(|actor| actor.identity == edit.actor) {
-        return Err(("unknown_actor", InTheWay::Actor(edit.actor)));
+        return Err((RecordRefusal::UnknownActor, InTheWay::Actor(edit.actor)));
     }
     if edit
         .time
         .is_some_and(|time| !(0..=MAX_NUMBER).contains(&time))
     {
-        return Err(("time_not_allowed", InTheWay::Limit("time")));
+        return Err((
+            RecordRefusal::TimeNotAllowed,
+            InTheWay::Limit(LimitMet::Time.name()),
+        ));
     }
     check_given(&edit.given)?;
     let names = names(state, edit.worked_from, reads)?;
@@ -194,7 +199,10 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
     let bytes = append_wire::encoded_size(&body)
         .and_then(|n| n.checked_add(UNDO_RESERVE))
         .filter(|n| *n <= limit)
-        .ok_or(("record_too_large", InTheWay::Limit("record_bytes")))?;
+        .ok_or((
+            RecordRefusal::RecordTooLarge,
+            InTheWay::Limit(LimitMet::RecordBytes.name()),
+        ))?;
     let prior = next
         .replay(&writes, Direction::Backward)
         .map_err(|_| WORKING)?;
@@ -203,11 +211,17 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
     }
     for doc in [&next, &prior] {
         if append_wire::snapshot_size(state, doc).is_none_or(|n| n > limit) {
-            return Err(("state_too_large", InTheWay::Limit("record_bytes")));
+            return Err((
+                RecordRefusal::StateTooLarge,
+                InTheWay::Limit(LimitMet::RecordBytes.name()),
+            ));
         }
     }
     if probe.number_limit.is_some_and(|n| n < 3) {
-        return Err(("journal_full", InTheWay::Limit("record_number")));
+        return Err((
+            RecordRefusal::JournalFull,
+            InTheWay::Limit(LimitMet::RecordNumber.name()),
+        ));
     }
     let part_len = bytes
         .checked_sub(UNDO_RESERVE)

@@ -2,9 +2,11 @@
 //! Used by: native first-save callers.
 mod staging;
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::faults::{self, IoPoint};
 use crate::grammar::{RecordKind, SnapshotReason};
+use crate::refusal::LimitMet;
 use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, valid_name};
 use crate::wire::{PartKind, append_part, header, to_count, whole};
@@ -100,12 +102,15 @@ pub fn create_new(
         report: None,
     })?;
     if !valid_name(actor_name) {
-        return Err(FileFailure::record("name_not_allowed", InTheWay::None));
+        return Err(FileFailure::record(
+            RecordRefusal::NameNotAllowed,
+            InTheWay::None,
+        ));
     }
     if time.is_some_and(|v| !(0..=MAX_NUMBER).contains(&v)) {
         return Err(FileFailure::record(
-            "time_not_allowed",
-            InTheWay::Limit("time"),
+            RecordRefusal::TimeNotAllowed,
+            InTheWay::Limit(LimitMet::Time.name()),
         ));
     }
     let (bytes, created) = FirstRecords { project, time }.file(actor_kind, actor_name, &document);
@@ -148,8 +153,11 @@ fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
         }
     };
     FileFailure {
-        refusal: FileFailure::record("write_outcome_unknown", InTheWay::System(error.to_string()))
-            .refusal,
+        refusal: FileFailure::record(
+            RecordRefusal::WriteOutcomeUnknown,
+            InTheWay::System(error.to_string()),
+        )
+        .refusal,
         report: Some(Box::new(report)),
     }
 }
@@ -158,7 +166,10 @@ fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
     reason = "Result::map_err transfers the operating system error to this adapter."
 )]
 fn disk(error: io::Error) -> FileFailure {
-    FileFailure::record("disk_refused", InTheWay::System(error.to_string()))
+    FileFailure::record(
+        RecordRefusal::DiskRefused,
+        InTheWay::System(error.to_string()),
+    )
 }
 fn publish(path: &Path, bytes: &[u8], created: &Created) -> Result<(), FileFailure> {
     if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
@@ -223,7 +234,7 @@ fn abandon(temp: Temporary, path: &Path, created: &Created, error: io::Error) ->
 }
 
 fn collision(temp: Temporary) -> FileFailure {
-    let mut failure = FileFailure::record("file_exists", InTheWay::None);
+    let mut failure = FileFailure::record(RecordRefusal::FileExists, InTheWay::None);
     if let Err(error) = temp.finish(IoPoint::CollisionCleanup) {
         failure.report = Some(Box::new(Report {
             warning: Some(format!(

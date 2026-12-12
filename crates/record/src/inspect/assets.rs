@@ -1,6 +1,7 @@
 //! Verified access to original asset bytes in one captured file.
 //! Used by: Record's inspection path and callers reading saved assets.
 use super::Inspection;
+use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::types::finding;
 use crate::{FileFailure, InTheWay, wire};
@@ -61,10 +62,11 @@ impl Inspection {
             ));
         }
         self.missing(hash);
-        Err(
-            FileFailure::record("asset_bytes_missing", InTheWay::Fingerprint(hash))
-                .reported(&self.report),
+        Err(FileFailure::record(
+            RecordRefusal::AssetBytesMissing,
+            InTheWay::Fingerprint(hash),
         )
+        .reported(&self.report))
     }
     pub(super) fn missing(&mut self, hash: Fingerprint) {
         let cause = InTheWay::Fingerprint(hash);
@@ -81,7 +83,12 @@ impl Inspection {
         } else {
             (findings.len(), (None, None))
         };
-        let entry = finding("asset_bytes_missing", (offset, len), sides, cause);
+        let entry = finding(
+            RecordRefusal::AssetBytesMissing,
+            (offset, len),
+            sides,
+            cause,
+        );
         findings.insert(position, entry);
     }
 }

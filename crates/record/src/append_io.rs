@@ -1,8 +1,10 @@
 //! Exclusive same-handle append, tail ownership checks, durable rollback and fresh recovery.
 //! Used by: `append_title` for writer admission, commit and recovery.
+use crate::RecordRefusal;
 use crate::append_probe::AppendProbe;
 use crate::faults::{self, IoPoint};
 use crate::journal::WORKING;
+use crate::refusal::LimitMet;
 use crate::{
     AppendFailure, AppendOutcome, AttemptedAppend, CheckedState, FieldValue, FileFailure, InTheWay,
     SealedRecord, StorageError,
@@ -40,14 +42,16 @@ pub(crate) fn open_locked(path: &Path) -> Result<File, FileFailure> {
     }
     let file = options.open(path).map_err(|error| {
         if cfg!(windows) && is_lock_conflict(&error) {
-            FileFailure::record("open_elsewhere", InTheWay::None)
+            FileFailure::record(RecordRefusal::OpenElsewhere, InTheWay::None)
         } else {
             FileFailure::read(error)
         }
     })?;
     #[cfg(not(windows))]
     file.try_lock().map_err(|error| match error {
-        std::fs::TryLockError::WouldBlock => FileFailure::record("open_elsewhere", InTheWay::None),
+        std::fs::TryLockError::WouldBlock => {
+            FileFailure::record(RecordRefusal::OpenElsewhere, InTheWay::None)
+        }
         std::fs::TryLockError::Error(e) => FileFailure::read(e),
     })?;
     Ok(file)
@@ -62,8 +66,11 @@ fn store_error((operation, error): StepError) -> StorageError {
 
 fn disk(state: Box<CheckedState>, step: StepError) -> AppendFailure {
     let error = store_error(step);
-    let mut failure =
-        AppendFailure::checked("disk_refused", InTheWay::System(error.words.clone()), state);
+    let mut failure = AppendFailure::checked(
+        RecordRefusal::DiskRefused,
+        InTheWay::System(error.words.clone()),
+        state,
+    );
     failure.errors.push(error);
     failure
 }
@@ -267,8 +274,11 @@ fn uncertain(
     let damage = state.report.warning.take().unwrap_or_default();
     state.report.warning = Some(format!("{words}. {observation} Showing record {}. Verified through byte {}. The attempted change's durability is uncertain. {damage}",
         state.report.state_at.map_or(0,|h|h.number), state.report.verified_end).trim_end().to_owned());
-    let mut failure =
-        AppendFailure::checked("write_outcome_unknown", InTheWay::System(words), state);
+    let mut failure = AppendFailure::checked(
+        RecordRefusal::WriteOutcomeUnknown,
+        InTheWay::System(words),
+        state,
+    );
     failure.attempted = Some(attempt);
     failure.errors = errors;
     failure
@@ -295,8 +305,8 @@ pub(crate) fn commit(
     let start = state.report.captured_len;
     let Some(end) = start.checked_add(crate::wire::to_count(bytes.len())) else {
         return Err(AppendFailure::checked(
-            "record_too_large",
-            InTheWay::Limit("record_bytes"),
+            RecordRefusal::RecordTooLarge,
+            InTheWay::Limit(LimitMet::RecordBytes.name()),
             state,
         ));
     };
@@ -312,7 +322,7 @@ pub(crate) fn commit(
     match file.metadata() {
         Ok(info) if info.len() != start => {
             return Err(AppendFailure::checked(
-                "changed_elsewhere",
+                RecordRefusal::ChangedElsewhere,
                 InTheWay::None,
                 state,
             ));

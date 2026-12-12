@@ -1,6 +1,7 @@
 //! Reports physical damage and the state retained after a replay stop.
 //! Used by: the captured-file scanner and its open result.
 use super::Walk;
+use crate::RecordRefusal;
 use crate::types::finding;
 use crate::{InTheWay, Position};
 
@@ -20,9 +21,9 @@ impl Walk<'_> {
         // Later runs also stop replay.
         let header = start == 0;
         let name = if header {
-            "header_unsound"
+            RecordRefusal::HeaderUnsound
         } else {
-            "unsound_run"
+            RecordRefusal::UnsoundRun
         };
         self.report.findings.push(finding(
             name,
@@ -39,7 +40,7 @@ impl Walk<'_> {
         &mut self,
         extent: (u64, u64),
         number: u64,
-        issue: (&'static str, InTheWay),
+        issue: crate::journal::Issue,
     ) {
         let after = if extent.1 > 0 && self.journal.as_ref().is_some_and(|p| p.changes.is_some()) {
             self.record_finding = Some(self.report.findings.len());
