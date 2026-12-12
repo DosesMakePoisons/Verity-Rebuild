@@ -185,6 +185,12 @@ fn create_matches_every_byte_and_preserves_other_names() {
     let bytes = fs::read(&path).expect("read published");
     assert_eq!(&bytes[153..347], &ATLAS[153..347]);
     assert_eq!(bytes, ATLAS);
+    assert_eq!(
+        fs::read_dir(&dir.0)
+            .expect("target and original sentinel only")
+            .count(),
+        2
+    );
     assert_eq!(save.byte_len, 1337);
     assert_eq!(save.head.number, 2);
     let refusal = create_new(&path, [9; 32], ActorKind::Importer, "Bee", None, start())
@@ -377,6 +383,8 @@ mod title_append;
 mod open_scan;
 #[path = "cases/post_coverage.rs"]
 mod post_coverage;
+#[path = "cases/review_cases.rs"]
+mod review_cases;
 
 #[path = "cases/change_replay.rs"]
 mod change_replay;

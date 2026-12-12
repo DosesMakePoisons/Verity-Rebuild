@@ -58,7 +58,7 @@ pub struct Actor {
     /// Used by: `snapshot::first_actor`.
     pub identity: u64,
     /// Declared kind.
-    /// Used by: `tests/native_file/publication.rs`.
+    /// Used by: `write::initial_evidence`, `tests/native_file/publication.rs`.
     pub kind: ActorKind,
     /// Exact saved name.
     /// Used by: `tests/native_file/publication.rs`.
@@ -215,7 +215,7 @@ pub struct Report {
     /// Exclusive end of the contiguous verified prefix.
     /// Used by: `write::recovery`.
     pub verified_end: u64,
-    /// Last joined record of the prefix.
+    /// Last joined record, including joins against a reconstructed header (Opn 5).
     /// Used by: `Walk::apply`, `tests/native_file/reports.rs`.
     pub last_joined: Option<Head>,
     /// Record supplying the checked Document.

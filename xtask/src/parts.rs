@@ -28,9 +28,8 @@ const OURS: &str = "verity";
 /// What an outside item may use.
 const OUTSIDE_MAY_USE: &[&str] = &[NUMBERS, DOCUMENT, SHAPES, DOOR];
 
-/// Outside code a ruling has allowed, as pairs of (our crate, the outside crate). Empty
-/// until the owner rules one in (build guide H14).
-const APPROVED_OUTSIDE_CODE: &[(&str, &str)] = &[];
+/// Outside code allowed by H14. Record uses rustix 1.1.6 only for Linux publication.
+const APPROVED_OUTSIDE_CODE: &[(&str, &str)] = &[(RECORD, "rustix")];
 
 /// Parts whose tests may use only what the part itself may use: not the stand-in engine and
 /// not any other part (H8, H14; the Numbers brief, section 2, ruled 2026-12-10).

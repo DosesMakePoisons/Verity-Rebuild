@@ -283,3 +283,15 @@ fn reader_and_competing_append_while_public_writer_is_admitted() {
     drop(already_reading);
     child("read", &path, "present");
 }
+
+#[test]
+fn recovered_header_still_requires_consent_before_a_title_change() {
+    let folder = Folder::new("header-consent");
+    let path = folder.path();
+    let mut damaged = ATLAS.to_vec();
+    damaged[0] ^= 1;
+    fs::write(&path, &damaged).expect("damaged header");
+    let failure = append_title(&path, edit("Revised", None)).expect_err("Dmg 1");
+    assert_eq!(failure.refusal.name, "word_needed");
+    assert_eq!(fs::read(path).expect("unchanged"), damaged);
+}

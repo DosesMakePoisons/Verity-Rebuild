@@ -127,7 +127,12 @@ fn read_header(line: &str, reading: &mut Reading) -> Option<Vec<String>> {
             reading.unread.push(line.to_owned());
             return None;
         }
-        Place::Dependency(scope, Some(krate)) => reading.note_use(scope, krate),
+        Place::Dependency(scope, Some(krate)) => {
+            if krate == "rustix" {
+                reading.unread.push(line.to_owned());
+            }
+            reading.note_use(scope, krate);
+        }
         Place::Dependency(_, None) | Place::Elsewhere => {}
     }
     Some(path)
@@ -144,11 +149,28 @@ fn read_key_line(line: &str, table: &[String], reading: &mut Reading) {
         return;
     };
     let path = [table, key.as_slice()].concat();
+    if let Place::Dependency(_, Some("rustix")) = place(&path)
+        && !is_approved_rustix(&path, value)
+    {
+        reading.unread.push(line.to_owned());
+    }
     match place(&path) {
         Place::Dependency(scope, Some(krate)) => reading.note_use(scope, krate),
         Place::Dependency(_, None) | Place::Unread => reading.unread.push(line.to_owned()),
         Place::Elsewhere => reading.note_fact(&path, value),
     }
+}
+
+/// H14 grants one pinned Linux dependency, never a workspace-wide or build-time use.
+/// The parts table checks the consumer. Accept only the reviewed inline declaration.
+fn is_approved_rustix(path: &[String], value: &str) -> bool {
+    let declaration = split_unquoted(value, '#').map_or(value, |(before, _)| before);
+    path == [
+        "target",
+        r#"cfg(target_os = "linux")"#,
+        "dependencies",
+        "rustix",
+    ] && declaration.trim() == r#"{ version = "=1.1.6", features = ["fs"] }"#
 }
 
 impl Reading {

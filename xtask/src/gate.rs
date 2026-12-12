@@ -1,8 +1,8 @@
 //! The gate: the checks a change must pass (build guide, section 21).
 //!
 //! Quick checks layout, lints, spelling, hygiene, the parts table and the maps. Full adds the
-//! tests and the checks on outside code. Deep adds known flaws in outside code, which needs
-//! the network, and automatic fault planting in the code changed since `main` (`faults.rs`);
+//! default and all-feature test runs and checks on outside code. Deep checks for known
+//! flaws over the network and plants faults in code changed since `main` (`faults.rs`);
 //! it will add the checks of rules X6, X10, X11, X13, X14, X15 and F8 as each is built.
 //!
 //! Used by: `main.rs`, `budget.rs` (for `Level`).
@@ -117,6 +117,14 @@ const TESTS: Planned = Planned {
     name: "tests",
     program: "cargo",
     args: &["nextest", "run", "--workspace"],
+};
+/// The same tests again with every feature on. Record's crash and rollback cases are built
+/// only with its fault points, so the plain run leaves them out; the plain run stays
+/// because it tests the build that ships.
+const FAULT_POINT_TESTS: Planned = Planned {
+    name: "tests with fault points",
+    program: "cargo",
+    args: &["nextest", "run", "--workspace", "--all-features"],
 };
 const UNUSED_OUTSIDE_CODE: Planned = Planned {
     name: "unused outside code",
@@ -274,6 +282,7 @@ fn commands(level: Level) -> Vec<Planned> {
             LINTS,
             SPELLING,
             TESTS,
+            FAULT_POINT_TESTS,
             UNUSED_OUTSIDE_CODE,
             OUTSIDE_CODE,
         ],
@@ -282,6 +291,7 @@ fn commands(level: Level) -> Vec<Planned> {
             LINTS,
             SPELLING,
             TESTS,
+            FAULT_POINT_TESTS,
             UNUSED_OUTSIDE_CODE,
             OUTSIDE_CODE,
             KNOWN_FLAWS,

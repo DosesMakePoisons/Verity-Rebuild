@@ -47,12 +47,36 @@ fn start() -> ProjectStart {
 }
 struct Target(PathBuf);
 impl Target {
+    /// Makes a folder no other case or earlier run holds: a leftover from a killed run
+    /// under the same process number is passed over, never reused (guide X5).
     fn new(label: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("record-deep-{}-{label}", std::process::id()));
-        fs::create_dir(&dir).expect("new case directory");
+        let process = std::process::id();
+        let dir = (0..1024)
+            .map(|attempt| {
+                std::env::temp_dir().join(format!("record-deep-{process}-{label}-{attempt}"))
+            })
+            .find(|dir| match fs::create_dir(dir) {
+                Ok(()) => true,
+                Err(error) => {
+                    assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists, "{error}");
+                    false
+                }
+            })
+            .expect("new case directory");
         Self(dir)
     }
 }
+#[test]
+fn occupied_deep_folder_survives_a_second_claim() {
+    let first = Target::new("occupied");
+    let sentinel = first.0.join("original");
+    fs::write(&sentinel, b"first").expect("seed occupied directory");
+    let second = Target::new("occupied");
+    assert_ne!(first.0, second.0);
+    drop(second);
+    assert_eq!(fs::read(sentinel).expect("first directory"), b"first");
+}
+
 impl Drop for Target {
     fn drop(&mut self) {
         fs::remove_dir_all(&self.0).expect("own case directory");

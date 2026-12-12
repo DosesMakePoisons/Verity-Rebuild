@@ -1,7 +1,13 @@
 //! Per-thread controls for running the actual append pipeline under bounded I/O faults.
 //! Used by: `append_title`, `append::judge`, `append_io::commit`.
 #[derive(Clone, Default, Debug)]
-#[cfg_attr(not(feature = "io-fault-tests"), allow(unreachable_pub))]
+#[cfg_attr(
+    not(feature = "io-fault-tests"),
+    allow(
+        unreachable_pub,
+        reason = "The same struct becomes public only for opt-in test instrumentation."
+    )
+)]
 /// Overrides available in instrumented builds.
 /// Used by: `with_append_probe`, `append::judge`, `append_io::commit`.
 pub struct AppendProbe {
@@ -16,10 +22,10 @@ pub struct AppendProbe {
     /// Used by: `append::judge`.
     pub number_limit: Option<u64>,
     /// Maximum bytes per successful OS write call.
-    /// Used by: `append_io::write_part`.
+    /// Used by: `append_io::write_bytes`.
     pub write_chunk: Option<usize>,
     /// Simulate a write error at this candidate-relative byte offset.
-    /// Used by: `append_io::write_part`.
+    /// Used by: `append_io::write_bytes`.
     pub fail_write_after: Option<usize>,
     /// Foreign tail introduced immediately before the length guard.
     /// Used by: `append_io::commit`.

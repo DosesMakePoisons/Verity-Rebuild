@@ -338,3 +338,24 @@ fn unread_line_cases() {
     }
     finish(&failures);
 }
+
+#[test]
+fn record_rustix_approval_is_limited_to_the_linux_pin() {
+    let record = include_str!("../../../crates/record/Cargo.toml");
+    let path = "crates/record/Cargo.toml";
+    assert!(unread_lines(path, record).is_empty());
+    assert!(parts::check(&read_manifest(record)).is_empty());
+    for changed in [
+        record.replace("linux", "windows"),
+        record.replace("=1.1.6", "1.1.6"),
+        record.replace("=1.1.6", "=1.1.7"),
+        record.replace(".dependencies]", ".build-dependencies]"),
+        record.replace("verity-record", "verity-numbers"),
+    ] {
+        assert!(
+            !unread_lines(path, &changed).is_empty()
+                || !parts::check(&read_manifest(&changed)).is_empty(),
+            "H14: {changed}"
+        );
+    }
+}

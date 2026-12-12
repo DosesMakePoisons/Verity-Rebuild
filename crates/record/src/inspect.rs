@@ -283,7 +283,7 @@ impl<'a> Walk<'a> {
         {
             self.check_missing_header(part);
             self.run(offset, None);
-            self.update_verified_end(part.end);
+            self.update_verified_end(part);
             return Ok(part.end);
         }
         self.bad_start.get_or_insert(offset);
@@ -302,9 +302,10 @@ impl<'a> Walk<'a> {
             );
         }
     }
-    fn update_verified_end(&mut self, end: u64) {
-        if !self.chain_broken {
-            self.report.verified_end = end;
+    fn update_verified_end(&mut self, part: Part) {
+        // A reconstructed header can anchor a record chain but cannot fill a byte gap.
+        if !self.chain_broken && self.report.verified_end == part.offset {
+            self.report.verified_end = part.end;
         }
     }
     fn scan(&mut self, file: &mut File) -> Result<(), FileFailure> {

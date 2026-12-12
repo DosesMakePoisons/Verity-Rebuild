@@ -19,17 +19,23 @@ pub enum IoPoint {
     /// After all bytes are written, before the file finish succeeds.
     /// Used by: `write::publish`.
     FileFinish,
-    /// After publication but before the temporary link is removed.
+    /// Fail publication after finishing the temporary file.
+    /// Used by: `write::publish`.
+    Link,
+    /// Fail the metadata check after an uncertain link result.
+    /// Used by: `write::failed_link`.
+    TargetLookup,
+    /// After publication but before the temporary handle is closed.
     /// Used by: `write::publish`.
     AfterLink,
-    /// When removing the caller's own temporary after a target collision.
+    /// When confirming cleanup after a target collision.
     /// Used by: `write::collision`.
     CollisionCleanup,
     /// When finishing the target directory after publication.
     /// Used by: `write::publish`.
     DirectoryFinish,
     /// When confirming the directory finish after rollback.
-    /// Used by: `write::publish`.
+    /// Used by: `write::abandon`.
     RollbackFinish,
     /// Truncating the candidate-owned tail after a failed append.
     /// Used by: `append_io::rollback`.
@@ -41,6 +47,10 @@ pub enum IoPoint {
     /// Used by: `faults::reading`.
     #[cfg(feature = "io-fault-tests")]
     ReadAt(u64),
+    /// Reject the first read that exceeds the remaining total byte allowance.
+    /// Used by: `faults::reading`.
+    #[cfg(feature = "io-fault-tests")]
+    ReadBudget(u64),
 }
 #[cfg(feature = "io-fault-tests")]
 mod active {
@@ -73,9 +83,9 @@ mod active {
         let _restore = Restore(FAULTS.replace(faults));
         run()
     }
-    pub(super) fn check(matches: impl Fn(IoPoint) -> bool) -> io::Result<()> {
+    pub(super) fn check(mut matches: impl FnMut(&mut IoPoint) -> bool) -> io::Result<()> {
         FAULTS.with_borrow_mut(|faults| {
-            let index = faults.iter().position(|f| matches(f.point));
+            let index = faults.iter_mut().position(|f| matches(&mut f.point));
             index.map_or(Ok(()), |i| Err(io::Error::other(faults.remove(i).message)))
         })
     }
@@ -85,12 +95,19 @@ pub use active::{IoFault, with_io_faults};
 
 #[cfg(feature = "io-fault-tests")]
 pub(crate) fn at(point: IoPoint) -> io::Result<()> {
-    active::check(|p| p == point)
+    active::check(|candidate| *candidate == point)
 }
 #[cfg(feature = "io-fault-tests")]
 pub(crate) fn reading(start: u64, length: u64) -> io::Result<()> {
     let range = start..start.saturating_add(length);
-    active::check(|p| matches!(p,IoPoint::ReadAt(byte) if range.contains(&byte)))
+    active::check(|point| {
+        if let IoPoint::ReadBudget(left) = point {
+            let exceeded = length > *left;
+            *left = left.saturating_sub(length);
+            return exceeded;
+        }
+        matches!(point, IoPoint::ReadAt(byte) if range.contains(byte))
+    })
 }
 
 #[cfg(not(feature = "io-fault-tests"))]

@@ -105,6 +105,8 @@ fn fault_scope_cases() {
         &vec![
             "mutants",
             "--workspace",
+            "--jobs",
+            "6",
             "--output",
             "target",
             "--test-tool",

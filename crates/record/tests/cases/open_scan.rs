@@ -22,6 +22,36 @@ fn version(form: i64, project: [u8; 32], (number, seal, kind): (i64, &[u8], i64)
     part(2, &bytes, fingerprint(&bytes))
 }
 
+/// The row's result when the file opens at its snapshot with one `header_unsound` finding.
+const OPENS: &str = "opens at record 2";
+
+fn check_damaged_header(report: &Report) {
+    assert_eq!(report.verified_end, 0);
+    assert!(report.first_unapplied.is_none());
+    assert_eq!(report.state_at.map(|h| h.number), Some(2), "{report:?}");
+    assert_eq!(report.last_joined.map(|h| h.number), Some(2));
+    let found: Vec<_> = report.findings.iter().map(|f| (f.name, f.offset)).collect();
+    assert_eq!(found, [("header_unsound", 0)]);
+}
+
+/// Checks one opening of a row: either it opens at its snapshot behind a damaged header,
+/// or it is refused under `name`, with the newer form found where one was confirmed.
+fn check_row(result: Result<Report, FileFailure>, name: &str, found: Option<i64>) {
+    if name == OPENS {
+        check_damaged_header(&result.expect("records 1 and 2 join a damaged header"));
+        return;
+    }
+    let failure = result.expect_err("no usable state or confirmed newer form");
+    assert_eq!(failure.refusal.name, name);
+    assert_eq!(
+        failure.refusal.cause,
+        found.map_or(Cause::None, |found| Cause::Version {
+            found,
+            supported: 1
+        })
+    );
+}
+
 #[test]
 fn late_project_uses_earliest_matching_authenticated_version() {
     let folder = Folder::new("late-project");
@@ -49,14 +79,12 @@ fn late_project_uses_earliest_matching_authenticated_version() {
             "newer_form",
             Some(17),
         ),
-        (
-            vec![&foreign[..], &hidden, missing],
-            "no_snapshot_readable",
-            None,
-        ),
+        // Nothing sound stands where the header should be, and records 1 and 2 still join
+        // the header's fingerprint as worked from the project (Opn 3, Opn 5; R9).
+        (vec![&foreign[..], &hidden, missing], OPENS, None),
         (
             vec![&corrupt[..], &incomplete, &short, missing],
-            "no_snapshot_readable",
+            OPENS,
             None,
         ),
         (vec![&matched[..]], "not_a_save", None),
@@ -69,15 +97,7 @@ fn late_project_uses_earliest_matching_authenticated_version() {
         let data = fragments.concat();
         fs::write(&path, &data).expect("create private input");
         for result in opens(&path) {
-            let failure = result.expect_err("no usable state or confirmed newer form");
-            assert_eq!(failure.refusal.name, name);
-            assert_eq!(
-                failure.refusal.cause,
-                found.map_or(Cause::None, |found| Cause::Version {
-                    found,
-                    supported: 1
-                })
-            );
+            check_row(result, name, found);
         }
         assert_eq!(fs::read(&path).expect("read-only calls"), data);
     }
@@ -134,9 +154,8 @@ fn rescanning_foreign_version_keeps_the_reconstructed_header_seal() {
     let data = [&foreign[..], &ATLAS[132..]].concat();
     fs::write(&path, &data).expect("write foreign prefix and headerless ordinary records");
     for result in opens(&path) {
-        let failure = result.expect_err("damage before the first record prevents replay");
-        assert_eq!(failure.refusal.name, "no_snapshot_readable");
-        let report = failure.report.expect("physical findings");
+        let report = result.expect("records 1 and 2 join the reconstructed header seal");
+        check_damaged_header(&report);
         let findings = report
             .findings
             .iter()

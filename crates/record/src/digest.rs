@@ -78,75 +78,132 @@ const ROUND: [u32; 64] = [
     0xc671_78f2,
 ];
 
-#[allow(
-    clippy::many_single_char_names,
-    reason = "FIPS 180-4 uses a through h for the eight working words."
-)]
+/// Works one 64-byte block into the state (FIPS 180-4, section 6.2.2).
+///
+/// The 64 rounds are taken in four groups of sixteen. The block's own sixteen words drive the
+/// first group. Each later group is driven by the next sixteen words of the message schedule,
+/// which are worked from the sixteen before them, so only sixteen words are ever held.
+/// Used by: `fingerprint`, `asset_fingerprints`, `finish`.
 fn compress(state: &mut [u32; 8], block: &[u8; 64]) {
-    let mut schedule = [0_u32; 16];
-    for (word, bytes) in schedule.iter_mut().zip(block.as_chunks::<4>().0) {
+    let mut words = [0_u32; 16];
+    for (word, bytes) in words.iter_mut().zip(block.as_chunks::<4>().0) {
         *word = u32::from_be_bytes(*bytes);
     }
-    let mut working_state = *state;
-    for (index, constant) in ROUND.into_iter().enumerate() {
-        let [a, b, c, d, e, f, g, h] = working_state;
-        let word = schedule_word(&schedule, index);
-        schedule.rotate_left(1);
-        if let Some(last) = schedule.last_mut() {
-            *last = word;
+    let mut working = *state;
+    for (group, constants) in ROUND.as_chunks::<16>().0.iter().enumerate() {
+        if group > 0 {
+            words = next_sixteen(words);
         }
-        // Where e is set, switch from g to f. For majority, switch from b
-        // only where both of the other words differ from b.
-        let choose = g ^ (e & (f ^ g));
-        let majority = b ^ ((a ^ b) & (c ^ b));
-        let upper = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
-        let lower = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
-        let first = h
-            .wrapping_add(upper)
-            .wrapping_add(choose)
-            .wrapping_add(constant)
-            .wrapping_add(word);
-        working_state = [
-            first.wrapping_add(lower).wrapping_add(majority),
-            a,
-            b,
-            c,
-            d.wrapping_add(first),
-            e,
-            f,
-            g,
-        ];
+        working = sixteen_rounds(working, &words, constants);
     }
-    for (sum, word) in state.iter_mut().zip(working_state) {
+    for (sum, word) in state.iter_mut().zip(working) {
         *sum = sum.wrapping_add(word);
     }
 }
-fn schedule_word(schedule: &[u32; 16], index: usize) -> u32 {
-    let [
-        old,
-        second,
-        _,
-        _,
-        _,
-        _,
-        _,
-        _,
-        _,
-        ninth,
-        _,
-        _,
-        _,
-        _,
-        fourteenth,
-        _,
-    ] = *schedule;
-    if index < 16 {
-        return old;
+
+/// Sixteen rounds of the compression, one for each word with its round constant.
+/// Used by: `compress`.
+fn sixteen_rounds(mut working: [u32; 8], words: &[u32; 16], constants: &[u32; 16]) -> [u32; 8] {
+    for (word, constant) in words.iter().zip(constants) {
+        let [
+            word_a,
+            word_b,
+            word_c,
+            word_d,
+            word_e,
+            word_f,
+            word_g,
+            word_h,
+        ] = working;
+        let choose = word_g ^ (word_e & (word_f ^ word_g));
+        let majority = word_b ^ ((word_a ^ word_b) & (word_c ^ word_b));
+        let upper = word_e.rotate_right(6) ^ word_e.rotate_right(11) ^ word_e.rotate_right(25);
+        let lower = word_a.rotate_right(2) ^ word_a.rotate_right(13) ^ word_a.rotate_right(22);
+        let first = word_h
+            .wrapping_add(upper)
+            .wrapping_add(choose)
+            .wrapping_add(*constant)
+            .wrapping_add(*word);
+        working = [
+            first.wrapping_add(lower).wrapping_add(majority),
+            word_a,
+            word_b,
+            word_c,
+            word_d.wrapping_add(first),
+            word_e,
+            word_f,
+            word_g,
+        ];
     }
-    let sigma0 = second.rotate_right(7) ^ second.rotate_right(18) ^ (second >> 3);
-    let sigma1 = fourteenth.rotate_right(17) ^ fourteenth.rotate_right(19) ^ (fourteenth >> 10);
-    old.wrapping_add(sigma0)
-        .wrapping_add(ninth)
+    working
+}
+
+/// The next sixteen words of the message schedule, from the sixteen before them.
+///
+/// Each new word is made from the words 16, 15, 7 and 2 places before it. From the third new
+/// word on, the word 2 places before is itself new; from the eighth on, so is the word 7
+/// places before; and for the last, so is the word 15 places before. Writing the sixteen out
+/// keeps every word in a named place, with no index that could be out of range.
+/// Used by: `compress`.
+#[allow(
+    clippy::similar_names,
+    reason = "The sixteen earlier words and the sixteen new ones are numbered by place."
+)]
+fn next_sixteen(earlier: [u32; 16]) -> [u32; 16] {
+    let [
+        w0,
+        w1,
+        w2,
+        w3,
+        w4,
+        w5,
+        w6,
+        w7,
+        w8,
+        w9,
+        w10,
+        w11,
+        w12,
+        w13,
+        w14,
+        w15,
+    ] = earlier;
+    let n0 = schedule_word(w0, w1, w9, w14);
+    let n1 = schedule_word(w1, w2, w10, w15);
+    let n2 = schedule_word(w2, w3, w11, n0);
+    let n3 = schedule_word(w3, w4, w12, n1);
+    let n4 = schedule_word(w4, w5, w13, n2);
+    let n5 = schedule_word(w5, w6, w14, n3);
+    let n6 = schedule_word(w6, w7, w15, n4);
+    let n7 = schedule_word(w7, w8, n0, n5);
+    let n8 = schedule_word(w8, w9, n1, n6);
+    let n9 = schedule_word(w9, w10, n2, n7);
+    let n10 = schedule_word(w10, w11, n3, n8);
+    let n11 = schedule_word(w11, w12, n4, n9);
+    let n12 = schedule_word(w12, w13, n5, n10);
+    let n13 = schedule_word(w13, w14, n6, n11);
+    let n14 = schedule_word(w14, w15, n7, n12);
+    let n15 = schedule_word(w15, n0, n8, n13);
+    [
+        n0, n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14, n15,
+    ]
+}
+
+/// One word of the message schedule, from the words 16, 15, 7 and 2 places before it, in
+/// that order (FIPS 180-4, section 6.2.2, step 1).
+/// Used by: `next_sixteen`.
+fn schedule_word(
+    sixteen_before: u32,
+    fifteen_before: u32,
+    seven_before: u32,
+    two_before: u32,
+) -> u32 {
+    let sigma0 =
+        fifteen_before.rotate_right(7) ^ fifteen_before.rotate_right(18) ^ (fifteen_before >> 3);
+    let sigma1 = two_before.rotate_right(17) ^ two_before.rotate_right(19) ^ (two_before >> 10);
+    sixteen_before
+        .wrapping_add(sigma0)
+        .wrapping_add(seven_before)
         .wrapping_add(sigma1)
 }
 /// Computes the 32 SHA-256 bytes of the exact input.

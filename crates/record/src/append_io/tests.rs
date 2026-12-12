@@ -66,13 +66,34 @@ fn interrupted_write_retries_the_unwritten_bytes() {
 struct Temp(PathBuf);
 
 impl Temp {
+    /// Makes a file no other case or earlier run holds: a leftover from a killed run under
+    /// the same process number is passed over, never reused (guide X5).
     fn new(name: &str, bytes: &[u8]) -> Self {
-        let path =
-            std::env::temp_dir().join(format!("verity-append-{}-{name}", std::process::id()));
-        let mut file = fs::File::create_new(&path).expect("unique path");
+        let process = std::process::id();
+        let (path, mut file) = (0..1024)
+            .map(|attempt| {
+                std::env::temp_dir().join(format!("verity-append-{process}-{name}-{attempt}"))
+            })
+            .find_map(|path| match fs::File::create_new(&path) {
+                Ok(file) => Some((path, file)),
+                Err(error) => {
+                    assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists, "{error}");
+                    None
+                }
+            })
+            .expect("unique path");
         file.write_all(bytes).expect("initial bytes");
         Self(path)
     }
+}
+
+#[test]
+fn occupied_append_fixture_survives_a_second_claim() {
+    let first = Temp::new("occupied", b"first");
+    let second = Temp::new("occupied", b"second");
+    assert_ne!(first.0, second.0);
+    assert_eq!(fs::read(&first.0).expect("original"), b"first");
+    assert_eq!(fs::read(&second.0).expect("new"), b"second");
 }
 
 impl Drop for Temp {

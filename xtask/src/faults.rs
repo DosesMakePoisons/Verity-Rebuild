@@ -40,6 +40,8 @@ pub const DIFF_FILE: &str = "target/gate-diff.txt";
 pub const FAULT_PLANTING_ARGS: &[&str] = &[
     "mutants",
     "--workspace",
+    "--jobs",
+    "6",
     "--output",
     "target",
     "--test-tool",

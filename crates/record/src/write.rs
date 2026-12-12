@@ -1,5 +1,6 @@
 //! Creation of the initial roll and snapshot and exclusive publication beside the destination.
 //! Used by: native first-save callers.
+mod staging;
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::faults::{self, IoPoint};
 use crate::types::{MAX_NUMBER, valid_name};
@@ -8,10 +9,11 @@ use crate::{
     ActorKind, Cause, Created, FieldValue, FileFailure, FileRefusal, Head, Report, document_fields,
     inspect_first_file,
 };
+use staging::Temporary;
 use std::{
-    fs::{self, File, OpenOptions},
+    fs,
     io::{self, Write},
-    path::{Path, PathBuf},
+    path::Path,
 };
 use verity_document::{Document, ProjectStart};
 
@@ -102,47 +104,12 @@ pub fn create_new(
     publish(path, &bytes, &created)?;
     Ok(created)
 }
-fn directory(path: &Path) -> &Path {
-    path.parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."))
-}
-fn temporary(target: &Path) -> io::Result<(PathBuf, File)> {
-    let parent = directory(target);
-    for attempt in 0..u64::MAX {
-        let name = format!(".verity-{}-{attempt}.tmp", std::process::id());
-        let path = parent.join(&name);
-        if target.file_name().is_some_and(|n| {
-            n.to_string_lossy()
-                .trim_end_matches(['.', ' '])
-                .eq_ignore_ascii_case(&name)
-        }) {
-            continue;
-        }
-        match OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .read(true)
-            .open(&path)
-        {
-            Ok(file) => return Ok((path, file)),
-            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(e),
-        }
-    }
-    Err(io::Error::other("No unused temporary name is available."))
-}
-fn finish_directory(folder: &Path, point: IoPoint) -> io::Result<()> {
-    faults::at(point)?;
-    if cfg!(unix) {
-        File::open(folder)?.sync_all()?;
-    }
-    Ok(())
-}
+
 fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
     let report = match inspect_first_file(path) {
         Ok(inspection) => {
-            let agrees = inspection.project == intended.project
+            let agrees = inspection.report.findings.is_empty()
+                && inspection.project == intended.project
                 && inspection.report.state_at == Some(intended.head)
                 && inspection.report.captured_len == intended.byte_len
                 && inspection.report.verified_end == intended.byte_len;
@@ -152,8 +119,12 @@ fn recovery(path: &Path, intended: &Created, error: &io::Error) -> FileFailure {
             } else {
                 "The target does not verify as the intended save."
             };
+            let evidence = report
+                .warning
+                .take()
+                .map_or_else(String::new, |note| format!(" {note}"));
             report.warning = Some(format!(
-                "{error}. {result} Publication durability is uncertain."
+                "{error}. {result} Publication durability is uncertain.{evidence}"
             ));
             report
         }
@@ -182,7 +153,11 @@ fn disk(error: io::Error) -> FileFailure {
     FileFailure::record("disk_refused", Cause::System(error.to_string()))
 }
 fn publish(path: &Path, bytes: &[u8], created: &Created) -> Result<(), FileFailure> {
-    let (temp, mut file) = temporary(path).map_err(disk)?;
+    if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
+        return Err(disk(io::ErrorKind::InvalidFilename.into()));
+    }
+    let mut temp = Temporary::new(path).map_err(disk)?;
+    let file = &mut temp.file;
     let prepared = file
         .try_lock()
         .map_err(io::Error::from)
@@ -190,41 +165,61 @@ fn publish(path: &Path, bytes: &[u8], created: &Created) -> Result<(), FileFailu
         .and_then(|()| file.write_all(bytes))
         .and_then(|()| faults::at(IoPoint::FileFinish))
         .and_then(|()| file.sync_all());
-    if let Err(e) = prepared {
-        drop(file);
-        // Publication has not begun. Confirm durable removal before declaring rollback.
-        return match fs::remove_file(&temp)
-            .and_then(|()| finish_directory(directory(path), IoPoint::RollbackFinish))
-        {
-            Ok(()) => Err(disk(e)),
-            Err(rollback) => Err(recovery(
-                path,
-                created,
-                &io::Error::other(format!("{e}; rollback: {rollback}")),
-            )),
-        };
+    if let Err(error) = prepared {
+        return Err(abandon(temp, path, created, error));
     }
-    let linked = fs::hard_link(&temp, path);
-    drop(file);
+    let linked = faults::at(IoPoint::Link).and_then(|()| temp.link(path));
     if let Err(error) = linked {
-        if error.kind() == io::ErrorKind::AlreadyExists {
-            return Err(collision(&temp));
-        }
-        return Err(recovery(path, created, &error));
+        return Err(failed_link(temp, path, created, error));
     }
-    faults::at(IoPoint::AfterLink)
-        .and_then(|()| fs::remove_file(&temp))
-        .and_then(|()| finish_directory(directory(path), IoPoint::DirectoryFinish))
+    let published = faults::at(IoPoint::AfterLink);
+    let finished = temp.finish(IoPoint::DirectoryFinish);
+    published
+        .and(finished)
         .map_err(|error| recovery(path, created, &error))
 }
 
-fn collision(temp: &Path) -> FileFailure {
+/// An invalid name or confirmed absence permits rollback. A failed lookup leaves it uncertain.
+/// Used by: `publish`.
+fn failed_link(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> FileFailure {
+    if error.kind() == io::ErrorKind::AlreadyExists {
+        return collision(temp);
+    }
+    if error.kind() == io::ErrorKind::InvalidFilename {
+        return abandon(temp, path, created, error);
+    }
+    let lookup = faults::at(IoPoint::TargetLookup).and_then(|()| fs::symlink_metadata(path));
+    let failure = match lookup {
+        Err(cause) if cause.kind() == io::ErrorKind::NotFound => {
+            return abandon(temp, path, created, error);
+        }
+        Err(cause) => io::Error::other(format!("{error}; target lookup: {cause}")),
+        Ok(_) => error,
+    };
+    // Inspection needs a fresh handle with no writer lock on the published bytes.
+    drop(temp);
+    recovery(path, created, &failure)
+}
+
+/// Confirm cleanup before reporting that no save reached the target.
+/// Used by: `publish`, `failed_link`.
+fn abandon(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> FileFailure {
+    match temp.finish(IoPoint::RollbackFinish) {
+        Ok(()) => disk(error),
+        Err(rollback) => recovery(
+            path,
+            created,
+            &io::Error::other(format!("{error}; rollback: {rollback}")),
+        ),
+    }
+}
+
+fn collision(temp: Temporary) -> FileFailure {
     let mut failure = FileFailure::record("file_exists", Cause::None);
-    if let Err(error) = faults::at(IoPoint::CollisionCleanup).and_then(|()| fs::remove_file(temp)) {
+    if let Err(error) = temp.finish(IoPoint::CollisionCleanup) {
         failure.report = Some(Box::new(Report {
             warning: Some(format!(
-                "{}: {error}",
-                crate::types::sentence("leftover_beside")
+                "Temporary file cleanup could not be confirmed. {error}"
             )),
             ..Report::default()
         }));

@@ -1,4 +1,15 @@
 //! Big-endian self-delimiting Record items and physical part framing.
+//!
+//! A file is a run of parts (brief Fil 1). A part is a head of 21 bytes, a body, and the
+//! 32-byte fingerprint of the body, so it costs 53 bytes beyond its body. The head is the 8
+//! marker bytes, 1 byte for the kind of part, 8 bytes counting the body's bytes, and 4 check
+//! bytes: the first 4 of the fingerprint of the 17 bytes before them.
+//!
+//! Asset bodies are raw bytes. Unknown bodies are opaque. Header and record bodies each
+//! encode one item (Sea 1, Fil 5). An item begins with one tag byte: 0 nothing; 1 a whole
+//! number, in 8 bytes; 3 text and 4 bytes, each an 8-byte count and then that many bytes;
+//! 5 a list and 6 a group, each an 8-byte count and then that many items. Every number is
+//! written big end first. Tag 2 and tags from 7 up are not sound.
 //! Used by: native creation, inspection and version-prefix checks.
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::{FieldValue, fingerprint};
@@ -207,19 +218,27 @@ pub(crate) fn verified_copy(
     Ok(None)
 }
 
+/// The first place from `offset` on where the eight marker bytes of a part begin, or `end`
+/// when there is none. Matching the entire marker avoids repeated reads for isolated
+/// first bytes. Seven bytes of overlap cover markers that straddle a read boundary.
+/// Used by: `Walk::advance`.
 pub(crate) fn next_marker(file: &mut File, mut offset: u64, end: u64) -> io::Result<u64> {
-    file.seek(SeekFrom::Start(offset))?;
     let mut buffer = [0; 8192];
-    while offset < end {
+    while end.saturating_sub(offset) >= size(MARKER.len()) {
         let count = usize::try_from(end.saturating_sub(offset).min(size(buffer.len())))
             .map_err(io::Error::other)?;
         let bytes = buffer.get_mut(..count).ok_or(io::ErrorKind::InvalidData)?;
+        file.seek(SeekFrom::Start(offset))?;
         crate::faults::reading(offset, size(count))?;
         file.read_exact(bytes)?;
-        if let Some(index) = bytes.iter().position(|b| Some(b) == MARKER.first()) {
+        if let Some(index) = bytes
+            .windows(MARKER.len())
+            .position(|window| window == MARKER)
+        {
             return Ok(offset.saturating_add(size(index)));
         }
-        offset = offset.saturating_add(size(count));
+        let kept = MARKER.len().saturating_sub(1);
+        offset = offset.saturating_add(size(count.saturating_sub(kept)));
     }
     Ok(end)
 }

@@ -14,8 +14,12 @@ impl Walk<'_> {
         let Some(start) = self.bad_start.take() else {
             return;
         };
-        self.chain_broken = true;
-        let name = if start == 0 {
+        // An initial run can include more than the header. Record 1 joins the header's
+        // fingerprint as worked from the project, whether or not the header's own part is
+        // sound (Opn 5), so the run is reported and the records after it decide what joins.
+        // Later runs also stop replay.
+        let header = start == 0;
+        let name = if header {
             "header_unsound"
         } else {
             "unsound_run"
@@ -26,7 +30,10 @@ impl Walk<'_> {
             (self.previous.map(|p| p.number), next),
             Cause::None,
         ));
-        self.stop(start, None);
+        if !header {
+            self.chain_broken = true;
+            self.stop(start, None);
+        }
     }
     pub(super) fn problem(
         &mut self,
@@ -48,10 +55,16 @@ impl Walk<'_> {
     }
     pub(super) fn recovery_warning(&self) -> Option<String> {
         let f = self.report.findings.first()?;
-        let mut warning = format!(
-            "{} At byte {}. Verified through byte {}.",
-            f.sentence, f.offset, self.report.verified_end
-        );
+        let mut warning = match self.report.verified_end {
+            0 => format!(
+                "{} At byte {}. The file could not be verified from the start.",
+                f.sentence, f.offset
+            ),
+            end => format!(
+                "{} At byte {}. The first {end} bytes verified.",
+                f.sentence, f.offset
+            ),
+        };
         if self.journal.as_ref().is_some_and(|p| p.changes.is_some())
             && let Cause::Field {
                 kind, group, slot, ..
@@ -60,7 +73,7 @@ impl Walk<'_> {
             use std::fmt::Write;
             write!(warning, " Kind {kind}, {group:?} field {slot}.").ok()?;
         }
-        let Some(head) = self.journal.as_ref().and(self.report.state_at) else {
+        let Some(head) = self.report.state_at else {
             return Some(warning);
         };
         if self.journal.as_ref().is_some_and(|p| p.changes.is_some()) {

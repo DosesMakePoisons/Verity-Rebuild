@@ -1,4 +1,5 @@
-//! Native alpha project creation, read-only inspection and Document snapshot transport.
+//! Native alpha project creation, read-only inspection, Document snapshot transport, the
+//! appending of one title change, and the read-only replay of saved changes.
 //! Used by: the public file and field cases in `tests/cases.rs`.
 #![forbid(unsafe_code)]
 mod asset_stream;

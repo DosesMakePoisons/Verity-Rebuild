@@ -32,3 +32,58 @@ The figures below count extra live heap bytes after one edit, with the earlier r
    writes, identity ceilings, forward and backward replay, failed edits and fresh reopen.
 4. Record the measurements and decide which indexes, if any, earn their opening and memory
    cost on real editing workloads. Close this item with the decision and supporting evidence.
+
+## Record fingerprint speed
+
+**Open · Decide when opening a real project is timed (P5).** Recorded on December 12, 2026.
+The four-page alpha keeps the current fingerprint. No fast path is in the build.
+
+### What to reproduce
+
+Record's own SHA-256 (`crates/record/src/digest.rs` at `4776dfe`) gives the right answers and is
+slow. It was timed on an Intel Core Ultra 7 270K Plus, release build, best of seven runs, beside
+a plain hand-written version, a hand-written fast path on the processor's SHA instructions, and
+the `sha2` crate at version 0.10.9. All four agreed on every input tried.
+
+| Test | Record | Plain | Fast path | `sha2` crate |
+| --- | ---: | ---: | ---: | ---: |
+| One 256 MB buffer, in MB/s | 143 | 413 | 3,676 | 4,597 |
+| 1,000,000 chained records of 200 bytes, in ns each | 1,729 | 590 | 113 | 86 |
+| 1,000,000 chained records of 1,000 bytes, in ns each | 7,211 | 2,484 | 320 | 250 |
+
+Three further facts.
+
+- `asset_fingerprints` works every asset byte twice: once for its 8,192-byte piece and once for
+  the whole asset. Changing that would change what is saved, so it is outside this item.
+- The fast path is safe code with no pointers and one unsafe call, made after the processor's
+  instruction sets are checked. It reaches about three quarters of the crate's speed. That last
+  quarter was measured and not chased: a pointer load was no faster, and reading sixteen bytes
+  as one 128-bit number was slower.
+- Why Record's version runs at a third of the plain one's speed has not been traced. The likely
+  cause, untested, is that `compress` moves all sixteen schedule words on each of its 64 rounds.
+
+The timing program is not in this repository, because it uses the `sha2` crate to prove against.
+It was written in a Claude session on December 12, 2026, as `sha256-fast-path`, and is the
+owner's to keep.
+
+### How to resolve it
+
+No answer here changes a saved file or a seal: SHA-256 gives the same 256 bits however it is
+worked. So the alpha can keep the current code.
+
+1. Time the opening of a real project, as P5 asks: the checking of seals on a long journal, and
+   the fingerprinting of large assets. Stop here if neither shows.
+2. Done on December 12, 2026: `compress` now works the message schedule sixteen words at a
+   time, with no index, under the workspace lints. It measured about 340 MB/s on the same
+   machine, the plain version's speed. The figures in the table are from before that change.
+3. Decide between three ways to the rest of the speed, each of which needs the owner's ruling:
+   the `sha2` crate as pinned outside code in Record (H14), with Record's own code kept as the
+   check it must agree with; a fast path of Verity's own, in a crate of its own, with its one
+   unsafe call (H6); or neither.
+4. If a fast path of Verity's own is ruled in: write the path for ARM processors, which could
+   not be written or tested on an Intel machine; force the plain path in the gate, so both are
+   tested on every machine; plant faults in the fast path; and look again at the last quarter of
+   the speed.
+5. Check records and assets on spare cores (P1, P4). Each record's seal can be checked alone,
+   because the seal before it is already in the file.
+6. Close this item with the measurements and the ruling.

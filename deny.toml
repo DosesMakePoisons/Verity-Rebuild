@@ -1,9 +1,18 @@
 # Settings for cargo-deny (code standard, section 1).
-# No outside code is allowed without a ruling (guide H14), so no licence is allowed yet.
+# H14 permits only the pinned Linux rustix dependency and its locked dependency tree.
 # Our own crates are never published, so their missing licence is not checked.
 
 [licenses]
 allow = []
+exceptions = [
+    { name = "bitflags", version = "=2.13.2", allow = ["MIT"] },
+    { name = "errno", version = "=0.3.15", allow = ["MIT"] },
+    { name = "libc", version = "=0.2.191", allow = ["MIT"] },
+    { name = "linux-raw-sys", version = "=0.12.1", allow = ["MIT"] },
+    { name = "rustix", version = "=1.1.6", allow = ["MIT"] },
+    { name = "windows-link", version = "=0.2.1", allow = ["MIT"] },
+    { name = "windows-sys", version = "=0.61.2", allow = ["MIT"] },
+]
 private = { ignore = true }
 
 [bans]
