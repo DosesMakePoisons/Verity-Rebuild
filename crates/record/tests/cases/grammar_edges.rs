@@ -1,6 +1,7 @@
 //! Saved form-one field boundaries through the public physical inspector.
 use super::super::{ATLAS, Folder, edit_record, field, part, project};
 use super::{check_unsound, malformed_write, third, writes};
+use crate::cases::table::Table;
 use std::fs;
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{Coverage, Position, fingerprint, open_file};
@@ -71,7 +72,8 @@ fn with_reads(worked: Vec<FieldValue>) -> Vec<u8> {
     )
 }
 #[test] // Rec 2
-fn worked_from_positive_list_sentinel_and_thing() {
+fn worked_from_positive_list_sentinel_and_thing() -> Result<(), String> {
+    let mut table = Table::default();
     let name = |id, slot| Group(vec![Whole(id), slot]);
     check_joined(
         &with_reads(vec![name(0, Whole(1)), name(1, Nothing)]),
@@ -79,14 +81,18 @@ fn worked_from_positive_list_sentinel_and_thing() {
         &[],
     );
     check_joined(&with_reads(vec![name(0, Whole(0))]), true, &[]);
-    for wrong in [
-        name(1, Whole(0)),
-        name(0, Whole(-1)),
-        name(1, Whole(-1)),
-        name(-1, Nothing),
-    ] {
-        check_unsound(&with_reads(vec![wrong]));
-    }
+    table.numbered(
+        "source",
+        [
+            name(1, Whole(0)),
+            name(0, Whole(-1)),
+            name(1, Whole(-1)),
+            name(-1, Nothing),
+        ],
+        |wrong| {
+            check_unsound(&with_reads(vec![wrong]));
+        },
+    );
     check_unsound(&with_reads(vec![name(0, Whole(1)), name(0, Whole(1))]));
     let wrong_given = List(vec![Group(vec![Text(" barred".into()), Bytes(vec![])])]);
     check_unsound(&third(
@@ -95,6 +101,7 @@ fn worked_from_positive_list_sentinel_and_thing() {
         wrong_given,
         empty(),
     ));
+    table.finish()
 }
 fn splice(owner: i64, slot: i64, place: i64, new: FieldValue) -> FieldValue {
     Group(vec![
@@ -107,7 +114,8 @@ fn splice(owner: i64, slot: i64, place: i64, new: FieldValue) -> FieldValue {
     ])
 }
 #[test] // Rec 3
-fn splice_owner_places_and_items_have_separate_shapes() {
+fn splice_owner_places_and_items_have_separate_shapes() -> Result<(), String> {
+    let mut table = Table::default();
     let reading = Group(vec![Whole(7), Nothing]);
     check_joined(
         &malformed_write(splice(1, 2, 0, reading.clone())),
@@ -119,15 +127,20 @@ fn splice_owner_places_and_items_have_separate_shapes() {
         false,
         &["state_broken"],
     );
-    for wrong in [
-        splice(-1, 1, 0, Whole(1)),
-        splice(0, 1, -1, Whole(1)),
-        splice(0, 1, 0, reading),
-        splice(1, 2, 0, Whole(7)),
-        splice(0, 1, 0, Whole(9_007_199_254_740_992)),
-    ] {
-        check_unsound(&malformed_write(wrong));
-    }
+    table.numbered(
+        "list edit",
+        [
+            splice(-1, 1, 0, Whole(1)),
+            splice(0, 1, -1, Whole(1)),
+            splice(0, 1, 0, reading),
+            splice(1, 2, 0, Whole(7)),
+            splice(0, 1, 0, Whole(9_007_199_254_740_992)),
+        ],
+        |wrong| {
+            check_unsound(&malformed_write(wrong));
+        },
+    );
+    table.finish()
 }
 fn asset_own(label: &str) -> FieldValue {
     Group(vec![
@@ -207,7 +220,8 @@ fn snapshot_counter_row_and_actor_have_distinct_wire_shapes() {
     ));
 }
 #[test] // Rol 2, Rol 3
-fn added_actor_and_rename_check_each_field() {
+fn added_actor_and_rename_check_each_field() -> Result<(), String> {
+    let mut table = Table::default();
     let roll = |id, kind, earlier, new| {
         third(
             1,
@@ -218,16 +232,21 @@ fn added_actor_and_rename_check_each_field() {
     };
     check_joined(&roll(2, 6, Nothing, "Importer".into()), false, &[]);
     check_joined(&roll(1, 1, Text("Ada".into()), "Ada L.".into()), false, &[]);
-    for wrong in [
-        roll(0, 1, Nothing, "A".into()),
-        roll(-1, 1, Nothing, "A".into()),
-        roll(1, 7, Nothing, "A".into()),
-        roll(1, 1, Whole(1), "A".into()),
-        roll(1, 1, Text(String::new()), "A".into()),
-        roll(1, 1, Nothing, String::new()),
-    ] {
-        check_unsound(&wrong);
-    }
+    table.numbered(
+        "actor",
+        [
+            roll(0, 1, Nothing, "A".into()),
+            roll(-1, 1, Nothing, "A".into()),
+            roll(1, 7, Nothing, "A".into()),
+            roll(1, 1, Whole(1), "A".into()),
+            roll(1, 1, Text(String::new()), "A".into()),
+            roll(1, 1, Nothing, String::new()),
+        ],
+        |wrong| {
+            check_unsound(&wrong);
+        },
+    );
+    table.finish()
 }
 fn fourth_undo(first_edit: &[u8], target: i64) -> Vec<u8> {
     let (seal, _) = first_edit
@@ -252,47 +271,53 @@ fn fourth_undo(first_edit: &[u8], target: i64) -> Vec<u8> {
     part(2, &body, fingerprint(&body))
 }
 #[test] // Sea 9
-fn undo_target_is_positive_and_strictly_before_its_record() {
+fn undo_target_is_positive_and_strictly_before_its_record() -> Result<(), String> {
+    let mut table = Table::default();
     let edit = edit_record(1);
     let folder = Folder::new("undo-domain");
     let path = folder.path();
     let before = u64::try_from(ATLAS.len().saturating_add(edit.len())).expect("fixture length");
-    for (target, expected) in [(3, 4), (0, 3), (4, 3), (5, 3), (-1, 3)] {
-        let undo = fourth_undo(&edit, target);
-        let bytes = [ATLAS, &edit, &undo].concat();
-        fs::write(&path, &bytes).expect("write undo");
-        let view = open_file(&path).expect("prefix");
-        assert_eq!(
-            view.report.last_joined.expect("physical head").number,
-            expected
-        );
-        // Ruling 6: apply the edit before testing the undo.
-        assert_eq!(view.report.state_at.expect("applied head").number, 3);
-        assert_eq!(
-            view.report.first_unapplied,
-            Some(Position {
-                offset: before,
-                number: (target == 3).then_some(4)
-            })
-        );
-        let end = if target == 3 {
-            view.report.captured_len
-        } else {
-            before
-        };
-        assert_eq!(view.report.verified_end, end);
-        let extents: Vec<_> = view
-            .report
-            .findings
-            .iter()
-            .map(|f| (f.refusal.name, f.offset, f.byte_count))
-            .collect();
-        let bad = vec![(
-            "unsound_run",
-            before,
-            u64::try_from(undo.len()).expect("undo size"),
-        )];
-        assert_eq!(extents, if target == 3 { vec![] } else { bad });
-        assert_eq!(fs::read(&path).expect("unchanged"), bytes);
-    }
+    table.each(
+        [(3, 4), (0, 3), (4, 3), (5, 3), (-1, 3)],
+        |(target, _)| format!("undo target {target}"),
+        |(target, expected)| {
+            let undo = fourth_undo(&edit, target);
+            let bytes = [ATLAS, &edit, &undo].concat();
+            fs::write(&path, &bytes).expect("write undo");
+            let view = open_file(&path).expect("prefix");
+            assert_eq!(
+                view.report.last_joined.expect("physical head").number,
+                expected
+            );
+            // Ruling 6: apply the edit before testing the undo.
+            assert_eq!(view.report.state_at.expect("applied head").number, 3);
+            assert_eq!(
+                view.report.first_unapplied,
+                Some(Position {
+                    offset: before,
+                    number: (target == 3).then_some(4)
+                })
+            );
+            let end = if target == 3 {
+                view.report.captured_len
+            } else {
+                before
+            };
+            assert_eq!(view.report.verified_end, end);
+            let extents: Vec<_> = view
+                .report
+                .findings
+                .iter()
+                .map(|f| (f.refusal.name, f.offset, f.byte_count))
+                .collect();
+            let bad = vec![(
+                "unsound_run",
+                before,
+                u64::try_from(undo.len()).expect("undo size"),
+            )];
+            assert_eq!(extents, if target == 3 { vec![] } else { bad });
+            assert_eq!(fs::read(&path).expect("unchanged"), bytes);
+        },
+    );
+    table.finish()
 }

@@ -140,7 +140,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/change_replay.rs | 350 |
 | crates/record/tests/cases/eof_regression.rs | 103 |
 | crates/record/tests/cases/folder.rs | 39 |
-| crates/record/tests/cases/grammar_edges.rs | 298 |
+| crates/record/tests/cases/grammar_edges.rs | 323 |
 | crates/record/tests/cases/header_gap.rs | 81 |
 | crates/record/tests/cases/journal_admission.rs | 320 |
 | crates/record/tests/cases/journal_read.rs | 390 |
