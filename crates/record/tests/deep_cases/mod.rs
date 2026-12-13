@@ -61,19 +61,29 @@ fn occupied_deep_folder_survives_a_second_claim() {
 
 #[test] // Sea 4, Ast 2
 fn file_asset_reader_matches_independent_block_and_padding_vectors() -> Result<(), String> {
+    fn check(view: &mut Inspection, length: usize) {
+        let bytes: Vec<_> = (0_u8..251).cycle().take(length).collect();
+        let mut recovered = Vec::new();
+        view.asset_bytes(fingerprint(&bytes))
+            .expect("authenticated asset")
+            .read_to_end(&mut recovered)
+            .expect("read captured body");
+        assert_eq!(recovered, bytes, "length {length}");
+    }
+
+    let lengths = [0_usize, 55, 56, 63, 64, 65, 8191, 8192, 8193, 16384, 16433];
     let mut table = Table::default();
-    for length in [0_usize, 55, 56, 63, 64, 65, 8191, 8192, 8193, 16384, 16433] {
+    for length in lengths {
         table.check(format!("asset length {length}"), || {
-            let mut view = inspect("boundary-assets");
-            let bytes: Vec<_> = (0_u8..251).cycle().take(length).collect();
-            let mut recovered = Vec::new();
-            view.asset_bytes(fingerprint(&bytes))
-                .expect("authenticated asset")
-                .read_to_end(&mut recovered)
-                .expect("read captured body");
-            assert_eq!(recovered, bytes, "length {length}");
+            check(&mut inspect("boundary-assets"), length);
         });
     }
+    table.check("successive reads on one opening", || {
+        let mut view = inspect("boundary-assets");
+        for length in lengths {
+            check(&mut view, length);
+        }
+    });
     table.finish()
 }
 #[test] // Ast 2, Opn 8

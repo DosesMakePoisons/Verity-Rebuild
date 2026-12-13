@@ -140,14 +140,18 @@ impl Cleanup {
 
 #[cfg(all(test, any(windows, target_os = "linux")))]
 #[test] // Wri 3
-fn publication_uses_the_named_parent_or_current_directory() {
+fn publication_uses_the_named_parent_or_current_directory() -> Result<(), String> {
+    let mut rows = crate::cases::table::Table::default();
     for (target, parent) in [("atlas.verity", "."), ("book/atlas.verity", "book")] {
-        assert_eq!(
-            directory(Path::new(target)),
-            Path::new(parent),
-            "Wri 3: {target}"
-        );
+        rows.check(target, || {
+            assert_eq!(
+                directory(Path::new(target)),
+                Path::new(parent),
+                "Wri 3: {target}"
+            );
+        });
     }
+    rows.finish()
 }
 
 #[cfg(windows)]

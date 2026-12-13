@@ -130,7 +130,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/snapshot.rs | 147 |
 | crates/record/src/types.rs | 386 |
 | crates/record/src/wire.rs | 330 |
-| crates/record/src/write/staging.rs | 212 |
+| crates/record/src/write/staging.rs | 216 |
 | crates/record/src/write.rs | 293 |
 | crates/record/tests/cases/append_io.rs | 185 |
 | crates/record/tests/cases/append_limits.rs | 131 |
@@ -161,7 +161,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/title_append.rs | 345 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
 | crates/record/tests/cases.rs | 393 |
-| crates/record/tests/deep_cases/mod.rs | 354 |
+| crates/record/tests/deep_cases/mod.rs | 364 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 165 |
 | crates/record/tests/foundation/examples.rs | 291 |
 | crates/record/tests/foundation/mod.rs | 369 |
