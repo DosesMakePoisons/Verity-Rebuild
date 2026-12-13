@@ -263,6 +263,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum AppendOutcome`
 - `pub struct AttemptedAppend`
 - `pub struct StorageError`
+- `pub enum StorageOperation`
+- `pub const fn name`
+- `pub enum Recovery`
 
 ## crates/record/src/asset_stream.rs
 

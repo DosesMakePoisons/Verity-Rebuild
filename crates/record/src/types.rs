@@ -318,6 +318,9 @@ pub struct RecordError {
     /// Storage failures in operation order.
     /// Used by: `append_io::report_uncertain_append`.
     pub errors: Vec<StorageError>,
+    /// What a fresh inspection established, if a write remained uncertain.
+    /// Used by: `append_io::report_uncertain_append`.
+    pub recovery: Option<Box<crate::Recovery>>,
 }
 impl RecordError {
     /// Before any inspection or write, only the original diagnostic is available.
@@ -329,6 +332,7 @@ impl RecordError {
             state: None,
             attempted: None,
             errors: Vec::new(),
+            recovery: None,
         }
     }
     /// Keep the report available independently of the checked state returned to the writer.

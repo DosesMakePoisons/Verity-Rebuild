@@ -5,8 +5,8 @@ use crate::disk::Disk;
 use crate::journal::WORKING;
 use crate::refusal::LimitMet;
 use crate::{
-    AppendOutcome, AttemptedAppend, CheckedState, FieldValue, InTheWay, RecordError, SealedRecord,
-    StorageError,
+    AppendOutcome, AttemptedAppend, CheckedState, FieldValue, InTheWay, RecordError, Recovery,
+    SealedRecord, StorageError, StorageOperation as Step,
 };
 use std::{
     fs::{File, OpenOptions},
@@ -20,7 +20,7 @@ pub(crate) const FILE_SHARE_READ: u32 = 1;
 const ERROR_SHARING_VIOLATION: i32 = 32;
 const ERROR_LOCK_VIOLATION: i32 = 33;
 
-type StepError = (&'static str, io::Error);
+type StepError = (Step, io::Error);
 
 /// Admission and recovery recognise both Windows errors for a competing handle.
 /// Used by: `open_locked`, `fresh_reader`.
@@ -93,8 +93,8 @@ fn write_part(
     storage: &mut impl Disk,
 ) -> Result<(), StepError> {
     crate::disk::write_bytes(bytes, count, |part| storage.write(file, part))
-        .map_err(|error| ("write", error))?;
-    storage.finish(file).map_err(|error| ("finish", error))
+        .map_err(|error| (Step::Write, error))?;
+    storage.finish(file).map_err(|error| (Step::Finish, error))
 }
 
 /// Only truncate a tail whose length and bytes match this attempt. Report the exact step that
@@ -106,7 +106,7 @@ fn rollback(
     start: u64,
     written: &[u8],
 ) -> Result<(), StepError> {
-    let verify = |error| ("rollback_verify", error);
+    let verify = |error| (Step::RollbackVerify, error);
     let expected = start
         .checked_add(crate::wire::to_count(written.len()))
         .ok_or_else(|| verify(io::Error::other("Extent overflow.")))?;
@@ -125,10 +125,10 @@ fn rollback(
     }
     storage
         .truncate(file, start)
-        .map_err(|error| ("rollback_truncate", error))?;
+        .map_err(|error| (Step::RollbackTruncate, error))?;
     storage
         .finish(file)
-        .map_err(|error| ("rollback_finish", error))
+        .map_err(|error| (Step::RollbackFinish, error))
 }
 
 /// Reopen while the writer still holds the original file. Compare device and inode on Unix. On
@@ -139,7 +139,7 @@ fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result
     #[cfg(any(windows, unix))]
     let named = storage
         .open_read(path)
-        .map_err(|error| ("recovery_open", error))?;
+        .map_err(|error| (Step::RecoveryOpen, error))?;
     #[cfg(windows)]
     {
         // Keep the named reader alive during the sharing check. If an ancestor was redirected,
@@ -148,14 +148,14 @@ fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result
         match OpenOptions::new().write(true).open(path) {
             Err(error) if is_lock_conflict(&error) => original
                 .try_clone()
-                .map_err(|error| ("recovery_open", error)),
+                .map_err(|error| (Step::RecoveryOpen, error)),
             Ok(_) => Err((
-                "recovery_identity",
+                Step::RecoveryIdentity,
                 io::Error::other(
                     "The path accepts another writer and cannot be the pinned target.",
                 ),
             )),
-            Err(error) => Err(("recovery_identity", error)),
+            Err(error) => Err((Step::RecoveryIdentity, error)),
         }
     }
     #[cfg(unix)]
@@ -163,10 +163,10 @@ fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result
         use std::os::unix::fs::MetadataExt;
         let original_id = original
             .metadata()
-            .map_err(|error| ("recovery_identity", error))?;
+            .map_err(|error| (Step::RecoveryIdentity, error))?;
         let named_id = named
             .metadata()
-            .map_err(|error| ("recovery_identity", error))?;
+            .map_err(|error| (Step::RecoveryIdentity, error))?;
         verify_file_identity(
             (original_id.dev(), original_id.ino()),
             (named_id.dev(), named_id.ino()),
@@ -178,7 +178,7 @@ fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result
     {
         let _ = (storage, path, original);
         Err((
-            "recovery_identity",
+            Step::RecoveryIdentity,
             io::Error::other("Cannot establish the original file identity on this target."),
         ))
     }
@@ -192,10 +192,18 @@ fn verify_file_identity(original: (u64, u64), named: (u64, u64)) -> Result<(), S
         Ok(())
     } else {
         Err((
-            "recovery_identity",
+            Step::RecoveryIdentity,
             io::Error::other("The path now names another file."),
         ))
     }
+}
+
+/// Preserve the difference between an inaccessible handle and a refused inspection.
+/// Used by: `rebuild`, `report_uncertain_append`.
+#[derive(Debug)]
+enum RecoveryFailure {
+    Disk(StepError),
+    Read(RecordError),
 }
 
 /// Inspect the file again under the original lock. Reject a different project or starting
@@ -206,24 +214,45 @@ fn rebuild(
     path: &Path,
     original: &File,
     state: &CheckedState,
-) -> Result<Box<CheckedState>, StepError> {
-    let fresh = fresh_reader(storage, path, original)?;
-    let view = crate::inspect::inspect_handle(storage, fresh).map_err(|error| {
-        let words = if let InTheWay::System(words) = error.refusal.cause {
-            words
-        } else {
-            format!("{}: {}", error.refusal.name, error.refusal.sentence)
-        };
-        ("recovery_read", io::Error::other(words))
-    })?;
+) -> Result<Box<CheckedState>, RecoveryFailure> {
+    let fresh = fresh_reader(storage, path, original).map_err(RecoveryFailure::Disk)?;
+    let view = crate::inspect::inspect_handle(storage, fresh).map_err(RecoveryFailure::Read)?;
     let (_, observed) = crate::append::split(view);
     if observed.project != state.project || observed.starting_snapshot != state.starting_snapshot {
-        return Err((
-            "recovery_identity",
+        return Err(RecoveryFailure::Disk((
+            Step::RecoveryIdentity,
             io::Error::other("The reopened project or its starting snapshot changed."),
-        ));
+        )));
     }
     Ok(observed)
+}
+
+impl RecoveryFailure {
+    /// Preserve the failure as typed evidence as well as an ordered diagnostic.
+    /// Used by: `report_uncertain_append`.
+    fn record(self, errors: &mut Vec<StorageError>) -> Recovery {
+        let failure = match self {
+            Self::Disk(step) => {
+                errors.push(store_error(step));
+                return Recovery::NotObserved;
+            }
+            Self::Read(failure) => failure,
+        };
+        let refusal = failure.refusal;
+        let words = if let InTheWay::System(message) = &refusal.cause {
+            message.clone()
+        } else {
+            format!("{}: {}", refusal.name, refusal.sentence)
+        };
+        errors.push(StorageError {
+            operation: Step::RecoveryRead,
+            words,
+        });
+        Recovery::InspectionFailed {
+            refusal,
+            report: failure.report,
+        }
+    }
 }
 
 /// Keep the entire intended append and all failed steps in order. Show the fresh observation
@@ -231,33 +260,45 @@ fn rebuild(
 /// durability.
 /// Used by: `commit`.
 fn report_uncertain_append(
-    recovery: Result<Box<CheckedState>, StepError>,
+    recovery: Result<Box<CheckedState>, RecoveryFailure>,
     mut state: Box<CheckedState>,
     attempt: AttemptedAppend,
     failures: [StepError; 2],
 ) -> RecordError {
     let mut errors = Vec::from(failures.map(store_error));
-    let observation = match recovery {
+    let (evidence, observation) = match recovery {
         Ok(recovered) => {
             state = recovered;
             if state.report.state_at == Some(attempt.head) {
-                "The attempted title change is visible."
+                (
+                    Recovery::AttemptVisible,
+                    "The attempted title change is visible.",
+                )
             } else if state.report.captured_len == attempt.start
                 && state.report.state_at == Some(state.starting_snapshot)
             {
-                "The prior state is visible and no attempted tail was found."
+                (
+                    Recovery::PriorVisible,
+                    "The prior state is visible and no attempted tail was found.",
+                )
             } else {
-                "The attempted change could not be verified in the reopened file."
+                (
+                    Recovery::UnverifiedTail,
+                    "The attempted change could not be verified in the reopened file.",
+                )
             }
         }
-        Err(step) => {
-            errors.push(store_error(step));
-            "Fresh recovery failed. Showing the last checked state."
+        Err(cause) => {
+            let evidence = cause.record(&mut errors);
+            (
+                evidence,
+                "Fresh recovery failed. Showing the last checked state.",
+            )
         }
     };
     let words = errors
         .iter()
-        .map(|error| format!("{}: {}", error.operation, error.words))
+        .map(|error| format!("{}: {}", error.operation.name(), error.words))
         .collect::<Vec<_>>()
         .join(". ");
     let damage = state.report.warning.take().unwrap_or_default();
@@ -268,6 +309,7 @@ fn report_uncertain_append(
         InTheWay::System(words),
         state,
     );
+    failure.recovery = Some(Box::new(evidence));
     failure.attempted = Some(attempt);
     failure.errors = errors;
     failure
@@ -311,10 +353,10 @@ pub(crate) fn commit(
             ));
         }
         Ok(_) => (),
-        Err(error) => return Err(disk_error(state, ("length", error))),
+        Err(error) => return Err(disk_error(state, (Step::Length, error))),
     }
     if let Err(error) = file.seek(SeekFrom::Start(start)) {
-        return Err(disk_error(state, ("seek", error)));
+        return Err(disk_error(state, (Step::Seek, error)));
     }
     let mut count = 0;
     if let Err(initial) = write_part(&mut file, &bytes, &mut count, storage) {

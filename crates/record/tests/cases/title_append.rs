@@ -255,6 +255,10 @@ fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
         .expect_err("uncertain commit");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
     recovery::assert_attempted(&failure);
+    assert!(matches!(
+        failure.recovery.as_deref(),
+        Some(crate::Recovery::AttemptVisible)
+    ));
     let state = failure.state.expect("current observed state");
     assert_eq!(
         state.report.state_at.map(|h| h.number),

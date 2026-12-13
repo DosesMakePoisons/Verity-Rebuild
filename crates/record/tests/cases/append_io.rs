@@ -20,7 +20,7 @@ fn reopened_file_must_match_both_device_and_inode() -> Result<(), String> {
         rows.check(format!("device and inode {named:?}"), || {
             let (operation, error) =
                 verify_file_identity(original, named).expect_err("different file");
-            assert_eq!(operation, "recovery_identity");
+            assert_eq!(operation.name(), "recovery_identity");
             assert_eq!(error.to_string(), "The path now names another file.");
         });
     }
@@ -108,19 +108,27 @@ fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
     rebuild(&mut LocalDisk, &fixture.path(), &file, &state).expect("same identity");
     let original_project = state.project;
     state.project = [32; 32];
-    assert_eq!(
-        rebuild(&mut LocalDisk, &fixture.path(), &file, &state)
-            .expect_err("different original project")
-            .0,
-        "recovery_identity"
+    assert!(
+        matches!(
+            rebuild(&mut LocalDisk, &fixture.path(), &file, &state),
+            Err(super::RecoveryFailure::Disk((
+                crate::StorageOperation::RecoveryIdentity,
+                _
+            )))
+        ),
+        "different original project"
     );
     state.project = original_project;
     state.starting_snapshot.seal = [17; 32];
-    assert_eq!(
-        rebuild(&mut LocalDisk, &fixture.path(), &file, &state)
-            .expect_err("different sealed base")
-            .0,
-        "recovery_identity"
+    assert!(
+        matches!(
+            rebuild(&mut LocalDisk, &fixture.path(), &file, &state),
+            Err(super::RecoveryFailure::Disk((
+                crate::StorageOperation::RecoveryIdentity,
+                _
+            )))
+        ),
+        "different sealed base"
     );
 }
 
@@ -134,7 +142,8 @@ fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() -> Result<(
             assert_eq!(
                 rollback(&mut LocalDisk, &mut file, 4, intended)
                     .expect_err("unowned bytes")
-                    .0,
+                    .0
+                    .name(),
                 "rollback_verify"
             );
             assert_eq!(
@@ -193,7 +202,41 @@ fn rollback_never_truncates_when_the_tail_cannot_be_read() {
         .expect("write only");
     let (operation, error) =
         rollback(&mut LocalDisk, &mut file, 4, b"tail").expect_err("cannot verify the tail");
-    assert_eq!(operation, "rollback_verify");
+    assert_eq!(operation.name(), "rollback_verify");
     assert!(error.raw_os_error().is_some());
     assert_eq!(fs::read(fixture.path()).expect("unchanged"), b"basetail");
+}
+
+/// Wri 6. A failed rollback can leave an empty file. The older report cannot stand in for it.
+#[test]
+fn empty_file_after_failed_truncate_keeps_the_new_refusal() {
+    use crate::{RecordRefusal, Recovery, RefusalKind};
+    struct Cut;
+    impl Disk for Cut {
+        fn finish(&mut self, _: &fs::File) -> io::Result<()> {
+            Err(io::Error::other("cannot finish"))
+        }
+        fn truncate(&mut self, file: &fs::File, _: u64) -> io::Result<()> {
+            file.set_len(0)?;
+            Err(io::Error::other("lost extent"))
+        }
+    }
+    let folder = fixture_folder("lost-extent", include_bytes!("../fixtures/atlas.bin"));
+    let expected = checked(&folder.path()).starting_snapshot;
+    let edit = crate::TitleEdit {
+        expected,
+        title: "New".into(),
+        time: None,
+        actor: 1,
+        given: vec![],
+        worked_from: vec![crate::SourceName::Thing(verity_document::Identity::PROJECT)],
+    };
+    let failure = crate::append::append_on(&mut Cut, &folder.path(), edit).expect_err("uncertain");
+    let Some(Recovery::InspectionFailed { refusal, report }) = failure.recovery.as_deref() else {
+        unreachable!("fresh refusal required")
+    };
+    assert_eq!(refusal.kind(), RefusalKind::Record(RecordRefusal::NotASave));
+    assert_eq!(report.as_ref().expect("fresh report").captured_len, 0);
+    assert_eq!(failure.state.expect("previous").report.captured_len, 1337);
+    assert!(fs::read(folder.path()).expect("actual extent").is_empty());
 }

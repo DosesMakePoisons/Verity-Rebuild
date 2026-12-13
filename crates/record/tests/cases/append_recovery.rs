@@ -125,7 +125,7 @@ fn successful_rollback_after_a_short_write_preserves_the_original() {
     assert!(failure.attempted.is_none());
     assert_eq!(failure.refusal.name, "disk_refused");
     assert_eq!(failure.errors.len(), 1);
-    assert_eq!(failure.errors[0].operation, "write");
+    assert_eq!(failure.errors[0].operation.name(), "write");
     assert!(
         failure.errors[0]
             .words
@@ -163,6 +163,11 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() -> R
             assert_eq!(failure.refusal.name, "write_outcome_unknown");
             assert_attempted(&failure);
             assert_eq!(failure.errors.len(), 2);
+            assert!(matches!(
+                (rollback, failure.recovery.as_deref()),
+                (Rollback::Truncate, Some(crate::Recovery::UnverifiedTail))
+                    | (Rollback::Finish, Some(crate::Recovery::PriorVisible))
+            ));
             let report = failure.state.expect("fresh state").report;
             assert_eq!(report.state_at.map(|head| head.number), Some(2));
             assert_eq!(report.captured_len, u64::try_from(extent).expect("extent"));
@@ -238,7 +243,7 @@ fn check_recovery(fail_open: bool, third: (&str, &str)) {
     let steps: Vec<_> = failure
         .errors
         .iter()
-        .map(|e| (e.operation, e.words.as_str()))
+        .map(|e| (e.operation.name(), e.words.as_str()))
         .collect();
     assert_eq!(
         steps,
@@ -248,6 +253,16 @@ fn check_recovery(fail_open: bool, third: (&str, &str)) {
             third,
         ]
     );
+    match failure.recovery.as_deref() {
+        Some(crate::Recovery::NotObserved) if fail_open => (),
+        Some(crate::Recovery::InspectionFailed { refusal, .. }) if !fail_open => {
+            assert_eq!(
+                refusal.kind(),
+                crate::RefusalKind::Record(crate::RecordRefusal::FileNotRead)
+            );
+        }
+        other => unreachable!("expected the precise recovery failure: {other:?}"),
+    }
     let prior = failure.state.expect("prior state").report;
     assert_eq!(prior.state_at.map(|head| head.number), Some(2));
     assert!(
@@ -304,7 +319,7 @@ fn failed_first_finish_rolls_back_the_complete_candidate() {
     );
     assert!(failure.attempted.is_none());
     assert_eq!(failure.errors.len(), 1);
-    assert_eq!(failure.errors[0].operation, "finish");
+    assert_eq!(failure.errors[0].operation.name(), "finish");
     assert_eq!(failure.errors[0].words, "first finish failed");
     let state = failure.state.expect("original checked state");
     assert_eq!(state.report.state_at.map(|head| head.number), Some(2));

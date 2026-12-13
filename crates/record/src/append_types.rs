@@ -151,8 +151,80 @@ pub struct AttemptedAppend {
 pub struct StorageError {
     /// Failed operation.
     /// Used by: `append_io::report_uncertain_append`.
-    pub operation: &'static str,
+    pub operation: StorageOperation,
     /// Operating-system words or injected equivalent.
     /// Used by: `append_io::report_uncertain_append`.
     pub words: String,
+}
+
+/// A failed disk operation, in execution order.
+/// Used by: `StorageError::operation`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageOperation {
+    /// Read the locked extent. Used by: `StorageOperation::name`.
+    Length,
+    /// Position the writer. Used by: `StorageOperation::name`.
+    Seek,
+    /// Append the requested bytes. Used by: `StorageOperation::name`.
+    Write,
+    /// Flush the change. Used by: `StorageOperation::name`.
+    Finish,
+    /// Verify ownership of the tail. Used by: `StorageOperation::name`.
+    RollbackVerify,
+    /// Cut the verified tail. Used by: `StorageOperation::name`.
+    RollbackTruncate,
+    /// Flush the restored extent. Used by: `StorageOperation::name`.
+    RollbackFinish,
+    /// Reopen under the original lock. Used by: `StorageOperation::name`.
+    RecoveryOpen,
+    /// Check the reopened identity. Used by: `StorageOperation::name`.
+    RecoveryIdentity,
+    /// Inspect the reopened bytes. Used by: `StorageOperation::name`.
+    RecoveryRead,
+}
+impl StorageOperation {
+    /// Stable operation spelling for diagnostic logs.
+    /// Used by: `append_io::report_uncertain_append`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Length => "length",
+            Self::Seek => "seek",
+            Self::Write => "write",
+            Self::Finish => "finish",
+            Self::RollbackVerify => "rollback_verify",
+            Self::RollbackTruncate => "rollback_truncate",
+            Self::RollbackFinish => "rollback_finish",
+            Self::RecoveryOpen => "recovery_open",
+            Self::RecoveryIdentity => "recovery_identity",
+            Self::RecoveryRead => "recovery_read",
+        }
+    }
+}
+
+/// What a fresh inspection proved after a write whose durability remains unknown.
+/// Used by: `RecordError::recovery`.
+#[derive(Debug)]
+pub enum Recovery {
+    /// A fresh read reached the attempted append.
+    /// Used by: `append_io::report_uncertain_append`.
+    AttemptVisible,
+    /// A fresh read found just the previous revision, without a new tail.
+    /// Used by: `append_io::report_uncertain_append`.
+    PriorVisible,
+    /// The file reopened, but the attempted change could not be verified.
+    /// Used by: `append_io::report_uncertain_append`.
+    UnverifiedTail,
+    /// No fresh observation. The checked state predates the write. See the failed disk step.
+    /// Used by: `append_io::report_uncertain_append`.
+    NotObserved,
+    /// The new inspection refused the file. The outer checked state predates the write.
+    /// Used by: `append_io::report_uncertain_append`.
+    InspectionFailed {
+        /// Actual typed refusal during recovery.
+        /// Used by: `append_io::rebuild`.
+        refusal: Box<crate::FileRefusal>,
+        /// Evidence from the failed new inspection, when available.
+        /// Used by: `append_io::rebuild`.
+        report: Option<Box<Report>>,
+    },
 }
