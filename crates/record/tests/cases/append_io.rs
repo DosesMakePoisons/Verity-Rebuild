@@ -6,19 +6,25 @@
 )]
 use super::{CheckedState, Path, io, open_locked, rebuild, rollback, verify_file_identity};
 use crate::cases::Folder;
+use crate::cases::table::Table;
 use crate::disk::{Disk, LocalDisk, write_bytes};
 use std::fs;
 use std::io::Write;
 
 #[test] // Wri 6
-fn reopened_file_must_match_both_device_and_inode() {
+fn reopened_file_must_match_both_device_and_inode() -> Result<(), String> {
+    let mut rows = Table::default();
     let original = (17, 43);
     verify_file_identity(original, original).expect("same device and inode");
     for named in [(18, 43), (17, 44)] {
-        let (operation, error) = verify_file_identity(original, named).expect_err("different file");
-        assert_eq!(operation, "recovery_identity");
-        assert_eq!(error.to_string(), "The path now names another file.");
+        rows.check(format!("device and inode {named:?}"), || {
+            let (operation, error) =
+                verify_file_identity(original, named).expect_err("different file");
+            assert_eq!(operation, "recovery_identity");
+            assert_eq!(error.to_string(), "The path now names another file.");
+        });
     }
+    rows.finish()
 }
 
 struct InterruptOnce {
@@ -119,21 +125,25 @@ fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
 }
 
 #[test] // Wri 6
-fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
-    let fixture = fixture_folder("tail", b"baseother");
-    let mut file = open_locked(&fixture.path()).expect("claim");
+fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() -> Result<(), String> {
+    let mut rows = Table::default();
     for intended in [b"shorter!".as_slice(), b"tried".as_slice()] {
-        assert_eq!(
-            rollback(&mut LocalDisk, &mut file, 4, intended)
-                .expect_err("unowned bytes")
-                .0,
-            "rollback_verify"
-        );
-        assert_eq!(
-            fs::read(fixture.path()).expect("original bytes"),
-            b"baseother"
-        );
+        rows.check(format!("{} attempted bytes", intended.len()), || {
+            let fixture = fixture_folder("tail", b"baseother");
+            let mut file = open_locked(&fixture.path()).expect("claim");
+            assert_eq!(
+                rollback(&mut LocalDisk, &mut file, 4, intended)
+                    .expect_err("unowned bytes")
+                    .0,
+                "rollback_verify"
+            );
+            assert_eq!(
+                fs::read(fixture.path()).expect("original bytes"),
+                b"baseother"
+            );
+        });
     }
+    rows.finish()
 }
 
 #[test] // Opn 1
@@ -144,16 +154,20 @@ fn windows_lock_violation_is_a_conflict() {
 
 /// Sea 2 and decision 23i count the outermost list or group as the first level.
 #[test]
-fn sea_2_accepts_sixteen_nested_lists_and_rejects_seventeen() {
+fn sea_2_accepts_sixteen_nested_lists_and_rejects_seventeen() -> Result<(), String> {
+    let mut rows = Table::default();
     for (depth, accepted) in [(16, true), (17, false)] {
-        let mut bytes = [5, 0, 0, 0, 0, 0, 0, 0, 1].repeat(depth);
-        bytes.push(0);
-        assert_eq!(
-            crate::wire::decode(&bytes).is_some(),
-            accepted,
-            "depth {depth}"
-        );
+        rows.check(format!("depth {depth}"), || {
+            let mut bytes = [5, 0, 0, 0, 0, 0, 0, 0, 1].repeat(depth);
+            bytes.push(0);
+            assert_eq!(
+                crate::wire::decode(&bytes).is_some(),
+                accepted,
+                "depth {depth}"
+            );
+        });
     }
+    rows.finish()
 }
 
 #[cfg(any(windows, unix))]

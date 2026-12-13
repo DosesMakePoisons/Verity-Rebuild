@@ -28,6 +28,8 @@ const ATLAS: &[u8] = include_bytes!("fixtures/atlas.bin");
 mod folder;
 #[path = "cases/manifest.rs"]
 mod manifest;
+#[path = "cases/table.rs"]
+pub(crate) mod table;
 pub(crate) use folder::Folder;
 
 fn start() -> ProjectStart {

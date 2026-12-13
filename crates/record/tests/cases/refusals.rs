@@ -1,4 +1,5 @@
 //! Public spellings from the Record brief's refusal and finding tables.
+use crate::cases::table::Table;
 use verity_record::RecordRefusal;
 
 const ROWS: &[(RecordRefusal, &str, &str)] = &[
@@ -211,12 +212,16 @@ fn row(member: RecordRefusal) -> usize {
 }
 
 #[test] // Gen 3
-fn fixed_names_and_sentences() {
+fn fixed_names_and_sentences() -> Result<(), String> {
+    let mut rows = Table::default();
     for (index, &(member, name, sentence)) in ROWS.iter().enumerate() {
-        assert_eq!(row(member), index, "{member:?}");
-        assert_eq!(member.name(), name, "{member:?}");
-        assert_eq!(member.sentence(), sentence, "{member:?}");
+        rows.check(name, || {
+            assert_eq!(row(member), index, "{member:?}");
+            assert_eq!(member.name(), name, "{member:?}");
+            assert_eq!(member.sentence(), sentence, "{member:?}");
+        });
     }
+    rows.finish()
 }
 
 // Rol 3 and Sea 9 are checked before publication, even for a new file.

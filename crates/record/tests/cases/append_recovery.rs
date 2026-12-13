@@ -2,6 +2,7 @@
 use super::{ATLAS, Folder, PRESENT, append_title, edit};
 use crate::append::append_on;
 use crate::cases::read_disk::ReadDisk;
+use crate::cases::table::Table;
 use crate::disk::{Disk, LocalDisk};
 use std::fs;
 use std::io::{self, Seek, SeekFrom, Write};
@@ -133,7 +134,8 @@ fn successful_rollback_after_a_short_write_preserves_the_original() {
 }
 
 #[test] // Wri 6
-fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
+fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() -> Result<(), String> {
+    let mut rows = Table::default();
     for (rollback, extent, wording) in [
         (
             Rollback::Truncate,
@@ -146,24 +148,27 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
             "The prior state is visible and no attempted tail was found.",
         ),
     ] {
-        let folder = Folder::new("uncertain-tail");
-        let path = folder.path();
-        fs::write(&path, ATLAS).expect("base");
-        let mut disk = ShortWrites {
-            rollback,
-            chunk: 17,
-            left: 17,
-        };
-        let failure =
-            append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
-        assert_eq!(failure.refusal.name, "write_outcome_unknown");
-        assert_eq!(failure.errors.len(), 2);
-        let report = failure.state.expect("fresh state").report;
-        assert_eq!(report.state_at.map(|head| head.number), Some(2));
-        assert_eq!(report.captured_len, u64::try_from(extent).expect("extent"));
-        assert!(report.warning.expect("uncertainty").contains(wording));
-        assert_eq!(fs::read(path).expect("visible bytes"), &PRESENT.2[..extent]);
+        rows.check(format!("visible extent {extent}"), || {
+            let folder = Folder::new("uncertain-tail");
+            let path = folder.path();
+            fs::write(&path, ATLAS).expect("base");
+            let mut disk = ShortWrites {
+                rollback,
+                chunk: 17,
+                left: 17,
+            };
+            let failure =
+                append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
+            assert_eq!(failure.refusal.name, "write_outcome_unknown");
+            assert_eq!(failure.errors.len(), 2);
+            let report = failure.state.expect("fresh state").report;
+            assert_eq!(report.state_at.map(|head| head.number), Some(2));
+            assert_eq!(report.captured_len, u64::try_from(extent).expect("extent"));
+            assert!(report.warning.expect("uncertainty").contains(wording));
+            assert_eq!(fs::read(path).expect("visible bytes"), &PRESENT.2[..extent]);
+        });
     }
+    rows.finish()
 }
 
 #[test] // Wri 6
