@@ -221,6 +221,10 @@ fn creation_reports_the_bad_actor_name_and_time() {
     let path = folder.path();
     let create = |name, time| create_new(&path, project(), ActorKind::Person, name, time, start());
     let bad_name = create("", None).expect_err("empty actor name");
+    assert_eq!(
+        bad_name.refusal.kind(),
+        verity_record::RefusalKind::Record(RecordRefusal::NameNotAllowed)
+    );
     assert_eq!(bad_name.refusal.name, "name_not_allowed");
     let bad_time = create("Ada", Some(-1)).expect_err("negative time");
     assert_eq!(bad_time.refusal.name, "time_not_allowed");

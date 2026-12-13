@@ -36,7 +36,7 @@ pub use project::open_document;
 pub use refusal::RecordRefusal;
 pub use types::{
     Actor, ActorKind, Coverage, Created, FileFinding, FileRefusal, InTheWay, Position, RecordError,
-    Report, SealedRecord,
+    RefusalKind, Report, SealedRecord,
 };
 pub use write::create_new;
 

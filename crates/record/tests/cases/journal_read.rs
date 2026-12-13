@@ -150,6 +150,10 @@ fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
         )
     );
     assert_eq!(
+        f.refusal.kind(),
+        verity_record::RefusalKind::Record(verity_record::RecordRefusal::DoesNotFit)
+    );
+    assert_eq!(
         f.refusal.cause,
         InTheWay::Document(Refusal::DoesNotFit(Identity::PROJECT))
     );

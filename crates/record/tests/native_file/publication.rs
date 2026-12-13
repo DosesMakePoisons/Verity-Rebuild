@@ -93,6 +93,10 @@ fn invalid_start_preserves_the_document_refusal_and_absent_target() -> io::Resul
             start,
         ))?;
         let note = refusal(&failure.refusal);
+        assert_eq!(
+            failure.refusal.kind(),
+            verity_record::RefusalKind::Document(origin)
+        );
         assert_eq!(note.part, origin.part());
         assert_eq!(note.name, origin.name());
         assert_eq!(note.sentence, origin.sentence());

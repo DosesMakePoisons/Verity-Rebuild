@@ -234,10 +234,23 @@ pub struct Report {
     /// Used by: `write::recovery`.
     pub warning: Option<String>,
 }
+/// The part that issued a diagnostic, including its own typed refusal.
+/// Used by: `FileRefusal::kind`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RefusalKind {
+    /// A Record rule, even when the cause includes a Document refusal.
+    /// Used by: `FileRefusal::record`.
+    Record(RecordRefusal),
+    /// A refusal passed through from Document at creation.
+    /// Used by: `FileRefusal::document`.
+    Document(Refusal),
+}
+
 /// The four fields of Gen 3, shared by a refusal and a finding.
 /// Used by: `RecordError::record`, `native_file::diagnostic::refusal`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileRefusal {
+    pub(crate) kind: RefusalKind,
     /// Originating part.
     /// Used by: `native_file::diagnostic::refusal`.
     pub part: &'static str,
@@ -252,9 +265,27 @@ pub struct FileRefusal {
     pub cause: InTheWay,
 }
 impl FileRefusal {
+    /// Match the originating rule without interpreting its printed name or its cause.
+    /// Used by: `tests/cases/journal_read.rs`, `tests/native_file/publication.rs`.
+    pub const fn kind(&self) -> RefusalKind {
+        self.kind
+    }
+
+    /// Gen 3 keeps Document's identity, diagnostic and details together at creation.
+    pub(crate) fn document(origin: Refusal) -> Self {
+        Self {
+            kind: RefusalKind::Document(origin),
+            part: origin.part(),
+            name: origin.name(),
+            sentence: origin.sentence(),
+            cause: InTheWay::Document(origin),
+        }
+    }
+
     /// Pair the fixed name and sentence at the point a diagnostic leaves Record.
     fn record(name: RecordRefusal, cause: InTheWay) -> Self {
         Self {
+            kind: RefusalKind::Record(name),
             part: "record",
             name: name.name(),
             sentence: name.sentence(),

@@ -22,6 +22,9 @@ fn missing(
 ) -> FileFinding {
     FileFinding {
         refusal: FileRefusal {
+            kind: verity_record::RefusalKind::Record(
+                verity_record::RecordRefusal::AssetBytesMissing,
+            ),
             cause: InTheWay::Fingerprint(fingerprint(ORIGINAL)),
             part: "record",
             name: "asset_bytes_missing",

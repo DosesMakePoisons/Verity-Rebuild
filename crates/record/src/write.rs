@@ -119,14 +119,8 @@ pub(crate) fn create_on(
         start,
     }: NewProject<'_>,
 ) -> Result<Created, RecordError> {
-    let document = Document::new(start).map_err(|cause| {
-        RecordError::new(FileRefusal {
-            part: cause.part(),
-            name: cause.name(),
-            sentence: cause.sentence(),
-            cause: InTheWay::Document(cause),
-        })
-    })?;
+    let document =
+        Document::new(start).map_err(|cause| RecordError::new(FileRefusal::document(cause)))?;
     if !is_valid_name(actor_name) {
         return Err(RecordError::record(
             RecordRefusal::NameNotAllowed,
