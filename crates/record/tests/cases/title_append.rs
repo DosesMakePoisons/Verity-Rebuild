@@ -4,6 +4,7 @@
     reason = "The test fault scopes forward the complete public result."
 )]
 use super::{ATLAS, Folder, project, start};
+use crate::cases::table::Table;
 use std::{fs, path::Path, process::Command};
 use verity_document::{Document, Identity, Own, Write};
 use verity_record::{
@@ -160,30 +161,34 @@ fn write_seal(bytes: &[u8]) -> [u8; 32] {
 }
 
 #[test] // Wri 2, Opn 1
-fn both_oracles_across_process_exits_and_real_lock() {
+fn both_oracles_across_process_exits_and_real_lock() -> Result<(), String> {
+    let mut table = Table::default();
     for (name, wanted) in [("present", PRESENT.2), ("absent", ABSENT.2)] {
-        let folder = Folder::new(name);
-        let path = folder.path();
-        fs::write(&path, ATLAS).expect("base image");
-        let holder = fs::OpenOptions::new()
-            .write(true)
-            .read(true)
-            .open(&path)
-            .expect("contender");
-        holder.try_lock().expect("claim system lock");
-        child("locked", &path, name);
-        drop(holder);
-        child("write", &path, name);
-        child("read", &path, name);
-        assert!(matches!(
-            append_title(&path, edit("second title", None)),
-            Ok(AppendOutcome::InspectionOnly {
-                reason: NotYetBuilt::StartingFileRequired,
-                ..
-            })
-        ));
-        assert_eq!(fs::read(&path).expect("closed result"), wanted);
+        table.check(name, || {
+            let folder = Folder::new(name);
+            let path = folder.path();
+            fs::write(&path, ATLAS).expect("base image");
+            let holder = fs::OpenOptions::new()
+                .write(true)
+                .read(true)
+                .open(&path)
+                .expect("contender");
+            holder.try_lock().expect("claim system lock");
+            child("locked", &path, name);
+            drop(holder);
+            child("write", &path, name);
+            child("read", &path, name);
+            assert!(matches!(
+                append_title(&path, edit("second title", None)),
+                Ok(AppendOutcome::InspectionOnly {
+                    reason: NotYetBuilt::StartingFileRequired,
+                    ..
+                })
+            ));
+            assert_eq!(fs::read(&path).expect("closed result"), wanted);
+        });
     }
+    table.finish()
 }
 
 #[test] // Snp 3, Wri 1

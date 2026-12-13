@@ -3,6 +3,7 @@ use super::read_disk::ReadDisk;
 use super::{
     ATLAS, ActorKind, Folder, InTheWay, create_new, fs, open_file, project, start, write_atlas,
 };
+use crate::cases::table::Table;
 use crate::disk::{Disk, LocalDisk};
 use crate::inspect::open_on;
 use crate::write::{
@@ -66,28 +67,34 @@ fn interrupted_create(path: &Path, mut disk: impl Disk) -> verity_record::Record
     create_on(&mut disk, path, input).expect_err("interrupted save")
 }
 #[test] // Wri 4, Wri 6
-fn a_failed_file_finish_is_rolled_back_before_publication() {
-    let folder = Folder::new("rollback");
-    let path = folder.path();
-    for disk in [
-        SaveDisk {
-            write: FAULT,
-            ..SaveDisk::default()
+fn a_failed_file_finish_is_rolled_back_before_publication() -> Result<(), String> {
+    let mut table = Table::default();
+    table.numbered(
+        "file failure",
+        [
+            SaveDisk {
+                write: FAULT,
+                ..SaveDisk::default()
+            },
+            SaveDisk {
+                finish: FAULT,
+                ..SaveDisk::default()
+            },
+        ],
+        |disk| {
+            let folder = Folder::new("rollback");
+            let path = folder.path();
+            let failure = interrupted_create(&path, disk);
+            assert_eq!(failure.refusal.name, "disk_refused");
+            assert_eq!(
+                failure.refusal.cause,
+                InTheWay::System("builder disk fault".into())
+            );
+            assert!(!path.exists());
+            assert_eq!(fs::read_dir(&folder.0).expect("directory").count(), 0);
         },
-        SaveDisk {
-            finish: FAULT,
-            ..SaveDisk::default()
-        },
-    ] {
-        let failure = interrupted_create(&path, disk);
-        assert_eq!(failure.refusal.name, "disk_refused");
-        assert_eq!(
-            failure.refusal.cause,
-            InTheWay::System("builder disk fault".into())
-        );
-        assert!(!path.exists());
-        assert_eq!(fs::read_dir(&folder.0).expect("directory").count(), 0);
-    }
+    );
+    table.finish()
 }
 #[test] // Wri 6
 fn a_failed_directory_finish_retains_verified_state_and_uncertainty() {
@@ -207,72 +214,86 @@ fn a_failed_link_with_confirmed_absence_finishes_cleanup() {
 }
 
 #[test] // Wri 6
-fn an_unreadable_target_cannot_prove_rollback() {
-    for present in [true, false] {
-        let folder = Folder::new("unknown-link");
-        let path = folder.path();
-        if present {
-            write_atlas(&path);
-        }
-        let failure = interrupted_create(
-            &path,
-            SaveDisk {
-                link: FAULT,
-                lookup: Some("metadata unavailable"),
-                ..SaveDisk::default()
-            },
-        );
-        assert_eq!(failure.refusal.name, "write_outcome_unknown");
-        let warning = failure
-            .report
-            .expect("target inspection")
-            .warning
-            .expect("warning");
-        assert!(warning.contains("builder disk fault") && warning.contains("metadata unavailable"));
-        assert_eq!(
-            warning.contains("The complete intended save was verified."),
-            present
-        );
-        let names = fs::read_dir(&folder.0)
-            .expect("after ambiguous link")
-            .count();
-        assert_eq!(names, usize::from(present), "staging name survived");
-        if present {
-            assert_eq!(fs::read(&path).expect("published bytes"), ATLAS);
-        }
-    }
+fn an_unreadable_target_cannot_prove_rollback() -> Result<(), String> {
+    let mut table = Table::default();
+    table.each(
+        [true, false],
+        |present| format!("target present {present}"),
+        |present| {
+            let folder = Folder::new("unknown-link");
+            let path = folder.path();
+            if present {
+                write_atlas(&path);
+            }
+            let failure = interrupted_create(
+                &path,
+                SaveDisk {
+                    link: FAULT,
+                    lookup: Some("metadata unavailable"),
+                    ..SaveDisk::default()
+                },
+            );
+            assert_eq!(failure.refusal.name, "write_outcome_unknown");
+            let warning = failure
+                .report
+                .expect("target inspection")
+                .warning
+                .expect("warning");
+            assert!(
+                warning.contains("builder disk fault") && warning.contains("metadata unavailable")
+            );
+            assert_eq!(
+                warning.contains("The complete intended save was verified."),
+                present
+            );
+            let names = fs::read_dir(&folder.0)
+                .expect("after ambiguous link")
+                .count();
+            assert_eq!(names, usize::from(present), "staging name survived");
+            if present {
+                assert_eq!(fs::read(&path).expect("published bytes"), ATLAS);
+            }
+        },
+    );
+    table.finish()
 }
 
 #[test] // Wri 6
-fn uncertain_publication_never_certifies_a_reconstructed_header() {
-    let folder = Folder::new("damaged-target");
-    let path = folder.path();
-    let mut bytes = ATLAS.to_vec();
-    bytes[0] ^= 1;
-    fs::write(&path, &bytes).expect("same project and length");
-    for disk in [
-        SaveDisk {
-            link: FAULT,
-            ..SaveDisk::default()
+fn uncertain_publication_never_certifies_a_reconstructed_header() -> Result<(), String> {
+    let mut table = Table::default();
+    table.numbered(
+        "uncertain save",
+        [
+            SaveDisk {
+                link: FAULT,
+                ..SaveDisk::default()
+            },
+            SaveDisk {
+                write: FAULT,
+                confirm: FAULT,
+                ..SaveDisk::default()
+            },
+        ],
+        |disk| {
+            let folder = Folder::new("damaged-target");
+            let path = folder.path();
+            let mut bytes = ATLAS.to_vec();
+            bytes[0] ^= 1;
+            fs::write(&path, &bytes).expect("same project and length");
+            let failure = interrupted_create(&path, disk);
+            assert_eq!(failure.refusal.name, "write_outcome_unknown");
+            let report = failure.report.expect("inspection");
+            assert_eq!(report.verified_end, 0);
+            assert_eq!(report.state_at.expect("recovered").number, 2);
+            let warning = report.warning.expect("uncertain");
+            assert!(warning.contains("The target does not verify as the intended save."));
+            assert!(warning.contains("The start of this file is damaged."));
+            assert!(warning.contains("Showing record 2."));
+            assert!(!warning.contains("The complete intended save was verified."));
+            assert_eq!(fs::read(&path).expect("unchanged"), bytes);
         },
-        SaveDisk {
-            write: FAULT,
-            confirm: FAULT,
-            ..SaveDisk::default()
-        },
-    ] {
-        let failure = interrupted_create(&path, disk);
-        assert_eq!(failure.refusal.name, "write_outcome_unknown");
-        let report = failure.report.expect("inspection");
-        assert_eq!(report.verified_end, 0);
-        assert_eq!(report.state_at.expect("recovered").number, 2);
-        let warning = report.warning.expect("uncertain");
-        assert!(warning.contains("The target does not verify as the intended save."));
-        assert!(warning.contains("The start of this file is damaged."));
-        assert!(warning.contains("Showing record 2."));
-        assert!(!warning.contains("The complete intended save was verified."));
-        assert_eq!(fs::read(&path).expect("unchanged"), bytes);
-    }
+    );
+    table.finish()
 }
 
 #[test]

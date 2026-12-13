@@ -156,9 +156,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/refusals.rs | 303 |
 | crates/record/tests/cases/review_cases.rs | 222 |
 | crates/record/tests/cases/snapshot_domain.rs | 279 |
-| crates/record/tests/cases/storage_faults.rs | 333 |
+| crates/record/tests/cases/storage_faults.rs | 354 |
 | crates/record/tests/cases/table.rs | 50 |
-| crates/record/tests/cases/title_append.rs | 340 |
+| crates/record/tests/cases/title_append.rs | 345 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
 | crates/record/tests/cases.rs | 393 |
 | crates/record/tests/deep_cases/mod.rs | 354 |
