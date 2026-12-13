@@ -353,6 +353,9 @@ fn seven_kinds_keep_links_members_and_spent_holes() {
 #[path = "cases/storage_faults.rs"]
 mod storage_faults;
 
+#[path = "cases/read_disk.rs"]
+mod read_disk;
+
 #[path = "cases/physical.rs"]
 mod physical;
 

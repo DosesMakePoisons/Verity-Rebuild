@@ -48,10 +48,19 @@ impl Inspection {
     /// Records missing or corrupt copies, or preserves an I/O error within the captured extent.
     /// Used by: `native_file::assets::read_asset`.
     pub fn asset_bytes(&mut self, hash: Fingerprint) -> Result<AssetBytes<'_>, RecordError> {
+        self.asset_on(&mut crate::disk::LocalDisk, hash)
+    }
+
+    /// Check the captured copies through the disk before lending out the file.
+    pub(crate) fn asset_on(
+        &mut self,
+        disk: &mut impl crate::disk::Disk,
+        hash: Fingerprint,
+    ) -> Result<AssetBytes<'_>, RecordError> {
         let copies = self.assets.get(&hash).map_or(&[][..], Vec::as_slice);
-        if let Some(verified) = wire::verified_copy(&mut self.file, copies, hash)
-            .map_err(|e| RecordError::read(e).reported(&self.report))?
-        {
+        let found = wire::verified_copy(&mut disk.reader(&mut self.file), copies, hash)
+            .map_err(|e| RecordError::read(e).reported(&self.report))?;
+        if let Some(verified) = found {
             self.file
                 .seek(SeekFrom::Start(verified.part.body))
                 .map_err(RecordError::read)?;

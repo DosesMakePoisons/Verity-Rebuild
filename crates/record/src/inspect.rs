@@ -7,7 +7,9 @@ mod recovery;
 mod state;
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
+use crate::disk::{Disk, LocalDisk};
 use crate::journal::Joined;
+use std::io::{Read, Seek};
 mod versions;
 use crate::types::{InTheWay, ProjectId, SealedRecord, finding};
 use crate::wire::{self, Part};
@@ -150,7 +152,7 @@ fn decide(
 
 /// Read one candidate at a time. Rejected bytes remain searchable for nested parts.
 fn scan(
-    file: &mut File,
+    file: &mut (impl Read + Seek),
     end: u64,
     evidence: &mut recovery::Evidence,
     source: &mut versions::Source,
@@ -196,16 +198,32 @@ fn scan(
 /// Returns a version refusal, a read error, or a report when no first Document can be built.
 /// Used by: `write::recovery`, `native_file::support::checked`.
 pub fn open_file(path: &Path) -> Result<Inspection, RecordError> {
-    inspect_handle(File::open(path).map_err(RecordError::read)?)
+    open_on(&mut LocalDisk, path)
 }
-pub(crate) fn inspect_handle(mut file: File) -> Result<Inspection, RecordError> {
+
+/// Open through the caller's disk, including a fresh inspection after a failed save.
+pub(crate) fn open_on(disk: &mut impl Disk, path: &Path) -> Result<Inspection, RecordError> {
+    let file = disk.open_read(path).map_err(RecordError::read)?;
+    inspect_handle(disk, file)
+}
+
+/// A retry sees the original extent and continues to use the same disk and file.
+pub(crate) fn inspect_handle(
+    disk: &mut impl Disk,
+    mut file: File,
+) -> Result<Inspection, RecordError> {
     let captured_len = file.metadata().map_err(RecordError::read)?.len();
     // Opn 4. The first record may establish the project for a single second pass.
     let mut source = versions::Source::default();
     for _ in 0..2 {
         let mut evidence = recovery::Evidence::new(captured_len);
-        let result = scan(&mut file, captured_len, &mut evidence, &mut source)
-            .map_err(|error| error.reported(&evidence.report))?;
+        let result = scan(
+            &mut disk.reader(&mut file),
+            captured_len,
+            &mut evidence,
+            &mut source,
+        )
+        .map_err(|error| error.reported(&evidence.report))?;
         if let Some(replay) = result {
             return finish(file, source.project, replay, evidence);
         }

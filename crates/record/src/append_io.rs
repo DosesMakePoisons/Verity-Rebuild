@@ -176,7 +176,7 @@ fn rebuild(
     state: &CheckedState,
 ) -> Result<Box<CheckedState>, StepError> {
     let fresh = fresh_reader(storage, path, original)?;
-    let view = crate::inspect::inspect_handle(fresh).map_err(|e| {
+    let view = crate::inspect::inspect_handle(storage, fresh).map_err(|e| {
         let words = if let InTheWay::System(words) = e.refusal.cause {
             words
         } else {

@@ -2,7 +2,7 @@
 //! Used by: the opening scan before project, grammar and chain checks.
 use crate::wire::{self, Part, PartKind};
 use crate::{RecordError, fingerprint};
-use std::{fs::File, io};
+use std::io::{self, Read, Seek};
 
 /// Only metadata bodies are read here. Asset bytes are checked on demand (Ast 2).
 pub(super) enum Contents {
@@ -13,7 +13,11 @@ pub(super) enum Contents {
 }
 
 /// Check framing and authenticate metadata before inspecting even the version prefix (Opn 4).
-fn candidate(file: &mut File, offset: u64, end: u64) -> io::Result<Option<(Part, Contents)>> {
+fn candidate(
+    file: &mut (impl Read + Seek),
+    offset: u64,
+    end: u64,
+) -> io::Result<Option<(Part, Contents)>> {
     let Some(part) = wire::part_at(file, offset, end)? else {
         return Ok(None);
     };
@@ -38,7 +42,7 @@ fn candidate(file: &mut File, offset: u64, end: u64) -> io::Result<Option<(Part,
 
 /// Opn 2. Rejected candidates can contain valid parts. Resume one byte after their marker.
 pub(super) fn next(
-    file: &mut File,
+    file: &mut (impl Read + Seek),
     start: u64,
     end: u64,
 ) -> Result<Option<(Part, Contents)>, RecordError> {

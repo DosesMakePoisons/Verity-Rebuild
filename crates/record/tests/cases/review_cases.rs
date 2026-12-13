@@ -1,5 +1,6 @@
 //! Opn 2, Opn 5 and R9. Check the recovered state against an independent Atlas document.
 //! Used by: the public Record file tests.
+use super::read_disk::ReadDisk;
 use super::{ATLAS, Folder, part, project, start};
 use std::fs;
 use verity_document::Document;
@@ -15,6 +16,18 @@ enum Damage {
 fn has_expected_state(folder: &Folder, bytes: &[u8], expected: &Document, damage: Damage) -> bool {
     let path = folder.path();
     fs::write(&path, bytes).expect("write the case file");
+    let Ok(view) = open_file(&path) else {
+        return false;
+    };
+    matches_state(view, bytes, expected, damage)
+}
+
+fn matches_state(
+    view: verity_record::Inspection,
+    bytes: &[u8],
+    expected: &Document,
+    damage: Damage,
+) -> bool {
     let (name, offset, length, coverage, neighbors) = match damage {
         Damage::Header => ("header_unsound", 0, 132, Coverage::Current, (None, Some(1))),
         Damage::Tail(count) => (
@@ -24,9 +37,6 @@ fn has_expected_state(folder: &Folder, bytes: &[u8], expected: &Document, damage
             Coverage::Prefix,
             (Some(2), None),
         ),
-    };
-    let Ok(view) = open_file(&path) else {
-        return false;
     };
     let report = view.report;
     let [finding] = report.findings.as_slice() else {
@@ -78,19 +88,21 @@ fn a_megabyte_of_marker_first_bytes_is_one_unsound_run() {
     let folder = Folder::new("marker-bytes");
     let bytes = [ATLAS, &vec![0x89_u8; 1_048_576][..]].concat();
     let expected = Document::new(start()).expect("Atlas document");
-    let check = || has_expected_state(&folder, &bytes, &expected, Damage::Tail(1_048_576));
-    #[cfg(feature = "io-fault-tests")]
-    {
-        use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
-        let budget = |limit| IoFault {
-            point: IoPoint::ReadBudget(limit),
-            message: "scan exceeded its byte budget".into(),
-        };
-        assert!(!with_io_faults(vec![budget(1)], check));
-        assert!(with_io_faults(vec![budget(2_120_000)], check));
-    }
-    #[cfg(not(feature = "io-fault-tests"))]
-    assert!(check());
+    let path = folder.path();
+    fs::write(&path, &bytes).expect("write the case file");
+    let check = |limit| {
+        let mut disk = ReadDisk::Budget(limit, "scan exceeded its byte budget");
+        crate::inspect::open_on(&mut disk, &path)
+            .is_ok_and(|view| matches_state(view, &bytes, &expected, Damage::Tail(1_048_576)))
+    };
+    assert!(!check(1));
+    assert!(check(2_120_000));
+    assert!(has_expected_state(
+        &folder,
+        &bytes,
+        &expected,
+        Damage::Tail(1_048_576)
+    ));
 }
 
 #[test]

@@ -37,14 +37,6 @@ pub enum IoPoint {
     /// When confirming the directory finish after rollback.
     /// Used by: `write::abandon`.
     RollbackFinish,
-    /// A read whose extent contains this byte in the captured file.
-    /// Used by: `faults::reading`.
-    #[cfg(feature = "io-fault-tests")]
-    ReadAt(u64),
-    /// Reject the first read that exceeds the remaining total byte allowance.
-    /// Used by: `faults::reading`.
-    #[cfg(feature = "io-fault-tests")]
-    ReadBudget(u64),
 }
 #[cfg(feature = "io-fault-tests")]
 mod active {
@@ -91,32 +83,11 @@ pub use active::{IoFault, with_io_faults};
 pub(crate) fn at(point: IoPoint) -> io::Result<()> {
     active::check(|candidate| *candidate == point)
 }
-#[cfg(feature = "io-fault-tests")]
-pub(crate) fn reading(start: u64, length: u64) -> io::Result<()> {
-    let range = start..start.saturating_add(length);
-    active::check(|point| {
-        if let IoPoint::ReadBudget(left) = point {
-            let exceeded = length > *left;
-            *left = left.saturating_sub(length);
-            return exceeded;
-        }
-        matches!(point, IoPoint::ReadAt(byte) if range.contains(byte))
-    })
-}
-
 #[cfg(not(feature = "io-fault-tests"))]
 #[allow(
     clippy::unnecessary_wraps,
     reason = "The production build has no fault state and shares the caller's I/O result type."
 )]
 pub(crate) const fn at(_point: IoPoint) -> io::Result<()> {
-    Ok(())
-}
-#[cfg(not(feature = "io-fault-tests"))]
-#[allow(
-    clippy::unnecessary_wraps,
-    reason = "The production build has no fault state and shares the caller's I/O result type."
-)]
-pub(crate) const fn reading(_start: u64, _length: u64) -> io::Result<()> {
     Ok(())
 }

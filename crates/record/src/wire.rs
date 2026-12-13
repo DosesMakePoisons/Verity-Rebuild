@@ -15,7 +15,6 @@ use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::digest::{FINGERPRINT_BYTES, Fingerprint};
 use crate::types::ProjectId;
 use crate::{FieldValue, fingerprint};
-use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 pub(crate) const MARKER: [u8; 8] = [0x89, b'V', b'E', b'R', b'I', b'T', b'Y', 10];
 
@@ -234,7 +233,6 @@ pub(crate) fn part_at(
     }
     file.seek(SeekFrom::Start(offset))?;
     let mut head = [0; HEAD_BYTES];
-    crate::faults::reading(offset, to_count(HEAD_BYTES))?;
     file.read_exact(&mut head)?;
     let (prefix, check) = head.split_at(CHECKED_PREFIX);
     if !prefix.starts_with(&MARKER) || !fingerprint(prefix).starts_with(check) {
@@ -259,7 +257,6 @@ pub(crate) fn part_at(
     };
     file.seek(SeekFrom::Start(trailer))?;
     let mut seal = [0; FINGERPRINT_BYTES];
-    crate::faults::reading(trailer, to_count(FINGERPRINT_BYTES))?;
     file.read_exact(&mut seal)?;
     Ok(Some(Part {
         offset,
@@ -272,7 +269,6 @@ pub(crate) fn part_at(
 }
 pub(crate) fn read_body(file: &mut (impl Read + Seek), part: Part) -> io::Result<Vec<u8>> {
     file.seek(SeekFrom::Start(part.body))?;
-    crate::faults::reading(part.body, part.length)?;
     let mut bytes = Vec::new();
     file.take(part.length).read_to_end(&mut bytes)?;
     if to_count(bytes.len()) != part.length {
@@ -287,13 +283,12 @@ pub(crate) struct VerifiedAsset {
 }
 
 pub(crate) fn verified_copy(
-    file: &mut File,
+    file: &mut (impl Read + Seek),
     copies: &[Part],
     hash: Fingerprint,
 ) -> io::Result<Option<VerifiedAsset>> {
     for &part in copies.iter().rev() {
         file.seek(SeekFrom::Start(part.body))?;
-        crate::faults::reading(part.body, part.length)?;
         let (found, chunks) = crate::digest::asset_fingerprints(file, part.length)?;
         if found == hash {
             return Ok(Some(VerifiedAsset { part, chunks }));
@@ -305,15 +300,18 @@ pub(crate) fn verified_copy(
 /// The first place from `offset` on where the eight marker bytes of a part begin, or `end`
 /// when there is none. Matching the entire marker avoids repeated reads for isolated
 /// first bytes. Seven bytes of overlap cover markers that straddle a read boundary.
-/// Used by: `Walk::advance`.
-pub(crate) fn next_marker(file: &mut File, mut offset: u64, end: u64) -> io::Result<u64> {
+/// Used by: `inspect::parts::next`.
+pub(crate) fn next_marker(
+    file: &mut (impl Read + Seek),
+    mut offset: u64,
+    end: u64,
+) -> io::Result<u64> {
     let mut buffer = [0; 8192];
     while end.saturating_sub(offset) >= to_count(MARKER.len()) {
         let count = usize::try_from(end.saturating_sub(offset).min(to_count(buffer.len())))
             .map_err(io::Error::other)?;
         let bytes = buffer.get_mut(..count).ok_or(io::ErrorKind::InvalidData)?;
         file.seek(SeekFrom::Start(offset))?;
-        crate::faults::reading(offset, to_count(count))?;
         file.read_exact(bytes)?;
         if let Some(index) = bytes
             .windows(MARKER.len())

@@ -243,7 +243,7 @@ pub(crate) fn append_on(
     edit: TitleEdit,
 ) -> Result<AppendOutcome, RecordError> {
     let file = disk.lock(path)?;
-    let (file, state) = split(crate::inspect::inspect_handle(file)?);
+    let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
     match judge(&state, edit) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {

@@ -1,14 +1,14 @@
 //! File operations shared by the local disk and the tests' stand-ins.
-//! Used by: append and `append_io`.
+//! Used by: inspection, append and recovery.
 use crate::RecordError;
 use std::{
     fs::File,
-    io::{self, Write},
+    io::{self, Read, Seek, Write},
     path::Path,
 };
 
-/// Operations on the same locked file throughout a title append.
-/// Used by: `append_on` and `append_io::commit`.
+/// Storage operations on the original handles for inspection and append.
+/// Used by: `inspect::open_on`, `append::append_on` and `append_io::commit`.
 pub(crate) trait Disk {
     /// Open and claim the existing file for one writer.
     /// # Errors
@@ -50,17 +50,22 @@ pub(crate) trait Disk {
         file.set_len(start)
     }
 
+    /// Borrow the original handle at its current position for a scan or asset check.
+    fn reader<'a>(&'a mut self, file: &'a mut File) -> impl Read + Seek + 'a {
+        file
+    }
+
     /// Open the named file for reading.
     /// # Errors
     /// Returns the system open error.
-    /// Used by: `append_io::fresh_reader`.
+    /// Used by: `inspect::open_on` and `append_io::fresh_reader`.
     fn open_read(&mut self, path: &Path) -> io::Result<File> {
         File::open(path)
     }
 }
 
 /// Files on the host operating system.
-/// Used by: `append_title` and the tests' stand-ins.
+/// Used by: `open_file`, `append_title` and tests.
 pub(crate) struct LocalDisk;
 impl Disk for LocalDisk {}
 

@@ -1,6 +1,6 @@
-#[cfg(feature = "io-fault-tests")]
-use super::failed;
 use super::{Target, inspect, start};
+#[cfg(feature = "io-fault-tests")]
+use crate::cases::read_disk::ReadDisk;
 use std::fs;
 use verity_record::{
     ActorKind, FieldGroup, FieldValue, InTheWay, create_new, document_fields, open_document,
@@ -135,12 +135,14 @@ fn nested_io_scope_and_uncertain_target_preserve_exact_words() {
         message: message.to_owned(),
     };
     with_io_faults(vec![fail(IoPoint::DirectoryFinish, "outer")], || {
-        with_io_faults(vec![fail(IoPoint::ReadAt(875), "inner")], || {
-            let err = failed("atlas");
-            assert_eq!(err.refusal.cause, InTheWay::System("inner".into()));
+        let err = with_io_faults(Vec::new(), || {
+            crate::inspect::open_on(&mut ReadDisk::At(875, "inner"), &super::fixture("atlas"))
+                .expect_err("inner read")
         });
+        assert_eq!(err.refusal.cause, InTheWay::System("inner".into()));
         let err = create_new(&path, [0; 32], ActorKind::Person, "A", None, start)
             .expect_err("directory interrupted");
+        assert_eq!(err.refusal.cause, InTheWay::System("outer".into()));
         assert_eq!(err.refusal.sentence, "The write may have reached the file.");
         let warning = err
             .report

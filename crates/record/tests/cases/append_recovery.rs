@@ -1,6 +1,7 @@
 //! Observations from a fresh open after failed writes and failed rollback.
 use super::{ATLAS, Folder, PRESENT, append_title, edit};
 use crate::append::append_on;
+use crate::cases::read_disk::ReadDisk;
 use crate::disk::{Disk, LocalDisk};
 use std::fs;
 use std::io::{self, Seek, SeekFrom, Write};
@@ -167,23 +168,62 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
 
 #[test]
 fn failed_recovery_keeps_all_three_errors_and_the_prior_state() {
-    struct BrokenDisk;
-    impl Disk for BrokenDisk {
-        fn write(&mut self, _: &mut fs::File, _: &[u8]) -> io::Result<usize> {
-            Err(io::Error::other("write failed"))
-        }
-        fn truncate(&mut self, _: &fs::File, _: u64) -> io::Result<()> {
-            Err(io::Error::other("truncate failed"))
-        }
-        fn open_read(&mut self, _: &std::path::Path) -> io::Result<fs::File> {
-            Err(io::Error::other("reopen failed"))
-        }
+    check_recovery(true, ("recovery_open", "reopen failed"));
+}
+
+/// Wri 6. Allow exactly the locked inspection. The fresh handle opens but its read fails.
+#[test]
+fn recovery_read_failure_preserves_the_prior_state() {
+    check_recovery(false, ("recovery_read", "recovery read failed"));
+}
+
+/// Opn 1. A read failure on the locked file must stop the write.
+#[test]
+fn locked_inspection_failure_leaves_the_file_unchanged() {
+    let folder = Folder::new("locked-read");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("base");
+    let mut disk = ReadDisk::At(875, "locked read failed");
+    let error = append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("locked read");
+    assert_eq!(error.refusal.name, "file_not_read");
+    assert_eq!(
+        error.refusal.cause,
+        InTheWay::System("locked read failed".into())
+    );
+    assert_eq!(fs::read(path).expect("original"), ATLAS);
+}
+
+struct BrokenDisk {
+    fail_open: bool,
+    reads: ReadDisk,
+}
+impl Disk for BrokenDisk {
+    fn reader<'a>(&'a mut self, file: &'a mut fs::File) -> impl io::Read + Seek + 'a {
+        self.reads.reader(file)
     }
+    fn write(&mut self, _: &mut fs::File, _: &[u8]) -> io::Result<usize> {
+        Err(io::Error::other("write failed"))
+    }
+    fn truncate(&mut self, _: &fs::File, _: u64) -> io::Result<()> {
+        Err(io::Error::other("truncate failed"))
+    }
+    fn open_read(&mut self, path: &std::path::Path) -> io::Result<fs::File> {
+        if self.fail_open {
+            return Err(io::Error::other("reopen failed"));
+        }
+        LocalDisk.open_read(path)
+    }
+}
+
+fn check_recovery(fail_open: bool, third: (&str, &str)) {
     let folder = Folder::new("failed-recovery");
     let path = folder.path();
     fs::write(&path, ATLAS).expect("base");
-    let failure =
-        append_on(&mut BrokenDisk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
+    let mut disk = BrokenDisk {
+        fail_open,
+        reads: ReadDisk::Budget(1_337, "recovery read failed"),
+    };
+    let failure = append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
     let steps: Vec<_> = failure
         .errors
@@ -195,7 +235,7 @@ fn failed_recovery_keeps_all_three_errors_and_the_prior_state() {
         [
             ("write", "write failed"),
             ("rollback_truncate", "truncate failed"),
-            ("recovery_open", "reopen failed"),
+            third,
         ]
     );
     let prior = failure.state.expect("prior state").report;

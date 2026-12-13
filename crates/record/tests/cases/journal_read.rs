@@ -373,18 +373,13 @@ fn newer_form_after_stopped_application_refuses_the_whole_open() {
     assert_eq!(report.state_at.expect("prior state").number, 3);
     assert_eq!(fs::read(path).expect("unchanged"), bytes);
 }
-#[cfg(feature = "io-fault-tests")]
 #[test]
 fn captured_read_error_preserves_system_words_and_the_last_checked_state() {
-    use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
+    use super::read_disk::ReadDisk;
     let path = journal_file("complete-append.verity");
     let before = fs::read(&path).expect("input");
-    let fault = IoFault {
-        point: IoPoint::ReadAt(1500),
-        message: "failed inside saved title".into(),
-    };
-    let failed =
-        with_io_faults(vec![fault], || open_file(&path)).expect_err("captured read failed");
+    let mut disk = ReadDisk::At(1500, "failed inside saved title");
+    let failed = crate::inspect::open_on(&mut disk, &path).expect_err("captured read failed");
     assert_eq!(failed.refusal.name, "file_not_read");
     assert_eq!(
         failed.refusal.cause,
