@@ -1,5 +1,5 @@
 //! Bounded forward replay from an authenticated starting snapshot.
-//! Used by: native callers of `open_file` and the physical journal walker.
+//! Used by: `Replay::apply` and `Progress::apply`.
 mod saved;
 use crate::digest::Fingerprint;
 use crate::grammar::parse_source_name;
@@ -18,12 +18,18 @@ pub(crate) struct History {
     assets: BTreeMap<Identity, Fingerprint>,
 }
 
+/// Identify the row whose final state must be compared with the starting document, including
+/// rows made or removed in this change.
+/// Used by: `GroupFacts::add`.
 fn owner(write: &Write) -> Identity {
     match write {
         Write::Own { id, .. } | Write::List { id, .. } => *id,
         Write::Made(row) | Write::Removed(row) => row.id,
     }
 }
+/// A surviving format that already named an original must still name the same one after the
+/// whole change. Removing the row is allowed.
+/// Used by: `History::apply`.
 fn has_kept_original(before: &Document, after: &Document, id: Identity) -> bool {
     let Some(Own::Format {
         original: Some(original),
@@ -46,6 +52,9 @@ struct GroupFacts {
 }
 
 impl GroupFacts {
+    /// Collect the touched and removed identities for this change. Refuse reused numbers and
+    /// changes to an asset's fingerprint before trying the writes on Document.
+    /// Used by: `saved::decode`.
     fn add(&mut self, write: &Write, verified: &History) -> Result<(), Issue> {
         self.touched.insert(owner(write));
         match write {
@@ -72,6 +81,9 @@ impl GroupFacts {
         }
     }
 
+    /// Except for the whole document, a source must exist before the change and cannot be made
+    /// or removed by it.
+    /// Used by: `saved::decode`.
     fn has_valid_name(&self, value: &crate::FieldValue, before: &Document) -> bool {
         let Some((number, list)) = parse_source_name(value) else {
             return false;
@@ -91,6 +103,9 @@ impl GroupFacts {
 }
 
 impl History {
+    /// Keep the row's kind and any asset fingerprint beyond the lifetime of the row. Its number
+    /// stays spent even after removal.
+    /// Used by: `History::start`, `History::reserve`.
     fn remember(&mut self, row: &verity_document::Row) {
         self.kinds.insert(row.id, ThingKind::of(&row.own));
         self.ceiling = self.ceiling.max(row.id.value());
@@ -98,6 +113,9 @@ impl History {
             self.assets.insert(row.id, fingerprint);
         }
     }
+    /// New rows may arrive in any order. Reject numbers already spent on entry or claimed
+    /// earlier in this change.
+    /// Used by: `GroupFacts::add`.
     fn reserve(&mut self, row: &verity_document::Row, entry_ceiling: u64) -> Result<(), Issue> {
         if row.id.value() <= entry_ceiling || self.kinds.contains_key(&row.id) {
             return Err(RULES);
@@ -105,6 +123,9 @@ impl History {
         self.remember(row);
         Ok(())
     }
+    /// Seed replay from the checked rows and the saved counter so gaps below the counter remain
+    /// unavailable.
+    /// Used by: `Replay::apply`.
     pub(crate) fn start(&mut self, document: &Document) {
         let snapshot = document.snapshot();
         self.ceiling = snapshot.counter;
@@ -113,6 +134,10 @@ impl History {
         }
     }
 
+    /// Check the sources and writes, then replay the whole change. Reject an unchanged result
+    /// or a lost original binding. A valid change with supplied inputs stops replay without
+    /// committing its trial history.
+    /// Used by: `Progress::apply`.
     pub(crate) fn apply(
         &mut self,
         record: &Record<'_>,

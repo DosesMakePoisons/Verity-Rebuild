@@ -18,6 +18,8 @@ pub(crate) struct Record<'a> {
     pub(crate) worked: &'a [FieldValue],
     pub(crate) content: &'a [FieldValue],
 }
+/// Read a record or actor number in the positive range that every reader can represent exactly.
+/// Used by: `parse_record`, `parse_actor`.
 fn parse_positive_number(value: &FieldValue) -> Option<u64> {
     let number = value.whole()?;
     (1..=MAX_NUMBER)
@@ -25,6 +27,9 @@ fn parse_positive_number(value: &FieldValue) -> Option<u64> {
         .then(|| u64::try_from(number).ok())
         .flatten()
 }
+/// Borrow the ten fields of a form-one record only if its numbers, fixed widths, metadata and
+/// content have valid shapes. The caller still has to establish project and chain membership.
+/// Used by: `Source::record`.
 pub(crate) fn parse_record(
     value: &FieldValue,
     check_writes: impl FnOnce(&[FieldValue]) -> bool,
@@ -74,6 +79,9 @@ pub(crate) fn parse_record(
         content,
     })
 }
+/// Require a positive identity, a recognized kind and a legal roll name. Preserve the supplied
+/// spelling.
+/// Used by: `parse_first_actor`, `parse_roll_entry`.
 fn parse_actor(id: &FieldValue, kind: &FieldValue, name: &FieldValue) -> Option<Actor> {
     let name = name.text()?;
     if !is_valid_name(name) {
@@ -85,6 +93,9 @@ fn parse_actor(id: &FieldValue, kind: &FieldValue, name: &FieldValue) -> Option<
         name: name.to_owned(),
     })
 }
+/// Record 1 must introduce actor 1 on its own behalf with no earlier name. Return no actor on a
+/// mismatch.
+/// Used by: `Replay::apply`.
 pub(crate) fn parse_first_actor(record: &Record<'_>) -> Option<Actor> {
     let (1, RecordKind::Roll, [id, kind, FieldValue::Nothing, name]) =
         (record.number, record.kind, record.content)
@@ -94,17 +105,26 @@ pub(crate) fn parse_first_actor(record: &Record<'_>) -> Option<Actor> {
     let actor = parse_actor(id, kind, name)?;
     (record.maker == 1 && actor.identity == 1).then_some(actor)
 }
+/// Read a three-field actor from the snapshot roll so it can be compared with the initial
+/// declaration.
+/// Used by: `restore_document`.
 fn parse_roll_entry(value: &FieldValue) -> Option<Actor> {
     let [id, kind, name] = value.group()? else {
         return None;
     };
     parse_actor(id, kind, name)
 }
+/// A first save has just the project, docket and style, with the last allocated identity at
+/// two. A clean copy may have further rows.
+/// Used by: `restore_document`.
 fn is_initial(document: &Document) -> bool {
     let state = document.snapshot();
     matches!(state.rows.as_slice(),[project,docket,style] if matches!(project.own,Own::Project(_))
         && matches!(docket.own,Own::Docket(_)) && matches!(style.own,Own::Style(_)) && state.counter==2)
 }
+/// Check snapshot 2 against the first actor and time, the saved row order and Document's rules.
+/// Preserve Document's findings even when the snapshot context also fails.
+/// Used by: `Replay::apply`.
 pub(crate) fn restore_document(
     record: &Record<'_>,
     first: &Actor,

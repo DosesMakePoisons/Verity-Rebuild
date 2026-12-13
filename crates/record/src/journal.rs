@@ -1,5 +1,5 @@
 //! Admission and replay of joined records after the starting snapshot.
-//! Used by: the disposable journal proof and its public cases.
+//! Used by: `Replay::change` and `inspect::finish`.
 use crate::RecordRefusal;
 use crate::changes::History;
 use crate::grammar::{RecordKind, SnapshotReason, parse_source_name};
@@ -17,13 +17,13 @@ pub struct AppliedTitle {
     /// Used by: `title_append::check_reopen`.
     pub head: SealedRecord,
     /// Start of the saved part.
-    /// Used by: `tests/cases/journal_read.rs`.
+    /// Used by: `tests/cases/title_vectors.rs`.
     pub offset: u64,
     /// Complete framed extent.
-    /// Used by: `tests/cases/journal_read.rs`.
+    /// Used by: `tests/cases/title_vectors.rs`.
     pub byte_count: u64,
     /// Roll identity that made the change.
-    /// Used by: `tests/cases/journal_read.rs`.
+    /// Used by: `tests/cases/title_vectors.rs`.
     pub actor: u64,
     /// Exact optional time of this change.
     /// Used by: `title_append::check_reopen`.
@@ -44,7 +44,7 @@ pub struct UnsupportedRecord {
     /// Used by: `append::find_unsupported_start`.
     pub offset: u64,
     /// Form-one record kind (one through five).
-    /// Used by: `tests/cases/journal_read.rs`.
+    /// Used by: `Progress::apply`.
     pub kind: u8,
 }
 
@@ -69,6 +69,9 @@ pub(crate) struct Joined<'a> {
     pub(crate) extent: (u64, u64),
 }
 
+/// Enforce the item count, per-item byte limit and unique labels after the physical reader has
+/// checked each label's spelling.
+/// Used by: `History::apply`.
 pub(crate) fn has_valid_given_items(given: &[FieldValue]) -> bool {
     let mut labels = BTreeSet::new();
     given.len() <= MAX_GIVEN_ITEMS
@@ -78,6 +81,9 @@ pub(crate) fn has_valid_given_items(given: &[FieldValue]) -> bool {
         })
 }
 
+/// Require strict source order and reject redundant names. A thing covers its lists and the
+/// whole document must stand alone.
+/// Used by: `History::apply`.
 pub(crate) fn has_normalized_names(worked: &[FieldValue]) -> bool {
     let mut previous = None;
     for value in worked {
@@ -95,6 +101,9 @@ pub(crate) fn has_normalized_names(worked: &[FieldValue]) -> bool {
     true
 }
 
+/// Check a source against the document before the change. A list number must belong to the
+/// named row's kind.
+/// Used by: `GroupFacts::has_valid_name`.
 pub(crate) fn is_known_source(document: &Document, name: &FieldValue) -> bool {
     let Some((number, list)) = parse_source_name(name) else {
         return false;
@@ -110,6 +119,7 @@ pub(crate) fn is_known_source(document: &Document, name: &FieldValue) -> bool {
 }
 
 /// Keep the title evidence from the writes that actually replayed, without replaying twice.
+/// Used by: `Progress::apply`.
 fn applied_title(writes: &[Write]) -> Option<Write> {
     let [
         write @ Write::Own {
@@ -124,6 +134,9 @@ fn applied_title(writes: &[Write]) -> Option<Write> {
     (before.author == after.author && before.language == after.language).then(|| write.clone())
 }
 
+/// Check who may claim the record. A new roll entry may name its own maker. Only an untimed due
+/// or repair snapshot may use maker zero here.
+/// Used by: `Progress::apply`.
 fn is_actor_allowed(record: &Record<'_>, first: &Actor) -> bool {
     match record.kind {
         RecordKind::Roll => {
@@ -143,6 +156,9 @@ fn is_actor_allowed(record: &Record<'_>, first: &Actor) -> bool {
     }
 }
 
+/// Keep Document's refusal when a write does not fit and its ordered findings when the
+/// resulting state is broken.
+/// Used by: `History::apply`, `saved::mismatch`.
 pub(crate) fn replay_issue(error: ReplayError) -> Issue {
     match error {
         ReplayError::Refused(refusal) => (RecordRefusal::DoesNotFit, InTheWay::Document(refusal)),
@@ -151,6 +167,10 @@ pub(crate) fn replay_issue(error: ReplayError) -> Issue {
 }
 
 impl Progress {
+    /// Check the maker when replay is enabled. Return the new revision on success or retain the
+    /// first unsupported record and return no revision. A rejected change carries its reason
+    /// instead.
+    /// Used by: `Replay::change`.
     pub(crate) fn apply(
         &mut self,
         joined: Joined<'_>,

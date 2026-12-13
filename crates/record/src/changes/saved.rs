@@ -21,9 +21,14 @@ struct Occurrence<'a> {
 }
 
 impl Occurrence<'_> {
+    /// Locate a malformed write by its position within the saved change.
+    /// Used by: `Occurrence::own`, `Occurrence::list`, `Decoder::write`.
     fn malformed(&self) -> Issue {
         project::malformed_field(self.index)
     }
+    /// Decode both sides against the owner's kind. An unknown owner or invalid field prevents
+    /// construction of a typed write.
+    /// Used by: `Decoder::write`.
     fn own(
         self,
         id: Identity,
@@ -37,6 +42,9 @@ impl Occurrence<'_> {
             new: project::saved_own(self.index, kind, new, self.mode)?,
         })
     }
+    /// Require a known owner, representable slot and position, and two runs of the right member
+    /// type. Leave the fit at that position to Document.
+    /// Used by: `Decoder::write`.
     fn list(
         self,
         id: Identity,
@@ -68,12 +76,17 @@ impl Occurrence<'_> {
 }
 
 impl Decoder<'_> {
+    /// Prefer declarations in this change to the kinds retained from earlier accepted changes.
+    /// Used by: `Decoder::write`.
     fn kind(&self, owner: Identity) -> Option<ThingKind> {
         self.local
             .get(&owner)
             .or_else(|| self.known.kinds.get(&owner))
             .copied()
     }
+    /// Translate one saved write and retain any row declaration for subsequent writes in this
+    /// record. Return the occurrence's problem if its shape cannot be assigned to the owner.
+    /// Used by: `decode`.
     fn write(&mut self, at: Occurrence<'_>, item: &FieldValue) -> Result<Write, Issue> {
         match item.group().ok_or_else(|| at.malformed())? {
             [FieldValue::Whole(1), saved_row] => {
@@ -100,6 +113,7 @@ impl Decoder<'_> {
     }
 }
 /// The physical grammar already proved an allocated shape. A different owner kind fails Rec 4.
+/// Used by: `decode`.
 fn mismatch(item: &FieldValue) -> Issue {
     let Some([FieldValue::Whole(3 | 4), owner, ..]) = item.group() else {
         return WORKING;
@@ -110,7 +124,9 @@ fn mismatch(item: &FieldValue) -> Issue {
     replay_issue(ReplayError::Refused(Refusal::DoesNotFit(id)))
 }
 
-/// Rec 5 applies to the saved sides, even if the owner never existed.
+/// Rec 5 joins adjacent own writes on one row and touching edits on one list. Test the saved
+/// sides even when the owner never existed.
+/// Used by: `is_normal_form`.
 fn is_joinable_pair(left: &FieldValue, right: &FieldValue) -> bool {
     match (left.group(), right.group()) {
         (Some([Whole(3), id, ..]), Some([Whole(3), other, ..])) => id == other,
@@ -130,6 +146,7 @@ fn is_joinable_pair(left: &FieldValue, right: &FieldValue) -> bool {
 }
 
 /// Opn 11. Neither a redundant write nor a joinable pair is in normal form.
+/// Used by: `decode`.
 fn is_normal_form(items: &[FieldValue]) -> bool {
     !items.is_empty()
         && items.iter().all(|item| match item.group() {
@@ -141,7 +158,10 @@ fn is_normal_form(items: &[FieldValue]) -> bool {
             .any(|pair| matches!(pair, [left, right] if is_joinable_pair(left, right)))
 }
 
-/// Decode only the record being applied. A skipped record cannot declare an owner's kind.
+/// Collect writes and provisional identities for one record. Check rules across the entire
+/// group before reporting a mismatched owner or an unsupported field. Only the caller can
+/// accept the resulting history.
+/// Used by: `History::apply`.
 pub(super) fn decode(
     known: &History,
     record: &Record<'_>,
