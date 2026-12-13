@@ -126,8 +126,9 @@ fn full_row_arity_and_deferred_slots_have_distinct_errors() {
     ));
 }
 
+/// Opn 1 and Wri 6. A read failure on another disk must leave the save warning intact.
 #[test]
-fn nested_io_scope_and_uncertain_target_preserve_exact_words() {
+fn independent_disks_preserve_the_read_error_and_the_save_warning() {
     let dir = Folder::new("recovery");
     let path = dir.0.join("new");
     let start = start();

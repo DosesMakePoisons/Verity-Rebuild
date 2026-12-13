@@ -202,3 +202,21 @@ fn uncertain_save_keeps_the_reopen_error_and_original_bytes() {
     assert!(!warning.contains("The complete intended save was verified."));
     assert_eq!(fs::read(path).expect("preserved"), ATLAS);
 }
+
+/// Opn 2. Ignore a marker before the start and a marker cut by the captured end.
+#[test]
+fn marker_search_respects_the_offset_and_extent() {
+    use crate::wire::{MARKER, next_marker};
+    let mut bytes = MARKER.to_vec();
+    bytes.extend([0; 3]);
+    let second = u64::try_from(bytes.len()).expect("second marker");
+    bytes.extend(MARKER);
+    let end = u64::try_from(bytes.len()).expect("captured end");
+    let mut file = std::io::Cursor::new(bytes);
+    let cut = end.checked_sub(1).expect("partial marker");
+    assert_eq!(
+        next_marker(&mut file, 1, end).expect("second marker"),
+        second
+    );
+    assert_eq!(next_marker(&mut file, 1, cut).expect("cut marker"), cut);
+}

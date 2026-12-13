@@ -55,7 +55,7 @@ impl Disk for SaveDisk {
     }
 }
 
-fn interrupted_create(path: &Path, mut disk: SaveDisk) -> verity_record::RecordError {
+fn interrupted_create(path: &Path, mut disk: impl Disk) -> verity_record::RecordError {
     let input = NewProject {
         project: project(),
         actor_kind: ActorKind::Person,
@@ -233,6 +233,10 @@ fn an_unreadable_target_cannot_prove_rollback() {
             warning.contains("The complete intended save was verified."),
             present
         );
+        let names = fs::read_dir(&folder.0)
+            .expect("after ambiguous link")
+            .count();
+        assert_eq!(names, usize::from(present), "staging name survived");
         if present {
             assert_eq!(fs::read(&path).expect("published bytes"), ATLAS);
         }
@@ -286,4 +290,44 @@ fn read_budget_includes_the_last_permitted_byte() {
         failure.refusal.cause,
         InTheWay::System("builder disk fault".into())
     );
+}
+
+/// Wri 3. Even a lower-level link must fail when the destination is already owned.
+#[cfg(any(windows, target_os = "linux"))]
+#[test]
+fn a_link_cannot_claim_an_existing_target() {
+    let folder = Folder::new("existing");
+    let path = folder.path();
+    fs::write(&path, b"winner").expect("original target");
+    let staged = LocalDisk.stage(&path).expect("stage");
+    LocalDisk.link(&staged, &path).expect_err("occupied target");
+    drop(staged);
+    assert_eq!(fs::read(path).expect("preserved target"), b"winner");
+    assert_eq!(fs::read_dir(&folder.0).expect("remaining names").count(), 1);
+}
+
+/// Wri 6. Preserve both the name collision and the failure to confirm cleanup.
+#[test]
+fn a_collision_preserves_cleanup_evidence() {
+    struct Collision;
+    impl Disk for Collision {
+        fn link(&mut self, _: &Temporary, _: &Path) -> io::Result<()> {
+            Err(io::ErrorKind::AlreadyExists.into())
+        }
+
+        fn confirm(&mut self, _: Cleanup) -> io::Result<()> {
+            Err(io::Error::other("cleanup interrupted"))
+        }
+    }
+    let folder = Folder::new("collision");
+    let path = folder.path();
+    fs::write(&path, b"winner").expect("original target");
+    let failure = interrupted_create(&path, Collision);
+    assert_eq!(failure.refusal.name, "file_exists");
+    let report = failure.report.expect("cleanup evidence");
+    assert_eq!(
+        report.warning.as_deref(),
+        Some("Temporary file cleanup could not be confirmed. cleanup interrupted")
+    );
+    assert_eq!(fs::read(path).expect("winner"), b"winner");
 }

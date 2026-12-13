@@ -171,7 +171,7 @@ fn failed_recovery_keeps_all_three_errors_and_the_prior_state() {
     check_recovery(true, ("recovery_open", "reopen failed"));
 }
 
-/// Wri 6. Allow exactly the locked inspection. The fresh handle opens but its read fails.
+/// Wri 6. Fail the first read after the recovery open, regardless of the locked scan size.
 #[test]
 fn recovery_read_failure_preserves_the_prior_state() {
     check_recovery(false, ("recovery_read", "recovery read failed"));
@@ -211,7 +211,9 @@ impl Disk for BrokenDisk {
         if self.fail_open {
             return Err(io::Error::other("reopen failed"));
         }
-        LocalDisk.open_read(path)
+        let file = LocalDisk.open_read(path)?;
+        self.reads = ReadDisk::Budget(0, "recovery read failed");
+        Ok(file)
     }
 }
 
@@ -221,7 +223,7 @@ fn check_recovery(fail_open: bool, third: (&str, &str)) {
     fs::write(&path, ATLAS).expect("base");
     let mut disk = BrokenDisk {
         fail_open,
-        reads: ReadDisk::Budget(1_337, "recovery read failed"),
+        reads: ReadDisk::Budget(u64::MAX, "locked read failed"),
     };
     let failure = append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");

@@ -61,6 +61,7 @@ fn zero_write_does_not_claim_any_more_bytes() {
     assert_eq!(count, 2);
 }
 
+/// Wri 6. An invalid count must not extend the range eligible for rollback.
 #[test]
 fn an_impossible_write_count_cannot_claim_foreign_bytes() {
     let mut count = 2;
