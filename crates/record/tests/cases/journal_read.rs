@@ -12,10 +12,7 @@ use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{Coverage, InTheWay, Inspection, Position, fingerprint, open_file};
 
 fn fixtures() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests")
-}
-fn journal_file(name: &str) -> PathBuf {
-    fixtures().join("journal_fixtures").join(name)
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
 }
 fn checked(path: &Path) -> Inspection {
     let before = fs::read(path).expect("closed input");
@@ -49,7 +46,7 @@ fn base_faults_and_version_refusals_preserve_first_file_evidence() {
     assert_eq!(Some(base.starting_snapshot), first.report.state_at);
     assert!(base.last_change.is_none() && base.unsupported.is_none());
     for name in ["empty", "cut-head", "layout-seven", "form-nineteen"] {
-        let path = fixtures().join("fixtures").join(format!("{name}.bin"));
+        let path = fixtures().join(format!("{name}.bin"));
         let before = fs::read(&path).expect("fixture");
         let first = open_file(&path).expect_err("first open failed");
         let repeated = open_file(&path).expect_err("repeat open failed");
@@ -85,7 +82,7 @@ const TITLE_CASES: [TitleCase; 3] = [
 #[test]
 fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
     for (name, title, time, end, seal) in TITLE_CASES {
-        let path = journal_file(name);
+        let path = fixtures().join(name);
         let view = checked(&path);
         let first = open_file(&path).expect("repeat open");
         let report = &view.report;
@@ -129,7 +126,7 @@ fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
 }
 #[test]
 fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
-    let view = checked(&journal_file("earlier-mismatch-and-successor.bin"));
+    let view = checked(&fixtures().join("earlier-mismatch-and-successor.bin"));
     let report = &view.report;
     let (f, rest) = report.findings.split_first().expect("fit finding");
     assert!(rest.is_empty());
@@ -188,7 +185,7 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
             "Cafe\u{301} · 東京 🧭",
         ),
     ] {
-        let view = checked(&journal_file(name));
+        let view = checked(&fixtures().join(name));
         let report = &view.report;
         let [f] = report.findings.as_slice() else {
             unreachable!("one damaged extent")
@@ -217,7 +214,7 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
 }
 #[test]
 fn two_writes_fail_together_and_later_parts_still_join() {
-    let view = checked(&journal_file("atomic-misfit.verity"));
+    let view = checked(&fixtures().join("atomic-misfit.verity"));
     let report = &view.report;
     assert_eq!((report.captured_len, report.verified_end), (2683, 2683));
     stopped(report, 1726, Some(4));
@@ -236,7 +233,7 @@ fn two_writes_fail_together_and_later_parts_still_join() {
 }
 #[test]
 fn wrong_predecessor_is_a_zero_byte_break_before_record_three() {
-    let view = checked(&fixtures().join("native_file/fixtures/wrong-predecessor.bin"));
+    let view = checked(&fixtures().join("wrong-predecessor.bin"));
     let report = &view.report;
     let [f] = report.findings.as_slice() else {
         unreachable!("one break")
@@ -256,16 +253,12 @@ fn wrong_predecessor_is_a_zero_byte_break_before_record_three() {
 fn asset_reader_uses_the_original_handle_after_the_path_changes() {
     let dir = Folder::new("journal-asset");
     let path = dir.path();
-    fs::copy(
-        fixtures().join("native_file/fixtures/copy-fallback.bin"),
-        &path,
-    )
-    .expect("private copy");
+    fs::copy(fixtures().join("copy-fallback.bin"), &path).expect("private copy");
     let mut view = checked(&path);
     let moved = dir.0.join("original");
     fs::rename(&path, &moved).expect("rename existing opened file");
     fs::write(&path, ATLAS).expect("different project at the original path");
-    let payload = include_bytes!("../native_file/fixtures/original-payload.bin");
+    let payload = include_bytes!("../fixtures/original-payload.bin");
     let mut got = Vec::new();
     view.asset_bytes(fingerprint(payload))
         .expect("original asset")
@@ -358,7 +351,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
 #[test]
 fn newer_form_after_stopped_application_refuses_the_whole_open() {
     let dir = Folder::new("journal-newer");
-    let mut bytes = fs::read(journal_file("atomic-misfit.verity")).expect("unsupported group");
+    let mut bytes = fs::read(fixtures().join("atomic-misfit.verity")).expect("unsupported group");
     bytes.extend(super::edit_record(19));
     let path = dir.path();
     fs::write(&path, &bytes).expect("closed input");
@@ -380,7 +373,7 @@ fn newer_form_after_stopped_application_refuses_the_whole_open() {
 #[test]
 fn captured_read_error_preserves_system_words_and_the_last_checked_state() {
     use super::read_disk::ReadDisk;
-    let path = journal_file("complete-append.verity");
+    let path = fixtures().join("complete-append.verity");
     let before = fs::read(&path).expect("input");
     let mut disk = ReadDisk::At(1500, "failed inside saved title");
     let failed = crate::inspect::open_on(&mut disk, &path).expect_err("captured read failed");

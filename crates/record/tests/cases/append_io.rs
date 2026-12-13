@@ -94,7 +94,7 @@ fn checked(path: &Path) -> Box<CheckedState> {
 fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
     let fixture = fixture_folder(
         "identity",
-        include_bytes!("../journal_fixtures/complete-append.verity"),
+        include_bytes!("../fixtures/complete-append.verity"),
     );
     let file = open_locked(&fixture.path()).expect("exclusive claim");
     let mut state = checked(&fixture.path());

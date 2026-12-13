@@ -25,7 +25,7 @@ pub(super) fn with_fixture(
     check: impl FnOnce(&Path) -> io::Result<()>,
 ) -> io::Result<()> {
     let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/native_file/fixtures")
+        .join("tests/fixtures")
         .join(format!("{name}.bin"));
     let bytes = fs::read(source)?;
     with_target(name, |path| {

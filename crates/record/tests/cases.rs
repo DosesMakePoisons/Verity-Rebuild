@@ -23,9 +23,11 @@ use verity_record::{
     open_document, open_file,
 };
 
-const ATLAS: &[u8] = include_bytes!("atlas.bin");
+const ATLAS: &[u8] = include_bytes!("fixtures/atlas.bin");
 #[path = "cases/folder.rs"]
 mod folder;
+#[path = "cases/manifest.rs"]
+mod manifest;
 pub(crate) use folder::Folder;
 
 fn start() -> ProjectStart {

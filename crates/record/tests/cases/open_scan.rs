@@ -224,7 +224,7 @@ fn non_records_end_ranges_but_allow_later_record_neighbors() {
 #[test]
 fn replay_can_pass_damage_without_verifying_the_gap() {
     use verity_record::Coverage;
-    let original = include_bytes!("../journal_fixtures/complete-append.verity");
+    let original = include_bytes!("../fixtures/complete-append.verity");
     let folder = Folder::new("replay-after-gap");
     let path = folder.path();
     let mut asset = part(3, b"picture", fingerprint(b"picture"));
@@ -291,7 +291,7 @@ fn cuts_on_each_side_of_the_first_seal() {
 /// Opn 2 and 4: a bad metadata part can contain a sound record. An opaque part hides it.
 #[test]
 fn only_rejected_parts_are_searched_for_nested_records() {
-    let original = include_bytes!("../journal_fixtures/complete-append.verity");
+    let original = include_bytes!("../fixtures/complete-append.verity");
     let title = &original[ATLAS.len()..];
     let folder = Folder::new("nested-record");
     let path = folder.path();
@@ -324,7 +324,7 @@ fn only_rejected_parts_are_searched_for_nested_records() {
 /// Ruling 1 preserves Opn 5 and Opn 6 stops. A damaged stretch cannot excuse a wrong seal.
 #[test]
 fn a_gap_before_a_break_does_not_hide_the_break() {
-    let broken = include_bytes!("../native_file/fixtures/wrong-predecessor.bin");
+    let broken = include_bytes!("../fixtures/wrong-predecessor.bin");
     let folder = Folder::new("gap-then-break");
     let path = folder.path();
     fs::write(&path, [ATLAS, b"gap", &broken[ATLAS.len()..]].concat()).expect("write wrong seal");
@@ -341,7 +341,7 @@ fn a_gap_before_a_break_does_not_hide_the_break() {
 #[test]
 fn replay_after_a_gap_does_not_authorize_append() {
     use verity_record::{TitleEdit, append_title};
-    let original = include_bytes!("../journal_fixtures/complete-append.verity");
+    let original = include_bytes!("../fixtures/complete-append.verity");
     let bytes = [ATLAS, b"gap", &original[ATLAS.len()..]].concat();
     let folder = Folder::new("gap-before-append");
     let path = folder.path();

@@ -30,7 +30,7 @@ fn created_atlas_matches_the_frozen_file_and_opens_at_its_snapshot() -> io::Resu
         assert_eq!(made.project, project);
         assert_eq!(made.byte_len, 1337);
         assert_eq!((made.head.number, made.head.seal), (2, digest(ATLAS_HEAD)?));
-        let bytes = include_bytes!("fixtures/atlas.bin");
+        let bytes = include_bytes!("../fixtures/atlas.bin");
         assert_eq!(fs::read(path)?.as_slice(), bytes);
         let file = checked(path)?;
         assert_eq!(file.project, project);

@@ -33,12 +33,12 @@ fn edit(title: &str, time: Option<i64>) -> TitleEdit {
 const PRESENT: (&str, Option<i64>, &[u8]) = (
     "Atlas revised",
     Some(1_796_904_003),
-    include_bytes!("../journal_fixtures/complete-append.verity"),
+    include_bytes!("../fixtures/complete-append.verity"),
 );
 const ABSENT: (&str, Option<i64>, &[u8]) = (
     "Tide\tA\u{030a} 🧭",
     None,
-    include_bytes!("../journal_fixtures/writer-absent-time.verity"),
+    include_bytes!("../fixtures/writer-absent-time.verity"),
 );
 
 fn child(mode: &str, path: &Path, sample: &str) {
@@ -299,7 +299,7 @@ fn recovered_header_still_requires_consent_before_a_title_change() {
 fn missing_picture_alone_keeps_the_starting_file_boundary() -> Result<(), &'static str> {
     let folder = Folder::new("missing-picture");
     let path = folder.path();
-    let bytes = include_bytes!("../native_file/fixtures/copy-missing.bin");
+    let bytes = include_bytes!("../fixtures/copy-missing.bin");
     fs::write(&path, bytes).expect("missing picture");
     let outcome = append_title(&path, edit("Revised", None)).expect("no word owed");
     let AppendOutcome::InspectionOnly { reason, state } = outcome else {
@@ -320,7 +320,7 @@ fn missing_picture_alone_keeps_the_starting_file_boundary() -> Result<(), &'stat
 fn missing_picture_and_a_cut_still_require_the_authors_word() {
     let folder = Folder::new("picture-and-cut");
     let path = folder.path();
-    let mut bytes = include_bytes!("../native_file/fixtures/copy-missing.bin").to_vec();
+    let mut bytes = include_bytes!("../fixtures/copy-missing.bin").to_vec();
     bytes.push(0x89);
     fs::write(&path, &bytes).expect("missing picture and a cut");
     let failure = append_title(&path, edit("Revised", None)).expect_err("damage");

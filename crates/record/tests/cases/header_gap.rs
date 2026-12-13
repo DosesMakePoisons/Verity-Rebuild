@@ -33,7 +33,7 @@ fn absent_or_damaged_header_keeps_a_later_title_inspection_only() {
     use verity_record::{AppendOutcome, Coverage, NotYetBuilt, Position, TitleEdit, append_title};
     let dir = super::Folder::new("header-title");
     let path = dir.path();
-    let original = include_bytes!("../journal_fixtures/complete-append.verity");
+    let original = include_bytes!("../fixtures/complete-append.verity");
     let mut broken = original.to_vec();
     broken[0] ^= 1;
     for (bytes, offset, length) in [(&broken[..], 1337, 132), (&original[132..], 1205, 0)] {

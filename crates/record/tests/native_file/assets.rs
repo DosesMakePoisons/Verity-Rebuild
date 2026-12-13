@@ -97,7 +97,7 @@ fn corrupt_latest_copy_falls_back_to_the_complete_earlier_payload() -> io::Resul
         assert!(file.report.warning.is_none());
         assert_eq!(
             read_asset(&mut file, ORIGINAL)?.as_slice(),
-            include_bytes!("fixtures/original-payload.bin")
+            include_bytes!("../fixtures/original-payload.bin")
         );
         Ok(())
     })
@@ -131,7 +131,7 @@ fn has_missing_finding(report: &Report, fingerprint: [u8; 32]) -> bool {
 fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Result<()> {
     super::support::with_target("ordered-lookup", |path| {
         let bytes = [
-            include_bytes!("fixtures/copy-all-corrupt.bin").as_slice(),
+            include_bytes!("../fixtures/copy-all-corrupt.bin").as_slice(),
             &[0],
         ]
         .concat();

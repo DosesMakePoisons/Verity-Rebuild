@@ -6,7 +6,7 @@ use super::{
 use verity_document::Document;
 use verity_record::{Coverage, InTheWay, open_file};
 
-const THIRD: &[u8] = include_bytes!("../journal_fixtures/complete-append.verity");
+const THIRD: &[u8] = include_bytes!("../fixtures/complete-append.verity");
 
 fn edit(number: i64, prefix: &[u8], before: &str, after: &str) -> Vec<u8> {
     let own = |s: &str| {
