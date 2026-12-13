@@ -1,6 +1,7 @@
 //! Record numbers around missing asset bytes, both at open and on demand (Opn 8, Ast 2).
 //! Used by: the public Change replay tests.
 use super::{ATLAS, Folder, Group, Whole, asset, change, fingerprint, part, row};
+use crate::cases::table::Table;
 use std::{fs, io::Read};
 use verity_record::{Coverage, FileFinding, FileRefusal, InTheWay, Inspection, open_file};
 
@@ -82,7 +83,8 @@ fn absent_payload_at_eof_names_the_last_record_at_open_and_lookup() {
 }
 
 #[test] // Ast 2, Opn 8
-fn corrupt_payload_uses_the_records_on_either_side_of_the_asset_run() {
+fn corrupt_payload_uses_the_records_on_either_side_of_the_asset_run() -> Result<(), String> {
+    let mut table = Table::default();
     let history = with_asset_row();
     let corrupt = corrupt_copy();
     let other = part(3, b"verified picture", fingerprint(b"verified picture"));
@@ -92,10 +94,13 @@ fn corrupt_payload_uses_the_records_on_either_side_of_the_asset_run() {
         (1337, (Some(2), Some(3))),
         (history.len(), (Some(3), None)),
     ] {
-        let (prefix, suffix) = history.split_at(offset);
-        let bytes = [prefix, &corrupt, &other, suffix].concat();
-        check_change(&bytes, &missing(offset, corrupt.len(), neighbors));
+        table.check(format!("asset offset {offset}"), || {
+            let (prefix, suffix) = history.split_at(offset);
+            let bytes = [prefix, &corrupt, &other, suffix].concat();
+            check_change(&bytes, &missing(offset, corrupt.len(), neighbors));
+        });
     }
+    table.finish()
 }
 
 #[test] // Ast 2

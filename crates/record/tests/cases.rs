@@ -8,6 +8,7 @@
     clippy::indexing_slicing,
     reason = "Offsets below pin published Atlas byte positions and fail on changed output."
 )]
+use crate::cases::table::Table;
 use std::{
     fs,
     io::{Read, Write},
@@ -139,7 +140,8 @@ fn hex(bytes: &[u8]) -> String {
     result
 }
 #[test] // Sea 4
-fn published_sha_vectors() {
+fn published_sha_vectors() -> Result<(), String> {
+    let mut table = Table::default();
     let bytes: Vec<u8> = (0..65).collect();
     for (n, hash) in [
         (
@@ -167,9 +169,12 @@ fn published_sha_vectors() {
             "4bfd2c8b6f1eec7a2afeb48b934ee4b2694182027e6d0fc075074f2fabb31781",
         ),
     ] {
-        assert_eq!(hex(&fingerprint(&bytes[..n])), hash);
+        table.check(format!("SHA input {n} bytes"), || {
+            assert_eq!(hex(&fingerprint(&bytes[..n])), hash);
+        });
     }
     assert_eq!(fingerprint(&ATLAS[153..347]).as_slice(), &ATLAS[347..379]);
+    table.finish()
 }
 #[test] // Snp 3, Wri 3
 fn create_matches_every_byte_and_preserves_other_names() {
@@ -353,46 +358,36 @@ fn seven_kinds_keep_links_members_and_spent_holes() {
     ));
 }
 
-#[path = "cases/storage_faults.rs"]
-mod storage_faults;
-
-#[path = "cases/read_disk.rs"]
-mod read_disk;
-
-#[path = "cases/physical.rs"]
-mod physical;
-
-mod native_file;
-
+#[path = "cases/chain.rs"]
+mod chain;
+#[path = "cases/change_replay.rs"]
+mod change_replay;
 mod deep_cases;
 #[path = "cases/eof_regression.rs"]
 mod eof_regression;
 mod foundation;
 #[path = "cases/header_gap.rs"]
 mod header_gap;
-#[path = "cases/record_spelling.rs"]
-mod record_spelling;
-
 #[path = "cases/journal_read.rs"]
 mod journal_read;
-#[path = "cases/snapshot_domain.rs"]
-mod snapshot_domain;
-
-#[path = "cases/title_append.rs"]
-mod title_append;
-
+mod native_file;
 #[path = "cases/open_scan.rs"]
 mod open_scan;
+#[path = "cases/physical.rs"]
+mod physical;
 #[path = "cases/post_coverage.rs"]
 mod post_coverage;
-#[path = "cases/review_cases.rs"]
-mod review_cases;
-
-#[path = "cases/change_replay.rs"]
-mod change_replay;
-
+#[path = "cases/read_disk.rs"]
+mod read_disk;
+#[path = "cases/record_spelling.rs"]
+mod record_spelling;
 #[path = "cases/refusals.rs"]
 mod refusals;
-
-#[path = "cases/chain.rs"]
-mod chain;
+#[path = "cases/review_cases.rs"]
+mod review_cases;
+#[path = "cases/snapshot_domain.rs"]
+mod snapshot_domain;
+#[path = "cases/storage_faults.rs"]
+mod storage_faults;
+#[path = "cases/title_append.rs"]
+mod title_append;

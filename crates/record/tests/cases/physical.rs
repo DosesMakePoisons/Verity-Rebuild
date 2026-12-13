@@ -1,5 +1,6 @@
 //! Physical header presence and form-one grammar checks through the read-only API.
 use super::{ATLAS, Folder, edit_record, field, part, project};
+use crate::cases::table::Table;
 use FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use std::fs;
 use verity_record::{Coverage, FieldValue, Position, fingerprint, open_file};
@@ -50,24 +51,30 @@ fn missing_header_reopens_joined_records_with_a_warning() {
     assert_eq!(fs::read(&path).expect("unchanged"), records);
 }
 #[test] // Fil 3, Opn 2
-fn opaque_first_part_and_damaged_header_have_distinct_extents() {
+fn opaque_first_part_and_damaged_header_have_distinct_extents() -> Result<(), String> {
+    let mut table = Table::default();
     let dir = Folder::new("opaque-header");
     let path = dir.path();
     let opaque = part(99, b"opaque", fingerprint(b"opaque"));
-    for (file, length) in [(opaque, 0), (vec![0xaa, 0xbb], 2), (vec![], 0)] {
-        fs::write(&path, &file).expect("write fixture");
-        let failure = open_file(&path).expect_err("no project");
-        assert_eq!(failure.refusal.name, "not_a_save");
-        let report = failure.report.expect("report");
-        let [f] = report.findings.as_slice() else {
-            unreachable!("one header finding")
-        };
-        assert_eq!(
-            (f.refusal.name, f.offset, f.byte_count),
-            ("header_unsound", 0, length)
-        );
-        assert!(report.warning.is_some());
-    }
+    table.numbered(
+        "opaque prefix",
+        [(opaque, 0), (vec![0xaa, 0xbb], 2), (vec![], 0)],
+        |(file, length)| {
+            fs::write(&path, &file).expect("write fixture");
+            let failure = open_file(&path).expect_err("no project");
+            assert_eq!(failure.refusal.name, "not_a_save");
+            let report = failure.report.expect("report");
+            let [f] = report.findings.as_slice() else {
+                unreachable!("one header finding")
+            };
+            assert_eq!(
+                (f.refusal.name, f.offset, f.byte_count),
+                ("header_unsound", 0, length)
+            );
+            assert!(report.warning.is_some());
+        },
+    );
+    table.finish()
 }
 fn check_unsound(tail: &[u8]) {
     let dir = Folder::new("grammar");
@@ -118,7 +125,8 @@ fn malformed_write(write: FieldValue) -> Vec<u8> {
     third(3, writes(vec![write]), List(vec![]), List(vec![]))
 }
 #[test] // Rec 1, Opn 5
-fn later_records_check_content_before_joining() {
+fn later_records_check_content_before_joining() -> Result<(), String> {
+    let mut table = Table::default();
     let blank = || List(vec![]);
     let malformed = [
         third(
@@ -164,9 +172,10 @@ fn later_records_check_content_before_joining() {
             blank(),
         ),
     ];
-    for tail in malformed {
+    table.numbered("malformed tail", malformed, |tail| {
         check_unsound(&tail);
-    }
+    });
+    table.finish()
 }
 
 #[test] // Rec 3, Opn 5
@@ -242,7 +251,8 @@ fn fil_1_empty_opaque_part_fits_exactly_at_end_of_file() {
 
 /// Rec 5 and ruling 4. A non-normal pair fails before the missing owner is consulted.
 #[test]
-fn list_neighbors_touch_at_both_endpoints_before_owner_fit() {
+fn list_neighbors_touch_at_both_endpoints_before_owner_fit() -> Result<(), String> {
+    let mut table = Table::default();
     let dir = Folder::new("splice-bounds");
     let path = dir.path();
     let edit = |id, list, place, old, new| {
@@ -274,27 +284,30 @@ fn list_neighbors_touch_at_both_endpoints_before_owner_fit() {
             rules,
         ),
     ] {
-        let tail = third(
-            3,
-            writes(vec![first.clone(), second]),
-            List(vec![]),
-            List(worked),
-        );
-        let bytes = [ATLAS, &tail].concat();
-        fs::write(&path, &bytes).expect("write saved pair");
-        let view = open_file(&path).expect("initial snapshot");
-        let r = view.report;
-        assert_eq!(r.last_joined.expect("joined").number, 3, "{label}");
-        assert_eq!(r.state_at, Some(view.starting_snapshot), "{label}");
-        assert_eq!(r.verified_end, r.captured_len, "{label}");
-        assert_eq!(
-            r.findings
-                .iter()
-                .map(|f| f.refusal.name)
-                .collect::<Vec<_>>(),
-            [expected],
-            "{label}"
-        );
-        assert_eq!(fs::read(&path).expect("unchanged"), bytes, "{label}");
+        table.check(label, || {
+            let tail = third(
+                3,
+                writes(vec![first.clone(), second]),
+                List(vec![]),
+                List(worked),
+            );
+            let bytes = [ATLAS, &tail].concat();
+            fs::write(&path, &bytes).expect("write saved pair");
+            let view = open_file(&path).expect("initial snapshot");
+            let r = view.report;
+            assert_eq!(r.last_joined.expect("joined").number, 3, "{label}");
+            assert_eq!(r.state_at, Some(view.starting_snapshot), "{label}");
+            assert_eq!(r.verified_end, r.captured_len, "{label}");
+            assert_eq!(
+                r.findings
+                    .iter()
+                    .map(|f| f.refusal.name)
+                    .collect::<Vec<_>>(),
+                [expected],
+                "{label}"
+            );
+            assert_eq!(fs::read(&path).expect("unchanged"), bytes, "{label}");
+        });
     }
+    table.finish()
 }
