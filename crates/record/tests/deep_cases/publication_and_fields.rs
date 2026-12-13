@@ -1,29 +1,32 @@
 use super::{Target, inspect, start};
-#[cfg(feature = "io-fault-tests")]
 use crate::cases::read_disk::ReadDisk;
+use crate::cases::storage_faults::SaveDisk;
+use crate::write::{NewProject, create_on};
 use std::fs;
 use verity_record::{
     ActorKind, FieldGroup, FieldValue, InTheWay, create_new, document_fields, open_document,
 };
 
-#[cfg(feature = "io-fault-tests")]
 #[test]
 fn uncertain_publication_preserves_an_existing_different_revision() {
-    use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
     let dir = Target::new("other-target");
     let path = dir.0.join("project.verity");
     let project = [0; 32];
     create_new(&path, project, ActorKind::Person, "A", None, start()).expect("existing project");
     let original = fs::read(&path).expect("published file");
-    let init = start();
-    let faults = [IoPoint::BeforeWrite, IoPoint::RollbackFinish].map(|point| IoFault {
-        point,
-        message: "failed".into(),
-    });
-    let failure = with_io_faults(Vec::from(faults), || {
-        create_new(&path, project, ActorKind::Person, "B", None, init)
-    })
-    .expect_err("rollback could not be confirmed");
+    let mut disk = SaveDisk {
+        write: Some("failed"),
+        confirm: Some("failed"),
+        ..SaveDisk::default()
+    };
+    let input = NewProject {
+        project,
+        actor_kind: ActorKind::Person,
+        actor_name: "B",
+        time: None,
+        start: start(),
+    };
+    let failure = create_on(&mut disk, &path, input).expect_err("rollback could not be confirmed");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
     let warning = failure
         .report
@@ -123,32 +126,32 @@ fn full_row_arity_and_deferred_slots_have_distinct_errors() {
     ));
 }
 
-#[cfg(feature = "io-fault-tests")]
 #[test]
 fn nested_io_scope_and_uncertain_target_preserve_exact_words() {
-    use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
     let dir = Target::new("recovery");
     let path = dir.0.join("new");
     let start = start();
-    let fail = |point, message: &str| IoFault {
-        point,
-        message: message.to_owned(),
+    let mut outer = SaveDisk {
+        confirm: Some("outer"),
+        ..SaveDisk::default()
     };
-    with_io_faults(vec![fail(IoPoint::DirectoryFinish, "outer")], || {
-        let err = with_io_faults(Vec::new(), || {
-            crate::inspect::open_on(&mut ReadDisk::At(875, "inner"), &super::fixture("atlas"))
-                .expect_err("inner read")
-        });
-        assert_eq!(err.refusal.cause, InTheWay::System("inner".into()));
-        let err = create_new(&path, [0; 32], ActorKind::Person, "A", None, start)
-            .expect_err("directory interrupted");
-        assert_eq!(err.refusal.cause, InTheWay::System("outer".into()));
-        assert_eq!(err.refusal.sentence, "The write may have reached the file.");
-        let warning = err
-            .report
-            .expect("verification report")
-            .warning
-            .expect("warning");
-        assert!(warning.contains("The complete intended save was verified."));
-    });
+    let err = crate::inspect::open_on(&mut ReadDisk::At(875, "inner"), &super::fixture("atlas"))
+        .expect_err("inner read");
+    assert_eq!(err.refusal.cause, InTheWay::System("inner".into()));
+    let input = NewProject {
+        project: [0; 32],
+        actor_kind: ActorKind::Person,
+        actor_name: "A",
+        time: None,
+        start,
+    };
+    let err = create_on(&mut outer, &path, input).expect_err("directory interrupted");
+    assert_eq!(err.refusal.cause, InTheWay::System("outer".into()));
+    assert_eq!(err.refusal.sentence, "The write may have reached the file.");
+    let warning = err
+        .report
+        .expect("verification report")
+        .warning
+        .expect("warning");
+    assert!(warning.contains("The complete intended save was verified."));
 }

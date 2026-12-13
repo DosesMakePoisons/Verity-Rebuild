@@ -3,34 +3,83 @@ use super::read_disk::ReadDisk;
 use super::{
     ATLAS, ActorKind, Folder, InTheWay, create_new, fs, open_file, project, start, write_atlas,
 };
+use crate::disk::{Disk, LocalDisk};
 use crate::inspect::open_on;
-use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
+use crate::write::{
+    NewProject, create_on,
+    staging::{Cleanup, Temporary},
+};
+use std::{io, path::Path};
 
-fn fault(point: IoPoint) -> IoFault {
-    IoFault {
-        point,
-        message: "builder disk fault".into(),
+const FAULT: Option<&str> = Some("builder disk fault");
+
+/// Each save has its own failures. All other calls reach the real filesystem.
+#[derive(Default)]
+pub(super) struct SaveDisk {
+    pub(super) write: Option<&'static str>,
+    pub(super) finish: Option<&'static str>,
+    pub(super) link: Option<&'static str>,
+    pub(super) lookup: Option<&'static str>,
+    pub(super) close: Option<&'static str>,
+    pub(super) confirm: Option<&'static str>,
+}
+
+fn check(error: Option<&'static str>) -> io::Result<()> {
+    error.map_or(Ok(()), |message| Err(io::Error::other(message)))
+}
+
+impl Disk for SaveDisk {
+    fn write(&mut self, file: &mut fs::File, bytes: &[u8]) -> io::Result<usize> {
+        check(self.write)?;
+        LocalDisk.write(file, bytes)
+    }
+    fn finish(&mut self, file: &fs::File) -> io::Result<()> {
+        check(self.finish)?;
+        LocalDisk.finish(file)
+    }
+    fn link(&mut self, temp: &Temporary, path: &Path) -> io::Result<()> {
+        check(self.link)?;
+        LocalDisk.link(temp, path)
+    }
+    fn lookup(&mut self, path: &Path) -> io::Result<fs::Metadata> {
+        check(self.lookup)?;
+        LocalDisk.lookup(path)
+    }
+    fn close(&mut self, file: fs::File) -> io::Result<()> {
+        LocalDisk.close(file)?;
+        check(self.close)
+    }
+    fn confirm(&mut self, cleanup: Cleanup) -> io::Result<()> {
+        check(self.confirm)?;
+        LocalDisk.confirm(cleanup)
     }
 }
-fn interrupted_create(path: &std::path::Path, point: IoPoint) -> verity_record::RecordError {
-    with_io_faults(vec![fault(point)], || {
-        create_new(
-            path,
-            project(),
-            ActorKind::Person,
-            "Ada",
-            Some(1_796_904_000),
-            start(),
-        )
-    })
-    .expect_err("interrupted save")
+
+fn interrupted_create(path: &Path, mut disk: SaveDisk) -> verity_record::RecordError {
+    let input = NewProject {
+        project: project(),
+        actor_kind: ActorKind::Person,
+        actor_name: "Ada",
+        time: Some(1_796_904_000),
+        start: start(),
+    };
+    create_on(&mut disk, path, input).expect_err("interrupted save")
 }
 #[test]
 fn a_failed_file_finish_is_rolled_back_before_publication() {
     let folder = Folder::new("rollback");
     let path = folder.path();
-    for point in [IoPoint::BeforeWrite, IoPoint::FileFinish] {
-        let failure = interrupted_create(&path, point);
+    for disk in [
+        SaveDisk {
+            write: FAULT,
+            ..SaveDisk::default()
+        },
+        SaveDisk {
+            finish: FAULT,
+            ..SaveDisk::default()
+        },
+    ] {
+        let failure = interrupted_create(&path, disk);
         assert_eq!(failure.refusal.name, "disk_refused");
         assert_eq!(
             failure.refusal.cause,
@@ -44,7 +93,13 @@ fn a_failed_file_finish_is_rolled_back_before_publication() {
 fn a_failed_directory_finish_retains_verified_state_and_uncertainty() {
     let folder = Folder::new("directory");
     let path = folder.path();
-    let failure = interrupted_create(&path, IoPoint::DirectoryFinish);
+    let failure = interrupted_create(
+        &path,
+        SaveDisk {
+            confirm: FAULT,
+            ..SaveDisk::default()
+        },
+    );
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
     let report = failure.report.expect("reopened target");
     assert_eq!(report.state_at.expect("recovered snapshot").number, 2);
@@ -66,7 +121,13 @@ fn a_target_collision_preserves_the_winner_and_reports_unconfirmed_cleanup() {
     let path = folder.path();
     fs::write(&path, b"first publisher").expect("create the winning target");
 
-    let failure = interrupted_create(&path, IoPoint::CollisionCleanup);
+    let failure = interrupted_create(
+        &path,
+        SaveDisk {
+            confirm: FAULT,
+            ..SaveDisk::default()
+        },
+    );
     assert_eq!(failure.refusal.name, "file_exists");
     assert_eq!(failure.refusal.cause, InTheWay::None);
     let report = failure.report.expect("leftover evidence");
@@ -85,7 +146,13 @@ fn a_target_collision_preserves_the_winner_and_reports_unconfirmed_cleanup() {
 fn interruption_leaves_only_the_complete_published_file() {
     let folder = Folder::new("link");
     let path = folder.path();
-    let failure = interrupted_create(&path, IoPoint::AfterLink);
+    let failure = interrupted_create(
+        &path,
+        SaveDisk {
+            close: FAULT,
+            ..SaveDisk::default()
+        },
+    );
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
     assert_eq!(fs::read_dir(&folder.0).expect("published names").count(), 1);
     assert_eq!(fs::read(&path).expect("complete save"), ATLAS);
@@ -121,7 +188,13 @@ fn a_read_error_inside_the_snapshot_reports_the_prior_chain() {
 #[test]
 fn a_failed_link_with_confirmed_absence_finishes_cleanup() {
     let folder = Folder::new("failed-link");
-    let failure = interrupted_create(&folder.path(), IoPoint::Link);
+    let failure = interrupted_create(
+        &folder.path(),
+        SaveDisk {
+            link: FAULT,
+            ..SaveDisk::default()
+        },
+    );
     assert_eq!(failure.refusal.name, "disk_refused");
     assert_eq!(
         failure.refusal.cause,
@@ -141,21 +214,14 @@ fn an_unreadable_target_cannot_prove_rollback() {
         if present {
             write_atlas(&path);
         }
-        let lookup = IoFault {
-            point: IoPoint::TargetLookup,
-            message: "metadata unavailable".into(),
-        };
-        let failure = with_io_faults(vec![fault(IoPoint::Link), lookup], || {
-            create_new(
-                &path,
-                project(),
-                ActorKind::Person,
-                "Ada",
-                Some(1_796_904_000),
-                start(),
-            )
-        })
-        .expect_err("Wri 6");
+        let failure = interrupted_create(
+            &path,
+            SaveDisk {
+                link: FAULT,
+                lookup: Some("metadata unavailable"),
+                ..SaveDisk::default()
+            },
+        );
         assert_eq!(failure.refusal.name, "write_outcome_unknown");
         let warning = failure
             .report
@@ -180,21 +246,18 @@ fn uncertain_publication_never_certifies_a_reconstructed_header() {
     let mut bytes = ATLAS.to_vec();
     bytes[0] ^= 1;
     fs::write(&path, &bytes).expect("same project and length");
-    for points in [
-        vec![fault(IoPoint::Link)],
-        vec![fault(IoPoint::BeforeWrite), fault(IoPoint::RollbackFinish)],
+    for disk in [
+        SaveDisk {
+            link: FAULT,
+            ..SaveDisk::default()
+        },
+        SaveDisk {
+            write: FAULT,
+            confirm: FAULT,
+            ..SaveDisk::default()
+        },
     ] {
-        let failure = with_io_faults(points, || {
-            create_new(
-                &path,
-                project(),
-                ActorKind::Person,
-                "Ada",
-                Some(1_796_904_000),
-                start(),
-            )
-        })
-        .expect_err("Wri 6");
+        let failure = interrupted_create(&path, disk);
         assert_eq!(failure.refusal.name, "write_outcome_unknown");
         let report = failure.report.expect("inspection");
         assert_eq!(report.verified_end, 0);

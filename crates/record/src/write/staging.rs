@@ -1,7 +1,6 @@
 //! Temporary ownership for exclusive first saves (Wri 3 and Wri 4).
 //! Used by: `write::publish`, `write::failed_link`, `write::abandon`, `write::collision`.
 use crate::disk::Disk;
-use crate::faults::{self, IoPoint};
 use std::{fs::File, io, path::Path};
 
 /// Closing the original handle releases staging storage. Cleanup never unlinks a pathname.
@@ -115,10 +114,9 @@ impl Temporary {
 
     /// Release the original handle before confirming cleanup or directory durability.
     /// Used by: `write::publish`, `write::collision`, `write::abandon`.
-    pub(super) fn finish(self, storage: &mut impl Disk, point: IoPoint) -> io::Result<()> {
+    pub(super) fn finish(self, storage: &mut impl Disk) -> io::Result<()> {
         let closed = storage.close(self.file);
-        let confirmed = faults::at(point).and_then(|()| storage.confirm(self.cleanup));
-        closed.and(confirmed)
+        closed.and(storage.confirm(self.cleanup))
     }
 }
 

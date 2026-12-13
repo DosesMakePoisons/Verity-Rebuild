@@ -100,7 +100,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/turn_cases.rs | 152 |
 | crates/numbers/tests/cases/walk_cases.rs | 271 |
 | crates/numbers/tests/cases.rs | 95 |
-| crates/record/Cargo.toml | 20 |
+| crates/record/Cargo.toml | 17 |
 | crates/record/src/append/tests.rs | 32 |
 | crates/record/src/append.rs | 263 |
 | crates/record/src/append_io/tests.rs | 193 |
@@ -113,7 +113,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/digest.rs | 278 |
 | crates/record/src/disk.rs | 130 |
 | crates/record/src/export.rs | 126 |
-| crates/record/src/faults.rs | 93 |
 | crates/record/src/fields.rs | 96 |
 | crates/record/src/grammar.rs | 160 |
 | crates/record/src/inspect/assets.rs | 104 |
@@ -124,7 +123,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/versions.rs | 98 |
 | crates/record/src/inspect.rs | 235 |
 | crates/record/src/journal.rs | 196 |
-| crates/record/src/lib.rs | 55 |
+| crates/record/src/lib.rs | 48 |
 | crates/record/src/project/kind.rs | 78 |
 | crates/record/src/project/values.rs | 66 |
 | crates/record/src/project.rs | 358 |
@@ -132,8 +131,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/snapshot.rs | 147 |
 | crates/record/src/types.rs | 345 |
 | crates/record/src/wire.rs | 326 |
-| crates/record/src/write/staging.rs | 214 |
-| crates/record/src/write.rs | 306 |
+| crates/record/src/write/staging.rs | 212 |
+| crates/record/src/write.rs | 297 |
 | crates/record/tests/cases/append_limits.rs | 110 |
 | crates/record/tests/cases/append_recovery.rs | 250 |
 | crates/record/tests/cases/asset_neighbors.rs | 148 |
@@ -154,11 +153,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/refusals.rs | 287 |
 | crates/record/tests/cases/review_cases.rs | 204 |
 | crates/record/tests/cases/snapshot_domain.rs | 256 |
-| crates/record/tests/cases/storage_faults.rs | 226 |
+| crates/record/tests/cases/storage_faults.rs | 289 |
 | crates/record/tests/cases/title_append.rs | 295 |
-| crates/record/tests/cases.rs | 395 |
+| crates/record/tests/cases.rs | 394 |
 | crates/record/tests/deep_cases/mod.rs | 333 |
-| crates/record/tests/deep_cases/publication_and_fields.rs | 154 |
+| crates/record/tests/deep_cases/publication_and_fields.rs | 157 |
 | crates/record/tests/foundation/examples.rs | 291 |
 | crates/record/tests/foundation/mod.rs | 320 |
 | crates/record/tests/native_file/assets.rs | 194 |

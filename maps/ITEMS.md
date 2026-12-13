@@ -276,13 +276,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub fn document_fields`
 
-## crates/record/src/faults.rs
-
-- `pub enum IoPoint`
-- `pub struct IoFault`
-- `pub fn with_io_faults<T>`
-- `pub use active::{IoFault, with_io_faults}`
-
 ## crates/record/src/fields.rs
 
 - `pub struct DocumentFields`
@@ -309,8 +302,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub use append::append_title`
 - `pub use append_types::{`
-- `pub mod test_support`
-- `pub use crate::faults::{IoFault, IoPoint, with_io_faults}`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`
 - `pub use fields::{DocumentFields, FieldGroup, FieldValue}`

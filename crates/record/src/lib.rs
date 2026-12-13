@@ -15,13 +15,6 @@ pub use append::append_title;
 pub use append_types::{
     AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, SourceName, StorageError, TitleEdit,
 };
-mod faults;
-/// Disk fault injection available only in instrumented test builds.
-/// Used by: `tests/cases/storage_faults.rs`.
-#[cfg(feature = "io-fault-tests")]
-pub mod test_support {
-    pub use crate::faults::{IoFault, IoPoint, with_io_faults};
-}
 mod export;
 mod fields;
 mod grammar;

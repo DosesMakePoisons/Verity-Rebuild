@@ -5,7 +5,6 @@ use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::disk::{Disk, LocalDisk, write_bytes};
-use crate::faults::{self, IoPoint};
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::refusal::LimitMet;
 use crate::types::ProjectId;
@@ -225,21 +224,15 @@ impl<D: Disk> Publication<'_, D> {
         let prepared = file
             .try_lock()
             .map_err(io::Error::from)
-            .and_then(|()| faults::at(IoPoint::BeforeWrite))
             .and_then(|()| write_bytes(bytes, &mut 0, |part| self.storage.write(file, part)))
-            .and_then(|()| faults::at(IoPoint::FileFinish))
             .and_then(|()| self.storage.finish(file));
         if let Err(error) = prepared {
             return Err(self.abandon(temp, error));
         }
-        let linked = faults::at(IoPoint::Link).and_then(|()| self.storage.link(&temp, path));
-        if let Err(error) = linked {
+        if let Err(error) = self.storage.link(&temp, path) {
             return Err(self.failed_link(temp, error));
         }
-        let published = faults::at(IoPoint::AfterLink);
-        let finished = temp.finish(self.storage, IoPoint::DirectoryFinish);
-        published
-            .and(finished)
+        temp.finish(self.storage)
             .map_err(|error| recovery(self.storage, self.path, self.created, &error))
     }
 
@@ -252,9 +245,7 @@ impl<D: Disk> Publication<'_, D> {
         if error.kind() == io::ErrorKind::InvalidFilename {
             return self.abandon(temp, error);
         }
-        let lookup =
-            faults::at(IoPoint::TargetLookup).and_then(|()| self.storage.lookup(self.path));
-        let failure = match lookup {
+        let failure = match self.storage.lookup(self.path) {
             Err(cause) if cause.kind() == io::ErrorKind::NotFound => {
                 return self.abandon(temp, error);
             }
@@ -269,7 +260,7 @@ impl<D: Disk> Publication<'_, D> {
     /// Confirm cleanup before reporting that no save reached the target.
     /// Used by: `publish`, `failed_link`.
     fn abandon(&mut self, temp: Temporary, error: io::Error) -> RecordError {
-        match temp.finish(self.storage, IoPoint::RollbackFinish) {
+        match temp.finish(self.storage) {
             Ok(()) => disk(error),
             Err(rollback) => recovery(
                 self.storage,
@@ -283,7 +274,7 @@ impl<D: Disk> Publication<'_, D> {
     /// Preserve the winner and report any uncertainty about the temporary name.
     fn collision(&mut self, temp: Temporary) -> RecordError {
         let mut failure = RecordError::record(RecordRefusal::FileExists, InTheWay::None);
-        if let Err(error) = temp.finish(self.storage, IoPoint::CollisionCleanup) {
+        if let Err(error) = temp.finish(self.storage) {
             failure.report = Some(Box::new(Report {
                 warning: Some(format!(
                     "Temporary file cleanup could not be confirmed. {error}"

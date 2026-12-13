@@ -349,7 +349,6 @@ fn seven_kinds_keep_links_members_and_spent_holes() {
     ));
 }
 
-#[cfg(feature = "io-fault-tests")]
 #[path = "cases/storage_faults.rs"]
 mod storage_faults;
 
