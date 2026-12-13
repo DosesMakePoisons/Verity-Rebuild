@@ -1,6 +1,7 @@
 use super::{Folder, inspect, start};
 use crate::cases::read_disk::ReadDisk;
 use crate::cases::storage_faults::SaveDisk;
+use crate::cases::table::Table;
 use crate::write::{NewProject, create_on};
 use std::fs;
 use verity_record::{
@@ -37,26 +38,31 @@ fn uncertain_publication_preserves_an_existing_different_revision() {
     assert_eq!(fs::read(&path).expect("existing target"), original);
 }
 #[test] // Snp 3, Wri 3
-fn name_time_and_exclusive_create_publish_the_right_refusals() {
+fn name_time_and_exclusive_create_publish_the_right_refusals() -> Result<(), String> {
+    let mut table = Table::default();
     let dir = Folder::new("inputs");
     let path = dir.0.join("new");
-    for name in [
-        "",
-        " leading",
-        "trailing ",
-        "a\u{2028}b",
-        "a\u{2029}b",
-        "a\u{0007}b",
-        &"é".repeat(201),
-    ] {
-        let err = create_new(&path, [0; 32], ActorKind::Person, name, None, start())
-            .expect_err("invalid name");
-        assert_eq!(
-            err.refusal.sentence,
-            "That name is empty, too long or holds a barred character."
-        );
-        assert!(!path.exists());
-    }
+    table.numbered(
+        "actor name",
+        [
+            "",
+            " leading",
+            "trailing ",
+            "a\u{2028}b",
+            "a\u{2029}b",
+            "a\u{0007}b",
+            &"é".repeat(201),
+        ],
+        |name| {
+            let err = create_new(&path, [0; 32], ActorKind::Person, name, None, start())
+                .expect_err("invalid name");
+            assert_eq!(
+                err.refusal.sentence,
+                "That name is empty, too long or holds a barred character."
+            );
+            assert!(!path.exists());
+        },
+    );
     let err = create_new(&path, [0; 32], ActorKind::Person, "A", Some(-1), start())
         .expect_err("negative time");
     assert_eq!(err.refusal.sentence, "A record cannot hold that time.");
@@ -78,6 +84,7 @@ fn name_time_and_exclusive_create_publish_the_right_refusals() {
     )
     .expect_err("absent parent");
     assert_eq!(err.refusal.sentence, "The disk could not be written.");
+    table.finish()
 }
 #[test] // Sea 2, Sea 3
 fn full_row_arity_and_deferred_slots_have_distinct_errors() {
