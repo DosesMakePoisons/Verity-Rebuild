@@ -48,36 +48,36 @@ pub enum FieldGroup {
 }
 impl FieldValue {
     pub(crate) fn whole(&self) -> Option<i64> {
-        if let Self::Whole(v) = self {
-            Some(*v)
+        if let Self::Whole(value) = self {
+            Some(*value)
         } else {
             None
         }
     }
     pub(crate) fn text(&self) -> Option<&str> {
-        if let Self::Text(v) = self {
-            Some(v)
+        if let Self::Text(value) = self {
+            Some(value)
         } else {
             None
         }
     }
     pub(crate) fn bytes(&self) -> Option<&[u8]> {
-        if let Self::Bytes(v) = self {
-            Some(v)
+        if let Self::Bytes(value) = self {
+            Some(value)
         } else {
             None
         }
     }
     pub(crate) fn list(&self) -> Option<&[Self]> {
-        if let Self::List(v) = self {
-            Some(v)
+        if let Self::List(value) = self {
+            Some(value)
         } else {
             None
         }
     }
     pub(crate) fn group(&self) -> Option<&[Self]> {
-        if let Self::Group(v) = self {
-            Some(v)
+        if let Self::Group(value) = self {
+            Some(value)
         } else {
             None
         }

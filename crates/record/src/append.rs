@@ -3,7 +3,7 @@
 use crate::RecordRefusal;
 use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::refusal::LimitMet;
-use crate::types::{MAX_NUMBER, valid_name};
+use crate::types::{MAX_NUMBER, is_valid_name};
 use crate::{
     AppendOutcome, CheckedState, InTheWay, Inspection, NotYetBuilt, Position, RecordError,
     SourceName, TitleEdit, append_io, append_wire,
@@ -129,7 +129,7 @@ fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
         if bytes.len() > MAX_GIVEN_BYTES {
             return Err(fail(LimitMet::GivenBytes.name()));
         }
-        if !valid_name(label) || !labels.insert(label) {
+        if !is_valid_name(label) || !labels.insert(label) {
             return Err(fail(LimitMet::Label.name()));
         }
     }

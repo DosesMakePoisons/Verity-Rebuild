@@ -76,13 +76,13 @@ impl Decoder<'_> {
     }
     fn write(&mut self, at: Occurrence<'_>, item: &FieldValue) -> Result<Write, Issue> {
         match item.group().ok_or_else(|| at.malformed())? {
-            [FieldValue::Whole(1), raw] => {
-                let row = project::row(at.index, raw, at.mode)?;
+            [FieldValue::Whole(1), saved_row] => {
+                let row = project::row(at.index, saved_row, at.mode)?;
                 self.local.insert(row.id, ThingKind::of(&row.own));
                 Ok(Write::Made(row))
             }
-            [FieldValue::Whole(2), raw] => {
-                let row = project::row(at.index, raw, at.mode)?;
+            [FieldValue::Whole(2), saved_row] => {
+                let row = project::row(at.index, saved_row, at.mode)?;
                 let kind = self.kind(row.id).unwrap_or_else(|| ThingKind::of(&row.own));
                 self.local.insert(row.id, kind);
                 Ok(Write::Removed(row))
@@ -111,24 +111,26 @@ fn mismatch(item: &FieldValue) -> Issue {
 }
 
 /// Rec 5 applies to the saved sides, even if the owner never existed.
-fn joinable(left: &FieldValue, right: &FieldValue) -> bool {
+fn is_joinable_pair(left: &FieldValue, right: &FieldValue) -> bool {
     match (left.group(), right.group()) {
         (Some([Whole(3), id, ..]), Some([Whole(3), other, ..])) => id == other,
         (
-            Some([Whole(4), id, list, Whole(a), _, List(new)]),
-            Some([Whole(4), other, slot, Whole(b), List(old), _]),
+            Some([Whole(4), id, list, Whole(left_place), _, List(new)]),
+            Some([Whole(4), other, slot, Whole(right_place), List(old), _]),
         ) => {
             id == other
                 && list == slot
-                && *b <= a.saturating_add(i64::try_from(new.len()).unwrap_or(i64::MAX))
-                && *a <= b.saturating_add(i64::try_from(old.len()).unwrap_or(i64::MAX))
+                && *right_place
+                    <= left_place.saturating_add(i64::try_from(new.len()).unwrap_or(i64::MAX))
+                && *left_place
+                    <= right_place.saturating_add(i64::try_from(old.len()).unwrap_or(i64::MAX))
         }
         _ => false,
     }
 }
 
 /// Opn 11. Neither a redundant write nor a joinable pair is in normal form.
-fn normal(items: &[FieldValue]) -> bool {
+fn is_normal_form(items: &[FieldValue]) -> bool {
     !items.is_empty()
         && items.iter().all(|item| match item.group() {
             Some([Whole(3 | 4), .., before, after]) => before != after,
@@ -136,7 +138,7 @@ fn normal(items: &[FieldValue]) -> bool {
         })
         && !items
             .windows(2)
-            .any(|pair| matches!(pair, [a, b] if joinable(a, b)))
+            .any(|pair| matches!(pair, [left, right] if is_joinable_pair(left, right)))
 }
 
 /// Decode only the record being applied. A skipped record cannot declare an owner's kind.
@@ -148,7 +150,7 @@ pub(super) fn decode(
     let [FieldValue::List(items)] = record.content else {
         return Err(WORKING);
     };
-    if !normal(items) {
+    if !is_normal_form(items) {
         return Err(RULES);
     }
     let mut facts = GroupFacts::default();

@@ -8,7 +8,7 @@ use crate::disk::{Disk, LocalDisk, write_bytes};
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::refusal::LimitMet;
 use crate::types::ProjectId;
-use crate::types::{MAX_NUMBER, valid_name};
+use crate::types::{MAX_NUMBER, is_valid_name};
 use crate::wire::{PartKind, append_part, header, to_count, whole};
 use crate::{
     ActorKind, Created, FieldValue, FileRefusal, InTheWay, RecordError, Report, SealedRecord,
@@ -127,7 +127,7 @@ pub(crate) fn create_on(
             cause: InTheWay::Document(cause),
         })
     })?;
-    if !valid_name(actor_name) {
+    if !is_valid_name(actor_name) {
         return Err(RecordError::record(
             RecordRefusal::NameNotAllowed,
             InTheWay::None,

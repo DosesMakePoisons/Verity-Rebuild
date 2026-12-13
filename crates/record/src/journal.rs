@@ -2,7 +2,7 @@
 //! Used by: the disposable journal proof and its public cases.
 use crate::RecordRefusal;
 use crate::changes::History;
-use crate::grammar::{RecordKind, SnapshotReason, dependency};
+use crate::grammar::{RecordKind, SnapshotReason, parse_source_name};
 use crate::snapshot::Record;
 use crate::{Actor, FieldValue, InTheWay, SealedRecord};
 use std::collections::BTreeSet;
@@ -68,7 +68,7 @@ pub(crate) struct Joined<'a> {
     pub(crate) extent: (u64, u64),
 }
 
-pub(crate) fn valid_given(given: &[FieldValue]) -> bool {
+pub(crate) fn has_valid_given_items(given: &[FieldValue]) -> bool {
     let mut labels = BTreeSet::new();
     given.len() <= MAX_GIVEN_ITEMS
         && given.iter().all(|item| {
@@ -77,14 +77,15 @@ pub(crate) fn valid_given(given: &[FieldValue]) -> bool {
         })
 }
 
-pub(crate) fn normalized_names(worked: &[FieldValue]) -> bool {
+pub(crate) fn has_normalized_names(worked: &[FieldValue]) -> bool {
     let mut previous = None;
     for value in worked {
-        let Some(name) = dependency(value) else {
+        let Some(name) = parse_source_name(value) else {
             return false;
         };
         if name == (0, Some(0)) && worked.len() != 1
-            || previous.is_some_and(|p: (i64, Option<i64>)| p >= name || p == (name.0, None))
+            || previous
+                .is_some_and(|prior: (i64, Option<i64>)| prior >= name || prior == (name.0, None))
         {
             return false;
         }
@@ -93,8 +94,8 @@ pub(crate) fn normalized_names(worked: &[FieldValue]) -> bool {
     true
 }
 
-pub(crate) fn name_exists(document: &Document, name: &FieldValue) -> bool {
-    let Some((number, list)) = dependency(name) else {
+pub(crate) fn is_known_source(document: &Document, name: &FieldValue) -> bool {
+    let Some((number, list)) = parse_source_name(name) else {
         return false;
     };
     if (number, list) == (0, Some(0)) {
@@ -104,10 +105,10 @@ pub(crate) fn name_exists(document: &Document, name: &FieldValue) -> bool {
         .ok()
         .and_then(Identity::new)
         .and_then(|id| document.row(id));
-    row.is_some_and(|r| match list {
+    row.is_some_and(|row| match list {
         None => true,
-        Some(1) => matches!(r.own, Own::Project(_) | Own::Docket(_) | Own::Page(_)),
-        Some(2) => matches!(r.own, Own::Docket(_)),
+        Some(1) => matches!(row.own, Own::Project(_) | Own::Docket(_) | Own::Page(_)),
+        Some(2) => matches!(row.own, Own::Docket(_)),
         Some(_) => false,
     })
 }
@@ -127,12 +128,12 @@ fn applied_title(writes: &[Write]) -> Option<Write> {
     (before.author == after.author && before.language == after.language).then(|| write.clone())
 }
 
-fn actor_allowed(record: &Record<'_>, first: &Actor) -> bool {
+fn is_actor_allowed(record: &Record<'_>, first: &Actor) -> bool {
     match record.kind {
         RecordKind::Roll => {
             record.maker == first.identity
                 || matches!(record.content,
-            [id, _, FieldValue::Nothing, _] if id.whole().and_then(|n| u64::try_from(n).ok()) == Some(record.maker))
+            [id, _, FieldValue::Nothing, _] if id.whole().and_then(|number| u64::try_from(number).ok()) == Some(record.maker))
         }
         RecordKind::Snapshot => {
             record.maker == 0
@@ -170,7 +171,7 @@ impl Progress {
             offset: extent.0,
             kind: record.kind.saved_number(),
         };
-        if self.can_replay && !actor_allowed(record, first) {
+        if self.can_replay && !is_actor_allowed(record, first) {
             return Err(RULES);
         }
         if !self.can_replay || record.kind != RecordKind::Change {

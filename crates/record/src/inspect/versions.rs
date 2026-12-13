@@ -29,7 +29,7 @@ pub(super) struct Source {
 impl Source {
     /// The first admitted record can establish the project even without the header.
     pub(super) fn record<'a>(&mut self, fields: &'a FieldValue) -> Option<Record<'a>> {
-        let record = snapshot::record(fields, crate::grammar::writes)?;
+        let record = snapshot::parse_record(fields, crate::grammar::has_write_shapes)?;
         if self.project.is_some_and(|p| record.project != p) {
             return None;
         }

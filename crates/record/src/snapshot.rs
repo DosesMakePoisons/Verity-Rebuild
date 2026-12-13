@@ -4,7 +4,7 @@ use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::types::ProjectId;
-use crate::types::{MAX_NUMBER, valid_name};
+use crate::types::{MAX_NUMBER, is_valid_name};
 use crate::{Actor, ActorKind, DocumentFields, FieldValue, InTheWay};
 use verity_document::{Document, Own};
 pub(crate) struct Record<'a> {
@@ -18,14 +18,14 @@ pub(crate) struct Record<'a> {
     pub(crate) worked: &'a [FieldValue],
     pub(crate) content: &'a [FieldValue],
 }
-fn positive(value: &FieldValue) -> Option<u64> {
-    let n = value.whole()?;
+fn parse_positive_number(value: &FieldValue) -> Option<u64> {
+    let number = value.whole()?;
     (1..=MAX_NUMBER)
-        .contains(&n)
-        .then(|| u64::try_from(n).ok())
+        .contains(&number)
+        .then(|| u64::try_from(number).ok())
         .flatten()
 }
-pub(crate) fn record(
+pub(crate) fn parse_record(
     value: &FieldValue,
     check_writes: impl FnOnce(&[FieldValue]) -> bool,
 ) -> Option<Record<'_>> {
@@ -50,16 +50,16 @@ pub(crate) fn record(
         return None;
     }
     let time = time.optional_whole()?;
-    if time.is_some_and(|n| !(0..=MAX_NUMBER).contains(&n)) {
+    if time.is_some_and(|timestamp| !(0..=MAX_NUMBER).contains(&timestamp)) {
         return None;
     }
     let (given, worked) = (given.list()?, worked.list()?);
-    if !crate::grammar::metadata(kind, given, worked) {
+    if !crate::grammar::has_metadata_shape(kind, given, worked) {
         return None;
     }
     let content = content.group()?;
-    let number = positive(number)?;
-    if !crate::grammar::content(kind, number, content, check_writes) {
+    let number = parse_positive_number(number)?;
+    if !crate::grammar::has_content_shape(kind, number, content, check_writes) {
         return None;
     }
     Some(Record {
@@ -74,38 +74,38 @@ pub(crate) fn record(
         content,
     })
 }
-fn actor(id: &FieldValue, kind: &FieldValue, name: &FieldValue) -> Option<Actor> {
+fn parse_actor(id: &FieldValue, kind: &FieldValue, name: &FieldValue) -> Option<Actor> {
     let name = name.text()?;
-    if !valid_name(name) {
+    if !is_valid_name(name) {
         return None;
     }
     Some(Actor {
-        identity: positive(id)?,
+        identity: parse_positive_number(id)?,
         kind: ActorKind::parse(kind.whole()?)?,
         name: name.to_owned(),
     })
 }
-pub(crate) fn first_actor(record: &Record<'_>) -> Option<Actor> {
+pub(crate) fn parse_first_actor(record: &Record<'_>) -> Option<Actor> {
     let (1, RecordKind::Roll, [id, kind, FieldValue::Nothing, name]) =
         (record.number, record.kind, record.content)
     else {
         return None;
     };
-    let actor = actor(id, kind, name)?;
+    let actor = parse_actor(id, kind, name)?;
     (record.maker == 1 && actor.identity == 1).then_some(actor)
 }
-fn roll_entry(value: &FieldValue) -> Option<Actor> {
+fn parse_roll_entry(value: &FieldValue) -> Option<Actor> {
     let [id, kind, name] = value.group()? else {
         return None;
     };
-    actor(id, kind, name)
+    parse_actor(id, kind, name)
 }
-fn is_initial(doc: &Document) -> bool {
-    let state = doc.snapshot();
+fn is_initial(document: &Document) -> bool {
+    let state = document.snapshot();
     matches!(state.rows.as_slice(),[project,docket,style] if matches!(project.own,Own::Project(_))
         && matches!(docket.own,Own::Docket(_)) && matches!(style.own,Own::Style(_)) && state.counter==2)
 }
-pub(crate) fn checked(
+pub(crate) fn restore_document(
     record: &Record<'_>,
     first: &Actor,
     time: Option<i64>,
@@ -118,7 +118,7 @@ pub(crate) fn checked(
     let valid_context = record.number == 2
         && record.maker == 1
         && record.time == time
-        && matches!(roll.list(), Some([entry]) if roll_entry(entry).as_ref() == Some(first))
+        && matches!(roll.list(), Some([entry]) if parse_roll_entry(entry).as_ref() == Some(first))
         && matches!(
             reason,
             Some(SnapshotReason::First | SnapshotReason::CleanCopy)
@@ -126,7 +126,7 @@ pub(crate) fn checked(
     let rows = rows.list().ok_or_else(unreadable)?;
     let ceiling = counter
         .whole()
-        .and_then(|v| u64::try_from(v).ok())
+        .and_then(|value| u64::try_from(value).ok())
         .ok_or_else(unreadable)?;
     let checked = crate::project::project(DocumentFields {
         counter: ceiling,
@@ -134,14 +134,14 @@ pub(crate) fn checked(
     });
     // The grammar has already checked each row shape. Document findings take precedence
     // even when the surrounding snapshot is inconsistent with the initial roll.
-    let doc = match checked {
+    let document = match checked {
         Err(issue @ (_, InTheWay::Findings(_))) => return Err(issue),
         result if valid_context => result?,
         _ => return Err(unreadable()),
     };
-    let ids = rows.iter().filter_map(|v| v.group()?.first()?.whole());
-    if !ids.is_sorted() || (reason == Some(SnapshotReason::First) && !is_initial(&doc)) {
+    let ids = rows.iter().filter_map(|row| row.group()?.first()?.whole());
+    if !ids.is_sorted() || (reason == Some(SnapshotReason::First) && !is_initial(&document)) {
         return Err(unreadable());
     }
-    Ok(doc)
+    Ok(document)
 }

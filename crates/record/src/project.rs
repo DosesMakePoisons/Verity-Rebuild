@@ -32,7 +32,7 @@ impl Fixed {
             Self::Identities => {
                 let list = value.list()?;
                 list.iter()
-                    .all(|v| id(v).is_some())
+                    .all(|item| id(item).is_some())
                     .then_some(list.is_empty())
             }
             Self::Reading => {
@@ -133,7 +133,7 @@ impl InputRow<'_> {
         };
         let empty = items
             .get(slot.saturating_sub(1))
-            .and_then(|v| shape.is_empty(v))
+            .and_then(|item| shape.is_empty(item))
             .ok_or_else(|| self.malformed())?;
         if empty {
             Ok(())

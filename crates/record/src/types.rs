@@ -9,7 +9,7 @@ use verity_document::{Finding, Refusal};
 pub(crate) type ProjectId = [u8; crate::digest::FINGERPRINT_BYTES];
 
 /// Actor kind carried on the saved roll.
-/// Used by: `create_new`, `snapshot::actor`.
+/// Used by: `create_new`, `snapshot::parse_actor`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub enum ActorKind {
@@ -33,8 +33,8 @@ pub enum ActorKind {
     Importer = 6,
 }
 impl ActorKind {
-    pub(crate) fn parse(n: i64) -> Option<Self> {
-        Some(match n {
+    pub(crate) fn parse(number: i64) -> Option<Self> {
+        Some(match number {
             1 => Self::Person,
             2 => Self::Script,
             3 => Self::Plugin,
@@ -56,11 +56,11 @@ impl ActorKind {
     }
 }
 /// One actor on the roll.
-/// Used by: `snapshot::first_actor`, `Inspection::roll`.
+/// Used by: `snapshot::parse_first_actor`, `Inspection::roll`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Actor {
     /// Stable actor number.
-    /// Used by: `snapshot::first_actor`.
+    /// Used by: `snapshot::parse_first_actor`.
     pub identity: u64,
     /// Declared kind.
     /// Used by: `write::initial_evidence`, `tests/native_file/publication.rs`.
@@ -156,7 +156,7 @@ pub enum InTheWay {
     /// Used by: `create_new`, `native_file::diagnostic::detail`.
     Document(Refusal),
     /// Complete ordered findings from a rejected Document.
-    /// Used by: `snapshot::checked`, `native_file::diagnostic::detail`.
+    /// Used by: `snapshot::restore_document`, `native_file::diagnostic::detail`.
     Findings(Vec<Finding>),
     /// Zero-based occurrence that could not be projected into a typed row.
     /// Used by: `open_document`, `foundation::expect_malformed`.
@@ -166,19 +166,19 @@ pub enum InTheWay {
         row: usize,
     },
     /// Location of a populated foundation slot.
-    /// Used by: `snapshot::checked`.
+    /// Used by: `snapshot::restore_document`.
     Field {
         /// Input occurrence.
-        /// Used by: `snapshot::checked`.
+        /// Used by: `snapshot::restore_document`.
         row: usize,
         /// Kind of thing.
-        /// Used by: `snapshot::checked`.
+        /// Used by: `snapshot::restore_document`.
         kind: u8,
         /// Area of the row.
-        /// Used by: `snapshot::checked`.
+        /// Used by: `snapshot::restore_document`.
         group: FieldGroup,
         /// One-based slot.
-        /// Used by: `snapshot::checked`.
+        /// Used by: `snapshot::restore_document`.
         slot: usize,
     },
     /// Fingerprint of unavailable bytes.
@@ -320,13 +320,13 @@ impl RecordError {
 /// The Record brief ("Top numbers" and decision 23) sets the limit at 2^53 - 1
 /// so tools that read numbers as doubles can represent every permitted whole exactly.
 pub(crate) const MAX_NUMBER: i64 = 9_007_199_254_740_991;
-pub(crate) fn valid_name(name: &str) -> bool {
+pub(crate) fn is_valid_name(name: &str) -> bool {
     (1..=200).contains(&name.chars().count())
         && !name.starts_with(char::is_whitespace)
         && !name.ends_with(char::is_whitespace)
         && !name
             .chars()
-            .any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}'))
+            .any(|character| character.is_control() || matches!(character, '\u{2028}' | '\u{2029}'))
 }
 
 pub(crate) fn finding(

@@ -2,8 +2,10 @@
 //! Used by: native callers of `open_file` and the physical journal walker.
 mod saved;
 use crate::digest::Fingerprint;
-use crate::grammar::dependency;
-use crate::journal::{Issue, RULES, name_exists, normalized_names, replay_issue, valid_given};
+use crate::grammar::parse_source_name;
+use crate::journal::{
+    Issue, RULES, has_normalized_names, has_valid_given_items, is_known_source, replay_issue,
+};
 use crate::project::ThingKind;
 use crate::snapshot::Record;
 use std::collections::{BTreeMap, BTreeSet};
@@ -71,7 +73,7 @@ impl GroupFacts {
     }
 
     fn has_valid_name(&self, value: &crate::FieldValue, before: &Document) -> bool {
-        let Some((number, list)) = dependency(value) else {
+        let Some((number, list)) = parse_source_name(value) else {
             return false;
         };
         if (number, list) == (0, Some(0)) {
@@ -84,7 +86,7 @@ impl GroupFacts {
         // are the same at both boundaries of this fitting, forward Change.
         !self.new_history.kinds.contains_key(&id)
             && !self.removed.contains(&id)
-            && name_exists(before, value)
+            && is_known_source(before, value)
     }
 }
 
@@ -117,7 +119,7 @@ impl History {
         document: &Document,
     ) -> Result<Option<(Document, Vec<Write>)>, Issue> {
         // Opn 6 and 11: a bad source or metadata refusal precedes any failure of fit.
-        if !normalized_names(record.worked) || !valid_given(record.given) {
+        if !has_normalized_names(record.worked) || !has_valid_given_items(record.given) {
             return Err(RULES);
         }
         let (writes, facts) = saved::decode(self, record, document)?;

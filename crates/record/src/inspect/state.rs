@@ -39,7 +39,7 @@ impl Replay {
         let record = entry.record;
         match (record.number, record.kind) {
             (1, RecordKind::Roll) => {
-                self.first = Some(snapshot::first_actor(record).ok_or(RULES)?);
+                self.first = Some(snapshot::parse_first_actor(record).ok_or(RULES)?);
                 self.time = record.time;
                 Ok(Outcome::Unchanged)
             }
@@ -48,7 +48,7 @@ impl Replay {
                     .first
                     .as_ref()
                     .ok_or((RecordRefusal::SnapshotUnreadable, InTheWay::None))?;
-                let doc = snapshot::checked(record, first, self.time)?;
+                let doc = snapshot::restore_document(record, first, self.time)?;
                 self.journal.changes.start(&doc);
                 self.journal.starting_snapshot = Some(entry.head);
                 self.journal.can_replay = header_present
