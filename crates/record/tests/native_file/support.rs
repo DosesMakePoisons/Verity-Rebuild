@@ -1,42 +1,19 @@
 //! Private fixture copies and checked observations shared by the native file cases.
 
+use crate::cases::Folder;
 use std::fmt::Debug;
 use std::fs;
-use std::io::{self, Error, ErrorKind};
-use std::path::{Path, PathBuf};
+use std::io::{self, Error};
+use std::path::Path;
 
 use verity_record::{Inspection, RecordError, open_file};
-
-struct Directory(PathBuf);
-
-impl Directory {
-    fn create(name: &str) -> io::Result<Self> {
-        for suffix in 0..1024 {
-            let leaf = format!("verity-native-{name}-{}-{suffix}", std::process::id());
-            let path = std::env::temp_dir().join(leaf);
-            match fs::create_dir(&path) {
-                Ok(()) => return Ok(Self(path)),
-                Err(error) if error.kind() == ErrorKind::AlreadyExists => (),
-                Err(error) => return Err(error),
-            }
-        }
-        Err(Error::other("No fresh directory for the native file case"))
-    }
-}
-
-impl Drop for Directory {
-    fn drop(&mut self) {
-        // A failed assertion must also release the private copy.
-        drop(fs::remove_dir_all(&self.0));
-    }
-}
 
 pub(super) fn with_target(
     name: &str,
     check: impl FnOnce(&Path) -> io::Result<()>,
 ) -> io::Result<()> {
-    let directory = Directory::create(name)?;
-    let result = check(&directory.0.join("project.verity"));
+    let directory = Folder::create(name)?;
+    let result = check(&directory.path());
     if let Err(error) = result {
         return Err(Error::other(format!("{name}: {error}")));
     }

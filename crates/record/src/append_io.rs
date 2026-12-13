@@ -308,4 +308,5 @@ pub(crate) fn commit(
 }
 
 #[cfg(test)]
+#[path = "../tests/cases/append_io.rs"]
 mod tests;

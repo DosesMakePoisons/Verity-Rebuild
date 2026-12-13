@@ -26,7 +26,7 @@ use verity_record::{
 const ATLAS: &[u8] = include_bytes!("atlas.bin");
 #[path = "cases/folder.rs"]
 mod folder;
-use folder::Folder;
+pub(crate) use folder::Folder;
 
 fn start() -> ProjectStart {
     let length = |n| Length::new(n).expect("fixture length");

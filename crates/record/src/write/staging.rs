@@ -184,15 +184,10 @@ fn claim(target: &Path, options: &std::fs::OpenOptions) -> io::Result<Temporary>
 )]
 fn a_reused_temporary_name_never_authorizes_removal() {
     use std::io::Write;
-    let folder = (0..1024)
-        .map(|attempt| {
-            std::env::temp_dir().join(format!("record-reuse-{}-{attempt}", std::process::id()))
-        })
-        .find(|path| std::fs::create_dir(path).is_ok())
-        .expect("exclusive test folder");
-    let temp = Temporary::new(&folder.join("unused.verity")).expect("exclusive temporary file");
+    let folder = crate::cases::Folder::new("reuse");
+    let temp = Temporary::new(&folder.0.join("unused.verity")).expect("exclusive temporary file");
     let name = temp.cleanup.name.clone();
-    let moved = folder.join("moved");
+    let moved = folder.0.join("moved");
     std::fs::rename(&name, &moved).expect_err("Wri 4 pins the file until close");
     drop(temp.file);
     let mut replacement = File::create_new(&name).expect("original name released on close");
@@ -208,5 +203,10 @@ fn a_reused_temporary_name_never_authorizes_removal() {
         b"other owner"
     );
     std::fs::remove_file(name).expect("release test fixture");
-    std::fs::remove_dir(folder).expect("release owned folder");
+    assert!(
+        std::fs::read_dir(&folder.0)
+            .expect("owned folder")
+            .next()
+            .is_none()
+    );
 }

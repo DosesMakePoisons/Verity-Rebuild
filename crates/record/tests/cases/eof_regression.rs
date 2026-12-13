@@ -1,7 +1,8 @@
 //! Opn 2 requires a finite walk of a one-byte unsound file at its captured end.
+use super::Folder;
 use std::{
     env, fs, io,
-    path::{Path, PathBuf},
+    path::Path,
     process::{Child, Command, ExitStatus, Stdio},
     thread,
     time::{Duration, Instant},
@@ -11,19 +12,6 @@ use verity_record::open_file;
 const CHILD_FOLDER: &str = "VERITY_RECORD_TEST_CAPTURED_EOF_CHILD";
 const START_LIMIT: Duration = Duration::from_secs(6);
 const READ_LIMIT: Duration = Duration::from_secs(2);
-
-fn fixture_folder() -> io::Result<PathBuf> {
-    for suffix in 0..128 {
-        let name = format!("verity-record-eof-{}-{suffix}", std::process::id());
-        let dir = env::temp_dir().join(name);
-        match fs::create_dir(&dir) {
-            Ok(()) => return Ok(dir),
-            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(e),
-        }
-    }
-    Err(io::Error::other("no free EOF fixture directory"))
-}
 
 fn check_single_byte(folder: &Path) -> io::Result<()> {
     fs::write(folder.join("ready"), [])?;
@@ -110,8 +98,6 @@ fn one_byte_inspection_finishes_at_captured_eof() -> io::Result<()> {
     if let Some(folder) = env::var_os(CHILD_FOLDER) {
         return check_single_byte(Path::new(&folder));
     }
-    let folder = fixture_folder()?;
-    let result = run_child(&folder);
-    fs::remove_dir_all(&folder)?;
-    result
+    let folder = Folder::create("eof")?;
+    run_child(&folder.0)
 }

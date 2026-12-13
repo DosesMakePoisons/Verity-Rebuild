@@ -7,6 +7,7 @@
     clippy::indexing_slicing,
     reason = "These assertions name exact, documented fixture slots."
 )]
+use super::Folder;
 use std::{
     fs,
     io::Read,
@@ -45,42 +46,16 @@ fn start() -> ProjectStart {
         style: style.clone(),
     }
 }
-struct Target(PathBuf);
-impl Target {
-    /// Makes a folder no other case or earlier run holds: a leftover from a killed run
-    /// under the same process number is passed over, never reused (guide X5).
-    fn new(label: &str) -> Self {
-        let process = std::process::id();
-        let dir = (0..1024)
-            .map(|attempt| {
-                std::env::temp_dir().join(format!("record-deep-{process}-{label}-{attempt}"))
-            })
-            .find(|dir| match fs::create_dir(dir) {
-                Ok(()) => true,
-                Err(error) => {
-                    assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists, "{error}");
-                    false
-                }
-            })
-            .expect("new case directory");
-        Self(dir)
-    }
-}
+/// X5. Reusing a label must leave the first case and its files alone.
 #[test]
 fn occupied_deep_folder_survives_a_second_claim() {
-    let first = Target::new("occupied");
+    let first = Folder::new("occupied");
     let sentinel = first.0.join("original");
     fs::write(&sentinel, b"first").expect("seed occupied directory");
-    let second = Target::new("occupied");
+    let second = Folder::new("occupied");
     assert_ne!(first.0, second.0);
     drop(second);
     assert_eq!(fs::read(sentinel).expect("first directory"), b"first");
-}
-
-impl Drop for Target {
-    fn drop(&mut self) {
-        fs::remove_dir_all(&self.0).expect("own case directory");
-    }
 }
 
 #[test]
@@ -296,7 +271,7 @@ fn framing_and_versions_are_decided_from_the_verified_prefix() {
 }
 #[test]
 fn all_actor_kinds_and_nondefault_formats_reopen() {
-    let dir = Target::new("actors");
+    let dir = Folder::new("actors");
     let kinds = [
         ActorKind::Person,
         ActorKind::Script,

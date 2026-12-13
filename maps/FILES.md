@@ -103,8 +103,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/tests.rs | 32 |
 | crates/record/src/append.rs | 263 |
-| crates/record/src/append_io/tests.rs | 193 |
-| crates/record/src/append_io.rs | 311 |
+| crates/record/src/append_io.rs | 312 |
 | crates/record/src/append_types.rs | 152 |
 | crates/record/src/append_wire.rs | 119 |
 | crates/record/src/asset_stream.rs | 52 |
@@ -133,13 +132,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/wire.rs | 330 |
 | crates/record/src/write/staging.rs | 212 |
 | crates/record/src/write.rs | 293 |
+| crates/record/tests/cases/append_io.rs | 170 |
 | crates/record/tests/cases/append_limits.rs | 110 |
 | crates/record/tests/cases/append_recovery.rs | 250 |
 | crates/record/tests/cases/asset_neighbors.rs | 151 |
 | crates/record/tests/cases/chain.rs | 110 |
 | crates/record/tests/cases/change_replay.rs | 399 |
-| crates/record/tests/cases/eof_regression.rs | 117 |
-| crates/record/tests/cases/folder.rs | 31 |
+| crates/record/tests/cases/eof_regression.rs | 103 |
+| crates/record/tests/cases/folder.rs | 39 |
 | crates/record/tests/cases/grammar_edges.rs | 298 |
 | crates/record/tests/cases/header_gap.rs | 74 |
 | crates/record/tests/cases/journal_admission.rs | 320 |
@@ -156,7 +156,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/storage_faults.rs | 289 |
 | crates/record/tests/cases/title_append.rs | 340 |
 | crates/record/tests/cases.rs | 394 |
-| crates/record/tests/deep_cases/mod.rs | 333 |
+| crates/record/tests/deep_cases/mod.rs | 308 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 157 |
 | crates/record/tests/foundation/examples.rs | 291 |
 | crates/record/tests/foundation/mod.rs | 342 |
@@ -166,7 +166,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/native_file/mod.rs | 9 |
 | crates/record/tests/native_file/publication.rs | 121 |
 | crates/record/tests/native_file/reports.rs | 185 |
-| crates/record/tests/native_file/support.rs | 104 |
+| crates/record/tests/native_file/support.rs | 81 |
 | crates/record/tests/native_file/versions.rs | 90 |
 | deny.toml | 24 |
 | docs/AGENT_ROSTER.md | 205 |

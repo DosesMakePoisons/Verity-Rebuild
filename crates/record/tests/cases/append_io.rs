@@ -5,10 +5,10 @@
     reason = "Each expected storage outcome is an assertion in this test module."
 )]
 use super::{CheckedState, Path, io, open_locked, rebuild, rollback, verify_file_identity};
+use crate::cases::Folder;
 use crate::disk::{Disk, LocalDisk, write_bytes};
 use std::fs;
 use std::io::Write;
-use std::path::PathBuf;
 
 #[test]
 fn reopened_file_must_match_both_device_and_inode() {
@@ -69,47 +69,21 @@ fn an_impossible_write_count_cannot_claim_foreign_bytes() {
     assert_eq!(count, 2);
 }
 
-struct Temp(PathBuf);
-
-impl Temp {
-    /// Makes a file no other case or earlier run holds: a leftover from a killed run under
-    /// the same process number is passed over, never reused (guide X5).
-    fn new(name: &str, bytes: &[u8]) -> Self {
-        let process = std::process::id();
-        let (path, mut file) = (0..1024)
-            .map(|attempt| {
-                std::env::temp_dir().join(format!("verity-append-{process}-{name}-{attempt}"))
-            })
-            .find_map(|path| match fs::File::create_new(&path) {
-                Ok(file) => Some((path, file)),
-                Err(error) => {
-                    assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists, "{error}");
-                    None
-                }
-            })
-            .expect("unique path");
-        file.write_all(bytes).expect("initial bytes");
-        Self(path)
-    }
+fn fixture_folder(name: &str, bytes: &[u8]) -> Folder {
+    let folder = Folder::new(name);
+    let mut file = fs::File::create_new(folder.path()).expect("exclusive fixture");
+    file.write_all(bytes).expect("initial bytes");
+    folder
 }
 
+/// X5. Two writers using the same label must own distinct files.
 #[test]
 fn occupied_append_fixture_survives_a_second_claim() {
-    let first = Temp::new("occupied", b"first");
-    let second = Temp::new("occupied", b"second");
-    assert_ne!(first.0, second.0);
-    assert_eq!(fs::read(&first.0).expect("original"), b"first");
-    assert_eq!(fs::read(&second.0).expect("new"), b"second");
-}
-
-impl Drop for Temp {
-    fn drop(&mut self) {
-        if std::thread::panicking() {
-            drop(fs::remove_file(&self.0));
-        } else {
-            fs::remove_file(&self.0).expect("test fixture released");
-        }
-    }
+    let first = fixture_folder("occupied", b"first");
+    let second = fixture_folder("occupied", b"second");
+    assert_ne!(first.path(), second.path());
+    assert_eq!(fs::read(first.path()).expect("original"), b"first");
+    assert_eq!(fs::read(second.path()).expect("new"), b"second");
 }
 
 fn checked(path: &Path) -> Box<CheckedState> {
@@ -118,17 +92,17 @@ fn checked(path: &Path) -> Box<CheckedState> {
 
 #[test]
 fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
-    let fixture = Temp::new(
+    let fixture = fixture_folder(
         "identity",
-        include_bytes!("../../tests/journal_fixtures/complete-append.verity"),
+        include_bytes!("../journal_fixtures/complete-append.verity"),
     );
-    let file = open_locked(&fixture.0).expect("exclusive claim");
-    let mut state = checked(&fixture.0);
-    rebuild(&mut LocalDisk, &fixture.0, &file, &state).expect("same identity");
+    let file = open_locked(&fixture.path()).expect("exclusive claim");
+    let mut state = checked(&fixture.path());
+    rebuild(&mut LocalDisk, &fixture.path(), &file, &state).expect("same identity");
     let original_project = state.project;
     state.project = [32; 32];
     assert_eq!(
-        rebuild(&mut LocalDisk, &fixture.0, &file, &state)
+        rebuild(&mut LocalDisk, &fixture.path(), &file, &state)
             .expect_err("different original project")
             .0,
         "recovery_identity"
@@ -136,7 +110,7 @@ fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
     state.project = original_project;
     state.starting_snapshot.seal = [17; 32];
     assert_eq!(
-        rebuild(&mut LocalDisk, &fixture.0, &file, &state)
+        rebuild(&mut LocalDisk, &fixture.path(), &file, &state)
             .expect_err("different sealed base")
             .0,
         "recovery_identity"
@@ -145,8 +119,8 @@ fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
 
 #[test]
 fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
-    let fixture = Temp::new("tail", b"baseother");
-    let mut file = open_locked(&fixture.0).expect("claim");
+    let fixture = fixture_folder("tail", b"baseother");
+    let mut file = open_locked(&fixture.path()).expect("claim");
     for intended in [b"shorter!".as_slice(), b"tried".as_slice()] {
         assert_eq!(
             rollback(&mut LocalDisk, &mut file, 4, intended)
@@ -154,7 +128,10 @@ fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
                 .0,
             "rollback_verify"
         );
-        assert_eq!(fs::read(&fixture.0).expect("original bytes"), b"baseother");
+        assert_eq!(
+            fs::read(fixture.path()).expect("original bytes"),
+            b"baseother"
+        );
     }
 }
 
@@ -182,9 +159,9 @@ fn sea_2_accepts_sixteen_nested_lists_and_rejects_seventeen() {
 #[test]
 fn disk_reports_a_failed_finish() {
     #[cfg(windows)]
-    let fixture = Temp::new("finish", b"read only");
+    let fixture = fixture_folder("finish", b"read only");
     #[cfg(windows)]
-    let file = fs::File::open(&fixture.0).expect("read-only handle");
+    let file = fs::File::open(fixture.path()).expect("read-only handle");
     #[cfg(unix)]
     let file = fs::File::open("/dev/null").expect("non-syncable device");
     LocalDisk

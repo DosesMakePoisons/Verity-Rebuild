@@ -1,4 +1,4 @@
-use super::{Target, inspect, start};
+use super::{Folder, inspect, start};
 use crate::cases::read_disk::ReadDisk;
 use crate::cases::storage_faults::SaveDisk;
 use crate::write::{NewProject, create_on};
@@ -9,8 +9,8 @@ use verity_record::{
 
 #[test]
 fn uncertain_publication_preserves_an_existing_different_revision() {
-    let dir = Target::new("other-target");
-    let path = dir.0.join("project.verity");
+    let dir = Folder::new("other-target");
+    let path = dir.path();
     let project = [0; 32];
     create_new(&path, project, ActorKind::Person, "A", None, start()).expect("existing project");
     let original = fs::read(&path).expect("published file");
@@ -38,7 +38,7 @@ fn uncertain_publication_preserves_an_existing_different_revision() {
 }
 #[test]
 fn name_time_and_exclusive_create_publish_the_right_refusals() {
-    let dir = Target::new("inputs");
+    let dir = Folder::new("inputs");
     let path = dir.0.join("new");
     for name in [
         "",
@@ -128,7 +128,7 @@ fn full_row_arity_and_deferred_slots_have_distinct_errors() {
 
 #[test]
 fn nested_io_scope_and_uncertain_target_preserve_exact_words() {
-    let dir = Target::new("recovery");
+    let dir = Folder::new("recovery");
     let path = dir.0.join("new");
     let start = start();
     let mut outer = SaveDisk {
