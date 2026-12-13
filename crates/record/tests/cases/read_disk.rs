@@ -74,3 +74,20 @@ fn asset_read_failure_keeps_the_inspection_and_allows_retry() {
         .expect("original");
     assert_eq!(read, bytes);
 }
+
+/// Opn 2. Reject many complete but false markers without fetching a buffer per candidate.
+/// The good header crosses the buffer boundary and must still be found.
+#[test]
+fn dense_false_markers_do_not_force_repeated_buffer_reads() {
+    let folder = super::Folder::new("dense-markers");
+    let path = folder.path();
+    let mut bytes = crate::wire::MARKER.repeat(1_024);
+    bytes.extend(super::ATLAS);
+    std::fs::write(&path, &bytes).expect("write markers");
+    // One scan plus one 21-byte head per marker and room for the ordinary file.
+    let mut disk = ReadDisk::Budget(40_000, "repeated scan");
+    let view = crate::inspect::open_on(&mut disk, &path).expect("recovered project");
+    assert_eq!(view.report.state_at.expect("joined snapshot").number, 2);
+    assert_eq!(view.report.captured_len, 8_192 + 1_337);
+    assert_eq!(std::fs::read(&path).expect("unchanged"), bytes);
+}

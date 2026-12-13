@@ -206,7 +206,7 @@ fn uncertain_save_keeps_the_reopen_error_and_original_bytes() {
 /// Opn 2. Ignore a marker before the start and a marker cut by the captured end.
 #[test]
 fn marker_search_respects_the_offset_and_extent() {
-    use crate::wire::{MARKER, next_marker};
+    use crate::wire::{MARKER, search_markers};
     let mut bytes = MARKER.to_vec();
     bytes.extend([0; 3]);
     let second = u64::try_from(bytes.len()).expect("second marker");
@@ -215,8 +215,11 @@ fn marker_search_respects_the_offset_and_extent() {
     let mut file = std::io::Cursor::new(bytes);
     let cut = end.checked_sub(1).expect("partial marker");
     assert_eq!(
-        next_marker(&mut file, 1, end).expect("second marker"),
-        second
+        search_markers(&mut file, 1, end, |_, at| Ok(Some(at))).expect("second marker"),
+        Some(second)
     );
-    assert_eq!(next_marker(&mut file, 1, cut).expect("cut marker"), cut);
+    assert_eq!(
+        search_markers(&mut file, 1, cut, |_, at| Ok(Some(at))).expect("cut marker"),
+        None
+    );
 }

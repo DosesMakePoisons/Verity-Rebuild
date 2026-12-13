@@ -129,7 +129,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/refusal.rs | 219 |
 | crates/record/src/snapshot.rs | 167 |
 | crates/record/src/types.rs | 399 |
-| crates/record/src/wire.rs | 373 |
+| crates/record/src/wire.rs | 378 |
 | crates/record/src/write/staging.rs | 259 |
 | crates/record/src/write.rs | 311 |
 | crates/record/tests/cases/append_io.rs | 199 |
@@ -150,11 +150,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/physical.rs | 313 |
 | crates/record/tests/cases/post_coverage.rs | 371 |
 | crates/record/tests/cases/published_bindings.rs | 100 |
-| crates/record/tests/cases/read_disk.rs | 76 |
+| crates/record/tests/cases/read_disk.rs | 93 |
 | crates/record/tests/cases/record_limits.rs | 47 |
 | crates/record/tests/cases/record_spelling.rs | 27 |
 | crates/record/tests/cases/refusals.rs | 303 |
-| crates/record/tests/cases/review_cases.rs | 222 |
+| crates/record/tests/cases/review_cases.rs | 225 |
 | crates/record/tests/cases/snapshot_domain.rs | 279 |
 | crates/record/tests/cases/storage_faults.rs | 354 |
 | crates/record/tests/cases/table.rs | 50 |

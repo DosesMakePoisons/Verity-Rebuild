@@ -49,12 +49,12 @@ pub(super) fn next_part(
     start: u64,
     end: u64,
 ) -> Result<Option<(Part, Contents)>, RecordError> {
-    let mut search = start..end;
-    while let Some(offset) = search.next() {
-        if let Some(found) = read_candidate(file, offset, end).map_err(RecordError::read)? {
-            return Ok(Some(found));
-        }
-        search.start = wire::next_marker(file, search.start, end).map_err(RecordError::read)?;
+    // Most frames are contiguous. Do not read ahead across a valid boundary.
+    if let Some(found) = read_candidate(file, start, end).map_err(RecordError::read)? {
+        return Ok(Some(found));
     }
-    Ok(None)
+    wire::search_markers(file, start.saturating_add(1), end, |reader, offset| {
+        read_candidate(reader, offset, end)
+    })
+    .map_err(RecordError::read)
 }

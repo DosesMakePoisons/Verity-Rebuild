@@ -344,15 +344,16 @@ pub(crate) fn verified_copy(
     Ok(None)
 }
 
-/// The first place from `offset` on where the eight marker bytes of a part begin, or `end`
-/// when there is none. Matching the entire marker avoids repeated reads for isolated
-/// first bytes. Seven bytes of overlap cover markers that straddle a read boundary.
-/// Used by: `inspect::parts::next_part`.
-pub(crate) fn next_marker(
-    file: &mut (impl Read + Seek),
+/// Visit every complete marker in order until a candidate passes. The visitor can seek
+/// while validating a frame. Rejected candidates leave the rest of this buffer available.
+/// Seven bytes of overlap cover markers that straddle a read boundary.
+/// Used by: `inspect::parts::next_part`, `cases::review_cases`.
+pub(crate) fn search_markers<R: Read + Seek, T>(
+    file: &mut R,
     mut offset: u64,
     end: u64,
-) -> io::Result<u64> {
+    mut visit: impl FnMut(&mut R, u64) -> io::Result<Option<T>>,
+) -> io::Result<Option<T>> {
     let mut buffer = [0; 8192];
     while end.saturating_sub(offset) >= to_count(MARKER.len()) {
         let count = usize::try_from(end.saturating_sub(offset).min(to_count(buffer.len())))
@@ -360,14 +361,18 @@ pub(crate) fn next_marker(
         let bytes = buffer.get_mut(..count).ok_or(io::ErrorKind::InvalidData)?;
         file.seek(SeekFrom::Start(offset))?;
         file.read_exact(bytes)?;
-        if let Some(index) = bytes
+        let mut markers = bytes
             .windows(MARKER.len())
-            .position(|window| window == MARKER)
-        {
-            return Ok(offset.saturating_add(to_count(index)));
+            .enumerate()
+            .filter(|(_, window)| *window == MARKER);
+        // Stop on the first accepted frame or the first I/O error.
+        let found = markers
+            .find_map(|(index, _)| visit(file, offset.saturating_add(to_count(index))).transpose());
+        if let Some(result) = found {
+            return result.map(Some);
         }
         let kept = MARKER.len().saturating_sub(1);
         offset = offset.saturating_add(to_count(count.saturating_sub(kept)));
     }
-    Ok(end)
+    Ok(None)
 }
