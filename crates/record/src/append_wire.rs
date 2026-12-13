@@ -6,16 +6,16 @@ use crate::wire::whole;
 use crate::{Actor, CheckedState, FieldValue, SourceName, document_fields};
 use verity_document::{Document, Identity, Own, ProjectFacts, Write};
 
-fn own(p: &ProjectFacts) -> FieldValue {
+fn encode_project(project: &ProjectFacts) -> FieldValue {
     Group(vec![
-        Text(p.title.clone()),
-        Text(p.author.clone()),
-        Text(p.language.clone()),
+        Text(project.title.clone()),
+        Text(project.author.clone()),
+        Text(project.language.clone()),
         List(vec![]),
     ])
 }
 
-fn source(name: SourceName) -> FieldValue {
+fn encode_source(name: SourceName) -> FieldValue {
     let (id, list) = match name {
         SourceName::Thing(id) => (id, Nothing),
         SourceName::List(id, number) => (id, Whole(i64::from(number.get()))),
@@ -49,7 +49,12 @@ pub(crate) fn change(
     if before == after {
         return None;
     }
-    let saved = Group(vec![Whole(3), whole(id.value()), own(before), own(after)]);
+    let saved = Group(vec![
+        Whole(3),
+        whole(id.value()),
+        encode_project(before),
+        encode_project(after),
+    ]);
     let given = given
         .into_iter()
         .map(|(label, bytes)| Group(vec![Text(label), Bytes(bytes)]))
@@ -63,7 +68,7 @@ pub(crate) fn change(
         whole(actor),
         time.map_or(Nothing, Whole),
         List(given),
-        List(names.into_iter().map(source).collect()),
+        List(names.into_iter().map(encode_source).collect()),
         Group(vec![List(vec![saved])]),
     ]))
 }
@@ -77,13 +82,13 @@ pub(crate) fn encoded_size(value: &FieldValue) -> Option<u64> {
         Text(text) => crate::wire::to_count(text.len()),
         Group(items) | List(items) => items
             .iter()
-            .try_fold(0_u64, |n, item| n.checked_add(encoded_size(item)?))?,
+            .try_fold(0_u64, |total, item| total.checked_add(encoded_size(item)?))?,
     };
     length.checked_add(9)
 }
 
-pub(crate) fn snapshot_size(state: &CheckedState, doc: &Document) -> Option<u64> {
-    let fields = document_fields(doc);
+pub(crate) fn snapshot_size(state: &CheckedState, document: &Document) -> Option<u64> {
+    let fields = document_fields(document);
     let roll = state
         .roll
         .iter()

@@ -137,7 +137,7 @@ pub enum InTheWay {
     /// Used by: `append::judge`.
     Actor(u64),
     /// First offending explicit source.
-    /// Used by: `append::names`.
+    /// Used by: `append::collect_source_names`.
     Source(crate::SourceName),
     /// Verified newer file version.
     /// Used by: `Walk::version`, `native_file::diagnostic::detail`.
@@ -276,10 +276,10 @@ pub struct RecordError {
     /// Used by: `RecordError::checked`, `tests/cases/title_append.rs`.
     pub state: Option<Box<CheckedState>>,
     /// Separately identified attempted change when its outcome is uncertain.
-    /// Used by: `append_io::uncertain`.
+    /// Used by: `append_io::report_uncertain_append`.
     pub attempted: Option<AttemptedAppend>,
     /// Storage failures in operation order.
-    /// Used by: `append_io::uncertain`.
+    /// Used by: `append_io::report_uncertain_append`.
     pub errors: Vec<StorageError>,
 }
 impl RecordError {

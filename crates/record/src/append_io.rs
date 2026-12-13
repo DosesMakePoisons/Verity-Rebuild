@@ -51,7 +51,7 @@ pub(crate) fn open_locked(path: &Path) -> Result<File, RecordError> {
         std::fs::TryLockError::WouldBlock => {
             RecordError::record(RecordRefusal::OpenElsewhere, InTheWay::None)
         }
-        std::fs::TryLockError::Error(e) => RecordError::read(e),
+        std::fs::TryLockError::Error(error) => RecordError::read(error),
     })?;
     Ok(file)
 }
@@ -63,7 +63,7 @@ fn store_error((operation, error): StepError) -> StorageError {
     }
 }
 
-fn disk(state: Box<CheckedState>, step: StepError) -> RecordError {
+fn disk_error(state: Box<CheckedState>, step: StepError) -> RecordError {
     let error = store_error(step);
     let mut failure = RecordError::checked(
         RecordRefusal::DiskRefused,
@@ -81,8 +81,8 @@ fn write_part(
     storage: &mut impl Disk,
 ) -> Result<(), StepError> {
     crate::disk::write_bytes(bytes, count, |part| storage.write(file, part))
-        .map_err(|e| ("write", e))?;
-    storage.finish(file).map_err(|e| ("finish", e))
+        .map_err(|error| ("write", error))?;
+    storage.finish(file).map_err(|error| ("finish", error))
 }
 
 fn rollback(
@@ -91,7 +91,7 @@ fn rollback(
     start: u64,
     written: &[u8],
 ) -> Result<(), StepError> {
-    let verify = |e| ("rollback_verify", e);
+    let verify = |error| ("rollback_verify", error);
     let expected = start
         .checked_add(crate::wire::to_count(written.len()))
         .ok_or_else(|| verify(io::Error::other("Extent overflow.")))?;
@@ -110,22 +110,26 @@ fn rollback(
     }
     storage
         .truncate(file, start)
-        .map_err(|e| ("rollback_truncate", e))?;
-    storage.finish(file).map_err(|e| ("rollback_finish", e))
+        .map_err(|error| ("rollback_truncate", error))?;
+    storage
+        .finish(file)
+        .map_err(|error| ("rollback_finish", error))
 }
 
 fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result<File, StepError> {
     #[cfg(any(windows, unix))]
-    let named = storage.open_read(path).map_err(|e| ("recovery_open", e))?;
+    let named = storage
+        .open_read(path)
+        .map_err(|error| ("recovery_open", error))?;
     #[cfg(windows)]
     {
         // Keep the named reader alive during the sharing check. If an ancestor was redirected,
         // even a sharing conflict cannot prove identity, so read from the original file object.
         let _named_reader = named;
         match OpenOptions::new().write(true).open(path) {
-            Err(error) if is_lock_conflict(&error) => {
-                original.try_clone().map_err(|e| ("recovery_open", e))
-            }
+            Err(error) if is_lock_conflict(&error) => original
+                .try_clone()
+                .map_err(|error| ("recovery_open", error)),
             Ok(_) => Err((
                 "recovery_identity",
                 io::Error::other(
@@ -138,8 +142,12 @@ fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
-        let original_id = original.metadata().map_err(|e| ("recovery_identity", e))?;
-        let named_id = named.metadata().map_err(|e| ("recovery_identity", e))?;
+        let original_id = original
+            .metadata()
+            .map_err(|error| ("recovery_identity", error))?;
+        let named_id = named
+            .metadata()
+            .map_err(|error| ("recovery_identity", error))?;
         verify_file_identity(
             (original_id.dev(), original_id.ino()),
             (named_id.dev(), named_id.ino()),
@@ -176,11 +184,11 @@ fn rebuild(
     state: &CheckedState,
 ) -> Result<Box<CheckedState>, StepError> {
     let fresh = fresh_reader(storage, path, original)?;
-    let view = crate::inspect::inspect_handle(storage, fresh).map_err(|e| {
-        let words = if let InTheWay::System(words) = e.refusal.cause {
+    let view = crate::inspect::inspect_handle(storage, fresh).map_err(|error| {
+        let words = if let InTheWay::System(words) = error.refusal.cause {
             words
         } else {
-            format!("{}: {}", e.refusal.name, e.refusal.sentence)
+            format!("{}: {}", error.refusal.name, error.refusal.sentence)
         };
         ("recovery_read", io::Error::other(words))
     })?;
@@ -194,7 +202,7 @@ fn rebuild(
     Ok(observed)
 }
 
-fn uncertain(
+fn report_uncertain_append(
     recovery: Result<Box<CheckedState>, StepError>,
     mut state: Box<CheckedState>,
     attempt: AttemptedAppend,
@@ -221,12 +229,12 @@ fn uncertain(
     };
     let words = errors
         .iter()
-        .map(|e| format!("{}: {}", e.operation, e.words))
+        .map(|error| format!("{}: {}", error.operation, error.words))
         .collect::<Vec<_>>()
         .join(". ");
     let damage = state.report.warning.take().unwrap_or_default();
     state.report.warning = Some(format!("{words}. {observation} Showing record {}. Verified through byte {}. The attempted change's durability is uncertain. {damage}",
-        state.report.state_at.map_or(0,|h|h.number), state.report.verified_end).trim_end().to_owned());
+        state.report.state_at.map_or(0,|head|head.number), state.report.verified_end).trim_end().to_owned());
     let mut failure = RecordError::checked(
         RecordRefusal::WriteOutcomeUnknown,
         InTheWay::System(words),
@@ -263,7 +271,7 @@ pub(crate) fn commit(
         ));
     };
     match storage.length(&mut file) {
-        Ok(len) if len != start => {
+        Ok(length) if length != start => {
             return Err(RecordError::checked(
                 RecordRefusal::ChangedElsewhere,
                 InTheWay::None,
@@ -271,10 +279,10 @@ pub(crate) fn commit(
             ));
         }
         Ok(_) => (),
-        Err(e) => return Err(disk(state, ("length", e))),
+        Err(error) => return Err(disk_error(state, ("length", error))),
     }
-    if let Err(e) = file.seek(SeekFrom::Start(start)) {
-        return Err(disk(state, ("seek", e)));
+    if let Err(error) = file.seek(SeekFrom::Start(start)) {
+        return Err(disk_error(state, ("seek", error)));
     }
     let mut count = 0;
     if let Err(initial) = write_part(&mut file, &bytes, &mut count, storage) {
@@ -282,8 +290,8 @@ pub(crate) fn commit(
             return Err(RecordError::checked(WORKING.0, WORKING.1, state));
         };
         return match rollback(storage, &mut file, start, written) {
-            Ok(()) => Err(disk(state, initial)),
-            Err(rollback) => Err(uncertain(
+            Ok(()) => Err(disk_error(state, initial)),
+            Err(rollback) => Err(report_uncertain_append(
                 rebuild(storage, path, &file, &state),
                 state,
                 AttemptedAppend { head, start, end },

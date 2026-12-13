@@ -102,11 +102,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases.rs | 95 |
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/tests.rs | 32 |
-| crates/record/src/append.rs | 263 |
+| crates/record/src/append.rs | 264 |
 | crates/record/src/append_io/tests.rs | 193 |
-| crates/record/src/append_io.rs | 303 |
+| crates/record/src/append_io.rs | 311 |
 | crates/record/src/append_types.rs | 152 |
-| crates/record/src/append_wire.rs | 122 |
+| crates/record/src/append_wire.rs | 127 |
 | crates/record/src/asset_stream.rs | 52 |
 | crates/record/src/changes/saved.rs | 191 |
 | crates/record/src/changes.rs | 149 |
@@ -132,7 +132,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/types.rs | 345 |
 | crates/record/src/wire.rs | 330 |
 | crates/record/src/write/staging.rs | 212 |
-| crates/record/src/write.rs | 297 |
+| crates/record/src/write.rs | 298 |
 | crates/record/tests/cases/append_limits.rs | 110 |
 | crates/record/tests/cases/append_recovery.rs | 250 |
 | crates/record/tests/cases/asset_neighbors.rs | 148 |

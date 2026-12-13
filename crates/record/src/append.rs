@@ -31,12 +31,13 @@ pub(crate) fn split(inspection: Inspection) -> (File, Box<CheckedState>) {
     )
 }
 
-fn ordinary(state: &CheckedState) -> bool {
+fn is_ordinary_first_save(state: &CheckedState) -> bool {
     let snapshot = state.document.snapshot();
-    let [p, d, s] = snapshot.rows.as_slice() else {
+    let [project_row, docket_row, style_row] = snapshot.rows.as_slice() else {
         return false;
     };
-    let (Own::Project(project), Own::Docket(docket), Own::Style(style)) = (&p.own, &d.own, &s.own)
+    let (Own::Project(project), Own::Docket(docket), Own::Style(style)) =
+        (&project_row.own, &docket_row.own, &style_row.own)
     else {
         return false;
     };
@@ -63,7 +64,7 @@ fn ordinary(state: &CheckedState) -> bool {
         && state.report.captured_len == expected.byte_len
 }
 
-fn boundary(state: &CheckedState) -> Option<NotYetBuilt> {
+fn find_unsupported_start(state: &CheckedState) -> Option<NotYetBuilt> {
     if let Some(first) = &state.unsupported {
         return Some(NotYetBuilt::UnprovedHistory {
             first: Position {
@@ -72,17 +73,17 @@ fn boundary(state: &CheckedState) -> Option<NotYetBuilt> {
             },
         });
     }
-    if state.report.findings.is_empty() && !ordinary(state) {
+    if state.report.findings.is_empty() && !is_ordinary_first_save(state) {
         return Some(NotYetBuilt::StartingFileRequired);
     }
     None
 }
 
-fn valid_source(doc: &Document, source: SourceName) -> bool {
+fn is_valid_source(document: &Document, source: SourceName) -> bool {
     match source {
         SourceName::WholeDocument => true,
-        SourceName::Thing(id) => doc.row(id).is_some(),
-        SourceName::List(id, list) => doc.row(id).is_some_and(|row| match list.get() {
+        SourceName::Thing(id) => document.row(id).is_some(),
+        SourceName::List(id, list) => document.row(id).is_some_and(|row| match list.get() {
             1 => matches!(row.own, Own::Project(_) | Own::Docket(_) | Own::Page(_)),
             2 => matches!(row.own, Own::Docket(_)),
             _ => false,
@@ -90,7 +91,7 @@ fn valid_source(doc: &Document, source: SourceName) -> bool {
     }
 }
 
-fn names(
+fn collect_source_names(
     state: &CheckedState,
     explicit: Vec<SourceName>,
     reads: Vec<Identity>,
@@ -98,7 +99,7 @@ fn names(
     // A SetTitle Own changes no identities or list slots, so before and after have identical names.
     if let Some(bad) = explicit
         .iter()
-        .find(|name| !valid_source(&state.document, **name))
+        .find(|name| !is_valid_source(&state.document, **name))
     {
         return Err((RecordRefusal::NameNotFound, InTheWay::Source(*bad)));
     }
@@ -137,7 +138,7 @@ fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
 }
 
 fn change_size(size: Option<u64>) -> Result<u64, Issue> {
-    size.filter(|&n| n <= MAX_RECORD_BYTES - UNDO_RESERVE)
+    size.filter(|&bytes| bytes <= MAX_RECORD_BYTES - UNDO_RESERVE)
         .ok_or((
             RecordRefusal::RecordTooLarge,
             InTheWay::Limit(LimitMet::RecordBytes.name()),
@@ -145,7 +146,7 @@ fn change_size(size: Option<u64>) -> Result<u64, Issue> {
 }
 
 fn check_snapshot(size: Option<u64>) -> Result<(), Issue> {
-    if size.is_none_or(|n| n > MAX_RECORD_BYTES) {
+    if size.is_none_or(|bytes| bytes > MAX_RECORD_BYTES) {
         return Err((
             RecordRefusal::StateTooLarge,
             InTheWay::Limit(LimitMet::RecordBytes.name()),
@@ -168,7 +169,7 @@ enum Judgment {
     reason = "Keep the contract's refusal order visible in one linear operation."
 )]
 fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
-    if let Some(reason) = boundary(state) {
+    if let Some(reason) = find_unsupported_start(state) {
         return Ok(Judgment::Inspect(reason));
     }
     let result = state
@@ -202,7 +203,7 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
         ));
     }
     check_given(&edit.given)?;
-    let names = names(state, edit.worked_from, reads)?;
+    let names = collect_source_names(state, edit.worked_from, reads)?;
     let readable = edit.given.is_empty() && names == [SourceName::Thing(Identity::PROJECT)];
     let body = append_wire::change(state, edit.actor, edit.time, &writes, edit.given, names)
         .ok_or(WORKING)?;
@@ -213,8 +214,8 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
     if prior.snapshot() != state.document.snapshot() {
         return Err(WORKING);
     }
-    for doc in [&next, &prior] {
-        check_snapshot(append_wire::snapshot_size(state, doc))?;
+    for document in [&next, &prior] {
+        check_snapshot(append_wire::snapshot_size(state, document))?;
     }
     let part_len = bytes
         .checked_add(crate::wire::to_count(crate::wire::PART_OVERHEAD))

@@ -37,10 +37,10 @@ pub struct AppliedTitle {
 #[derive(Debug, PartialEq, Eq)]
 pub struct UnsupportedRecord {
     /// Verified number and seal.
-    /// Used by: `append::boundary`.
+    /// Used by: `append::find_unsupported_start`.
     pub head: SealedRecord,
     /// Start of the record's part.
-    /// Used by: `append::boundary`.
+    /// Used by: `append::find_unsupported_start`.
     pub offset: u64,
     /// Form-one record kind (one through five).
     /// Used by: `tests/cases/journal_read.rs`.

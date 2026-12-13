@@ -57,8 +57,8 @@ pub(crate) trait Disk {
     }
 
     /// Publish without replacing the winner of a race.
-    fn link(&mut self, temp: &Temporary, path: &Path) -> io::Result<()> {
-        temp.link(path)
+    fn link(&mut self, temporary: &Temporary, path: &Path) -> io::Result<()> {
+        temporary.link(path)
     }
 
     /// Inspect the target itself after an ambiguous publication result.

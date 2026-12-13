@@ -26,18 +26,18 @@ pub struct TitleEdit {
     pub given: Vec<(String, Vec<u8>)>,
 }
 /// A thing, a positive numbered list on a thing, or the whole-document sentinel.
-/// Used by: `append::valid_source`, `append_wire::source`.
+/// Used by: `append::is_valid_source`, `append_wire::encode_source`.
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum SourceName {
     /// The thing itself.
-    /// Used by: `append::valid_source`, `append_wire::source`.
+    /// Used by: `append::is_valid_source`, `append_wire::encode_source`.
     Thing(Identity),
     /// A list belonging to the thing.
     /// Carries the owning identity followed by the positive list number.
-    /// Used by: `append::valid_source`, `append_wire::source`.
+    /// Used by: `append::is_valid_source`, `append_wire::encode_source`.
     List(Identity, NonZeroU8),
     /// Dependency on the whole document.
-    /// Used by: `append::valid_source`, `append_wire::source`.
+    /// Used by: `append::is_valid_source`, `append_wire::encode_source`.
     WholeDocument,
 }
 /// The prerequisite outside this proof's admitted domain.
@@ -45,13 +45,13 @@ pub enum SourceName {
 #[derive(Debug, PartialEq, Eq)]
 pub enum NotYetBuilt {
     /// Only the unmodified initial save is writable.
-    /// Used by: `append::boundary`.
+    /// Used by: `append::find_unsupported_start`.
     StartingFileRequired,
     /// Replay stopped at a physically joined operation.
-    /// Used by: `append::boundary`.
+    /// Used by: `append::find_unsupported_start`.
     UnprovedHistory {
         /// First unapplied position.
-        /// Used by: `append::boundary`.
+        /// Used by: `append::find_unsupported_start`.
         first: Position,
     },
     /// Change would reach the pilot's fixed cadence ceiling.
@@ -62,29 +62,29 @@ pub enum NotYetBuilt {
     MetadataOutsideReader,
 }
 /// Owned evidence from a checked opening.
-/// Used by: `append::ordinary`, `RecordError::checked`.
+/// Used by: `append::is_ordinary_first_save`, `RecordError::checked`.
 #[derive(Debug)]
 pub struct CheckedState {
     /// Verified project identifier.
-    /// Used by: `append::ordinary`.
+    /// Used by: `append::is_ordinary_first_save`.
     pub project: ProjectId,
     /// Checked roll.
-    /// Used by: `append::ordinary`.
+    /// Used by: `append::is_ordinary_first_save`.
     pub roll: Vec<Actor>,
     /// Last checked document and ceiling.
-    /// Used by: `append::ordinary`.
+    /// Used by: `append::is_ordinary_first_save`.
     pub document: Document,
     /// Starting snapshot head.
-    /// Used by: `append::ordinary`.
+    /// Used by: `append::is_ordinary_first_save`.
     pub starting_snapshot: SealedRecord,
     /// Time of the starting snapshot.
-    /// Used by: `append::ordinary`.
+    /// Used by: `append::is_ordinary_first_save`.
     pub snapshot_time: Option<i64>,
     /// Physical and application evidence.
-    /// Used by: `append::ordinary`, `RecordError::checked`.
+    /// Used by: `append::is_ordinary_first_save`, `RecordError::checked`.
     pub report: Report,
     /// First joined operation beyond this reader, if reached.
-    /// Used by: `append::boundary`.
+    /// Used by: `append::find_unsupported_start`.
     pub unsupported: Option<UnsupportedRecord>,
 }
 /// Successful or capability-limited disposition.
@@ -126,14 +126,14 @@ pub enum AppendOutcome {
     },
 }
 /// Candidate identity and full intended extent in an unresolved attempt.
-/// Used by: `append_io::commit`, `append_io::uncertain`.
+/// Used by: `append_io::commit`, `append_io::report_uncertain_append`.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub struct AttemptedAppend {
     /// Intended record head.
-    /// Used by: `append_io::uncertain`.
+    /// Used by: `append_io::report_uncertain_append`.
     pub head: SealedRecord,
     /// First byte of the attempted part.
-    /// Used by: `append_io::uncertain`.
+    /// Used by: `append_io::report_uncertain_append`.
     pub start: u64,
     /// Exclusive intended file length.
     /// Used by: `append_io::commit`.
@@ -144,9 +144,9 @@ pub struct AttemptedAppend {
 #[derive(Debug, PartialEq, Eq)]
 pub struct StorageError {
     /// Failed operation.
-    /// Used by: `append_io::uncertain`.
+    /// Used by: `append_io::report_uncertain_append`.
     pub operation: &'static str,
     /// Operating-system words or injected equivalent.
-    /// Used by: `append_io::uncertain`.
+    /// Used by: `append_io::report_uncertain_append`.
     pub words: String,
 }

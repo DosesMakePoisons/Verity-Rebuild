@@ -55,12 +55,12 @@ impl FirstRecords {
             Text(name.to_owned()),
         ]);
         let first = self.append(&mut bytes, initial, (1, RecordKind::Roll, roll));
-        let doc = document_fields(document);
+        let fields = document_fields(document);
         let snapshot = Group(vec![
             Whole(SnapshotReason::First.saved_number()),
             List(vec![Group(actor)]),
-            whole(doc.counter),
-            List(doc.rows),
+            whole(fields.counter),
+            List(fields.rows),
         ]);
         let seal = self.append(&mut bytes, first, (2, RecordKind::Snapshot, snapshot));
         let created = Created {
@@ -133,7 +133,7 @@ pub(crate) fn create_on(
             InTheWay::None,
         ));
     }
-    if time.is_some_and(|v| !(0..=MAX_NUMBER).contains(&v)) {
+    if time.is_some_and(|timestamp| !(0..=MAX_NUMBER).contains(&timestamp)) {
         return Err(RecordError::record(
             RecordRefusal::TimeNotAllowed,
             InTheWay::Limit(LimitMet::Time.name()),
@@ -199,7 +199,7 @@ fn recovery(
     clippy::needless_pass_by_value,
     reason = "Result::map_err transfers the operating system error to this adapter."
 )]
-fn disk(error: io::Error) -> RecordError {
+fn disk_error(error: io::Error) -> RecordError {
     RecordError::record(
         RecordRefusal::DiskRefused,
         InTheWay::System(error.to_string()),
@@ -217,51 +217,52 @@ impl<D: Disk> Publication<'_, D> {
     fn publish(&mut self, bytes: &[u8]) -> Result<(), RecordError> {
         let path = self.path;
         if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
-            return Err(disk(io::ErrorKind::InvalidFilename.into()));
+            return Err(disk_error(io::ErrorKind::InvalidFilename.into()));
         }
-        let mut temp = self.storage.stage(path).map_err(disk)?;
-        let file = &mut temp.file;
+        let mut temporary = self.storage.stage(path).map_err(disk_error)?;
+        let file = &mut temporary.file;
         let prepared = file
             .try_lock()
             .map_err(io::Error::from)
             .and_then(|()| write_bytes(bytes, &mut 0, |part| self.storage.write(file, part)))
             .and_then(|()| self.storage.finish(file));
         if let Err(error) = prepared {
-            return Err(self.abandon(temp, error));
+            return Err(self.abandon(temporary, error));
         }
-        if let Err(error) = self.storage.link(&temp, path) {
-            return Err(self.failed_link(temp, error));
+        if let Err(error) = self.storage.link(&temporary, path) {
+            return Err(self.failed_link(temporary, error));
         }
-        temp.finish(self.storage)
+        temporary
+            .finish(self.storage)
             .map_err(|error| recovery(self.storage, self.path, self.created, &error))
     }
 
     /// An invalid name or confirmed absence permits rollback. A failed lookup leaves it uncertain.
     /// Used by: `publish`.
-    fn failed_link(&mut self, temp: Temporary, error: io::Error) -> RecordError {
+    fn failed_link(&mut self, temporary: Temporary, error: io::Error) -> RecordError {
         if error.kind() == io::ErrorKind::AlreadyExists {
-            return self.collision(temp);
+            return self.collision(temporary);
         }
         if error.kind() == io::ErrorKind::InvalidFilename {
-            return self.abandon(temp, error);
+            return self.abandon(temporary, error);
         }
         let failure = match self.storage.lookup(self.path) {
             Err(cause) if cause.kind() == io::ErrorKind::NotFound => {
-                return self.abandon(temp, error);
+                return self.abandon(temporary, error);
             }
             Err(cause) => io::Error::other(format!("{error}; target lookup: {cause}")),
             Ok(_) => error,
         };
         // Inspection needs a fresh handle with no writer lock on the published bytes.
-        drop(temp);
+        drop(temporary);
         recovery(self.storage, self.path, self.created, &failure)
     }
 
     /// Confirm cleanup before reporting that no save reached the target.
     /// Used by: `publish`, `failed_link`.
-    fn abandon(&mut self, temp: Temporary, error: io::Error) -> RecordError {
-        match temp.finish(self.storage) {
-            Ok(()) => disk(error),
+    fn abandon(&mut self, temporary: Temporary, error: io::Error) -> RecordError {
+        match temporary.finish(self.storage) {
+            Ok(()) => disk_error(error),
             Err(rollback) => recovery(
                 self.storage,
                 self.path,
@@ -272,9 +273,9 @@ impl<D: Disk> Publication<'_, D> {
     }
 
     /// Preserve the winner and report any uncertainty about the temporary name.
-    fn collision(&mut self, temp: Temporary) -> RecordError {
+    fn collision(&mut self, temporary: Temporary) -> RecordError {
         let mut failure = RecordError::record(RecordRefusal::FileExists, InTheWay::None);
-        if let Err(error) = temp.finish(self.storage) {
+        if let Err(error) = temporary.finish(self.storage) {
             failure.report = Some(Box::new(Report {
                 warning: Some(format!(
                     "Temporary file cleanup could not be confirmed. {error}"
