@@ -173,6 +173,15 @@ fn publication_uses_the_named_parent_or_current_directory() -> Result<(), String
     rows.finish()
 }
 
+/// Windows can deny creation while the last reader holds a delete-pending name.
+/// An inaccessible directory must still fail on the first attempt.
+/// Used by: `claim`.
+#[cfg(windows)]
+fn occupied(name: &Path, kind: io::ErrorKind) -> bool {
+    kind == io::ErrorKind::AlreadyExists
+        || (kind == io::ErrorKind::PermissionDenied && std::fs::symlink_metadata(name).is_ok())
+}
+
 /// Skip the target's own name and any occupied temporary names. Return only a file created by
 /// this attempt, or the first error other than a collision.
 /// Used by: `Temporary::new`.
@@ -195,12 +204,7 @@ fn claim(target: &Path, options: &std::fs::OpenOptions) -> io::Result<Temporary>
                     cleanup: Cleanup { name },
                 });
             }
-            // A delete-pending file can deny creation until the last reader lets go.
-            // Only skip an occupied name. A denied directory must fail immediately.
-            Err(error)
-                if error.kind() == io::ErrorKind::AlreadyExists
-                    || (error.kind() == io::ErrorKind::PermissionDenied
-                        && std::fs::symlink_metadata(&name).is_ok()) => {}
+            Err(error) if occupied(&name, error.kind()) => {}
             Err(error) => return Err(error),
         }
     }
@@ -333,4 +337,16 @@ fn only_a_verified_target_can_succeed_with_a_leftover() {
             );
         }
     }
+}
+
+/// Wri 3. A denial alone must not consume the sequence of temporary names.
+#[cfg(all(windows, test))]
+#[test]
+fn denied_creation_requires_a_real_collision() {
+    let folder = crate::cases::Folder::new("occupied");
+    let absent = folder.path();
+    assert!(occupied(&absent, io::ErrorKind::AlreadyExists));
+    assert!(!occupied(&absent, io::ErrorKind::PermissionDenied));
+    assert!(occupied(&folder.0, io::ErrorKind::PermissionDenied));
+    assert!(!occupied(&folder.0, io::ErrorKind::NotFound));
 }

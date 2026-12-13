@@ -95,3 +95,26 @@ fn title_size_tracks_encoded_bytes_across_time_and_text_changes() -> Result<(), 
     assert_eq!(title_size(Some(100), &[]), None);
     Ok(())
 }
+
+/// Wri 1. A complete ordinary save has a 905-byte snapshot body, after the header,
+/// roll and frame. Either extent and both sealed references are independently required.
+#[test]
+fn the_first_save_proof_binds_both_extents_and_seals() -> Result<(), String> {
+    let view = crate::open_file(std::path::Path::new("tests/fixtures/atlas.bin"))
+        .map_err(|error| error.refusal.name.to_owned())?;
+    let (_, mut state) = super::split(view);
+    assert_eq!(super::ordinary_snapshot_bytes(&state), Some(905));
+    assert_eq!(super::find_unsupported_start(&state), Ok(Some(905)));
+    state.report.captured_len = 1338;
+    assert_eq!(super::ordinary_snapshot_bytes(&state), None);
+    state.report.captured_len = 1337;
+    state.report.verified_end = 379;
+    assert_eq!(super::ordinary_snapshot_bytes(&state), None);
+    state.report.verified_end = 1337;
+    state.report.last_joined = None;
+    assert_eq!(super::ordinary_snapshot_bytes(&state), None);
+    state.report.last_joined = Some(state.starting_snapshot);
+    state.starting_snapshot.seal = [0; 32];
+    assert_eq!(super::ordinary_snapshot_bytes(&state), None);
+    Ok(())
+}

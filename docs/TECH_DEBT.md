@@ -103,3 +103,13 @@ must invalidate an edit even when the applied seal matches, and how to present a
 reinspection without showing stale evidence as current. Keep the same-size replacement,
 unchanged damaged file, competing writer, failed rollback and failed reinspection cases.
 Revisit the title-only snapshot size calculation before adding other kinds of writes.
+
+## Record opening limits
+
+**Open. Revisit before sharing documents across versions.** Owner decision on December 13, 2026.
+
+The alpha returns `reader_limit` before reading a metadata body over 64 MiB, decoding more
+than 1,000,000 items in one body, or reading candidate metadata beyond eight times the file
+length plus 16 MiB across both scans. Asset payloads are outside these limits. The refusal
+does not establish damage. Measure large real publications and peak resident memory before
+changing these provisional ceilings. Review the limit sentence and detail names with Door.

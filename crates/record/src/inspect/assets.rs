@@ -99,7 +99,7 @@ impl Inspection {
             return;
         }
         let part = self.assets.get(&hash).and_then(|copies| copies.last());
-        let offset = part.map_or(self.report.captured_len, |part| part.offset);
+        let offset = part.map_or(self.captured_end, |part| part.offset);
         let length = part.map_or(0, |part| part.end.saturating_sub(part.offset));
         let findings = &mut self.report.findings;
         let position = findings.partition_point(|finding| finding.offset <= offset);

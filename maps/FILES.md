@@ -101,14 +101,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/walk_cases.rs | 271 |
 | crates/numbers/tests/cases.rs | 95 |
 | crates/record/Cargo.toml | 17 |
-| crates/record/src/append/tests.rs | 97 |
+| crates/record/src/append/tests.rs | 120 |
 | crates/record/src/append.rs | 299 |
 | crates/record/src/append_io.rs | 386 |
-| crates/record/src/append_types.rs | 252 |
+| crates/record/src/append_types.rs | 254 |
 | crates/record/src/append_wire.rs | 115 |
 | crates/record/src/asset_stream.rs | 55 |
 | crates/record/src/changes/saved.rs | 214 |
-| crates/record/src/changes.rs | 201 |
+| crates/record/src/changes.rs | 221 |
 | crates/record/src/digest.rs | 284 |
 | crates/record/src/disk.rs | 137 |
 | crates/record/src/export.rs | 139 |
@@ -120,7 +120,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/recovery.rs | 223 |
 | crates/record/src/inspect/state.rs | 84 |
 | crates/record/src/inspect/versions.rs | 111 |
-| crates/record/src/inspect.rs | 249 |
+| crates/record/src/inspect.rs | 251 |
 | crates/record/src/journal.rs | 222 |
 | crates/record/src/lib.rs | 49 |
 | crates/record/src/project/kind.rs | 106 |
@@ -130,7 +130,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/snapshot.rs | 172 |
 | crates/record/src/types.rs | 394 |
 | crates/record/src/wire.rs | 393 |
-| crates/record/src/write/staging.rs | 336 |
+| crates/record/src/write/staging.rs | 352 |
 | crates/record/src/write.rs | 350 |
 | crates/record/tests/cases/append_io.rs | 244 |
 | crates/record/tests/cases/append_limits.rs | 131 |
@@ -150,7 +150,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/physical.rs | 313 |
 | crates/record/tests/cases/post_coverage.rs | 373 |
 | crates/record/tests/cases/published_bindings.rs | 138 |
-| crates/record/tests/cases/read_disk.rs | 153 |
+| crates/record/tests/cases/read_disk.rs | 171 |
 | crates/record/tests/cases/record_limits.rs | 47 |
 | crates/record/tests/cases/record_spelling.rs | 27 |
 | crates/record/tests/cases/refusals.rs | 314 |
@@ -179,7 +179,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
-| docs/TECH_DEBT.md | 105 |
+| docs/TECH_DEBT.md | 115 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3042 |

@@ -151,3 +151,21 @@ fn metadata_limit_precedes_body_reads_and_exempts_assets() {
         assert_eq!(std::fs::metadata(&path).expect("original").len(), end);
     }
 }
+
+/// Ast 2. A caller's edited report cannot move the end used to locate a missing asset.
+#[test]
+fn a_lookup_uses_the_captured_file_end() {
+    let folder = super::Folder::new("captured-end");
+    let path = folder.path();
+    std::fs::write(&path, super::ATLAS).expect("original");
+    let mut view = crate::open_file(&path).expect("checked");
+    view.report.captured_len = 0;
+    let missing = view
+        .asset_bytes(crate::fingerprint(b"absent"))
+        .expect_err("no asset");
+    assert_eq!(
+        missing.report.expect("lookup evidence").findings[0].offset,
+        1337
+    );
+    assert_eq!(view.report.findings[0].offset, 1337);
+}

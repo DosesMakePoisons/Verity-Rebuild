@@ -232,7 +232,7 @@ fn read_item(input: &mut &[u8], depth: u8, left: &mut Option<usize>) -> Option<F
     }
 }
 /// Require exactly one complete item. Any bytes left after it invalidate the body.
-/// Used by: `inspect::decide`, `Source::accept_header`.
+/// Used by: `inspect::scan`, `Source::accept_header`.
 pub(crate) fn decode(mut bytes: &[u8]) -> Result<Option<FieldValue>, RecordError> {
     const MAX_ITEMS: usize = 1_000_000;
     let mut left = Some(MAX_ITEMS);

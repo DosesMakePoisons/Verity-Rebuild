@@ -199,3 +199,23 @@ impl History {
         Ok(Some((next, writes)))
     }
 }
+
+/// Opn 5. History must keep even the numbers no longer in the live rows.
+#[test]
+fn history_retains_spent_numbers_and_checks_strict_order() -> Result<(), String> {
+    let view = crate::open_file(std::path::Path::new("tests/fixtures/atlas.bin"))
+        .map_err(|error| error.refusal.name.to_owned())?;
+    let ids = [
+        Identity::PROJECT,
+        Identity::STARTING_DOCKET,
+        Identity::BASE_STYLE,
+    ];
+    let result =
+        History::start(&view.document, 10, ids.into_iter().map(Some)).ok_or("ordered rows")?;
+    assert_eq!(result.ceiling, 10);
+    assert_eq!(result.kinds.len(), 3);
+    let repeated = [Identity::PROJECT, Identity::PROJECT];
+    assert!(History::start(&view.document, 10, repeated.into_iter().map(Some)).is_none());
+    assert!(History::start(&view.document, 10, ids.into_iter().rev().map(Some)).is_none());
+    Ok(())
+}

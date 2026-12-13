@@ -21,7 +21,9 @@ pub struct TitleEdit {
     /// Exact proposed UTF-8 title.
     /// Used by: `append::judge`.
     pub title: String,
-    /// Explicit input names, in caller order.
+    /// Explicit input names, in caller order. This alpha can append only when the
+    /// normalized names identify just the project. Empty input may leave the reader
+    /// unable to replay the recorded metadata and yield `NotYetBuilt::MetadataOutsideReader`.
     /// Used by: `append::judge`.
     pub worked_from: Vec<SourceName>,
     /// Optional labelled byte strings, in caller order.

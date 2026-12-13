@@ -52,6 +52,7 @@ pub struct Inspection {
     pub(crate) file: File,
     assets: BTreeMap<Fingerprint, Vec<Part>>,
     asset_neighbors: assets::Neighbors,
+    captured_end: u64,
 }
 /// Only asset rows require a stored body. Other rows add no lookup to the opening scan.
 /// Used by: `inspect::finish`.
@@ -113,6 +114,7 @@ fn finish(
         document,
         snapshot_time: time,
         roll: first.into_iter().collect(),
+        captured_end: evidence.report.captured_len,
         report: evidence.report,
         file,
         assets: evidence.assets,
