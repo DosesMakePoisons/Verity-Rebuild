@@ -130,7 +130,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/snapshot.rs | 167 |
 | crates/record/src/types.rs | 399 |
 | crates/record/src/wire.rs | 373 |
-| crates/record/src/write/staging.rs | 232 |
+| crates/record/src/write/staging.rs | 259 |
 | crates/record/src/write.rs | 311 |
 | crates/record/tests/cases/append_io.rs | 199 |
 | crates/record/tests/cases/append_limits.rs | 131 |

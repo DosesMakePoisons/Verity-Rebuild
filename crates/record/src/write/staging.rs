@@ -186,7 +186,12 @@ fn claim(target: &Path, options: &std::fs::OpenOptions) -> io::Result<Temporary>
                     cleanup: Cleanup { name },
                 });
             }
-            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            // A delete-pending file can deny creation until the last reader lets go.
+            // Only skip an occupied name. A denied directory must fail immediately.
+            Err(error)
+                if error.kind() == io::ErrorKind::AlreadyExists
+                    || (error.kind() == io::ErrorKind::PermissionDenied
+                        && std::fs::symlink_metadata(&name).is_ok()) => {}
             Err(error) => return Err(error),
         }
     }
@@ -229,4 +234,26 @@ fn a_reused_temporary_name_never_authorizes_removal() {
             .next()
             .is_none()
     );
+}
+
+/// Wri 3. A reader holding a delete-pending temporary file must not block the next save.
+#[cfg(all(windows, test))]
+#[test]
+#[allow(
+    clippy::expect_used,
+    reason = "The case requires two exclusive staging handles."
+)]
+fn a_reader_holding_the_first_name_leaves_the_next_available() {
+    let folder = crate::cases::Folder::new("held-name");
+    let path = folder.path();
+    let first = Temporary::new(&path).expect("first staging file");
+    let held = File::open(&first.cleanup.name).expect("other reader");
+    drop(first.file);
+    let second = Temporary::new(&path).expect("next staging file");
+    assert_ne!(first.cleanup.name, second.cleanup.name);
+    drop(held);
+    first.cleanup.confirm().expect("released first name");
+    second
+        .finish(&mut crate::disk::LocalDisk)
+        .expect("second cleanup");
 }
