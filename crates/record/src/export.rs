@@ -7,9 +7,14 @@ use verity_document::{
     Alignment, Document, Facing, Formats, Identity, Own, ProjectFacts, Row, Slant,
 };
 
+/// Save the existing Document number so links and ordered members still refer to the same row.
+/// Used by: `row_fields`.
 fn identity(id: Identity) -> FieldValue {
     crate::wire::whole(id.value())
 }
+/// Write the thirteen numbered style values in the order the reader checks. Lengths retain
+/// their exact counts.
+/// Used by: `row_fields`.
 fn formats(value: Formats) -> FieldValue {
     let slant = match value.slant {
         Slant::Upright => 1,
@@ -44,6 +49,7 @@ fn formats(value: Formats) -> FieldValue {
     )
 }
 /// Snapshots and title changes save the same four project fields in Sea 3 order.
+/// Used by: `row_fields`, `append_wire::change`.
 pub(crate) fn project_values(project: ProjectFacts) -> Vec<FieldValue> {
     vec![
         Text(project.title),
@@ -53,6 +59,9 @@ pub(crate) fn project_values(project: ProjectFacts) -> Vec<FieldValue> {
     ]
 }
 
+/// Emit the kind's full saved shape, including empty reserved slots. Preserve the identity and
+/// member order from Document.
+/// Used by: `document_fields`.
 #[allow(
     clippy::too_many_lines,
     reason = "The seven flat arms mirror the allocated Document table."

@@ -34,6 +34,7 @@ pub(crate) enum PartKind {
 
 impl PartKind {
     /// Creation and append put this number immediately after the marker.
+    /// Used by: `append_part`.
     fn saved_number(self) -> u8 {
         match self {
             Self::Header => 1,
@@ -44,6 +45,7 @@ impl PartKind {
     }
 
     /// The scanner can skip an unknown part by its extent.
+    /// Used by: `part_at`.
     fn parse(number: u8) -> Option<Self> {
         use PartKind::{Asset, Header, Mark, Record};
         [Header, Record, Asset, Mark]
@@ -65,6 +67,7 @@ enum ItemTag {
 
 impl ItemTag {
     /// Item encoding and prefix checks share the same first byte.
+    /// Used by: `encode`, `prefix`.
     fn saved_number(self) -> u8 {
         match self {
             Self::Nothing => 0,
@@ -77,6 +80,7 @@ impl ItemTag {
     }
 
     /// A full item cannot be decoded without a known tag.
+    /// Used by: `read_item`.
     fn parse(number: u8) -> Option<Self> {
         use ItemTag::{Bytes, Group, List, Nothing, Text, Whole};
         [Nothing, Whole, Text, Bytes, List, Group]
@@ -86,16 +90,26 @@ impl ItemTag {
 }
 
 /// Export, creation and append save already bounded identities and counters as signed wholes.
+/// Used by: `export::identity`, `FirstRecords::file`, `append_wire::change`.
 pub(crate) fn whole(value: u64) -> FieldValue {
     Whole(i64::from_be_bytes(value.to_be_bytes()))
 }
 
+/// Convert a memory length to a file count, saturating at the largest file count if the host
+/// can address more.
+/// Used by: `write_count`, `append_wire::encoded_size`.
 pub(crate) fn to_count(length: usize) -> u64 {
     u64::try_from(length).unwrap_or(u64::MAX)
 }
+/// Append an eight-byte big-endian count. Its enclosing tag determines whether it counts bytes
+/// or child items.
+/// Used by: `encode`, `append_part`.
 fn write_count(output: &mut Vec<u8>, length: usize) {
     output.extend(to_count(length).to_be_bytes());
 }
+/// Append one self-contained item to the existing buffer. Preserve text bytes, child order and
+/// the distinction between groups and lists.
+/// Used by: `append_part`, `Source::record`.
 pub(crate) fn encode(value: &FieldValue, output: &mut Vec<u8>) {
     match value {
         Nothing => output.push(ItemTag::Nothing.saved_number()),
@@ -127,6 +141,9 @@ pub(crate) fn encode(value: &FieldValue, output: &mut Vec<u8>) {
         }
     }
 }
+/// Build the version-one header fields so creation and reconstruction use the same project
+/// seal.
+/// Used by: `FirstRecords::file`, `Source::record`.
 pub(crate) fn header(project: &ProjectId) -> FieldValue {
     Group(vec![
         Text("Verity save".to_owned()),
@@ -134,6 +151,9 @@ pub(crate) fn header(project: &ProjectId) -> FieldValue {
         Bytes(project.to_vec()),
     ])
 }
+/// Append the framed part and return its body seal for the next link. The shorter check on the
+/// head covers only the marker, kind and size.
+/// Used by: `FirstRecords::append`, `append_io::commit`.
 pub(crate) fn append_part(output: &mut Vec<u8>, kind: PartKind, value: &FieldValue) -> Fingerprint {
     let mut body = Vec::new();
     encode(value, &mut body);
@@ -149,24 +169,33 @@ pub(crate) fn append_part(output: &mut Vec<u8>, kind: PartKind, value: &FieldVal
     seal
 }
 
+/// Consume one full eight-byte word in file order. Leave a short input untouched.
+/// Used by: `read_count`, `read_item`, `prefix`.
 fn read_unsigned(input: &mut &[u8]) -> Option<u64> {
     Some(u64::from_be_bytes(input.split_off(..8)?.try_into().ok()?))
 }
+/// Consume the next tag byte if present. Its caller decides which tags are admissible.
+/// Used by: `read_item`, `prefix`.
 fn read_tag(input: &mut &[u8]) -> Option<u8> {
     let (tag, rest) = input.split_first()?;
     *input = rest;
     Some(*tag)
 }
 /// Sea 9 counts must fit both a signed whole and the reader's address space.
+/// Used by: `read_counted_bytes`, `read_item`.
 fn read_count(input: &mut &[u8]) -> Option<usize> {
     usize::try_from(i64::try_from(read_unsigned(input)?).ok()?).ok()
 }
 
 /// Text and byte items must fit in the remaining body.
+/// Used by: `read_item`.
 fn read_counted_bytes<'a>(input: &mut &'a [u8]) -> Option<&'a [u8]> {
     let amount = read_count(input)?;
     input.split_off(..amount)
 }
+/// Consume one item within the remaining nesting allowance. Reject unknown tags, invalid text
+/// and incomplete children. On failure the caller must discard the partial read.
+/// Used by: `decode`, `prefix`.
 fn read_item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
     let tag = ItemTag::parse(read_tag(input)?)?;
     match tag {
@@ -199,10 +228,15 @@ fn read_item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
         }
     }
 }
+/// Require exactly one complete item. Any bytes left after it invalidate the body.
+/// Used by: `inspect::decide`, `Source::accept_header`.
 pub(crate) fn decode(mut bytes: &[u8]) -> Option<FieldValue> {
     let result = read_item(&mut bytes, MAX_NESTING)?;
     bytes.is_empty().then_some(result)
 }
+/// Read only the requested scalar fields of a group. This lets version checks recognize a newer
+/// format without interpreting its remaining fields.
+/// Used by: `versions::newer_form`, `Source::accept_header`.
 pub(crate) fn prefix<const N: usize>(mut bytes: &[u8]) -> Option<[FieldValue; N]> {
     if read_tag(&mut bytes)? != ItemTag::Group.saved_number() {
         return None;
@@ -227,6 +261,9 @@ pub(crate) struct Part {
     pub(crate) kind: Option<PartKind>,
     pub(crate) seal: Fingerprint,
 }
+/// Check the head and locate its entire part within the captured extent. Return no candidate
+/// for bad framing, propagate read errors and leave body verification to the caller.
+/// Used by: `parts::read_candidate`.
 pub(crate) fn part_at(
     file: &mut (impl Read + Seek),
     offset: u64,
@@ -271,6 +308,9 @@ pub(crate) fn part_at(
         seal,
     }))
 }
+/// Read exactly one framed body, failing on a short read even if the file has shrunk since
+/// inspection began.
+/// Used by: `parts::read_candidate`.
 pub(crate) fn read_body(file: &mut (impl Read + Seek), part: Part) -> io::Result<Vec<u8>> {
     file.seek(SeekFrom::Start(part.body))?;
     let mut bytes = Vec::new();
@@ -286,6 +326,9 @@ pub(crate) struct VerifiedAsset {
     pub(crate) chunks: Vec<Fingerprint>,
 }
 
+/// Try captured copies newest first. Skip a mismatched digest, propagate an I/O error and
+/// return the first match with the hashes needed to verify delivery.
+/// Used by: `Inspection::asset_on`.
 pub(crate) fn verified_copy(
     file: &mut (impl Read + Seek),
     copies: &[Part],

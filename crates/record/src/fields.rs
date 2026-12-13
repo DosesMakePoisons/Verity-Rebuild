@@ -6,10 +6,10 @@
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DocumentFields {
     /// Greatest spent identity, including any deleted things.
-    /// Used by: `FirstRecords::file`, `open_document`.
+    /// Used by: `FirstRecords::file`, `project::project`.
     pub counter: u64,
     /// Raw occurrences in input order, or identity order on export.
-    /// Used by: `FirstRecords::file`, `open_document`.
+    /// Used by: `FirstRecords::file`, `project::project`.
     pub rows: Vec<FieldValue>,
 }
 /// Tagged values with the exact types used by saved Document fields.
@@ -47,6 +47,8 @@ pub enum FieldGroup {
     Lists,
 }
 impl FieldValue {
+    /// Read only a signed whole. A missing or differently tagged field cannot supply a number.
+    /// Used by: `snapshot::parse_record`, `project::values::id`.
     pub(crate) fn whole(&self) -> Option<i64> {
         if let Self::Whole(value) = self {
             Some(*value)
@@ -54,6 +56,8 @@ impl FieldValue {
             None
         }
     }
+    /// Borrow the original text without normalizing it. Reject all other tags.
+    /// Used by: `snapshot::parse_actor`, `project::project_facts`.
     pub(crate) fn text(&self) -> Option<&str> {
         if let Self::Text(value) = self {
             Some(value)
@@ -61,6 +65,8 @@ impl FieldValue {
             None
         }
     }
+    /// Borrow a byte string as saved. Its consumer checks any required seal or identity width.
+    /// Used by: `snapshot::parse_record`, `InputRow::own`.
     pub(crate) fn bytes(&self) -> Option<&[u8]> {
         if let Self::Bytes(value) = self {
             Some(value)
@@ -68,6 +74,9 @@ impl FieldValue {
             None
         }
     }
+    /// Borrow a variable-length sequence. A group with the same children is a different saved
+    /// item.
+    /// Used by: `snapshot::parse_record`, `project::members`.
     pub(crate) fn list(&self) -> Option<&[Self]> {
         if let Self::List(value) = self {
             Some(value)
@@ -75,6 +84,9 @@ impl FieldValue {
             None
         }
     }
+    /// Borrow a field group for a caller to check its exact shape. A list cannot stand in for
+    /// it.
+    /// Used by: `snapshot::parse_record`, `project::row`.
     pub(crate) fn group(&self) -> Option<&[Self]> {
         if let Self::Group(value) = self {
             Some(value)
@@ -82,6 +94,9 @@ impl FieldValue {
             None
         }
     }
+    /// Preserve an explicit absence as a valid answer. Only a wrong tag makes the outer result
+    /// absent.
+    /// Used by: `snapshot::parse_record`, `grammar::parse_source_name`.
     #[allow(
         clippy::option_option,
         reason = "A checked optional field distinguishes Nothing from a malformed item."

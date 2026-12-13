@@ -23,6 +23,8 @@ enum Fixed {
     Reading,
 }
 impl Fixed {
+    /// Return no answer for a malformed slot. A valid slot can be empty or populated.
+    /// Used by: `InputRow::fixed`, `saved_run`.
     fn is_empty(self, value: &FieldValue) -> Option<bool> {
         match self {
             Self::Anchor => (*value == FieldValue::Nothing)
@@ -47,9 +49,13 @@ impl Fixed {
         }
     }
 }
+/// Require a package name, a field name and the package's uninterpreted bytes.
+/// Used by: `Fixed::is_empty`.
 fn is_extension(value: &FieldValue) -> bool {
     matches!(value.group(),Some([package,name,data]) if package.text().is_some() && name.text().is_some() && data.bytes().is_some())
 }
+/// Require a target and an optional predecessor. Check their existence later.
+/// Used by: `Fixed::is_empty`, `grammar::has_write_shape`.
 pub(crate) fn is_reading_item(value: &FieldValue) -> bool {
     matches!(value.group(),Some([target,after]) if id(target).is_some() && optional_id(after).is_some())
 }
@@ -68,11 +74,15 @@ pub(crate) struct Populated {
     group: FieldGroup,
     slot: usize,
 }
-/// A raw field caller needs the original occurrence, even before there is a file.
+/// Keep the occurrence index for both readers. Only the in-memory interface changes the
+/// diagnostic from damaged bytes to a malformed field.
+/// Used by: `InputRow::malformed`, `Occurrence::malformed`.
 pub(crate) fn malformed_field(row: usize) -> Issue {
     (RecordRefusal::UnsoundRun, InTheWay::MalformedField { row })
 }
 impl Populated {
+    /// Identify the first unsupported field by row occurrence, kind, group and one-based slot.
+    /// Used by: `Projection::populated`, `saved::decode`.
     pub(crate) fn error(self) -> Issue {
         let Self {
             row,
@@ -92,6 +102,9 @@ impl Populated {
     }
 }
 impl Projection {
+    /// Scanning accepts a well-shaped populated field. Opening in-memory rows or a snapshot
+    /// refuses it. Replay remembers the first such field until the owner checks finish.
+    /// Used by: `InputRow::fixed`, `saved_run`.
     fn populated(&mut self, field: Populated) -> Result<(), Issue> {
         match self {
             Self::Physical => Ok(()),
@@ -104,6 +117,8 @@ impl Projection {
     }
 }
 
+/// Read title, author and language. The caller checks the fourth slot separately.
+/// Used by: `InputRow::own`.
 pub(crate) fn project_facts(own: &[FieldValue]) -> Option<ProjectFacts> {
     let [title, author, language, _] = own else {
         return None;
@@ -124,9 +139,14 @@ struct InputRow<'a> {
     lists: &'a [FieldValue],
 }
 impl InputRow<'_> {
+    /// Keep the input position even if the row has no usable identity.
+    /// Used by: `InputRow::fixed`, `InputRow::check_own`.
     fn malformed(&self) -> Issue {
         malformed_field(self.index)
     }
+    /// Check the shape of one required slot and leave the treatment of populated values to the
+    /// current projection.
+    /// Used by: `InputRow::check_own`, `InputRow::order`.
     fn fixed(&mut self, group: FieldGroup, slot: usize, shape: Fixed) -> Result<(), Issue> {
         let items = match group {
             FieldGroup::Own => self.own,
@@ -147,6 +167,8 @@ impl InputRow<'_> {
             })
         }
     }
+    /// Check the field count and the reserved slots in the order for this kind.
+    /// Used by: `row`, `saved_own`, `has_own_pair`.
     fn check_own(&mut self) -> Result<(), Issue> {
         use ThingKind::{Asset, Docket, Format, Original, Page, Project, Style};
         let own_count = self.kind.own_count();
@@ -172,6 +194,7 @@ impl InputRow<'_> {
         Ok(())
     }
     /// Check reserved slots before projecting the order, preserving the first refusal.
+    /// Used by: `row`.
     fn order(&mut self) -> Result<Vec<Identity>, Issue> {
         let slots = self.kind.lists();
         if self.lists.len() != slots.len() {
@@ -189,6 +212,9 @@ impl InputRow<'_> {
             None => Ok(Vec::new()),
         }
     }
+    /// Build the typed value for this kind after the reserved slots have been checked. Return
+    /// no value if a field cannot be represented.
+    /// Used by: `row`, `saved_own`, `has_own_pair`.
     fn own(&self) -> Option<Own> {
         Some(match (self.kind, self.own) {
             (ThingKind::Project, fields) => Own::Project(project_facts(fields)?),
@@ -231,6 +257,9 @@ impl InputRow<'_> {
         })
     }
 }
+/// Project a complete saved row. Preserve the position of a malformed field or the first
+/// unsupported slot according to the selected mode.
+/// Used by: `project`, `has_row_shape`, `Decoder::write`.
 pub(crate) fn row(index: usize, value: &FieldValue, mode: &mut Projection) -> Result<Row, Issue> {
     let malformed = || malformed_field(index);
     let Some([identity, kind, own, lists]) = value.group() else {
@@ -254,9 +283,13 @@ pub(crate) fn row(index: usize, value: &FieldValue, mode: &mut Projection) -> Re
         order,
     })
 }
+/// Check that a row can be decoded without requiring all of its reserved slots to be empty.
+/// Used by: `grammar::has_write_shape`, `grammar::has_content_shape`.
 pub(crate) fn has_row_shape(value: &FieldValue) -> bool {
     row(0, value, &mut Projection::Physical).is_ok()
 }
+/// Decode one side for a known kind and report failures at the write index.
+/// Used by: `Occurrence::own`.
 pub(crate) fn saved_own(
     index: usize,
     kind: ThingKind,
@@ -274,10 +307,14 @@ pub(crate) fn saved_own(
     input.own().ok_or_else(|| input.malformed())
 }
 /// A projected row and a replayed list edit use the same identity representation.
+/// Used by: `InputRow::order`, `saved_run`.
 fn members(value: &FieldValue) -> Option<Vec<Identity>> {
     value.list()?.iter().map(id).collect()
 }
 
+/// Decode an ordered run of identities or check the reserved list's member shape. A populated
+/// reserved list is handled by the caller's projection mode.
+/// Used by: `Occurrence::list`.
 pub(crate) fn saved_run(
     index: usize,
     address: (ThingKind, u8),
@@ -301,6 +338,9 @@ pub(crate) fn saved_run(
     }
     Ok(Vec::new())
 }
+/// Both sides must fit the same saved kind. The physical reader can check this before the
+/// owner's identity has been resolved.
+/// Used by: `grammar::has_write_shape`.
 pub(crate) fn has_own_pair(earlier: &FieldValue, new: &FieldValue) -> bool {
     let (Some(earlier), Some(new)) = (earlier.group(), new.group()) else {
         return false;
@@ -335,6 +375,7 @@ pub fn open_document(fields: DocumentFields) -> Result<Document, RecordError> {
     })
 }
 /// Project a raw document once, retaining the same typed refusal for the snapshot reader.
+/// Used by: `open_document`, `snapshot::restore_document`.
 pub(crate) fn project(fields: DocumentFields) -> Result<Document, Issue> {
     let rows = fields
         .rows
