@@ -122,6 +122,7 @@ fn successful_rollback_after_a_short_write_preserves_the_original() {
         edit(PRESENT.0, PRESENT.1),
     )
     .expect_err("short write with successful rollback");
+    assert!(failure.attempted.is_none());
     assert_eq!(failure.refusal.name, "disk_refused");
     assert_eq!(failure.errors.len(), 1);
     assert_eq!(failure.errors[0].operation, "write");
@@ -160,6 +161,7 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() -> R
             let failure =
                 append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
             assert_eq!(failure.refusal.name, "write_outcome_unknown");
+            assert_attempted(&failure);
             assert_eq!(failure.errors.len(), 2);
             let report = failure.state.expect("fresh state").report;
             assert_eq!(report.state_at.map(|head| head.number), Some(2));
@@ -232,6 +234,7 @@ fn check_recovery(fail_open: bool, third: (&str, &str)) {
     };
     let failure = append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
+    assert_attempted(&failure);
     let steps: Vec<_> = failure
         .errors
         .iter()
@@ -254,4 +257,57 @@ fn check_recovery(fail_open: bool, third: (&str, &str)) {
             .contains("Fresh recovery failed")
     );
     assert_eq!(fs::read(path).expect("original bytes"), ATLAS);
+}
+
+/// Wri 6. The attempted head and extent describe the complete candidate even after a short write.
+pub(super) fn assert_attempted(failure: &verity_record::RecordError) {
+    let attempt = failure.attempted.expect("uncertain append evidence");
+    assert_eq!((attempt.start, attempt.end), (1337, 1726));
+    assert_eq!(attempt.head.number, 3);
+    assert_eq!(
+        &attempt.head.seal,
+        PRESENT.2.last_chunk::<32>().expect("frozen append seal")
+    );
+}
+
+#[derive(Default)]
+struct FailFirstFinish {
+    images: Vec<Vec<u8>>,
+}
+impl Disk for FailFirstFinish {
+    fn finish(&mut self, file: &fs::File) -> io::Result<()> {
+        let mut reader = file.try_clone()?;
+        reader.rewind()?;
+        let mut bytes = Vec::new();
+        io::Read::read_to_end(&mut reader, &mut bytes)?;
+        self.images.push(bytes);
+        if self.images.len() == 1 {
+            return Err(io::Error::other("first finish failed"));
+        }
+        LocalDisk.finish(file)
+    }
+}
+
+#[test] // Wri 6
+fn failed_first_finish_rolls_back_the_complete_candidate() {
+    let folder = Folder::new("first-finish");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("base");
+    let mut disk = FailFirstFinish::default();
+    let failure = append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1))
+        .expect_err("finish failed after all bytes were written");
+    assert_eq!(disk.images, [PRESENT.2, ATLAS]);
+    assert_eq!(failure.refusal.name, "disk_refused");
+    assert_eq!(
+        failure.refusal.cause,
+        InTheWay::System("first finish failed".into())
+    );
+    assert!(failure.attempted.is_none());
+    assert_eq!(failure.errors.len(), 1);
+    assert_eq!(failure.errors[0].operation, "finish");
+    assert_eq!(failure.errors[0].words, "first finish failed");
+    let state = failure.state.expect("original checked state");
+    assert_eq!(state.report.state_at.map(|head| head.number), Some(2));
+    assert_eq!(state.report.captured_len, 1337);
+    assert_eq!(fs::read(path).expect("original after rollback"), ATLAS);
 }

@@ -132,9 +132,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/wire.rs | 330 |
 | crates/record/src/write/staging.rs | 216 |
 | crates/record/src/write.rs | 293 |
-| crates/record/tests/cases/append_io.rs | 185 |
+| crates/record/tests/cases/append_io.rs | 199 |
 | crates/record/tests/cases/append_limits.rs | 131 |
-| crates/record/tests/cases/append_recovery.rs | 257 |
+| crates/record/tests/cases/append_recovery.rs | 313 |
 | crates/record/tests/cases/asset_neighbors.rs | 156 |
 | crates/record/tests/cases/chain.rs | 124 |
 | crates/record/tests/cases/change_replay.rs | 350 |
@@ -158,7 +158,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/snapshot_domain.rs | 279 |
 | crates/record/tests/cases/storage_faults.rs | 354 |
 | crates/record/tests/cases/table.rs | 50 |
-| crates/record/tests/cases/title_append.rs | 345 |
+| crates/record/tests/cases/title_append.rs | 346 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
 | crates/record/tests/cases.rs | 393 |
 | crates/record/tests/deep_cases/mod.rs | 364 |

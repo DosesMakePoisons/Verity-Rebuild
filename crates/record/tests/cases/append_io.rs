@@ -183,3 +183,17 @@ fn disk_reports_a_failed_finish() {
         .finish(&file)
         .expect_err("cannot flush this handle");
 }
+
+#[test] // Wri 6
+fn rollback_never_truncates_when_the_tail_cannot_be_read() {
+    let fixture = fixture_folder("write-only", b"basetail");
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .open(fixture.path())
+        .expect("write only");
+    let (operation, error) =
+        rollback(&mut LocalDisk, &mut file, 4, b"tail").expect_err("cannot verify the tail");
+    assert_eq!(operation, "rollback_verify");
+    assert!(error.raw_os_error().is_some());
+    assert_eq!(fs::read(fixture.path()).expect("unchanged"), b"basetail");
+}

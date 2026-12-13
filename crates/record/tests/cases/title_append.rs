@@ -241,6 +241,7 @@ fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
     let failure = append_on(&mut BrokenDisk, &path, edit(PRESENT.0, PRESENT.1))
         .expect_err("uncertain commit");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
+    recovery::assert_attempted(&failure);
     let state = failure.state.expect("current observed state");
     assert_eq!(
         state.report.state_at.map(|h| h.number),
