@@ -1,4 +1,5 @@
 //! Authenticated version evidence on a captured file.
+//! Used by: `inspect::scan` and `inspect::decide`.
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::grammar::RecordKind;
@@ -9,6 +10,7 @@ use crate::wire::{self, Part};
 use crate::{FieldValue, InTheWay, RecordError};
 
 /// Sea 5's first five fields, after their whole part's fingerprint was checked.
+/// Used by: `Source::check_form`.
 fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
     let [form, project, number, seal, kind] = wire::prefix(bytes)?;
     let found = form.whole().filter(|version| *version > 1)?;
@@ -28,6 +30,7 @@ pub(super) struct Source {
 }
 impl Source {
     /// The first admitted record can establish the project even without the header.
+    /// Used by: `inspect::decide`.
     pub(super) fn record<'a>(&mut self, fields: &'a FieldValue) -> Option<Record<'a>> {
         let record = snapshot::parse_record(fields, crate::grammar::has_write_shapes)?;
         if self
@@ -45,6 +48,9 @@ impl Source {
         Some(record)
     }
 
+    /// Refuse a newer form belonging to this project. If the project is still unknown, remember
+    /// that the prefix needs a second look.
+    /// Used by: `inspect::scan`.
     pub(super) fn check_form(&mut self, bytes: &[u8]) -> Result<(), RecordError> {
         let Some((claimed, found)) = newer_form(bytes) else {
             return Ok(());
@@ -56,12 +62,15 @@ impl Source {
         Ok(())
     }
     /// Revisit earlier authenticated prefixes once the project becomes known.
+    /// Used by: `inspect::scan`.
     pub(super) fn take_rescan_request(&mut self) -> bool {
         if self.project.is_none() {
             return false;
         }
         std::mem::take(&mut self.unbound_version)
     }
+    /// Report the claimed version alongside the one this reader understands.
+    /// Used by: `Source::accept_header`, `Source::check_form`.
     fn version(name: RecordRefusal, found: i64) -> RecordError {
         RecordError::record(
             name,
@@ -71,6 +80,9 @@ impl Source {
             },
         )
     }
+    /// Only a complete version-one header at byte zero sets the project. Refuse a recognized
+    /// newer layout even if its remaining fields cannot be read.
+    /// Used by: `inspect::scan`.
     pub(super) fn accept_header(&mut self, part: Part, bytes: &[u8]) -> Result<bool, RecordError> {
         if part.offset != 0 {
             return Ok(false);

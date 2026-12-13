@@ -25,6 +25,7 @@ pub(super) struct Replay {
 
 impl Replay {
     /// Keep validating physical history after the first application boundary.
+    /// Used by: `inspect::decide`.
     pub(super) fn advance(&mut self, entry: Joined<'_>, header_present: bool) -> Outcome {
         if self.stopped {
             return Outcome::Unchanged;
@@ -35,6 +36,9 @@ impl Replay {
         self.stopped = matches!(result, Outcome::Failed(_) | Outcome::Unsupported);
         result
     }
+    /// The first two records must supply the actor and a readable snapshot in order. Only a
+    /// first save with a real header can replay subsequent changes.
+    /// Used by: `Replay::advance`.
     fn apply(&mut self, entry: Joined<'_>, header_present: bool) -> Result<Outcome, Issue> {
         let record = entry.record;
         match (record.number, record.kind) {
@@ -61,6 +65,9 @@ impl Replay {
             _ => self.change(entry),
         }
     }
+    /// Replace the document only after the whole change succeeds. Missing prerequisites or an
+    /// unsupported change leave the earlier revision available.
+    /// Used by: `Replay::apply`.
     fn change(&mut self, entry: Joined<'_>) -> Result<Outcome, Issue> {
         let (Some(document), Some(first)) = (&self.document, &self.first) else {
             return Ok(Outcome::Unsupported);
@@ -71,6 +78,9 @@ impl Replay {
         self.document = Some(next);
         Ok(Outcome::Applied)
     }
+    /// Hand the checked revision, initial actor and time to the report builder together with
+    /// any replay boundary.
+    /// Used by: `inspect::finish`.
     pub(super) fn finish(self) -> (Option<Document>, Option<Actor>, Option<i64>, Progress) {
         (self.document, self.first, self.time, self.journal)
     }

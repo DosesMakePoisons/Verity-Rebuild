@@ -22,11 +22,15 @@ pub(super) struct Neighbors {
 }
 
 impl Neighbors {
+    /// Remember the preceding record for this copy until a following record arrives.
+    /// Used by: `Evidence::asset`.
     pub(super) fn asset(&mut self, hash: Fingerprint) {
         self.copies.insert(hash, (self.preceding, None));
         self.pending.push(hash);
     }
 
+    /// Close the gap around every asset since the preceding record, then start the next gap.
+    /// Used by: `Evidence::part`.
     pub(super) fn record(&mut self, number: u64) {
         for hash in self.pending.drain(..) {
             self.copies.insert(hash, (self.preceding, Some(number)));
@@ -34,6 +38,9 @@ impl Neighbors {
         self.preceding = Some(number);
     }
 
+    /// Use the latest copy's neighbors. An absent body belongs at the captured end, after the
+    /// last record seen.
+    /// Used by: `Inspection::missing`.
     fn sides(&self, hash: &Fingerprint) -> Sides {
         self.copies
             .get(hash)
@@ -52,6 +59,7 @@ impl Inspection {
     }
 
     /// Check the captured copies through the disk before lending out the file.
+    /// Used by: `Inspection::asset_bytes`.
     pub(crate) fn asset_on(
         &mut self,
         disk: &mut impl crate::disk::Disk,
@@ -77,6 +85,9 @@ impl Inspection {
         )
         .reported(&self.report))
     }
+    /// Insert one finding per fingerprint in byte order, at the last copy or at the captured
+    /// end if there was none.
+    /// Used by: `inspect::finish`, `Inspection::asset_on`.
     pub(super) fn missing(&mut self, hash: Fingerprint) {
         let cause = InTheWay::Fingerprint(hash);
         if self

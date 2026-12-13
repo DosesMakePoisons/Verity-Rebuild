@@ -53,6 +53,8 @@ pub struct Inspection {
     assets: BTreeMap<Fingerprint, Vec<Part>>,
     asset_neighbors: assets::Neighbors,
 }
+/// Only asset rows require a stored body. Other rows add no lookup to the opening scan.
+/// Used by: `inspect::finish`.
 fn asset_hash(own: &Own) -> Option<Fingerprint> {
     if let Own::Asset { fingerprint, .. } = own {
         Some(*fingerprint)
@@ -60,6 +62,9 @@ fn asset_hash(own: &Own) -> Option<Fingerprint> {
         None
     }
 }
+/// Return the last checked revision and its evidence. Refuse a missing project, record or
+/// readable snapshot. Report absent assets without discarding the document.
+/// Used by: `inspect_handle`.
 fn finish(
     file: File,
     project: Option<ProjectId>,
@@ -119,7 +124,8 @@ fn finish(
     Ok(view)
 }
 
-/// Only joined records reach replay. No stage reads the report to decide what to do.
+/// Reject malformed or foreign records before checking the link. Only joined records reach replay.
+/// Used by: `scan`.
 fn decide(
     source: &mut versions::Source,
     chain: &mut chain::Chain,
@@ -150,7 +156,9 @@ fn decide(
     })
 }
 
-/// Read one candidate at a time. Rejected bytes remain searchable for nested parts.
+/// Search rejected bytes for nested parts. Return no replay when the project identity
+/// requires a second pass. A newer version or a read error ends the scan.
+/// Used by: `inspect_handle`.
 fn scan(
     file: &mut (impl Read + Seek),
     end: u64,
@@ -195,19 +203,22 @@ fn scan(
 }
 /// Opens one read-only handle and checks its captured extent, including later version evidence.
 /// # Errors
-/// Returns a version refusal, a read error, or a report when no first Document can be built.
-/// Used by: `write::recovery`, `native_file::support::checked`.
+/// Refuses a newer version, a read failure or an unusable starting document. The error
+/// carries the report when inspection has gathered evidence.
+/// Used by: `native_file::support::checked`, `title_append::check_reopen`.
 pub fn open_file(path: &Path) -> Result<Inspection, RecordError> {
     open_on(&mut LocalDisk, path)
 }
 
 /// Open through the caller's disk, including a fresh inspection after a failed save.
+/// Used by: `open_file`, `write::recovery`.
 pub(crate) fn open_on(disk: &mut impl Disk, path: &Path) -> Result<Inspection, RecordError> {
     let file = disk.open_read(path).map_err(RecordError::read)?;
     inspect_handle(disk, file)
 }
 
 /// A retry sees the original extent and continues to use the same disk and file.
+/// Used by: `open_on`, `append::append_on`, `append_io::rebuild`.
 pub(crate) fn inspect_handle(
     disk: &mut impl Disk,
     mut file: File,

@@ -16,6 +16,9 @@ pub struct AssetBytes<'a> {
 }
 
 impl<'a> AssetBytes<'a> {
+    /// Borrow the file at the first body byte. The length keeps the reader out of the next part
+    /// and the hashes bind each chunk to the verified copy.
+    /// Used by: `Inspection::asset_on`.
     pub(crate) fn new(file: &'a mut File, length: u64, hashes: Vec<Fingerprint>) -> Self {
         Self {
             reader: file.take(length),

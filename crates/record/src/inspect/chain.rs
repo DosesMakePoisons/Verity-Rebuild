@@ -13,6 +13,7 @@ pub(super) enum Link {
 }
 
 /// None leaves the record out of the chain. A gap in numbers takes priority over a bad seal.
+/// Used by: `Chain::advance`.
 pub(super) fn link(
     previous: Option<SealedRecord>,
     header: Option<Fingerprint>,
@@ -40,6 +41,7 @@ pub(super) struct Chain {
 
 impl Chain {
     /// After a break, still check each new link without extending the joined prefix.
+    /// Used by: `inspect::decide`.
     pub(super) fn advance(
         &mut self,
         header: Option<Fingerprint>,

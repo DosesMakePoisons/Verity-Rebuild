@@ -211,7 +211,7 @@ fn schedule_word(
         .wrapping_add(sigma1)
 }
 /// Computes the 32 SHA-256 bytes of the exact input.
-/// Used by: `wire::append_part`, `Walk::metadata_part`.
+/// Used by: `wire::append_part`, `parts::read_candidate`, `AssetBytes::read`.
 pub fn fingerprint(bytes: &[u8]) -> Fingerprint {
     let mut state = INITIAL;
     let (blocks, tail) = bytes.as_chunks::<64>();
@@ -222,6 +222,9 @@ pub fn fingerprint(bytes: &[u8]) -> Fingerprint {
 }
 pub(crate) const ASSET_CHUNK: usize = 8192;
 
+/// Read exactly the declared body once. Return its seal and the hashes needed to check each
+/// chunk again during delivery. A short read fails the whole lookup.
+/// Used by: `wire::verified_copy`.
 pub(crate) fn asset_fingerprints(
     input: &mut impl std::io::Read,
     length: u64,
@@ -250,6 +253,9 @@ pub(crate) fn asset_fingerprints(
     }
     Ok((finish(state, &[], length), chunks))
 }
+/// Pad the remaining bytes with the bit length of the whole message and return the big-endian
+/// SHA-256 digest.
+/// Used by: `fingerprint`, `asset_fingerprints`.
 fn finish(mut state: [u32; 8], tail: &[u8], length: u64) -> Fingerprint {
     let mut final_block = [0_u8; 64];
     for (target, byte) in final_block

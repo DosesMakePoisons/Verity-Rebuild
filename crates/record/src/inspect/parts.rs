@@ -12,7 +12,9 @@ pub(super) enum Contents {
     Opaque,
 }
 
-/// Check framing and authenticate metadata before inspecting even the version prefix (Opn 4).
+/// Check the frame and verify metadata before reading its version (Opn 4). A rejected
+/// candidate leaves the search open. A disk error ends it.
+/// Used by: `next_part`.
 fn read_candidate(
     file: &mut (impl Read + Seek),
     offset: u64,
@@ -41,6 +43,7 @@ fn read_candidate(
 }
 
 /// Opn 2. Rejected candidates can contain valid parts. Resume one byte after their marker.
+/// Used by: `inspect::scan`.
 pub(super) fn next_part(
     file: &mut (impl Read + Seek),
     start: u64,
