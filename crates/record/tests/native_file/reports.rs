@@ -8,7 +8,8 @@ use verity_record::{Coverage, Report, open_file};
 use super::diagnostic::{evidence, refusal};
 use super::expected::{ATLAS_HEAD, ATLAS_TIME, atlas_start};
 use super::support::{InTheWay, Notice};
-use super::support::{checked, digest, refused, unexpected, with_fixture};
+use super::support::{check_fixture, checked, digest, refused, unexpected, with_fixture};
+use crate::cases::table::Table;
 
 fn finding<'a>(report: &'a Report, name: &str, offset: u64, count: u64) -> io::Result<Notice<'a>> {
     report
@@ -59,9 +60,9 @@ fn truncated_snapshot_preserves_the_actor_record_and_reports_unreadable_bytes() 
 
 #[test] // Opn 5, Opn 8
 fn broken_record_reports_its_position_and_the_previous_checked_state() -> io::Result<()> {
-    let expected = Document::new(atlas_start()?)
-        .map_err(unexpected)?
-        .snapshot();
+    let start = atlas_start()?;
+    let expected = Document::new(start).map_err(unexpected)?.snapshot();
+    let mut table = Table::default();
     for (name, number, diagnostic, count, sentence) in [
         (
             "gap-after-snapshot",
@@ -92,7 +93,7 @@ fn broken_record_reports_its_position_and_the_previous_checked_state() -> io::Re
         } else {
             Coverage::Prefix
         };
-        with_fixture(name, |path| {
+        check_fixture(&mut table, name, |path| {
             let file = checked(path)?;
             assert_eq!(file.coverage, coverage, "{name}");
             assert_eq!(file.snapshot_time, Some(ATLAS_TIME), "{name}");
@@ -117,9 +118,9 @@ fn broken_record_reports_its_position_and_the_previous_checked_state() -> io::Re
                 "{name}"
             );
             Ok(())
-        })?;
+        });
     }
-    Ok(())
+    table.finish().map_err(io::Error::other)
 }
 
 fn assert_document_findings(
@@ -145,6 +146,7 @@ fn assert_document_findings(
 
 #[test] // Opn 7
 fn first_snapshot_retains_its_ordered_document_findings() -> io::Result<()> {
+    let mut table = Table::default();
     for (name, offset, count, expected) in [
         (
             "invalid-ceiling",
@@ -162,7 +164,7 @@ fn first_snapshot_retains_its_ordered_document_findings() -> io::Result<()> {
             vec![(Broken::BytesAlreadyHeld, vec![6, 16])],
         ),
     ] {
-        with_fixture(name, |path| {
+        check_fixture(&mut table, name, |path| {
             let failure = refused(open_file(path))?;
             let note = refusal(&failure.refusal);
             assert_eq!(note.part, "record", "{name}");
@@ -179,7 +181,7 @@ fn first_snapshot_retains_its_ordered_document_findings() -> io::Result<()> {
                 "A whole state saved in this file is broken and was passed over."
             );
             assert_document_findings(&rejected.cause, &expected, name)
-        })?;
+        });
     }
-    Ok(())
+    table.finish().map_err(io::Error::other)
 }

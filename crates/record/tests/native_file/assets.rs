@@ -2,48 +2,57 @@
 
 #[test] // Ast 2
 fn verified_asset_stream_detects_changes_after_lookup() -> io::Result<()> {
+    let mut table = Table::default();
+    for damage in [
+        None,
+        Some(io::ErrorKind::InvalidData),
+        Some(io::ErrorKind::UnexpectedEof),
+    ] {
+        table.check(format!("asset damage {damage:?}"), || {
+            check_stream(damage).expect("stream from original asset");
+        });
+    }
+    table.finish().map_err(io::Error::other)
+}
+
+fn check_stream(damage: Option<io::ErrorKind>) -> io::Result<()> {
     use crate::cases::{ATLAS, Folder, part};
     use std::{
         fs,
         io::{Seek, SeekFrom, Write},
     };
+    const CHANGED_AT: usize = ATLAS.len() + 21 + 8_300;
     let folder = Folder::new("live-asset");
     let path = folder.path();
     let bytes: Vec<u8> = (0..=254).cycle().take(20_007).collect();
     let hash = verity_record::fingerprint(&bytes);
     let asset = part(3, &bytes, hash);
     let original = [ATLAS, asset.as_slice()].concat();
-    for damage in [
-        None,
-        Some(io::ErrorKind::InvalidData),
-        Some(io::ErrorKind::UnexpectedEof),
-    ] {
-        fs::write(&path, &original)?;
-        let mut opened = checked(&path)?;
-        let mut stream = opened
-            .asset_bytes(hash)
-            .map_err(|f| io::Error::other(format!("{f:?}")))?;
-        let mut seen = vec![0; 17];
-        stream.read_exact(&mut seen)?;
-        let changed_at = u64::try_from(ATLAS.len() + 21 + 8_300).expect("test offset");
-        let mut disk = fs::OpenOptions::new().write(true).open(&path)?;
-        match damage {
-            Some(io::ErrorKind::UnexpectedEof) => disk.set_len(changed_at)?,
-            Some(_) => {
-                disk.seek(SeekFrom::Start(changed_at))?;
-                disk.write_all(&[bytes[8_300] ^ 1])?;
-            }
-            None => (),
+    fs::write(&path, &original)?;
+    let mut opened = checked(&path)?;
+    let mut stream = opened
+        .asset_bytes(hash)
+        .map_err(|f| io::Error::other(format!("{f:?}")))?;
+    let mut seen = vec![0; 17];
+    stream.read_exact(&mut seen)?;
+    let changed_at = u64::try_from(CHANGED_AT).expect("test offset");
+    let mut disk = fs::OpenOptions::new().write(true).open(&path)?;
+    match damage {
+        Some(io::ErrorKind::UnexpectedEof) => disk.set_len(changed_at)?,
+        Some(_) => {
+            disk.seek(SeekFrom::Start(changed_at))?;
+            disk.write_all(&[bytes[8_300] ^ 1])?;
         }
-        let result = stream.read_to_end(&mut seen);
-        if let Some(error) = damage {
-            assert_eq!(result.expect_err("changed asset must fail").kind(), error);
-            assert!(bytes.starts_with(&seen));
-            assert!(seen.len() < bytes.len());
-        } else {
-            result?;
-            assert_eq!(seen, bytes);
-        }
+        None => (),
+    }
+    let result = stream.read_to_end(&mut seen);
+    if let Some(error) = damage {
+        assert_eq!(result.expect_err("changed asset must fail").kind(), error);
+        assert!(bytes.starts_with(&seen));
+        assert!(seen.len() < bytes.len());
+    } else {
+        result?;
+        assert_eq!(seen, bytes);
     }
     Ok(())
 }
@@ -54,7 +63,8 @@ use verity_record::{ActorKind, Coverage, Inspection, Report};
 use super::diagnostic::{evidence, refusal};
 use super::expected::{ORIGINAL, TIDAL_PROJECT, populated};
 use super::support::InTheWay;
-use super::support::{checked, digest, refused, unexpected, with_fixture};
+use super::support::{check_fixture, checked, digest, refused, unexpected, with_fixture};
+use crate::cases::table::Table;
 
 const SNAPSHOT_SEAL: &str = "789e00e08db71d117945aefd79c4072fa2e68b8ea6372caab0512c6f312c6a51";
 
@@ -166,11 +176,12 @@ fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Resul
 #[test] // Ast 2, Gen 3
 fn absent_or_unverifiable_asset_reports_the_requested_fingerprint() -> io::Result<()> {
     let fingerprint = digest(ORIGINAL)?;
+    let mut table = Table::default();
     for (name, length, missing_at_open) in [
         ("copy-missing", 1993, true),
         ("copy-all-corrupt", 2695, false),
     ] {
-        with_fixture(name, |path| {
+        check_fixture(&mut table, name, |path| {
             let mut file = checked(path)?;
             assert_checked_state(&file, length)?;
             assert_eq!(
@@ -190,7 +201,7 @@ fn absent_or_unverifiable_asset_reports_the_requested_fingerprint() -> io::Resul
             assert!(has_missing_finding(&file.report, fingerprint), "{name}");
             assert!(!file.report.word_needed(), "{name}");
             assert_checked_state(&file, length)
-        })?;
+        });
     }
-    Ok(())
+    table.finish().map_err(io::Error::other)
 }

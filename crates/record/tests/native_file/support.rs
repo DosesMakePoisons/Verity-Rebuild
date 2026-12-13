@@ -1,6 +1,7 @@
 //! Private fixture copies and checked observations shared by the native file cases.
 
 use crate::cases::Folder;
+use crate::cases::table::Table;
 use std::fmt::Debug;
 use std::fs;
 use std::io::{self, Error};
@@ -18,6 +19,15 @@ pub(super) fn with_target(
         return Err(Error::other(format!("{name}: {error}")));
     }
     Ok(())
+}
+
+/// X2. Give each row a fresh copy and report its name on either I/O or assertion failure.
+pub(super) fn check_fixture(
+    table: &mut Table,
+    name: &str,
+    check: impl FnOnce(&Path) -> io::Result<()> + std::panic::UnwindSafe,
+) {
+    table.check(name, || with_fixture(name, check).expect(name));
 }
 
 pub(super) fn with_fixture(

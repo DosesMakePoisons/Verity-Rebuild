@@ -1,5 +1,5 @@
 //! X2. Report every independent failing row in a Record test.
-//! Used by the append, recovery and refusal cases.
+//! Used by the append, recovery, refusal and native file cases.
 use std::panic::{UnwindSafe, catch_unwind};
 
 #[derive(Default)]
