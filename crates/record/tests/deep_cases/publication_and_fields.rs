@@ -37,11 +37,21 @@ fn uncertain_publication_preserves_an_existing_different_revision() {
     assert!(warning.contains("The target does not verify as the intended save."));
     assert_eq!(fs::read(&path).expect("existing target"), original);
 }
+fn check_barred_name(name: &str) {
+    let dir = Folder::new("inputs");
+    let path = dir.0.join("new");
+    let err = create_new(&path, [0; 32], ActorKind::Person, name, None, start())
+        .expect_err("invalid name");
+    assert_eq!(
+        err.refusal.sentence,
+        "That name is empty, too long or holds a barred character."
+    );
+    assert!(!path.exists());
+}
+
 #[test] // Rol 3, Snp 3, Wri 3
 fn name_time_and_exclusive_create_publish_the_right_refusals() -> Result<(), String> {
     let mut table = Table::default();
-    let dir = Folder::new("inputs");
-    let path = dir.0.join("new");
     table.numbered(
         "actor name",
         [
@@ -53,37 +63,41 @@ fn name_time_and_exclusive_create_publish_the_right_refusals() -> Result<(), Str
             "a\u{0007}b",
             &"é".repeat(201),
         ],
-        |name| {
-            let err = create_new(&path, [0; 32], ActorKind::Person, name, None, start())
-                .expect_err("invalid name");
-            assert_eq!(
-                err.refusal.sentence,
-                "That name is empty, too long or holds a barred character."
-            );
-            assert!(!path.exists());
-        },
+        check_barred_name,
     );
-    let err = create_new(&path, [0; 32], ActorKind::Person, "A", Some(-1), start())
-        .expect_err("negative time");
-    assert_eq!(err.refusal.sentence, "A record cannot hold that time.");
-    fs::write(&path, b"intact").expect("existing path");
-    let err =
-        create_new(&path, [0; 32], ActorKind::Person, "A", None, start()).expect_err("collision");
-    assert_eq!(
-        err.refusal.sentence,
-        "There is already a file of that name."
-    );
-    assert_eq!(fs::read(path).expect("existing bytes"), b"intact");
-    let err = create_new(
-        &dir.0.join("no-parent/new"),
-        [0; 32],
-        ActorKind::Person,
-        "A",
-        None,
-        start(),
-    )
-    .expect_err("absent parent");
-    assert_eq!(err.refusal.sentence, "The disk could not be written.");
+    table.check("negative time", || {
+        let dir = Folder::new("inputs");
+        let path = dir.0.join("new");
+        let err = create_new(&path, [0; 32], ActorKind::Person, "A", Some(-1), start())
+            .expect_err("negative time");
+        assert_eq!(err.refusal.sentence, "A record cannot hold that time.");
+        assert!(!path.exists());
+    });
+    table.check("existing file", || {
+        let dir = Folder::new("inputs");
+        let path = dir.0.join("new");
+        fs::write(&path, b"intact").expect("existing path");
+        let err = create_new(&path, [0; 32], ActorKind::Person, "A", None, start())
+            .expect_err("collision");
+        assert_eq!(
+            err.refusal.sentence,
+            "There is already a file of that name."
+        );
+        assert_eq!(fs::read(path).expect("existing bytes"), b"intact");
+    });
+    table.check("absent parent", || {
+        let dir = Folder::new("inputs");
+        let err = create_new(
+            &dir.0.join("no-parent/new"),
+            [0; 32],
+            ActorKind::Person,
+            "A",
+            None,
+            start(),
+        )
+        .expect_err("absent parent");
+        assert_eq!(err.refusal.sentence, "The disk could not be written.");
+    });
     table.finish()
 }
 #[test] // Sea 2, Sea 3

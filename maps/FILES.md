@@ -161,8 +161,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/title_append.rs | 346 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
 | crates/record/tests/cases.rs | 395 |
-| crates/record/tests/deep_cases/mod.rs | 364 |
-| crates/record/tests/deep_cases/publication_and_fields.rs | 165 |
+| crates/record/tests/deep_cases/mod.rs | 368 |
+| crates/record/tests/deep_cases/publication_and_fields.rs | 179 |
 | crates/record/tests/foundation/examples.rs | 291 |
 | crates/record/tests/foundation/mod.rs | 369 |
 | crates/record/tests/native_file/assets.rs | 207 |

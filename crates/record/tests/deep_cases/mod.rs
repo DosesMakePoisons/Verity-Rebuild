@@ -298,11 +298,15 @@ fn framing_and_versions_are_decided_from_the_verified_prefix() -> Result<(), Str
             assert_eq!(failed(case).refusal.name, "not_a_save", "{case}");
         });
     }
-    assert_eq!(inspect("empty-opaque").coverage, Coverage::Current);
-    let mark = inspect("malformed-mark");
-    assert_eq!(mark.coverage, Coverage::Prefix);
-    assert_eq!(mark.report.findings[0].refusal.name, "unsound_run");
-    assert_eq!(mark.report.verified_end, 1337);
+    table.check("empty-opaque", || {
+        assert_eq!(inspect("empty-opaque").coverage, Coverage::Current);
+    });
+    table.check("malformed-mark", || {
+        let mark = inspect("malformed-mark");
+        assert_eq!(mark.coverage, Coverage::Prefix);
+        assert_eq!(mark.report.findings[0].refusal.name, "unsound_run");
+        assert_eq!(mark.report.verified_end, 1337);
+    });
     table.finish()
 }
 #[test] // Snp 3
