@@ -145,7 +145,7 @@ fn decide(
     };
     let link = chain.advance(source.header_seal, entry);
     let outcome = if matches!(link, Some(chain::Link::Joined)) {
-        replay.advance(entry, source.header_present)
+        replay.advance(entry)
     } else {
         state::Outcome::Unchanged
     };

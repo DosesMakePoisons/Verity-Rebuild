@@ -118,8 +118,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/chain.rs | 59 |
 | crates/record/src/inspect/parts.rs | 60 |
 | crates/record/src/inspect/recovery.rs | 223 |
-| crates/record/src/inspect/state.rs | 87 |
-| crates/record/src/inspect/versions.rs | 113 |
+| crates/record/src/inspect/state.rs | 84 |
+| crates/record/src/inspect/versions.rs | 111 |
 | crates/record/src/inspect.rs | 246 |
 | crates/record/src/journal.rs | 213 |
 | crates/record/src/lib.rs | 48 |
@@ -141,7 +141,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/eof_regression.rs | 103 |
 | crates/record/tests/cases/folder.rs | 50 |
 | crates/record/tests/cases/grammar_edges.rs | 331 |
-| crates/record/tests/cases/header_gap.rs | 81 |
+| crates/record/tests/cases/header_gap.rs | 82 |
 | crates/record/tests/cases/journal_admission.rs | 340 |
 | crates/record/tests/cases/journal_read.rs | 348 |
 | crates/record/tests/cases/manifest.rs | 36 |

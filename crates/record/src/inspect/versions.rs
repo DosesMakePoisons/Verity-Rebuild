@@ -25,7 +25,6 @@ fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
 pub(super) struct Source {
     pub(super) project: Option<ProjectId>,
     pub(super) header_seal: Option<Fingerprint>,
-    pub(super) header_present: bool,
     unbound_version: bool,
 }
 impl Source {
@@ -107,7 +106,6 @@ impl Source {
         };
         self.project = Some(project);
         self.header_seal = Some(part.seal);
-        self.header_present = true;
         Ok(true)
     }
 }

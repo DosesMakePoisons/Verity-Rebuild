@@ -26,20 +26,18 @@ pub(super) struct Replay {
 impl Replay {
     /// Keep validating physical history after the first application boundary.
     /// Used by: `inspect::decide`.
-    pub(super) fn advance(&mut self, entry: Joined<'_>, header_present: bool) -> Outcome {
+    pub(super) fn advance(&mut self, entry: Joined<'_>) -> Outcome {
         if self.stopped {
             return Outcome::Unchanged;
         }
-        let result = self
-            .apply(entry, header_present)
-            .unwrap_or_else(Outcome::Failed);
+        let result = self.apply(entry).unwrap_or_else(Outcome::Failed);
         self.stopped = matches!(result, Outcome::Failed(_) | Outcome::Unsupported);
         result
     }
     /// The first two records must supply the actor and a readable snapshot in order. Only a
-    /// first save with a real header can replay subsequent changes.
+    /// first snapshot can replay subsequent changes. The chain has checked the header link.
     /// Used by: `Replay::advance`.
-    fn apply(&mut self, entry: Joined<'_>, header_present: bool) -> Result<Outcome, Issue> {
+    fn apply(&mut self, entry: Joined<'_>) -> Result<Outcome, Issue> {
         let record = entry.record;
         match (record.number, record.kind) {
             (1, RecordKind::Roll) => {
@@ -55,9 +53,8 @@ impl Replay {
                 let (document, history) = snapshot::restore_document(record, first, self.time)?;
                 self.journal.changes = history;
                 self.journal.starting_snapshot = Some(entry.head);
-                self.journal.can_replay = header_present
-                    && record.content.first().and_then(SnapshotReason::parse)
-                        == Some(SnapshotReason::First);
+                self.journal.can_replay = record.content.first().and_then(SnapshotReason::parse)
+                    == Some(SnapshotReason::First);
                 self.document = Some(document);
                 Ok(Outcome::Applied)
             }
