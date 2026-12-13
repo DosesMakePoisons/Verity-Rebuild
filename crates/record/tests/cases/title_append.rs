@@ -219,24 +219,23 @@ fn another_ordinary_base_from_public_creation() {
 #[cfg(feature = "io-fault-tests")]
 #[test]
 fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
-    use verity_record::test_support::{IoFault, IoPoint, with_io_faults};
+    use std::io;
+    use verity_record::test_support::{Disk, append_on};
+    struct BrokenDisk;
+    impl Disk for BrokenDisk {
+        fn finish(&mut self, _: &fs::File) -> io::Result<()> {
+            Err(io::Error::other("hardware finish error"))
+        }
+
+        fn truncate(&mut self, _: &fs::File, _: u64) -> io::Result<()> {
+            Err(io::Error::other("hardware truncate error"))
+        }
+    }
     let folder = Folder::new("uncertain");
     let path = folder.path();
     fs::write(&path, ATLAS).expect("base");
-    let failure = with_io_faults(
-        vec![
-            IoFault {
-                point: IoPoint::FileFinish,
-                message: "hardware finish error".into(),
-            },
-            IoFault {
-                point: IoPoint::RollbackTruncate,
-                message: "hardware truncate error".into(),
-            },
-        ],
-        || append_title(&path, edit(PRESENT.0, PRESENT.1)),
-    )
-    .expect_err("uncertain commit");
+    let failure = append_on(&mut BrokenDisk, &path, edit(PRESENT.0, PRESENT.1))
+        .expect_err("uncertain commit");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
     let state = failure.state.expect("current observed state");
     assert_eq!(

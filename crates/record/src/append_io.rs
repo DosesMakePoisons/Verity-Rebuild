@@ -2,7 +2,6 @@
 //! Used by: `append_title` for writer admission, commit and recovery.
 use crate::RecordRefusal;
 use crate::disk::Disk;
-use crate::faults::{self, IoPoint};
 use crate::journal::WORKING;
 use crate::refusal::LimitMet;
 use crate::{
@@ -81,11 +80,8 @@ fn write_part(
     count: &mut usize,
     storage: &mut impl Disk,
 ) -> Result<(), StepError> {
-    faults::at(IoPoint::BeforeWrite).map_err(|e| ("write", e))?;
     write_bytes(bytes, count, |part| storage.write(file, part))?;
-    faults::at(IoPoint::FileFinish)
-        .and_then(|()| file.sync_all())
-        .map_err(|e| ("finish", e))
+    storage.finish(file).map_err(|e| ("finish", e))
 }
 
 fn write_bytes(
@@ -114,7 +110,12 @@ fn write_bytes(
     Ok(())
 }
 
-fn rollback(file: &mut File, start: u64, written: &[u8]) -> Result<(), StepError> {
+fn rollback(
+    storage: &mut impl Disk,
+    file: &mut File,
+    start: u64,
+    written: &[u8],
+) -> Result<(), StepError> {
     let verify = |e| ("rollback_verify", e);
     let expected = start
         .checked_add(crate::wire::to_count(written.len()))
@@ -132,17 +133,15 @@ fn rollback(file: &mut File, start: u64, written: &[u8]) -> Result<(), StepError
             "The observed tail differs from the attempted bytes.",
         )));
     }
-    faults::at(IoPoint::RollbackTruncate)
-        .and_then(|()| file.set_len(start))
+    storage
+        .truncate(file, start)
         .map_err(|e| ("rollback_truncate", e))?;
-    faults::at(IoPoint::RollbackFinish)
-        .and_then(|()| file.sync_all())
-        .map_err(|e| ("rollback_finish", e))
+    storage.finish(file).map_err(|e| ("rollback_finish", e))
 }
 
-fn fresh_reader(path: &Path, original: &File) -> Result<File, StepError> {
+fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result<File, StepError> {
     #[cfg(any(windows, unix))]
-    let named = File::open(path).map_err(|e| ("recovery_open", e))?;
+    let named = storage.open_read(path).map_err(|e| ("recovery_open", e))?;
     #[cfg(windows)]
     {
         // Keep the named reader alive during the sharing check. If an ancestor was redirected,
@@ -175,7 +174,7 @@ fn fresh_reader(path: &Path, original: &File) -> Result<File, StepError> {
     }
     #[cfg(not(any(unix, windows)))]
     {
-        let _ = (path, original);
+        let _ = (storage, path, original);
         Err((
             "recovery_identity",
             io::Error::other("Cannot establish the original file identity on this target."),
@@ -196,12 +195,12 @@ fn verify_file_identity(original: (u64, u64), named: (u64, u64)) -> Result<(), S
 }
 
 fn rebuild(
+    storage: &mut impl Disk,
     path: &Path,
     original: &File,
     state: &CheckedState,
 ) -> Result<Box<CheckedState>, StepError> {
-    faults::at(IoPoint::RecoveryOpen).map_err(|e| ("recovery_open", e))?;
-    let fresh = fresh_reader(path, original)?;
+    let fresh = fresh_reader(storage, path, original)?;
     let view = crate::inspect::inspect_handle(fresh).map_err(|e| {
         let words = if let InTheWay::System(words) = e.refusal.cause {
             words
@@ -220,20 +219,14 @@ fn rebuild(
     Ok(observed)
 }
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "Recovery binds the path, locked handle, prior state, candidate and distinct failed steps."
-)]
 fn uncertain(
-    path: &Path,
-    file: &File,
+    recovery: Result<Box<CheckedState>, StepError>,
     mut state: Box<CheckedState>,
     attempt: AttemptedAppend,
-    initial: StepError,
-    rollback: StepError,
+    failures: [StepError; 2],
 ) -> RecordError {
-    let mut errors = vec![store_error(initial), store_error(rollback)];
-    let observation = match rebuild(path, file, &state) {
+    let mut errors = Vec::from(failures.map(store_error));
+    let observation = match recovery {
         Ok(recovered) => {
             state = recovered;
             if state.report.state_at == Some(attempt.head) {
@@ -313,15 +306,13 @@ pub(crate) fn commit(
         let Some(written) = bytes.get(..count) else {
             return Err(RecordError::checked(WORKING.0, WORKING.1, state));
         };
-        return match rollback(&mut file, start, written) {
+        return match rollback(storage, &mut file, start, written) {
             Ok(()) => Err(disk(state, initial)),
             Err(rollback) => Err(uncertain(
-                path,
-                &file,
+                rebuild(storage, path, &file, &state),
                 state,
                 AttemptedAppend { head, start, end },
-                initial,
-                rollback,
+                [initial, rollback],
             )),
         };
     }

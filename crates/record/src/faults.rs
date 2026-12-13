@@ -37,12 +37,6 @@ pub enum IoPoint {
     /// When confirming the directory finish after rollback.
     /// Used by: `write::abandon`.
     RollbackFinish,
-    /// Truncating the candidate-owned tail after a failed append.
-    /// Used by: `append_io::rollback`.
-    RollbackTruncate,
-    /// Opening a fresh read handle after an uncertain rollback.
-    /// Used by: `append_io::rebuild`.
-    RecoveryOpen,
     /// A read whose extent contains this byte in the captured file.
     /// Used by: `faults::reading`.
     #[cfg(feature = "io-fault-tests")]

@@ -3,7 +3,7 @@ use super::{ATLAS, Folder, PRESENT, append_title, edit};
 use std::fs;
 use std::io::{self, Seek, SeekFrom, Write};
 use verity_record::InTheWay;
-use verity_record::test_support::{Disk, IoFault, IoPoint, LocalDisk, append_on, with_io_faults};
+use verity_record::test_support::{Disk, LocalDisk, append_on};
 
 struct ForeignTail(&'static [u8]);
 
@@ -16,7 +16,15 @@ impl Disk for ForeignTail {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Rollback {
+    Complete,
+    Truncate,
+    Finish,
+}
+
 struct ShortWrites {
+    rollback: Rollback,
     chunk: usize,
     left: usize,
 }
@@ -30,6 +38,20 @@ impl Disk for ShortWrites {
         let n = file.write(bytes.get(..room).unwrap_or(bytes))?;
         self.left = self.left.checked_sub(n).expect("write fits offered bytes");
         Ok(n)
+    }
+
+    fn truncate(&mut self, file: &fs::File, start: u64) -> io::Result<()> {
+        if self.rollback == Rollback::Truncate {
+            return Err(io::Error::other("rollback interrupted"));
+        }
+        LocalDisk.truncate(file, start)
+    }
+
+    fn finish(&mut self, file: &fs::File) -> io::Result<()> {
+        if self.rollback == Rollback::Finish {
+            return Err(io::Error::other("rollback interrupted"));
+        }
+        LocalDisk.finish(file)
     }
 }
 
@@ -88,7 +110,11 @@ fn successful_rollback_after_a_short_write_preserves_the_original() {
     let path = folder.path();
     fs::write(&path, ATLAS).expect("base");
     let failure = append_on(
-        &mut ShortWrites { chunk: 6, left: 17 },
+        &mut ShortWrites {
+            rollback: Rollback::Complete,
+            chunk: 6,
+            left: 17,
+        },
         &path,
         edit(PRESENT.0, PRESENT.1),
     )
@@ -106,14 +132,14 @@ fn successful_rollback_after_a_short_write_preserves_the_original() {
 
 #[test]
 fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
-    for (point, extent, wording) in [
+    for (rollback, extent, wording) in [
         (
-            IoPoint::RollbackTruncate,
+            Rollback::Truncate,
             ATLAS.len() + 17,
             "The attempted change could not be verified in the reopened file.",
         ),
         (
-            IoPoint::RollbackFinish,
+            Rollback::Finish,
             ATLAS.len(),
             "The prior state is visible and no attempted tail was found.",
         ),
@@ -122,17 +148,12 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
         let path = folder.path();
         fs::write(&path, ATLAS).expect("base");
         let mut disk = ShortWrites {
+            rollback,
             chunk: 17,
             left: 17,
         };
-        let failure = with_io_faults(
-            vec![IoFault {
-                point,
-                message: "rollback interrupted".into(),
-            }],
-            || append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)),
-        )
-        .expect_err("uncertain");
+        let failure =
+            append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
         assert_eq!(failure.refusal.name, "write_outcome_unknown");
         assert_eq!(failure.errors.len(), 2);
         let report = failure.state.expect("fresh state").report;
@@ -141,4 +162,48 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
         assert!(report.warning.expect("uncertainty").contains(wording));
         assert_eq!(fs::read(path).expect("visible bytes"), &PRESENT.2[..extent]);
     }
+}
+
+#[test]
+fn failed_recovery_keeps_all_three_errors_and_the_prior_state() {
+    struct BrokenDisk;
+    impl Disk for BrokenDisk {
+        fn write(&mut self, _: &mut fs::File, _: &[u8]) -> io::Result<usize> {
+            Err(io::Error::other("write failed"))
+        }
+        fn truncate(&mut self, _: &fs::File, _: u64) -> io::Result<()> {
+            Err(io::Error::other("truncate failed"))
+        }
+        fn open_read(&mut self, _: &std::path::Path) -> io::Result<fs::File> {
+            Err(io::Error::other("reopen failed"))
+        }
+    }
+    let folder = Folder::new("failed-recovery");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("base");
+    let failure =
+        append_on(&mut BrokenDisk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
+    assert_eq!(failure.refusal.name, "write_outcome_unknown");
+    let steps: Vec<_> = failure
+        .errors
+        .iter()
+        .map(|e| (e.operation, e.words.as_str()))
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            ("write", "write failed"),
+            ("rollback_truncate", "truncate failed"),
+            ("recovery_open", "reopen failed"),
+        ]
+    );
+    let prior = failure.state.expect("prior state").report;
+    assert_eq!(prior.state_at.map(|head| head.number), Some(2));
+    assert!(
+        prior
+            .warning
+            .expect("uncertainty")
+            .contains("Fresh recovery failed")
+    );
+    assert_eq!(fs::read(path).expect("original bytes"), ATLAS);
 }

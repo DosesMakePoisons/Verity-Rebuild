@@ -7,6 +7,7 @@
 use super::{
     CheckedState, Path, io, open_locked, rebuild, rollback, verify_file_identity, write_bytes,
 };
+use crate::disk::{Disk, LocalDisk};
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
@@ -118,11 +119,11 @@ fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
     );
     let file = open_locked(&fixture.0).expect("exclusive claim");
     let mut state = checked(&fixture.0);
-    rebuild(&fixture.0, &file, &state).expect("same identity");
+    rebuild(&mut LocalDisk, &fixture.0, &file, &state).expect("same identity");
     let original_project = state.project;
     state.project = [32; 32];
     assert_eq!(
-        rebuild(&fixture.0, &file, &state)
+        rebuild(&mut LocalDisk, &fixture.0, &file, &state)
             .expect_err("different original project")
             .0,
         "recovery_identity"
@@ -130,7 +131,7 @@ fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
     state.project = original_project;
     state.starting_snapshot.seal = [17; 32];
     assert_eq!(
-        rebuild(&fixture.0, &file, &state)
+        rebuild(&mut LocalDisk, &fixture.0, &file, &state)
             .expect_err("different sealed base")
             .0,
         "recovery_identity"
@@ -143,7 +144,7 @@ fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
     let mut file = open_locked(&fixture.0).expect("claim");
     for intended in [b"shorter!".as_slice(), b"tried".as_slice()] {
         assert_eq!(
-            rollback(&mut file, 4, intended)
+            rollback(&mut LocalDisk, &mut file, 4, intended)
                 .expect_err("unowned bytes")
                 .0,
             "rollback_verify"
@@ -170,4 +171,18 @@ fn sea_2_accepts_sixteen_nested_lists_and_rejects_seventeen() {
             "depth {depth}"
         );
     }
+}
+
+#[cfg(any(windows, unix))]
+#[test]
+fn disk_reports_a_failed_finish() {
+    #[cfg(windows)]
+    let fixture = Temp::new("finish", b"read only");
+    #[cfg(windows)]
+    let file = fs::File::open(&fixture.0).expect("read-only handle");
+    #[cfg(unix)]
+    let file = fs::File::open("/dev/null").expect("non-syncable device");
+    LocalDisk
+        .finish(&file)
+        .expect_err("cannot flush this handle");
 }

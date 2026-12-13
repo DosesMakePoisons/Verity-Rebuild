@@ -236,18 +236,7 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Recor
     append_on(&mut crate::disk::LocalDisk, path, edit)
 }
 
-/// Append using the supplied disk for this call.
-/// # Errors
-/// Returns the same evidence as `append_title`.
-/// Used by: `tests/cases/title_append.rs` and `tests/cases/append_recovery.rs.`
-#[cfg_attr(
-    not(feature = "io-fault-tests"),
-    allow(
-        unreachable_pub,
-        reason = "Only the test support module exports this entry point."
-    )
-)]
-pub fn append_on(
+pub(crate) fn append_on(
     disk: &mut impl crate::disk::Disk,
     path: &Path,
     edit: TitleEdit,
