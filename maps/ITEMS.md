@@ -253,11 +253,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/record/src/append.rs
 
 - `pub fn append_title`
-
-## crates/record/src/append_probe.rs
-
-- `pub struct AppendProbe`
-- `pub fn with_append_probe<T>`
+- `pub fn append_on`
 
 ## crates/record/src/append_types.rs
 
@@ -276,6 +272,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/record/src/digest.rs
 
 - `pub fn fingerprint`
+
+## crates/record/src/disk.rs
+
+- `pub trait Disk`
+- `pub struct LocalDisk`
 
 ## crates/record/src/export.rs
 
@@ -315,7 +316,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use append::append_title`
 - `pub use append_types::{`
 - `pub mod test_support`
-- `pub use crate::append_probe::{AppendProbe, with_append_probe}`
+- `pub use crate::append::append_on`
+- `pub use crate::disk::{Disk, LocalDisk}`
 - `pub use crate::faults::{IoFault, IoPoint, with_io_faults}`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`

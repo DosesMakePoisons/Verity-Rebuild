@@ -1,10 +1,37 @@
 //! Observations from a fresh open after failed writes and failed rollback.
 use super::{ATLAS, Folder, PRESENT, append_title, edit};
 use std::fs;
+use std::io::{self, Seek, SeekFrom, Write};
 use verity_record::InTheWay;
-use verity_record::test_support::{
-    AppendProbe, IoFault, IoPoint, with_append_probe, with_io_faults,
-};
+use verity_record::test_support::{Disk, IoFault, IoPoint, LocalDisk, append_on, with_io_faults};
+
+struct ForeignTail(&'static [u8]);
+
+impl Disk for ForeignTail {
+    fn length(&mut self, file: &mut fs::File) -> io::Result<u64> {
+        file.seek(SeekFrom::End(0))?;
+        file.write_all(self.0)?;
+        file.sync_all()?;
+        LocalDisk.length(file)
+    }
+}
+
+struct ShortWrites {
+    chunk: usize,
+    left: usize,
+}
+
+impl Disk for ShortWrites {
+    fn write(&mut self, file: &mut fs::File, bytes: &[u8]) -> io::Result<usize> {
+        if self.left == 0 {
+            return Err(io::Error::other("Injected append write failure."));
+        }
+        let room = self.left.min(self.chunk);
+        let n = file.write(bytes.get(..room).unwrap_or(bytes))?;
+        self.left = self.left.checked_sub(n).expect("write fits offered bytes");
+        Ok(n)
+    }
+}
 
 #[test]
 fn missing_path_preserves_system_error_before_judgment() {
@@ -23,14 +50,8 @@ fn changed_tail_is_preserved_before_commit() {
     let path = folder.path();
     fs::write(&path, ATLAS).expect("base");
     let extra = b"added by another writer";
-    let failure = with_append_probe(
-        AppendProbe {
-            intervening_bytes: extra.to_vec(),
-            ..AppendProbe::default()
-        },
-        || append_title(&path, edit(PRESENT.0, PRESENT.1)),
-    )
-    .expect_err("extent changed");
+    let failure = append_on(&mut ForeignTail(extra), &path, edit(PRESENT.0, PRESENT.1))
+        .expect_err("extent changed");
     assert_eq!(failure.refusal.name, "changed_elsewhere");
     assert_eq!(
         failure.refusal.sentence,
@@ -66,13 +87,10 @@ fn successful_rollback_after_a_short_write_preserves_the_original() {
     let folder = Folder::new("owned-tail");
     let path = folder.path();
     fs::write(&path, ATLAS).expect("base");
-    let failure = with_append_probe(
-        AppendProbe {
-            write_chunk: Some(6),
-            fail_write_after: Some(17),
-            ..AppendProbe::default()
-        },
-        || append_title(&path, edit(PRESENT.0, PRESENT.1)),
+    let failure = append_on(
+        &mut ShortWrites { chunk: 6, left: 17 },
+        &path,
+        edit(PRESENT.0, PRESENT.1),
     )
     .expect_err("short write with successful rollback");
     assert_eq!(failure.refusal.name, "disk_refused");
@@ -103,16 +121,16 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
         let folder = Folder::new("uncertain-tail");
         let path = folder.path();
         fs::write(&path, ATLAS).expect("base");
-        let probe = AppendProbe {
-            fail_write_after: Some(17),
-            ..AppendProbe::default()
+        let mut disk = ShortWrites {
+            chunk: 17,
+            left: 17,
         };
         let failure = with_io_faults(
             vec![IoFault {
                 point,
                 message: "rollback interrupted".into(),
             }],
-            || with_append_probe(probe, || append_title(&path, edit(PRESENT.0, PRESENT.1))),
+            || append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)),
         )
         .expect_err("uncertain");
         assert_eq!(failure.refusal.name, "write_outcome_unknown");

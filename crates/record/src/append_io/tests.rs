@@ -5,10 +5,10 @@
     reason = "Each expected storage outcome is an assertion in this test module."
 )]
 use super::{
-    AppendProbe, CheckedState, Path, Write, io, open_locked, rebuild, rollback,
-    verify_file_identity, write_bytes,
+    CheckedState, Path, io, open_locked, rebuild, rollback, verify_file_identity, write_bytes,
 };
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 
 #[test]
@@ -33,7 +33,7 @@ impl Write for InterruptOnce {
             self.attempted = true;
             return Err(io::ErrorKind::Interrupted.into());
         }
-        self.result.write(bytes)
+        self.result.write(bytes.get(..3).unwrap_or(bytes))
     }
 
     fn flush(&mut self) -> io::Result<()> {
@@ -49,18 +49,18 @@ fn interrupted_write_retries_the_unwritten_bytes() {
     };
     let mut count = 0;
     let bytes = b"preserve the original sealed record";
-    write_bytes(
-        &mut output,
-        bytes,
-        &mut count,
-        &AppendProbe {
-            write_chunk: Some(3),
-            ..AppendProbe::default()
-        },
-    )
-    .expect("retry");
+    write_bytes(bytes, &mut count, |part| output.write(part)).expect("retry");
     assert_eq!(count, bytes.len());
     assert_eq!(output.result, bytes);
+}
+
+#[test]
+fn zero_write_does_not_claim_any_more_bytes() {
+    let mut count = 2;
+    let (operation, error) = write_bytes(b"part", &mut count, |_| Ok(0)).expect_err("no progress");
+    assert_eq!(operation, "write");
+    assert_eq!(error.kind(), io::ErrorKind::WriteZero);
+    assert_eq!(count, 2);
 }
 
 struct Temp(PathBuf);

@@ -6,11 +6,11 @@ mod asset_stream;
 
 mod append;
 mod append_io;
-mod append_probe;
 mod append_types;
 mod append_wire;
 mod changes;
 mod digest;
+mod disk;
 pub use append::append_title;
 pub use append_types::{
     AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, SourceName, StorageError, TitleEdit,
@@ -20,7 +20,8 @@ mod faults;
 /// Used by: `tests/cases/storage_faults.rs`.
 #[cfg(feature = "io-fault-tests")]
 pub mod test_support {
-    pub use crate::append_probe::{AppendProbe, with_append_probe};
+    pub use crate::append::append_on;
+    pub use crate::disk::{Disk, LocalDisk};
     pub use crate::faults::{IoFault, IoPoint, with_io_faults};
 }
 mod export;

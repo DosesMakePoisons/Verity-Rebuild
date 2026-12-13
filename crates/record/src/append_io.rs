@@ -1,7 +1,7 @@
 //! Exclusive same-handle append, tail ownership checks, durable rollback and fresh recovery.
 //! Used by: `append_title` for writer admission, commit and recovery.
 use crate::RecordRefusal;
-use crate::append_probe::AppendProbe;
+use crate::disk::Disk;
 use crate::faults::{self, IoPoint};
 use crate::journal::WORKING;
 use crate::refusal::LimitMet;
@@ -11,7 +11,7 @@ use crate::{
 };
 use std::{
     fs::{File, OpenOptions},
-    io::{self, Read, Seek, SeekFrom, Write},
+    io::{self, Read, Seek, SeekFrom},
     path::Path,
 };
 use verity_document::Write as DocumentWrite;
@@ -79,43 +79,28 @@ fn write_part(
     file: &mut File,
     bytes: &[u8],
     count: &mut usize,
-    probe: &AppendProbe,
+    storage: &mut impl Disk,
 ) -> Result<(), StepError> {
     faults::at(IoPoint::BeforeWrite).map_err(|e| ("write", e))?;
-    write_bytes(file, bytes, count, probe)?;
+    write_bytes(bytes, count, |part| storage.write(file, part))?;
     faults::at(IoPoint::FileFinish)
         .and_then(|()| file.sync_all())
         .map_err(|e| ("finish", e))
 }
 
 fn write_bytes(
-    output: &mut impl Write,
     bytes: &[u8],
     count: &mut usize,
-    probe: &AppendProbe,
+    mut write: impl FnMut(&[u8]) -> io::Result<usize>,
 ) -> Result<(), StepError> {
     loop {
-        if probe.fail_write_after == Some(*count) {
-            return Err(("write", io::Error::other("Injected append write failure.")));
-        }
         let remaining = bytes
             .get(*count..)
             .ok_or_else(|| ("write", io::Error::other("Invalid append offset.")))?;
         if remaining.is_empty() {
             break;
         }
-        let room = probe
-            .fail_write_after
-            .map_or(usize::MAX, |n| n.saturating_sub(*count));
-        let n = remaining
-            .len()
-            .min(probe.write_chunk.unwrap_or(usize::MAX))
-            .min(room);
-        match output.write(
-            remaining
-                .get(..n)
-                .ok_or_else(|| ("write", io::Error::other("Invalid append chunk.")))?,
-        ) {
+        match write(remaining) {
             Ok(0) => return Err(("write", io::ErrorKind::WriteZero.into())),
             Ok(written) => {
                 *count = count
@@ -294,7 +279,7 @@ pub(crate) fn commit(
     state: Box<CheckedState>,
     body: &FieldValue,
     writes: Vec<DocumentWrite>,
-    probe: &AppendProbe,
+    storage: &mut impl Disk,
 ) -> Result<AppendOutcome, RecordError> {
     let mut bytes = Vec::new();
     let head = SealedRecord {
@@ -309,17 +294,8 @@ pub(crate) fn commit(
             state,
         ));
     };
-    #[cfg(feature = "io-fault-tests")]
-    if !probe.intervening_bytes.is_empty()
-        && let Err(e) = file
-            .seek(SeekFrom::End(0))
-            .and_then(|_| file.write_all(&probe.intervening_bytes))
-            .and_then(|()| file.sync_all())
-    {
-        return Err(disk(state, ("intervening_write", e)));
-    }
-    match file.metadata() {
-        Ok(info) if info.len() != start => {
+    match storage.length(&mut file) {
+        Ok(len) if len != start => {
             return Err(RecordError::checked(
                 RecordRefusal::ChangedElsewhere,
                 InTheWay::None,
@@ -333,7 +309,7 @@ pub(crate) fn commit(
         return Err(disk(state, ("seek", e)));
     }
     let mut count = 0;
-    if let Err(initial) = write_part(&mut file, &bytes, &mut count, probe) {
+    if let Err(initial) = write_part(&mut file, &bytes, &mut count, storage) {
         let Some(written) = bytes.get(..count) else {
             return Err(RecordError::checked(WORKING.0, WORKING.1, state));
         };

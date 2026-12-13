@@ -233,12 +233,26 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
 /// Returns the complete originating refusal, opening evidence and any unresolved storage evidence.
 /// Used by: `title_append::process_entry`.
 pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, RecordError> {
-    let probe = crate::append_probe::current();
-    let file = append_io::open_locked(path)?;
-    #[cfg(feature = "io-fault-tests")]
-    if let Some(on_locked) = probe.on_locked {
-        on_locked(path);
-    }
+    append_on(&mut crate::disk::LocalDisk, path, edit)
+}
+
+/// Append using the supplied disk for this call.
+/// # Errors
+/// Returns the same evidence as `append_title`.
+/// Used by: `tests/cases/title_append.rs` and `tests/cases/append_recovery.rs.`
+#[cfg_attr(
+    not(feature = "io-fault-tests"),
+    allow(
+        unreachable_pub,
+        reason = "Only the test support module exports this entry point."
+    )
+)]
+pub fn append_on(
+    disk: &mut impl crate::disk::Disk,
+    path: &Path,
+    edit: TitleEdit,
+) -> Result<AppendOutcome, RecordError> {
+    let file = disk.lock(path)?;
     let (file, state) = split(crate::inspect::inspect_handle(file)?);
     match judge(&state, edit) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
@@ -250,7 +264,7 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Recor
         }),
         Ok(Judgment::Inspect(reason)) => Ok(AppendOutcome::InspectionOnly { reason, state }),
         Ok(Judgment::Append { body, writes }) => {
-            append_io::commit(path, file, state, &body, writes, &probe)
+            append_io::commit(path, file, state, &body, writes, disk)
         }
     }
 }

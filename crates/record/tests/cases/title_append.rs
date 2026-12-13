@@ -255,22 +255,21 @@ fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
 #[cfg(feature = "io-fault-tests")]
 #[test]
 fn reader_and_competing_append_while_public_writer_is_admitted() {
-    use verity_record::test_support::{AppendProbe, with_append_probe};
-    fn admitted(path: &Path) {
-        child("read_while_held", path, "present");
-        child("locked", path, "present");
+    use verity_record::test_support::{Disk, LocalDisk, append_on};
+    struct CompetingWriter;
+    impl Disk for CompetingWriter {
+        fn lock(&mut self, path: &Path) -> Result<fs::File, verity_record::RecordError> {
+            let file = LocalDisk.lock(path)?;
+            child("read_while_held", path, "present");
+            child("locked", path, "present");
+            Ok(file)
+        }
     }
     let folder = Folder::new("live-writer");
     let path = folder.path();
     fs::write(&path, ATLAS).expect("clean project");
     let already_reading = open_file(&path).expect("existing read handle");
-    let outcome = with_append_probe(
-        AppendProbe {
-            on_locked: Some(admitted),
-            ..AppendProbe::default()
-        },
-        || append_title(&path, edit(PRESENT.0, PRESENT.1)),
-    );
+    let outcome = append_on(&mut CompetingWriter, &path, edit(PRESENT.0, PRESENT.1));
     assert!(
         matches!(outcome, Ok(AppendOutcome::Accepted { .. })),
         "{outcome:?}"

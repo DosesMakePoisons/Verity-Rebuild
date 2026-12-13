@@ -102,16 +102,16 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases.rs | 95 |
 | crates/record/Cargo.toml | 18 |
 | crates/record/src/append/tests.rs | 32 |
-| crates/record/src/append.rs | 259 |
+| crates/record/src/append.rs | 273 |
 | crates/record/src/append_io/tests.rs | 173 |
-| crates/record/src/append_io.rs | 361 |
-| crates/record/src/append_probe.rs | 53 |
+| crates/record/src/append_io.rs | 337 |
 | crates/record/src/append_types.rs | 152 |
 | crates/record/src/append_wire.rs | 122 |
 | crates/record/src/asset_stream.rs | 52 |
 | crates/record/src/changes/saved.rs | 189 |
 | crates/record/src/changes.rs | 147 |
 | crates/record/src/digest.rs | 278 |
+| crates/record/src/disk.rs | 48 |
 | crates/record/src/export.rs | 126 |
 | crates/record/src/faults.rs | 128 |
 | crates/record/src/fields.rs | 96 |
@@ -124,7 +124,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/versions.rs | 98 |
 | crates/record/src/inspect.rs | 217 |
 | crates/record/src/journal.rs | 196 |
-| crates/record/src/lib.rs | 49 |
+| crates/record/src/lib.rs | 50 |
 | crates/record/src/project/kind.rs | 78 |
 | crates/record/src/project/values.rs | 66 |
 | crates/record/src/project.rs | 358 |
@@ -135,7 +135,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/write/staging.rs | 187 |
 | crates/record/src/write.rs | 254 |
 | crates/record/tests/cases/append_limits.rs | 110 |
-| crates/record/tests/cases/append_recovery.rs | 126 |
+| crates/record/tests/cases/append_recovery.rs | 144 |
 | crates/record/tests/cases/asset_neighbors.rs | 148 |
 | crates/record/tests/cases/chain.rs | 110 |
 | crates/record/tests/cases/change_replay.rs | 399 |
@@ -154,7 +154,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/review_cases.rs | 133 |
 | crates/record/tests/cases/snapshot_domain.rs | 256 |
 | crates/record/tests/cases/storage_faults.rs | 225 |
-| crates/record/tests/cases/title_append.rs | 293 |
+| crates/record/tests/cases/title_append.rs | 292 |
 | crates/record/tests/cases.rs | 392 |
 | crates/record/tests/deep_cases/mod.rs | 333 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 152 |
