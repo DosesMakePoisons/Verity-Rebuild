@@ -1,19 +1,11 @@
 //! Construct and size exactly the form-one title record and the reachable timed snapshots.
 //! Used by: `append::judge` to encode a change and check the size of each reachable state.
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
+use crate::export::project_values;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::wire::whole;
 use crate::{Actor, CheckedState, FieldValue, SourceName, document_fields};
-use verity_document::{Document, Identity, Own, ProjectFacts, Write};
-
-fn encode_project(project: &ProjectFacts) -> FieldValue {
-    Group(vec![
-        Text(project.title.clone()),
-        Text(project.author.clone()),
-        Text(project.language.clone()),
-        List(vec![]),
-    ])
-}
+use verity_document::{Document, Identity, Own, Write};
 
 fn encode_source(name: SourceName) -> FieldValue {
     let (id, list) = match name {
@@ -52,8 +44,8 @@ pub(crate) fn change(
     let saved = Group(vec![
         Whole(3),
         whole(id.value()),
-        encode_project(before),
-        encode_project(after),
+        Group(project_values(before.clone())),
+        Group(project_values(after.clone())),
     ]);
     let given = given
         .into_iter()

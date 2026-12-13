@@ -3,6 +3,7 @@
 use crate::RecordRefusal;
 use crate::changes::History;
 use crate::grammar::{RecordKind, SnapshotReason, parse_source_name};
+use crate::project::ThingKind;
 use crate::snapshot::Record;
 use crate::{Actor, FieldValue, InTheWay, SealedRecord};
 use std::collections::BTreeSet;
@@ -105,12 +106,7 @@ pub(crate) fn is_known_source(document: &Document, name: &FieldValue) -> bool {
         .ok()
         .and_then(Identity::new)
         .and_then(|id| document.row(id));
-    row.is_some_and(|row| match list {
-        None => true,
-        Some(1) => matches!(row.own, Own::Project(_) | Own::Docket(_) | Own::Page(_)),
-        Some(2) => matches!(row.own, Own::Docket(_)),
-        Some(_) => false,
-    })
+    row.is_some_and(|row| list.is_none_or(|number| ThingKind::of(&row.own).has_list(number)))
 }
 
 /// Keep the title evidence from the writes that actually replayed, without replaying twice.

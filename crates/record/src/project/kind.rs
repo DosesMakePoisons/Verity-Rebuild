@@ -1,6 +1,14 @@
 //! The saved kind and field counts of each Document thing (Sea 3).
 //! Used by row projection, export and replay.
+use super::Fixed;
 use verity_document::Own;
+
+/// Sea 3 separates Document's member order from list slots reserved for later use.
+#[derive(Clone, Copy)]
+pub(super) enum ListSlot {
+    Order,
+    Reserved(Fixed),
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ThingKind {
@@ -47,13 +55,26 @@ impl ThingKind {
         }
     }
 
-    /// Projection requires every list of this kind, even an empty one (Sea 3).
-    pub(super) fn list_count(self) -> usize {
+    /// Sea 3 gives both the order and the shape of each saved list.
+    pub(super) fn lists(self) -> &'static [ListSlot] {
+        use ListSlot::{Order, Reserved};
         match self {
-            Self::Project | Self::Page => 1,
-            Self::Docket => 2,
-            Self::Style | Self::Asset | Self::Original | Self::Format => 0,
+            Self::Project => &[Order],
+            Self::Docket => &[Order, Reserved(Fixed::Reading)],
+            Self::Page => &[Reserved(Fixed::Identities)],
+            Self::Style | Self::Asset | Self::Original | Self::Format => &[],
         }
+    }
+
+    /// Saved list numbers start at one. Reject out-of-range numbers before indexing.
+    pub(super) fn list(self, number: i64) -> Option<ListSlot> {
+        let index = usize::try_from(number).ok()?.checked_sub(1)?;
+        self.lists().get(index).copied()
+    }
+
+    /// Append and replay accept the same list names, including reserved slots.
+    pub(crate) fn has_list(self, number: i64) -> bool {
+        self.list(number).is_some()
     }
 
     /// Row projection and replay reject numbers outside the saved table.

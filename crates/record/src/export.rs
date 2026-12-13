@@ -3,7 +3,9 @@
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::project::ThingKind;
 use crate::{DocumentFields, FieldValue};
-use verity_document::{Alignment, Document, Facing, Formats, Identity, Own, Row, Slant};
+use verity_document::{
+    Alignment, Document, Facing, Formats, Identity, Own, ProjectFacts, Row, Slant,
+};
 
 fn identity(id: Identity) -> FieldValue {
     crate::wire::whole(id.value())
@@ -41,6 +43,16 @@ fn formats(value: Formats) -> FieldValue {
             .collect(),
     )
 }
+/// Snapshots and title changes save the same four project fields in Sea 3 order.
+pub(crate) fn project_values(project: ProjectFacts) -> Vec<FieldValue> {
+    vec![
+        Text(project.title),
+        Text(project.author),
+        Text(project.language),
+        List(Vec::new()),
+    ]
+}
+
 #[allow(
     clippy::too_many_lines,
     reason = "The seven flat arms mirror the allocated Document table."
@@ -50,15 +62,7 @@ fn row_fields(row: Row) -> FieldValue {
     let members = || List(row.order.into_iter().map(identity).collect());
     let kind = ThingKind::of(&row.own);
     let (mut own, lists) = match row.own {
-        Own::Project(value) => (
-            vec![
-                Text(value.title),
-                Text(value.author),
-                Text(value.language),
-                empty(),
-            ],
-            vec![members()],
-        ),
+        Own::Project(value) => (project_values(value), vec![members()]),
         Own::Docket(value) => {
             let facing = match value.facing {
                 Facing::Single => 1,

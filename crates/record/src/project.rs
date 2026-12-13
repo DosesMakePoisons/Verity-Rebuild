@@ -7,6 +7,7 @@ use verity_document::{
     ProjectFacts, Row, Snapshot,
 };
 mod kind;
+use kind::ListSlot;
 pub(crate) use kind::ThingKind;
 mod values;
 pub(crate) use values::id;
@@ -170,15 +171,22 @@ impl InputRow<'_> {
         }
         Ok(())
     }
-    fn check_lists(&mut self) -> Result<(), Issue> {
-        use ThingKind::{Asset, Docket, Format, Original, Page, Project, Style};
-        if self.lists.len() != self.kind.list_count() {
+    /// Check reserved slots before projecting the order, preserving the first refusal.
+    fn order(&mut self) -> Result<Vec<Identity>, Issue> {
+        let slots = self.kind.lists();
+        if self.lists.len() != slots.len() {
             return Err(self.malformed());
         }
-        match self.kind {
-            Docket => self.fixed(FieldGroup::Lists, 2, Fixed::Reading),
-            Page => self.fixed(FieldGroup::Lists, 1, Fixed::Identities),
-            Project | Style | Asset | Original | Format => Ok(()),
+        let mut order = None;
+        for (slot, (shape, value)) in (1..).zip(slots.iter().zip(self.lists)) {
+            match shape {
+                ListSlot::Order => order = Some(value),
+                ListSlot::Reserved(fixed) => self.fixed(FieldGroup::Lists, slot, *fixed)?,
+            }
+        }
+        match order {
+            Some(value) => members(value).ok_or_else(|| self.malformed()),
+            None => Ok(Vec::new()),
         }
     }
     fn own(&self) -> Option<Own> {
@@ -239,21 +247,7 @@ pub(crate) fn row(index: usize, value: &FieldValue, mode: &mut Projection) -> Re
         lists: lists.list().ok_or_else(malformed)?,
     };
     input.check_own()?;
-    input.check_lists()?;
-    let order = if matches!(input.kind, ThingKind::Project | ThingKind::Docket) {
-        let items = input
-            .lists
-            .first()
-            .and_then(FieldValue::list)
-            .ok_or_else(malformed)?;
-        items
-            .iter()
-            .map(id)
-            .collect::<Option<Vec<_>>>()
-            .ok_or_else(malformed)?
-    } else {
-        Vec::new()
-    };
+    let order = input.order()?;
     Ok(Row {
         id: id(identity).ok_or_else(malformed)?,
         own: input.own().ok_or_else(malformed)?,
@@ -279,6 +273,11 @@ pub(crate) fn saved_own(
     input.check_own()?;
     input.own().ok_or_else(|| input.malformed())
 }
+/// A projected row and a replayed list edit use the same identity representation.
+fn members(value: &FieldValue) -> Option<Vec<Identity>> {
+    value.list()?.iter().map(id).collect()
+}
+
 pub(crate) fn saved_run(
     index: usize,
     address: (ThingKind, u8),
@@ -287,19 +286,9 @@ pub(crate) fn saved_run(
 ) -> Result<Vec<Identity>, Issue> {
     let (kind, slot) = address;
     let malformed = || malformed_field(index);
-    let shape = match (kind, slot) {
-        (ThingKind::Project | ThingKind::Docket, 1) => {
-            return value
-                .list()
-                .ok_or_else(malformed)?
-                .iter()
-                .map(id)
-                .collect::<Option<Vec<_>>>()
-                .ok_or_else(malformed);
-        }
-        (ThingKind::Docket, 2) => Fixed::Reading,
-        (ThingKind::Page, 1) => Fixed::Identities,
-        _ => return Err(malformed()),
+    let shape = match kind.list(i64::from(slot)).ok_or_else(malformed)? {
+        ListSlot::Order => return members(value).ok_or_else(malformed),
+        ListSlot::Reserved(shape) => shape,
     };
     let empty = shape.is_empty(value).ok_or_else(malformed)?;
     if !empty {

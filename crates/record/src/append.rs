@@ -2,6 +2,7 @@
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
 use crate::RecordRefusal;
 use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
+use crate::project::ThingKind;
 use crate::refusal::LimitMet;
 use crate::types::{MAX_NUMBER, is_valid_name};
 use crate::{
@@ -83,11 +84,9 @@ fn is_valid_source(document: &Document, source: SourceName) -> bool {
     match source {
         SourceName::WholeDocument => true,
         SourceName::Thing(id) => document.row(id).is_some(),
-        SourceName::List(id, list) => document.row(id).is_some_and(|row| match list.get() {
-            1 => matches!(row.own, Own::Project(_) | Own::Docket(_) | Own::Page(_)),
-            2 => matches!(row.own, Own::Docket(_)),
-            _ => false,
-        }),
+        SourceName::List(id, list) => document
+            .row(id)
+            .is_some_and(|row| ThingKind::of(&row.own).has_list(i64::from(list.get()))),
     }
 }
 
