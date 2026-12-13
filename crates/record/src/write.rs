@@ -1,9 +1,10 @@
 //! Creation of the initial roll and snapshot and exclusive publication beside the destination.
 //! Used by: native first-save callers.
-mod staging;
+pub(crate) mod staging;
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::RecordRefusal;
 use crate::digest::Fingerprint;
+use crate::disk::{Disk, LocalDisk, write_bytes};
 use crate::faults::{self, IoPoint};
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::refusal::LimitMet;
@@ -12,14 +13,10 @@ use crate::types::{MAX_NUMBER, valid_name};
 use crate::wire::{PartKind, append_part, header, to_count, whole};
 use crate::{
     ActorKind, Created, FieldValue, FileRefusal, InTheWay, RecordError, Report, SealedRecord,
-    document_fields, open_file,
+    document_fields,
 };
 use staging::Temporary;
-use std::{
-    fs,
-    io::{self, Write},
-    path::Path,
-};
+use std::{io, path::Path};
 use verity_document::{Document, ProjectStart};
 
 struct FirstRecords {
@@ -92,6 +89,37 @@ pub fn create_new(
     time: Option<i64>,
     start: ProjectStart,
 ) -> Result<Created, RecordError> {
+    let input = NewProject {
+        project,
+        actor_kind,
+        actor_name,
+        time,
+        start,
+    };
+    create_on(&mut LocalDisk, path, input)
+}
+
+/// The inputs to one initial save, before Document checks them.
+pub(crate) struct NewProject<'a> {
+    pub(crate) project: ProjectId,
+    pub(crate) actor_kind: ActorKind,
+    pub(crate) actor_name: &'a str,
+    pub(crate) time: Option<i64>,
+    pub(crate) start: ProjectStart,
+}
+
+/// Validate everything before claiming a staging file.
+pub(crate) fn create_on(
+    storage: &mut impl Disk,
+    path: &Path,
+    NewProject {
+        project,
+        actor_kind,
+        actor_name,
+        time,
+        start,
+    }: NewProject<'_>,
+) -> Result<Created, RecordError> {
     let document = Document::new(start).map_err(|cause| {
         RecordError::new(FileRefusal {
             part: cause.part(),
@@ -113,12 +141,22 @@ pub fn create_new(
         ));
     }
     let (bytes, created) = FirstRecords { project, time }.file(actor_kind, actor_name, &document);
-    publish(path, &bytes, &created)?;
+    Publication {
+        storage,
+        path,
+        created: &created,
+    }
+    .publish(&bytes)?;
     Ok(created)
 }
 
-fn recovery(path: &Path, intended: &Created, error: &io::Error) -> RecordError {
-    let report = match open_file(path) {
+fn recovery(
+    storage: &mut impl Disk,
+    path: &Path,
+    intended: &Created,
+    error: &io::Error,
+) -> RecordError {
+    let report = match crate::inspect::open_on(storage, path) {
         Ok(inspection) => {
             let agrees = inspection.report.findings.is_empty()
                 && inspection.project == intended.project
@@ -168,79 +206,93 @@ fn disk(error: io::Error) -> RecordError {
         InTheWay::System(error.to_string()),
     )
 }
-fn publish(path: &Path, bytes: &[u8], created: &Created) -> Result<(), RecordError> {
-    if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
-        return Err(disk(io::ErrorKind::InvalidFilename.into()));
-    }
-    let mut temp = Temporary::new(path).map_err(disk)?;
-    let file = &mut temp.file;
-    let prepared = file
-        .try_lock()
-        .map_err(io::Error::from)
-        .and_then(|()| faults::at(IoPoint::BeforeWrite))
-        .and_then(|()| file.write_all(bytes))
-        .and_then(|()| faults::at(IoPoint::FileFinish))
-        .and_then(|()| file.sync_all());
-    if let Err(error) = prepared {
-        return Err(abandon(temp, path, created, error));
-    }
-    let linked = faults::at(IoPoint::Link).and_then(|()| temp.link(path));
-    if let Err(error) = linked {
-        return Err(failed_link(temp, path, created, error));
-    }
-    let published = faults::at(IoPoint::AfterLink);
-    let finished = temp.finish(IoPoint::DirectoryFinish);
-    published
-        .and(finished)
-        .map_err(|error| recovery(path, created, &error))
+/// One destination and its intended state stay together through failure and recovery.
+struct Publication<'a, D> {
+    storage: &'a mut D,
+    path: &'a Path,
+    created: &'a Created,
 }
 
-/// An invalid name or confirmed absence permits rollback. A failed lookup leaves it uncertain.
-/// Used by: `publish`.
-fn failed_link(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> RecordError {
-    if error.kind() == io::ErrorKind::AlreadyExists {
-        return collision(temp);
-    }
-    if error.kind() == io::ErrorKind::InvalidFilename {
-        return abandon(temp, path, created, error);
-    }
-    let lookup = faults::at(IoPoint::TargetLookup).and_then(|()| fs::symlink_metadata(path));
-    let failure = match lookup {
-        Err(cause) if cause.kind() == io::ErrorKind::NotFound => {
-            return abandon(temp, path, created, error);
+impl<D: Disk> Publication<'_, D> {
+    /// Lock, write and finish the staging file before making the target visible.
+    fn publish(&mut self, bytes: &[u8]) -> Result<(), RecordError> {
+        let path = self.path;
+        if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
+            return Err(disk(io::ErrorKind::InvalidFilename.into()));
         }
-        Err(cause) => io::Error::other(format!("{error}; target lookup: {cause}")),
-        Ok(_) => error,
-    };
-    // Inspection needs a fresh handle with no writer lock on the published bytes.
-    drop(temp);
-    recovery(path, created, &failure)
-}
-
-/// Confirm cleanup before reporting that no save reached the target.
-/// Used by: `publish`, `failed_link`.
-fn abandon(temp: Temporary, path: &Path, created: &Created, error: io::Error) -> RecordError {
-    match temp.finish(IoPoint::RollbackFinish) {
-        Ok(()) => disk(error),
-        Err(rollback) => recovery(
-            path,
-            created,
-            &io::Error::other(format!("{error}; rollback: {rollback}")),
-        ),
+        let mut temp = self.storage.stage(path).map_err(disk)?;
+        let file = &mut temp.file;
+        let prepared = file
+            .try_lock()
+            .map_err(io::Error::from)
+            .and_then(|()| faults::at(IoPoint::BeforeWrite))
+            .and_then(|()| write_bytes(bytes, &mut 0, |part| self.storage.write(file, part)))
+            .and_then(|()| faults::at(IoPoint::FileFinish))
+            .and_then(|()| self.storage.finish(file));
+        if let Err(error) = prepared {
+            return Err(self.abandon(temp, error));
+        }
+        let linked = faults::at(IoPoint::Link).and_then(|()| self.storage.link(&temp, path));
+        if let Err(error) = linked {
+            return Err(self.failed_link(temp, error));
+        }
+        let published = faults::at(IoPoint::AfterLink);
+        let finished = temp.finish(self.storage, IoPoint::DirectoryFinish);
+        published
+            .and(finished)
+            .map_err(|error| recovery(self.storage, self.path, self.created, &error))
     }
-}
 
-fn collision(temp: Temporary) -> RecordError {
-    let mut failure = RecordError::record(RecordRefusal::FileExists, InTheWay::None);
-    if let Err(error) = temp.finish(IoPoint::CollisionCleanup) {
-        failure.report = Some(Box::new(Report {
-            warning: Some(format!(
-                "Temporary file cleanup could not be confirmed. {error}"
-            )),
-            ..Report::default()
-        }));
+    /// An invalid name or confirmed absence permits rollback. A failed lookup leaves it uncertain.
+    /// Used by: `publish`.
+    fn failed_link(&mut self, temp: Temporary, error: io::Error) -> RecordError {
+        if error.kind() == io::ErrorKind::AlreadyExists {
+            return self.collision(temp);
+        }
+        if error.kind() == io::ErrorKind::InvalidFilename {
+            return self.abandon(temp, error);
+        }
+        let lookup =
+            faults::at(IoPoint::TargetLookup).and_then(|()| self.storage.lookup(self.path));
+        let failure = match lookup {
+            Err(cause) if cause.kind() == io::ErrorKind::NotFound => {
+                return self.abandon(temp, error);
+            }
+            Err(cause) => io::Error::other(format!("{error}; target lookup: {cause}")),
+            Ok(_) => error,
+        };
+        // Inspection needs a fresh handle with no writer lock on the published bytes.
+        drop(temp);
+        recovery(self.storage, self.path, self.created, &failure)
     }
-    failure
+
+    /// Confirm cleanup before reporting that no save reached the target.
+    /// Used by: `publish`, `failed_link`.
+    fn abandon(&mut self, temp: Temporary, error: io::Error) -> RecordError {
+        match temp.finish(self.storage, IoPoint::RollbackFinish) {
+            Ok(()) => disk(error),
+            Err(rollback) => recovery(
+                self.storage,
+                self.path,
+                self.created,
+                &io::Error::other(format!("{error}; rollback: {rollback}")),
+            ),
+        }
+    }
+
+    /// Preserve the winner and report any uncertainty about the temporary name.
+    fn collision(&mut self, temp: Temporary) -> RecordError {
+        let mut failure = RecordError::record(RecordRefusal::FileExists, InTheWay::None);
+        if let Err(error) = temp.finish(self.storage, IoPoint::CollisionCleanup) {
+            failure.report = Some(Box::new(Report {
+                warning: Some(format!(
+                    "Temporary file cleanup could not be confirmed. {error}"
+                )),
+                ..Report::default()
+            }));
+        }
+        failure
+    }
 }
 pub(crate) fn initial_evidence(
     project: ProjectId,

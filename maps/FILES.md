@@ -111,7 +111,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/changes/saved.rs | 189 |
 | crates/record/src/changes.rs | 147 |
 | crates/record/src/digest.rs | 278 |
-| crates/record/src/disk.rs | 103 |
+| crates/record/src/disk.rs | 130 |
 | crates/record/src/export.rs | 126 |
 | crates/record/src/faults.rs | 93 |
 | crates/record/src/fields.rs | 96 |
@@ -132,8 +132,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/snapshot.rs | 147 |
 | crates/record/src/types.rs | 345 |
 | crates/record/src/wire.rs | 326 |
-| crates/record/src/write/staging.rs | 187 |
-| crates/record/src/write.rs | 254 |
+| crates/record/src/write/staging.rs | 214 |
+| crates/record/src/write.rs | 306 |
 | crates/record/tests/cases/append_limits.rs | 110 |
 | crates/record/tests/cases/append_recovery.rs | 250 |
 | crates/record/tests/cases/asset_neighbors.rs | 148 |
@@ -152,7 +152,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/record_limits.rs | 38 |
 | crates/record/tests/cases/record_spelling.rs | 27 |
 | crates/record/tests/cases/refusals.rs | 287 |
-| crates/record/tests/cases/review_cases.rs | 145 |
+| crates/record/tests/cases/review_cases.rs | 204 |
 | crates/record/tests/cases/snapshot_domain.rs | 256 |
 | crates/record/tests/cases/storage_faults.rs | 226 |
 | crates/record/tests/cases/title_append.rs | 295 |

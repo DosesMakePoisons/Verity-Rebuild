@@ -1,14 +1,15 @@
 //! File operations shared by the local disk and the tests' stand-ins.
-//! Used by: inspection, append and recovery.
+//! Used by: inspection, append, publication and recovery.
 use crate::RecordError;
+use crate::write::staging::{Cleanup, Temporary};
 use std::{
     fs::File,
     io::{self, Read, Seek, Write},
     path::Path,
 };
 
-/// Storage operations on the original handles for inspection and append.
-/// Used by: `inspect::open_on`, `append::append_on` and `append_io::commit`.
+/// Storage operations on the original handles for inspection, creation and append.
+/// Used by: `inspect::open_on`, `append::append_on` and `write::create_on`.
 pub(crate) trait Disk {
     /// Open and claim the existing file for one writer.
     /// # Errors
@@ -50,6 +51,32 @@ pub(crate) trait Disk {
         file.set_len(start)
     }
 
+    /// Claim a fresh staging file in the destination directory.
+    fn stage(&mut self, path: &Path) -> io::Result<Temporary> {
+        Temporary::new(path)
+    }
+
+    /// Publish without replacing the winner of a race.
+    fn link(&mut self, temp: &Temporary, path: &Path) -> io::Result<()> {
+        temp.link(path)
+    }
+
+    /// Inspect the target itself after an ambiguous publication result.
+    fn lookup(&mut self, path: &Path) -> io::Result<std::fs::Metadata> {
+        std::fs::symlink_metadata(path)
+    }
+
+    /// Release the staging handle before checking the directory.
+    fn close(&mut self, file: File) -> io::Result<()> {
+        drop(file);
+        Ok(())
+    }
+
+    /// Verify removal of the temporary name or finish the anonymous file's directory.
+    fn confirm(&mut self, cleanup: Cleanup) -> io::Result<()> {
+        cleanup.confirm()
+    }
+
     /// Borrow the original handle at its current position for a scan or asset check.
     fn reader<'a>(&'a mut self, file: &'a mut File) -> impl Read + Seek + 'a {
         file
@@ -65,7 +92,7 @@ pub(crate) trait Disk {
 }
 
 /// Files on the host operating system.
-/// Used by: `open_file`, `append_title` and tests.
+/// Used by: `open_file`, `append_title`, `create_new` and tests.
 pub(crate) struct LocalDisk;
 impl Disk for LocalDisk {}
 

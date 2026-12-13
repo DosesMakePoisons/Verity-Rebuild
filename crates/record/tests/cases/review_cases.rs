@@ -143,3 +143,62 @@ fn a_rejected_name_cannot_leave_a_temporary_file() {
     assert_eq!(failure.refusal.name, "disk_refused");
     assert_eq!(fs::read_dir(&folder.0).expect("no leftover").count(), 0);
 }
+
+#[test]
+fn invalid_name_is_rejected_before_staging() {
+    use crate::write::{NewProject, create_on, staging::Temporary};
+    struct NoStaging;
+    impl crate::disk::Disk for NoStaging {
+        fn stage(&mut self, _: &std::path::Path) -> std::io::Result<Temporary> {
+            unreachable!("Wri 3 must reject the target before staging")
+        }
+    }
+    let input = NewProject {
+        project: project(),
+        actor_kind: verity_record::ActorKind::Person,
+        actor_name: "Ada",
+        time: None,
+        start: start(),
+    };
+    let error = create_on(&mut NoStaging, std::path::Path::new("invalid\0name"), input)
+        .expect_err("invalid name");
+    assert_eq!(error.refusal.name, "disk_refused");
+}
+
+/// Wri 6. A failed publication must inspect the target through the same disk.
+#[test]
+fn uncertain_save_keeps_the_reopen_error_and_original_bytes() {
+    use crate::write::{NewProject, create_on, staging::Temporary};
+    use std::{io, path::Path};
+    struct Uncertain;
+    impl crate::disk::Disk for Uncertain {
+        fn link(&mut self, _: &Temporary, _: &Path) -> io::Result<()> {
+            Err(io::Error::other("link interrupted"))
+        }
+        fn open_read(&mut self, _: &Path) -> io::Result<fs::File> {
+            Err(io::Error::other("reopen interrupted"))
+        }
+    }
+    let folder = Folder::new("save-reopen");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("original");
+    let input = NewProject {
+        project: project(),
+        actor_kind: verity_record::ActorKind::Person,
+        actor_name: "Ada",
+        time: Some(1_796_904_000),
+        start: start(),
+    };
+    let error = create_on(&mut Uncertain, &path, input).expect_err("uncertain");
+    assert_eq!(error.refusal.name, "write_outcome_unknown");
+    assert_eq!(
+        error.refusal.cause,
+        verity_record::InTheWay::System("link interrupted".into())
+    );
+    let report = error.report.expect("report");
+    assert!(report.state_at.is_none());
+    let warning = report.warning.expect("warning");
+    assert!(warning.contains("reopen interrupted"));
+    assert!(!warning.contains("The complete intended save was verified."));
+    assert_eq!(fs::read(path).expect("preserved"), ATLAS);
+}
