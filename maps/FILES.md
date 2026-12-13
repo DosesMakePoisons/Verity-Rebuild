@@ -126,8 +126,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/lib.rs | 48 |
 | crates/record/src/project/kind.rs | 78 |
 | crates/record/src/project/values.rs | 66 |
-| crates/record/src/project.rs | 358 |
-| crates/record/src/refusal.rs | 177 |
+| crates/record/src/project.rs | 366 |
+| crates/record/src/refusal.rs | 181 |
 | crates/record/src/snapshot.rs | 147 |
 | crates/record/src/types.rs | 386 |
 | crates/record/src/wire.rs | 330 |
@@ -150,7 +150,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/read_disk.rs | 76 |
 | crates/record/tests/cases/record_limits.rs | 38 |
 | crates/record/tests/cases/record_spelling.rs | 27 |
-| crates/record/tests/cases/refusals.rs | 291 |
+| crates/record/tests/cases/refusals.rs | 298 |
 | crates/record/tests/cases/review_cases.rs | 204 |
 | crates/record/tests/cases/snapshot_domain.rs | 256 |
 | crates/record/tests/cases/storage_faults.rs | 289 |
@@ -159,7 +159,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/deep_cases/mod.rs | 333 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 157 |
 | crates/record/tests/foundation/examples.rs | 291 |
-| crates/record/tests/foundation/mod.rs | 320 |
+| crates/record/tests/foundation/mod.rs | 342 |
 | crates/record/tests/native_file/assets.rs | 196 |
 | crates/record/tests/native_file/diagnostic.rs | 42 |
 | crates/record/tests/native_file/expected.rs | 168 |

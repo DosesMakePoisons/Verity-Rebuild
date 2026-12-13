@@ -179,10 +179,20 @@ fn each_populated_unsupported_slot_is_located_before_projection() {
 }
 
 fn expect_malformed(v: DocumentFields, index: usize) {
-    match open_document(v).map_err(|error| error.refusal.cause) {
-        Err(InTheWay::MalformedField { row }) => assert_eq!(row, index),
-        other => panic!("expected malformed field on occurrence {index}, received {other:?}"),
-    }
+    let Err(error) = open_document(v) else {
+        panic!("expected malformed field on occurrence {index}");
+    };
+    assert_eq!(error.refusal.part, "record");
+    assert_eq!(error.refusal.name, "malformed_field");
+    assert_eq!(
+        error.refusal.kind(),
+        verity_record::RefusalKind::Record(verity_record::RecordRefusal::MalformedField)
+    );
+    assert_eq!(
+        error.refusal.sentence,
+        "A field in the document is malformed."
+    );
+    assert_eq!(error.refusal.cause, InTheWay::MalformedField { row: index });
 }
 
 #[test]
@@ -317,4 +327,16 @@ fn representable_broken_values_reach_document_together() {
     ];
     assert_eq!(diagnoses(bad), expected);
     assert_eq!(before.snapshot(), previous);
+}
+
+/// Gen 3 (owner ruling 2026-12-13). No file is involved in a raw row refusal.
+#[test]
+fn an_empty_list_is_not_a_document_row() {
+    expect_malformed(
+        DocumentFields {
+            counter: 1,
+            rows: vec![List(vec![])],
+        },
+        0,
+    );
 }

@@ -69,6 +69,8 @@ pub enum RecordRefusal {
     NotByTheRules,
     /// Gen 8.
     WorkingFault,
+    /// Gen 3. A malformed in-memory row supplied to `open_document`.
+    MalformedField,
 }
 
 impl RecordRefusal {
@@ -108,6 +110,7 @@ impl RecordRefusal {
             Self::FieldNotSupported => "field_not_supported",
             Self::NotByTheRules => "not_by_the_rules",
             Self::WorkingFault => "working_fault",
+            Self::MalformedField => "malformed_field",
         }
     }
 
@@ -149,6 +152,7 @@ impl RecordRefusal {
             Self::FieldNotSupported => "A saved field is not supported by this version.",
             Self::NotByTheRules => "A change in this file breaks Verity's rules and was not used.",
             Self::WorkingFault => "Verity reached a point in its records it should never reach.",
+            Self::MalformedField => "A field in the document is malformed.",
         }
     }
 }

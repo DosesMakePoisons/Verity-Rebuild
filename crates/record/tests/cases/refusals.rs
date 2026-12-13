@@ -163,6 +163,12 @@ const ROWS: &[(RecordRefusal, &str, &str)] = &[
         "working_fault",
         "Verity reached a point in its records it should never reach.",
     ),
+    // Gen 3. Owner ruling 2026-12-13 for raw in-memory rows.
+    (
+        RecordRefusal::MalformedField,
+        "malformed_field",
+        "A field in the document is malformed.",
+    ),
 ];
 
 /// A new variant requires an explicit row number, checked against ROWS below.
@@ -200,6 +206,7 @@ fn row(member: RecordRefusal) -> usize {
         RecordRefusal::FieldNotSupported => 29,
         RecordRefusal::NotByTheRules => 30,
         RecordRefusal::WorkingFault => 31,
+        RecordRefusal::MalformedField => 32,
     }
 }
 

@@ -335,7 +335,15 @@ pub(crate) fn has_own_pair(earlier: &FieldValue, new: &FieldValue) -> bool {
 /// Returns the first unrepresentable or unsupported field, or the complete Document findings.
 /// Used by: `tests/foundation/mod.rs`, `tests/deep_cases/publication_and_fields.rs`.
 pub fn open_document(fields: DocumentFields) -> Result<Document, RecordError> {
-    project(fields).map_err(|(name, cause)| RecordError::record(name, cause))
+    // Gen 3. Only the raw field interface has no file whose bytes could be unsound.
+    project(fields).map_err(|(name, cause)| {
+        let diagnostic = if matches!(cause, InTheWay::MalformedField { .. }) {
+            RecordRefusal::MalformedField
+        } else {
+            name
+        };
+        RecordError::record(diagnostic, cause)
+    })
 }
 /// Project a raw document once, retaining the same typed refusal for the snapshot reader.
 pub(crate) fn project(fields: DocumentFields) -> Result<Document, Issue> {
