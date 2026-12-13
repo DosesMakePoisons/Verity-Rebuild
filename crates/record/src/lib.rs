@@ -13,8 +13,8 @@ mod digest;
 mod disk;
 pub use append::append_title;
 pub use append_types::{
-    AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, Recovery, SourceName, StorageError,
-    StorageOperation, TitleEdit,
+    AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, PublicationCheck, Recovery,
+    SourceName, StorageError, StorageOperation, TitleEdit,
 };
 mod export;
 mod fields;

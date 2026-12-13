@@ -2,7 +2,6 @@
 //! Used by: native first-save callers.
 pub(crate) mod staging;
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
-use crate::RecordRefusal;
 use crate::digest::Fingerprint;
 use crate::disk::{Disk, LocalDisk, write_bytes};
 use crate::grammar::{RecordKind, SnapshotReason};
@@ -14,14 +13,18 @@ use crate::{
     ActorKind, FieldValue, FileRefusal, InTheWay, RecordError, Report, SealedRecord,
     document_fields,
 };
+use crate::{PublicationCheck, RecordRefusal, Recovery};
 use staging::Temporary;
 use std::{io, path::Path};
 use verity_document::{Document, ProjectStart};
 
 /// Published initial save.
 /// Used by: `write::create_on`, `write::recovery`.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Created {
+    /// Wri 4. A temporary name remained beside the verified file. It may be reused.
+    /// This observation gives no authority to delete it. Used by: `write::create_on`.
+    pub leftover_beside: Option<std::path::PathBuf>,
     /// Project identity.
     /// Used by: `write::recovery`.
     pub project: ProjectId,
@@ -90,6 +93,7 @@ impl FirstRecords {
         let start = bytes.len();
         let seal = self.append(&mut bytes, first, (2, RecordKind::Snapshot, snapshot));
         let created = Created {
+            leftover_beside: None,
             project: self.project,
             head: SealedRecord { number: 2, seal },
             byte_len: to_count(bytes.len()),
@@ -161,9 +165,9 @@ pub(crate) fn create_on(
             InTheWay::Limit(LimitMet::Time.name()),
         ));
     }
-    let (bytes, created, _) =
+    let (bytes, mut created, _) =
         FirstRecords { project, time }.file(actor_kind, actor_name, &document);
-    Publication {
+    created.leftover_beside = Publication {
         storage,
         path,
         created: &created,
@@ -172,28 +176,37 @@ pub(crate) fn create_on(
     Ok(created)
 }
 
-/// Reopen an uncertain publication and compare the complete verified extent, project and head
-/// with the intended save. Even a match leaves durability uncertain.
-/// Used by: `Publication::publish`, `Publication::failed_link`, `Publication::abandon`.
+/// Verify the entire destination after a publication problem. The staging name is
+/// informational only after a successful link, close and exact target verification.
+/// Used by: `Publication::publish`, `Publication::failed_link`.
 fn recovery(
     storage: &mut impl Disk,
     path: &Path,
     intended: &Created,
     error: &io::Error,
 ) -> RecordError {
-    let report = match crate::inspect::open_on(storage, path) {
+    let mut failure = RecordError::record(
+        RecordRefusal::WriteOutcomeUnknown,
+        InTheWay::System(error.to_string()),
+    );
+    let observed = match crate::inspect::open_on(storage, path) {
         Ok(inspection) => {
-            // Wri 6 verifies the entire intended save. Even informational findings matter here.
-            let agrees = inspection.report.findings.is_empty()
-                && inspection.project == intended.project
-                && inspection.report.state_at == Some(intended.head)
-                && inspection.report.captured_len == intended.byte_len
-                && inspection.report.verified_end == intended.byte_len;
             let mut report = inspection.report;
-            let result = if agrees {
-                "The complete intended save was verified."
+            let agrees = report.findings.is_empty()
+                && inspection.project == intended.project
+                && report.state_at == Some(intended.head)
+                && report.captured_len == intended.byte_len
+                && report.verified_end == intended.byte_len;
+            let (check, result) = if agrees {
+                (
+                    PublicationCheck::Verified,
+                    "The complete intended save was verified.",
+                )
             } else {
-                "The target does not verify as the intended save."
+                (
+                    PublicationCheck::Different,
+                    "The target does not verify as the intended save.",
+                )
             };
             let evidence = report
                 .warning
@@ -202,24 +215,18 @@ fn recovery(
             report.warning = Some(format!(
                 "{error}. {result} Publication durability is uncertain.{evidence}"
             ));
-            report
+            failure.report = Some(Box::new(report));
+            check
         }
-        Err(failure) => {
-            let mut report = failure
-                .report
-                .map_or_else(Report::default, |report| *report);
-            report.warning = Some(format!(
-                "{error}. The intended save could not be verified: {:?}",
-                failure.refusal
-            ));
-            report
+        Err(unreadable) => {
+            failure.report = unreadable.report;
+            PublicationCheck::Unreadable(unreadable.refusal)
         }
     };
-    let mut failure = RecordError::record(
-        RecordRefusal::WriteOutcomeUnknown,
-        InTheWay::System(error.to_string()),
-    );
-    failure.report = Some(Box::new(report));
+    failure.recovery = Some(Box::new(Recovery::Publication {
+        intended: intended.clone(),
+        observed,
+    }));
     failure
 }
 /// Preserve the system message when publication failed with no unresolved output.
@@ -244,7 +251,7 @@ struct Publication<'a, D> {
 impl<D: Disk> Publication<'_, D> {
     /// Lock, write and finish the staging file before making the target visible.
     /// Used by: `create_on`.
-    fn publish(&mut self, bytes: &[u8]) -> Result<(), RecordError> {
+    fn publish(&mut self, bytes: &[u8]) -> Result<Option<std::path::PathBuf>, RecordError> {
         let path = self.path;
         if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
             return Err(disk_error(io::ErrorKind::InvalidFilename.into()));
@@ -262,9 +269,21 @@ impl<D: Disk> Publication<'_, D> {
         if let Err(error) = self.storage.link(&temporary, path) {
             return Err(self.failed_link(temporary, error));
         }
-        temporary
-            .finish(self.storage)
-            .map_err(|error| recovery(self.storage, self.path, self.created, &error))
+        let leftover = temporary
+            .release(self.storage)
+            .map_err(|error| recovery(self.storage, self.path, self.created, &error))?;
+        if leftover.is_none() {
+            return Ok(None);
+        }
+        let error = io::Error::other("The temporary name is still in use.");
+        let check = recovery(self.storage, path, self.created, &error);
+        match check.recovery.as_deref() {
+            Some(Recovery::Publication {
+                observed: PublicationCheck::Verified,
+                ..
+            }) => Ok(leftover),
+            _ => Err(check),
+        }
     }
 
     /// An invalid name or confirmed absence permits rollback. A failed lookup leaves it uncertain.
@@ -293,12 +312,7 @@ impl<D: Disk> Publication<'_, D> {
     fn abandon(&mut self, temporary: Temporary, error: io::Error) -> RecordError {
         match temporary.finish(self.storage) {
             Ok(()) => disk_error(error),
-            Err(rollback) => recovery(
-                self.storage,
-                self.path,
-                self.created,
-                &io::Error::other(format!("{error}; rollback: {rollback}")),
-            ),
+            Err(rollback) => disk_error(io::Error::other(format!("{error}; cleanup: {rollback}"))),
         }
     }
 

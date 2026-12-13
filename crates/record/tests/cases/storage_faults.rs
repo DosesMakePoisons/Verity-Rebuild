@@ -50,7 +50,7 @@ impl Disk for SaveDisk {
         LocalDisk.close(file)?;
         check(self.close)
     }
-    fn confirm(&mut self, cleanup: Cleanup) -> io::Result<()> {
+    fn confirm(&mut self, cleanup: Cleanup) -> io::Result<Option<std::path::PathBuf>> {
         check(self.confirm)?;
         LocalDisk.confirm(cleanup)
     }
@@ -234,18 +234,32 @@ fn an_unreadable_target_cannot_prove_rollback() -> Result<(), String> {
                 },
             );
             assert_eq!(failure.refusal.name, "write_outcome_unknown");
-            let warning = failure
-                .report
-                .expect("target inspection")
-                .warning
-                .expect("warning");
+            let InTheWay::System(detail) = &failure.refusal.cause else {
+                unreachable!("link cause")
+            };
             assert!(
-                warning.contains("builder disk fault") && warning.contains("metadata unavailable")
+                detail.contains("builder disk fault") && detail.contains("metadata unavailable")
             );
-            assert_eq!(
-                warning.contains("The complete intended save was verified."),
-                present
-            );
+            let Some(crate::Recovery::Publication { intended, observed }) =
+                failure.recovery.as_deref()
+            else {
+                unreachable!("intended save")
+            };
+            assert_eq!(intended.byte_len, 1337);
+            if present {
+                assert!(matches!(observed, crate::PublicationCheck::Verified));
+                let report = failure.report.expect("fresh evidence");
+                assert_eq!(report.state_at, Some(intended.head));
+                assert!(
+                    report
+                        .warning
+                        .expect("warning")
+                        .contains("The complete intended save was verified.")
+                );
+            } else {
+                assert!(matches!(observed, crate::PublicationCheck::Unreadable(_)));
+                assert!(failure.report.is_none());
+            }
             let names = fs::read_dir(&folder.0)
                 .expect("after ambiguous link")
                 .count();
@@ -280,8 +294,22 @@ fn uncertain_publication_never_certifies_a_reconstructed_header() -> Result<(), 
             let mut bytes = ATLAS.to_vec();
             bytes[0] ^= 1;
             fs::write(&path, &bytes).expect("same project and length");
+            let before_link = disk.write.is_some();
             let failure = interrupted_create(&path, disk);
+            if before_link {
+                assert_eq!(failure.refusal.name, "disk_refused");
+                assert!(failure.recovery.is_none() && failure.report.is_none());
+                assert_eq!(fs::read(&path).expect("never linked"), bytes);
+                return;
+            }
             assert_eq!(failure.refusal.name, "write_outcome_unknown");
+            assert!(matches!(
+                failure.recovery.as_deref(),
+                Some(crate::Recovery::Publication {
+                    observed: crate::PublicationCheck::Different,
+                    ..
+                })
+            ));
             let report = failure.report.expect("inspection");
             assert_eq!(report.verified_end, 0);
             assert_eq!(report.state_at.expect("recovered").number, 2);
@@ -336,7 +364,7 @@ fn a_collision_preserves_cleanup_evidence() {
             Err(io::ErrorKind::AlreadyExists.into())
         }
 
-        fn confirm(&mut self, _: Cleanup) -> io::Result<()> {
+        fn confirm(&mut self, _: Cleanup) -> io::Result<Option<std::path::PathBuf>> {
             Err(io::Error::other("cleanup interrupted"))
         }
     }

@@ -14,28 +14,63 @@ fn uncertain_publication_preserves_an_existing_different_revision() {
     let path = dir.path();
     let project = [0; 32];
     create_new(&path, project, ActorKind::Person, "A", None, start()).expect("existing project");
-    let original = fs::read(&path).expect("published file");
-    let mut disk = SaveDisk {
-        write: Some("failed"),
-        confirm: Some("failed"),
-        ..SaveDisk::default()
-    };
-    let input = NewProject {
-        project,
+    check_existing_target(&path, "B");
+}
+
+#[test] // Wri 4, Wri 6
+fn staging_and_publication_failures_preserve_the_frozen_first_save() {
+    let dir = Folder::new("frozen-target");
+    let path = dir.path();
+    fs::write(&path, crate::cases::ATLAS).expect("existing Atlas save");
+    check_existing_target(&path, "Bob");
+}
+
+// Change only the actor, keeping the project and byte length identical.
+fn check_existing_target(path: &std::path::Path, actor_name: &str) {
+    let original = fs::read(path).expect("published file");
+    let prior = crate::open_file(path).expect("existing project");
+    let input = || NewProject {
+        project: prior.project,
         actor_kind: ActorKind::Person,
-        actor_name: "B",
-        time: None,
+        actor_name,
+        time: prior.snapshot_time,
         start: start(),
     };
-    let failure = create_on(&mut disk, &path, input).expect_err("rollback could not be confirmed");
+    let mut staging = SaveDisk {
+        write: Some("write failed"),
+        confirm: Some("confirmation failed"),
+        ..SaveDisk::default()
+    };
+    let failure = create_on(&mut staging, path, input()).expect_err("failed before publication");
+    assert_eq!(failure.refusal.name, "disk_refused");
+    assert_eq!(
+        failure.refusal.cause,
+        InTheWay::System("write failed; cleanup: confirmation failed".into())
+    );
+    assert!(failure.report.is_none() && failure.recovery.is_none());
+    assert_eq!(fs::read(path).expect("never linked"), original);
+
+    let mut publishing = SaveDisk {
+        link: Some("link interrupted"),
+        ..SaveDisk::default()
+    };
+    let failure = create_on(&mut publishing, path, input()).expect_err("publication interrupted");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");
-    let warning = failure
-        .report
-        .expect("observed target")
-        .warning
-        .expect("uncertain");
+    let Some(crate::Recovery::Publication {
+        intended,
+        observed: crate::PublicationCheck::Different,
+    }) = failure.recovery.as_deref()
+    else {
+        unreachable!("a different revision was observed")
+    };
+    assert_eq!(intended.project, prior.project);
+    assert_eq!(intended.byte_len, prior.report.verified_end);
+    assert_ne!(Some(intended.head), prior.report.state_at);
+    let report = failure.report.expect("observed target");
+    assert_eq!(report.state_at, prior.report.state_at);
+    let warning = report.warning.expect("uncertain");
     assert!(warning.contains("The target does not verify as the intended save."));
-    assert_eq!(fs::read(&path).expect("existing target"), original);
+    assert_eq!(fs::read(path).expect("existing target"), original);
 }
 fn check_barred_name(name: &str) {
     let dir = Folder::new("inputs");

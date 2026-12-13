@@ -33,7 +33,7 @@ mod manifest;
 pub(crate) mod table;
 pub(crate) use folder::Folder;
 
-fn start() -> ProjectStart {
+pub(crate) fn start() -> ProjectStart {
     let length = |n| Length::new(n).expect("fixture length");
     ProjectStart {
         project: ProjectFacts {

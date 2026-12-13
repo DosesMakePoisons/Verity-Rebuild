@@ -78,7 +78,7 @@ pub(crate) trait Disk {
 
     /// Verify removal of the temporary name or finish the anonymous file's directory.
     /// Used by: `Temporary::finish`.
-    fn confirm(&mut self, cleanup: Cleanup) -> io::Result<()> {
+    fn confirm(&mut self, cleanup: Cleanup) -> io::Result<Option<std::path::PathBuf>> {
         cleanup.confirm()
     }
 

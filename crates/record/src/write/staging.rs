@@ -51,11 +51,11 @@ impl Temporary {
 /// A replacement observed after close must survive even if it arrived before confirmation.
 /// Used by: `Cleanup::confirm`.
 #[cfg(windows)]
-fn confirm_absence(name: &Path) -> io::Result<()> {
-    match std::fs::symlink_metadata(name) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+fn confirm_absence(name: std::path::PathBuf) -> io::Result<Option<std::path::PathBuf>> {
+    match std::fs::symlink_metadata(&name) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error),
-        Ok(_) => Err(io::Error::other("The temporary name is still in use.")),
+        Ok(_) => Ok(Some(name)),
     }
 }
 
@@ -121,23 +121,32 @@ impl Temporary {
     /// Release the original handle before confirming cleanup or directory durability.
     /// Used by: `Publication::publish`, `Publication::collision`, `Publication::abandon`.
     pub(super) fn finish(self, storage: &mut impl Disk) -> io::Result<()> {
+        match self.release(storage)? {
+            None => Ok(()),
+            Some(_) => Err(io::Error::other("The temporary name is still in use.")),
+        }
+    }
+
+    /// Report a leftover separately from a close or directory failure.
+    /// Used by: `Publication::publish`, `Temporary::finish`.
+    pub(super) fn release(self, storage: &mut impl Disk) -> io::Result<Option<std::path::PathBuf>> {
         let closed = storage.close(self.file);
         closed.and(storage.confirm(self.cleanup))
     }
 }
 
 impl Cleanup {
-    /// On Windows require the temporary name to be absent, leaving any replacement alone. On
+    /// On Windows report a leftover temporary name without removing any replacement. On
     /// Linux flush the directory that received the link.
     /// Used by: `Disk::confirm`.
-    pub(crate) fn confirm(self) -> io::Result<()> {
+    pub(crate) fn confirm(self) -> io::Result<Option<std::path::PathBuf>> {
         #[cfg(windows)]
         {
-            confirm_absence(&self.name)
+            confirm_absence(self.name)
         }
         #[cfg(target_os = "linux")]
         {
-            self.folder.sync_all()
+            self.folder.sync_all().map(|()| None)
         }
         #[cfg(not(any(windows, target_os = "linux")))]
         {
@@ -220,9 +229,10 @@ fn a_reused_temporary_name_never_authorizes_removal() {
         .write_all(b"other owner")
         .expect("replacement bytes");
     drop(replacement);
-    crate::disk::LocalDisk
+    let leftover = crate::disk::LocalDisk
         .confirm(temp.cleanup)
-        .expect_err("Wri 4 refuses cleanup of a replacement");
+        .expect("report replacement");
+    assert_eq!(leftover.as_deref(), Some(name.as_path()));
     assert_eq!(
         std::fs::read(&name).expect("replacement survived"),
         b"other owner"
@@ -252,8 +262,75 @@ fn a_reader_holding_the_first_name_leaves_the_next_available() {
     let second = Temporary::new(&path).expect("next staging file");
     assert_ne!(first.cleanup.name, second.cleanup.name);
     drop(held);
-    first.cleanup.confirm().expect("released first name");
+    assert!(
+        first
+            .cleanup
+            .confirm()
+            .expect("released first name")
+            .is_none()
+    );
     second
         .finish(&mut crate::disk::LocalDisk)
         .expect("second cleanup");
+}
+
+/// Wri 4. A remaining name is informational only after an exact reinspection.
+/// The stand-in supplies the target bytes while a real Windows reader holds the staging file.
+#[cfg(all(windows, test))]
+#[test]
+#[allow(
+    clippy::expect_used,
+    reason = "A failed staging operation must fail this case."
+)]
+fn only_a_verified_target_can_succeed_with_a_leftover() {
+    use crate::write::{NewProject, create_on};
+    struct Held {
+        reader: Option<File>,
+        correct: bool,
+    }
+    impl Disk for Held {
+        fn link(&mut self, temp: &Temporary, path: &Path) -> io::Result<()> {
+            use std::io::{Read, Seek, Write};
+            self.reader = Some(File::open(&temp.cleanup.name)?);
+            let mut staged = temp.file.try_clone()?;
+            staged.rewind()?;
+            let mut bytes = Vec::new();
+            staged.read_to_end(&mut bytes)?;
+            bytes.truncate(bytes.len().saturating_sub(usize::from(!self.correct)));
+            File::create_new(path)?.write_all(&bytes)
+        }
+    }
+    for correct in [true, false] {
+        let folder = crate::cases::Folder::new("note");
+        let path = folder.path();
+        let mut disk = Held {
+            reader: None,
+            correct,
+        };
+        let input = NewProject {
+            project: [1; 32],
+            actor_kind: crate::ActorKind::Person,
+            actor_name: "Ada",
+            time: None,
+            start: crate::cases::start(),
+        };
+        let result = create_on(&mut disk, &path, input);
+        drop(disk.reader);
+        if correct {
+            let saved = result.expect("verified save");
+            let leftover = saved.leftover_beside.expect("leftover note");
+            assert_eq!(leftover.parent(), path.parent());
+            assert_ne!(leftover, path);
+            assert!(!leftover.exists());
+            assert_eq!(
+                crate::open_file(&path).expect("checked").report.state_at,
+                Some(saved.head)
+            );
+        } else {
+            assert_eq!(
+                result.expect_err("unverified save").refusal.name,
+                "write_outcome_unknown"
+            );
+        }
+    }
 }

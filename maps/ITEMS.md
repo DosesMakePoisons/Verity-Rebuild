@@ -266,6 +266,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum StorageOperation`
 - `pub const fn name`
 - `pub enum Recovery`
+- `pub enum PublicationCheck`
 
 ## crates/record/src/asset_stream.rs
 

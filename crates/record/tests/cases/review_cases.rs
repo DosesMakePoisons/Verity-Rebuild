@@ -195,11 +195,19 @@ fn uncertain_save_keeps_the_reopen_error_and_original_bytes() {
         error.refusal.cause,
         verity_record::InTheWay::System("link interrupted".into())
     );
-    let report = error.report.expect("report");
-    assert!(report.state_at.is_none());
-    let warning = report.warning.expect("warning");
-    assert!(warning.contains("reopen interrupted"));
-    assert!(!warning.contains("The complete intended save was verified."));
+    assert!(error.report.is_none());
+    let Some(crate::Recovery::Publication {
+        observed: crate::PublicationCheck::Unreadable(refusal),
+        ..
+    }) = error.recovery.as_deref()
+    else {
+        unreachable!("missing fresh refusal")
+    };
+    assert_eq!(refusal.name, "file_not_read");
+    assert_eq!(
+        refusal.cause,
+        crate::InTheWay::System("reopen interrupted".into())
+    );
     assert_eq!(fs::read(path).expect("preserved"), ATLAS);
 }
 

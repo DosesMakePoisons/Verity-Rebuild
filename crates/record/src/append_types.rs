@@ -205,6 +205,16 @@ impl StorageOperation {
 /// Used by: `RecordError::recovery`.
 #[derive(Debug)]
 pub enum Recovery {
+    /// The intended first save and a fresh check of the destination.
+    /// Used by: `write::recovery`.
+    Publication {
+        /// Intended first save, even if no file could be observed.
+        /// Used by: `write::recovery`.
+        intended: crate::Created,
+        /// Fresh result, independent of durability.
+        /// Used by: `write::recovery`.
+        observed: PublicationCheck,
+    },
     /// A fresh read reached the attempted append.
     /// Used by: `append_io::report_uncertain_append`.
     AttemptVisible,
@@ -227,4 +237,16 @@ pub enum Recovery {
         /// Used by: `append_io::rebuild`.
         report: Option<Box<Report>>,
     },
+}
+
+/// Result of reopening the intended destination after a publication problem.
+/// Used by: `Recovery::Publication`.
+#[derive(Debug)]
+pub enum PublicationCheck {
+    /// Entire project, seal and extent agree, with no findings. Used by: `write::recovery`.
+    Verified,
+    /// The destination opened but did not match. Used by: `write::recovery`.
+    Different,
+    /// The destination could not be inspected. Used by: `write::recovery`.
+    Unreadable(Box<crate::FileRefusal>),
 }
