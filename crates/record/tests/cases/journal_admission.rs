@@ -1,5 +1,6 @@
 //! Public replay and append decisions for authenticated records with one altered field.
 use super::{ATLAS, Folder, checked, expected, field, part, project};
+use crate::cases::table::Table;
 use std::{fs, path::Path};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{
@@ -121,104 +122,116 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
 }
 
 #[test] // Add 4, Opn 11
-fn journal_metadata_limits_distinguish_invalid_records_from_intact_metadata() {
+fn journal_metadata_limits_distinguish_invalid_records_from_intact_metadata() -> Result<(), String>
+{
+    let mut table = Table::default();
     let dir = Folder::new("journal-metadata");
+    let verify = |record, want| check(&dir.path(), ATLAS, record, &want);
     let item = |index: usize| Group(vec![Text(index.to_string()), Bytes(vec![])]);
-    for (given, want) in [
-        ((0..64).map(item).collect(), Outside),
-        ((0..65).map(item).collect(), Rejected),
-        (vec![item(0), item(0)], Rejected),
-    ] {
-        check(
-            &dir.path(),
-            ATLAS,
-            Record {
-                given,
-                ..title("Ada", "en")
-            },
-            &want,
-        );
-    }
-    for (worked, want) in [
-        (vec![name(0, Nothing)], Replayed("Ada", "en")),
-        (vec![name(0, Whole(0))], Replayed("Ada", "en")),
-        (vec![name(1, Nothing), name(0, Nothing)], Rejected),
-        (vec![name(0, Nothing), name(0, Whole(1))], Rejected),
-        (vec![name(0, Whole(0)), name(1, Nothing)], Rejected),
-    ] {
-        check(
-            &dir.path(),
-            ATLAS,
-            Record {
-                worked,
-                ..title("Ada", "en")
-            },
-            &want,
-        );
-    }
-    check(
-        &dir.path(),
-        ATLAS,
-        title("Another", "en"),
-        &Replayed("Another", "en"),
-    );
-    check(
-        &dir.path(),
-        ATLAS,
-        title("Ada", "fr"),
-        &Replayed("Ada", "fr"),
-    );
-    check(
-        &dir.path(),
-        ATLAS,
-        Record {
-            content: vec![List(vec![])],
-            ..title("Ada", "en")
+    table.numbered(
+        "given items",
+        [
+            ((0..64).map(item).collect(), Outside),
+            ((0..65).map(item).collect(), Rejected),
+            (vec![item(0), item(0)], Rejected),
+        ],
+        |(given, want)| {
+            verify(
+                Record {
+                    given,
+                    ..title("Ada", "en")
+                },
+                want,
+            );
         },
-        &Rejected,
     );
+    table.numbered(
+        "worked from",
+        [
+            (vec![name(0, Nothing)], Replayed("Ada", "en")),
+            (vec![name(0, Whole(0))], Replayed("Ada", "en")),
+            (vec![name(1, Nothing), name(0, Nothing)], Rejected),
+            (vec![name(0, Nothing), name(0, Whole(1))], Rejected),
+            (vec![name(0, Whole(0)), name(1, Nothing)], Rejected),
+        ],
+        |(worked, want)| {
+            verify(
+                Record {
+                    worked,
+                    ..title("Ada", "en")
+                },
+                want,
+            );
+        },
+    );
+    table.numbered(
+        "title fields",
+        [
+            (title("Another", "en"), Replayed("Another", "en")),
+            (title("Ada", "fr"), Replayed("Ada", "fr")),
+            (
+                Record {
+                    content: vec![List(vec![])],
+                    ..title("Ada", "en")
+                },
+                Rejected,
+            ),
+        ],
+        |(record, want)| verify(record, want),
+    );
+    table.finish()
 }
 
 #[test] // Opn 11
-fn journal_roll_and_snapshot_actor_rules_precede_the_replay_boundary() {
+fn journal_roll_and_snapshot_actor_rules_precede_the_replay_boundary() -> Result<(), String> {
+    let mut table = Table::default();
     let dir = Folder::new("journal-actors");
     let rename = Text("Previous".into());
-    for (maker, id, earlier, want) in [
-        (1, 2, Nothing, Outside),
-        (2, 2, Nothing, Outside),
-        (2, 2, rename.clone(), Rejected),
-        (2, 3, Nothing, Rejected),
-        (1, 2, rename, Outside),
-    ] {
-        let content = vec![Whole(id), Whole(1), earlier, Text("Next".into())];
-        let roll = Record {
-            kind: 1,
-            maker,
-            time: Nothing,
-            given: vec![],
-            worked: vec![],
-            content,
-        };
-        check(&dir.path(), ATLAS, roll, &want);
-    }
-    for (maker, time, reason, want) in [
-        (0, Nothing, 2, Outside),
-        (0, Nothing, 4, Outside),
-        (1, Nothing, 2, Rejected),
-        (0, Whole(1), 2, Rejected),
-        (0, Nothing, 1, Rejected),
-    ] {
-        let content = vec![Whole(reason), List(vec![]), Whole(0), List(vec![])];
-        let snapshot = Record {
-            kind: 2,
-            maker,
-            time,
-            given: vec![],
-            worked: vec![],
-            content,
-        };
-        check(&dir.path(), ATLAS, snapshot, &want);
-    }
+    table.numbered(
+        "roll entry",
+        [
+            (1, 2, Nothing, Outside),
+            (2, 2, Nothing, Outside),
+            (2, 2, rename.clone(), Rejected),
+            (2, 3, Nothing, Rejected),
+            (1, 2, rename, Outside),
+        ],
+        |(maker, id, earlier, want)| {
+            let content = vec![Whole(id), Whole(1), earlier, Text("Next".into())];
+            let roll = Record {
+                kind: 1,
+                maker,
+                time: Nothing,
+                given: vec![],
+                worked: vec![],
+                content,
+            };
+            check(&dir.path(), ATLAS, roll, &want);
+        },
+    );
+    table.numbered(
+        "snapshot",
+        [
+            (0, Nothing, 2, Outside),
+            (0, Nothing, 4, Outside),
+            (1, Nothing, 2, Rejected),
+            (0, Whole(1), 2, Rejected),
+            (0, Nothing, 1, Rejected),
+        ],
+        |(maker, time, reason, want)| {
+            let content = vec![Whole(reason), List(vec![]), Whole(0), List(vec![])];
+            let snapshot = Record {
+                kind: 2,
+                maker,
+                time,
+                given: vec![],
+                worked: vec![],
+                content,
+            };
+            check(&dir.path(), ATLAS, snapshot, &want);
+        },
+    );
+    table.finish()
 }
 
 fn atlas_copy() -> Vec<u8> {
@@ -238,14 +251,16 @@ fn atlas_copy() -> Vec<u8> {
 }
 
 #[test] // Snp 3, Wri 7
-fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() {
+fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() -> Result<(), String>
+{
+    let mut table = Table::default();
     let dir = Folder::new("ordinary-evidence");
     let path = dir.path();
     let copy = atlas_copy();
     assert_eq!(copy.len(), ATLAS.len());
     check(&path, &copy, title("Ada", "en"), &Outside);
     let extra = [ATLAS, &part(47, b"", fingerprint(b""))].concat();
-    for data in [copy, extra] {
+    table.numbered("starting file", [copy, extra], |data| {
         fs::write(&path, &data).expect("write checked non-ordinary starting file");
         let before = checked(&path);
         assert_eq!(before.document, expected("Atlas"));
@@ -264,11 +279,13 @@ fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() {
         };
         assert_eq!(reason, NotYetBuilt::StartingFileRequired);
         assert_eq!(fs::read(&path).expect("closed input"), data);
-    }
+    });
+    table.finish()
 }
 
 #[test] // Add 4
-fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() {
+fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() -> Result<(), String> {
+    let mut table = Table::default();
     let dir = Folder::new("diagnostic-priority");
     let interrupted = [ATLAS, &[0x89]].concat();
     for (base, actor, time, tag, words, cause) in [
@@ -297,24 +314,27 @@ fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() {
             verity_record::InTheWay::Limit("time"),
         ),
     ] {
-        let path = dir.path();
-        fs::write(&path, base).expect("write closed input");
-        let edit = TitleEdit {
-            title: "New".into(),
-            time,
-            actor,
-            worked_from: vec![],
-            given: vec![],
-        };
-        let error = append_title(&path, edit).expect_err("admission refusal");
-        assert_eq!(
-            (
-                error.refusal.name,
-                error.refusal.sentence,
-                error.refusal.cause
-            ),
-            (tag, words, cause)
-        );
-        assert_eq!(fs::read(&path).expect("refusal preserves input"), base);
+        table.check(tag, || {
+            let path = dir.path();
+            fs::write(&path, base).expect("write closed input");
+            let edit = TitleEdit {
+                title: "New".into(),
+                time,
+                actor,
+                worked_from: vec![],
+                given: vec![],
+            };
+            let error = append_title(&path, edit).expect_err("admission refusal");
+            assert_eq!(
+                (
+                    error.refusal.name,
+                    error.refusal.sentence,
+                    error.refusal.cause
+                ),
+                (tag, words, cause)
+            );
+            assert_eq!(fs::read(&path).expect("refusal preserves input"), base);
+        });
     }
+    table.finish()
 }
