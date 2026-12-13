@@ -1,7 +1,6 @@
 //! Admission for the single locked title append from an ordinary first save.
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
 use crate::RecordRefusal;
-use crate::append_probe::AppendProbe;
 use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::refusal::LimitMet;
 use crate::types::{MAX_NUMBER, valid_name};
@@ -137,6 +136,24 @@ fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
     Ok(())
 }
 
+fn change_size(size: Option<u64>) -> Result<u64, Issue> {
+    size.filter(|&n| n <= MAX_RECORD_BYTES - UNDO_RESERVE)
+        .ok_or((
+            RecordRefusal::RecordTooLarge,
+            InTheWay::Limit(LimitMet::RecordBytes.name()),
+        ))
+}
+
+fn check_snapshot(size: Option<u64>) -> Result<(), Issue> {
+    if size.is_none_or(|n| n > MAX_RECORD_BYTES) {
+        return Err((
+            RecordRefusal::StateTooLarge,
+            InTheWay::Limit(LimitMet::RecordBytes.name()),
+        ));
+    }
+    Ok(())
+}
+
 enum Judgment {
     Nothing,
     Inspect(NotYetBuilt),
@@ -150,7 +167,7 @@ enum Judgment {
     clippy::too_many_lines,
     reason = "Keep the contract's refusal order visible in one linear operation."
 )]
-fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<Judgment, Issue> {
+fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
     if let Some(reason) = boundary(state) {
         return Ok(Judgment::Inspect(reason));
     }
@@ -189,14 +206,7 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
     let readable = edit.given.is_empty() && names == [SourceName::Thing(Identity::PROJECT)];
     let body = append_wire::change(state, edit.actor, edit.time, &writes, edit.given, names)
         .ok_or(WORKING)?;
-    let limit = probe.record_limit.unwrap_or(MAX_RECORD_BYTES);
-    let bytes = append_wire::encoded_size(&body)
-        .and_then(|n| n.checked_add(UNDO_RESERVE))
-        .filter(|n| *n <= limit)
-        .ok_or((
-            RecordRefusal::RecordTooLarge,
-            InTheWay::Limit(LimitMet::RecordBytes.name()),
-        ))?;
+    let bytes = change_size(append_wire::encoded_size(&body))?;
     let prior = next
         .replay(&writes, Direction::Backward)
         .map_err(|_| WORKING)?;
@@ -204,22 +214,10 @@ fn judge(state: &CheckedState, edit: TitleEdit, probe: &AppendProbe) -> Result<J
         return Err(WORKING);
     }
     for doc in [&next, &prior] {
-        if append_wire::snapshot_size(state, doc).is_none_or(|n| n > limit) {
-            return Err((
-                RecordRefusal::StateTooLarge,
-                InTheWay::Limit(LimitMet::RecordBytes.name()),
-            ));
-        }
-    }
-    if probe.number_limit.is_some_and(|n| n < 3) {
-        return Err((
-            RecordRefusal::JournalFull,
-            InTheWay::Limit(LimitMet::RecordNumber.name()),
-        ));
+        check_snapshot(append_wire::snapshot_size(state, doc))?;
     }
     let part_len = bytes
-        .checked_sub(UNDO_RESERVE)
-        .and_then(|n| n.checked_add(crate::wire::to_count(crate::wire::PART_OVERHEAD)))
+        .checked_add(crate::wire::to_count(crate::wire::PART_OVERHEAD))
         .ok_or(WORKING)?;
     if part_len >= MIN_SNAPSHOT_INTERVAL_BYTES {
         return Ok(Judgment::Inspect(NotYetBuilt::CheckpointOutsidePilot));
@@ -242,7 +240,7 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Recor
         on_locked(path);
     }
     let (file, state) = split(crate::inspect::inspect_handle(file)?);
-    match judge(&state, edit, &probe) {
+    match judge(&state, edit) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
             head: state
@@ -256,3 +254,6 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Recor
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

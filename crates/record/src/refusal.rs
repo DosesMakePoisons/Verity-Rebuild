@@ -156,7 +156,6 @@ impl RecordRefusal {
 /// Limits named in decision 23 that Record currently reports.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum LimitMet {
-    RecordNumber,
     RecordBytes,
     GivenItems,
     GivenBytes,
@@ -168,7 +167,6 @@ impl LimitMet {
     /// The last column of decision 23, as carried by `InTheWay::Limit`.
     pub(crate) const fn name(self) -> &'static str {
         match self {
-            Self::RecordNumber => "record_number",
             Self::RecordBytes => "record_bytes",
             Self::GivenItems => "given_items",
             Self::GivenBytes => "given_bytes",

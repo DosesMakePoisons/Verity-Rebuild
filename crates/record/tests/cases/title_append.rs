@@ -14,7 +14,6 @@ use verity_record::{
 #[path = "record_limits.rs"]
 mod record_limits;
 
-#[cfg(feature = "io-fault-tests")]
 #[path = "append_limits.rs"]
 mod limits;
 
