@@ -1,11 +1,12 @@
 //! Form-one record headers, first-roll and snapshot content checks.
 //! Used by: inspection after the physical extent and digest verify.
 use crate::RecordRefusal;
+use crate::changes::History;
 use crate::digest::Fingerprint;
 use crate::grammar::{RecordKind, SnapshotReason};
 use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, is_valid_name};
-use crate::{Actor, ActorKind, DocumentFields, FieldValue, InTheWay};
+use crate::{Actor, ActorKind, FieldValue, InTheWay};
 use verity_document::{Document, Own};
 pub(crate) struct Record<'a> {
     pub(crate) project: ProjectId,
@@ -117,10 +118,14 @@ fn parse_roll_entry(value: &FieldValue) -> Option<Actor> {
 /// A first save has just the project, docket and style, with the last allocated identity at
 /// two. A clean copy may have further rows.
 /// Used by: `restore_document`.
-fn is_initial(document: &Document) -> bool {
-    let state = document.snapshot();
-    matches!(state.rows.as_slice(),[project,docket,style] if matches!(project.own,Own::Project(_))
-        && matches!(docket.own,Own::Docket(_)) && matches!(style.own,Own::Style(_)) && state.counter==2)
+fn is_initial(document: &Document, ceiling: u64) -> bool {
+    use verity_document::Identity;
+    // Document already checked uniqueness and that every identity fits the ceiling.
+    let row = |id| document.row(id).map(|row| &row.own);
+    ceiling == Identity::BASE_STYLE.value()
+        && matches!(row(Identity::PROJECT), Some(Own::Project(_)))
+        && matches!(row(Identity::STARTING_DOCKET), Some(Own::Docket(_)))
+        && matches!(row(Identity::BASE_STYLE), Some(Own::Style(_)))
 }
 /// Check snapshot 2 against the first actor and time, the saved row order and Document's rules.
 /// Preserve Document's findings even when the snapshot context also fails.
@@ -129,7 +134,7 @@ pub(crate) fn restore_document(
     record: &Record<'_>,
     first: &Actor,
     time: Option<i64>,
-) -> Result<Document, crate::journal::Issue> {
+) -> Result<(Document, History), crate::journal::Issue> {
     let unreadable = || (RecordRefusal::SnapshotUnreadable, InTheWay::None);
     let [reason, roll, counter, rows] = record.content else {
         return Err(unreadable());
@@ -148,10 +153,7 @@ pub(crate) fn restore_document(
         .whole()
         .and_then(|value| u64::try_from(value).ok())
         .ok_or_else(unreadable)?;
-    let checked = crate::project::project(DocumentFields {
-        counter: ceiling,
-        rows: rows.to_vec(),
-    });
+    let checked = crate::project::project(ceiling, rows);
     // The grammar has already checked each row shape. Document findings take precedence
     // even when the surrounding snapshot is inconsistent with the initial roll.
     let document = match checked {
@@ -159,9 +161,12 @@ pub(crate) fn restore_document(
         result if valid_context => result?,
         _ => return Err(unreadable()),
     };
-    let ids = rows.iter().filter_map(|row| row.group()?.first()?.whole());
-    if !ids.is_sorted() || (reason == Some(SnapshotReason::First) && !is_initial(&document)) {
+    if reason == Some(SnapshotReason::First) && !is_initial(&document, ceiling) {
         return Err(unreadable());
     }
-    Ok(document)
+    let ids = rows
+        .iter()
+        .map(|row| crate::project::id(row.group()?.first()?));
+    let history = History::start(&document, ceiling, ids).ok_or_else(unreadable)?;
+    Ok((document, history))
 }

@@ -365,7 +365,8 @@ pub(crate) fn has_own_pair(earlier: &FieldValue, new: &FieldValue) -> bool {
 /// Used by: `tests/foundation/mod.rs`, `tests/deep_cases/publication_and_fields.rs`.
 pub fn open_document(fields: DocumentFields) -> Result<Document, RecordError> {
     // Gen 3. Only the raw field interface has no file whose bytes could be unsound.
-    project(fields).map_err(|(name, cause)| {
+    let DocumentFields { counter, rows } = fields;
+    project(counter, &rows).map_err(|(name, cause)| {
         let diagnostic = if matches!(cause, InTheWay::MalformedField { .. }) {
             RecordRefusal::MalformedField
         } else {
@@ -376,18 +377,13 @@ pub fn open_document(fields: DocumentFields) -> Result<Document, RecordError> {
 }
 /// Project a raw document once, retaining the same typed refusal for the snapshot reader.
 /// Used by: `open_document`, `snapshot::restore_document`.
-pub(crate) fn project(fields: DocumentFields) -> Result<Document, Issue> {
-    let rows = fields
-        .rows
-        .into_iter()
+pub(crate) fn project(counter: u64, rows: &[FieldValue]) -> Result<Document, Issue> {
+    let rows = rows
+        .iter()
         .enumerate()
-        .map(|(index, value)| row(index, &value, &mut Projection::Foundation))
+        .map(|(index, value)| row(index, value, &mut Projection::Foundation))
         .collect::<Result<_, _>>()?;
-    Document::open(Snapshot {
-        counter: fields.counter,
-        rows,
-    })
-    .map_err(|findings| {
+    Document::open(Snapshot { counter, rows }).map_err(|findings| {
         (
             RecordRefusal::SnapshotUnreadable,
             InTheWay::Findings(findings),

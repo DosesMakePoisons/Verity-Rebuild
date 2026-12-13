@@ -62,26 +62,26 @@ pub enum NotYetBuilt {
     MetadataOutsideReader,
 }
 /// Owned evidence from a checked opening.
-/// Used by: `append::is_ordinary_first_save`, `RecordError::checked`.
+/// Used by: `append::ordinary_snapshot_bytes`, `RecordError::checked`.
 #[derive(Debug)]
 pub struct CheckedState {
     /// Verified project identifier.
-    /// Used by: `append::is_ordinary_first_save`.
+    /// Used by: `append::ordinary_snapshot_bytes`.
     pub project: ProjectId,
     /// Checked roll.
-    /// Used by: `append::is_ordinary_first_save`.
+    /// Used by: `append::ordinary_snapshot_bytes`.
     pub roll: Vec<Actor>,
     /// Last checked document and ceiling.
-    /// Used by: `append::is_ordinary_first_save`.
+    /// Used by: `append::ordinary_snapshot_bytes`.
     pub document: Document,
     /// Starting snapshot head.
-    /// Used by: `append::is_ordinary_first_save`.
+    /// Used by: `append::ordinary_snapshot_bytes`.
     pub starting_snapshot: SealedRecord,
     /// Time of the starting snapshot.
-    /// Used by: `append::is_ordinary_first_save`.
+    /// Used by: `append::ordinary_snapshot_bytes`.
     pub snapshot_time: Option<i64>,
     /// Physical and application evidence.
-    /// Used by: `append::is_ordinary_first_save`, `RecordError::checked`.
+    /// Used by: `append::ordinary_snapshot_bytes`, `RecordError::checked`.
     pub report: Report,
     /// First joined operation beyond this reader, if reached.
     /// Used by: `append::find_unsupported_start`.

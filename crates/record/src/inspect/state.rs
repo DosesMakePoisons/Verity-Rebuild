@@ -52,8 +52,8 @@ impl Replay {
                     .first
                     .as_ref()
                     .ok_or((RecordRefusal::SnapshotUnreadable, InTheWay::None))?;
-                let document = snapshot::restore_document(record, first, self.time)?;
-                self.journal.changes.start(&document);
+                let (document, history) = snapshot::restore_document(record, first, self.time)?;
+                self.journal.changes = history;
                 self.journal.starting_snapshot = Some(entry.head);
                 self.journal.can_replay = header_present
                     && record.content.first().and_then(SnapshotReason::parse)

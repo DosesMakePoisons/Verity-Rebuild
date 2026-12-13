@@ -103,14 +103,21 @@ impl GroupFacts {
 }
 
 impl History {
+    /// Return asset IDs in identity order, including removed assets. Check liveness in the
+    /// final revision before reporting missing bytes.
+    /// Used by: `inspect::finish`.
+    pub(crate) fn asset_ids(&self) -> impl Iterator<Item = Identity> + '_ {
+        self.assets.keys().copied()
+    }
+
     /// Keep the row's kind and any asset fingerprint beyond the lifetime of the row. Its number
     /// stays spent even after removal.
     /// Used by: `History::start`, `History::reserve`.
-    fn remember(&mut self, row: &verity_document::Row) {
-        self.kinds.insert(row.id, ThingKind::of(&row.own));
-        self.ceiling = self.ceiling.max(row.id.value());
-        if let Own::Asset { fingerprint, .. } = row.own {
-            self.assets.insert(row.id, fingerprint);
+    fn remember(&mut self, id: Identity, own: &Own) {
+        self.kinds.insert(id, ThingKind::of(own));
+        self.ceiling = self.ceiling.max(id.value());
+        if let Own::Asset { fingerprint, .. } = own {
+            self.assets.insert(id, *fingerprint);
         }
     }
     /// New rows may arrive in any order. Reject numbers already spent on entry or claimed
@@ -120,18 +127,28 @@ impl History {
         if row.id.value() <= entry_ceiling || self.kinds.contains_key(&row.id) {
             return Err(RULES);
         }
-        self.remember(row);
+        self.remember(row.id, &row.own);
         Ok(())
     }
-    /// Seed replay from the checked rows and the saved counter so gaps below the counter remain
-    /// unavailable.
-    /// Used by: `Replay::apply`.
-    pub(crate) fn start(&mut self, document: &Document) {
-        let snapshot = document.snapshot();
-        self.ceiling = snapshot.counter;
-        for row in snapshot.rows {
-            self.remember(&row);
+    /// Borrow the checked rows by their saved identities, rejecting any out of order.
+    /// Retain the spent ceiling even when the highest identity has been deleted.
+    /// Used by: `snapshot::restore_document`.
+    pub(crate) fn start(
+        document: &Document,
+        ceiling: u64,
+        ids: impl Iterator<Item = Option<Identity>>,
+    ) -> Option<Self> {
+        let mut history = Self {
+            ceiling,
+            ..Self::default()
+        };
+        let mut previous = None;
+        for candidate in ids {
+            let id = candidate.filter(|id| previous.is_none_or(|last| *id > last))?;
+            history.remember(id, &document.row(id)?.own);
+            previous = Some(id);
         }
+        Some(history)
     }
 
     /// Check the sources and writes, then replay the whole change. Reject an unchanged result

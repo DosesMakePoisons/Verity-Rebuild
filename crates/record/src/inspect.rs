@@ -89,10 +89,10 @@ fn finish(
         RecordError::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
             .reported(&evidence.report)
     })?;
-    let missing: Vec<_> = document
-        .snapshot()
-        .rows
-        .into_iter()
+    let missing: Vec<_> = journal
+        .changes
+        .asset_ids()
+        .filter_map(|id| document.row(id))
         .filter_map(|row| asset_hash(&row.own))
         .filter(|hash| !evidence.assets.contains_key(hash))
         .collect();

@@ -48,9 +48,14 @@ impl FirstRecords {
         append_part(out, PartKind::Record, &fields)
     }
     /// Build the header, roll and snapshot in memory. Return their bytes and the evidence
-    /// needed to recognize the complete save after a publication failure.
+    /// needed to recognize a complete save. Return the snapshot offset for the size check.
     /// Used by: `create_on`, `initial_evidence`.
-    fn file(self, actor_kind: ActorKind, name: &str, document: &Document) -> (Vec<u8>, Created) {
+    fn file(
+        self,
+        actor_kind: ActorKind,
+        name: &str,
+        document: &Document,
+    ) -> (Vec<u8>, Created, u64) {
         let mut bytes = Vec::new();
         let initial = append_part(&mut bytes, PartKind::Header, &header(&self.project));
         let actor = vec![Whole(1), Whole(actor_kind.number()), Text(name.to_owned())];
@@ -68,13 +73,14 @@ impl FirstRecords {
             whole(fields.counter),
             List(fields.rows),
         ]);
+        let start = bytes.len();
         let seal = self.append(&mut bytes, first, (2, RecordKind::Snapshot, snapshot));
         let created = Created {
             project: self.project,
             head: SealedRecord { number: 2, seal },
             byte_len: to_count(bytes.len()),
         };
-        (bytes, created)
+        (bytes, created, to_count(start))
     }
 }
 /// Creates a caller-specified project at a fresh path and closes the published file.
@@ -141,7 +147,8 @@ pub(crate) fn create_on(
             InTheWay::Limit(LimitMet::Time.name()),
         ));
     }
-    let (bytes, created) = FirstRecords { project, time }.file(actor_kind, actor_name, &document);
+    let (bytes, created, _) =
+        FirstRecords { project, time }.file(actor_kind, actor_name, &document);
     Publication {
         storage,
         path,
@@ -298,14 +305,18 @@ impl<D: Disk> Publication<'_, D> {
 }
 /// Reconstruct the ordinary first save from checked inputs. Return the expected head and byte
 /// count without touching the disk.
-/// Used by: `append::is_ordinary_first_save`.
+/// Used by: `append::ordinary_snapshot_bytes`.
 pub(crate) fn initial_evidence(
     project: ProjectId,
     time: Option<i64>,
     actor: &crate::Actor,
     document: &Document,
-) -> Created {
-    FirstRecords { project, time }
-        .file(actor.kind, &actor.name, document)
-        .1
+) -> Option<(Created, u64)> {
+    let (_, created, start) =
+        FirstRecords { project, time }.file(actor.kind, &actor.name, document);
+    let size = created
+        .byte_len
+        .checked_sub(start)?
+        .checked_sub(to_count(crate::wire::PART_OVERHEAD))?;
+    Some((created, size))
 }

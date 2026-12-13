@@ -49,8 +49,8 @@ pub(crate) enum SnapshotReason {
 }
 
 impl SnapshotReason {
-    /// Creation and snapshot sizing write this whole as the first content field.
-    /// Used by: `FirstRecords::file`, `append_wire::snapshot_size`.
+    /// Creation writes this whole as the first content field.
+    /// Used by: `FirstRecords::file`.
     pub(crate) fn saved_number(self) -> i64 {
         match self {
             Self::First => 1,

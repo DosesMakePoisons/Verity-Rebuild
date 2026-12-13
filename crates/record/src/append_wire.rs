@@ -2,10 +2,10 @@
 //! Used by: `append::judge` to encode a change and check the size of each reachable state.
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::export::project_values;
-use crate::grammar::{RecordKind, SnapshotReason};
+use crate::grammar::RecordKind;
 use crate::wire::whole;
-use crate::{Actor, CheckedState, FieldValue, SourceName, document_fields};
-use verity_document::{Document, Identity, Own, Write};
+use crate::{CheckedState, FieldValue, SourceName};
+use verity_document::{Identity, Own, Write};
 
 /// In a saved source pair, an absent list means the thing itself. List zero on the project
 /// stands for the whole document.
@@ -72,7 +72,7 @@ pub(crate) fn change(
 }
 
 /// The length of the very same field tree fed to `wire::encode`. Checked to avoid overflow on a large tree.
-/// Used by: `append::judge`, `snapshot_size`.
+/// Used by: `append::judge`, `timed_size`.
 pub(crate) fn encoded_size(value: &FieldValue) -> Option<u64> {
     let length = match value {
         Nothing => return Some(1),
@@ -86,44 +86,30 @@ pub(crate) fn encoded_size(value: &FieldValue) -> Option<u64> {
     length.checked_add(9)
 }
 
-/// Measure a due snapshot with its roll and time without writing it. Return no size on
-/// overflow.
+/// A due snapshot uses the same roll and fixed-width whole fields as the verified first
+/// snapshot. For Rec 8, count a time even when the first save omitted it.
 /// Used by: `append::judge`.
-pub(crate) fn snapshot_size(state: &CheckedState, document: &Document) -> Option<u64> {
-    let fields = document_fields(document);
-    let roll = state
-        .roll
-        .iter()
-        .map(
-            |Actor {
-                 identity,
-                 kind,
-                 name,
-             }| {
-                Group(vec![
-                    whole(*identity),
-                    Whole(kind.number()),
-                    Text(name.clone()),
-                ])
-            },
-        )
-        .collect();
-    let body = Group(vec![
-        Whole(1),
-        Bytes(state.project.to_vec()),
-        Whole(4),
-        Bytes(state.starting_snapshot.seal.to_vec()),
-        Whole(i64::from(RecordKind::Snapshot.saved_number())),
-        Whole(0),
-        Whole(0),
-        List(vec![]),
-        List(vec![]),
-        Group(vec![
-            Whole(SnapshotReason::Due.saved_number()),
-            List(roll),
-            whole(fields.counter),
-            List(fields.rows),
-        ]),
-    ]);
-    encoded_size(&body)
+pub(crate) fn timed_size(original: u64, time: Option<i64>) -> Option<u64> {
+    let stored = time.map_or(Nothing, Whole);
+    original
+        .checked_sub(encoded_size(&stored)?)?
+        .checked_add(encoded_size(&Whole(0))?)
+}
+
+/// Only a title may change in this pilot. Both text lengths have fixed-width prefixes.
+/// Used by: `append::judge`.
+pub(crate) fn title_size(previous: Option<u64>, writes: &[Write]) -> Option<u64> {
+    let [
+        Write::Own {
+            id: Identity::PROJECT,
+            earlier: Own::Project(before),
+            new: Own::Project(after),
+        },
+    ] = writes
+    else {
+        return None;
+    };
+    previous?
+        .checked_sub(crate::wire::to_count(before.title.len()))?
+        .checked_add(crate::wire::to_count(after.title.len()))
 }

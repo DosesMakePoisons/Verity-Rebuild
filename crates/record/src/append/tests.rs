@@ -49,3 +49,49 @@ fn snapshot_admits_the_full_limit_without_an_undo_reservation() -> Result<(), St
     }
     rows.finish()
 }
+
+/// Rec 8. Compare the title delta to independently re-encoding each revision with a time.
+#[test]
+fn title_size_tracks_encoded_bytes_across_time_and_text_changes() -> Result<(), String> {
+    use crate::{
+        append_wire::{timed_size, title_size},
+        write::initial_evidence,
+    };
+    use verity_document::{Change, Outcome};
+    let view = crate::open_file(std::path::Path::new("tests/fixtures/atlas.bin"))
+        .map_err(|error| error.refusal.name.to_owned())?;
+    let actor = view.roll.first().ok_or("no actor")?;
+    let body = |time, document: &verity_document::Document| {
+        initial_evidence(view.project, time, actor, document)
+            .map(|(_, size)| size)
+            .ok_or("snapshot body")
+    };
+    let expected = body(Some(0), &view.document)?;
+    for time in [None, Some(0), view.snapshot_time] {
+        assert_eq!(
+            timed_size(body(time, &view.document)?, time),
+            Some(expected)
+        );
+    }
+    for title in [
+        "A",
+        "e\u{301}",
+        "\u{6771}\u{4eac}",
+        "A longer \u{1f600} title",
+    ] {
+        let Ok(Outcome::Done(next, writes, _)) =
+            view.document.apply(Change::SetTitle(title.into()))
+        else {
+            return Err(format!("expected title change to {title}"));
+        };
+        assert_eq!(
+            title_size(Some(expected), &writes),
+            Some(body(Some(0), &next)?)
+        );
+        assert_eq!(title_size(Some(0), &writes), None);
+    }
+    assert_eq!(timed_size(u64::MAX, None), None);
+    assert_eq!(timed_size(0, Some(0)), None);
+    assert_eq!(title_size(Some(100), &[]), None);
+    Ok(())
+}

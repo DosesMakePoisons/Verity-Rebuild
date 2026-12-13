@@ -35,58 +35,58 @@ pub(crate) fn split(inspection: Inspection) -> (File, Box<CheckedState>) {
     )
 }
 
-/// Require the three original rows, one actor, and the exact head and length that creation
-/// would have produced. Extra parts rule out this first append.
+/// Borrow the three starting identities and check the entire revision against fresh creation.
+/// The reconstructed seal and extent authenticate both starting records and exclude extra parts.
 /// Used by: `find_unsupported_start`.
-fn is_ordinary_first_save(state: &CheckedState) -> bool {
-    let snapshot = state.document.snapshot();
-    let [project_row, docket_row, style_row] = snapshot.rows.as_slice() else {
-        return false;
+fn ordinary_snapshot_bytes(state: &CheckedState) -> Option<u64> {
+    let row = |id| state.document.row(id).map(|row| &row.own);
+    let (Some(Own::Project(project)), Some(Own::Docket(docket)), Some(Own::Style(style))) = (
+        row(Identity::PROJECT),
+        row(Identity::STARTING_DOCKET),
+        row(Identity::BASE_STYLE),
+    ) else {
+        return None;
     };
-    let (Own::Project(project), Own::Docket(docket), Own::Style(style)) =
-        (&project_row.own, &docket_row.own, &style_row.own)
-    else {
-        return false;
+    let [first] = state.roll.as_slice() else {
+        return None;
     };
-    let Ok(created) = Document::new(ProjectStart {
+    let created = Document::new(ProjectStart {
         project: project.clone(),
         docket: docket.clone(),
         style: style.clone(),
-    }) else {
-        return false;
-    };
-    if created.snapshot() != snapshot {
-        return false;
+    })
+    .ok()?;
+    // Three successful lookups alone cannot rule out extra rows or a spent identity.
+    if created != state.document {
+        return None;
     }
-    let [first] = state.roll.as_slice() else {
-        return false;
-    };
-    // Recreate the authentic ordinary image. Equality of its head checks both origin records
-    // and their header link. Exact total length excludes extra sound parts anywhere.
-    let expected =
-        crate::write::initial_evidence(state.project, state.snapshot_time, first, &created);
-    state.report.last_joined == Some(expected.head)
+    let (expected, size) =
+        crate::write::initial_evidence(state.project, state.snapshot_time, first, &created)?;
+    (state.report.last_joined == Some(expected.head)
         && expected.head == state.starting_snapshot
         && state.report.verified_end == expected.byte_len
-        && state.report.captured_len == expected.byte_len
+        && state.report.captured_len == expected.byte_len)
+        .then_some(size)
 }
 
 /// Identify history outside the title writer's scope. Leave damage requiring the author's word
 /// for the command check, where an unchanged title can still do nothing.
 /// Used by: `judge`.
-fn find_unsupported_start(state: &CheckedState) -> Option<NotYetBuilt> {
+fn find_unsupported_start(state: &CheckedState) -> Result<Option<u64>, NotYetBuilt> {
     if let Some(first) = &state.unsupported {
-        return Some(NotYetBuilt::UnprovedHistory {
+        return Err(NotYetBuilt::UnprovedHistory {
             first: Position {
                 offset: first.offset,
                 number: Some(first.head.number),
             },
         });
     }
-    if !state.report.word_needed() && !is_ordinary_first_save(state) {
-        return Some(NotYetBuilt::StartingFileRequired);
+    if state.report.word_needed() {
+        return Ok(None);
     }
-    None
+    ordinary_snapshot_bytes(state)
+        .map(Some)
+        .ok_or(NotYetBuilt::StartingFileRequired)
 }
 
 /// A thing must exist and a named list must belong to its kind. The whole document is always a
@@ -196,9 +196,10 @@ enum Judgment {
     reason = "Keep the contract's refusal order visible in one linear operation."
 )]
 fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
-    if let Some(reason) = find_unsupported_start(state) {
-        return Ok(Judgment::Inspect(reason));
-    }
+    let original = match find_unsupported_start(state) {
+        Ok(size) => size,
+        Err(reason) => return Ok(Judgment::Inspect(reason)),
+    };
     let result = state
         .document
         .apply(Change::SetTitle(edit.title))
@@ -214,9 +215,7 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
     let Outcome::Done(next, writes, reads) = result else {
         return Ok(Judgment::Nothing);
     };
-    if state.report.word_needed() {
-        return Err((RecordRefusal::WordNeeded, InTheWay::None));
-    }
+    let original = original.ok_or((RecordRefusal::WordNeeded, InTheWay::None))?;
     if !state.roll.iter().any(|actor| actor.identity == edit.actor) {
         return Err((RecordRefusal::UnknownActor, InTheWay::Actor(edit.actor)));
     }
@@ -238,12 +237,12 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
     let prior = next
         .replay(&writes, Direction::Backward)
         .map_err(|_| WORKING)?;
-    if prior.snapshot() != state.document.snapshot() {
+    if prior != state.document {
         return Err(WORKING);
     }
-    for document in [&next, &prior] {
-        check_snapshot(append_wire::snapshot_size(state, document))?;
-    }
+    let previous = append_wire::timed_size(original, state.snapshot_time);
+    check_snapshot(append_wire::title_size(previous, &writes))?;
+    check_snapshot(previous)?;
     let part_len = bytes
         .checked_add(crate::wire::to_count(crate::wire::PART_OVERHEAD))
         .ok_or(WORKING)?;
