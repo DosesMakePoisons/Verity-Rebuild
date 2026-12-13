@@ -81,6 +81,7 @@ fn binding_changes_are_checked_on_the_published_revision() -> Result<(), String>
             assert_eq!(view.document, imported.document);
         },
     );
+    check_precedence(&mut table, &data, &detach, &imported.document);
     table.check("restored binding", || {
         let restored = change(
             &data,
@@ -97,4 +98,41 @@ fn binding_changes_are_checked_on_the_published_revision() -> Result<(), String>
         assert_ne!(view.document, imported.document);
     });
     table.finish()
+}
+
+fn check_precedence(
+    table: &mut Table,
+    data: &[u8],
+    detach: &crate::FieldValue,
+    expected: &verity_document::Document,
+) {
+    // Ruling 4. Owner kind, earlier value and unknown identity, in both orders.
+    for (cause, misfit) in [
+        ("wrong kind", own(0, super::page(8), super::page(9))),
+        (
+            "wrong earlier value",
+            own(0, super::title("Wrong"), super::title("New")),
+        ),
+        ("unknown owner", own(99, super::page(8), super::page(9))),
+    ] {
+        table.check(format!("{cause} alone"), || {
+            read(
+                &change(data, 4, vec![misfit.clone()], vec![]),
+                (3, 4, 5),
+                Some("does_not_fit"),
+            );
+        });
+        table.numbered(
+            cause,
+            [
+                vec![detach.clone(), misfit.clone()],
+                vec![misfit, detach.clone()],
+            ],
+            |writes| {
+                let invalid = change(data, 4, writes, vec![]);
+                let view = read(&invalid, (3, 4, 5), Some("not_by_the_rules"));
+                assert_eq!(view.document, *expected);
+            },
+        );
+    }
 }

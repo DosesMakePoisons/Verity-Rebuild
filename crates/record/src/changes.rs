@@ -27,21 +27,35 @@ fn owner(write: &Write) -> Identity {
         Write::Made(row) | Write::Removed(row) => row.id,
     }
 }
-/// A surviving format that already named an original must still name the same one after the
-/// whole change. Removing the row is allowed.
-/// Used by: `History::apply`.
-fn has_kept_original(before: &Document, after: &Document, id: Identity) -> bool {
-    let Some(Own::Format {
-        original: Some(original),
-        ..
-    }) = before.row(id).map(|row| &row.own)
-    else {
-        return true;
-    };
-    after.row(id).is_none_or(|row| {
-        matches!(&row.own,
-        Own::Format { original: Some(kept), .. } if original == kept)
-    })
+/// Opn 11. Compare each surviving format's final requested binding with the published
+/// revision, even if a different write cannot fit. A temporary detach may be restored.
+/// Used by: `saved::decode`.
+fn keeps_originals(before: &Document, writes: &[Write], removed: &BTreeSet<Identity>) -> bool {
+    let mut checked = BTreeSet::new();
+    for write in writes.iter().rev() {
+        let Write::Own {
+            id,
+            new: Own::Format { original, .. },
+            ..
+        } = write
+        else {
+            continue;
+        };
+        if removed.contains(id) || !checked.insert(*id) {
+            continue;
+        }
+        let Some(Own::Format {
+            original: Some(prior),
+            ..
+        }) = before.row(*id).map(|row| &row.own)
+        else {
+            continue;
+        };
+        if original.as_ref() != Some(prior) {
+            return false;
+        }
+    }
+    true
 }
 
 #[derive(Debug, Default)]
@@ -172,10 +186,6 @@ impl History {
             .touched
             .iter()
             .all(|&id| next.row(id) == document.row(id))
-            || !facts
-                .touched
-                .iter()
-                .all(|&id| has_kept_original(document, &next, id))
         {
             return Err(RULES);
         }

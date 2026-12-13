@@ -107,8 +107,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append_types.rs | 152 |
 | crates/record/src/append_wire.rs | 115 |
 | crates/record/src/asset_stream.rs | 55 |
-| crates/record/src/changes/saved.rs | 211 |
-| crates/record/src/changes.rs | 191 |
+| crates/record/src/changes/saved.rs | 214 |
+| crates/record/src/changes.rs | 201 |
 | crates/record/src/digest.rs | 284 |
 | crates/record/src/disk.rs | 137 |
 | crates/record/src/export.rs | 139 |
@@ -149,7 +149,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/owner_fit.rs | 52 |
 | crates/record/tests/cases/physical.rs | 313 |
 | crates/record/tests/cases/post_coverage.rs | 373 |
-| crates/record/tests/cases/published_bindings.rs | 100 |
+| crates/record/tests/cases/published_bindings.rs | 138 |
 | crates/record/tests/cases/read_disk.rs | 93 |
 | crates/record/tests/cases/record_limits.rs | 47 |
 | crates/record/tests/cases/record_spelling.rs | 27 |

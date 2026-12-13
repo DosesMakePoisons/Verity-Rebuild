@@ -201,6 +201,9 @@ pub(super) fn decode(
     {
         return Err(RULES);
     }
+    if !super::keeps_originals(document, &writes, &facts.removed) {
+        return Err(RULES);
+    }
     if let Some(item) = bad_owner {
         return Err(mismatch(item));
     }
