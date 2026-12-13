@@ -310,7 +310,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use project::open_document`
 - `pub use refusal::RecordRefusal`
 - `pub use types::{`
-- `pub use write::create_new`
+- `pub use write::{Created, create_new}`
 
 ## crates/record/src/project.rs
 
@@ -327,7 +327,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum ActorKind`
 - `pub struct Actor`
 - `pub struct SealedRecord`
-- `pub struct Created`
 - `pub enum Coverage`
 - `pub struct Position`
 - `pub enum InTheWay`
@@ -341,6 +340,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/record/src/write.rs
 
+- `pub struct Created`
 - `pub fn create_new`
 
 ## xtask/src/budget.rs

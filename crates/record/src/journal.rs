@@ -194,9 +194,18 @@ impl Progress {
             self.unsupported = Some(boundary);
             return Ok(None);
         }
-        let Some((next, writes)) = self.changes.apply(record, document)? else {
-            self.unsupported = Some(boundary);
-            return Ok(None);
+        let (next, writes) = match self.changes.apply(record, document) {
+            Ok(Some(applied)) => applied,
+            Ok(None) => {
+                self.unsupported = Some(boundary);
+                return Ok(None);
+            }
+            // Keep the diagnostic and the boundary. Consent cannot supply a missing reader.
+            Err(issue @ (RecordRefusal::FieldNotSupported, _)) => {
+                self.unsupported = Some(boundary);
+                return Err(issue);
+            }
+            Err(issue) => return Err(issue),
         };
         if let Some(write) = applied_title(&writes) {
             self.last_change = Some(AppliedTitle {

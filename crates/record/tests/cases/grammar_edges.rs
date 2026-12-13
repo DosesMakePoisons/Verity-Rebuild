@@ -329,3 +329,40 @@ fn undo_target_is_positive_and_strictly_before_its_record() -> Result<(), String
     );
     table.finish()
 }
+
+/// Dmg 1. A joined reserved field can never be discarded by acknowledging damage.
+#[test]
+fn unsupported_history_stays_read_only_even_with_later_damage() {
+    use crate::{AppendOutcome, NotYetBuilt, TitleEdit, append_title};
+    let folder = Folder::new("unsupported-history");
+    let path = folder.path();
+    let tail = malformed_write(splice(1, 2, 0, Group(vec![Whole(7), Nothing])));
+    for extra in [&[][..], &[0x89][..]] {
+        let bytes = [ATLAS, &tail, extra].concat();
+        fs::write(&path, &bytes).expect("reserved field");
+        let edit = TitleEdit {
+            actor: 1,
+            title: "Other".into(),
+            time: None,
+            given: vec![],
+            worked_from: vec![],
+        };
+        let outcome = append_title(&path, edit).expect("inspection only");
+        let AppendOutcome::InspectionOnly { reason, state } = outcome else {
+            unreachable!("unsupported change")
+        };
+        assert_eq!(
+            reason,
+            NotYetBuilt::UnprovedHistory {
+                first: Position {
+                    offset: 1337,
+                    number: Some(3)
+                }
+            }
+        );
+        assert_eq!(state.report.word_needed(), !extra.is_empty());
+        assert_eq!(state.report.state_at, Some(state.starting_snapshot));
+        assert_eq!(state.report.findings[0].refusal.name, "field_not_supported");
+        assert_eq!(fs::read(&path).expect("preserved"), bytes);
+    }
+}

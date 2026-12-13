@@ -35,10 +35,10 @@ pub use journal::{AppliedTitle, UnsupportedRecord};
 pub use project::open_document;
 pub use refusal::RecordRefusal;
 pub use types::{
-    Actor, ActorKind, Coverage, Created, FileFinding, FileRefusal, InTheWay, Position, RecordError,
+    Actor, ActorKind, Coverage, FileFinding, FileRefusal, InTheWay, Position, RecordError,
     RefusalKind, Report, SealedRecord,
 };
-pub use write::create_new;
+pub use write::{Created, create_new};
 
 #[cfg(test)]
 extern crate self as verity_record;

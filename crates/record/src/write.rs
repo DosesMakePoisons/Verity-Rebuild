@@ -11,13 +11,27 @@ use crate::types::ProjectId;
 use crate::types::{MAX_NUMBER, is_valid_name};
 use crate::wire::{PartKind, append_part, header, to_count, whole};
 use crate::{
-    ActorKind, Created, FieldValue, FileRefusal, InTheWay, RecordError, Report, SealedRecord,
+    ActorKind, FieldValue, FileRefusal, InTheWay, RecordError, Report, SealedRecord,
     document_fields,
 };
 use staging::Temporary;
 use std::{io, path::Path};
 use verity_document::{Document, ProjectStart};
 
+/// Published initial save.
+/// Used by: `write::create_on`, `write::recovery`.
+#[derive(Debug)]
+pub struct Created {
+    /// Project identity.
+    /// Used by: `write::recovery`.
+    pub project: ProjectId,
+    /// Total published size.
+    /// Used by: `write::recovery`.
+    pub byte_len: u64,
+    /// Initial snapshot's revision.
+    /// Used by: `write::recovery`.
+    pub head: SealedRecord,
+}
 struct FirstRecords {
     project: ProjectId,
     time: Option<i64>,

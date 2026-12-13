@@ -279,7 +279,9 @@ fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() -> Resul
             let dir = Folder::new("reading-order");
             fs::write(dir.path(), &file.bytes).expect("closed case");
             let view = open_file(&dir.path()).expect("checked Atlas");
-            assert!(view.unsupported.is_none());
+            let unsupported = name == "field_not_supported";
+            assert_eq!(view.unsupported.is_some(), unsupported);
+            assert_ne!(view.report.word_needed(), unsupported);
             assert_eq!(view.document, Document::new(start()).expect("base"));
             let report = &view.report;
             assert_eq!(report.last_joined.expect("physical head").number, 3);

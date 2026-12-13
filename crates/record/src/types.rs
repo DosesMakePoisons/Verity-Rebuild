@@ -83,20 +83,6 @@ pub struct SealedRecord {
     /// Used by: `chain::link`, `append_wire::change`.
     pub seal: Fingerprint,
 }
-/// Published initial save.
-/// Used by: `write::create_on`, `write::recovery`.
-#[derive(Debug)]
-pub struct Created {
-    /// Project identity.
-    /// Used by: `write::recovery`.
-    pub project: ProjectId,
-    /// Total published size.
-    /// Used by: `write::recovery`.
-    pub byte_len: u64,
-    /// Initial snapshot's revision.
-    /// Used by: `write::recovery`.
-    pub head: SealedRecord,
-}
 /// Extent of the recovered state.
 /// Used by: `Inspection::coverage`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -238,11 +224,16 @@ pub struct Report {
     pub warning: Option<String>,
 }
 impl Report {
-    /// Opn 8, Ast 2 and Dmg 1. Missing assets and warnings alone need no acknowledgement.
+    /// Opn 8, Ast 2 and Dmg 1. Missing assets and unsupported fields alone require no consent.
     /// Used by: `append::find_unsupported_start`, `append::judge`.
     pub fn word_needed(&self) -> bool {
         self.findings.iter().any(|finding| {
-            finding.refusal.kind() != RefusalKind::Record(RecordRefusal::AssetBytesMissing)
+            !matches!(
+                finding.refusal.kind(),
+                RefusalKind::Record(
+                    RecordRefusal::AssetBytesMissing | RecordRefusal::FieldNotSupported
+                )
+            )
         })
     }
 }
