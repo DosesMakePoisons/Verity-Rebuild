@@ -113,3 +113,61 @@ than 1,000,000 items in one body, or reading candidate metadata beyond eight tim
 length plus 16 MiB across both scans. Asset payloads are outside these limits. The refusal
 does not establish damage. Measure large real publications and peak resident memory before
 changing these provisional ceilings. Review the limit sentence and detail names with Door.
+
+## Record misfit hidden by a reserved field
+
+**Open. Settle before consent or repair.** Record review 350236a, finding 1, December 13, 2026.
+
+Give a joined title change the wrong earlier title. Alone it gives `does_not_fit` and
+`word_needed()` is true. Populate a reserved project field as well and the reader reports
+only `field_not_supported`. It still shows record 2 and refuses to append, but no longer
+asks for the author's word. In `changes/saved.rs`, decoding stops before Document can
+check the earlier value.
+
+Decide which finding takes precedence when the modeled fields already prove a misfit.
+Keep the review's X0, X1 and X4 cases together. Check the misfit alone, both conditions
+and a fitting change with the reserved field. Verify the finding, the need for the author's
+word, the last applied state and unchanged bytes. Unsupported history must stay read-only.
+
+## Record can show an earlier state without a warning
+
+**Open. Address before Door displays a file.** Record review 350236a, finding 2, December 13, 2026.
+
+A sound change with a supplied input or a new actor on the roll can join as record 3
+while the displayed document remains at record 2. The findings can be empty and the
+warning absent. Neither tells Door that it has reached the last saved state.
+
+Door must check coverage, `Inspection::unsupported` and `Report::first_unapplied` and
+show where application stopped. Decide whether Record also supplies a warning. Test
+both examples (Y1 and Y2) beside a fully applied change and a file with separate damage.
+Show which revision the author is seeing. Unsupported history alone requires no consent.
+
+## Record number and predecessor after the first title save
+
+**Open. Block any second append until resolved.** Record review 350236a, finding 4, December 13, 2026.
+
+The public writer admits only an ordinary first save. Behind that check, `append_wire.rs`
+writes number 3 and the starting snapshot's seal. `append_io.rs` also reports number 3.
+Bypassing the check in a private test gave `Accepted` for another record 3. Reopening
+reported `record_out_of_turn` and ignored the second title.
+
+Derive the next number and predecessor once from the checked revision under lock.
+Use that decision for the saved bytes and the returned head. Keep the public refusal
+and byte-preservation test until the writer can extend history. Then accept two changes
+in sequence and reopen after each. The joined and applied heads must match the returned
+head, the intended titles must appear and the clean control must have no findings.
+
+## Record folder flush after Windows publication
+
+**Open. Resolve Wri 3 step 5 before Door writes.** Record review 350236a, finding 5, December 13, 2026.
+
+On Windows, `Cleanup::confirm` checks the temporary name after linking the destination.
+It skips the parent folder flush. On the tested Windows 11 NTFS volume an ordinary user
+could flush a directory handle opened with write access. The read-only control failed
+with access denied. This establishes availability on that volume only. Survival after
+power loss remains untested.
+
+Decide whether to attempt the flush or amend Wri 3 for Windows. If attempted, test that
+it follows the link and precedes success. Inject failure through the disk interface and
+retain the failed step and fresh inspection under Wri 6. A readable target cannot prove
+durability. Keep a lingering temporary name separate from a failed folder flush.
