@@ -14,6 +14,7 @@
 )]
 #[path = "examples.rs"]
 mod examples;
+use crate::cases::table::Table;
 use FieldValue::{Bytes, Group, List, Nothing, Whole};
 use examples::{PRINT, TOP, fields, list, minimal, replace, row, text, typed};
 use verity_document::Document;
@@ -33,7 +34,8 @@ fn from_hex(spelling: &str) -> Vec<u8> {
 }
 
 #[test] // Sea 4
-fn sea_four_digest_padding_boundaries() {
+fn sea_four_digest_padding_boundaries() -> Result<(), String> {
+    let mut table = Table::default();
     let cases = [
         (
             0,
@@ -61,13 +63,16 @@ fn sea_four_digest_padding_boundaries() {
         ),
     ];
     for (length, expected) in cases {
-        let input: Vec<u8> = (0..length).collect();
-        assert_eq!(
-            fingerprint(&input).as_slice(),
-            from_hex(expected),
-            "length {length}"
-        );
+        table.check(format!("padding length {length}"), || {
+            let input: Vec<u8> = (0..length).collect();
+            assert_eq!(
+                fingerprint(&input).as_slice(),
+                from_hex(expected),
+                "length {length}"
+            );
+        });
     }
+    table.finish()
 }
 
 #[test] // Sea 10
@@ -128,7 +133,8 @@ fn extension() -> FieldValue {
 }
 
 #[test] // Sea 2
-fn each_populated_unsupported_slot_is_located_before_projection() {
+fn each_populated_unsupported_slot_is_located_before_projection() -> Result<(), String> {
+    let mut table = Table::default();
     let mut cases = vec![
         (0, 1, false, 4, extension()),
         (1, 2, false, 4, text("")),
@@ -154,28 +160,33 @@ fn each_populated_unsupported_slot_is_located_before_projection() {
         ]);
     }
     assert_eq!(cases.len(), 24);
-    for (occurrence, kind, lists, slot, populated) in cases {
-        let mut bad = fields();
-        replace(&mut bad.rows[occurrence], lists, slot, populated);
-        let Err(InTheWay::Field {
-            row,
-            kind: found,
-            group,
-            slot: found_slot,
-        }) = open_document(bad).map_err(|error| error.refusal.cause)
-        else {
-            panic!("expected unsupported field for kind {kind}, lists={lists}, slot {slot}")
-        };
-        assert_eq!((row, found, found_slot), (occurrence, kind, slot));
-        assert_eq!(
-            group,
-            if lists {
-                FieldGroup::Lists
-            } else {
-                FieldGroup::Own
-            }
-        );
-    }
+    table.each(
+        cases,
+        |(occurrence, _, lists, slot, _)| format!("row {occurrence}, list {lists}, slot {slot}"),
+        |(occurrence, kind, lists, slot, populated)| {
+            let mut bad = fields();
+            replace(&mut bad.rows[occurrence], lists, slot, populated);
+            let Err(InTheWay::Field {
+                row,
+                kind: found,
+                group,
+                slot: found_slot,
+            }) = open_document(bad).map_err(|error| error.refusal.cause)
+            else {
+                panic!("expected unsupported field for kind {kind}, lists={lists}, slot {slot}")
+            };
+            assert_eq!((row, found, found_slot), (occurrence, kind, slot));
+            assert_eq!(
+                group,
+                if lists {
+                    FieldGroup::Lists
+                } else {
+                    FieldGroup::Own
+                }
+            );
+        },
+    );
+    table.finish()
 }
 
 fn expect_malformed(v: DocumentFields, index: usize) {
@@ -196,32 +207,42 @@ fn expect_malformed(v: DocumentFields, index: usize) {
 }
 
 #[test] // Sea 2, Sea 3
-fn malformed_item_shape_and_outside_typed_domains() {
-    for (occurrence, lists, slot, bad_value) in [
-        (0, false, 1, Whole(3)),
-        (1, false, 2, Whole(0)),
-        (1, false, 3, Whole(-1)),
-        (2, false, 3, List(vec![Group(vec![Whole(1)])])),
-        (3, false, 1, Whole(1_i64 << 53)),
-        (4, false, 1, Bytes(vec![0; 31])),
-        (5, false, 2, Whole(2)),
-        (6, false, 1, text("6")),
-        (0, true, 1, Whole(1)),
-    ] {
-        let mut bad = fields();
-        replace(&mut bad.rows[occurrence], lists, slot, bad_value);
-        expect_malformed(bad, occurrence);
-    }
-    for bad_row in [
-        List(vec![]),
-        Group(vec![Whole(4), Whole(4), Group(vec![])]),
-        row(4, 8, vec![], vec![]),
-        row(-1, 4, vec![], vec![]),
-    ] {
-        let mut bad = fields();
-        bad.rows[3] = bad_row;
-        expect_malformed(bad, 3);
-    }
+fn malformed_item_shape_and_outside_typed_domains() -> Result<(), String> {
+    let mut table = Table::default();
+    table.numbered(
+        "field domain",
+        [
+            (0, false, 1, Whole(3)),
+            (1, false, 2, Whole(0)),
+            (1, false, 3, Whole(-1)),
+            (2, false, 3, List(vec![Group(vec![Whole(1)])])),
+            (3, false, 1, Whole(1_i64 << 53)),
+            (4, false, 1, Bytes(vec![0; 31])),
+            (5, false, 2, Whole(2)),
+            (6, false, 1, text("6")),
+            (0, true, 1, Whole(1)),
+        ],
+        |(occurrence, lists, slot, bad_value)| {
+            let mut bad = fields();
+            replace(&mut bad.rows[occurrence], lists, slot, bad_value);
+            expect_malformed(bad, occurrence);
+        },
+    );
+    table.numbered(
+        "malformed row",
+        [
+            List(vec![]),
+            Group(vec![Whole(4), Whole(4), Group(vec![])]),
+            row(4, 8, vec![], vec![]),
+            row(-1, 4, vec![], vec![]),
+        ],
+        |bad_row| {
+            let mut bad = fields();
+            bad.rows[3] = bad_row;
+            expect_malformed(bad, 3);
+        },
+    );
+    table.finish()
 }
 
 fn diagnoses(fields: DocumentFields) -> Vec<(&'static str, Vec<u64>)> {
@@ -246,33 +267,39 @@ fn diagnoses(fields: DocumentFields) -> Vec<(&'static str, Vec<u64>)> {
 }
 
 #[test] // Sea 9
-fn raw_counter_boundaries() {
+fn raw_counter_boundaries() -> Result<(), String> {
+    let mut table = Table::default();
     for (counter, bad_ids) in [(0, vec![0, 1, 2]), (1, vec![0, 2]), (TOP + 1, vec![0])] {
-        let mut input = minimal();
-        input.counter = counter;
-        let expected: Vec<_> = bad_ids
-            .into_iter()
-            .map(|i| ("identity_out_of_range", vec![i]))
-            .collect();
-        assert_eq!(diagnoses(input), expected, "raw ceiling {counter}");
+        table.check(format!("invalid counter {counter}"), || {
+            let mut input = minimal();
+            input.counter = counter;
+            let expected: Vec<_> = bad_ids
+                .into_iter()
+                .map(|i| ("identity_out_of_range", vec![i]))
+                .collect();
+            assert_eq!(diagnoses(input), expected, "raw ceiling {counter}");
+        });
     }
     for counter in [2, TOP] {
-        let mut input = minimal();
-        input.counter = counter;
-        assert_eq!(
-            open_document(input.clone())
-                .expect("the frozen fixture is well formed")
-                .snapshot()
-                .counter,
-            counter
-        );
-        assert_eq!(
-            document_fields(
-                &open_document(input.clone()).expect("the frozen fixture is well formed")
-            ),
-            input
-        );
+        table.check(format!("valid counter {counter}"), || {
+            let mut input = minimal();
+            input.counter = counter;
+            assert_eq!(
+                open_document(input.clone())
+                    .expect("the frozen fixture is well formed")
+                    .snapshot()
+                    .counter,
+                counter
+            );
+            assert_eq!(
+                document_fields(
+                    &open_document(input.clone()).expect("the frozen fixture is well formed")
+                ),
+                input
+            );
+        });
     }
+    table.finish()
 }
 
 #[test] // Opn 7

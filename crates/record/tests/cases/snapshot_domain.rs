@@ -1,5 +1,6 @@
 //! Form-one snapshot domains and contextual validity, through fresh read-only opens.
 use super::{ATLAS, Folder, field, part, project, write_atlas};
+use crate::cases::table::Table;
 use FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use std::{fs, path::Path};
 use verity_record::{FieldValue, Report, document_fields, fingerprint, open_file};
@@ -97,7 +98,8 @@ fn check_physical_stop(number: i64, facts: &Fixture, rows: &[FieldValue], path: 
     );
 }
 #[test] // Sea 9, Opn 7
-fn reason_actor_kind_and_name_domains_precede_snapshot_use() {
+fn reason_actor_kind_and_name_domains_precede_snapshot_use() -> Result<(), String> {
+    let mut table = Table::default();
     let folder = Folder::new("snapshot-domain");
     let path = folder.path();
     let rows = atlas_rows(&path);
@@ -141,116 +143,137 @@ fn reason_actor_kind_and_name_domains_precede_snapshot_use() {
                 ..normal(n)
             },
         ];
-        for facts in invalid {
+        table.numbered(&format!("record {n}, invalid field"), invalid, |facts| {
             check_physical_stop(n, &facts, &rows, &path);
-        }
+        });
     }
+    table.finish()
 }
 #[test] // Opn 7
-fn legal_wire_values_reach_contextual_checks() {
+fn legal_wire_values_reach_contextual_checks() -> Result<(), String> {
+    let mut table = Table::default();
     let folder = Folder::new("snapshot-context");
     let path = folder.path();
     let rows = atlas_rows(&path);
-    for facts in [
-        Fixture {
-            actor: 0,
-            ..normal(2)
+    table.numbered(
+        "context",
+        [
+            Fixture {
+                actor: 0,
+                ..normal(2)
+            },
+            Fixture {
+                reason: 2,
+                ..normal(2)
+            },
+            Fixture {
+                reason: 4,
+                ..normal(2)
+            },
+        ],
+        |facts| {
+            let result = report(&path, &file(2, &facts, &rows));
+            assert_eq!(result.last_joined.expect("joined").number, 2);
+            assert!(result.state_at.is_none());
+            assert_eq!(
+                result.findings.first().expect("candidate").refusal.name,
+                "snapshot_unreadable"
+            );
         },
-        Fixture {
-            reason: 2,
-            ..normal(2)
+    );
+    table.each(
+        [1, 2, 4, 5],
+        |reason| format!("snapshot reason {reason}"),
+        |reason| {
+            let facts = Fixture {
+                counter: 2,
+                reason,
+                kind: 6,
+                actor: 9_007_199_254_740_991,
+                name: "Å".repeat(200),
+            };
+            let result = report(&path, &file(3, &facts, &rows));
+            assert_eq!(result.last_joined.expect("joined").number, 3);
+            assert_eq!(result.verified_end, result.captured_len);
+            assert_eq!(result.state_at.expect("Atlas").number, 2);
+            // Ruling 6: check admission after the physical join.
+            assert_eq!(
+                result
+                    .findings
+                    .iter()
+                    .map(|f| f.refusal.name)
+                    .collect::<Vec<_>>(),
+                if matches!(reason, 2 | 4) {
+                    vec![]
+                } else {
+                    vec!["not_by_the_rules"]
+                }
+            );
         },
-        Fixture {
-            reason: 4,
-            ..normal(2)
-        },
-    ] {
-        let result = report(&path, &file(2, &facts, &rows));
-        assert_eq!(result.last_joined.expect("joined").number, 2);
-        assert!(result.state_at.is_none());
-        assert_eq!(
-            result.findings.first().expect("candidate").refusal.name,
-            "snapshot_unreadable"
-        );
-    }
-    for reason in [1, 2, 4, 5] {
-        let facts = Fixture {
-            counter: 2,
-            reason,
-            kind: 6,
-            actor: 9_007_199_254_740_991,
-            name: "Å".repeat(200),
-        };
-        let result = report(&path, &file(3, &facts, &rows));
-        assert_eq!(result.last_joined.expect("joined").number, 3);
-        assert_eq!(result.verified_end, result.captured_len);
-        assert_eq!(result.state_at.expect("Atlas").number, 2);
-        // Ruling 6: check admission after the physical join.
-        assert_eq!(
-            result
-                .findings
-                .iter()
-                .map(|f| f.refusal.name)
-                .collect::<Vec<_>>(),
-            if matches!(reason, 2 | 4) {
-                vec![]
-            } else {
-                vec!["not_by_the_rules"]
-            }
-        );
-    }
+    );
+    table.finish()
 }
 
 #[test] // Sea 9
-fn native_counter_must_fit_the_file_before_document_validation() {
+fn native_counter_must_fit_the_file_before_document_validation() -> Result<(), String> {
+    let mut table = Table::default();
     let folder = Folder::new("native-counter");
     let path = folder.path();
     let rows = atlas_rows(&path);
     let maximum = (1_i64 << 53) - 1;
     for number in [2, 3] {
-        for outside in [-1, maximum + 1] {
-            let facts = Fixture {
-                counter: outside,
+        table.each(
+            [-1, maximum + 1],
+            |outside| format!("record {number}, counter {outside}"),
+            |outside| {
+                let facts = Fixture {
+                    counter: outside,
+                    ..normal(number)
+                };
+                check_physical_stop(number, &facts, &rows, &path);
+            },
+        );
+        table.check(format!("record {number}, maximum counter"), || {
+            let within = Fixture {
+                counter: maximum,
                 ..normal(number)
             };
-            check_physical_stop(number, &facts, &rows, &path);
-        }
-        let within = Fixture {
-            counter: maximum,
-            ..normal(number)
-        };
-        let measured = report(&path, &file(number, &within, &rows));
-        assert_eq!(measured.verified_end, measured.captured_len);
-        assert_eq!(
-            measured.last_joined.expect("joined record").number,
-            number.unsigned_abs()
-        );
+            let measured = report(&path, &file(number, &within, &rows));
+            assert_eq!(measured.verified_end, measured.captured_len);
+            assert_eq!(
+                measured.last_joined.expect("joined record").number,
+                number.unsigned_abs()
+            );
+        });
     }
-    let too_low = Fixture {
-        counter: 1,
-        ..normal(2)
-    };
-    let checked = report(&path, &file(2, &too_low, &rows));
-    assert_eq!(checked.last_joined.expect("joined candidate").number, 2);
-    assert_eq!(
-        checked
-            .findings
-            .first()
-            .expect("candidate finding")
-            .refusal
-            .name,
-        "snapshot_unreadable"
-    );
-    let invalid_roll = Fixture {
-        actor: 2,
-        ..too_low
-    };
-    let mixed = report(&path, &file(2, &invalid_roll, &rows));
-    assert_eq!(
-        mixed.findings, checked.findings,
-        "Opn 7 preserves every Document finding"
-    );
-    assert!(
-        matches!(&mixed.findings[0].refusal.cause, verity_record::InTheWay::Findings(findings) if findings.len() == 2)
-    );
+    table.check("counter below greatest identity", || {
+        let too_low = Fixture {
+            counter: 1,
+            ..normal(2)
+        };
+        let checked = report(&path, &file(2, &too_low, &rows));
+        assert_eq!(checked.last_joined.expect("joined candidate").number, 2);
+        assert_eq!(
+            checked
+                .findings
+                .first()
+                .expect("candidate finding")
+                .refusal
+                .name,
+            "snapshot_unreadable"
+        );
+        let invalid_roll = Fixture {
+            actor: 2,
+            ..too_low
+        };
+        let mixed = report(&path, &file(2, &invalid_roll, &rows));
+        assert_eq!(
+            mixed.findings, checked.findings,
+            "Opn 7 preserves every Document finding"
+        );
+        assert!(
+            matches!(&mixed.findings[0].refusal.cause, verity_record::InTheWay::Findings(findings) if findings.len() == 2)
+        );
+    });
+    table.finish()
 }

@@ -155,7 +155,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/record_spelling.rs | 27 |
 | crates/record/tests/cases/refusals.rs | 303 |
 | crates/record/tests/cases/review_cases.rs | 222 |
-| crates/record/tests/cases/snapshot_domain.rs | 256 |
+| crates/record/tests/cases/snapshot_domain.rs | 279 |
 | crates/record/tests/cases/storage_faults.rs | 333 |
 | crates/record/tests/cases/table.rs | 50 |
 | crates/record/tests/cases/title_append.rs | 340 |
@@ -164,7 +164,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/deep_cases/mod.rs | 308 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 158 |
 | crates/record/tests/foundation/examples.rs | 291 |
-| crates/record/tests/foundation/mod.rs | 342 |
+| crates/record/tests/foundation/mod.rs | 369 |
 | crates/record/tests/native_file/assets.rs | 207 |
 | crates/record/tests/native_file/diagnostic.rs | 42 |
 | crates/record/tests/native_file/expected.rs | 168 |
