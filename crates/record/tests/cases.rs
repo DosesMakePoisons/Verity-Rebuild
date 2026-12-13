@@ -136,7 +136,7 @@ fn hex(bytes: &[u8]) -> String {
     }
     result
 }
-#[test]
+#[test] // Sea 4
 fn published_sha_vectors() {
     let bytes: Vec<u8> = (0..65).collect();
     for (n, hash) in [
@@ -169,7 +169,7 @@ fn published_sha_vectors() {
     }
     assert_eq!(fingerprint(&ATLAS[153..347]).as_slice(), &ATLAS[347..379]);
 }
-#[test]
+#[test] // Snp 3, Wri 3
 fn create_matches_every_byte_and_preserves_other_names() {
     let dir = Folder::new("publish");
     let path = dir.path();
@@ -207,7 +207,7 @@ fn create_matches_every_byte_and_preserves_other_names() {
     create_new(&other, project(), ActorKind::Ai, "A", None, start()).expect("untimed");
     assert_eq!(open_file(&other).expect("untimed open").snapshot_time, None);
 }
-#[test]
+#[test] // Opn 4, Opn 6
 fn joined_edit_replays_before_a_future_form() {
     let dir = Folder::new("chain");
     let path = dir.path();
@@ -240,7 +240,7 @@ fn joined_edit_replays_before_a_future_form() {
     );
     assert_eq!(fs::read(path).expect("unchanged"), bytes);
 }
-#[test]
+#[test] // Opn 7, Opn 8
 fn rejected_candidate_retains_join_and_findings() {
     let dir = Folder::new("broken");
     let path = dir.path();
@@ -262,7 +262,7 @@ fn rejected_candidate_retains_join_and_findings() {
     );
     assert!(matches!(&finding.refusal.cause,InTheWay::Findings(v) if !v.is_empty()));
 }
-#[test]
+#[test] // Ast 2
 fn asset_lookup_uses_captured_extent_and_verified_bytes() {
     let dir = Folder::new("assets");
     let path = dir.path();
@@ -299,7 +299,7 @@ fn asset_lookup_uses_captured_extent_and_verified_bytes() {
     assert!(view.report.findings.is_empty());
     assert!(view.asset_bytes(hash).is_err());
 }
-#[test]
+#[test] // Snp 1, Rec 11
 fn seven_kinds_keep_links_members_and_spent_holes() {
     let dir = Folder::new("fields");
     let path = dir.path();

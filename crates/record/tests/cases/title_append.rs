@@ -57,7 +57,7 @@ fn child(mode: &str, path: &Path, sample: &str) {
     );
 }
 
-#[test]
+#[test] // Opn 1, Wri 1
 fn process_entry() {
     let Ok(mode) = std::env::var("VERITY_APPEND_TEST_MODE") else {
         return;
@@ -159,7 +159,7 @@ fn write_seal(bytes: &[u8]) -> [u8; 32] {
     bytes.last_chunk().copied().expect("stored SHA-256")
 }
 
-#[test]
+#[test] // Wri 2, Opn 1
 fn both_oracles_across_process_exits_and_real_lock() {
     for (name, wanted) in [("present", PRESENT.2), ("absent", ABSENT.2)] {
         let folder = Folder::new(name);
@@ -186,7 +186,7 @@ fn both_oracles_across_process_exits_and_real_lock() {
     }
 }
 
-#[test]
+#[test] // Snp 3, Wri 1
 fn another_ordinary_base_from_public_creation() {
     let folder = Folder::new("distinct");
     let path = folder.path();
@@ -215,7 +215,7 @@ fn another_ordinary_base_from_public_creation() {
     assert_eq!(read.roll[0].name, "Scriptwriter");
 }
 
-#[test]
+#[test] // Wri 6
 fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
     use crate::append::append_on;
     use crate::disk::Disk;
@@ -250,7 +250,7 @@ fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
     assert_eq!(fs::read(&path).expect("surviving bytes"), PRESENT.2);
 }
 
-#[test]
+#[test] // Opn 1
 fn reader_and_competing_append_while_public_writer_is_admitted() {
     use crate::append::append_on;
     use crate::disk::{Disk, LocalDisk};
@@ -282,7 +282,7 @@ fn reader_and_competing_append_while_public_writer_is_admitted() {
     child("read", &path, "present");
 }
 
-#[test]
+#[test] // Dmg 1
 fn recovered_header_still_requires_consent_before_a_title_change() {
     let folder = Folder::new("header-consent");
     let path = folder.path();
@@ -295,7 +295,7 @@ fn recovered_header_still_requires_consent_before_a_title_change() {
 }
 
 /// Ast 2, Opn 8, Dmg 5 row 2 (owner ruling 2026-12-13). A missing asset is informational.
-#[test]
+#[test] // Ast 2, Opn 8
 fn missing_picture_alone_keeps_the_starting_file_boundary() -> Result<(), &'static str> {
     let folder = Folder::new("missing-picture");
     let path = folder.path();
@@ -316,7 +316,7 @@ fn missing_picture_alone_keeps_the_starting_file_boundary() -> Result<(), &'stat
 }
 
 /// Opn 8, Dmg 1. A missing picture cannot hide independent damage in the same file.
-#[test]
+#[test] // Opn 8, Dmg 1
 fn missing_picture_and_a_cut_still_require_the_authors_word() {
     let folder = Folder::new("picture-and-cut");
     let path = folder.path();

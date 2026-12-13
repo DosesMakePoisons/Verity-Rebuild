@@ -33,7 +33,7 @@ fn own(title: &str) -> Own {
 fn stopped(report: &verity_record::Report, offset: u64, number: Option<u64>) {
     assert_eq!(report.first_unapplied, Some(Position { offset, number }));
 }
-#[test]
+#[test] // Opn 4, Opn 8
 fn base_faults_and_version_refusals_preserve_first_file_evidence() {
     let path = fixtures().join("atlas.bin");
     let base = checked(&path);
@@ -79,7 +79,7 @@ const TITLE_CASES: [TitleCase; 3] = [
         "89c7a1d77f0b3cf836a6005b54c8226b535007d6cfb3838c3f67ceba47738450",
     ),
 ];
-#[test]
+#[test] // Opn 6, Rec 4
 fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
     for (name, title, time, end, seal) in TITLE_CASES {
         let path = fixtures().join(name);
@@ -124,7 +124,7 @@ fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
         );
     }
 }
-#[test]
+#[test] // Rec 4, Opn 6
 fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     let view = checked(&fixtures().join("earlier-mismatch-and-successor.bin"));
     let report = &view.report;
@@ -166,7 +166,7 @@ fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     );
     assert!(view.last_change.is_none() && view.unsupported.is_none());
 }
-#[test]
+#[test] // Fil 4, Opn 5
 fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
     for (name, offset, count, head, title) in [
         ("interrupted-body.verity", 1337_u64, 55, 2, "Atlas"),
@@ -212,7 +212,7 @@ fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
         assert!(view.unsupported.is_none());
     }
 }
-#[test]
+#[test] // Opn 5, Opn 11
 fn two_writes_fail_together_and_later_parts_still_join() {
     let view = checked(&fixtures().join("atomic-misfit.verity"));
     let report = &view.report;
@@ -231,7 +231,7 @@ fn two_writes_fail_together_and_later_parts_still_join() {
         ("does_not_fit", 1726, Some(3), Some(5))
     );
 }
-#[test]
+#[test] // Opn 5, Opn 8
 fn wrong_predecessor_is_a_zero_byte_break_before_record_three() {
     let view = checked(&fixtures().join("wrong-predecessor.bin"));
     let report = &view.report;
@@ -249,7 +249,7 @@ fn wrong_predecessor_is_a_zero_byte_break_before_record_three() {
     assert_eq!(view.document, expected("Atlas"));
     assert!(view.unsupported.is_none() && view.last_change.is_none());
 }
-#[test]
+#[test] // Ast 2
 fn asset_reader_uses_the_original_handle_after_the_path_changes() {
     let dir = Folder::new("journal-asset");
     let path = dir.path();
@@ -290,7 +290,7 @@ fn title_part(actor: i64, worked: Vec<FieldValue>, title: &str) -> Vec<u8> {
     ]));
     part(2, &body, fingerprint(&body))
 }
-#[test]
+#[test] // Opn 11
 fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
     let name = Group(vec![Whole(0), Nothing]);
     let sentinel = Group(vec![Whole(0), Whole(0)]);
@@ -348,7 +348,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
         }
     }
 }
-#[test]
+#[test] // Opn 4
 fn newer_form_after_stopped_application_refuses_the_whole_open() {
     let dir = Folder::new("journal-newer");
     let mut bytes = fs::read(fixtures().join("atomic-misfit.verity")).expect("unsupported group");
@@ -370,7 +370,7 @@ fn newer_form_after_stopped_application_refuses_the_whole_open() {
     assert_eq!(report.state_at.expect("prior state").number, 3);
     assert_eq!(fs::read(path).expect("unchanged"), bytes);
 }
-#[test]
+#[test] // Opn 8, Gen 3
 fn captured_read_error_preserves_system_words_and_the_last_checked_state() {
     use super::read_disk::ReadDisk;
     let path = fixtures().join("complete-append.verity");

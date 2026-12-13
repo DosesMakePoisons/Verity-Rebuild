@@ -41,7 +41,7 @@ fn check(edit: TitleEdit, expected: &str) {
     assert_eq!(bytes, if tag == "accepted" { PRESENT.2 } else { ATLAS });
 }
 
-#[test]
+#[test] // Add 4
 fn metadata_limits_preserve_the_file_at_the_exact_boundary() {
     for (count, expected) in [(63, "metadata"), (64, "metadata"), (65, "given_items")] {
         let mut request = edit(PRESENT.0, PRESENT.1);
@@ -64,14 +64,14 @@ fn metadata_limits_preserve_the_file_at_the_exact_boundary() {
     }
 }
 
-#[test]
+#[test] // Rec 7
 fn ordinary_append_accepts_record_three() {
     // Ruling 9 and section 7 defer journal_full until later snapshots are supported.
     // The pilot always writes number 3. The fixed refusal is checked in refusals.rs.
     check(edit(PRESENT.0, PRESENT.1), "accepted");
 }
 
-#[test]
+#[test] // Add 5
 fn explicit_list_names_are_resolved_before_the_metadata_boundary() {
     for (id, number, expected) in [
         (Identity::PROJECT, 1, "accepted"),
@@ -89,7 +89,7 @@ fn explicit_list_names_are_resolved_before_the_metadata_boundary() {
     }
 }
 
-#[test]
+#[test] // Add 4
 fn given_item_that_fits_reaches_the_metadata_boundary() {
     // Ruling 9 removes the artificial ceiling. record_limits.rs exercises the real one.
     for label in ["x", "input"] {
@@ -99,7 +99,7 @@ fn given_item_that_fits_reaches_the_metadata_boundary() {
     }
 }
 
-#[test]
+#[test] // Snp 4
 fn snp_4_counts_the_whole_part_at_the_snapshot_interval() {
     // The frozen change part is 389 bytes. The given item costs 28 plus its data.
     for (size, expected) in [(65_118, "metadata"), (65_119, "checkpoint")] {

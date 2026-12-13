@@ -93,7 +93,7 @@ fn run_child(folder: &Path) -> io::Result<()> {
     outcome
 }
 
-#[test]
+#[test] // Opn 2
 fn one_byte_inspection_finishes_at_captured_eof() -> io::Result<()> {
     if let Some(folder) = env::var_os(CHILD_FOLDER) {
         return check_single_byte(Path::new(&folder));

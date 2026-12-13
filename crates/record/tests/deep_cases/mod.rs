@@ -58,7 +58,7 @@ fn occupied_deep_folder_survives_a_second_claim() {
     assert_eq!(fs::read(sentinel).expect("first directory"), b"first");
 }
 
-#[test]
+#[test] // Sea 4, Ast 2
 fn file_asset_reader_matches_independent_block_and_padding_vectors() {
     let mut view = inspect("boundary-assets");
     for length in [0_usize, 55, 56, 63, 64, 65, 8191, 8192, 8193, 16384, 16433] {
@@ -71,7 +71,7 @@ fn file_asset_reader_matches_independent_block_and_padding_vectors() {
         assert_eq!(recovered, bytes, "length {length}");
     }
 }
-#[test]
+#[test] // Ast 2, Opn 8
 fn asset_evidence_deduplicates_per_fingerprint_and_preserves_distinct_losses() {
     let mut payload: Vec<u8> = (0..=255).collect();
     payload.extend_from_slice(b"\0\xff\x89VERITY\n");
@@ -116,7 +116,7 @@ fn asset_evidence_deduplicates_per_fingerprint_and_preserves_distinct_losses() {
         );
     }
 }
-#[test]
+#[test] // Gen 3, Opn 8
 fn filed_reports_preserve_error_extent_and_contract_sentence() {
     let read = failed("no-such-fixture");
     assert_eq!(read.refusal.sentence, "That file could not be read.");
@@ -178,7 +178,7 @@ fn filed_reports_preserve_error_extent_and_contract_sentence() {
         assert_eq!(inspect(case).report.findings[0].refusal.sentence, message);
     }
 }
-#[test]
+#[test] // Snp 3, Opn 7
 fn entry_checks_preserve_timestamp_and_reject_bad_actor_reason_or_roll() {
     assert_eq!(inspect("atlas").snapshot_time, Some(1_796_904_000));
     assert!(
@@ -220,7 +220,7 @@ fn entry_checks_preserve_timestamp_and_reject_bad_actor_reason_or_roll() {
         assert_eq!(r.last_joined.expect(case).number, 1, "{case}");
     }
 }
-#[test]
+#[test] // Fil 4, Opn 4
 fn framing_and_versions_are_decided_from_the_verified_prefix() {
     for case in ["layout-seven", "layout-exact-prefix"] {
         let failure = failed(case);
@@ -269,7 +269,7 @@ fn framing_and_versions_are_decided_from_the_verified_prefix() {
     assert_eq!(mark.report.findings[0].refusal.name, "unsound_run");
     assert_eq!(mark.report.verified_end, 1337);
 }
-#[test]
+#[test] // Snp 3
 fn all_actor_kinds_and_nondefault_formats_reopen() {
     let dir = Folder::new("actors");
     let kinds = [
@@ -295,7 +295,7 @@ fn all_actor_kinds_and_nondefault_formats_reopen() {
         assert_eq!(view.roll[0].kind, kind);
     }
 }
-#[test]
+#[test] // Rec 3, Fil 5
 fn malformed_nested_write_ends_physical_verification_at_the_snapshot() {
     let view = inspect("malformed-nested-write");
     assert_eq!(view.coverage, Coverage::Prefix);

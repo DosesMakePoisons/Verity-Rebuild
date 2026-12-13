@@ -7,7 +7,7 @@
 use std::path::Path;
 use verity_record::open_file;
 
-#[test]
+#[test] // Rec 3, Fil 5
 fn an_empty_list_instead_of_a_write_does_not_extend_the_verified_chain() {
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/malformed-shallow-write.bin");

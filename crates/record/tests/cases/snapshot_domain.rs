@@ -96,7 +96,7 @@ fn check_physical_stop(number: i64, facts: &Fixture, rows: &[FieldValue], path: 
         )
     );
 }
-#[test]
+#[test] // Sea 9, Opn 7
 fn reason_actor_kind_and_name_domains_precede_snapshot_use() {
     let folder = Folder::new("snapshot-domain");
     let path = folder.path();
@@ -146,7 +146,7 @@ fn reason_actor_kind_and_name_domains_precede_snapshot_use() {
         }
     }
 }
-#[test]
+#[test] // Opn 7
 fn legal_wire_values_reach_contextual_checks() {
     let folder = Folder::new("snapshot-context");
     let path = folder.path();
@@ -201,7 +201,7 @@ fn legal_wire_values_reach_contextual_checks() {
     }
 }
 
-#[test]
+#[test] // Sea 9
 fn native_counter_must_fit_the_file_before_document_validation() {
     let folder = Folder::new("native-counter");
     let path = folder.path();

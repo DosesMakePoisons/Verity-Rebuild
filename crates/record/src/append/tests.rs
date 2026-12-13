@@ -2,7 +2,7 @@
 //! Used by: the Record library test target.
 use super::{InTheWay, RecordRefusal, change_size, check_snapshot};
 
-#[test]
+#[test] // Rec 8
 fn change_reserves_exactly_seventeen_bytes_for_undo() {
     assert_eq!(change_size(Some(1_073_741_807)), Ok(1_073_741_807));
     for size in [Some(1_073_741_808), Some(u64::MAX), None] {
@@ -16,7 +16,7 @@ fn change_reserves_exactly_seventeen_bytes_for_undo() {
     }
 }
 
-#[test]
+#[test] // Rec 8
 fn snapshot_admits_the_full_limit_without_an_undo_reservation() {
     assert_eq!(check_snapshot(Some(1_073_741_823)), Ok(()));
     assert_eq!(check_snapshot(Some(1_073_741_824)), Ok(()));

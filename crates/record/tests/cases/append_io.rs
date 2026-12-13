@@ -10,7 +10,7 @@ use crate::disk::{Disk, LocalDisk, write_bytes};
 use std::fs;
 use std::io::Write;
 
-#[test]
+#[test] // Wri 6
 fn reopened_file_must_match_both_device_and_inode() {
     let original = (17, 43);
     verify_file_identity(original, original).expect("same device and inode");
@@ -40,7 +40,7 @@ impl Write for InterruptOnce {
     }
 }
 
-#[test]
+#[test] // Wri 1
 fn interrupted_write_retries_the_unwritten_bytes() {
     let mut output = InterruptOnce {
         attempted: false,
@@ -53,7 +53,7 @@ fn interrupted_write_retries_the_unwritten_bytes() {
     assert_eq!(output.result, bytes);
 }
 
-#[test]
+#[test] // Wri 1
 fn zero_write_does_not_claim_any_more_bytes() {
     let mut count = 2;
     let error = write_bytes(b"part", &mut count, |_| Ok(0)).expect_err("no progress");
@@ -91,7 +91,7 @@ fn checked(path: &Path) -> Box<CheckedState> {
     crate::append::split(crate::open_file(path).expect("checked ordinary file")).1
 }
 
-#[test]
+#[test] // Wri 6
 fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
     let fixture = fixture_folder(
         "identity",
@@ -118,7 +118,7 @@ fn fresh_recovery_rejects_a_different_project_or_starting_snapshot() {
     );
 }
 
-#[test]
+#[test] // Wri 6
 fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
     let fixture = fixture_folder("tail", b"baseother");
     let mut file = open_locked(&fixture.path()).expect("claim");
@@ -136,7 +136,7 @@ fn rollback_preserves_an_unowned_tail_even_when_its_length_matches() {
     }
 }
 
-#[test]
+#[test] // Opn 1
 fn windows_lock_violation_is_a_conflict() {
     assert!(super::is_lock_conflict(&io::Error::from_raw_os_error(33)));
     assert!(!super::is_lock_conflict(&io::Error::from_raw_os_error(34)));
@@ -157,7 +157,7 @@ fn sea_2_accepts_sixteen_nested_lists_and_rejects_seventeen() {
 }
 
 #[cfg(any(windows, unix))]
-#[test]
+#[test] // Wri 1
 fn disk_reports_a_failed_finish() {
     #[cfg(windows)]
     let fixture = fixture_folder("finish", b"read only");

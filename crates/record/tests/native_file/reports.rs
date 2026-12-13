@@ -25,7 +25,7 @@ fn finding<'a>(report: &'a Report, name: &str, offset: u64, count: u64) -> io::R
         .ok_or_else(|| Error::other(format!("Missing {name} at {offset} spanning {count} bytes")))
 }
 
-#[test]
+#[test] // Opn 2, Opn 8
 fn truncated_snapshot_preserves_the_actor_record_and_reports_unreadable_bytes() -> io::Result<()> {
     with_fixture("cut-head", |path| {
         let failure = refused(open_file(path))?;
@@ -57,7 +57,7 @@ fn truncated_snapshot_preserves_the_actor_record_and_reports_unreadable_bytes() 
     })
 }
 
-#[test]
+#[test] // Opn 5, Opn 8
 fn broken_record_reports_its_position_and_the_previous_checked_state() -> io::Result<()> {
     let expected = Document::new(atlas_start()?)
         .map_err(unexpected)?
@@ -143,7 +143,7 @@ fn assert_document_findings(
     Ok(())
 }
 
-#[test]
+#[test] // Opn 7
 fn first_snapshot_retains_its_ordered_document_findings() -> io::Result<()> {
     for (name, offset, count, expected) in [
         (

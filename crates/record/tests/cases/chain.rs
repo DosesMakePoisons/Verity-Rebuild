@@ -34,7 +34,7 @@ fn edit(number: i64, prefix: &[u8], before: &str, after: &str) -> Vec<u8> {
     part(2, &body, fingerprint(&body))
 }
 
-#[test]
+#[test] // Opn 5
 fn a_repeated_number_and_a_lower_number_do_not_strand_the_next_edit() {
     let folder = Folder::new("skip-then-edit");
     let path = folder.path();
@@ -68,7 +68,7 @@ fn a_repeated_number_and_a_lower_number_do_not_strand_the_next_edit() {
     }
 }
 
-#[test]
+#[test] // Opn 5
 fn an_edit_joined_only_to_a_skipped_seal_is_a_break() {
     let folder = Folder::new("wrong-seal-after-skip");
     let path = folder.path();
@@ -92,7 +92,7 @@ fn an_edit_joined_only_to_a_skipped_seal_is_a_break() {
     }
 }
 
-#[test]
+#[test] // Opn 8
 fn pending_gaps_and_skipped_records_share_the_next_in_turn_neighbor() {
     let folder = Folder::new("two-skipped");
     let path = folder.path();

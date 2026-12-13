@@ -70,7 +70,7 @@ fn with_reads(worked: Vec<FieldValue>) -> Vec<u8> {
         List(worked),
     )
 }
-#[test]
+#[test] // Rec 2
 fn worked_from_positive_list_sentinel_and_thing() {
     let name = |id, slot| Group(vec![Whole(id), slot]);
     check_joined(
@@ -106,7 +106,7 @@ fn splice(owner: i64, slot: i64, place: i64, new: FieldValue) -> FieldValue {
         List(vec![new]),
     ])
 }
-#[test]
+#[test] // Rec 3
 fn splice_owner_places_and_items_have_separate_shapes() {
     let reading = Group(vec![Whole(7), Nothing]);
     check_joined(
@@ -138,7 +138,7 @@ fn asset_own(label: &str) -> FieldValue {
         empty(),
     ])
 }
-#[test]
+#[test] // Rec 3
 fn own_requires_one_kind_and_both_typed_sides() {
     let own = |id, earlier, new| Group(vec![Whole(3), Whole(id), earlier, new]);
     check_joined(
@@ -179,7 +179,7 @@ fn snapshot(actors: FieldValue, counter: i64, rows: Vec<FieldValue>) -> Vec<u8> 
         empty(),
     )
 }
-#[test]
+#[test] // Snp 1, Sea 9
 fn snapshot_counter_row_and_actor_have_distinct_wire_shapes() {
     let actor = List(vec![Group(vec![Whole(1), Whole(1), Text("Ada".into())])]);
     let row = Group(vec![Whole(7), Whole(5), asset_own("scan"), empty()]);
@@ -206,7 +206,7 @@ fn snapshot_counter_row_and_actor_have_distinct_wire_shapes() {
         vec![row],
     ));
 }
-#[test]
+#[test] // Rol 2, Rol 3
 fn added_actor_and_rename_check_each_field() {
     let roll = |id, kind, earlier, new| {
         third(
@@ -251,7 +251,7 @@ fn fourth_undo(first_edit: &[u8], target: i64) -> Vec<u8> {
     ]));
     part(2, &body, fingerprint(&body))
 }
-#[test]
+#[test] // Sea 9
 fn undo_target_is_positive_and_strictly_before_its_record() {
     let edit = edit_record(1);
     let folder = Folder::new("undo-domain");

@@ -47,7 +47,7 @@ impl Read for Reader<'_> {
     }
 }
 
-#[test]
+#[test] // Ast 2
 fn asset_read_failure_keeps_the_inspection_and_allows_retry() {
     use super::{ATLAS, Folder, InTheWay, fingerprint, open_file, part};
     let folder = Folder::new("asset-read");

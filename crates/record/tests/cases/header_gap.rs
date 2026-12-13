@@ -12,14 +12,14 @@ fn missing_header(findings: &[FileFinding]) -> bool {
         .iter()
         .any(|f| f.refusal.name == "header_unsound" && f.offset == 0 && f.byte_count == 0)
 }
-#[test]
+#[test] // Opn 3
 fn missing_header_with_no_project_supplies_evidence_on_the_refusal() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/opaque-only.bin");
     let error = open_file(&path).expect_err("no project supported by this file");
     assert_eq!(error.refusal.name, "not_a_save");
     assert!(missing_header(&error.report.expect("report").findings));
 }
-#[test]
+#[test] // Opn 3
 fn deriving_the_project_from_the_first_roll_preserves_the_missing_header_finding() {
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/roll-snapshot-no-header.bin");

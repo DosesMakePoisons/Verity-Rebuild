@@ -120,7 +120,7 @@ fn check(path: &Path, base: &[u8], record: Record, outcome: &Disposition) {
     }
 }
 
-#[test]
+#[test] // Add 4, Opn 11
 fn journal_metadata_limits_distinguish_invalid_records_from_intact_metadata() {
     let dir = Folder::new("journal-metadata");
     let item = |index: usize| Group(vec![Text(index.to_string()), Bytes(vec![])]);
@@ -179,7 +179,7 @@ fn journal_metadata_limits_distinguish_invalid_records_from_intact_metadata() {
     );
 }
 
-#[test]
+#[test] // Opn 11
 fn journal_roll_and_snapshot_actor_rules_precede_the_replay_boundary() {
     let dir = Folder::new("journal-actors");
     let rename = Text("Previous".into());
@@ -237,7 +237,7 @@ fn atlas_copy() -> Vec<u8> {
     [&ATLAS[..379], &snapshot].concat()
 }
 
-#[test]
+#[test] // Snp 3, Wri 7
 fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() {
     let dir = Folder::new("ordinary-evidence");
     let path = dir.path();
@@ -267,7 +267,7 @@ fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() {
     }
 }
 
-#[test]
+#[test] // Add 4
 fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() {
     let dir = Folder::new("diagnostic-priority");
     let interrupted = [ATLAS, &[0x89]].concat();

@@ -94,7 +94,7 @@ fn project_own(title: &str) -> FieldValue {
     ])
 }
 
-#[test]
+#[test] // Opn 8
 fn a_gap_names_the_record_immediately_after_it_even_when_another_follows() {
     let dir = Folder::new("number-gap");
     let mut file = File::atlas();
@@ -155,7 +155,7 @@ fn inspect_after(prefix: &File, tail: FieldValue, boundary_kind: u8) {
     assert_eq!(fs::read(dir.path()).expect("unchanged input"), file.bytes);
 }
 
-#[test]
+#[test] // Rec 3, Opn 5
 fn own_and_list_shapes_join_after_a_given_item() {
     let prefix = File::given();
     for tail in [
@@ -168,7 +168,7 @@ fn own_and_list_shapes_join_after_a_given_item() {
     }
 }
 
-#[test]
+#[test] // Rec 3, Opn 5
 fn allocated_shapes_join_after_whole_rows_and_snapshots() {
     let mut rows = document_fields(&Document::new(start()).expect("base")).rows;
     let Group(docket) = &mut rows[1] else {
@@ -196,7 +196,7 @@ fn allocated_shapes_join_after_whole_rows_and_snapshots() {
     }
 }
 
-#[test]
+#[test] // Opn 5
 fn contradictory_later_declarations_do_not_change_physical_joins() {
     let mut prefix = File::given();
     let project_row = |id| {
@@ -217,7 +217,7 @@ fn contradictory_later_declarations_do_not_change_physical_joins() {
     inspect_tail(&prefix, own(7, page_own(8), page_own(9)));
 }
 
-#[test]
+#[test] // Opn 5
 fn agreeing_later_declarations_do_not_change_physical_joins() {
     let mut prefix = File::given();
     prefix.append(3, vec![], vec![List(vec![whole(1, page(7))])]);
@@ -226,7 +226,7 @@ fn agreeing_later_declarations_do_not_change_physical_joins() {
     inspect_tail(&prefix, own(7, project_own("A"), project_own("B")));
 }
 
-#[test]
+#[test] // Rec 3
 fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
     let item = |id| Group(vec![Whole(id), Nothing]);
     let location = verity_record::InTheWay::Field {
@@ -278,7 +278,7 @@ fn reading_order_splices_distinguish_two_empty_and_two_populated_runs() {
     }
 }
 
-#[test]
+#[test] // Opn 5
 fn an_unsupported_undo_does_not_change_physical_joins() {
     let mut prefix = File::atlas();
     prefix.append(4, vec![], vec![Whole(2), List(vec![whole(1, page(7))])]);
@@ -286,7 +286,7 @@ fn an_unsupported_undo_does_not_change_physical_joins() {
     inspect_after(&prefix, own(7, project_own("A"), project_own("B")), 4);
 }
 
-#[test]
+#[test] // Opn 5
 fn a_joined_declaration_after_a_semantic_failure_can_prove_a_later_write() {
     let mut file = File::atlas();
     file.append(3, vec![], vec![List(vec![whole(1, page(3))])]);
@@ -316,7 +316,7 @@ fn a_joined_declaration_after_a_semantic_failure_can_prove_a_later_write() {
     assert_eq!(fs::read(dir.path()).expect("unchanged file"), file.bytes);
 }
 
-#[test]
+#[test] // Opn 5
 fn a_rejected_group_does_not_install_its_trial_kind() {
     let mut file = File::atlas();
     file.append(3, vec![], vec![List(vec![whole(1, page(3))])]);
@@ -342,7 +342,7 @@ fn a_rejected_group_does_not_install_its_trial_kind() {
     assert_eq!(fs::read(dir.path()).expect("unchanged file"), file.bytes);
 }
 
-#[test]
+#[test] // Rec 3
 fn rec_3_unproved_owner_still_admits_reading_order_items() {
     let write = splice(77, 2, Group(vec![Whole(3), Nothing]));
     inspect_tail(&File::given(), write);

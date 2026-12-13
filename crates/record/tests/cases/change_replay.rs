@@ -129,7 +129,7 @@ fn splice(place: i64, from: &[i64], to: &[i64]) -> FieldValue {
     ])
 }
 
-#[test]
+#[test] // Rec 11, Opn 11
 fn unordered_allocations_spliced_and_retired_do_not_free_their_numbers() {
     let pair = change(
         ATLAS,
@@ -163,7 +163,7 @@ fn unordered_allocations_spliced_and_retired_do_not_free_their_numbers() {
     }
 }
 
-#[test]
+#[test] // Rec 5, Opn 11
 fn touching_edits_empty_effect_and_repeated_fresh_identity_stop_atomically() {
     let edited = own(0, title("Atlas"), title("Revised"));
     let remove = Group(vec![Whole(2), row(3, 4, page(6_000_000))]);
@@ -204,7 +204,7 @@ fn touching_edits_empty_effect_and_repeated_fresh_identity_stop_atomically() {
     read(&successive, (3, 4, 4), Some("not_by_the_rules"));
 }
 
-#[test]
+#[test] // Rec 4, Opn 11
 fn source_evidence_and_a_late_write_failure_preserve_the_starting_state() {
     let writes = vec![
         made(3),
@@ -244,7 +244,7 @@ fn source_evidence_and_a_late_write_failure_preserve_the_starting_state() {
     assert_eq!(view.document, read(&data, (3, 3, 3), None).document);
 }
 
-#[test]
+#[test] // Rec 3, Rec 4
 fn duplicate_names_bad_types_and_empty_unknown_owners_are_distinguished() {
     let source = Group(vec![Whole(2), Nothing]);
     let rename = own(0, title("Atlas"), title("Other"));
@@ -279,7 +279,7 @@ fn duplicate_names_bad_types_and_empty_unknown_owners_are_distinguished() {
     read(&mixed, (2, 2, 2), Some("unsound_run"));
 }
 
-#[test]
+#[test] // Add 4, Add 5
 fn saved_metadata_obeys_given_limits_and_worked_from_reductions() {
     let rename = own(0, title("Atlas"), title("Revised"));
     let item = |name: &str| Group(vec![Text(name.into()), Bytes(vec![])]);
@@ -345,7 +345,7 @@ fn check_asset_updates(base: &[u8], data: &[u8], payload: &[u8]) {
     read(&fresh_rebind, (2, 3, 2), Some("not_by_the_rules"));
 }
 
-#[test]
+#[test] // Opn 11
 fn binding_changes_are_checked_on_the_published_revision() {
     let original = |hidden| padded(Whole(3), Whole(hidden));
     let format = |reference| padded(reference, Whole(2));

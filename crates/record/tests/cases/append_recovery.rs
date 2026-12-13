@@ -57,7 +57,7 @@ impl Disk for ShortWrites {
     }
 }
 
-#[test]
+#[test] // Opn 1
 fn missing_path_preserves_system_error_before_judgment() {
     let folder = Folder::new("missing-writer-target");
     let path = folder.path();
@@ -68,7 +68,7 @@ fn missing_path_preserves_system_error_before_judgment() {
     assert!(failure.state.is_none());
 }
 
-#[test]
+#[test] // Wri 7
 fn changed_tail_is_preserved_before_commit() {
     let folder = Folder::new("writer-new-tail");
     let path = folder.path();
@@ -87,7 +87,7 @@ fn changed_tail_is_preserved_before_commit() {
     );
 }
 
-#[test]
+#[test] // Add 2
 fn rejected_title_identifies_the_failed_command_and_preserves_the_file() {
     let folder = Folder::new("invalid-title");
     let path = folder.path();
@@ -106,7 +106,7 @@ fn rejected_title_identifies_the_failed_command_and_preserves_the_file() {
     assert_eq!(fs::read(path).expect("retained project"), ATLAS);
 }
 
-#[test]
+#[test] // Wri 6
 fn successful_rollback_after_a_short_write_preserves_the_original() {
     let folder = Folder::new("owned-tail");
     let path = folder.path();
@@ -132,7 +132,7 @@ fn successful_rollback_after_a_short_write_preserves_the_original() {
     assert_eq!(fs::read(path).expect("base restored"), ATLAS);
 }
 
-#[test]
+#[test] // Wri 6
 fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
     for (rollback, extent, wording) in [
         (
@@ -166,7 +166,7 @@ fn uncertain_warning_distinguishes_a_torn_tail_from_the_clean_prior_state() {
     }
 }
 
-#[test]
+#[test] // Wri 6
 fn failed_recovery_keeps_all_three_errors_and_the_prior_state() {
     check_recovery(true, ("recovery_open", "reopen failed"));
 }

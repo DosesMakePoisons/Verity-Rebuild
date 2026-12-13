@@ -1,6 +1,6 @@
 //! Checked seven-kind state and read-to-EOF asset lookup (Cop 2, Ast 1–3, Opn 7).
 
-#[test]
+#[test] // Ast 2
 fn verified_asset_stream_detects_changes_after_lookup() -> io::Result<()> {
     use crate::cases::{ATLAS, Folder, part};
     use std::{
@@ -88,7 +88,7 @@ fn read_asset(file: &mut Inspection, fingerprint: &str) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
-#[test]
+#[test] // Ast 2
 fn corrupt_latest_copy_falls_back_to_the_complete_earlier_payload() -> io::Result<()> {
     with_fixture("copy-fallback", |path| {
         let mut file = checked(path)?;
@@ -103,7 +103,7 @@ fn corrupt_latest_copy_falls_back_to_the_complete_earlier_payload() -> io::Resul
     })
 }
 
-#[test]
+#[test] // Ast 3
 fn unreferenced_original_remains_available_to_the_caller() -> io::Result<()> {
     with_fixture("copy-unreferenced", |path| {
         let mut file = checked(path)?;
@@ -127,7 +127,7 @@ fn has_missing_finding(report: &Report, fingerprint: [u8; 32]) -> bool {
     })
 }
 
-#[test]
+#[test] // Ast 2, Opn 8
 fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Result<()> {
     super::support::with_target("ordered-lookup", |path| {
         let bytes = [
@@ -163,7 +163,7 @@ fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Resul
     })
 }
 
-#[test]
+#[test] // Ast 2, Gen 3
 fn absent_or_unverifiable_asset_reports_the_requested_fingerprint() -> io::Result<()> {
     let fingerprint = digest(ORIGINAL)?;
     for (name, length, missing_at_open) in [

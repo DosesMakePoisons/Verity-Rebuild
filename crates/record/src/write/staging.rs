@@ -139,7 +139,7 @@ impl Cleanup {
 }
 
 #[cfg(all(test, any(windows, target_os = "linux")))]
-#[test]
+#[test] // Wri 3
 fn publication_uses_the_named_parent_or_current_directory() {
     for (target, parent) in [("atlas.verity", "."), ("book/atlas.verity", "book")] {
         assert_eq!(
@@ -177,7 +177,7 @@ fn claim(target: &Path, options: &std::fs::OpenOptions) -> io::Result<Temporary>
 }
 
 #[cfg(all(windows, test))]
-#[test]
+#[test] // Wri 4
 #[allow(
     clippy::expect_used,
     reason = "Each Windows ownership check must fail its case."

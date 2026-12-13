@@ -210,7 +210,7 @@ fn row(member: RecordRefusal) -> usize {
     }
 }
 
-#[test]
+#[test] // Gen 3
 fn fixed_names_and_sentences() {
     for (index, &(member, name, sentence)) in ROWS.iter().enumerate() {
         assert_eq!(row(member), index, "{member:?}");
@@ -286,7 +286,7 @@ fn the_first_record_must_be_a_roll() {
 }
 
 // Opn 2 and 8 require the next record number even across an opaque part.
-#[test]
+#[test] // Opn 8
 fn the_missing_header_names_the_roll_after_an_opaque_part() {
     use super::{ATLAS, Folder, fingerprint, fs, open_file, part};
     let folder = Folder::new("opaque-before-roll");

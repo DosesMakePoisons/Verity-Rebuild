@@ -105,7 +105,7 @@ fn a_megabyte_of_marker_first_bytes_is_one_unsound_run() {
     ));
 }
 
-#[test]
+#[test] // Opn 2
 fn a_sound_part_is_found_where_its_marker_lies_across_two_reads() {
     // The scan reads 8,192 bytes at a time from the byte after the run's first. A part is
     // placed at each of the eleven places around the end of the first read, so its
@@ -127,7 +127,7 @@ fn a_sound_part_is_found_where_its_marker_lies_across_two_reads() {
     );
 }
 
-#[test]
+#[test] // Wri 4
 fn a_rejected_name_cannot_leave_a_temporary_file() {
     let folder = Folder::new("invalid-name");
     let target = folder.0.join("invalid\0name");
@@ -144,7 +144,7 @@ fn a_rejected_name_cannot_leave_a_temporary_file() {
     assert_eq!(fs::read_dir(&folder.0).expect("no leftover").count(), 0);
 }
 
-#[test]
+#[test] // Wri 3
 fn invalid_name_is_rejected_before_staging() {
     use crate::write::{NewProject, create_on, staging::Temporary};
     struct NoStaging;

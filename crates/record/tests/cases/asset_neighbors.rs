@@ -75,13 +75,13 @@ fn check_change(bytes: &[u8], expected: &FileFinding) {
     assert_eq!(fs::read(&path).expect("unchanged input"), bytes);
 }
 
-#[test]
+#[test] // Ast 2, Opn 8
 fn absent_payload_at_eof_names_the_last_record_at_open_and_lookup() {
     let bytes = with_asset_row();
     check_change(&bytes, &missing(bytes.len(), 0, (Some(3), None)));
 }
 
-#[test]
+#[test] // Ast 2, Opn 8
 fn corrupt_payload_uses_the_records_on_either_side_of_the_asset_run() {
     let history = with_asset_row();
     let corrupt = corrupt_copy();
@@ -98,7 +98,7 @@ fn corrupt_payload_uses_the_records_on_either_side_of_the_asset_run() {
     }
 }
 
-#[test]
+#[test] // Ast 2
 fn only_the_latest_corrupt_extent_is_reported_when_all_copies_fail() {
     let history = with_asset_row();
     let (header, records) = history.split_at(132);
@@ -111,7 +111,7 @@ fn only_the_latest_corrupt_extent_is_reported_when_all_copies_fail() {
     );
 }
 
-#[test]
+#[test] // Ast 2
 fn an_earlier_good_copy_prevents_a_missing_finding() {
     let history = with_asset_row();
     let (header, records) = history.split_at(132);
@@ -132,7 +132,7 @@ fn an_earlier_good_copy_prevents_a_missing_finding() {
     assert_eq!(fs::read(&path).expect("unchanged input"), bytes);
 }
 
-#[test]
+#[test] // Opn 8
 // Ruling 6: asset evidence includes both neighbors on every open.
 fn asset_lookup_reports_both_neighbors() {
     let dir = Folder::new("earlier-asset-reports");

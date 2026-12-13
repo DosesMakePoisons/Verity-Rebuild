@@ -53,7 +53,7 @@ fn check_row(result: Result<Report, RecordError>, name: &str, found: Option<i64>
     );
 }
 
-#[test]
+#[test] // Opn 4
 fn late_project_uses_earliest_matching_authenticated_version() {
     let folder = Folder::new("late-project");
     let path = folder.path();
@@ -105,7 +105,7 @@ fn late_project_uses_earliest_matching_authenticated_version() {
     }
 }
 
-#[test]
+#[test] // Sea 9, Opn 4
 fn every_authenticated_form_prefix_field_must_be_in_range() {
     let folder = Folder::new("form-domains");
     let path = folder.path();
@@ -149,7 +149,7 @@ fn check_form_evidence(result: Result<Report, RecordError>, valid: bool) {
     }
 }
 
-#[test]
+#[test] // Opn 3, Opn 4
 fn rescanning_foreign_version_keeps_the_reconstructed_header_seal() {
     let folder = Folder::new("rescan-predecessor");
     let path = folder.path();
@@ -178,7 +178,7 @@ fn rescanning_foreign_version_keeps_the_reconstructed_header_seal() {
     assert_eq!(fs::read(&path).expect("read-only open"), data);
 }
 
-#[test]
+#[test] // Opn 8
 fn non_records_end_ranges_but_allow_later_record_neighbors() {
     let folder = Folder::new("following-record");
     let path = folder.path();
@@ -338,7 +338,7 @@ fn a_gap_before_a_break_does_not_hide_the_break() {
 }
 
 /// Opn 8: a recovered revision can be shown, but damage still needs the author's word.
-#[test]
+#[test] // Dmg 1
 fn replay_after_a_gap_does_not_authorize_append() {
     use verity_record::{TitleEdit, append_title};
     let original = include_bytes!("../fixtures/complete-append.verity");

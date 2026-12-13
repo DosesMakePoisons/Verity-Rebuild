@@ -32,7 +32,7 @@ fn from_hex(spelling: &str) -> Vec<u8> {
         .collect()
 }
 
-#[test]
+#[test] // Sea 4
 fn sea_four_digest_padding_boundaries() {
     let cases = [
         (
@@ -70,7 +70,7 @@ fn sea_four_digest_padding_boundaries() {
     }
 }
 
-#[test]
+#[test] // Sea 10
 fn sea_ten_complete_record_body_and_one_bit_neighbor() {
     let body = from_hex(
         "
@@ -104,14 +104,14 @@ fn sea_ten_complete_record_body_and_one_bit_neighbor() {
     );
 }
 
-#[test]
+#[test] // Snp 1
 fn exports_an_independently_constructed_document() {
     let expected = fields();
     let doc = Document::open(typed()).expect("the frozen fixture is well formed");
     assert_eq!(document_fields(&doc), expected);
 }
 
-#[test]
+#[test] // Snp 1
 fn imports_all_supported_rows_and_retains_the_ceiling() {
     let expected = typed();
     let doc = open_document(fields()).expect("the frozen fixture is well formed");
@@ -127,7 +127,7 @@ fn extension() -> FieldValue {
     ])])
 }
 
-#[test]
+#[test] // Sea 2
 fn each_populated_unsupported_slot_is_located_before_projection() {
     let mut cases = vec![
         (0, 1, false, 4, extension()),
@@ -195,7 +195,7 @@ fn expect_malformed(v: DocumentFields, index: usize) {
     assert_eq!(error.refusal.cause, InTheWay::MalformedField { row: index });
 }
 
-#[test]
+#[test] // Sea 2, Sea 3
 fn malformed_item_shape_and_outside_typed_domains() {
     for (occurrence, lists, slot, bad_value) in [
         (0, false, 1, Whole(3)),
@@ -245,7 +245,7 @@ fn diagnoses(fields: DocumentFields) -> Vec<(&'static str, Vec<u64>)> {
     }
 }
 
-#[test]
+#[test] // Sea 9
 fn raw_counter_boundaries() {
     for (counter, bad_ids) in [(0, vec![0, 1, 2]), (1, vec![0, 2]), (TOP + 1, vec![0])] {
         let mut input = minimal();
@@ -275,7 +275,7 @@ fn raw_counter_boundaries() {
     }
 }
 
-#[test]
+#[test] // Opn 7
 fn diagnostics_survive_permutation_and_keep_every_duplicate() {
     let mut input = minimal();
     let docket = input.rows[1].clone();
@@ -312,7 +312,7 @@ fn diagnostics_survive_permutation_and_keep_every_duplicate() {
     assert_eq!(diagnoses(input), expected);
 }
 
-#[test]
+#[test] // Opn 7
 fn representable_broken_values_reach_document_together() {
     let before = open_document(fields()).expect("the frozen fixture is well formed");
     let previous = before.snapshot();
@@ -330,7 +330,7 @@ fn representable_broken_values_reach_document_together() {
 }
 
 /// Gen 3 (owner ruling 2026-12-13). No file is involved in a raw row refusal.
-#[test]
+#[test] // Gen 3
 fn an_empty_list_is_not_a_document_row() {
     expect_malformed(
         DocumentFields {

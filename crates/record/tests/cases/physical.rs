@@ -22,7 +22,7 @@ fn third(kind: i64, content: FieldValue, given: FieldValue, worked: FieldValue) 
 fn writes(items: Vec<FieldValue>) -> FieldValue {
     Group(vec![List(items)])
 }
-#[test]
+#[test] // Opn 3, Opn 8
 fn missing_header_reopens_joined_records_with_a_warning() {
     let dir = Folder::new("missing-header");
     let path = dir.path();
@@ -49,7 +49,7 @@ fn missing_header_reopens_joined_records_with_a_warning() {
     );
     assert_eq!(fs::read(&path).expect("unchanged"), records);
 }
-#[test]
+#[test] // Fil 3, Opn 2
 fn opaque_first_part_and_damaged_header_have_distinct_extents() {
     let dir = Folder::new("opaque-header");
     let path = dir.path();
@@ -99,7 +99,7 @@ fn check_unsound(tail: &[u8]) {
     );
     assert_eq!(fs::read(path).expect("unchanged"), bytes);
 }
-#[test]
+#[test] // Rec 3
 fn a_list_cannot_stand_for_a_write() {
     let tail = third(3, writes(vec![List(vec![])]), List(vec![]), List(vec![]));
     check_unsound(&tail);
@@ -117,7 +117,7 @@ fn a_list_cannot_stand_for_a_write() {
 fn malformed_write(write: FieldValue) -> Vec<u8> {
     third(3, writes(vec![write]), List(vec![]), List(vec![]))
 }
-#[test]
+#[test] // Rec 1, Opn 5
 fn later_records_check_content_before_joining() {
     let blank = || List(vec![]);
     let malformed = [
@@ -169,7 +169,7 @@ fn later_records_check_content_before_joining() {
     }
 }
 
-#[test]
+#[test] // Rec 3, Opn 5
 fn all_write_shapes_and_metadata_can_join_without_applying() {
     let blank = || List(vec![]);
     let row = Group(vec![
@@ -229,7 +229,7 @@ fn all_write_shapes_and_metadata_can_join_without_applying() {
 #[path = "grammar_edges.rs"]
 mod grammar_edges;
 
-#[test]
+#[test] // Fil 1
 fn fil_1_empty_opaque_part_fits_exactly_at_end_of_file() {
     let dir = Folder::new("empty-opaque");
     let mut file = ATLAS.to_vec();

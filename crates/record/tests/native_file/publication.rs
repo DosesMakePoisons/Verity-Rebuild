@@ -12,7 +12,7 @@ use super::expected::{
 use super::support::InTheWay;
 use super::support::{checked, digest, refused, unexpected, with_fixture, with_target};
 
-#[test]
+#[test] // Snp 3, Wri 3
 fn created_atlas_matches_the_frozen_file_and_opens_at_its_snapshot() -> io::Result<()> {
     with_target("create-atlas", |path| {
         let project = digest(ATLAS_PROJECT)?;
@@ -56,7 +56,7 @@ fn created_atlas_matches_the_frozen_file_and_opens_at_its_snapshot() -> io::Resu
     })
 }
 
-#[test]
+#[test] // Wri 3
 fn publication_preserves_existing_target_bytes() -> io::Result<()> {
     with_fixture("winning-sentinel", |path| {
         let failure = refused(create_new(
@@ -75,7 +75,7 @@ fn publication_preserves_existing_target_bytes() -> io::Result<()> {
     })
 }
 
-#[test]
+#[test] // Snp 3
 fn invalid_start_preserves_the_document_refusal_and_absent_target() -> io::Result<()> {
     with_target("invalid-start", |path| {
         let mut start = tidal_start()?;
@@ -106,7 +106,7 @@ fn invalid_start_preserves_the_document_refusal_and_absent_target() -> io::Resul
     })
 }
 
-#[test]
+#[test] // Opn 1, Gen 3
 fn missing_file_reports_the_system_cause() -> io::Result<()> {
     with_target("missing-source-path", |path| {
         let failure = refused(open_file(path))?;

@@ -65,7 +65,7 @@ fn interrupted_create(path: &Path, mut disk: impl Disk) -> verity_record::Record
     };
     create_on(&mut disk, path, input).expect_err("interrupted save")
 }
-#[test]
+#[test] // Wri 4, Wri 6
 fn a_failed_file_finish_is_rolled_back_before_publication() {
     let folder = Folder::new("rollback");
     let path = folder.path();
@@ -89,7 +89,7 @@ fn a_failed_file_finish_is_rolled_back_before_publication() {
         assert_eq!(fs::read_dir(&folder.0).expect("directory").count(), 0);
     }
 }
-#[test]
+#[test] // Wri 6
 fn a_failed_directory_finish_retains_verified_state_and_uncertainty() {
     let folder = Folder::new("directory");
     let path = folder.path();
@@ -115,7 +115,7 @@ fn a_failed_directory_finish_retains_verified_state_and_uncertainty() {
             .is_none()
     );
 }
-#[test]
+#[test] // Wri 3, Wri 6
 fn a_target_collision_preserves_the_winner_and_reports_unconfirmed_cleanup() {
     let folder = Folder::new("collision-cleanup");
     let path = folder.path();
@@ -142,7 +142,7 @@ fn a_target_collision_preserves_the_winner_and_reports_unconfirmed_cleanup() {
         .collect();
     assert!(leftovers.is_empty(), "the handle still closes on a fault");
 }
-#[test]
+#[test] // Wri 4
 fn interruption_leaves_only_the_complete_published_file() {
     let folder = Folder::new("link");
     let path = folder.path();
@@ -166,7 +166,7 @@ fn interruption_leaves_only_the_complete_published_file() {
         );
     }
 }
-#[test]
+#[test] // Opn 8
 fn a_read_error_inside_the_snapshot_reports_the_prior_chain() {
     let folder = Folder::new("read");
     let path = folder.path();
@@ -185,7 +185,7 @@ fn a_read_error_inside_the_snapshot_reports_the_prior_chain() {
     assert_eq!(fs::read(path).expect("read unchanged bytes"), ATLAS);
 }
 
-#[test]
+#[test] // Wri 6
 fn a_failed_link_with_confirmed_absence_finishes_cleanup() {
     let folder = Folder::new("failed-link");
     let failure = interrupted_create(
@@ -206,7 +206,7 @@ fn a_failed_link_with_confirmed_absence_finishes_cleanup() {
     );
 }
 
-#[test]
+#[test] // Wri 6
 fn an_unreadable_target_cannot_prove_rollback() {
     for present in [true, false] {
         let folder = Folder::new("unknown-link");
@@ -243,7 +243,7 @@ fn an_unreadable_target_cannot_prove_rollback() {
     }
 }
 
-#[test]
+#[test] // Wri 6
 fn uncertain_publication_never_certifies_a_reconstructed_header() {
     let folder = Folder::new("damaged-target");
     let path = folder.path();

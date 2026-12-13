@@ -7,7 +7,7 @@ use verity_record::{
     ActorKind, FieldGroup, FieldValue, InTheWay, create_new, document_fields, open_document,
 };
 
-#[test]
+#[test] // Wri 6
 fn uncertain_publication_preserves_an_existing_different_revision() {
     let dir = Folder::new("other-target");
     let path = dir.path();
@@ -36,7 +36,7 @@ fn uncertain_publication_preserves_an_existing_different_revision() {
     assert!(warning.contains("The target does not verify as the intended save."));
     assert_eq!(fs::read(&path).expect("existing target"), original);
 }
-#[test]
+#[test] // Snp 3, Wri 3
 fn name_time_and_exclusive_create_publish_the_right_refusals() {
     let dir = Folder::new("inputs");
     let path = dir.0.join("new");
@@ -79,7 +79,7 @@ fn name_time_and_exclusive_create_publish_the_right_refusals() {
     .expect_err("absent parent");
     assert_eq!(err.refusal.sentence, "The disk could not be written.");
 }
-#[test]
+#[test] // Sea 2, Sea 3
 fn full_row_arity_and_deferred_slots_have_distinct_errors() {
     let mut shape = document_fields(&inspect("atlas").document);
     let FieldValue::Group(row) = &mut shape.rows[0] else {

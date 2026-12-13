@@ -9,7 +9,7 @@ use super::expected::{ATLAS_TIME, atlas_start};
 use super::support::InTheWay;
 use super::support::{checked, refused, unexpected, with_fixture};
 
-#[test]
+#[test] // Opn 4
 fn evidence_for_a_newer_layout_or_form_refuses_the_entire_open() -> io::Result<()> {
     let layout = "This file is laid out by a newer Verity.";
     let form = "This project was saved by a newer Verity.";
@@ -39,7 +39,7 @@ fn evidence_for_a_newer_layout_or_form_refuses_the_entire_open() -> io::Result<(
     Ok(())
 }
 
-#[test]
+#[test] // Opn 3, Opn 4
 fn damaged_or_incomplete_layout_evidence_does_not_identify_a_save() -> io::Result<()> {
     for name in [
         "layout-head-check",
@@ -59,7 +59,7 @@ fn damaged_or_incomplete_layout_evidence_does_not_identify_a_save() -> io::Resul
     Ok(())
 }
 
-#[test]
+#[test] // Opn 4
 fn invalid_trailing_version_evidence_preserves_the_checked_snapshot() -> io::Result<()> {
     let expected = Document::new(atlas_start()?)
         .map_err(unexpected)?

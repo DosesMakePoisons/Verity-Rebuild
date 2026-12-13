@@ -3,7 +3,7 @@ use super::{ATLAS, AppendOutcome, Folder, NotYetBuilt, PRESENT, append_title, ed
 use std::fs;
 use verity_record::InTheWay;
 
-#[test]
+#[test] // Rec 8
 fn rec_8_admits_the_last_byte_and_refuses_one_more() {
     // The frozen edit uses 336 bytes. Each of 64 one-byte labels costs 28 bytes
     // with its group and byte count. Undo reserves 17, leaving 1,073,739,679.
