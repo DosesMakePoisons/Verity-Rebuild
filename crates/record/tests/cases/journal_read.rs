@@ -1,13 +1,14 @@
 //! Public cases for the bounded read-only journal. All opens are on closed fixture files.
 #[path = "journal_admission.rs"]
 mod admission;
-use super::{ATLAS, Folder, field, hex, part, project, start};
+use super::{ATLAS, Folder, field, part, project, start};
+use crate::cases::table::Table;
 use std::{
     fs,
     io::Read,
     path::{Path, PathBuf},
 };
-use verity_document::{Broken, Document, Identity, Own, Refusal, Write};
+use verity_document::{Broken, Document, Identity, Own, Refusal};
 use verity_record::FieldValue::{self, Bytes, Group, List, Nothing, Text, Whole};
 use verity_record::{Coverage, InTheWay, Inspection, Position, fingerprint, open_file};
 
@@ -34,7 +35,8 @@ fn stopped(report: &verity_record::Report, offset: u64, number: Option<u64>) {
     assert_eq!(report.first_unapplied, Some(Position { offset, number }));
 }
 #[test] // Opn 4, Opn 8
-fn base_faults_and_version_refusals_preserve_first_file_evidence() {
+fn base_faults_and_version_refusals_preserve_first_file_evidence() -> Result<(), String> {
+    let mut table = Table::default();
     let path = fixtures().join("atlas.bin");
     let base = checked(&path);
     let first = open_file(&path).expect("first file");
@@ -46,84 +48,21 @@ fn base_faults_and_version_refusals_preserve_first_file_evidence() {
     assert_eq!(Some(base.starting_snapshot), first.report.state_at);
     assert!(base.last_change.is_none() && base.unsupported.is_none());
     for name in ["empty", "cut-head", "layout-seven", "form-nineteen"] {
-        let path = fixtures().join(format!("{name}.bin"));
-        let before = fs::read(&path).expect("fixture");
-        let first = open_file(&path).expect_err("first open failed");
-        let repeated = open_file(&path).expect_err("repeat open failed");
-        assert_eq!(repeated.refusal, first.refusal);
-        assert_eq!(repeated.report, first.report);
-        assert_eq!(fs::read(&path).expect("unchanged"), before);
+        table.check(name, || {
+            let path = fixtures().join(format!("{name}.bin"));
+            let before = fs::read(&path).expect("fixture");
+            let first = open_file(&path).expect_err("first open failed");
+            let repeated = open_file(&path).expect_err("repeat open failed");
+            assert_eq!(repeated.refusal, first.refusal);
+            assert_eq!(repeated.report, first.report);
+            assert_eq!(fs::read(&path).expect("unchanged"), before);
+        });
     }
+    table.finish()
 }
-type TitleCase = (&'static str, &'static str, Option<i64>, u64, &'static str);
-const TITLE_CASES: [TitleCase; 3] = [
-    (
-        "complete-append.verity",
-        "Atlas revised",
-        Some(1_796_904_003),
-        1726,
-        "b4eff11aa65d58ee1e821dd6ee4fa85f421be04c28ea0032a75af90a3d44a939",
-    ),
-    (
-        "unicode-title.bin",
-        "Cafe\u{301} · 東京 🧭",
-        Some(1_796_904_003),
-        1734,
-        "456ba346156a2842a91efbc14d2f7eb3535870d527fcee50c0f7df2be3b8a5fc",
-    ),
-    (
-        "writer-absent-time.verity",
-        "Tide\tA\u{30a} 🧭",
-        None,
-        1718,
-        "89c7a1d77f0b3cf836a6005b54c8226b535007d6cfb3838c3f67ceba47738450",
-    ),
-];
-#[test] // Opn 6, Rec 4
-fn complete_titles_replay_exact_bytes_and_preserve_the_complete_document() {
-    for (name, title, time, end, seal) in TITLE_CASES {
-        let path = fixtures().join(name);
-        let view = checked(&path);
-        let first = open_file(&path).expect("repeat open");
-        let report = &view.report;
-        assert_eq!(report.captured_len, end);
-        assert_eq!(report.verified_end, end);
-        assert_eq!(view.document, expected(title));
-        assert_eq!(view.snapshot_time, Some(1_796_904_000));
-        assert_eq!(view.roll, first.roll);
-        assert_eq!(view.project, project());
-        // Ruling 6: every opening applies the same title.
-        assert_eq!(first.document, expected(title));
-        assert_eq!(first.report, *report);
-        assert_eq!(view.starting_snapshot.number, 2);
-        assert_eq!(view.coverage, Coverage::Current);
-        assert!(
-            report.first_unapplied.is_none()
-                && report.findings.is_empty()
-                && report.warning.is_none()
-        );
-        assert!(view.unsupported.is_none());
-        let change = view.last_change.expect("applied change");
-        assert_eq!(change.head.number, 3);
-        assert_eq!(hex(&change.head.seal), seal);
-        assert_eq!(report.state_at, Some(change.head));
-        assert_eq!(report.last_joined, Some(change.head));
-        assert_eq!(first.report.last_joined, Some(change.head));
-        assert_eq!(
-            (change.offset, change.byte_count),
-            (1337, end.saturating_sub(1337))
-        );
-        assert_eq!((change.actor, change.time), (1, time));
-        assert_eq!(
-            change.write,
-            Write::Own {
-                id: Identity::PROJECT,
-                earlier: own("Atlas"),
-                new: own(title)
-            }
-        );
-    }
-}
+#[path = "title_vectors.rs"]
+mod title_vectors;
+
 #[test] // Rec 4, Opn 6
 fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     let view = checked(&fixtures().join("earlier-mismatch-and-successor.bin"));
@@ -167,50 +106,56 @@ fn wrong_earlier_value_stops_application_despite_a_fitting_joined_successor() {
     assert!(view.last_change.is_none() && view.unsupported.is_none());
 }
 #[test] // Fil 4, Opn 5
-fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() {
-    for (name, offset, count, head, title) in [
-        ("interrupted-body.verity", 1337_u64, 55, 2, "Atlas"),
-        (
-            "sealed-list-write.bin",
-            1734,
-            401,
-            3,
-            "Cafe\u{301} · 東京 🧭",
-        ),
-        (
-            "interrupted-utf8.bin",
-            1734,
-            338,
-            3,
-            "Cafe\u{301} · 東京 🧭",
-        ),
-    ] {
-        let view = checked(&fixtures().join(name));
-        let report = &view.report;
-        let [f] = report.findings.as_slice() else {
-            unreachable!("one damaged extent")
-        };
-        assert_eq!(
-            (report.captured_len, report.verified_end),
-            (offset.saturating_add(count), offset)
-        );
-        assert_eq!(report.last_joined.expect("physical head").number, head);
-        assert_eq!(report.state_at, report.last_joined);
-        stopped(report, offset, None);
-        assert_eq!(
-            (f.refusal.name, f.offset, f.byte_count, f.before, f.after),
-            ("unsound_run", offset, count, Some(head), None)
-        );
-        assert_eq!(view.document, expected(title));
-        assert_eq!(view.coverage, Coverage::Prefix);
-        assert!(
-            report
-                .warning
-                .as_ref()
-                .is_some_and(|w| w.contains(&format!("record {head}")))
-        );
-        assert!(view.unsupported.is_none());
-    }
+fn torn_bytes_and_malformed_sealed_writes_stop_physical_join() -> Result<(), String> {
+    let mut table = Table::default();
+    table.each(
+        [
+            ("interrupted-body.verity", 1337_u64, 55, 2, "Atlas"),
+            (
+                "sealed-list-write.bin",
+                1734,
+                401,
+                3,
+                "Cafe\u{301} · 東京 🧭",
+            ),
+            (
+                "interrupted-utf8.bin",
+                1734,
+                338,
+                3,
+                "Cafe\u{301} · 東京 🧭",
+            ),
+        ],
+        |(name, _, _, _, _)| (*name).to_owned(),
+        |(name, offset, count, head, title)| {
+            let view = checked(&fixtures().join(name));
+            let report = &view.report;
+            let [f] = report.findings.as_slice() else {
+                unreachable!("one damaged extent")
+            };
+            assert_eq!(
+                (report.captured_len, report.verified_end),
+                (offset.saturating_add(count), offset)
+            );
+            assert_eq!(report.last_joined.expect("physical head").number, head);
+            assert_eq!(report.state_at, report.last_joined);
+            stopped(report, offset, None);
+            assert_eq!(
+                (f.refusal.name, f.offset, f.byte_count, f.before, f.after),
+                ("unsound_run", offset, count, Some(head), None)
+            );
+            assert_eq!(view.document, expected(title));
+            assert_eq!(view.coverage, Coverage::Prefix);
+            assert!(
+                report
+                    .warning
+                    .as_ref()
+                    .is_some_and(|w| w.contains(&format!("record {head}")))
+            );
+            assert!(view.unsupported.is_none());
+        },
+    );
+    table.finish()
 }
 #[test] // Opn 5, Opn 11
 fn two_writes_fail_together_and_later_parts_still_join() {
@@ -291,10 +236,11 @@ fn title_part(actor: i64, worked: Vec<FieldValue>, title: &str) -> Vec<u8> {
     part(2, &body, fingerprint(&body))
 }
 #[test] // Opn 11
-fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
+fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() -> Result<(), String> {
+    let mut table = Table::default();
     let name = Group(vec![Whole(0), Nothing]);
     let sentinel = Group(vec![Whole(0), Whole(0)]);
-    for (actor, worked, title, problem) in [
+    table.numbered("admission", [
         (0, vec![name.clone()], "New", "not_by_the_rules"),
         (2, vec![name.clone()], "New", "not_by_the_rules"),
         (1, vec![sentinel, name.clone()], "New", "not_by_the_rules"),
@@ -312,7 +258,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
         ),
         (1, vec![name.clone()], "Atlas", "not_by_the_rules"),
         (1, vec![name], "Title\0", "state_broken"),
-    ] {
+    ], |(actor, worked, title, problem)| {
         let dir = Folder::new("journal-semantic");
         let bytes = [ATLAS, &title_part(actor, worked, title)].concat();
         let path = dir.path();
@@ -346,7 +292,8 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() {
                 "A change in this file breaks Verity's rules and was not used."
             );
         }
-    }
+    });
+    table.finish()
 }
 #[test] // Opn 4
 fn newer_form_after_stopped_application_refuses_the_whole_open() {

@@ -143,7 +143,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/grammar_edges.rs | 323 |
 | crates/record/tests/cases/header_gap.rs | 81 |
 | crates/record/tests/cases/journal_admission.rs | 340 |
-| crates/record/tests/cases/journal_read.rs | 390 |
+| crates/record/tests/cases/journal_read.rs | 337 |
 | crates/record/tests/cases/manifest.rs | 36 |
 | crates/record/tests/cases/open_scan.rs | 362 |
 | crates/record/tests/cases/physical.rs | 313 |
@@ -158,6 +158,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/storage_faults.rs | 333 |
 | crates/record/tests/cases/table.rs | 50 |
 | crates/record/tests/cases/title_append.rs | 340 |
+| crates/record/tests/cases/title_vectors.rs | 79 |
 | crates/record/tests/cases.rs | 393 |
 | crates/record/tests/deep_cases/mod.rs | 308 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 158 |
