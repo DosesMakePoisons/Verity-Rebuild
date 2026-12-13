@@ -75,12 +75,16 @@ fn with_reads(worked: Vec<FieldValue>) -> Vec<u8> {
 fn worked_from_positive_list_sentinel_and_thing() -> Result<(), String> {
     let mut table = Table::default();
     let name = |id, slot| Group(vec![Whole(id), slot]);
-    check_joined(
-        &with_reads(vec![name(0, Whole(1)), name(1, Nothing)]),
-        true,
-        &[],
-    );
-    check_joined(&with_reads(vec![name(0, Whole(0))]), true, &[]);
+    table.check("list and thing", || {
+        check_joined(
+            &with_reads(vec![name(0, Whole(1)), name(1, Nothing)]),
+            true,
+            &[],
+        );
+    });
+    table.check("sentinel", || {
+        check_joined(&with_reads(vec![name(0, Whole(0))]), true, &[]);
+    });
     table.numbered(
         "source",
         [
@@ -93,14 +97,18 @@ fn worked_from_positive_list_sentinel_and_thing() -> Result<(), String> {
             check_unsound(&with_reads(vec![wrong]));
         },
     );
-    check_unsound(&with_reads(vec![name(0, Whole(1)), name(0, Whole(1))]));
-    let wrong_given = List(vec![Group(vec![Text(" barred".into()), Bytes(vec![])])]);
-    check_unsound(&third(
-        3,
-        writes(vec![title_write("Atlas", "World")]),
-        wrong_given,
-        empty(),
-    ));
+    table.check("duplicate sources", || {
+        check_unsound(&with_reads(vec![name(0, Whole(1)), name(0, Whole(1))]));
+    });
+    table.check("barred label", || {
+        let wrong_given = List(vec![Group(vec![Text(" barred".into()), Bytes(vec![])])]);
+        check_unsound(&third(
+            3,
+            writes(vec![title_write("Atlas", "World")]),
+            wrong_given,
+            empty(),
+        ));
+    });
     table.finish()
 }
 fn splice(owner: i64, slot: i64, place: i64, new: FieldValue) -> FieldValue {

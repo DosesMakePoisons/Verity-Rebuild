@@ -114,11 +114,15 @@ fn pending_gaps_and_skipped_records_share_the_next_in_turn_neighbor() -> Result<
     let bytes = [THIRD, b"gap", skipped, skipped, &fourth].concat();
     fs::write(&path, bytes).expect("write repeated rolls");
     let r = open_file(&path).expect("final revision").report;
-    assert_eq!(r.findings.len(), 3);
-    assert_eq!(r.findings[0].refusal.name, "unsound_run");
+    table.check("finding count and gap", || {
+        assert_eq!(r.findings.len(), 3);
+        assert_eq!(r.findings[0].refusal.name, "unsound_run");
+    });
     table.numbered("finding", r.findings, |f| {
         assert_eq!((f.before, f.after), (Some(3), Some(4)));
     });
-    assert_eq!(r.state_at.expect("fourth").number, 4);
+    table.check("state at record 4", || {
+        assert_eq!(r.state_at.expect("fourth").number, 4);
+    });
     table.finish()
 }

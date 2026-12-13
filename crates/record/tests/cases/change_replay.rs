@@ -196,24 +196,26 @@ fn touching_edits_empty_effect_and_repeated_fresh_identity_stop_atomically() -> 
             assert_eq!(view.document.snapshot().rows.len(), 3);
         },
     );
-    let two = change(
-        ATLAS,
-        3,
-        vec![made(3), made(4), splice(0, &[], &[3, 4])],
-        vec![],
-    );
-    let successive = change(
-        &two,
-        4,
-        vec![
-            splice(1, &[4], &[]),
-            splice(0, &[3], &[]),
-            Group(vec![Whole(2), row(4, 4, page(6_000_000))]),
-            Group(vec![Whole(2), row(3, 4, page(6_000_000))]),
-        ],
-        vec![],
-    );
-    read(&successive, (3, 4, 4), Some("not_by_the_rules"));
+    table.check("successive removals", || {
+        let two = change(
+            ATLAS,
+            3,
+            vec![made(3), made(4), splice(0, &[], &[3, 4])],
+            vec![],
+        );
+        let successive = change(
+            &two,
+            4,
+            vec![
+                splice(1, &[4], &[]),
+                splice(0, &[3], &[]),
+                Group(vec![Whole(2), row(4, 4, page(6_000_000))]),
+                Group(vec![Whole(2), row(3, 4, page(6_000_000))]),
+            ],
+            vec![],
+        );
+        read(&successive, (3, 4, 4), Some("not_by_the_rules"));
+    });
     table.finish()
 }
 
@@ -245,31 +247,37 @@ fn source_evidence_and_a_late_write_failure_preserve_the_starting_state() -> Res
         },
     );
     let data = change(ATLAS, 3, writes, vec![]);
-    let remove = Group(vec![Whole(2), row(3, 4, page(1_000_000))]);
-    let invalid_source = change(
-        &data,
-        4,
-        vec![splice(0, &[3], &[]), remove],
-        vec![Group(vec![Whole(3), Nothing])],
-    );
-    read(&invalid_source, (3, 4, 3), Some("not_by_the_rules"));
-    let bad = change(&data, 4, vec![made(4), splice(2, &[], &[4])], vec![]);
-    let later = change(&bad, 5, vec![own(0, title("Atlas"), title("Late"))], vec![]);
-    let view = read(&later, (3, 5, 3), Some("does_not_fit"));
-    let finding = &view.report.findings[0];
-    assert_eq!((finding.before, finding.after), (Some(3), Some(5)));
-    assert_eq!(usize::try_from(finding.offset), Ok(data.len()));
-    assert_eq!(view.document, read(&data, (3, 3, 3), None).document);
+    table.check("removed source", || {
+        let remove = Group(vec![Whole(2), row(3, 4, page(1_000_000))]);
+        let invalid_source = change(
+            &data,
+            4,
+            vec![splice(0, &[3], &[]), remove],
+            vec![Group(vec![Whole(3), Nothing])],
+        );
+        read(&invalid_source, (3, 4, 3), Some("not_by_the_rules"));
+    });
+    table.check("late write", || {
+        let bad = change(&data, 4, vec![made(4), splice(2, &[], &[4])], vec![]);
+        let later = change(&bad, 5, vec![own(0, title("Atlas"), title("Late"))], vec![]);
+        let view = read(&later, (3, 5, 3), Some("does_not_fit"));
+        let finding = &view.report.findings[0];
+        assert_eq!((finding.before, finding.after), (Some(3), Some(5)));
+        assert_eq!(usize::try_from(finding.offset), Ok(data.len()));
+        assert_eq!(view.document, read(&data, (3, 3, 3), None).document);
+    });
     table.finish()
 }
 
 #[test] // Rec 3, Rec 4
 fn duplicate_names_bad_types_and_empty_unknown_owners_are_distinguished() -> Result<(), String> {
     let mut table = Table::default();
-    let source = Group(vec![Whole(2), Nothing]);
-    let rename = own(0, title("Atlas"), title("Other"));
-    let double = change(ATLAS, 3, vec![rename], vec![source.clone(), source]);
-    read(&double, (2, 2, 2), Some("unsound_run"));
+    table.check("duplicate names", || {
+        let source = Group(vec![Whole(2), Nothing]);
+        let rename = own(0, title("Atlas"), title("Other"));
+        let double = change(ATLAS, 3, vec![rename], vec![source.clone(), source]);
+        read(&double, (2, 2, 2), Some("unsound_run"));
+    });
     table.numbered(
         "unknown owner",
         [(title("Atlas"), title("Next")), (page(9), page(8))],
@@ -280,27 +288,31 @@ fn duplicate_names_bad_types_and_empty_unknown_owners_are_distinguished() -> Res
             assert!(stop.unsupported.is_none());
         },
     );
-    let reserved = Group(vec![
-        Whole(4),
-        Whole(1),
-        Whole(2),
-        Whole(0),
-        List(vec![]),
-        List(vec![Group(vec![Whole(3), Nothing])]),
-    ]);
-    let data = change(ATLAS, 3, vec![made(3), reserved], vec![]);
-    let view = read(&data, (2, 3, 2), Some("field_not_supported"));
-    assert_eq!(
-        view.report.findings[0].refusal.cause,
-        InTheWay::Field {
-            row: 1,
-            kind: 2,
-            group: FieldGroup::Lists,
-            slot: 2
-        }
-    );
-    let mixed = change(ATLAS, 3, vec![own(99, title("Atlas"), page(8))], vec![]);
-    read(&mixed, (2, 2, 2), Some("unsound_run"));
+    table.check("reserved list", || {
+        let reserved = Group(vec![
+            Whole(4),
+            Whole(1),
+            Whole(2),
+            Whole(0),
+            List(vec![]),
+            List(vec![Group(vec![Whole(3), Nothing])]),
+        ]);
+        let data = change(ATLAS, 3, vec![made(3), reserved], vec![]);
+        let view = read(&data, (2, 3, 2), Some("field_not_supported"));
+        assert_eq!(
+            view.report.findings[0].refusal.cause,
+            InTheWay::Field {
+                row: 1,
+                kind: 2,
+                group: FieldGroup::Lists,
+                slot: 2
+            }
+        );
+    });
+    table.check("mixed types", || {
+        let mixed = change(ATLAS, 3, vec![own(99, title("Atlas"), page(8))], vec![]);
+        read(&mixed, (2, 2, 2), Some("unsound_run"));
+    });
     table.finish()
 }
 
@@ -327,13 +339,15 @@ fn saved_metadata_obeys_given_limits_and_worked_from_reductions() -> Result<(), 
             assert!(stopped.unsupported.is_none());
         },
     );
-    let valid = change_with_metadata(
-        ATLAS,
-        3,
-        vec![rename],
-        (vec![item("a"), item("b")], vec![thing(1)]),
-    );
-    assert_eq!(read(&valid, (2, 3, 2), None).unsupported, Some(3));
+    table.check("valid metadata", || {
+        let valid = change_with_metadata(
+            ATLAS,
+            3,
+            vec![rename],
+            (vec![item("a"), item("b")], vec![thing(1)]),
+        );
+        assert_eq!(read(&valid, (2, 3, 2), None).unsupported, Some(3));
+    });
     table.finish()
 }
 

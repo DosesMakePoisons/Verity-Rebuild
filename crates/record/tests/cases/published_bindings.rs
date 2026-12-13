@@ -60,7 +60,9 @@ fn binding_changes_are_checked_on_the_published_revision() -> Result<(), String>
         vec![],
     );
     let imported = read(&data, (3, 3, 5), None);
-    check_asset_updates(&base, &data, payload);
+    table.check("asset updates", || {
+        check_asset_updates(&base, &data, payload);
+    });
     let detach = own(5, format(Whole(4)), format(Nothing));
     let show = own(4, original(0), original(1));
     table.numbered(
@@ -79,18 +81,20 @@ fn binding_changes_are_checked_on_the_published_revision() -> Result<(), String>
             assert_eq!(view.document, imported.document);
         },
     );
-    let restored = change(
-        &data,
-        4,
-        vec![detach, show, own(5, format(Nothing), format(Whole(4)))],
-        vec![],
-    );
-    let view = read(&restored, (4, 4, 5), None);
-    let reference = view
-        .document
-        .row(Identity::new(4).expect("original"))
-        .expect("retained");
-    assert!(matches!(reference.own, Own::Original { .. }));
-    assert_ne!(view.document, imported.document);
+    table.check("restored binding", || {
+        let restored = change(
+            &data,
+            4,
+            vec![detach, show, own(5, format(Nothing), format(Whole(4)))],
+            vec![],
+        );
+        let view = read(&restored, (4, 4, 5), None);
+        let reference = view
+            .document
+            .row(Identity::new(4).expect("original"))
+            .expect("retained");
+        assert!(matches!(reference.own, Own::Original { .. }));
+        assert_ne!(view.document, imported.document);
+    });
     table.finish()
 }

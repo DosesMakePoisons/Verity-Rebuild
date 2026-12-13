@@ -173,7 +173,9 @@ fn published_sha_vectors() -> Result<(), String> {
             assert_eq!(hex(&fingerprint(&bytes[..n])), hash);
         });
     }
-    assert_eq!(fingerprint(&ATLAS[153..347]).as_slice(), &ATLAS[347..379]);
+    table.check("Atlas roll seal", || {
+        assert_eq!(fingerprint(&ATLAS[153..347]).as_slice(), &ATLAS[347..379]);
+    });
     table.finish()
 }
 #[test] // Snp 3, Wri 3

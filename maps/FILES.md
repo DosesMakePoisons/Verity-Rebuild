@@ -136,11 +136,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/append_limits.rs | 131 |
 | crates/record/tests/cases/append_recovery.rs | 313 |
 | crates/record/tests/cases/asset_neighbors.rs | 156 |
-| crates/record/tests/cases/chain.rs | 124 |
-| crates/record/tests/cases/change_replay.rs | 350 |
+| crates/record/tests/cases/chain.rs | 128 |
+| crates/record/tests/cases/change_replay.rs | 364 |
 | crates/record/tests/cases/eof_regression.rs | 103 |
 | crates/record/tests/cases/folder.rs | 39 |
-| crates/record/tests/cases/grammar_edges.rs | 323 |
+| crates/record/tests/cases/grammar_edges.rs | 331 |
 | crates/record/tests/cases/header_gap.rs | 81 |
 | crates/record/tests/cases/journal_admission.rs | 340 |
 | crates/record/tests/cases/journal_read.rs | 348 |
@@ -149,7 +149,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/owner_fit.rs | 52 |
 | crates/record/tests/cases/physical.rs | 313 |
 | crates/record/tests/cases/post_coverage.rs | 371 |
-| crates/record/tests/cases/published_bindings.rs | 96 |
+| crates/record/tests/cases/published_bindings.rs | 100 |
 | crates/record/tests/cases/read_disk.rs | 76 |
 | crates/record/tests/cases/record_limits.rs | 47 |
 | crates/record/tests/cases/record_spelling.rs | 27 |
@@ -160,7 +160,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/table.rs | 50 |
 | crates/record/tests/cases/title_append.rs | 346 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
-| crates/record/tests/cases.rs | 393 |
+| crates/record/tests/cases.rs | 395 |
 | crates/record/tests/deep_cases/mod.rs | 364 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 165 |
 | crates/record/tests/foundation/examples.rs | 291 |
