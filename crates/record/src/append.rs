@@ -257,7 +257,7 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
 
 /// Open the existing file under its exclusive OS lock, judge one title command, append and finish.
 /// # Errors
-/// Returns the complete originating refusal, opening evidence and any unresolved storage evidence.
+/// Refuses a stale revision before judgment. Preserves opening evidence and any unresolved storage errors.
 /// Used by: `title_append::process_entry`.
 pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, RecordError> {
     append_on(&mut crate::disk::LocalDisk, path, edit)
@@ -272,13 +272,21 @@ pub(crate) fn append_on(
 ) -> Result<AppendOutcome, RecordError> {
     let file = disk.lock(path)?;
     let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
+    // Compare the author's revision under the same exclusive lock as the write.
+    // File size and project identity alone cannot detect a replacement first save.
+    let edit_head = edit.expected;
+    if state.report.state_at != Some(edit_head) {
+        return Err(RecordError::checked(
+            RecordRefusal::ChangedElsewhere,
+            InTheWay::None,
+            state,
+        ));
+    }
     match judge(&state, edit) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
-            head: state
-                .report
-                .state_at
-                .ok_or_else(|| RecordError::record(WORKING.0, WORKING.1).reported(&state.report))?,
+            head: edit_head,
+            state,
         }),
         Ok(Judgment::Inspect(reason)) => Ok(AppendOutcome::InspectionOnly { reason, state }),
         Ok(Judgment::Append { body, writes }) => {

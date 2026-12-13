@@ -378,6 +378,11 @@ fn replay_after_a_gap_does_not_authorize_append() {
     let path = folder.path();
     fs::write(&path, &bytes).expect("write recoverable project");
     let request = TitleEdit {
+        expected: crate::open_file(&path)
+            .expect("author revision")
+            .report
+            .state_at
+            .expect("applied"),
         title: "Another title".into(),
         time: None,
         actor: 1,

@@ -341,6 +341,11 @@ fn unsupported_history_stays_read_only_even_with_later_damage() {
         let bytes = [ATLAS, &tail, extra].concat();
         fs::write(&path, &bytes).expect("reserved field");
         let edit = TitleEdit {
+            expected: crate::open_file(&path)
+                .expect("author revision")
+                .report
+                .state_at
+                .expect("applied"),
             actor: 1,
             title: "Other".into(),
             time: None,

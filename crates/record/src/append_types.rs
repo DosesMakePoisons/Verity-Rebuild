@@ -9,6 +9,9 @@ use verity_document::{Document, Identity, Write};
 /// Used by: `append::append_on`, `append::judge`.
 #[derive(Clone, Debug)]
 pub struct TitleEdit {
+    /// Sealed revision the author saw when composing this edit, from the opening report.
+    /// Used by: `append::append_on`.
+    pub expected: SealedRecord,
     /// Existing actor on the roll.
     /// Used by: `append::judge`.
     pub actor: u64,
@@ -113,6 +116,9 @@ pub enum AppendOutcome {
         /// Unchanged head.
         /// Used by: `append::append_on`.
         head: SealedRecord,
+        /// The complete opening evidence, including any outstanding damage.
+        /// Used by: `append::append_on`.
+        state: Box<CheckedState>,
     },
     /// Inspected and left the file intact.
     /// Used by: `append::append_on`.

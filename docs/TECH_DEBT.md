@@ -87,3 +87,19 @@ worked. So the alpha can keep the current code.
 5. Check records and assets on spare cores (P1, P4). Each record's seal can be checked alone,
    because the seal before it is already in the file.
 6. Close this item with the measurements and the ruling.
+
+## Record writer interface and evidence
+
+**Open. Review before general journal editing.** Owner decision on December 13, 2026.
+
+The alpha requires the expected sealed revision on every title edit. Compare it with the
+last applied revision under the same lock as the write. A mismatch gives `changed_elsewhere`.
+The unchanged result retains the checked state. An uncertain save needs a typed distinction
+between a fresh observation and the last state known before the attempt.
+
+Before lifting the first-save restriction, review these choices with Door. Decide whether
+the session should hold the revision instead of each command, which additional file changes
+must invalidate an edit even when the applied seal matches, and how to present a failed
+reinspection without showing stale evidence as current. Keep the same-size replacement,
+unchanged damaged file, competing writer, failed rollback and failed reinspection cases.
+Revisit the title-only snapshot size calculation before adding other kinds of writes.

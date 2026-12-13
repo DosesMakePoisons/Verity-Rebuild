@@ -30,8 +30,8 @@ pub enum RecordRefusal {
     /// Rec 8. A reachable state cannot fit in a snapshot.
     /// Used by: `append::check_snapshot`.
     StateTooLarge,
-    /// Wri 7. The file length changed between inspection and append.
-    /// Used by: `append_io::commit`.
+    /// Wri 7. The checked revision differs from the expected one, or the locked file grew or shrank.
+    /// Used by: `append::append_on`, `append_io::commit`.
     ChangedElsewhere,
     /// Rol 3. The supplied actor name fails the roll's spelling rules.
     /// Used by: `write::create_on`.

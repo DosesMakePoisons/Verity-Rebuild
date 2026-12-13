@@ -311,3 +311,70 @@ fn failed_first_finish_rolls_back_the_complete_candidate() {
     assert_eq!(state.report.captured_len, 1337);
     assert_eq!(fs::read(path).expect("original after rollback"), ATLAS);
 }
+
+/// Wri 7. Preserve a replacement with the same project, extent and record number.
+/// The stale command would be a no-op on the replacement and must still be refused.
+#[test]
+fn same_size_replacement_is_rejected_before_judgment() {
+    let folder = Folder::new("stale");
+    let path = folder.path();
+    let mut replacement = ATLAS.to_vec();
+    let at = replacement
+        .windows(5)
+        .position(|w| w == b"Atlas")
+        .expect("title");
+    replacement[at..at + 5].copy_from_slice(b"Amber");
+    let body_end = replacement.len() - 32;
+    let seal = crate::fingerprint(&replacement[400..body_end]);
+    replacement[body_end..].copy_from_slice(&seal);
+    fs::write(&path, &replacement).expect("replacement");
+    let live = crate::open_file(&path).expect("new revision");
+    assert_eq!(live.project, super::project());
+    assert!(live.report.findings.is_empty());
+    let new_head = live.report.state_at.expect("revision");
+    assert_eq!(new_head.number, 2);
+    for title in ["Amber", "Older"] {
+        let failure = append_title(&path, edit(title, None)).expect_err("wrong seal");
+        assert_eq!(
+            failure.refusal.kind(),
+            crate::RefusalKind::Record(crate::RecordRefusal::ChangedElsewhere)
+        );
+        assert_eq!(
+            failure.state.expect("current file").report.state_at,
+            Some(new_head)
+        );
+        assert_eq!(fs::read(&path).expect("unchanged"), replacement);
+    }
+    let mut request = edit("Older", None);
+    request.expected = new_head;
+    request.expected.number = 3;
+    assert_eq!(
+        append_title(&path, request.clone())
+            .expect_err("wrong number")
+            .refusal
+            .name,
+        "changed_elsewhere"
+    );
+    assert_eq!(fs::read(&path).expect("unchanged"), replacement);
+    request.expected = new_head;
+    assert!(matches!(
+        append_title(&path, request),
+        Ok(crate::AppendOutcome::Accepted { .. })
+    ));
+}
+
+/// Dmg 1. An unchanged title leaves the outstanding warning visible.
+#[test]
+fn no_change_returns_the_checked_damaged_state() {
+    let folder = Folder::new("nothing");
+    let path = folder.path();
+    let input = [ATLAS, &[0x89]].concat();
+    fs::write(&path, &input).expect("damaged tail");
+    let result = append_title(&path, edit("Atlas", None)).expect("unchanged");
+    let crate::AppendOutcome::NothingToAdd { head, state } = result else {
+        unreachable!("no change")
+    };
+    assert_eq!(state.report.state_at, Some(head));
+    assert!(state.report.warning.is_some() && state.report.word_needed());
+    assert_eq!(fs::read(path).expect("unchanged"), input);
+}

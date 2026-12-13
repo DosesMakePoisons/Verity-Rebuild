@@ -266,6 +266,11 @@ fn ordinary_append_requires_the_original_snapshot_seal_and_exact_file_extent() -
         assert_eq!(before.document, expected("Atlas"));
         assert!(before.report.findings.is_empty());
         let edit = TitleEdit {
+            expected: crate::open_file(&path)
+                .expect("author revision")
+                .report
+                .state_at
+                .expect("applied"),
             title: "New".into(),
             time: None,
             actor: 1,
@@ -318,6 +323,11 @@ fn append_diagnostics_preserve_the_requested_actor_and_damage_priority() -> Resu
             let path = dir.path();
             fs::write(&path, base).expect("write closed input");
             let edit = TitleEdit {
+                expected: crate::open_file(&path)
+                    .expect("author revision")
+                    .report
+                    .state_at
+                    .expect("applied"),
                 title: "New".into(),
                 time,
                 actor,

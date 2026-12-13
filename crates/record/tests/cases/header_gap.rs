@@ -66,6 +66,11 @@ fn a_joined_title_survives_header_loss_but_still_requires_a_word() -> Result<(),
             assert!(view.unsupported.is_none());
             assert!(r.warning.is_some() && r.word_needed());
             let edit = TitleEdit {
+                expected: crate::open_file(&path)
+                    .expect("author revision")
+                    .report
+                    .state_at
+                    .expect("applied"),
                 title: "Later".into(),
                 time: None,
                 actor: 1,

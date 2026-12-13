@@ -23,6 +23,10 @@ mod recovery;
 
 fn edit(title: &str, time: Option<i64>) -> TitleEdit {
     TitleEdit {
+        expected: crate::SealedRecord {
+            number: 2,
+            seal: write_seal(ATLAS),
+        },
         title: title.to_owned(),
         time,
         actor: 1,
@@ -179,7 +183,16 @@ fn both_oracles_across_process_exits_and_real_lock() -> Result<(), String> {
             child("write", &path, name);
             child("read", &path, name);
             assert!(matches!(
-                append_title(&path, edit("second title", None)),
+                append_title(
+                    &path,
+                    TitleEdit {
+                        expected: crate::SealedRecord {
+                            number: 3,
+                            seal: write_seal(wanted)
+                        },
+                        ..edit("second title", None)
+                    }
+                ),
                 Ok(AppendOutcome::InspectionOnly {
                     reason: NotYetBuilt::StartingFileRequired,
                     ..
@@ -199,7 +212,7 @@ fn another_ordinary_base_from_public_creation() {
     values.project.title = "Copper".into();
     values.project.author = "Maria".into();
     values.docket.name = "Ledger".into();
-    create_new(
+    let created = create_new(
         &path,
         [85; 32],
         ActorKind::Script,
@@ -209,7 +222,7 @@ fn another_ordinary_base_from_public_creation() {
     )
     .expect("create an unrelated base");
     assert!(
-        matches!(append_title(&path,edit("Amber",None)),Ok(AppendOutcome::Accepted {project, ..}) if project == [85;32])
+        matches!(append_title(&path,TitleEdit {expected:created.head,..edit("Amber",None)}),Ok(AppendOutcome::Accepted {project, ..}) if project == [85;32])
     );
     values.project.title = "Amber".into();
     let read = open_file(&path).expect("reopen");
@@ -295,7 +308,18 @@ fn recovered_header_still_requires_consent_before_a_title_change() {
     let mut damaged = ATLAS.to_vec();
     damaged[0] ^= 1;
     fs::write(&path, &damaged).expect("damaged header");
-    let failure = append_title(&path, edit("Revised", None)).expect_err("Dmg 1");
+    let failure = append_title(
+        &path,
+        TitleEdit {
+            expected: open_file(&path)
+                .expect("checked revision")
+                .report
+                .state_at
+                .expect("head"),
+            ..edit("Revised", None)
+        },
+    )
+    .expect_err("Dmg 1");
     assert_eq!(failure.refusal.name, "word_needed");
     assert_eq!(fs::read(path).expect("unchanged"), damaged);
 }
@@ -307,7 +331,18 @@ fn missing_picture_alone_keeps_the_starting_file_boundary() -> Result<(), &'stat
     let path = folder.path();
     let bytes = include_bytes!("../fixtures/copy-missing.bin");
     fs::write(&path, bytes).expect("missing picture");
-    let outcome = append_title(&path, edit("Revised", None)).expect("no word owed");
+    let outcome = append_title(
+        &path,
+        TitleEdit {
+            expected: open_file(&path)
+                .expect("checked revision")
+                .report
+                .state_at
+                .expect("head"),
+            ..edit("Revised", None)
+        },
+    )
+    .expect("no word owed");
     let AppendOutcome::InspectionOnly { reason, state } = outcome else {
         return Err("a populated project is outside the first-save trial");
     };
@@ -329,7 +364,18 @@ fn missing_picture_and_a_cut_still_require_the_authors_word() {
     let mut bytes = include_bytes!("../fixtures/copy-missing.bin").to_vec();
     bytes.push(0x89);
     fs::write(&path, &bytes).expect("missing picture and a cut");
-    let failure = append_title(&path, edit("Revised", None)).expect_err("damage");
+    let failure = append_title(
+        &path,
+        TitleEdit {
+            expected: open_file(&path)
+                .expect("checked revision")
+                .report
+                .state_at
+                .expect("head"),
+            ..edit("Revised", None)
+        },
+    )
+    .expect_err("damage");
     assert_eq!(
         failure.refusal.kind(),
         verity_record::RefusalKind::Record(verity_record::RecordRefusal::WordNeeded)
