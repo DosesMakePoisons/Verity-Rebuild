@@ -333,6 +333,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum InTheWay`
 - `pub struct FileFinding`
 - `pub struct Report`
+- `pub fn word_needed`
 - `pub enum RefusalKind`
 - `pub struct FileRefusal`
 - `pub const fn kind`

@@ -234,6 +234,16 @@ pub struct Report {
     /// Used by: `write::recovery`.
     pub warning: Option<String>,
 }
+impl Report {
+    /// Opn 8, Ast 2 and Dmg 1. Missing assets and warnings alone need no acknowledgement.
+    /// Used by: `append::find_unsupported_start`, `append::judge`.
+    pub fn word_needed(&self) -> bool {
+        self.findings.iter().any(|finding| {
+            finding.refusal.kind() != RefusalKind::Record(RecordRefusal::AssetBytesMissing)
+        })
+    }
+}
+
 /// The part that issued a diagnostic, including its own typed refusal.
 /// Used by: `FileRefusal::kind`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

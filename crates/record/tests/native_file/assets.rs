@@ -157,6 +157,7 @@ fn changes_order_lazy_asset_damage_before_an_already_reported_cut() -> io::Resul
             ordered,
             [(2344, "asset_bytes_missing"), (2695, "unsound_run")]
         );
+        assert!(view.report.word_needed());
         assert_eq!(std::fs::read(path)?, bytes);
         Ok(())
     })
@@ -187,6 +188,7 @@ fn absent_or_unverifiable_asset_reports_the_requested_fingerprint() -> io::Resul
             );
             assert_eq!(note.cause, InTheWay::Fingerprint(fingerprint), "{name}");
             assert!(has_missing_finding(&file.report, fingerprint), "{name}");
+            assert!(!file.report.word_needed(), "{name}");
             assert_checked_state(&file, length)
         })?;
     }

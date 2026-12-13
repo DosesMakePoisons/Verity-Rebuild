@@ -293,3 +293,48 @@ fn recovered_header_still_requires_consent_before_a_title_change() {
     assert_eq!(failure.refusal.name, "word_needed");
     assert_eq!(fs::read(path).expect("unchanged"), damaged);
 }
+
+/// Ast 2, Opn 8, Dmg 5 row 2 (owner ruling 2026-12-13). A missing asset is informational.
+#[test]
+fn missing_picture_alone_keeps_the_starting_file_boundary() -> Result<(), &'static str> {
+    let folder = Folder::new("missing-picture");
+    let path = folder.path();
+    let bytes = include_bytes!("../native_file/fixtures/copy-missing.bin");
+    fs::write(&path, bytes).expect("missing picture");
+    let outcome = append_title(&path, edit("Revised", None)).expect("no word owed");
+    let AppendOutcome::InspectionOnly { reason, state } = outcome else {
+        return Err("a populated project is outside the first-save trial");
+    };
+    assert_eq!(reason, NotYetBuilt::StartingFileRequired);
+    let [missing] = state.report.findings.as_slice() else {
+        return Err("expected only the missing picture");
+    };
+    assert_eq!(missing.refusal.name, "asset_bytes_missing");
+    assert!(!state.report.word_needed());
+    assert_eq!(fs::read(path).expect("unchanged"), bytes);
+    Ok(())
+}
+
+/// Opn 8, Dmg 1. A missing picture cannot hide independent damage in the same file.
+#[test]
+fn missing_picture_and_a_cut_still_require_the_authors_word() {
+    let folder = Folder::new("picture-and-cut");
+    let path = folder.path();
+    let mut bytes = include_bytes!("../native_file/fixtures/copy-missing.bin").to_vec();
+    bytes.push(0x89);
+    fs::write(&path, &bytes).expect("missing picture and a cut");
+    let failure = append_title(&path, edit("Revised", None)).expect_err("damage");
+    assert_eq!(
+        failure.refusal.kind(),
+        verity_record::RefusalKind::Record(verity_record::RecordRefusal::WordNeeded)
+    );
+    let report = failure.report.expect("opening evidence");
+    let names: Vec<_> = report
+        .findings
+        .iter()
+        .map(|finding| finding.refusal.name)
+        .collect();
+    assert_eq!(names, ["unsound_run", "asset_bytes_missing"]);
+    assert!(report.word_needed());
+    assert_eq!(fs::read(path).expect("unchanged"), bytes);
+}

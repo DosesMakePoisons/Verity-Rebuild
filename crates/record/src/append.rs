@@ -73,7 +73,7 @@ fn find_unsupported_start(state: &CheckedState) -> Option<NotYetBuilt> {
             },
         });
     }
-    if state.report.findings.is_empty() && !is_ordinary_first_save(state) {
+    if !state.report.word_needed() && !is_ordinary_first_save(state) {
         return Some(NotYetBuilt::StartingFileRequired);
     }
     None
@@ -187,7 +187,7 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
     let Outcome::Done(next, writes, reads) = result else {
         return Ok(Judgment::Nothing);
     };
-    if !state.report.findings.is_empty() {
+    if state.report.word_needed() {
         return Err((RecordRefusal::WordNeeded, InTheWay::None));
     }
     if !state.roll.iter().any(|actor| actor.identity == edit.actor) {

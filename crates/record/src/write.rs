@@ -151,6 +151,7 @@ fn recovery(
 ) -> RecordError {
     let report = match crate::inspect::open_on(storage, path) {
         Ok(inspection) => {
+            // Wri 6 verifies the entire intended save. Even informational findings matter here.
             let agrees = inspection.report.findings.is_empty()
                 && inspection.project == intended.project
                 && inspection.report.state_at == Some(intended.head)
