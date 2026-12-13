@@ -235,12 +235,35 @@ fn title_part(actor: i64, worked: Vec<FieldValue>, title: &str) -> Vec<u8> {
     ]));
     part(2, &body, fingerprint(&body))
 }
+
+fn check_admission_refusal(problem: &str, sentence: &str, cause: &InTheWay) {
+    if problem == "state_broken" {
+        assert_eq!(
+            sentence,
+            "A change in this file would have left the document broken."
+        );
+        let InTheWay::Findings(items) = cause else {
+            unreachable!("expected document findings")
+        };
+        let [item] = items.as_slice() else {
+            unreachable!("one invalid character finding")
+        };
+        assert_eq!(item.kind, Broken::CharacterNotAllowed);
+        assert_eq!(item.things, [Identity::PROJECT]);
+    } else {
+        assert_eq!(
+            sentence,
+            "A change in this file breaks Verity's rules and was not used."
+        );
+    }
+}
+
 #[test] // Opn 11
 fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() -> Result<(), String> {
     let mut table = Table::default();
     let name = Group(vec![Whole(0), Nothing]);
     let sentinel = Group(vec![Whole(0), Whole(0)]);
-    table.numbered("admission", [
+    let cases = [
         (0, vec![name.clone()], "New", "not_by_the_rules"),
         (2, vec![name.clone()], "New", "not_by_the_rules"),
         (1, vec![sentinel, name.clone()], "New", "not_by_the_rules"),
@@ -258,7 +281,8 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() -> Res
         ),
         (1, vec![name.clone()], "Atlas", "not_by_the_rules"),
         (1, vec![name], "Title\0", "state_broken"),
-    ], |(actor, worked, title, problem)| {
+    ];
+    table.numbered("admission", cases, |(actor, worked, title, problem)| {
         let dir = Folder::new("journal-semantic");
         let bytes = [ATLAS, &title_part(actor, worked, title)].concat();
         let path = dir.path();
@@ -278,20 +302,7 @@ fn bad_actor_mixed_sentinel_and_invalid_final_state_have_typed_findings() -> Res
         assert_eq!(report.state_at, Some(view.starting_snapshot));
         assert_eq!(view.document, expected("Atlas"));
         assert!(view.unsupported.is_none());
-        if problem == "state_broken" {
-            assert_eq!(
-                f.refusal.sentence,
-                "A change in this file would have left the document broken."
-            );
-            assert!(
-                matches!(&f.refusal.cause, InTheWay::Findings(items) if matches!(items.as_slice(), [item] if item.kind == Broken::CharacterNotAllowed && item.things == [Identity::PROJECT]))
-            );
-        } else {
-            assert_eq!(
-                f.refusal.sentence,
-                "A change in this file breaks Verity's rules and was not used."
-            );
-        }
+        check_admission_refusal(problem, f.refusal.sentence, &f.refusal.cause);
     });
     table.finish()
 }

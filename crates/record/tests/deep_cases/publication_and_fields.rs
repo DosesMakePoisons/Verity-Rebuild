@@ -37,7 +37,7 @@ fn uncertain_publication_preserves_an_existing_different_revision() {
     assert!(warning.contains("The target does not verify as the intended save."));
     assert_eq!(fs::read(&path).expect("existing target"), original);
 }
-#[test] // Snp 3, Wri 3
+#[test] // Rol 3, Snp 3, Wri 3
 fn name_time_and_exclusive_create_publish_the_right_refusals() -> Result<(), String> {
     let mut table = Table::default();
     let dir = Folder::new("inputs");

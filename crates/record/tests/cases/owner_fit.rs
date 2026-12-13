@@ -5,7 +5,7 @@ use super::{
     splice, whole,
 };
 
-/// Rulings 3 and 4. The shape joins before fit, and a broken rule precedes a misfit.
+/// Rec 4, Opn 11. Rulings 3 and 4. The shape joins before fit, and a broken rule precedes a misfit.
 #[test]
 fn a_wrong_kind_is_a_joined_misfit_unless_a_rule_already_failed() -> Result<(), String> {
     let mut table = Table::default();

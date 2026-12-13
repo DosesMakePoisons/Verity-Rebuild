@@ -6,7 +6,9 @@ use crate::cases::table::Table;
 #[test] // Rec 8
 fn change_reserves_exactly_seventeen_bytes_for_undo() -> Result<(), String> {
     let mut rows = Table::default();
-    assert_eq!(change_size(Some(1_073_741_807)), Ok(1_073_741_807));
+    rows.check("change 1_073_741_807", || {
+        assert_eq!(change_size(Some(1_073_741_807)), Ok(1_073_741_807));
+    });
     for size in [Some(1_073_741_808), Some(u64::MAX), None] {
         rows.check(format!("change {size:?}"), || {
             assert_eq!(
@@ -24,8 +26,12 @@ fn change_reserves_exactly_seventeen_bytes_for_undo() -> Result<(), String> {
 #[test] // Rec 8
 fn snapshot_admits_the_full_limit_without_an_undo_reservation() -> Result<(), String> {
     let mut rows = Table::default();
-    assert_eq!(check_snapshot(Some(1_073_741_823)), Ok(()));
-    assert_eq!(check_snapshot(Some(1_073_741_824)), Ok(()));
+    rows.check("snapshot 1_073_741_823", || {
+        assert_eq!(check_snapshot(Some(1_073_741_823)), Ok(()));
+    });
+    rows.check("snapshot 1_073_741_824", || {
+        assert_eq!(check_snapshot(Some(1_073_741_824)), Ok(()));
+    });
     for size in [Some(1_073_741_825), None] {
         rows.check(format!("snapshot {size:?}"), || {
             assert_eq!(

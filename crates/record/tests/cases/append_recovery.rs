@@ -230,7 +230,7 @@ fn check_recovery(fail_open: bool, third: (&str, &str)) {
     fs::write(&path, ATLAS).expect("base");
     let mut disk = BrokenDisk {
         fail_open,
-        reads: ReadDisk::Budget(u64::MAX, "locked read failed"),
+        reads: ReadDisk::Budget(1_337, "locked read failed"),
     };
     let failure = append_on(&mut disk, &path, edit(PRESENT.0, PRESENT.1)).expect_err("uncertain");
     assert_eq!(failure.refusal.name, "write_outcome_unknown");

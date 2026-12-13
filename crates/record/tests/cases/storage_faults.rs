@@ -296,9 +296,9 @@ fn uncertain_publication_never_certifies_a_reconstructed_header() -> Result<(), 
     table.finish()
 }
 
+/// Fil 1 and Opn 1. Atlas has only metadata parts, so every byte is read exactly once.
 #[test]
 fn read_budget_includes_the_last_permitted_byte() {
-    // Fil 1 and Opn 1. Atlas has only metadata parts, so every byte is read exactly once.
     let folder = Folder::new("exact-budget");
     let path = folder.path();
     write_atlas(&path);

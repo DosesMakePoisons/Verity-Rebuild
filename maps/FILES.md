@@ -101,7 +101,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/walk_cases.rs | 271 |
 | crates/numbers/tests/cases.rs | 95 |
 | crates/record/Cargo.toml | 17 |
-| crates/record/src/append/tests.rs | 41 |
+| crates/record/src/append/tests.rs | 47 |
 | crates/record/src/append.rs | 263 |
 | crates/record/src/append_io.rs | 312 |
 | crates/record/src/append_types.rs | 152 |
@@ -143,7 +143,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/grammar_edges.rs | 323 |
 | crates/record/tests/cases/header_gap.rs | 81 |
 | crates/record/tests/cases/journal_admission.rs | 340 |
-| crates/record/tests/cases/journal_read.rs | 337 |
+| crates/record/tests/cases/journal_read.rs | 348 |
 | crates/record/tests/cases/manifest.rs | 36 |
 | crates/record/tests/cases/open_scan.rs | 393 |
 | crates/record/tests/cases/owner_fit.rs | 52 |

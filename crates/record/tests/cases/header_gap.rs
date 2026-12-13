@@ -28,7 +28,7 @@ fn deriving_the_project_from_the_first_roll_preserves_the_missing_header_finding
     assert!(missing_header(&view.report.findings));
 }
 
-/// Ruling 1 covers gaps after byte zero. Header damage retains the snapshot-only boundary.
+/// Opn 3, Opn 6. Ruling 1 covers gaps after byte zero. Header damage retains the snapshot-only boundary.
 #[test]
 fn absent_or_damaged_header_keeps_a_later_title_inspection_only() -> Result<(), String> {
     use verity_record::{AppendOutcome, Coverage, NotYetBuilt, Position, TitleEdit, append_title};
