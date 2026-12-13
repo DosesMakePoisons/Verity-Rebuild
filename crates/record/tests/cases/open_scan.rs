@@ -1,5 +1,6 @@
 //! Captured scan regressions for Opn 2-5 and 8, exercised through the public opening call.
 use super::{ATLAS, Folder, edit_record, field, part, project};
+use crate::cases::table::Table;
 use std::{fs, path::Path};
 use verity_record::FieldValue::{Bytes, Group, Whole};
 use verity_record::{InTheWay, RecordError, Report, fingerprint, open_file};
@@ -54,7 +55,8 @@ fn check_row(result: Result<Report, RecordError>, name: &str, found: Option<i64>
 }
 
 #[test] // Opn 4
-fn late_project_uses_earliest_matching_authenticated_version() {
+fn late_project_uses_earliest_matching_authenticated_version() -> Result<(), String> {
+    let mut table = Table::default();
     let folder = Folder::new("late-project");
     let path = folder.path();
     let missing = &ATLAS[132..];
@@ -74,61 +76,72 @@ fn late_project_uses_earliest_matching_authenticated_version() {
         Bytes(vec![0; 32]),
     ]));
     let incomplete = part(2, &invalid, fingerprint(&invalid));
-    for (fragments, name, found) in [
-        (
-            vec![&foreign[..], &hidden, &matched, &second, missing],
-            "newer_form",
-            Some(17),
-        ),
-        // Nothing sound stands where the header should be, and records 1 and 2 still join
-        // the header's fingerprint as worked from the project (Opn 3, Opn 5; R9).
-        (vec![&foreign[..], &hidden, missing], OPENS, None),
-        (
-            vec![&corrupt[..], &incomplete, &short, missing],
-            OPENS,
-            None,
-        ),
-        (vec![&matched[..]], "not_a_save", None),
-        (
-            vec![&ATLAS[132..379], &matched[..], &ATLAS[379..]],
-            "newer_form",
-            Some(17),
-        ),
-    ] {
-        let data = fragments.concat();
-        fs::write(&path, &data).expect("create private input");
-        {
-            let result = read_report(&path);
-            check_row(result, name, found);
-        }
-        assert_eq!(fs::read(&path).expect("read-only calls"), data);
-    }
+    table.numbered(
+        "project fragments",
+        [
+            (
+                vec![&foreign[..], &hidden, &matched, &second, missing],
+                "newer_form",
+                Some(17),
+            ),
+            // Nothing sound stands where the header should be, and records 1 and 2 still join
+            // the header's fingerprint as worked from the project (Opn 3, Opn 5; R9).
+            (vec![&foreign[..], &hidden, missing], OPENS, None),
+            (
+                vec![&corrupt[..], &incomplete, &short, missing],
+                OPENS,
+                None,
+            ),
+            (vec![&matched[..]], "not_a_save", None),
+            (
+                vec![&ATLAS[132..379], &matched[..], &ATLAS[379..]],
+                "newer_form",
+                Some(17),
+            ),
+        ],
+        |(fragments, name, found)| {
+            let data = fragments.concat();
+            fs::write(&path, &data).expect("create private input");
+            {
+                let result = read_report(&path);
+                check_row(result, name, found);
+            }
+            assert_eq!(fs::read(&path).expect("read-only calls"), data);
+        },
+    );
+    table.finish()
 }
 
 #[test] // Sea 9, Opn 4
-fn every_authenticated_form_prefix_field_must_be_in_range() {
+fn every_authenticated_form_prefix_field_must_be_in_range() -> Result<(), String> {
+    let mut table = Table::default();
     let folder = Folder::new("form-domains");
     let path = folder.path();
     let maximum = 9_007_199_254_740_991;
-    for (number, seal_length, kind, valid) in [
-        (0, 32, 3, false),
-        (maximum + 1, 32, 3, false),
-        (3, 31, 3, false),
-        (3, 33, 3, false),
-        (3, 32, 0, false),
-        (3, 32, 6, false),
-        (1, 32, 1, true),
-        (maximum, 32, 5, true),
-    ] {
-        let suffix = version(8, project(), (number, &vec![0x12; seal_length], kind));
-        let data = [ATLAS, &suffix].concat();
-        fs::write(&path, &data).expect("write fingerprinted form evidence");
-        {
-            let result = read_report(&path);
-            check_form_evidence(result, valid);
-        }
-        assert_eq!(fs::read(&path).expect("read-only open"), data);
-    }
+    table.numbered(
+        "version",
+        [
+            (0, 32, 3, false),
+            (maximum + 1, 32, 3, false),
+            (3, 31, 3, false),
+            (3, 33, 3, false),
+            (3, 32, 0, false),
+            (3, 32, 6, false),
+            (1, 32, 1, true),
+            (maximum, 32, 5, true),
+        ],
+        |(number, seal_length, kind, valid)| {
+            let suffix = version(8, project(), (number, &vec![0x12; seal_length], kind));
+            let data = [ATLAS, &suffix].concat();
+            fs::write(&path, &data).expect("write fingerprinted form evidence");
+            {
+                let result = read_report(&path);
+                check_form_evidence(result, valid);
+            }
+            assert_eq!(fs::read(&path).expect("read-only open"), data);
+        },
+    );
+    table.finish()
 }
 
 fn check_form_evidence(result: Result<Report, RecordError>, valid: bool) {
@@ -222,8 +235,9 @@ fn non_records_end_ranges_but_allow_later_record_neighbors() {
 
 /// Ruling 1, Opn 2/6/8. Damage can precede either base record or the joined title.
 #[test]
-fn replay_can_pass_damage_without_verifying_the_gap() {
+fn replay_can_pass_damage_without_verifying_the_gap() -> Result<(), String> {
     use verity_record::Coverage;
+    let mut table = Table::default();
     let original = include_bytes!("../fixtures/complete-append.verity");
     let folder = Folder::new("replay-after-gap");
     let path = folder.path();
@@ -233,92 +247,109 @@ fn replay_can_pass_damage_without_verifying_the_gap() {
     let mut expected = super::start();
     "Atlas revised".clone_into(&mut expected.project.title);
     let document = verity_document::Document::new(expected).expect("revised project");
-    for (at, before, after) in [(132, None, 1), (379, Some(1), 2), (1337, Some(2), 3)] {
-        let bytes = [&original[..at], &asset, &original[at..]].concat();
-        fs::write(&path, &bytes).expect("write damaged asset");
-        let offset = u64::try_from(at).expect("small fixture");
-        {
-            let view = open_file(&path).expect("checked file");
-            assert_eq!(view.document, document, "gap at {at}");
-            assert_eq!(view.coverage, Coverage::Current);
-            let r = view.report;
-            assert_eq!(r.verified_end, offset);
-            assert_eq!(r.state_at, r.last_joined);
-            assert_eq!(r.state_at.expect("joined title").number, 3);
-            assert!(r.first_unapplied.is_none());
-            assert_eq!(r.findings.len(), 1);
-            let gap = &r.findings[0];
-            assert_eq!(
-                (gap.refusal.name, gap.offset, gap.byte_count),
-                ("unsound_run", offset, length)
-            );
-            assert_eq!((gap.before, gap.after), (before, Some(after)));
-            assert!(
-                r.warning
-                    .expect("damage warning")
-                    .contains("Showing record 3.")
-            );
-        }
-        assert_eq!(fs::read(&path).expect("unchanged"), bytes);
-    }
+    table.each(
+        [(132, None, 1), (379, Some(1), 2), (1337, Some(2), 3)],
+        |(at, _, _)| format!("damage at {at}"),
+        |(at, before, after)| {
+            let bytes = [&original[..at], &asset, &original[at..]].concat();
+            fs::write(&path, &bytes).expect("write damaged asset");
+            let offset = u64::try_from(at).expect("small fixture");
+            {
+                let view = open_file(&path).expect("checked file");
+                assert_eq!(view.document, document, "gap at {at}");
+                assert_eq!(view.coverage, Coverage::Current);
+                let r = view.report;
+                assert_eq!(r.verified_end, offset);
+                assert_eq!(r.state_at, r.last_joined);
+                assert_eq!(r.state_at.expect("joined title").number, 3);
+                assert!(r.first_unapplied.is_none());
+                assert_eq!(r.findings.len(), 1);
+                let gap = &r.findings[0];
+                assert_eq!(
+                    (gap.refusal.name, gap.offset, gap.byte_count),
+                    ("unsound_run", offset, length)
+                );
+                assert_eq!((gap.before, gap.after), (before, Some(after)));
+                assert!(
+                    r.warning
+                        .expect("damage warning")
+                        .contains("Showing record 3.")
+                );
+            }
+            assert_eq!(fs::read(&path).expect("unchanged"), bytes);
+        },
+    );
+    table.finish()
 }
 
 /// Ruling 5 (Dmg 5, Opn 3). A complete Roll separates an absent save from a lost snapshot.
 #[test]
-fn cuts_on_each_side_of_the_first_seal() {
+fn cuts_on_each_side_of_the_first_seal() -> Result<(), String> {
+    let mut table = Table::default();
     let folder = Folder::new("cut-first-record");
     let path = folder.path();
-    for end in [131, 132, 133, 152, 153, 346, 347, 378, 379, 380, 1336] {
-        fs::write(&path, &ATLAS[..end]).expect("write prefix");
-        let expected = if end < 379 {
-            "not_a_save"
-        } else {
-            "no_snapshot_readable"
-        };
-        {
-            let result = read_report(&path);
-            let failure = result.expect_err("incomplete project");
-            assert_eq!(failure.refusal.name, expected, "end {end}");
-            let report = failure.report.expect("captured evidence");
-            assert_eq!(
-                report.last_joined.map(|r| r.number),
-                (end >= 379).then_some(1)
-            );
-        }
-    }
+    table.each(
+        [131, 132, 133, 152, 153, 346, 347, 378, 379, 380, 1336],
+        |end| format!("cut at {end}"),
+        |end| {
+            fs::write(&path, &ATLAS[..end]).expect("write prefix");
+            let expected = if end < 379 {
+                "not_a_save"
+            } else {
+                "no_snapshot_readable"
+            };
+            {
+                let result = read_report(&path);
+                let failure = result.expect_err("incomplete project");
+                assert_eq!(failure.refusal.name, expected, "end {end}");
+                let report = failure.report.expect("captured evidence");
+                assert_eq!(
+                    report.last_joined.map(|r| r.number),
+                    (end >= 379).then_some(1)
+                );
+            }
+        },
+    );
+    table.finish()
 }
 
 /// Opn 2 and 4: a bad metadata part can contain a sound record. An opaque part hides it.
 #[test]
-fn only_rejected_parts_are_searched_for_nested_records() {
+fn only_rejected_parts_are_searched_for_nested_records() -> Result<(), String> {
+    let mut table = Table::default();
     let original = include_bytes!("../fixtures/complete-append.verity");
     let title = &original[ATLAS.len()..];
     let folder = Folder::new("nested-record");
     let path = folder.path();
-    for (kind, seal, number) in [
-        (2, [0; 32], 3),
-        (2, fingerprint(title), 3),
-        (39, fingerprint(title), 2),
-    ] {
-        let wrapper = part(kind, title, seal);
-        fs::write(&path, [ATLAS, &wrapper].concat()).expect("write nested record");
-        let view = verity_record::open_file(&path).expect("base opens");
-        let r = view.report;
-        assert_eq!(r.state_at.expect("revision").number, number, "kind {kind}");
-        if number == 3 {
-            assert_eq!(r.verified_end, 1337);
-            let spans: Vec<_> = r
-                .findings
-                .iter()
-                .map(|f| (f.offset, f.byte_count, f.after))
-                .collect();
-            assert_eq!(spans, [(1337, 21, Some(3)), (1747, 32, None)]);
-            assert_eq!(r.first_unapplied.expect("trailer").offset, 1747);
-        } else {
-            assert_eq!(r.verified_end, r.captured_len);
-            assert!(r.findings.is_empty());
-        }
-    }
+    table.numbered(
+        "rejected part",
+        [
+            (2, [0; 32], 3),
+            (2, fingerprint(title), 3),
+            (39, fingerprint(title), 2),
+        ],
+        |(kind, seal, number)| {
+            let wrapper = part(kind, title, seal);
+            fs::write(&path, [ATLAS, &wrapper].concat()).expect("write nested record");
+            let view = verity_record::open_file(&path).expect("base opens");
+            let r = view.report;
+            assert_eq!(r.state_at.expect("revision").number, number, "kind {kind}");
+            if number == 3 {
+                assert_eq!(r.verified_end, 1337);
+                let spans: Vec<_> = r
+                    .findings
+                    .iter()
+                    .map(|f| (f.offset, f.byte_count, f.after))
+                    .collect();
+                assert_eq!(spans, [(1337, 21, Some(3)), (1747, 32, None)]);
+                assert_eq!(r.first_unapplied.expect("trailer").offset, 1747);
+            } else {
+                assert_eq!(r.verified_end, r.captured_len);
+                assert!(r.findings.is_empty());
+            }
+        },
+    );
+    table.finish()
 }
 
 /// Ruling 1 preserves Opn 5 and Opn 6 stops. A damaged stretch cannot excuse a wrong seal.

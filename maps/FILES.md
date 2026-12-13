@@ -145,7 +145,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/journal_admission.rs | 340 |
 | crates/record/tests/cases/journal_read.rs | 337 |
 | crates/record/tests/cases/manifest.rs | 36 |
-| crates/record/tests/cases/open_scan.rs | 362 |
+| crates/record/tests/cases/open_scan.rs | 393 |
 | crates/record/tests/cases/physical.rs | 313 |
 | crates/record/tests/cases/post_coverage.rs | 391 |
 | crates/record/tests/cases/published_bindings.rs | 96 |
