@@ -170,6 +170,11 @@ const ROWS: &[(RecordRefusal, &str, &str)] = &[
         "malformed_field",
         "A field in the document is malformed.",
     ),
+    (
+        RecordRefusal::ReaderLimit,
+        "reader_limit",
+        "This file exceeds the reading limits of this version.",
+    ),
 ];
 
 /// A new variant requires an explicit row number, checked against ROWS below.
@@ -208,6 +213,7 @@ fn row(member: RecordRefusal) -> usize {
         RecordRefusal::NotByTheRules => 30,
         RecordRefusal::WorkingFault => 31,
         RecordRefusal::MalformedField => 32,
+        RecordRefusal::ReaderLimit => 33,
     }
 }
 

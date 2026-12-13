@@ -14,7 +14,7 @@
 use crate::FieldValue::{Bytes, Group, List, Nothing, Text, Whole};
 use crate::digest::{FINGERPRINT_BYTES, Fingerprint};
 use crate::types::ProjectId;
-use crate::{FieldValue, fingerprint};
+use crate::{FieldValue, RecordError, fingerprint};
 use std::io::{self, Read, Seek, SeekFrom};
 pub(crate) const MARKER: [u8; 8] = [0x89, b'V', b'E', b'R', b'I', b'T', b'Y', 10];
 
@@ -196,8 +196,11 @@ fn read_counted_bytes<'a>(input: &mut &'a [u8]) -> Option<&'a [u8]> {
 /// Consume one item within the remaining nesting allowance. Reject unknown tags, invalid text
 /// and incomplete children. On failure the caller must discard the partial read.
 /// Used by: `decode`, `prefix`.
-fn read_item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
+fn read_item(input: &mut &[u8], depth: u8, left: &mut Option<usize>) -> Option<FieldValue> {
     let tag = ItemTag::parse(read_tag(input)?)?;
+    // Count the root and all descendants together. None distinguishes exhaustion from malformed input.
+    *left = (*left)?.checked_sub(1);
+    (*left)?;
     match tag {
         ItemTag::Nothing => Some(Nothing),
         ItemTag::Whole => Some(Whole(i64::from_be_bytes(
@@ -218,7 +221,7 @@ fn read_item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
             let child_depth = depth.checked_sub(1)?;
             let mut values = Vec::new();
             for _ in 0..amount {
-                values.push(read_item(input, child_depth)?);
+                values.push(read_item(input, child_depth, left)?);
             }
             Some(if tag == ItemTag::List {
                 List(values)
@@ -230,9 +233,16 @@ fn read_item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
 }
 /// Require exactly one complete item. Any bytes left after it invalidate the body.
 /// Used by: `inspect::decide`, `Source::accept_header`.
-pub(crate) fn decode(mut bytes: &[u8]) -> Option<FieldValue> {
-    let result = read_item(&mut bytes, MAX_NESTING)?;
-    bytes.is_empty().then_some(result)
+pub(crate) fn decode(mut bytes: &[u8]) -> Result<Option<FieldValue>, RecordError> {
+    const MAX_ITEMS: usize = 1_000_000;
+    let mut left = Some(MAX_ITEMS);
+    let value = read_item(&mut bytes, MAX_NESTING, &mut left);
+    if left.is_none() {
+        return Err(RecordError::reader_limit(
+            crate::refusal::LimitMet::DecodedItems,
+        ));
+    }
+    Ok(value.filter(|_| bytes.is_empty()))
 }
 /// Read only the requested scalar fields of a group. This lets version checks recognize a newer
 /// format without interpreting its remaining fields.
@@ -246,8 +256,9 @@ pub(crate) fn prefix<const N: usize>(mut bytes: &[u8]) -> Option<[FieldValue; N]
         return None;
     }
     let mut fields = Vec::new();
+    let mut left = Some(N);
     for _ in 0..N {
-        fields.push(read_item(&mut bytes, 0)?);
+        fields.push(read_item(&mut bytes, 0, &mut left)?);
     }
     fields.try_into().ok()
 }
@@ -352,15 +363,19 @@ pub(crate) fn search_markers<R: Read + Seek, T>(
     file: &mut R,
     mut offset: u64,
     end: u64,
-    mut visit: impl FnMut(&mut R, u64) -> io::Result<Option<T>>,
-) -> io::Result<Option<T>> {
+    mut visit: impl FnMut(&mut R, u64) -> Result<Option<T>, RecordError>,
+) -> Result<Option<T>, RecordError> {
     let mut buffer = [0; 8192];
     while end.saturating_sub(offset) >= to_count(MARKER.len()) {
         let count = usize::try_from(end.saturating_sub(offset).min(to_count(buffer.len())))
-            .map_err(io::Error::other)?;
-        let bytes = buffer.get_mut(..count).ok_or(io::ErrorKind::InvalidData)?;
-        file.seek(SeekFrom::Start(offset))?;
-        file.read_exact(bytes)?;
+            .map_err(io::Error::other)
+            .map_err(RecordError::read)?;
+        let bytes = buffer
+            .get_mut(..count)
+            .ok_or_else(|| RecordError::read(io::ErrorKind::InvalidData.into()))?;
+        file.seek(SeekFrom::Start(offset))
+            .map_err(RecordError::read)?;
+        file.read_exact(bytes).map_err(RecordError::read)?;
         let mut markers = bytes
             .windows(MARKER.len())
             .enumerate()

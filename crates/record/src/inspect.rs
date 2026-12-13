@@ -130,11 +130,10 @@ fn decide(
     source: &mut versions::Source,
     chain: &mut chain::Chain,
     replay: &mut state::Replay,
-    input: (Part, &[u8]),
+    input: (Part, &crate::FieldValue),
 ) -> Option<recovery::Decision> {
-    let (part, bytes) = input;
-    let fields = wire::decode(bytes)?;
-    let record = source.record(&fields)?;
+    let (part, fields) = input;
+    let record = source.record(fields)?;
     let entry = Joined {
         record: &record,
         head: SealedRecord {
@@ -161,7 +160,7 @@ fn decide(
 /// Used by: `inspect_handle`.
 fn scan(
     file: &mut (impl Read + Seek),
-    end: u64,
+    budget: &mut parts::Budget,
     evidence: &mut recovery::Evidence,
     source: &mut versions::Source,
 ) -> Result<Option<state::Replay>, RecordError> {
@@ -169,12 +168,13 @@ fn scan(
     let mut replay = state::Replay::default();
     let mut start = 0;
     let mut search = start;
-    while let Some((part, contents)) = parts::next_part(file, search, end)? {
+    while let Some((part, contents)) = parts::next_part(file, search, budget)? {
         search = part.offset.saturating_add(1);
         let decision = match contents {
             parts::Contents::Record(bytes) => {
                 source.check_form(&bytes)?;
-                decide(source, &mut chain, &mut replay, (part, &bytes))
+                wire::decode(&bytes)?
+                    .and_then(|fields| decide(source, &mut chain, &mut replay, (part, &fields)))
             }
             parts::Contents::Header(bytes) if !source.accept_header(part, &bytes)? => continue,
             parts::Contents::Header(_) | parts::Contents::Opaque => None,
@@ -197,13 +197,15 @@ fn scan(
         }
         search = start;
     }
-    evidence.run(start, end, None);
+    evidence.run(start, budget.end, None);
     evidence.trailing_damage();
     Ok(Some(replay))
 }
 /// Opens one read-only handle and checks its captured extent, including later version evidence.
 /// # Errors
-/// Refuses a newer version, a read failure or an unusable starting document. The error
+/// Refuses a newer version, a read failure, an unusable starting document or an alpha
+/// reading limit (64 MiB per metadata body, one million decoded items per body and
+/// eight file lengths plus 16 MiB of candidate metadata reads per opening). The error
 /// carries the report when inspection has gathered evidence.
 /// Used by: `native_file::support::checked`, `title_append::check_reopen`.
 pub fn open_file(path: &Path) -> Result<Inspection, RecordError> {
@@ -226,11 +228,12 @@ pub(crate) fn inspect_handle(
     let captured_len = file.metadata().map_err(RecordError::read)?.len();
     // Opn 4. The first record may establish the project for a single second pass.
     let mut source = versions::Source::default();
+    let mut budget = parts::Budget::new(captured_len);
     for _ in 0..2 {
         let mut evidence = recovery::Evidence::new(captured_len);
         let result = scan(
             &mut disk.reader(&mut file),
-            captured_len,
+            &mut budget,
             &mut evidence,
             &mut source,
         )

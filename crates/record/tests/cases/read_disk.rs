@@ -91,3 +91,63 @@ fn dense_false_markers_do_not_force_repeated_buffer_reads() {
     assert_eq!(view.report.captured_len, 8_192 + 1_337);
     assert_eq!(std::fs::read(&path).expect("unchanged"), bytes);
 }
+
+/// Count both groups and their children. The last empty item fits, one more is refused.
+#[test]
+fn nested_bodies_share_one_item_limit() {
+    let mut bytes = vec![6];
+    bytes.extend(2_u64.to_be_bytes());
+    for count in [499_999_u64, 499_998] {
+        bytes.push(5);
+        bytes.extend(count.to_be_bytes());
+        bytes.extend(std::iter::repeat_n(
+            0,
+            usize::try_from(count).expect("item count"),
+        ));
+    }
+    assert!(matches!(crate::wire::decode(&bytes), Ok(Some(_))));
+    let at = 9 + 9 + 499_999 + 1;
+    bytes[at..at + 8].copy_from_slice(&499_999_u64.to_be_bytes());
+    bytes.push(0);
+    let failure = crate::wire::decode(&bytes).expect_err("item limit");
+    assert_eq!(failure.refusal.name, "reader_limit");
+    assert_eq!(
+        failure.refusal.cause,
+        crate::InTheWay::Limit("decoded_items")
+    );
+}
+
+/// Refuse oversized metadata before fetching its body. The same extent as an asset is opaque.
+#[test]
+fn metadata_limit_precedes_body_reads_and_exempts_assets() {
+    use std::io::Write;
+    let folder = super::Folder::new("large-metadata");
+    let path = folder.path();
+    let body = 67_108_865_u64;
+    for kind in [2, 3] {
+        let mut header = crate::wire::MARKER.to_vec();
+        header.push(kind);
+        header.extend(body.to_be_bytes());
+        header.extend_from_slice(&crate::fingerprint(&header)[..4]);
+        let mut file = File::create(&path).expect("test extent");
+        file.write_all(super::ATLAS).expect("original");
+        file.write_all(&header).expect("head");
+        let end = 1337 + 53 + body;
+        file.set_len(end).expect("claimed extent");
+        drop(file);
+        let mut disk = ReadDisk::Budget(1337 + 53, "body must not be read");
+        let result = crate::inspect::open_on(&mut disk, &path);
+        if kind == 2 {
+            let error = result.expect_err("metadata limit");
+            assert_eq!(error.refusal.name, "reader_limit");
+            assert_eq!(
+                error.refusal.cause,
+                crate::InTheWay::Limit("metadata_bytes")
+            );
+            assert_eq!(error.report.expect("checked prefix").verified_end, 1337);
+        } else {
+            assert_eq!(result.expect("opaque asset").report.verified_end, end);
+        }
+        assert_eq!(std::fs::metadata(&path).expect("original").len(), end);
+    }
+}

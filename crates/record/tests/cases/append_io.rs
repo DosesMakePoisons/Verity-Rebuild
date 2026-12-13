@@ -170,7 +170,9 @@ fn sea_2_accepts_sixteen_nested_lists_and_rejects_seventeen() -> Result<(), Stri
             let mut bytes = [5, 0, 0, 0, 0, 0, 0, 0, 1].repeat(depth);
             bytes.push(0);
             assert_eq!(
-                crate::wire::decode(&bytes).is_some(),
+                crate::wire::decode(&bytes)
+                    .expect("within item limit")
+                    .is_some(),
                 accepted,
                 "depth {depth}"
             );

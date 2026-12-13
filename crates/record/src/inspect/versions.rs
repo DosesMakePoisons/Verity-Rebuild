@@ -95,7 +95,7 @@ impl Source {
         if let Some(found) = version.whole().filter(|number| *number > 1) {
             return Err(Self::version(RecordRefusal::NewerLayout, found));
         }
-        let Some(FieldValue::Group(fields)) = wire::decode(bytes) else {
+        let Some(FieldValue::Group(fields)) = wire::decode(bytes)? else {
             return Ok(false);
         };
         let [_, FieldValue::Whole(1), identity] = fields.as_slice() else {

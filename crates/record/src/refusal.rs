@@ -48,6 +48,9 @@ pub enum RecordRefusal {
     /// Opn 1, Rop 2. The file could not be opened or read as required.
     /// Used by: `RecordError::read`.
     FileNotRead,
+    /// The alpha reader cannot verify the file within its metadata or work limits.
+    /// Used by: `RecordError::reader_limit`.
+    ReaderLimit,
     /// Wri 3. Another file already holds the requested name.
     /// Used by: `Publication::collision`.
     FileExists,
@@ -129,6 +132,7 @@ impl RecordRefusal {
             Self::DiskRefused => "disk_refused",
             Self::WriteOutcomeUnknown => "write_outcome_unknown",
             Self::FileNotRead => "file_not_read",
+            Self::ReaderLimit => "reader_limit",
             Self::FileExists => "file_exists",
             Self::OpenElsewhere => "open_elsewhere",
             Self::NotASave => "not_a_save",
@@ -169,6 +173,7 @@ impl RecordRefusal {
             Self::DiskRefused => "The disk could not be written.",
             Self::WriteOutcomeUnknown => "The write may have reached the file.",
             Self::FileNotRead => "That file could not be read.",
+            Self::ReaderLimit => "This file exceeds the reading limits of this version.",
             Self::FileExists => "There is already a file of that name.",
             Self::OpenElsewhere => "This file is open in another program.",
             Self::NotASave => "No Verity project can be found in this file.",
@@ -194,9 +199,12 @@ impl RecordRefusal {
     }
 }
 
-/// Limits named in decision 23 that Record currently reports.
+/// Saved value limits and provisional limits on the work of opening a file.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum LimitMet {
+    MetadataBytes,
+    DecodedItems,
+    SearchBytes,
     RecordBytes,
     GivenItems,
     GivenBytes,
@@ -205,15 +213,29 @@ pub(crate) enum LimitMet {
 }
 
 impl LimitMet {
-    /// The last column of decision 23, as carried by `InTheWay::Limit`.
+    /// The limit spelling carried by `InTheWay::Limit`.
     /// Used by: `append::judge`, `append::check_given`, `write::create_on`.
     pub(crate) const fn name(self) -> &'static str {
         match self {
+            Self::MetadataBytes => "metadata_bytes",
+            Self::DecodedItems => "decoded_items",
+            Self::SearchBytes => "search_bytes",
             Self::RecordBytes => "record_bytes",
             Self::GivenItems => "given_items",
             Self::GivenBytes => "given_bytes",
             Self::Time => "time",
             Self::Label => "label",
         }
+    }
+}
+
+impl crate::RecordError {
+    /// A resource refusal leaves the bytes untouched and makes no claim of damage.
+    /// Used by: `inspect::parts::Budget::charge`, `wire::decode`.
+    pub(crate) fn reader_limit(limit: LimitMet) -> Self {
+        Self::record(
+            RecordRefusal::ReaderLimit,
+            crate::InTheWay::Limit(limit.name()),
+        )
     }
 }
