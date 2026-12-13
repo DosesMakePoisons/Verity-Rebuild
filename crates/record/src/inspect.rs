@@ -79,8 +79,8 @@ fn finish(
     let project = project.filter(|_| evidence.has_record()).ok_or_else(|| {
         RecordError::record(RecordRefusal::NotASave, InTheWay::None).reported(&evidence.report)
     })?;
-    let (doc, first, time, journal) = replay.finish();
-    let document = doc.ok_or_else(|| {
+    let (replayed_document, first, time, journal) = replay.finish();
+    let document = replayed_document.ok_or_else(|| {
         RecordError::record(RecordRefusal::NoSnapshotReadable, InTheWay::None)
             .reported(&evidence.report)
     })?;
@@ -88,8 +88,8 @@ fn finish(
         .snapshot()
         .rows
         .into_iter()
-        .filter_map(|r| asset_hash(&r.own))
-        .filter(|f| !evidence.assets.contains_key(f))
+        .filter_map(|row| asset_hash(&row.own))
+        .filter(|hash| !evidence.assets.contains_key(hash))
         .collect();
     let coverage = if evidence.report.first_unapplied.is_none() {
         Coverage::Current
@@ -161,14 +161,14 @@ fn scan(
     let mut replay = state::Replay::default();
     let mut start = 0;
     let mut search = start;
-    while let Some((part, contents)) = parts::next(file, search, end)? {
+    while let Some((part, contents)) = parts::next_part(file, search, end)? {
         search = part.offset.saturating_add(1);
         let decision = match contents {
             parts::Contents::Record(bytes) => {
                 source.check_form(&bytes)?;
                 decide(source, &mut chain, &mut replay, (part, &bytes))
             }
-            parts::Contents::Header(bytes) if !source.header(part, &bytes)? => continue,
+            parts::Contents::Header(bytes) if !source.accept_header(part, &bytes)? => continue,
             parts::Contents::Header(_) | parts::Contents::Opaque => None,
             parts::Contents::Asset => {
                 evidence.asset(part);
@@ -184,7 +184,7 @@ fn scan(
             }
         }
         start = part.end;
-        if source.restart() {
+        if source.take_rescan_request() {
             return Ok(None);
         }
         search = start;

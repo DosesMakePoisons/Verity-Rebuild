@@ -13,7 +13,7 @@ pub(super) enum Contents {
 }
 
 /// Check framing and authenticate metadata before inspecting even the version prefix (Opn 4).
-fn candidate(
+fn read_candidate(
     file: &mut (impl Read + Seek),
     offset: u64,
     end: u64,
@@ -41,14 +41,14 @@ fn candidate(
 }
 
 /// Opn 2. Rejected candidates can contain valid parts. Resume one byte after their marker.
-pub(super) fn next(
+pub(super) fn next_part(
     file: &mut (impl Read + Seek),
     start: u64,
     end: u64,
 ) -> Result<Option<(Part, Contents)>, RecordError> {
     let mut search = start..end;
     while let Some(offset) = search.next() {
-        if let Some(found) = candidate(file, offset, end).map_err(RecordError::read)? {
+        if let Some(found) = read_candidate(file, offset, end).map_err(RecordError::read)? {
             return Ok(Some(found));
         }
         search.start = wire::next_marker(file, search.start, end).map_err(RecordError::read)?;

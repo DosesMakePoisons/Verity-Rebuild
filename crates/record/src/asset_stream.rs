@@ -36,8 +36,8 @@ impl Read for AssetBytes<'_> {
         let Some(expected) = self.remaining.as_slice().first() else {
             return Ok(0);
         };
-        let n = self.reader.limit().min(crate::wire::to_count(ASSET_CHUNK));
-        let mut block = vec![0; usize::try_from(n).map_err(io::Error::other)?];
+        let chunk_length = self.reader.limit().min(crate::wire::to_count(ASSET_CHUNK));
+        let mut block = vec![0; usize::try_from(chunk_length).map_err(io::Error::other)?];
         self.reader.read_exact(&mut block)?;
         if fingerprint(&block) != *expected {
             return Err(io::Error::new(

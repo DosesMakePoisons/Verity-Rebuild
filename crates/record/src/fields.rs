@@ -13,26 +13,26 @@ pub struct DocumentFields {
     pub rows: Vec<FieldValue>,
 }
 /// Tagged values with the exact types used by saved Document fields.
-/// Used by: `wire::encode`, `wire::item`.
+/// Used by: `wire::encode`, `wire::read_item`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FieldValue {
     /// Explicitly absent optional value.
-    /// Used by: `wire::encode`, `wire::item`.
+    /// Used by: `wire::encode`, `wire::read_item`.
     Nothing,
     /// Signed whole number.
-    /// Used by: `wire::encode`, `wire::item`.
+    /// Used by: `wire::encode`, `wire::read_item`.
     Whole(i64),
     /// Exact Unicode scalar sequence.
-    /// Used by: `wire::encode`, `wire::item`.
+    /// Used by: `wire::encode`, `wire::read_item`.
     Text(String),
     /// Original uninterpreted bytes.
-    /// Used by: `wire::encode`, `wire::item`.
+    /// Used by: `wire::encode`, `wire::read_item`.
     Bytes(Vec<u8>),
     /// Counted items in author order.
-    /// Used by: `wire::encode`, `wire::item`.
+    /// Used by: `wire::encode`, `wire::read_item`.
     List(Vec<Self>),
     /// Counted fields in schema order.
-    /// Used by: `wire::encode`, `wire::item`.
+    /// Used by: `wire::encode`, `wire::read_item`.
     Group(Vec<Self>),
 }
 /// Area of the row containing an unsupported populated slot.

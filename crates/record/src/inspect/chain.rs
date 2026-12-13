@@ -18,14 +18,14 @@ pub(super) fn link(
     header: Option<Fingerprint>,
     record: &Record<'_>,
 ) -> Option<Link> {
-    let number = previous.map_or(0, |p| p.number);
+    let number = previous.map_or(0, |head| head.number);
     if record.number <= number {
         return None;
     }
     if record.number != number.saturating_add(1) {
         return Some(Link::Break(RecordRefusal::RecordMissing));
     }
-    if previous.map(|p| p.seal).or(header) != Some(record.previous) {
+    if previous.map(|head| head.seal).or(header) != Some(record.previous) {
         return Some(Link::Break(RecordRefusal::DoesNotJoin));
     }
     Some(Link::Joined)

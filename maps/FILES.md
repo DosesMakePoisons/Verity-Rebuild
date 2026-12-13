@@ -120,7 +120,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/parts.rs | 57 |
 | crates/record/src/inspect/recovery.rs | 199 |
 | crates/record/src/inspect/state.rs | 77 |
-| crates/record/src/inspect/versions.rs | 98 |
+| crates/record/src/inspect/versions.rs | 101 |
 | crates/record/src/inspect.rs | 235 |
 | crates/record/src/journal.rs | 197 |
 | crates/record/src/lib.rs | 48 |
@@ -130,7 +130,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/refusal.rs | 177 |
 | crates/record/src/snapshot.rs | 147 |
 | crates/record/src/types.rs | 345 |
-| crates/record/src/wire.rs | 326 |
+| crates/record/src/wire.rs | 330 |
 | crates/record/src/write/staging.rs | 212 |
 | crates/record/src/write.rs | 297 |
 | crates/record/tests/cases/append_limits.rs | 110 |

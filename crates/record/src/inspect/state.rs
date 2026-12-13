@@ -19,7 +19,7 @@ pub(super) struct Replay {
     journal: Progress,
     first: Option<Actor>,
     time: Option<i64>,
-    doc: Option<Document>,
+    document: Option<Document>,
     stopped: bool,
 }
 
@@ -48,13 +48,13 @@ impl Replay {
                     .first
                     .as_ref()
                     .ok_or((RecordRefusal::SnapshotUnreadable, InTheWay::None))?;
-                let doc = snapshot::restore_document(record, first, self.time)?;
-                self.journal.changes.start(&doc);
+                let document = snapshot::restore_document(record, first, self.time)?;
+                self.journal.changes.start(&document);
                 self.journal.starting_snapshot = Some(entry.head);
                 self.journal.can_replay = header_present
                     && record.content.first().and_then(SnapshotReason::parse)
                         == Some(SnapshotReason::First);
-                self.doc = Some(doc);
+                self.document = Some(document);
                 Ok(Outcome::Applied)
             }
             (1 | 2, _) => Err(RULES),
@@ -62,16 +62,16 @@ impl Replay {
         }
     }
     fn change(&mut self, entry: Joined<'_>) -> Result<Outcome, Issue> {
-        let (Some(document), Some(first)) = (&self.doc, &self.first) else {
+        let (Some(document), Some(first)) = (&self.document, &self.first) else {
             return Ok(Outcome::Unsupported);
         };
         let Some(next) = self.journal.apply(entry, first, document)? else {
             return Ok(Outcome::Unsupported);
         };
-        self.doc = Some(next);
+        self.document = Some(next);
         Ok(Outcome::Applied)
     }
     pub(super) fn finish(self) -> (Option<Document>, Option<Actor>, Option<i64>, Progress) {
-        (self.doc, self.first, self.time, self.journal)
+        (self.document, self.first, self.time, self.journal)
     }
 }

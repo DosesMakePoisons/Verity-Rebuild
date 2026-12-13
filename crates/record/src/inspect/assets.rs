@@ -59,7 +59,7 @@ impl Inspection {
     ) -> Result<AssetBytes<'_>, RecordError> {
         let copies = self.assets.get(&hash).map_or(&[][..], Vec::as_slice);
         let found = wire::verified_copy(&mut disk.reader(&mut self.file), copies, hash)
-            .map_err(|e| RecordError::read(e).reported(&self.report))?;
+            .map_err(|error| RecordError::read(error).reported(&self.report))?;
         if let Some(verified) = found {
             self.file
                 .seek(SeekFrom::Start(verified.part.body))
@@ -83,19 +83,19 @@ impl Inspection {
             .report
             .findings
             .iter()
-            .any(|f| f.refusal.cause == cause)
+            .any(|finding| finding.refusal.cause == cause)
         {
             return;
         }
-        let part = self.assets.get(&hash).and_then(|p| p.last());
-        let offset = part.map_or(self.report.captured_len, |p| p.offset);
-        let len = part.map_or(0, |p| p.end.saturating_sub(p.offset));
+        let part = self.assets.get(&hash).and_then(|copies| copies.last());
+        let offset = part.map_or(self.report.captured_len, |part| part.offset);
+        let length = part.map_or(0, |part| part.end.saturating_sub(part.offset));
         let findings = &mut self.report.findings;
-        let position = findings.partition_point(|f| f.offset <= offset);
+        let position = findings.partition_point(|finding| finding.offset <= offset);
         let sides = self.asset_neighbors.sides(&hash);
         let entry = finding(
             RecordRefusal::AssetBytesMissing,
-            (offset, len),
+            (offset, length),
             sides,
             cause,
         );

@@ -93,25 +93,25 @@ pub(crate) fn whole(value: u64) -> FieldValue {
 pub(crate) fn to_count(length: usize) -> u64 {
     u64::try_from(length).unwrap_or(u64::MAX)
 }
-fn count(out: &mut Vec<u8>, len: usize) {
-    out.extend(to_count(len).to_be_bytes());
+fn write_count(output: &mut Vec<u8>, length: usize) {
+    output.extend(to_count(length).to_be_bytes());
 }
-pub(crate) fn encode(value: &FieldValue, out: &mut Vec<u8>) {
+pub(crate) fn encode(value: &FieldValue, output: &mut Vec<u8>) {
     match value {
-        Nothing => out.push(ItemTag::Nothing.saved_number()),
-        Whole(n) => {
-            out.push(ItemTag::Whole.saved_number());
-            out.extend(n.to_be_bytes());
+        Nothing => output.push(ItemTag::Nothing.saved_number()),
+        Whole(number) => {
+            output.push(ItemTag::Whole.saved_number());
+            output.extend(number.to_be_bytes());
         }
-        Text(s) => {
-            out.push(ItemTag::Text.saved_number());
-            count(out, s.len());
-            out.extend(s.as_bytes());
+        Text(text) => {
+            output.push(ItemTag::Text.saved_number());
+            write_count(output, text.len());
+            output.extend(text.as_bytes());
         }
         Bytes(data) => {
-            out.push(ItemTag::Bytes.saved_number());
-            count(out, data.len());
-            out.extend(data);
+            output.push(ItemTag::Bytes.saved_number());
+            write_count(output, data.len());
+            output.extend(data);
         }
         List(items) | Group(items) => {
             let tag = if matches!(value, List(_)) {
@@ -119,10 +119,10 @@ pub(crate) fn encode(value: &FieldValue, out: &mut Vec<u8>) {
             } else {
                 ItemTag::Group
             };
-            out.push(tag.saved_number());
-            count(out, items.len());
+            output.push(tag.saved_number());
+            write_count(output, items.len());
             for item in items {
-                encode(item, out);
+                encode(item, output);
             }
         }
     }
@@ -134,48 +134,52 @@ pub(crate) fn header(project: &ProjectId) -> FieldValue {
         Bytes(project.to_vec()),
     ])
 }
-pub(crate) fn append_part(out: &mut Vec<u8>, kind: PartKind, value: &FieldValue) -> Fingerprint {
+pub(crate) fn append_part(output: &mut Vec<u8>, kind: PartKind, value: &FieldValue) -> Fingerprint {
     let mut body = Vec::new();
     encode(value, &mut body);
     let mut head = MARKER.to_vec();
     head.push(kind.saved_number());
-    count(&mut head, body.len());
+    write_count(&mut head, body.len());
     let check = fingerprint(&head);
     let seal = fingerprint(&body);
-    out.extend(head);
-    out.extend(check.iter().take(4));
-    out.extend(body);
-    out.extend(seal);
+    output.extend(head);
+    output.extend(check.iter().take(4));
+    output.extend(body);
+    output.extend(seal);
     seal
 }
 
-fn unsigned(input: &mut &[u8]) -> Option<u64> {
+fn read_unsigned(input: &mut &[u8]) -> Option<u64> {
     Some(u64::from_be_bytes(input.split_off(..8)?.try_into().ok()?))
 }
-fn tag(input: &mut &[u8]) -> Option<u8> {
+fn read_tag(input: &mut &[u8]) -> Option<u8> {
     let (tag, rest) = input.split_first()?;
     *input = rest;
     Some(*tag)
 }
 /// Sea 9 counts must fit both a signed whole and the reader's address space.
 fn read_count(input: &mut &[u8]) -> Option<usize> {
-    usize::try_from(i64::try_from(unsigned(input)?).ok()?).ok()
+    usize::try_from(i64::try_from(read_unsigned(input)?).ok()?).ok()
 }
 
 /// Text and byte items must fit in the remaining body.
-fn counted_bytes<'a>(input: &mut &'a [u8]) -> Option<&'a [u8]> {
+fn read_counted_bytes<'a>(input: &mut &'a [u8]) -> Option<&'a [u8]> {
     let amount = read_count(input)?;
     input.split_off(..amount)
 }
-fn item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
-    let tag = ItemTag::parse(tag(input)?)?;
+fn read_item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
+    let tag = ItemTag::parse(read_tag(input)?)?;
     match tag {
         ItemTag::Nothing => Some(Nothing),
-        ItemTag::Whole => Some(Whole(i64::from_be_bytes(unsigned(input)?.to_be_bytes()))),
+        ItemTag::Whole => Some(Whole(i64::from_be_bytes(
+            read_unsigned(input)?.to_be_bytes(),
+        ))),
         ItemTag::Text => Some(Text(
-            std::str::from_utf8(counted_bytes(input)?).ok()?.to_owned(),
+            std::str::from_utf8(read_counted_bytes(input)?)
+                .ok()?
+                .to_owned(),
         )),
-        ItemTag::Bytes => Some(Bytes(counted_bytes(input)?.to_vec())),
+        ItemTag::Bytes => Some(Bytes(read_counted_bytes(input)?.to_vec())),
         ItemTag::List | ItemTag::Group => {
             let amount = read_count(input)?;
             // Every child needs a tag byte. Reject an impossible count before visiting any child.
@@ -185,7 +189,7 @@ fn item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
             let child_depth = depth.checked_sub(1)?;
             let mut values = Vec::new();
             for _ in 0..amount {
-                values.push(item(input, child_depth)?);
+                values.push(read_item(input, child_depth)?);
             }
             Some(if tag == ItemTag::List {
                 List(values)
@@ -196,20 +200,20 @@ fn item(input: &mut &[u8], depth: u8) -> Option<FieldValue> {
     }
 }
 pub(crate) fn decode(mut bytes: &[u8]) -> Option<FieldValue> {
-    let result = item(&mut bytes, MAX_NESTING)?;
+    let result = read_item(&mut bytes, MAX_NESTING)?;
     bytes.is_empty().then_some(result)
 }
 pub(crate) fn prefix<const N: usize>(mut bytes: &[u8]) -> Option<[FieldValue; N]> {
-    if tag(&mut bytes)? != ItemTag::Group.saved_number() {
+    if read_tag(&mut bytes)? != ItemTag::Group.saved_number() {
         return None;
     }
-    let count = unsigned(&mut bytes)?;
+    let count = read_unsigned(&mut bytes)?;
     if count < to_count(N) || i64::try_from(count).is_err() {
         return None;
     }
     let mut fields = Vec::new();
     for _ in 0..N {
-        fields.push(item(&mut bytes, 0)?);
+        fields.push(read_item(&mut bytes, 0)?);
     }
     fields.try_into().ok()
 }
@@ -251,7 +255,7 @@ pub(crate) fn part_at(
     };
     let Some(end) = trailer
         .checked_add(to_count(FINGERPRINT_BYTES))
-        .filter(|n| *n <= extent)
+        .filter(|end| *end <= extent)
     else {
         return Ok(None);
     };
@@ -300,7 +304,7 @@ pub(crate) fn verified_copy(
 /// The first place from `offset` on where the eight marker bytes of a part begin, or `end`
 /// when there is none. Matching the entire marker avoids repeated reads for isolated
 /// first bytes. Seven bytes of overlap cover markers that straddle a read boundary.
-/// Used by: `inspect::parts::next`.
+/// Used by: `inspect::parts::next_part`.
 pub(crate) fn next_marker(
     file: &mut (impl Read + Seek),
     mut offset: u64,

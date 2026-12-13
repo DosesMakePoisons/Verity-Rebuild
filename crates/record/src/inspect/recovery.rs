@@ -170,20 +170,20 @@ impl Evidence {
         self.stop(extent.0, Some(number));
     }
     pub(super) fn recovery_warning(&self) -> Option<String> {
-        let f = self.report.findings.first()?;
+        let first_finding = self.report.findings.first()?;
         let mut warning = match self.report.verified_end {
             0 => format!(
                 "{} At byte {}. The file could not be verified from the start.",
-                f.refusal.sentence, f.offset
+                first_finding.refusal.sentence, first_finding.offset
             ),
             end => format!(
                 "{} At byte {}. The first {end} bytes verified.",
-                f.refusal.sentence, f.offset
+                first_finding.refusal.sentence, first_finding.offset
             ),
         };
         if let InTheWay::Field {
             kind, group, slot, ..
-        } = f.refusal.cause
+        } = first_finding.refusal.cause
         {
             use std::fmt::Write;
             write!(warning, " Kind {kind}, {group:?} field {slot}.").ok()?;

@@ -11,7 +11,7 @@ use crate::{FieldValue, InTheWay, RecordError};
 /// Sea 5's first five fields, after their whole part's fingerprint was checked.
 fn newer_form(bytes: &[u8]) -> Option<(ProjectId, i64)> {
     let [form, project, number, seal, kind] = wire::prefix(bytes)?;
-    let found = form.whole().filter(|v| *v > 1)?;
+    let found = form.whole().filter(|version| *version > 1)?;
     let claimed = project.bytes()?.try_into().ok()?;
     ((1..=MAX_NUMBER).contains(&number.whole()?)
         && seal.bytes()?.len() == crate::digest::FINGERPRINT_BYTES
@@ -30,7 +30,10 @@ impl Source {
     /// The first admitted record can establish the project even without the header.
     pub(super) fn record<'a>(&mut self, fields: &'a FieldValue) -> Option<Record<'a>> {
         let record = snapshot::parse_record(fields, crate::grammar::has_write_shapes)?;
-        if self.project.is_some_and(|p| record.project != p) {
+        if self
+            .project
+            .is_some_and(|project| record.project != project)
+        {
             return None;
         }
         if self.project.is_none() {
@@ -53,7 +56,7 @@ impl Source {
         Ok(())
     }
     /// Revisit earlier authenticated prefixes once the project becomes known.
-    pub(super) fn restart(&mut self) -> bool {
+    pub(super) fn take_rescan_request(&mut self) -> bool {
         if self.project.is_none() {
             return false;
         }
@@ -68,7 +71,7 @@ impl Source {
             },
         )
     }
-    pub(super) fn header(&mut self, part: Part, bytes: &[u8]) -> Result<bool, RecordError> {
+    pub(super) fn accept_header(&mut self, part: Part, bytes: &[u8]) -> Result<bool, RecordError> {
         if part.offset != 0 {
             return Ok(false);
         }
@@ -78,7 +81,7 @@ impl Source {
         if label.text() != Some("Verity save") {
             return Ok(false);
         }
-        if let Some(found) = version.whole().filter(|n| *n > 1) {
+        if let Some(found) = version.whole().filter(|number| *number > 1) {
             return Err(Self::version(RecordRefusal::NewerLayout, found));
         }
         let Some(FieldValue::Group(fields)) = wire::decode(bytes) else {
@@ -87,7 +90,7 @@ impl Source {
         let [_, FieldValue::Whole(1), identity] = fields.as_slice() else {
             return Ok(false);
         };
-        let Some(project) = identity.bytes().and_then(|v| v.try_into().ok()) else {
+        let Some(project) = identity.bytes().and_then(|bytes| bytes.try_into().ok()) else {
             return Ok(false);
         };
         self.project = Some(project);
