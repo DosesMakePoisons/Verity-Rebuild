@@ -4,10 +4,8 @@
     clippy::expect_used,
     reason = "Each expected storage outcome is an assertion in this test module."
 )]
-use super::{
-    CheckedState, Path, io, open_locked, rebuild, rollback, verify_file_identity, write_bytes,
-};
-use crate::disk::{Disk, LocalDisk};
+use super::{CheckedState, Path, io, open_locked, rebuild, rollback, verify_file_identity};
+use crate::disk::{Disk, LocalDisk, write_bytes};
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
@@ -58,9 +56,16 @@ fn interrupted_write_retries_the_unwritten_bytes() {
 #[test]
 fn zero_write_does_not_claim_any_more_bytes() {
     let mut count = 2;
-    let (operation, error) = write_bytes(b"part", &mut count, |_| Ok(0)).expect_err("no progress");
-    assert_eq!(operation, "write");
+    let error = write_bytes(b"part", &mut count, |_| Ok(0)).expect_err("no progress");
     assert_eq!(error.kind(), io::ErrorKind::WriteZero);
+    assert_eq!(count, 2);
+}
+
+#[test]
+fn an_impossible_write_count_cannot_claim_foreign_bytes() {
+    let mut count = 2;
+    let error = write_bytes(b"part", &mut count, |_| Ok(3)).expect_err("two bytes left");
+    assert_eq!(error.kind(), io::ErrorKind::InvalidData);
     assert_eq!(count, 2);
 }
 

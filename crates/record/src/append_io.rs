@@ -80,34 +80,9 @@ fn write_part(
     count: &mut usize,
     storage: &mut impl Disk,
 ) -> Result<(), StepError> {
-    write_bytes(bytes, count, |part| storage.write(file, part))?;
+    crate::disk::write_bytes(bytes, count, |part| storage.write(file, part))
+        .map_err(|e| ("write", e))?;
     storage.finish(file).map_err(|e| ("finish", e))
-}
-
-fn write_bytes(
-    bytes: &[u8],
-    count: &mut usize,
-    mut write: impl FnMut(&[u8]) -> io::Result<usize>,
-) -> Result<(), StepError> {
-    loop {
-        let remaining = bytes
-            .get(*count..)
-            .ok_or_else(|| ("write", io::Error::other("Invalid append offset.")))?;
-        if remaining.is_empty() {
-            break;
-        }
-        match write(remaining) {
-            Ok(0) => return Err(("write", io::ErrorKind::WriteZero.into())),
-            Ok(written) => {
-                *count = count
-                    .checked_add(written)
-                    .ok_or_else(|| ("write", io::Error::other("Invalid append count.")))?;
-            }
-            Err(e) if e.kind() == io::ErrorKind::Interrupted => (),
-            Err(e) => return Err(("write", e)),
-        }
-    }
-    Ok(())
 }
 
 fn rollback(

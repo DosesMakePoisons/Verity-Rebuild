@@ -10,13 +10,6 @@ mod append_types;
 mod append_wire;
 mod changes;
 mod digest;
-#[cfg_attr(
-    not(feature = "io-fault-tests"),
-    allow(
-        unreachable_pub,
-        reason = "Only integration tests need to provide a different disk."
-    )
-)]
 mod disk;
 pub use append::append_title;
 pub use append_types::{
@@ -27,20 +20,7 @@ mod faults;
 /// Used by: `tests/cases/storage_faults.rs`.
 #[cfg(feature = "io-fault-tests")]
 pub mod test_support {
-    pub use crate::disk::{Disk, LocalDisk};
     pub use crate::faults::{IoFault, IoPoint, with_io_faults};
-
-    /// Append using the supplied disk for this call.
-    /// # Errors
-    /// Returns the same evidence as `append_title`.
-    /// Used by: `tests/cases/title_append.rs` and `tests/cases/append_recovery.rs`.
-    pub fn append_on(
-        disk: &mut impl Disk,
-        path: &std::path::Path,
-        edit: crate::TitleEdit,
-    ) -> Result<crate::AppendOutcome, crate::RecordError> {
-        crate::append::append_on(disk, path, edit)
-    }
 }
 mod export;
 mod fields;
@@ -66,3 +46,10 @@ pub use types::{
     Report, SealedRecord,
 };
 pub use write::create_new;
+
+#[cfg(test)]
+extern crate self as verity_record;
+
+#[cfg(test)]
+#[path = "../tests/cases.rs"]
+mod cases;

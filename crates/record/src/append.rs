@@ -236,6 +236,7 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Recor
     append_on(&mut crate::disk::LocalDisk, path, edit)
 }
 
+/// Keep the same disk and claimed handle through inspection and commit.
 pub(crate) fn append_on(
     disk: &mut impl crate::disk::Disk,
     path: &Path,

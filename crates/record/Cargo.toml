@@ -1,4 +1,6 @@
 [package]
+# Compile the cases once inside the library test target to exercise the private disk.
+autotests = false
 name = "verity-record"
 version.workspace = true
 edition.workspace = true

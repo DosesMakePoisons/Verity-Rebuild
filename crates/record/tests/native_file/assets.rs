@@ -2,7 +2,7 @@
 
 #[test]
 fn verified_asset_stream_detects_changes_after_lookup() -> io::Result<()> {
-    use crate::{ATLAS, Folder, part};
+    use crate::cases::{ATLAS, Folder, part};
     use std::{
         fs,
         io::{Seek, SeekFrom, Write},

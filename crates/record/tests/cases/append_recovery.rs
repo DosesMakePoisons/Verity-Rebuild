@@ -1,9 +1,10 @@
 //! Observations from a fresh open after failed writes and failed rollback.
 use super::{ATLAS, Folder, PRESENT, append_title, edit};
+use crate::append::append_on;
+use crate::disk::{Disk, LocalDisk};
 use std::fs;
 use std::io::{self, Seek, SeekFrom, Write};
 use verity_record::InTheWay;
-use verity_record::test_support::{Disk, LocalDisk, append_on};
 
 struct ForeignTail(&'static [u8]);
 

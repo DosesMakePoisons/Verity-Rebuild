@@ -272,11 +272,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub fn fingerprint`
 
-## crates/record/src/disk.rs
-
-- `pub trait Disk`
-- `pub struct LocalDisk`
-
 ## crates/record/src/export.rs
 
 - `pub fn document_fields`
@@ -315,9 +310,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use append::append_title`
 - `pub use append_types::{`
 - `pub mod test_support`
-- `pub use crate::disk::{Disk, LocalDisk}`
 - `pub use crate::faults::{IoFault, IoPoint, with_io_faults}`
-- `pub fn append_on`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`
 - `pub use fields::{DocumentFields, FieldGroup, FieldValue}`

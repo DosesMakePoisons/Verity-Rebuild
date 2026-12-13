@@ -17,7 +17,6 @@ mod record_limits;
 #[path = "append_limits.rs"]
 mod limits;
 
-#[cfg(feature = "io-fault-tests")]
 #[path = "append_recovery.rs"]
 mod recovery;
 
@@ -44,14 +43,14 @@ const ABSENT: (&str, Option<i64>, &[u8]) = (
 
 fn child(mode: &str, path: &Path, sample: &str) {
     let result = Command::new(std::env::current_exe().expect("test binary"))
-        .args(["--exact", "title_append::process_entry"])
+        .args(["--exact", "cases::title_append::process_entry"])
         .env("VERITY_APPEND_TEST_MODE", mode)
         .env("VERITY_APPEND_TEST_PATH", path)
         .env("VERITY_APPEND_TEST_SAMPLE", sample)
         .output()
         .expect("run subprocess");
     assert!(
-        result.status.success(),
+        result.status.success() && String::from_utf8_lossy(&result.stdout).contains("1 passed"),
         "child {mode}: {} {}",
         String::from_utf8_lossy(&result.stdout),
         String::from_utf8_lossy(&result.stderr)
@@ -216,11 +215,11 @@ fn another_ordinary_base_from_public_creation() {
     assert_eq!(read.roll[0].name, "Scriptwriter");
 }
 
-#[cfg(feature = "io-fault-tests")]
 #[test]
 fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
+    use crate::append::append_on;
+    use crate::disk::Disk;
     use std::io;
-    use verity_record::test_support::{Disk, append_on};
     struct BrokenDisk;
     impl Disk for BrokenDisk {
         fn finish(&mut self, _: &fs::File) -> io::Result<()> {
@@ -251,16 +250,19 @@ fn failed_finish_preserves_actual_candidate_and_warning_if_truncate_fails() {
     assert_eq!(fs::read(&path).expect("surviving bytes"), PRESENT.2);
 }
 
-#[cfg(feature = "io-fault-tests")]
 #[test]
 fn reader_and_competing_append_while_public_writer_is_admitted() {
-    use verity_record::test_support::{Disk, LocalDisk, append_on};
-    struct CompetingWriter;
+    use crate::append::append_on;
+    use crate::disk::{Disk, LocalDisk};
+    struct CompetingWriter {
+        admitted: bool,
+    }
     impl Disk for CompetingWriter {
         fn lock(&mut self, path: &Path) -> Result<fs::File, verity_record::RecordError> {
             let file = LocalDisk.lock(path)?;
             child("read_while_held", path, "present");
             child("locked", path, "present");
+            self.admitted = true;
             Ok(file)
         }
     }
@@ -268,7 +270,9 @@ fn reader_and_competing_append_while_public_writer_is_admitted() {
     let path = folder.path();
     fs::write(&path, ATLAS).expect("clean project");
     let already_reading = open_file(&path).expect("existing read handle");
-    let outcome = append_on(&mut CompetingWriter, &path, edit(PRESENT.0, PRESENT.1));
+    let mut writer = CompetingWriter { admitted: false };
+    let outcome = append_on(&mut writer, &path, edit(PRESENT.0, PRESENT.1));
+    assert!(writer.admitted, "the supplied disk must admit this writer");
     assert!(
         matches!(outcome, Ok(AppendOutcome::Accepted { .. })),
         "{outcome:?}"

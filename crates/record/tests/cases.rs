@@ -1,4 +1,4 @@
-//! Public-entry Record builder checks using the frozen 1,337-byte Atlas example.
+//! Record file and disk checks using the frozen 1,337-byte Atlas example.
 //! Used by: cargo test and the Record acceptance gate.
 #![allow(
     clippy::expect_used,

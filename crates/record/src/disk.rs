@@ -1,4 +1,4 @@
-//! File operations shared by the local disk and the integration tests' stand-ins.
+//! File operations shared by the local disk and the tests' stand-ins.
 //! Used by: append and `append_io`.
 use crate::RecordError;
 use std::{
@@ -9,7 +9,7 @@ use std::{
 
 /// Operations on the same locked file throughout a title append.
 /// Used by: `append_on` and `append_io::commit`.
-pub trait Disk {
+pub(crate) trait Disk {
     /// Open and claim the existing file for one writer.
     /// # Errors
     /// Returns the original open or lock refusal.
@@ -33,6 +33,7 @@ pub trait Disk {
     fn write(&mut self, file: &mut File, bytes: &[u8]) -> io::Result<usize> {
         file.write(bytes)
     }
+
     /// Finish all writes, including any change to file length.
     /// # Errors
     /// Returns the sync error.
@@ -60,5 +61,38 @@ pub trait Disk {
 
 /// Files on the host operating system.
 /// Used by: `append_title` and the tests' stand-ins.
-pub struct LocalDisk;
+pub(crate) struct LocalDisk;
 impl Disk for LocalDisk {}
+
+/// Retry interrupted writes and count only the prefix acknowledged by the disk.
+pub(crate) fn write_bytes(
+    bytes: &[u8],
+    count: &mut usize,
+    mut write: impl FnMut(&[u8]) -> io::Result<usize>,
+) -> io::Result<()> {
+    loop {
+        let remaining = bytes
+            .get(*count..)
+            .ok_or_else(|| io::Error::other("Invalid write offset."))?;
+        if remaining.is_empty() {
+            break;
+        }
+        let result = write(remaining);
+        if let Err(error) = &result
+            && matches!(error.kind(), io::ErrorKind::Interrupted)
+        {
+            continue;
+        }
+        let written = result?;
+        if written == 0 {
+            return Err(io::ErrorKind::WriteZero.into());
+        }
+        if written > remaining.len() {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        *count = count
+            .checked_add(written)
+            .ok_or_else(|| io::Error::other("Invalid write count."))?;
+    }
+    Ok(())
+}
