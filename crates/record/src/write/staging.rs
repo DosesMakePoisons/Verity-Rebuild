@@ -1,5 +1,5 @@
 //! Temporary ownership for exclusive first saves (Wri 3 and Wri 4).
-//! Used by: `write::publish`, `write::failed_link`, `write::abandon`, `write::collision`.
+//! Used by: `Publication::publish`, `Publication::failed_link`, `Publication::abandon`, `Publication::collision`.
 use crate::disk::Disk;
 use std::{fs::File, io, path::Path};
 
@@ -19,6 +19,8 @@ pub(crate) struct Cleanup {
     folder: File,
 }
 
+/// Stage beside the target, using the current directory for a bare file name.
+/// Used by: `claim`, `Temporary::new`.
 #[cfg(any(windows, target_os = "linux"))]
 fn directory(path: &Path) -> &Path {
     path.parent()
@@ -30,6 +32,7 @@ fn directory(path: &Path) -> &Path {
 impl Temporary {
     /// Deny moves, deletions and competing writes until the original handle closes.
     /// Delete-on-close belongs to that handle even when another process reuses the name.
+    /// Used by: `Disk::stage`.
     pub(crate) fn new(target: &Path) -> io::Result<Self> {
         use crate::append_io::FILE_SHARE_READ;
         use std::os::windows::fs::OpenOptionsExt;
@@ -46,6 +49,7 @@ impl Temporary {
 }
 
 /// A replacement observed after close must survive even if it arrived before confirmation.
+/// Used by: `Cleanup::confirm`.
 #[cfg(windows)]
 fn confirm_absence(name: &Path) -> io::Result<()> {
     match std::fs::symlink_metadata(name) {
@@ -58,6 +62,7 @@ fn confirm_absence(name: &Path) -> io::Result<()> {
 #[cfg(target_os = "linux")]
 impl Temporary {
     /// O_TMPFILE gives the attempt an inode with no name another writer can replace.
+    /// Used by: `Disk::stage`.
     pub(crate) fn new(target: &Path) -> io::Result<Self> {
         use rustix::fs::{Mode, OFlags, openat};
         let folder = File::open(directory(target))?;
@@ -73,6 +78,7 @@ impl Temporary {
 #[cfg(not(any(windows, target_os = "linux")))]
 impl Temporary {
     /// Refuse before creating a file where the platform cannot guarantee ownership at cleanup.
+    /// Used by: `Disk::stage`.
     pub(crate) fn new(_target: &Path) -> io::Result<Self> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
@@ -83,7 +89,7 @@ impl Temporary {
 
 impl Temporary {
     /// Give the finished bytes their first permanent name without replacing any winner.
-    /// Used by: `write::publish`.
+    /// Used by: `Disk::link`.
     pub(crate) fn link(&self, target: &Path) -> io::Result<()> {
         #[cfg(windows)]
         {
@@ -113,7 +119,7 @@ impl Temporary {
     }
 
     /// Release the original handle before confirming cleanup or directory durability.
-    /// Used by: `write::publish`, `write::collision`, `write::abandon`.
+    /// Used by: `Publication::publish`, `Publication::collision`, `Publication::abandon`.
     pub(super) fn finish(self, storage: &mut impl Disk) -> io::Result<()> {
         let closed = storage.close(self.file);
         closed.and(storage.confirm(self.cleanup))
@@ -121,7 +127,9 @@ impl Temporary {
 }
 
 impl Cleanup {
-    /// A replacement must survive even if it arrived immediately after close.
+    /// On Windows require the temporary name to be absent, leaving any replacement alone. On
+    /// Linux flush the directory that received the link.
+    /// Used by: `Disk::confirm`.
     pub(crate) fn confirm(self) -> io::Result<()> {
         #[cfg(windows)]
         {
@@ -138,6 +146,8 @@ impl Cleanup {
     }
 }
 
+/// Exercise both forms of destination so a bare name cannot send staging to an empty path.
+/// Used by: the Record test target.
 #[cfg(all(test, any(windows, target_os = "linux")))]
 #[test] // Wri 3
 fn publication_uses_the_named_parent_or_current_directory() -> Result<(), String> {
@@ -154,6 +164,9 @@ fn publication_uses_the_named_parent_or_current_directory() -> Result<(), String
     rows.finish()
 }
 
+/// Skip the target's own name and any occupied temporary names. Return only a file created by
+/// this attempt, or the first error other than a collision.
+/// Used by: `Temporary::new`.
 #[cfg(windows)]
 fn claim(target: &Path, options: &std::fs::OpenOptions) -> io::Result<Temporary> {
     for attempt in 0..u64::MAX {
@@ -180,6 +193,9 @@ fn claim(target: &Path, options: &std::fs::OpenOptions) -> io::Result<Temporary>
     Err(io::Error::other("No unused temporary name is available."))
 }
 
+/// Check that the open handle pins its name and that cleanup leaves a later owner's replacement
+/// intact.
+/// Used by: the Record test target.
 #[cfg(all(windows, test))]
 #[test] // Wri 4
 #[allow(

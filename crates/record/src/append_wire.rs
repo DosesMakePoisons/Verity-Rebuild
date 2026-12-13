@@ -7,6 +7,9 @@ use crate::wire::whole;
 use crate::{Actor, CheckedState, FieldValue, SourceName, document_fields};
 use verity_document::{Document, Identity, Own, Write};
 
+/// In a saved source pair, an absent list means the thing itself. List zero on the project
+/// stands for the whole document.
+/// Used by: `change`.
 fn encode_source(name: SourceName) -> FieldValue {
     let (id, list) = match name {
         SourceName::Thing(id) => (id, Nothing),
@@ -16,6 +19,9 @@ fn encode_source(name: SourceName) -> FieldValue {
     Group(vec![whole(id.value()), list])
 }
 
+/// Build record 3 against the starting snapshot's seal. Return no body unless the command
+/// produced one changed project row.
+/// Used by: `append::judge`.
 #[allow(
     clippy::too_many_arguments,
     reason = "These distinct inputs map directly to the verified wire fields."
@@ -66,6 +72,7 @@ pub(crate) fn change(
 }
 
 /// The length of the very same field tree fed to `wire::encode`. Checked to avoid overflow on a large tree.
+/// Used by: `append::judge`, `snapshot_size`.
 pub(crate) fn encoded_size(value: &FieldValue) -> Option<u64> {
     let length = match value {
         Nothing => return Some(1),
@@ -79,6 +86,9 @@ pub(crate) fn encoded_size(value: &FieldValue) -> Option<u64> {
     length.checked_add(9)
 }
 
+/// Measure a due snapshot with its roll and time without writing it. Return no size on
+/// overflow.
+/// Used by: `append::judge`.
 pub(crate) fn snapshot_size(state: &CheckedState, document: &Document) -> Option<u64> {
     let fields = document_fields(document);
     let roll = state

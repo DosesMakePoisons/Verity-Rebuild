@@ -1,5 +1,5 @@
 //! Exclusive same-handle append, tail ownership checks, durable rollback and fresh recovery.
-//! Used by: `append_title` for writer admission, commit and recovery.
+//! Used by: `Disk::lock` for admission and `append::append_on` for commit and recovery.
 use crate::RecordRefusal;
 use crate::disk::Disk;
 use crate::journal::WORKING;
@@ -23,6 +23,7 @@ const ERROR_LOCK_VIOLATION: i32 = 33;
 type StepError = (&'static str, io::Error);
 
 /// Admission and recovery recognise both Windows errors for a competing handle.
+/// Used by: `open_locked`, `fresh_reader`.
 fn is_lock_conflict(error: &io::Error) -> bool {
     matches!(
         error.raw_os_error(),
@@ -30,6 +31,9 @@ fn is_lock_conflict(error: &io::Error) -> bool {
     )
 }
 
+/// Claim an existing file for read and write without waiting. Report a competing writer
+/// separately from an open or lock error.
+/// Used by: `Disk::lock`.
 pub(crate) fn open_locked(path: &Path) -> Result<File, RecordError> {
     let mut options = OpenOptions::new();
     options.read(true).write(true);
@@ -56,6 +60,9 @@ pub(crate) fn open_locked(path: &Path) -> Result<File, RecordError> {
     Ok(file)
 }
 
+/// Keep the operation name beside the original system message so repeated failures remain
+/// distinguishable.
+/// Used by: `disk_error`, `report_uncertain_append`.
 fn store_error((operation, error): StepError) -> StorageError {
     StorageError {
         operation,
@@ -63,6 +70,8 @@ fn store_error((operation, error): StepError) -> StorageError {
     }
 }
 
+/// Return the pre-append state and failed operation when no uncertain tail remains.
+/// Used by: `commit`.
 fn disk_error(state: Box<CheckedState>, step: StepError) -> RecordError {
     let error = store_error(step);
     let mut failure = RecordError::checked(
@@ -74,6 +83,9 @@ fn disk_error(state: Box<CheckedState>, step: StepError) -> RecordError {
     failure
 }
 
+/// Keep the acknowledged byte count on failure so rollback can check the tail. Report a
+/// failed write separately from a failed flush.
+/// Used by: `commit`.
 fn write_part(
     file: &mut File,
     bytes: &[u8],
@@ -85,6 +97,9 @@ fn write_part(
     storage.finish(file).map_err(|error| ("finish", error))
 }
 
+/// Only truncate a tail whose length and bytes match this attempt. Report the exact step that
+/// failed if verification, truncation or the final flush fails.
+/// Used by: `commit`.
 fn rollback(
     storage: &mut impl Disk,
     file: &mut File,
@@ -116,6 +131,10 @@ fn rollback(
         .map_err(|error| ("rollback_finish", error))
 }
 
+/// Reopen while the writer still holds the original file. Compare device and inode on Unix. On
+/// Windows require the sharing conflict and read through a duplicate of the pinned handle.
+/// Refuse recovery when identity cannot be established.
+/// Used by: `rebuild`.
 fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result<File, StepError> {
     #[cfg(any(windows, unix))]
     let named = storage
@@ -165,6 +184,8 @@ fn fresh_reader(storage: &mut impl Disk, path: &Path, original: &File) -> Result
     }
 }
 
+/// Reject a reopened name if either the device or the inode changed.
+/// Used by: `fresh_reader`.
 #[cfg(any(unix, test))]
 fn verify_file_identity(original: (u64, u64), named: (u64, u64)) -> Result<(), StepError> {
     if original == named {
@@ -177,6 +198,9 @@ fn verify_file_identity(original: (u64, u64), named: (u64, u64)) -> Result<(), S
     }
 }
 
+/// Inspect the file again under the original lock. Reject a different project or starting
+/// snapshot, keeping any read failure separate from the failed write.
+/// Used by: `commit`.
 fn rebuild(
     storage: &mut impl Disk,
     path: &Path,
@@ -202,6 +226,10 @@ fn rebuild(
     Ok(observed)
 }
 
+/// Keep the entire intended append and all failed steps in order. Show the fresh observation
+/// when available and otherwise the last checked state. Visibility alone cannot prove
+/// durability.
+/// Used by: `commit`.
 fn report_uncertain_append(
     recovery: Result<Box<CheckedState>, StepError>,
     mut state: Box<CheckedState>,
@@ -245,6 +273,10 @@ fn report_uncertain_append(
     failure
 }
 
+/// Recheck the locked file's length before appending record 3. Return its head only after the
+/// write finishes. On failure, try to undo just this attempt and report fresh evidence if
+/// rollback fails.
+/// Used by: `append::append_on`.
 #[allow(
     clippy::too_many_arguments,
     reason = "The one-shot commit owns the checked opening and returns the specified evidence-bearing public refusal."

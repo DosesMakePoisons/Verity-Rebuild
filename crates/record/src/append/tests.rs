@@ -3,6 +3,8 @@
 use super::{InTheWay, RecordRefusal, change_size, check_snapshot};
 use crate::cases::table::Table;
 
+/// Check the last admissible change and the first size that would leave undo short.
+/// Used by: the Record test target.
 #[test] // Rec 8
 fn change_reserves_exactly_seventeen_bytes_for_undo() -> Result<(), String> {
     let mut rows = Table::default();
@@ -23,6 +25,8 @@ fn change_reserves_exactly_seventeen_bytes_for_undo() -> Result<(), String> {
     rows.finish()
 }
 
+/// Check that a snapshot may fill the record while excess or unmeasurable sizes fail.
+/// Used by: the Record test target.
 #[test] // Rec 8
 fn snapshot_admits_the_full_limit_without_an_undo_reservation() -> Result<(), String> {
     let mut rows = Table::default();

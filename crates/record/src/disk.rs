@@ -30,7 +30,7 @@ pub(crate) trait Disk {
     /// Write one prefix and report the actual byte count.
     /// # Errors
     /// Returns the underlying write error.
-    /// Used by: `append_io::write_part`.
+    /// Used by: `append_io::write_part`, `Publication::publish`.
     fn write(&mut self, file: &mut File, bytes: &[u8]) -> io::Result<usize> {
         file.write(bytes)
     }
@@ -38,7 +38,7 @@ pub(crate) trait Disk {
     /// Finish all writes, including any change to file length.
     /// # Errors
     /// Returns the sync error.
-    /// Used by: `append_io::write_part` and `append_io::rollback`.
+    /// Used by: `append_io::write_part`, `append_io::rollback`, `Publication::publish`.
     fn finish(&mut self, file: &File) -> io::Result<()> {
         file.sync_all()
     }
@@ -52,32 +52,38 @@ pub(crate) trait Disk {
     }
 
     /// Claim a fresh staging file in the destination directory.
+    /// Used by: `Publication::publish`.
     fn stage(&mut self, path: &Path) -> io::Result<Temporary> {
         Temporary::new(path)
     }
 
     /// Publish without replacing the winner of a race.
+    /// Used by: `Publication::publish`.
     fn link(&mut self, temporary: &Temporary, path: &Path) -> io::Result<()> {
         temporary.link(path)
     }
 
     /// Inspect the target itself after an ambiguous publication result.
+    /// Used by: `Publication::failed_link`.
     fn lookup(&mut self, path: &Path) -> io::Result<std::fs::Metadata> {
         std::fs::symlink_metadata(path)
     }
 
     /// Release the staging handle before checking the directory.
+    /// Used by: `Temporary::finish`.
     fn close(&mut self, file: File) -> io::Result<()> {
         drop(file);
         Ok(())
     }
 
     /// Verify removal of the temporary name or finish the anonymous file's directory.
+    /// Used by: `Temporary::finish`.
     fn confirm(&mut self, cleanup: Cleanup) -> io::Result<()> {
         cleanup.confirm()
     }
 
     /// Borrow the original handle at its current position for a scan or asset check.
+    /// Used by: `inspect_handle`, `Inspection::asset_on`.
     fn reader<'a>(&'a mut self, file: &'a mut File) -> impl Read + Seek + 'a {
         file
     }
@@ -97,6 +103,7 @@ pub(crate) struct LocalDisk;
 impl Disk for LocalDisk {}
 
 /// Retry interrupted writes and count only the prefix acknowledged by the disk.
+/// Used by: `append_io::write_part`, `Publication::publish`.
 pub(crate) fn write_bytes(
     bytes: &[u8],
     count: &mut usize,

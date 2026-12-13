@@ -6,7 +6,7 @@ use std::num::NonZeroU8;
 use verity_document::{Document, Identity, Write};
 
 /// A non-typing title command with Record's author metadata.
-/// Used by: `append_title`, `append::judge`.
+/// Used by: `append::append_on`, `append::judge`.
 #[derive(Clone, Debug)]
 pub struct TitleEdit {
     /// Existing actor on the roll.
@@ -40,7 +40,7 @@ pub enum SourceName {
     /// Used by: `append::is_valid_source`, `append_wire::encode_source`.
     WholeDocument,
 }
-/// The prerequisite outside this proof's admitted domain.
+/// Why the writer returned the checked state without appending a change.
 /// Used by: `AppendOutcome::InspectionOnly`, `append::judge`.
 #[derive(Debug, PartialEq, Eq)]
 pub enum NotYetBuilt {
@@ -54,7 +54,7 @@ pub enum NotYetBuilt {
         /// Used by: `append::find_unsupported_start`.
         first: Position,
     },
-    /// Change would reach the pilot's fixed cadence ceiling.
+    /// The new part would reach the size that requires a checkpoint.
     /// Used by: `append::judge`.
     CheckpointOutsidePilot,
     /// Valid metadata that the title reader cannot yet replay.
@@ -108,20 +108,20 @@ pub enum AppendOutcome {
         writes: Vec<Write>,
     },
     /// A judged command changed no stored value.
-    /// Used by: `append_title`.
+    /// Used by: `append::append_on`.
     NothingToAdd {
         /// Unchanged head.
-        /// Used by: `append_title`.
+        /// Used by: `append::append_on`.
         head: SealedRecord,
     },
     /// Inspected and left the file intact.
-    /// Used by: `append_title`.
+    /// Used by: `append::append_on`.
     InspectionOnly {
         /// Missing prerequisite.
-        /// Used by: `append_title`.
+        /// Used by: `append::append_on`.
         reason: NotYetBuilt,
         /// Last checked state.
-        /// Used by: `append_title`.
+        /// Used by: `append::append_on`.
         state: Box<CheckedState>,
     },
 }

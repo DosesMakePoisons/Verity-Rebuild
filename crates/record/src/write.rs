@@ -23,6 +23,9 @@ struct FirstRecords {
     time: Option<i64>,
 }
 impl FirstRecords {
+    /// Seal a first-save record against its predecessor and return the seal for the following
+    /// record.
+    /// Used by: `FirstRecords::file`.
     fn append(
         &self,
         out: &mut Vec<u8>,
@@ -44,6 +47,9 @@ impl FirstRecords {
         ]);
         append_part(out, PartKind::Record, &fields)
     }
+    /// Build the header, roll and snapshot in memory. Return their bytes and the evidence
+    /// needed to recognize the complete save after a publication failure.
+    /// Used by: `create_on`, `initial_evidence`.
     fn file(self, actor_kind: ActorKind, name: &str, document: &Document) -> (Vec<u8>, Created) {
         let mut bytes = Vec::new();
         let initial = append_part(&mut bytes, PartKind::Header, &header(&self.project));
@@ -75,7 +81,7 @@ impl FirstRecords {
 /// # Errors
 /// Preserves a Document creation refusal. Returns a Record refusal on invalid actor or time,
 /// a publication collision, or an I/O failure with available recovery evidence.
-/// Used by: `tests/native_file/publication.rs`, `storage_faults::interrupted_create`.
+/// Used by: `tests/native_file/publication.rs`, `tests/cases/title_append.rs`.
 #[allow(
     clippy::too_many_arguments,
     reason = "The approved public interface specifies six explicit creation inputs."
@@ -107,7 +113,9 @@ pub(crate) struct NewProject<'a> {
     pub(crate) start: ProjectStart,
 }
 
-/// Validate everything before claiming a staging file.
+/// Validate the document, actor and time before claiming a file. Preserve Document's own
+/// refusal or return the publication error with any available recovery report.
+/// Used by: `create_new`, `storage_faults::interrupted_create`.
 pub(crate) fn create_on(
     storage: &mut impl Disk,
     path: &Path,
@@ -143,6 +151,9 @@ pub(crate) fn create_on(
     Ok(created)
 }
 
+/// Reopen an uncertain publication and compare the complete verified extent, project and head
+/// with the intended save. Even a match leaves durability uncertain.
+/// Used by: `Publication::publish`, `Publication::failed_link`, `Publication::abandon`.
 fn recovery(
     storage: &mut impl Disk,
     path: &Path,
@@ -190,6 +201,8 @@ fn recovery(
     failure.report = Some(Box::new(report));
     failure
 }
+/// Preserve the system message when publication failed with no unresolved output.
+/// Used by: `Publication::publish`, `Publication::abandon`.
 #[allow(
     clippy::needless_pass_by_value,
     reason = "Result::map_err transfers the operating system error to this adapter."
@@ -209,6 +222,7 @@ struct Publication<'a, D> {
 
 impl<D: Disk> Publication<'_, D> {
     /// Lock, write and finish the staging file before making the target visible.
+    /// Used by: `create_on`.
     fn publish(&mut self, bytes: &[u8]) -> Result<(), RecordError> {
         let path = self.path;
         if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
@@ -233,7 +247,7 @@ impl<D: Disk> Publication<'_, D> {
     }
 
     /// An invalid name or confirmed absence permits rollback. A failed lookup leaves it uncertain.
-    /// Used by: `publish`.
+    /// Used by: `Publication::publish`.
     fn failed_link(&mut self, temporary: Temporary, error: io::Error) -> RecordError {
         if error.kind() == io::ErrorKind::AlreadyExists {
             return self.collision(temporary);
@@ -254,7 +268,7 @@ impl<D: Disk> Publication<'_, D> {
     }
 
     /// Confirm cleanup before reporting that no save reached the target.
-    /// Used by: `publish`, `failed_link`.
+    /// Used by: `Publication::publish`, `Publication::failed_link`.
     fn abandon(&mut self, temporary: Temporary, error: io::Error) -> RecordError {
         match temporary.finish(self.storage) {
             Ok(()) => disk_error(error),
@@ -268,6 +282,7 @@ impl<D: Disk> Publication<'_, D> {
     }
 
     /// Preserve the winner and report any uncertainty about the temporary name.
+    /// Used by: `Publication::failed_link`.
     fn collision(&mut self, temporary: Temporary) -> RecordError {
         let mut failure = RecordError::record(RecordRefusal::FileExists, InTheWay::None);
         if let Err(error) = temporary.finish(self.storage) {
@@ -281,6 +296,9 @@ impl<D: Disk> Publication<'_, D> {
         failure
     }
 }
+/// Reconstruct the ordinary first save from checked inputs. Return the expected head and byte
+/// count without touching the disk.
+/// Used by: `append::is_ordinary_first_save`.
 pub(crate) fn initial_evidence(
     project: ProjectId,
     time: Option<i64>,

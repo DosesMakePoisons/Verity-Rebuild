@@ -17,6 +17,9 @@ const MAX_RECORD_BYTES: u64 = 1_073_741_824;
 const UNDO_RESERVE: u64 = 17;
 const MIN_SNAPSHOT_INTERVAL_BYTES: u64 = 65_536;
 
+/// Keep the open handle with the writer and move the checked revision and its evidence into a
+/// state that can outlive the lock.
+/// Used by: `append_on`, `append_io::rebuild`.
 pub(crate) fn split(inspection: Inspection) -> (File, Box<CheckedState>) {
     (
         inspection.file,
@@ -32,6 +35,9 @@ pub(crate) fn split(inspection: Inspection) -> (File, Box<CheckedState>) {
     )
 }
 
+/// Require the three original rows, one actor, and the exact head and length that creation
+/// would have produced. Extra parts rule out this first append.
+/// Used by: `find_unsupported_start`.
 fn is_ordinary_first_save(state: &CheckedState) -> bool {
     let snapshot = state.document.snapshot();
     let [project_row, docket_row, style_row] = snapshot.rows.as_slice() else {
@@ -65,6 +71,9 @@ fn is_ordinary_first_save(state: &CheckedState) -> bool {
         && state.report.captured_len == expected.byte_len
 }
 
+/// Identify history outside the title writer's scope. Leave damage requiring the author's word
+/// for the command check, where an unchanged title can still do nothing.
+/// Used by: `judge`.
 fn find_unsupported_start(state: &CheckedState) -> Option<NotYetBuilt> {
     if let Some(first) = &state.unsupported {
         return Some(NotYetBuilt::UnprovedHistory {
@@ -80,6 +89,9 @@ fn find_unsupported_start(state: &CheckedState) -> Option<NotYetBuilt> {
     None
 }
 
+/// A thing must exist and a named list must belong to its kind. The whole document is always a
+/// valid source.
+/// Used by: `collect_source_names`.
 fn is_valid_source(document: &Document, source: SourceName) -> bool {
     match source {
         SourceName::WholeDocument => true,
@@ -90,6 +102,9 @@ fn is_valid_source(document: &Document, source: SourceName) -> bool {
     }
 }
 
+/// Reject an unknown explicit source before reducing the list. Merge the command's reads in
+/// saved order, dropping duplicates and names covered by a wider source.
+/// Used by: `judge`.
 fn collect_source_names(
     state: &CheckedState,
     explicit: Vec<SourceName>,
@@ -119,6 +134,9 @@ fn collect_source_names(
     Ok(kept)
 }
 
+/// Refuse too many inputs first. For each input, check its byte limit before checking the
+/// spelling and uniqueness of its label.
+/// Used by: `judge`.
 fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
     let fail = |limit| (RecordRefusal::GivenNotAllowed, InTheWay::Limit(limit));
     if items.len() > MAX_GIVEN_ITEMS {
@@ -136,6 +154,9 @@ fn check_given(items: &[(String, Vec<u8>)]) -> Result<(), Issue> {
     Ok(())
 }
 
+/// Rec 8 reserves space for undo. Refuse an oversized or unmeasurable change before any file
+/// write.
+/// Used by: `judge`.
 fn change_size(size: Option<u64>) -> Result<u64, Issue> {
     size.filter(|&bytes| bytes <= MAX_RECORD_BYTES - UNDO_RESERVE)
         .ok_or((
@@ -144,6 +165,9 @@ fn change_size(size: Option<u64>) -> Result<u64, Issue> {
         ))
 }
 
+/// A snapshot can use the whole record allowance. Refuse a size overflow as well as a measured
+/// excess.
+/// Used by: `judge`.
 fn check_snapshot(size: Option<u64>) -> Result<(), Issue> {
     if size.is_none_or(|bytes| bytes > MAX_RECORD_BYTES) {
         return Err((
@@ -163,6 +187,10 @@ enum Judgment {
     },
 }
 
+/// Decide whether a title command needs a write, inspection only, or no action. Before
+/// admitting a write, check its reversal and both snapshot sizes. Return the first refusal in
+/// command order without changing the file.
+/// Used by: `append_on`.
 #[allow(
     clippy::too_many_lines,
     reason = "Keep the contract's refusal order visible in one linear operation."
@@ -237,6 +265,7 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Recor
 }
 
 /// Keep the same disk and claimed handle through inspection and commit.
+/// Used by: `append_title`.
 pub(crate) fn append_on(
     disk: &mut impl crate::disk::Disk,
     path: &Path,
