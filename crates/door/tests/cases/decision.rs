@@ -167,3 +167,62 @@ fn unrelated_rename_and_same_seal_with_incomplete_replay_both_refuse() -> Check 
     );
     Ok(())
 }
+
+#[test]
+fn partial_local_answers_cannot_be_used_at_the_same_applied_seal() -> Check {
+    let (complete, base) = open(&files("atlas"))?;
+    let docket = verity_document::Identity::STARTING_DOCKET;
+    let grant = DocketGrant {
+        docket,
+        formats: &[],
+    };
+    let scope = Scope::Docket(docket);
+    for name in ["damaged", "later", "actor", "supplied"] {
+        let (prefix, applied) = open(&fixture(name))?;
+        assert_eq!(applied, base);
+        let view = read(prefix.docket_view(base, Replay::AllowPrefix, grant))?;
+        let users = read(view.format_users(scope, &[]))?;
+        let count = read(view.count_format_users(scope, &[]))?;
+        let mut decision = read(complete.decision(base))?;
+        assert_eq!(decision.use_users(&users), Err(ReadError::IncompleteReplay));
+        assert_eq!(decision.use_count(&count), Err(ReadError::IncompleteReplay));
+        assert!(decision.inputs().is_empty());
+    }
+    Ok(())
+}
+
+#[test]
+fn local_evidence_preserves_repeated_subjects_and_counts_distinct_users() -> Check {
+    let (capture, base) = open(&fixture("two-users"))?;
+    let current = capture.with_page_links();
+    let docket = id(1)?;
+    let formats = [id(8)?, id(8)?];
+    let grant = DocketGrant {
+        docket,
+        formats: &formats[..1],
+    };
+    let scope = Scope::Docket(docket);
+    let view = read(current.docket_view(base, Replay::Complete, grant))?;
+    let users = read(view.format_users(scope, &formats))?;
+    let count = read(view.count_format_users(scope, &formats))?;
+    let mut decision = read(current.decision(base))?;
+    read(decision.use_users(&users))?;
+    read(decision.use_count(&count))?;
+    assert_eq!(users.users(), &[(id(4)?, id(8)?), (id(12)?, id(8)?)]);
+    assert_eq!(
+        decision.inputs(),
+        &[
+            Input::FormatUsers {
+                complete_in: scope,
+                formats: formats.to_vec(),
+                matches: 2
+            },
+            Input::FormatCount {
+                complete_in: scope,
+                formats: formats.to_vec(),
+                count: 2
+            },
+        ]
+    );
+    Ok(())
+}

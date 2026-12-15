@@ -59,7 +59,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 205 |
 | crates/door/tests/cases/batch.rs | 265 |
-| crates/door/tests/cases/decision.rs | 169 |
+| crates/door/tests/cases/decision.rs | 228 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases.rs | 299 |
 | crates/door/tests/fixtures/README.md | 35 |
@@ -236,6 +236,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/BUILD_RESTART_2026-12-11.md | 42 |
 | docs/handoffs/CSS_AND_VISUAL_AUTHORING_RESEARCH_PROMPT.md | 40 |
 | docs/handoffs/DOCUMENT_TO_FOUR_PAGE_ALPHA.md | 39 |
+| docs/handoffs/DOOR_2A.md | 140 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
