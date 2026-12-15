@@ -3,6 +3,8 @@
 
 #[path = "builder.rs"]
 mod builder;
+#[path = "group.rs"]
+mod group;
 
 use super::{Check, fixture, id, open};
 use verity_document::{

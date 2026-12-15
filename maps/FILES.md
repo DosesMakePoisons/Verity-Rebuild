@@ -74,7 +74,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/builder.rs | 73 |
 | crates/door/tests/cases/decision.rs | 228 |
 | crates/door/tests/cases/discovery.rs | 212 |
-| crates/door/tests/cases/draft.rs | 270 |
+| crates/door/tests/cases/draft.rs | 272 |
+| crates/door/tests/cases/group.rs | 164 |
 | crates/door/tests/cases/program.rs | 59 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases/written.rs | 320 |
