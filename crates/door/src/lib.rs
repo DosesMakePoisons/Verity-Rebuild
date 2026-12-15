@@ -8,6 +8,7 @@
 mod decision;
 mod discovery;
 mod draft;
+mod evidence;
 mod group;
 mod lines;
 mod proposal;

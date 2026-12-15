@@ -1,6 +1,7 @@
 //! Optional recording of private edits. Only Record can judge a save.
 //! Used by: trusted builders retaining commands and evidence for review.
 
+use super::evidence::{Evidence, ProjectText};
 use super::{Capture, Decision, Draft, DraftChange, FailedMember, Input, ReadError, WorkingState};
 use verity_document::{Change, Identity, ProjectStart, Refusal, Write};
 use verity_record::Report;
@@ -21,7 +22,7 @@ pub enum ReadSource {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Member {
     command: Change,
-    writes: Vec<Write>,
+    writes: Evidence,
     reads: Vec<ReadSource>,
 }
 
@@ -33,9 +34,10 @@ impl Member {
     }
 
     /// Empty on a no-op. Includes every creation and removal in write order.
+    /// Borrowing project writes retains their expanded text for this member.
     /// Used by: callers inspecting effects.
     pub fn writes(&self) -> &[Write] {
-        &self.writes
+        self.writes.slice()
     }
 
     /// Document's explicit non-written source rows, in reported order.
@@ -58,6 +60,7 @@ pub(super) enum Opening {
 pub struct Group {
     opening: Opening,
     draft: Draft,
+    project: ProjectText,
     members: Vec<Member>,
 }
 
@@ -84,6 +87,7 @@ impl Capture {
             opening: Opening::Saved(decision, Box::new(self.report().clone())),
             draft,
             members: Vec::new(),
+            project: ProjectText::default(),
         })
     }
 }
@@ -100,6 +104,7 @@ impl Group {
             opening: Opening::New(Box::new(start), Vec::new()),
             draft,
             members: Vec::new(),
+            project: ProjectText::default(),
         })
     }
 
@@ -143,7 +148,7 @@ impl Group {
         let reads = reads.into_iter().map(|id| self.source(id)).collect();
         self.members.push(Member {
             command,
-            writes,
+            writes: self.project.capture(writes),
             reads,
         });
         Ok(self)
