@@ -147,12 +147,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append/grouped/normal/tests.rs | 114 |
 | crates/record/src/append/grouped/normal.rs | 87 |
 | crates/record/src/append/grouped/tests.rs | 199 |
-| crates/record/src/append/grouped.rs | 54 |
+| crates/record/src/append/grouped.rs | 101 |
 | crates/record/src/append/tests.rs | 120 |
-| crates/record/src/append/trial.rs | 67 |
-| crates/record/src/append.rs | 322 |
-| crates/record/src/append_io.rs | 386 |
-| crates/record/src/append_types.rs | 254 |
+| crates/record/src/append/trial.rs | 109 |
+| crates/record/src/append.rs | 346 |
+| crates/record/src/append_io.rs | 383 |
+| crates/record/src/append_types.rs | 271 |
 | crates/record/src/append_wire.rs | 126 |
 | crates/record/src/asset_stream.rs | 55 |
 | crates/record/src/changes/saved.rs | 214 |
@@ -170,7 +170,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/versions.rs | 111 |
 | crates/record/src/inspect.rs | 251 |
 | crates/record/src/journal.rs | 222 |
-| crates/record/src/lib.rs | 50 |
+| crates/record/src/lib.rs | 51 |
 | crates/record/src/project/kind.rs | 106 |
 | crates/record/src/project/values.rs | 78 |
 | crates/record/src/project.rs | 392 |

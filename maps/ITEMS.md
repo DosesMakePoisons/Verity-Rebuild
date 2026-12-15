@@ -434,10 +434,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/record/src/append/trial.rs
 
-- `pub struct TitleBasis<'a>`
-- `pub struct TitleTrial`
+- `pub struct EditBasis<'a>`
+- `pub struct EditTrial`
 - `pub enum TrialOutcome`
 - `pub fn trial`
+- `pub fn trial_group`
+- `pub fn append_group`
 - `pub fn append`
 
 ## crates/record/src/append.rs
@@ -447,6 +449,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/record/src/append_types.rs
 
 - `pub struct TitleEdit`
+- `pub struct GroupEdit`
 - `pub enum SourceName`
 - `pub enum NotYetBuilt`
 - `pub struct CheckedState`
@@ -495,7 +498,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/record/src/lib.rs
 
 - `pub use append::append_title`
-- `pub use append::trial::{TitleBasis, TitleTrial, TrialOutcome}`
+- `pub use append::trial::{EditBasis as TitleBasis, EditTrial as TitleTrial}`
+- `pub use append::trial::{EditBasis, EditTrial, TrialOutcome}`
 - `pub use append_types::{`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`

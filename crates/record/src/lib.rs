@@ -1,5 +1,5 @@
 //! Native alpha project creation, read-only inspection, Document snapshot transport, the
-//! appending of one title change, and the read-only replay of saved changes.
+//! appending of one title or grouped change, and the read-only replay of saved changes.
 //! Used by: the public file and field cases in `tests/cases.rs`.
 #![forbid(unsafe_code)]
 mod asset_stream;
@@ -12,10 +12,11 @@ mod changes;
 mod digest;
 mod disk;
 pub use append::append_title;
-pub use append::trial::{TitleBasis, TitleTrial, TrialOutcome};
+pub use append::trial::{EditBasis as TitleBasis, EditTrial as TitleTrial};
+pub use append::trial::{EditBasis, EditTrial, TrialOutcome};
 pub use append_types::{
-    AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, PublicationCheck, Recovery,
-    SourceName, StorageError, StorageOperation, TitleEdit,
+    AppendOutcome, AttemptedAppend, CheckedState, GroupEdit, NotYetBuilt, PublicationCheck,
+    Recovery, SourceName, StorageError, StorageOperation, TitleEdit,
 };
 mod export;
 mod fields;

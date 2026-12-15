@@ -52,3 +52,50 @@ fn plan(before: &Document, commands: Vec<Change>) -> Result<Option<Plan>, Issue>
         reads,
     }))
 }
+
+/// Admit a first grouped change only when its exact effects pass the existing reader.
+/// Used by: locked append and read-only trial.
+pub(super) fn judge(
+    state: &crate::CheckedState,
+    edit: crate::GroupEdit,
+) -> Result<super::Judgment, Issue> {
+    use super::{Judgment, NotYetBuilt, WORKING, append_wire};
+    let original = match super::find_unsupported_start(state) {
+        Ok(size) => size,
+        Err(limit) => return Ok(Judgment::Inspect(limit)),
+    };
+    let Some(Plan {
+        next,
+        writes,
+        reads,
+    }) = plan(&state.document, edit.commands)?
+    else {
+        return Ok(Judgment::Nothing);
+    };
+    let original = original.ok_or((RecordRefusal::WordNeeded, InTheWay::None))?;
+    super::check_author(state, edit.actor, edit.time)?;
+    let names = super::collect_source_names(&state.document, &next, edit.worked_from, reads)?;
+    if writes
+        .iter()
+        .any(|w| matches!(w,Write::Made(row) if matches!(row.own,verity_document::Own::Asset{..})))
+    {
+        return Ok(Judgment::Inspect(NotYetBuilt::AssetRegistration));
+    }
+    let body = encoding::body(state, (edit.actor, edit.time), names, &writes)?;
+    let bytes = super::change_size(append_wire::encoded_size(&body))?;
+    let total = bytes
+        .checked_add(crate::wire::to_count(crate::wire::PART_OVERHEAD))
+        .ok_or(WORKING)?;
+    if total >= super::MIN_SNAPSHOT_INTERVAL_BYTES {
+        return Ok(Judgment::Inspect(NotYetBuilt::CheckpointOutsidePilot));
+    }
+    encoding::verify(&state.document, &next, &writes, &body)?;
+    // The pilot starts at the ordinary three-row snapshot. Count a time even
+    // when the actual change is untimed, as for the previous reachable state.
+    let actor = state.roll.first().ok_or(WORKING)?;
+    let size =
+        crate::write::initial_evidence(state.project, Some(0), actor, &next).map(|(_, size)| size);
+    super::check_snapshot(size)?;
+    super::check_snapshot(append_wire::timed_size(original, state.snapshot_time))?;
+    Ok(Judgment::Append { body, writes })
+}

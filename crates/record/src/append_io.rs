@@ -270,10 +270,7 @@ fn report_uncertain_append(
         Ok(recovered) => {
             state = recovered;
             if state.report.state_at == Some(attempt.head) {
-                (
-                    Recovery::AttemptVisible,
-                    "The attempted title change is visible.",
-                )
+                (Recovery::AttemptVisible, "The attempted change is visible.")
             } else if state.report.captured_len == attempt.start
                 && state.report.state_at == Some(state.starting_snapshot)
             {

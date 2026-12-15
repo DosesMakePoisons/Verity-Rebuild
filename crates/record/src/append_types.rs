@@ -30,6 +30,21 @@ pub struct TitleEdit {
     /// Used by: `append::judge`.
     pub given: Vec<(String, Vec<u8>)>,
 }
+/// Trusted commands resolved in execution order, on one reviewed first save.
+/// Used by: native callers preparing a grouped trial or append.
+#[derive(Clone, Debug)]
+pub struct GroupEdit {
+    /// Exact sealed revision the author reviewed.
+    pub expected: SealedRecord,
+    /// Existing actor on the roll.
+    pub actor: u64,
+    /// Optional timestamp for this one change.
+    pub time: Option<i64>,
+    /// Commands in author order. A later command can name earlier creations.
+    pub commands: Vec<verity_document::Change>,
+    /// Explicit source names. Record merges Document's reads and drops local creations.
+    pub worked_from: Vec<SourceName>,
+}
 /// A thing, a positive numbered list on a thing, or the whole-document sentinel.
 /// Used by: `append::is_valid_source`, `append_wire::encode_source`.
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -49,6 +64,8 @@ pub enum SourceName {
 /// Used by: `AppendOutcome::InspectionOnly`, `append::judge`.
 #[derive(Debug, PartialEq, Eq)]
 pub enum NotYetBuilt {
+    /// Registering assets requires separate verified payload handling.
+    AssetRegistration,
     /// Only the unmodified initial save is writable.
     /// Used by: `append::find_unsupported_start`.
     StartingFileRequired,

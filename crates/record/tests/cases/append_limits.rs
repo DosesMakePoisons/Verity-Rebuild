@@ -18,9 +18,9 @@ fn check(edit: TitleEdit, expected: &str) {
         Ok(AppendOutcome::InspectionOnly { reason, .. }) => match reason {
             NotYetBuilt::MetadataOutsideReader => "metadata",
             NotYetBuilt::CheckpointOutsidePilot => "checkpoint",
-            NotYetBuilt::StartingFileRequired | NotYetBuilt::UnprovedHistory { .. } => {
-                "unexpected boundary"
-            }
+            NotYetBuilt::AssetRegistration
+            | NotYetBuilt::StartingFileRequired
+            | NotYetBuilt::UnprovedHistory { .. } => "unexpected boundary",
         },
         Err(error) => {
             let words = match error.refusal.name {

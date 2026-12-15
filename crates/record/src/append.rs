@@ -1,6 +1,5 @@
-//! Admission for the single locked title append from an ordinary first save.
+//! Admission for one locked append from an ordinary first save.
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
-#[cfg(test)]
 mod grouped;
 pub(crate) mod trial;
 use crate::RecordRefusal;
@@ -192,20 +191,56 @@ enum Judgment {
     },
 }
 
+/// Both forms share revision checks and the same publication path.
+/// Used by: admission and writer locking.
+enum Request {
+    Title(TitleEdit),
+    Group(crate::GroupEdit),
+}
+
+impl Request {
+    /// The exact seal the caller reviewed.
+    /// Used by: admission and unchanged answers.
+    fn expected(&self) -> crate::SealedRecord {
+        match self {
+            Self::Title(edit) => edit.expected,
+            Self::Group(edit) => edit.expected,
+        }
+    }
+}
+
 /// Compare the author's revision before command validation. A reviewed request
 /// also binds the project and opening evidence. The writer still holds its lock.
 /// Used by: both the read-only trial and the actual append.
 fn admit(
     state: &CheckedState,
-    edit: TitleEdit,
-    basis: Option<trial::TitleBasis<'_>>,
+    edit: Request,
+    basis: Option<trial::EditBasis<'_>>,
 ) -> Result<Judgment, Issue> {
-    if state.report.state_at != Some(edit.expected)
+    if state.report.state_at != Some(edit.expected())
         || basis.is_some_and(|base| base.project != state.project || base.report != &state.report)
     {
         return Err((RecordRefusal::ChangedElsewhere, InTheWay::None));
     }
-    judge(state, edit)
+    match edit {
+        Request::Title(edit) => judge(state, edit),
+        Request::Group(edit) => grouped::judge(state, edit),
+    }
+}
+
+/// Check actor and time after the no-op and damage decisions.
+/// Used by: both writer forms.
+fn check_author(state: &CheckedState, actor: u64, time: Option<i64>) -> Result<(), Issue> {
+    if !state.roll.iter().any(|entry| entry.identity == actor) {
+        return Err((RecordRefusal::UnknownActor, InTheWay::Actor(actor)));
+    }
+    if time.is_some_and(|time| !(0..=MAX_NUMBER).contains(&time)) {
+        return Err((
+            RecordRefusal::TimeNotAllowed,
+            InTheWay::Limit(LimitMet::Time.name()),
+        ));
+    }
+    Ok(())
 }
 
 /// Decide whether a title command needs a write, inspection only, or no action. Before
@@ -237,18 +272,7 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
         return Ok(Judgment::Nothing);
     };
     let original = original.ok_or((RecordRefusal::WordNeeded, InTheWay::None))?;
-    if !state.roll.iter().any(|actor| actor.identity == edit.actor) {
-        return Err((RecordRefusal::UnknownActor, InTheWay::Actor(edit.actor)));
-    }
-    if edit
-        .time
-        .is_some_and(|time| !(0..=MAX_NUMBER).contains(&time))
-    {
-        return Err((
-            RecordRefusal::TimeNotAllowed,
-            InTheWay::Limit(LimitMet::Time.name()),
-        ));
-    }
+    check_author(state, edit.actor, edit.time)?;
     check_given(&edit.given)?;
     let names = collect_source_names(&state.document, &next, edit.worked_from, reads)?;
     let readable = edit.given.is_empty() && names == [SourceName::Thing(Identity::PROJECT)];
@@ -291,7 +315,7 @@ pub(crate) fn append_on(
     path: &Path,
     edit: TitleEdit,
 ) -> Result<AppendOutcome, RecordError> {
-    append_checked(disk, path, edit, None)
+    append_checked(disk, path, Request::Title(edit), None)
 }
 
 /// Keep the claimed file through inspection, verification and commit.
@@ -299,12 +323,12 @@ pub(crate) fn append_on(
 fn append_checked(
     disk: &mut impl crate::disk::Disk,
     path: &Path,
-    edit: TitleEdit,
-    basis: Option<trial::TitleBasis<'_>>,
+    edit: Request,
+    basis: Option<trial::EditBasis<'_>>,
 ) -> Result<AppendOutcome, RecordError> {
     let file = disk.lock(path)?;
     let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
-    let edit_head = edit.expected;
+    let edit_head = edit.expected();
     match admit(&state, edit, basis) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
