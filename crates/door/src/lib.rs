@@ -7,6 +7,7 @@
 
 mod decision;
 mod discovery;
+mod draft;
 mod lines;
 mod query;
 mod scope;
@@ -23,6 +24,9 @@ pub use decision::{Decision, Input};
 /// Versioned metadata for discovery through a specific handle.
 /// Used by: adapters inspecting available reads.
 pub use discovery::{DISCOVERY_VERSION, Operation, Projection};
+/// Private working revisions for trusted builders.
+/// Used by: native creation and preview callers.
+pub use draft::{Draft, DraftChange, DraftError, DraftItem, FailedMember, WorkingState};
 /// A checked batch of format-user answers.
 /// Used by: native and written adapters.
 pub use lines::FormatBatch;

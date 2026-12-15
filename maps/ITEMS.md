@@ -140,10 +140,30 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub const PROJECT_READ_NAMES: [&'static str`
 - `pub fn operations`
 
+## crates/door/src/draft.rs
+
+- `pub struct WorkingState`
+- `pub fn base`
+- `pub fn done`
+- `pub struct DraftItem`
+- `pub enum DraftChange<'a>`
+- `pub enum DraftError`
+- `pub struct FailedMember`
+- `pub struct Draft`
+- `pub fn draft`
+- `pub fn new`
+- `pub fn state`
+- `pub fn original`
+- `pub fn made`
+- `pub fn resolve`
+- `pub fn ask`
+- `pub fn apply`
+
 ## crates/door/src/lib.rs
 
 - `pub use decision::{Decision, Input}`
 - `pub use discovery::{DISCOVERY_VERSION, Operation, Projection}`
+- `pub use draft::{Draft, DraftChange, DraftError, DraftItem, FailedMember, WorkingState}`
 - `pub use lines::FormatBatch`
 - `pub use query::{Facts, Question}`
 - `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`
