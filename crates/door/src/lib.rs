@@ -10,6 +10,7 @@ mod discovery;
 mod draft;
 mod group;
 mod lines;
+mod proposal;
 mod query;
 mod scope;
 mod written;
@@ -34,6 +35,9 @@ pub use group::{Group, Member, Preview, ReadSource};
 /// A checked batch of format-user answers.
 /// Used by: native and written adapters.
 pub use lines::FormatBatch;
+/// Whole suggestions chosen for private reconstruction.
+/// Used by: trusted proposal hosts.
+pub use proposal::{Choice, Proposal, ReviewError};
 /// The three relationship reads and title inspection.
 /// Used by: native read callers.
 pub use query::{Facts, Question};

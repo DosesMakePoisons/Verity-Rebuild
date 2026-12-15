@@ -48,7 +48,7 @@ impl Member {
 /// A new project or the complete evidence behind a saved starting point.
 /// Used by: private groups retaining the exact basis for reconstruction.
 pub(super) enum Opening {
-    New(Box<ProjectStart>),
+    New(Box<ProjectStart>, Vec<Input>),
     Saved(Decision, Box<Report>),
 }
 
@@ -95,10 +95,21 @@ impl Group {
     pub fn new(start: ProjectStart) -> Result<Self, Refusal> {
         let draft = Draft::new(start.clone())?;
         Ok(Self {
-            opening: Opening::New(Box::new(start)),
+            opening: Opening::New(Box::new(start), Vec::new()),
             draft,
             members: Vec::new(),
         })
+    }
+
+    /// Record bytes used for the group as a whole. The host keeps the original.
+    /// Used by: recognition tools and importers.
+    pub fn use_outside(&mut self, bytes: &[u8]) {
+        match &mut self.opening {
+            Opening::New(_, inputs) => {
+                inputs.push(Input::Outside(verity_record::fingerprint(bytes)));
+            }
+            Opening::Saved(decision, _) => decision.use_outside(bytes),
+        }
     }
 
     /// Read the current working state and bind references without escaping the group.
@@ -125,7 +136,7 @@ impl Group {
 
     /// Keep the request and evidence together, without reapplying the member.
     /// Used by: bound commands in a private group.
-    fn record(mut self, command: Change) -> Result<Self, FailedMember> {
+    pub(super) fn record(mut self, command: Change) -> Result<Self, FailedMember> {
         let (writes, reads) = self.draft.advance(command.clone())?;
         let reads = reads.into_iter().map(|id| self.source(id)).collect();
         self.members.push(Member {
@@ -168,7 +179,7 @@ impl Preview {
     /// Used by: new project hosts.
     pub fn start(&self) -> Option<&ProjectStart> {
         match &self.opening {
-            Opening::New(start) => Some(start),
+            Opening::New(start, _) => Some(start),
             Opening::Saved(..) => None,
         }
     }
@@ -177,16 +188,16 @@ impl Preview {
     /// Used by: callers checking a saved preview.
     pub fn report(&self) -> Option<&Report> {
         match &self.opening {
-            Opening::New(_) => None,
+            Opening::New(..) => None,
             Opening::Saved(_, report) => Some(report),
         }
     }
 
-    /// Explicit decision inputs from the saved base.
+    /// Explicit inputs for this group, including retained fingerprints.
     /// Used by: callers explaining why the sequence was requested.
     pub fn inputs(&self) -> &[Input] {
         match &self.opening {
-            Opening::New(_) => &[],
+            Opening::New(_, inputs) => inputs,
             Opening::Saved(decision, _) => decision.inputs(),
         }
     }

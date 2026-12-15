@@ -170,6 +170,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Preview`
 - `pub fn group`
 - `pub fn new`
+- `pub fn use_outside`
 - `pub fn draft`
 - `pub fn members`
 - `pub fn apply`
@@ -188,6 +189,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use draft::{Draft, DraftChange, DraftError, DraftItem, FailedMember, WorkingState}`
 - `pub use group::{Group, Member, Preview, ReadSource}`
 - `pub use lines::FormatBatch`
+- `pub use proposal::{Choice, Proposal, ReviewError}`
 - `pub use query::{Facts, Question}`
 - `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`
 - `pub use written::{FormatUsers, NotAsked}`
@@ -224,6 +226,16 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn write_lines`
 - `pub fn write_lines`
 - `pub fn write_read`
+
+## crates/door/src/proposal.rs
+
+- `pub struct Choice`
+- `pub enum ReviewError`
+- `pub struct Proposal`
+- `pub fn propose`
+- `pub fn choices`
+- `pub fn preview`
+- `pub fn select`
 
 ## crates/door/src/query.rs
 

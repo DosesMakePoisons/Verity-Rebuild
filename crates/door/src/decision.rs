@@ -10,7 +10,7 @@ use verity_document::{Identity, Refusal};
 /// on complete membership and author order, even when the caller used only one
 /// row. Zero matches records absence for the given subjects and scope.
 /// Used by: hosts inspecting a decision after releasing the read state.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Input {
     /// Project title at the base revision.
     /// Used by: title-based decisions.
@@ -54,7 +54,7 @@ pub enum Input {
 /// Owned evidence for a trusted host. Holds no capture, grant or file.
 /// Browsing never adds an input. Checking a decision gives no authority to write.
 /// Used by: hosts preparing an edit without retaining the entire project.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Decision {
     base: Revision,
     inputs: Vec<Input>,
