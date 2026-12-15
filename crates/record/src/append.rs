@@ -1,5 +1,6 @@
 //! Admission for the single locked title append from an ordinary first save.
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
+pub(crate) mod trial;
 use crate::RecordRefusal;
 use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};
 use crate::project::ThingKind;
@@ -187,10 +188,26 @@ enum Judgment {
     },
 }
 
+/// Compare the author's revision before command validation. A reviewed request
+/// also binds the project and opening evidence. The writer still holds its lock.
+/// Used by: both the read-only trial and the actual append.
+fn admit(
+    state: &CheckedState,
+    edit: TitleEdit,
+    basis: Option<trial::TitleBasis<'_>>,
+) -> Result<Judgment, Issue> {
+    if state.report.state_at != Some(edit.expected)
+        || basis.is_some_and(|base| base.project != state.project || base.report != &state.report)
+    {
+        return Err((RecordRefusal::ChangedElsewhere, InTheWay::None));
+    }
+    judge(state, edit)
+}
+
 /// Decide whether a title command needs a write, inspection only, or no action. Before
 /// admitting a write, check its reversal and both snapshot sizes. Return the first refusal in
 /// command order without changing the file.
-/// Used by: `append_on`.
+/// Used by: `admit`.
 #[allow(
     clippy::too_many_lines,
     reason = "Keep the contract's refusal order visible in one linear operation."
@@ -272,17 +289,8 @@ pub(crate) fn append_on(
 ) -> Result<AppendOutcome, RecordError> {
     let file = disk.lock(path)?;
     let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
-    // Compare the author's revision under the same exclusive lock as the write.
-    // File size and project identity alone cannot detect a replacement first save.
     let edit_head = edit.expected;
-    if state.report.state_at != Some(edit_head) {
-        return Err(RecordError::checked(
-            RecordRefusal::ChangedElsewhere,
-            InTheWay::None,
-            state,
-        ));
-    }
-    match judge(&state, edit) {
+    match admit(&state, edit, None) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
             head: edit_head,

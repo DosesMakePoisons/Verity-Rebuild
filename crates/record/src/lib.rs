@@ -12,6 +12,7 @@ mod changes;
 mod digest;
 mod disk;
 pub use append::append_title;
+pub use append::trial::{TitleBasis, TitleTrial, TrialOutcome};
 pub use append_types::{
     AppendOutcome, AttemptedAppend, CheckedState, NotYetBuilt, PublicationCheck, Recovery,
     SourceName, StorageError, StorageOperation, TitleEdit,

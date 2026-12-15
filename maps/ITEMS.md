@@ -426,6 +426,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn scale_to_length`
 - `pub fn round`
 
+## crates/record/src/append/trial.rs
+
+- `pub struct TitleBasis<'a>`
+- `pub struct TitleTrial`
+- `pub enum TrialOutcome`
+- `pub fn trial`
+
 ## crates/record/src/append.rs
 
 - `pub fn append_title`
@@ -481,6 +488,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/record/src/lib.rs
 
 - `pub use append::append_title`
+- `pub use append::trial::{TitleBasis, TitleTrial, TrialOutcome}`
 - `pub use append_types::{`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`

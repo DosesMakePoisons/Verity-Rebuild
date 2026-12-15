@@ -142,7 +142,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases.rs | 123 |
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/tests.rs | 120 |
-| crates/record/src/append.rs | 299 |
+| crates/record/src/append/trial.rs | 57 |
+| crates/record/src/append.rs | 307 |
 | crates/record/src/append_io.rs | 386 |
 | crates/record/src/append_types.rs | 254 |
 | crates/record/src/append_wire.rs | 115 |
@@ -162,7 +163,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/versions.rs | 111 |
 | crates/record/src/inspect.rs | 251 |
 | crates/record/src/journal.rs | 222 |
-| crates/record/src/lib.rs | 49 |
+| crates/record/src/lib.rs | 50 |
 | crates/record/src/project/kind.rs | 106 |
 | crates/record/src/project/values.rs | 78 |
 | crates/record/src/project.rs | 392 |
@@ -199,7 +200,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/snapshot_domain.rs | 279 |
 | crates/record/tests/cases/storage_faults.rs | 382 |
 | crates/record/tests/cases/table.rs | 50 |
-| crates/record/tests/cases/title_append.rs | 396 |
+| crates/record/tests/cases/title_append.rs | 399 |
+| crates/record/tests/cases/title_trial.rs | 99 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
 | crates/record/tests/cases.rs | 398 |
 | crates/record/tests/deep_cases/mod.rs | 368 |

@@ -12,6 +12,9 @@ use verity_record::{
     open_file,
 };
 
+#[path = "title_trial.rs"]
+mod title_trial;
+
 #[path = "record_limits.rs"]
 mod record_limits;
 
