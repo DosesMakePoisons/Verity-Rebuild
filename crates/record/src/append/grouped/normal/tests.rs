@@ -117,3 +117,19 @@ fn own_replacements_keep_the_outer_values_or_cancel() {
     push(&mut kept, own("C", "A"));
     assert!(kept.is_empty());
 }
+
+#[test]
+fn project_edits_share_text_until_its_value_changes() {
+    let fields = |lang: &str| ProjectFacts {
+        title: "Menu".repeat(500),
+        author: "A".into(),
+        language: lang.into(),
+    };
+    let first = super::share(None, fields("en"));
+    let next = super::share(Some(&first), fields("fr"));
+    let [title, author, language] = first;
+    let [new_title, new_author, new_language] = next;
+    assert!(std::rc::Rc::ptr_eq(&title, &new_title));
+    assert!(std::rc::Rc::ptr_eq(&author, &new_author));
+    assert_ne!(language, new_language);
+}

@@ -19,7 +19,11 @@ struct Plan {
 /// Apply in caller order including no-ops in the numbering. Drop the entire private
 /// result when all touched rows have their original values, even after allocations.
 /// Used by: grouped admission.
-fn plan(before: &Document, commands: Vec<Change>) -> Result<Option<Plan>, Issue> {
+fn plan(
+    before: &Document,
+    commands: Vec<Change>,
+    mut observe: impl FnMut(&[Write], &[Identity]),
+) -> Result<Option<Plan>, Issue> {
     let mut next = before.clone();
     let mut writes = Vec::new();
     let mut reads = Vec::new();
@@ -35,8 +39,10 @@ fn plan(before: &Document, commands: Vec<Change>) -> Result<Option<Plan>, Issue>
             )
         })?;
         let Outcome::Done(document, effects, sources) = outcome else {
+            observe(&[], &[]);
             continue;
         };
+        observe(&effects, &sources);
         next = document;
         reads.extend(sources);
         for effect in effects {
@@ -59,6 +65,7 @@ fn plan(before: &Document, commands: Vec<Change>) -> Result<Option<Plan>, Issue>
 pub(super) fn judge(
     state: &crate::CheckedState,
     edit: crate::GroupEdit,
+    observe: impl FnMut(&[Write], &[Identity]),
 ) -> Result<super::Judgment, Issue> {
     use super::{Judgment, NotYetBuilt, append_wire};
     let original = match super::find_unsupported_start(state) {
@@ -69,7 +76,7 @@ pub(super) fn judge(
         next,
         writes,
         reads,
-    }) = plan(&state.document, edit.commands)?
+    }) = plan(&state.document, edit.commands, observe)?
     else {
         return Ok(Judgment::Nothing);
     };

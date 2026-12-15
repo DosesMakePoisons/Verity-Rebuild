@@ -1,10 +1,14 @@
 //! Check grouping across allocation, removal and explicit and automatic sources.
 //! Used by: grouped admission tests.
 use super::super::collect_source_names;
-use super::{InTheWay, RecordRefusal, plan};
+use super::{InTheWay, RecordRefusal};
 use crate::{SourceName, open_file};
 use std::path::Path;
 use verity_document::{Change, Direction, DocketFacts, Document, Facing, Identity, Refusal, Write};
+
+fn plan(before: &Document, commands: Vec<Change>) -> Result<Option<super::Plan>, super::Issue> {
+    super::plan(before, commands, |_, _| {})
+}
 
 fn opening() -> Result<Document, String> {
     open_file(Path::new("tests/fixtures/atlas.bin"))

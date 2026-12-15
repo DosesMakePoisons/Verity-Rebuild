@@ -1,9 +1,12 @@
-//! Let Record judge one supported proposal without granting a write path.
+//! Let Record judge supported proposals without granting a write path.
 //! Used by: trusted native hosts after reviewing a private group.
-use super::{Input, Preview, group::Opening};
+use super::{Input, Preview, ReadSource, group::Opening};
 use std::path::Path;
-use verity_document::{Change, Identity};
-use verity_record::{RecordError, SourceName, TitleBasis, TitleEdit, TitleTrial, TrialOutcome};
+use verity_document::{Change, Identity, Write};
+use verity_record::{
+    EditBasis, EditTrial, GroupEdit, RecordError, SourceName, TitleBasis, TitleEdit, TitleTrial,
+    TrialOutcome,
+};
 
 /// Limits of the current bridge and original evidence from Record.
 /// Used by: callers distinguishing preview-only work from a judged title edit.
@@ -57,7 +60,8 @@ impl Preview {
             actor,
             time,
             title: title.clone(),
-            worked_from: title_sources(self.inputs())?,
+            worked_from: project_sources(self.inputs())
+                .map_err(TitleTrialError::UnsupportedInput)?,
             given: Vec::new(),
         };
         let trial = basis
@@ -76,16 +80,114 @@ impl Preview {
 }
 
 /// Refuse unsupported dependencies instead of widening them to the whole project.
-/// Used by: the title trial.
-fn title_sources(inputs: &[Input]) -> Result<Vec<SourceName>, TitleTrialError> {
+/// Used by: title and group trials.
+fn project_sources(inputs: &[Input]) -> Result<Vec<SourceName>, usize> {
     if let Some(index) = inputs
         .iter()
         .position(|input| !matches!(input, Input::Title))
     {
-        return Err(TitleTrialError::UnsupportedInput(index.saturating_add(1)));
+        return Err(index.saturating_add(1));
     }
     if inputs.is_empty() {
         return Ok(Vec::new());
     }
     Ok(vec![SourceName::Thing(Identity::PROJECT)])
+}
+
+/// Why a selected sequence could not be checked as one saved change.
+/// Used by: trusted proposal review hosts.
+#[derive(Debug)]
+pub enum GroupTrialError {
+    /// The private draft has no saved opening.
+    Unsaved,
+    /// One-based decision input with no faithful representation yet.
+    UnsupportedInput(usize),
+    /// Original refusal including current opening evidence when available.
+    Record(Box<RecordError>),
+    /// First one-based difference in raw member writes or reads.
+    DifferentMember(usize),
+}
+
+impl Preview {
+    /// Try the complete selected group against the reviewed file without writing.
+    /// Check raw effects before Record joins or cancels writes. Keep the returned
+    /// opening inside the trusted host. A trial grants no authority to save.
+    ///
+    /// # Errors
+    /// Reports unsupported inputs, changed openings, Record refusals and
+    /// the first disagreement with the member evidence.
+    /// Used by: native hosts after selecting and reviewing the proposed edits.
+    pub fn trial_group(
+        &self,
+        path: &Path,
+        actor: u64,
+        time: Option<i64>,
+    ) -> Result<EditTrial, GroupTrialError> {
+        use GroupTrialError as Error;
+        let Opening::Saved(decision, report) = &self.opening else {
+            return Err(Error::Unsaved);
+        };
+        let base = decision.base();
+        let basis = EditBasis {
+            project: base.project,
+            report,
+        };
+        let edit = GroupEdit {
+            expected: base.applied,
+            actor,
+            time,
+            worked_from: project_sources(self.inputs()).map_err(Error::UnsupportedInput)?,
+            commands: self.members().iter().map(|m| m.command().clone()).collect(),
+        };
+        let mut check = Comparison::default();
+        let trial = basis
+            .trial_group_with(path, edit, |writes, reads| {
+                check.observe(self.members(), writes, reads);
+            })
+            .map_err(|error| Error::Record(Box::new(error)))?;
+        check.finish(self.members(), &trial.outcome)?;
+        Ok(trial)
+    }
+}
+
+/// Compare borrowed evidence before Record joins neighbouring writes.
+/// Used by: the grouped trial.
+#[derive(Default)]
+struct Comparison {
+    seen: usize,
+    different: Option<usize>,
+}
+
+impl Comparison {
+    /// Used by: Record's read-only observer.
+    fn observe(&mut self, members: &[super::Member], writes: &[Write], reads: &[Identity]) {
+        let agrees = members.get(self.seen).is_some_and(|member| {
+            let ids = member.reads().iter().map(|source| match source {
+                ReadSource::Opening(id) | ReadSource::Created(id) => id,
+            });
+            member.writes() == writes && ids.eq(reads)
+        });
+        self.seen = self.seen.saturating_add(1);
+        if !agrees {
+            self.different.get_or_insert(self.seen);
+        }
+    }
+
+    /// An unsupported opening can stop before the first member.
+    /// Used by: the grouped trial.
+    fn finish(
+        self,
+        members: &[super::Member],
+        outcome: &TrialOutcome,
+    ) -> Result<(), GroupTrialError> {
+        if let Some(index) = self.different {
+            return Err(GroupTrialError::DifferentMember(index));
+        }
+        if self.seen < members.len() && !matches!(outcome, TrialOutcome::InspectionOnly(_)) {
+            return Err(GroupTrialError::DifferentMember(
+                self.seen.saturating_add(1),
+            ));
+        }
+        Ok(())
+    }
 }

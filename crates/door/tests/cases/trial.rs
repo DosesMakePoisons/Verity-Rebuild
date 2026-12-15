@@ -127,3 +127,29 @@ fn unsupported_shapes_and_repeat_appends_remain_preview_only() -> Check {
     );
     Ok(())
 }
+
+#[test]
+fn grouped_trial_compares_each_command_before_record_joins_its_writes() -> Check {
+    let path = files("atlas");
+    let original = ok(std::fs::read(&path))?;
+    for used in [0, 1, 2] {
+        let group = ok(title_group(used)?.apply(Edit::SetTitle("Atlas".into())))?;
+        let group = ok(group.apply(Edit::SetTitle("First".into())))?;
+        let preview = ok(group.apply(Edit::SetAuthor("Grace".into())))?.finish();
+        assert_eq!(preview.members().len(), 3);
+        assert_eq!(preview.writes().count(), 2);
+        let trial = ok(preview.trial_group(&path, 1, None))?;
+        let TrialOutcome::Ready(writes) = trial.outcome else {
+            return Err("joined group".into());
+        };
+        assert_eq!(writes.len(), 1);
+        let before = trial.state.document;
+        let apply = |items: &[_]| ok(before.replay(items, verity_document::Direction::Forward));
+        assert_eq!(
+            apply(&writes)?,
+            apply(&preview.writes().cloned().collect::<Vec<_>>())?
+        );
+    }
+    assert_eq!(ok(std::fs::read(&path))?, original);
+    Ok(())
+}

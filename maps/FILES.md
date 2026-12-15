@@ -70,7 +70,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/proposal.rs | 317 |
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 213 |
-| crates/door/src/trial.rs | 91 |
+| crates/door/src/trial.rs | 193 |
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/builder.rs | 73 |
@@ -81,7 +81,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/program.rs | 59 |
 | crates/door/tests/cases/proposal.rs | 395 |
 | crates/door/tests/cases/scope.rs | 274 |
-| crates/door/tests/cases/trial.rs | 129 |
+| crates/door/tests/cases/trial.rs | 155 |
 | crates/door/tests/cases/written.rs | 320 |
 | crates/door/tests/cases.rs | 314 |
 | crates/door/tests/fixtures/README.md | 35 |
@@ -144,13 +144,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases.rs | 123 |
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/grouped/encoding.rs | 126 |
-| crates/record/src/append/grouped/normal/tests.rs | 119 |
+| crates/record/src/append/grouped/normal/tests.rs | 135 |
 | crates/record/src/append/grouped/normal.rs | 177 |
-| crates/record/src/append/grouped/tests.rs | 344 |
-| crates/record/src/append/grouped.rs | 98 |
+| crates/record/src/append/grouped/tests.rs | 348 |
+| crates/record/src/append/grouped.rs | 105 |
 | crates/record/src/append/tests.rs | 120 |
-| crates/record/src/append/trial.rs | 109 |
-| crates/record/src/append.rs | 346 |
+| crates/record/src/append/trial.rs | 131 |
+| crates/record/src/append.rs | 347 |
 | crates/record/src/append_io.rs | 383 |
 | crates/record/src/append_types.rs | 271 |
 | crates/record/src/append_wire.rs | 126 |

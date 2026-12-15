@@ -1,15 +1,15 @@
-//! Shared opening checks for a title trial and an independently requested append.
-//! Used by: trusted hosts checking proposed title changes.
+//! Shared opening checks for trials and independently requested appends.
+//! Used by: trusted hosts checking proposed changes.
 use super::{Judgment, Request, admit, split};
 use crate::{CheckedState, NotYetBuilt, RecordError, Report, TitleEdit, open_file};
 use std::path::Path;
-use verity_document::Write;
+use verity_document::{Identity, Write};
 
 /// Evidence the author reviewed, in addition to the command's expected seal.
 /// Used by: callers retaining an exact opening across a proposal.
 #[derive(Clone, Copy, Debug)]
 pub struct EditBasis<'a> {
-    /// Project containing the reviewed title.
+    /// Project containing the reviewed revision.
     pub project: [u8; 32],
     /// Opening conditions, including recovery and outstanding findings.
     pub report: &'a Report,
@@ -45,7 +45,7 @@ impl EditBasis<'_> {
     /// Returns the original opening or admission refusal with its evidence.
     /// Used by: preview hosts.
     pub fn trial(self, path: &Path, edit: TitleEdit) -> Result<EditTrial, RecordError> {
-        self.inspect(path, Request::Title(edit))
+        self.inspect(path, Request::Title(edit), |_, _| {})
     }
 
     /// Run the same admission checks as a grouped append on a read-only opening.
@@ -58,7 +58,24 @@ impl EditBasis<'_> {
         path: &Path,
         edit: crate::GroupEdit,
     ) -> Result<EditTrial, RecordError> {
-        self.inspect(path, Request::Group(edit))
+        self.trial_group_with(path, edit, |_, _| {})
+    }
+
+    /// Visit each successful command's raw writes and reads in order, including
+    /// empty slices for an unchanged command. A later refusal can still discard
+    /// the group. An unsupported opening can stop before the first command.
+    /// This read-only observer never runs under the append lock.
+    ///
+    /// # Errors
+    /// Returns the same opening and admission refusals as `trial_group`.
+    /// Used by: Door when comparing a selected preview with Record.
+    pub fn trial_group_with(
+        self,
+        path: &Path,
+        edit: crate::GroupEdit,
+        observe: impl FnMut(&[Write], &[Identity]),
+    ) -> Result<EditTrial, RecordError> {
+        self.inspect(path, Request::Group(edit), observe)
     }
 
     /// Submit a whole group for one locked append. Recheck all commands under lock.
@@ -81,9 +98,14 @@ impl EditBasis<'_> {
 
     /// Open a fresh read handle without taking a writer lock.
     /// Used by: both trial forms.
-    fn inspect(self, path: &Path, edit: Request) -> Result<EditTrial, RecordError> {
+    fn inspect(
+        self,
+        path: &Path,
+        edit: Request,
+        observe: impl FnMut(&[Write], &[Identity]),
+    ) -> Result<EditTrial, RecordError> {
         let (_, state) = split(open_file(path)?);
-        let outcome = match admit(&state, edit, Some(self)) {
+        let outcome = match admit(&state, edit, Some(self), observe) {
             Ok(Judgment::Nothing) => TrialOutcome::NothingToAdd,
             Ok(Judgment::Inspect(reason)) => TrialOutcome::InspectionOnly(reason),
             Ok(Judgment::Append { writes, .. }) => TrialOutcome::Ready(writes),

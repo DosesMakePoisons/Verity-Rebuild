@@ -216,6 +216,7 @@ fn admit(
     state: &CheckedState,
     edit: Request,
     basis: Option<trial::EditBasis<'_>>,
+    observe: impl FnMut(&[Write], &[Identity]),
 ) -> Result<Judgment, Issue> {
     if state.report.state_at != Some(edit.expected())
         || basis.is_some_and(|base| base.project != state.project || base.report != &state.report)
@@ -224,7 +225,7 @@ fn admit(
     }
     match edit {
         Request::Title(edit) => judge(state, edit),
-        Request::Group(edit) => grouped::judge(state, edit),
+        Request::Group(edit) => grouped::judge(state, edit, observe),
     }
 }
 
@@ -329,7 +330,7 @@ fn append_checked(
     let file = disk.lock(path)?;
     let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
     let edit_head = edit.expected();
-    match admit(&state, edit, basis) {
+    match admit(&state, edit, basis, |_, _| {}) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
             head: edit_head,

@@ -46,9 +46,9 @@ pub use query::{Facts, Question};
 /// Used by: hosts granting metadata access.
 pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope};
 
-/// Limits on translating a private proposal into Record's title trial.
+/// Limits on translating a private proposal into a Record trial.
 /// Used by: trusted proposal hosts.
-pub use trial::TitleTrialError;
+pub use trial::{GroupTrialError, TitleTrialError};
 
 /// The first written read and its pre-dispatch diagnostics.
 /// Used by: native adapters sharing Door's request spelling.
