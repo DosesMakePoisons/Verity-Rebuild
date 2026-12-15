@@ -778,6 +778,9 @@ is confined instead: Typst to the text engine, the runtime to the script host.
   is removed. The evidence is a list for each part: the rule, the fault planted, and the
   test that caught it. **(proposed)**
 - **X7. A saved expected result is looked at by a person before it is trusted.** **(proposed)**
+  An expected result computed in the test, apart from the part, is allowed; its method and
+  representative worked examples are reviewed before it is trusted. **(this reading ruled
+  2026-12-14)**
 - **X8. A claim of "never" is checked against every item,** not a sample. **(proposed)**
 - **X9. A round trip does not prove the outward step.** Each direction has its own check.
   **(proposed)**

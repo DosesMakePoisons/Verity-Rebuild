@@ -179,10 +179,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/native_file/versions.rs | 93 |
 | deny.toml | 24 |
 | docs/AGENT_ROSTER.md | 205 |
-| docs/BUILD_GUIDE.md | 903 |
+| docs/BUILD_GUIDE.md | 906 |
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
+| docs/HANDOFF_2026-12-14.md | 105 |
 | docs/TECH_DEBT.md | 173 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
@@ -196,7 +197,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/NUMBERS_BRIEF.md | 1152 |
 | docs/briefs/NUMBERS_GUIDE_CHANGES.md | 156 |
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
-| docs/briefs/NUMBERS_RULING_SHEET.md | 107 |
+| docs/briefs/NUMBERS_RULING_SHEET.md | 127 |
 | docs/briefs/PACKAGE_BRIEF.md | 673 |
 | docs/briefs/PLACEMENT_WORK_BRIEF.md | 800 |
 | docs/briefs/PLACEMENT_WORK_LOOKBACKS.md | 330 |
@@ -214,6 +215,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
 | docs/handoffs/NUMBERS_DECIMAL_CASES.md | 174 |
+| docs/handoffs/NUMBERS_DECIMAL_CASES_REVIEW.md | 177 |
+| docs/handoffs/NUMBERS_DECIMAL_CASES_REVIEW_PART_D.md | 101 |
 | docs/handoffs/NUMBERS_REVIEW.md | 102 |
 | docs/handoffs/NUMBERS_TWIN_BUILDER.md | 89 |
 | docs/handoffs/RECORD_REPAIRS_REVIEW.md | 129 |
@@ -282,6 +285,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/proofs/RECORD_FAULTS.md | 56 |
 | docs/proofs/XTASK_FAULTS.md | 63 |
 | docs/reviews/CARD_CORRECTIONS_AGAINST_BRIEFS_2026-12-10.md | 333 |
+| docs/reviews/DECIMAL_REPRESENTATION_COMPARISON.md | 212 |
 | docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md | 249 |
 | docs/reviews/DOCUMENT_BRIEF_DRAFT_2_BLIND_READ.md | 553 |
 | docs/reviews/DOOR_BRIEF_BLIND_READ.md | 566 |
@@ -293,6 +297,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY.md | 122 |
 | docs/reviews/NUMBERS_BRIEF_SECOND_OPINION_REPLY_2.md | 81 |
 | docs/reviews/NUMBERS_CLARITY_READ.md | 87 |
+| docs/reviews/NUMBERS_DECIMAL_CASES_CLARITY_READ.md | 147 |
+| docs/reviews/NUMBERS_DECIMAL_CASES_REVIEW_FINDINGS.md | 155 |
 | docs/reviews/NUMBERS_REVIEW_FINDINGS.md | 87 |
 | docs/reviews/NUMBERS_REVIEW_REPLY.md | 157 |
 | docs/reviews/NUMBERS_WORD_READ.md | 324 |

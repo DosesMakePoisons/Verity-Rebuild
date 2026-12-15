@@ -105,3 +105,23 @@ Decision 15 is a pointer to `NUMBERS_GUIDE_CHANGES.md`, not a decision.
    stand-in engine or any other part.
 3. The planner fixes the public interface and the task list. The agreement check runs.
 4. The case writer, the builder and the twin builder start, each apart from the others.
+
+## Rulings of 2026-12-14: the exact decimal cases
+
+The owner ruled on two points raised by the case writer's work on the exact side of the
+decimal (`docs/handoffs/NUMBERS_DECIMAL_CASES.md`). His words are quoted.
+
+- **A sum that fits at fewer places but not at the larger count is a refusal.** 18 nines
+  plus 0.0 is `decimal_range`, because Dec 3 carries the larger count and the digits then
+  pass 18. "Treat Example 3 as correct under the existing representation and arithmetic
+  contract, pending a broader representational review." "Preserve the current N8 behavior
+  and all existing tests while this is investigated. Do not silently normalize values or
+  introduce zero-specific semantic exceptions."
+- **X7 allows an expected result computed in the test.** "X7 may proceed with the proposed
+  interpretation permitting independently computed expectations, subject to the reference
+  method and representative examples receiving appropriate review." Written into X7.
+
+**Not ruled, and not to be built:** whether the decimal's representation changes. The owner
+asked for three alternatives to be compared and reviewed first ("Do not implement a
+representation change until the alternatives have been compared and reviewed"). The
+comparison is `docs/reviews/DECIMAL_REPRESENTATION_COMPARISON.md`.
