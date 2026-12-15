@@ -49,9 +49,29 @@ pub struct DraftItem {
     id: Identity,
 }
 
-/// Construction commands for the first builder. Document owns validation and allocation.
+/// Private edits, excluding registration of unverified asset bytes. Document owns validation and allocation.
 /// Used by: callers applying one member at a time.
 pub enum DraftChange<'a> {
+    /// Replace the title.
+    SetTitle(String),
+    /// Replace the author.
+    SetAuthor(String),
+    /// Set the project language.
+    SetLanguage(String),
+    /// Rename a docket.
+    RenameDocket(&'a DraftItem, String),
+    /// Place a docket at its final position.
+    MoveDocket(&'a DraftItem, usize),
+    /// Remove an empty docket.
+    DeleteDocket(&'a DraftItem),
+    /// Remove an empty page.
+    DeletePage(&'a DraftItem),
+    /// Edit the shared definition.
+    SetFormat(&'a DraftItem, PageFormat),
+    /// Split selected users into a new variation.
+    VaryFormat(&'a DraftItem, &'a [DraftItem], PageFormat),
+    /// Change the visibility of an imported original.
+    HideOriginal(&'a DraftItem, bool),
     /// Insert a peer docket at a zero-based position.
     AddDocket(DocketFacts, usize),
     /// Insert a page into the named docket.
@@ -154,9 +174,9 @@ impl Draft {
     /// Returns the missing identity when absent at opening.
     /// Used by: builders selecting a starting docket, existing asset or page.
     pub fn original(&self, id: Identity) -> Result<DraftItem, DraftError> {
-        self.opening
-            .row(id)
-            .ok_or(DraftError::Document(Refusal::NoSuchThing(id)))?;
+        if !self.at_opening(id) {
+            return Err(DraftError::Document(Refusal::NoSuchThing(id)));
+        }
         Ok(self.item(id))
     }
 
@@ -222,32 +242,79 @@ impl Draft {
     /// A refused member ends the draft. The opening capture remains readable.
     /// Used by: reference builders.
     pub fn apply(mut self, change: DraftChange<'_>) -> Result<Self, FailedMember> {
-        let outcome = self
-            .translate(change)
-            .and_then(|command| {
-                self.pages
-                    .document()
-                    .apply(command)
-                    .map_err(DraftError::Document)
-            })
-            .map_err(|cause| FailedMember {
-                number: self.ends.len(),
-                cause,
-            })?;
-        if let Outcome::Done(document, writes, _) = outcome {
-            self.created
-                .extend(writes.into_iter().filter_map(created_id));
-            self.pages = Pages::Walk(document);
-            self.state.done = self.state.done.saturating_add(1);
-        }
-        self.ends.push(self.created.len());
+        let command = self.command(change)?;
+        self.advance(command)?;
         Ok(self)
+    }
+
+    /// Resolve all references while the member still belongs to the caller.
+    /// Used by: both draft and group builders.
+    pub(super) fn command(&self, change: DraftChange<'_>) -> Result<Change, FailedMember> {
+        self.translate(change).map_err(|cause| FailedMember {
+            number: self.ends.len(),
+            cause,
+        })
+    }
+
+    /// Run Document once and transfer its evidence to the caller.
+    /// Used by: group recording and ordinary drafts.
+    pub(super) fn advance(
+        &mut self,
+        command: Change,
+    ) -> Result<(Vec<Write>, Vec<Identity>), FailedMember> {
+        let outcome = self
+            .pages
+            .document()
+            .apply(command)
+            .map_err(|reason| FailedMember {
+                number: self.ends.len(),
+                cause: DraftError::Document(reason),
+            })?;
+        let evidence = match outcome {
+            Outcome::Done(document, writes, reads) => {
+                self.created.extend(writes.iter().filter_map(created_id));
+                self.pages = Pages::Walk(document);
+                self.state.done = self.state.done.saturating_add(1);
+                (writes, reads)
+            }
+            Outcome::NothingToDo => (Vec::new(), Vec::new()),
+        };
+        self.ends.push(self.created.len());
+        Ok(evidence)
+    }
+
+    /// Did this row exist before the first member?
+    /// Used by: grouping and reference binding.
+    pub(super) fn at_opening(&self, id: Identity) -> bool {
+        self.opening.row(id).is_some()
+    }
+
+    /// Bind every page to this draft before dispatch.
+    /// Used by: linking and varying formats.
+    fn resolve_pages(&self, pages: &[DraftItem]) -> Result<Vec<Identity>, DraftError> {
+        pages.iter().map(|page| self.resolve(page)).collect()
     }
 
     /// Check ownership before Document sees the referenced identities.
     /// Used by: each private member.
     fn translate(&self, change: DraftChange<'_>) -> Result<Change, DraftError> {
         Ok(match change {
+            DraftChange::SetTitle(value) => Change::SetTitle(value),
+            DraftChange::SetAuthor(value) => Change::SetAuthor(value),
+            DraftChange::SetLanguage(value) => Change::SetLanguage(value),
+            DraftChange::RenameDocket(row, name) => Change::RenameDocket(self.resolve(row)?, name),
+            DraftChange::MoveDocket(row, pos) => Change::MoveDocket(self.resolve(row)?, pos),
+            DraftChange::DeleteDocket(row) => Change::DeleteDocket(self.resolve(row)?),
+            DraftChange::DeletePage(row) => Change::DeletePage(self.resolve(row)?),
+            DraftChange::SetFormat(row, definition) => {
+                Change::SetFormat(self.resolve(row)?, definition)
+            }
+            DraftChange::HideOriginal(row, hidden) => {
+                Change::HideOriginal(self.resolve(row)?, hidden)
+            }
+            DraftChange::VaryFormat(row, pages, definition) => {
+                Change::VaryFormat(self.resolve(row)?, self.resolve_pages(pages)?, definition)
+            }
             DraftChange::AddDocket(facts, pos) => Change::AddDocket(facts, pos),
             DraftChange::AddPage(docket, pos, size) => {
                 Change::AddPage(self.resolve(docket)?, pos, size)
@@ -258,10 +325,7 @@ impl Draft {
                 Change::ImportFormat(self.resolve(asset)?, definition)
             }
             DraftChange::LinkFormat(pages, format) => Change::LinkFormat(
-                pages
-                    .iter()
-                    .map(|page| self.resolve(page))
-                    .collect::<Result<_, _>>()?,
+                self.resolve_pages(pages)?,
                 format.map(|item| self.resolve(item)).transpose()?,
             ),
         })
@@ -270,7 +334,7 @@ impl Draft {
 
 /// Preserve result order even for an import that creates two things.
 /// Used by: the creation list of each draft.
-fn created_id(write: Write) -> Option<Identity> {
+fn created_id(write: &Write) -> Option<Identity> {
     match write {
         Write::Made(row) => Some(row.id),
         Write::Own { .. } | Write::List { .. } | Write::Removed(_) => None,

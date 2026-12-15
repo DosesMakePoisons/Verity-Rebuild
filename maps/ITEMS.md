@@ -159,11 +159,34 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn ask`
 - `pub fn apply`
 
+## crates/door/src/group.rs
+
+- `pub enum ReadSource`
+- `pub struct Member`
+- `pub fn command`
+- `pub fn writes`
+- `pub fn reads`
+- `pub struct Group`
+- `pub struct Preview`
+- `pub fn group`
+- `pub fn new`
+- `pub fn draft`
+- `pub fn members`
+- `pub fn apply`
+- `pub fn finish`
+- `pub fn state`
+- `pub fn start`
+- `pub fn report`
+- `pub fn inputs`
+- `pub fn members`
+- `pub fn writes`
+
 ## crates/door/src/lib.rs
 
 - `pub use decision::{Decision, Input}`
 - `pub use discovery::{DISCOVERY_VERSION, Operation, Projection}`
 - `pub use draft::{Draft, DraftChange, DraftError, DraftItem, FailedMember, WorkingState}`
+- `pub use group::{Group, Member, Preview, ReadSource}`
 - `pub use lines::FormatBatch`
 - `pub use query::{Facts, Question}`
 - `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`

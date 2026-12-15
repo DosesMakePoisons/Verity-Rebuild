@@ -8,6 +8,7 @@
 mod decision;
 mod discovery;
 mod draft;
+mod group;
 mod lines;
 mod query;
 mod scope;
@@ -27,6 +28,9 @@ pub use discovery::{DISCOVERY_VERSION, Operation, Projection};
 /// Private working revisions for trusted builders.
 /// Used by: native creation and preview callers.
 pub use draft::{Draft, DraftChange, DraftError, DraftItem, FailedMember, WorkingState};
+/// Ordered evidence from an explicitly recorded private group.
+/// Used by: trusted construction and review hosts.
+pub use group::{Group, Member, Preview, ReadSource};
 /// A checked batch of format-user answers.
 /// Used by: native and written adapters.
 pub use lines::FormatBatch;

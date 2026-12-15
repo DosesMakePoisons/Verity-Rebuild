@@ -63,8 +63,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/examples/most_used/main.rs | 71 |
 | crates/door/src/decision.rs | 167 |
 | crates/door/src/discovery.rs | 74 |
-| crates/door/src/draft.rs | 278 |
-| crates/door/src/lib.rs | 274 |
+| crates/door/src/draft.rs | 342 |
+| crates/door/src/group.rs | 205 |
+| crates/door/src/lib.rs | 278 |
 | crates/door/src/lines.rs | 299 |
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 213 |
