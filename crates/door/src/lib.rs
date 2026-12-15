@@ -5,6 +5,7 @@
 //! Used by: the Door integration cases.
 #![forbid(unsafe_code)]
 
+mod decision;
 mod query;
 mod scope;
 
@@ -13,6 +14,9 @@ use std::path::Path;
 use verity_document::{PageLinks, Refusal};
 use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedRecord, open_file};
 
+/// Explicit evidence kept by a trusted caller considering an edit.
+/// Used by: native proposal hosts.
+pub use decision::{Decision, Input};
 /// The three relationship reads and title inspection.
 /// Used by: native read callers.
 pub use query::{Facts, Question};

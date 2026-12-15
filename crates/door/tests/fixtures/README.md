@@ -23,3 +23,13 @@ original 7 and asset 6. Format 23 comes from hidden original 22 and asset 21. Lo
 format 24 is unused. The clean copy contains no asset payloads, so both sources have
 missing-byte findings while journal replay completes. No Record changes are needed
 to read it. SHA-256 is 3bbfb475ab91b249af86c1212e0cfa8f86f95811a6c4c884f5beb1de4b5ba834.
+
+## Strict decision base controls
+
+Four clean snapshots have the same project ID (32 bytes of value 55) and record
+number with different seals. Each uses the copy-retained Document with one extra page 18. Docket 9 is
+empty. In docket 1 the order is 4, 12, 18 except in reordered.bin where it is
+12, 4, 18. Format 8 has no users in no-users.bin, users 4 and 12 in two-users.bin
+and reordered.bin, and all three pages in three-users.bin. These are alternative
+snapshots of the same project. The separate atlas.bin and applied.bin
+pair proves an actual title append with unchanged format membership.

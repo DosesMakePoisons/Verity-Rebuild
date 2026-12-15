@@ -9,6 +9,9 @@ use verity_record::{Coverage, Position, open_file};
 #[path = "cases/batch.rs"]
 mod batch;
 
+#[path = "cases/decision.rs"]
+mod decision;
+
 #[path = "cases/scope.rs"]
 mod scope;
 

@@ -115,8 +115,22 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn order`
 - `pub fn to_row`
 
+## crates/door/src/decision.rs
+
+- `pub enum Input`
+- `pub struct Decision`
+- `pub fn decision`
+- `pub fn base`
+- `pub fn inputs`
+- `pub fn check`
+- `pub fn use_answer`
+- `pub fn use_users`
+- `pub fn use_count`
+- `pub fn use_outside`
+
 ## crates/door/src/lib.rs
 
+- `pub use decision::{Decision, Input}`
 - `pub use query::{Facts, Question}`
 - `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`
 - `pub struct Revision`

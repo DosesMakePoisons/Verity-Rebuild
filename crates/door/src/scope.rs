@@ -144,6 +144,12 @@ impl DocketView<'_> {
 }
 
 impl<T> DocketAnswer<'_, T> {
+    /// Keep revision checks inside Door. Restricted callers cannot take the capture.
+    /// Used by: the host's decision evidence.
+    pub(super) fn source(&self) -> &Capture {
+        self.view.capture
+    }
+
     /// Scope in which even a zero-match answer is exhaustive at the applied state.
     /// Used by: callers interpreting a local result.
     pub fn complete_in(&self) -> Scope {
