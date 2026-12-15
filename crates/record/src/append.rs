@@ -1,5 +1,7 @@
 //! Admission for the single locked title append from an ordinary first save.
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
+#[cfg(test)]
+mod grouped;
 pub(crate) mod trial;
 use crate::RecordRefusal;
 use crate::journal::{Issue, MAX_GIVEN_BYTES, MAX_GIVEN_ITEMS, WORKING};

@@ -143,9 +143,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/walk_cases.rs | 271 |
 | crates/numbers/tests/cases.rs | 123 |
 | crates/record/Cargo.toml | 17 |
+| crates/record/src/append/grouped/normal/tests.rs | 114 |
+| crates/record/src/append/grouped/normal.rs | 87 |
+| crates/record/src/append/grouped.rs | 3 |
 | crates/record/src/append/tests.rs | 120 |
 | crates/record/src/append/trial.rs | 67 |
-| crates/record/src/append.rs | 318 |
+| crates/record/src/append.rs | 320 |
 | crates/record/src/append_io.rs | 386 |
 | crates/record/src/append_types.rs | 254 |
 | crates/record/src/append_wire.rs | 115 |
