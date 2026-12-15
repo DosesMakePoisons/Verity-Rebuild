@@ -60,13 +60,15 @@ fn matches_state(
         && (finding.before, finding.after) == neighbors
 }
 
-#[test]
-fn one_wrong_bit_anywhere_in_the_header_still_opens_the_document() {
-    // Opn 5: record 1 joins the header's fingerprint whether or not the header's own part
-    // is sound. R9: a document is never stranded. Every bit of the 132-byte header is tried.
+/// Flips each bit of the header bytes in `places` and names every bit that stranded the file.
+/// Opn 5: record 1 joins the header's fingerprint whether or not the header's own part is
+/// sound. R9: a document is never stranded. The four cases below take 33 bytes each, which
+/// together are the header's 132, so that each ends far inside the gate's limit of three
+/// seconds: one case over all 1,056 bits ran past it on a busy machine.
+fn check_header_bits(places: std::ops::Range<usize>) {
     let folder = Folder::new("header-bits");
     let expected = Document::new(start()).expect("Atlas document");
-    let every_bit = (0..132_usize).flat_map(|place| (0..8_u8).map(move |bit| (place, bit)));
+    let every_bit = places.flat_map(|place| (0..8_u8).map(move |bit| (place, bit)));
     let mut failed = Vec::new();
     for (place, bit) in every_bit {
         let mut bytes = ATLAS.to_vec();
@@ -79,6 +81,26 @@ fn one_wrong_bit_anywhere_in_the_header_still_opens_the_document() {
         failed.is_empty(),
         "header bits that stranded the file: {failed:?}"
     );
+}
+
+#[test]
+fn one_wrong_bit_in_header_bytes_0_to_32_still_opens_the_document() {
+    check_header_bits(0..33);
+}
+
+#[test]
+fn one_wrong_bit_in_header_bytes_33_to_65_still_opens_the_document() {
+    check_header_bits(33..66);
+}
+
+#[test]
+fn one_wrong_bit_in_header_bytes_66_to_98_still_opens_the_document() {
+    check_header_bits(66..99);
+}
+
+#[test]
+fn one_wrong_bit_in_header_bytes_99_to_131_still_opens_the_document() {
+    check_header_bits(99..132);
 }
 
 #[test]
