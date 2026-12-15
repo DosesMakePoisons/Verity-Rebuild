@@ -1,6 +1,10 @@
 //! Independent list-splice oracle and cancellation controls.
 //! Used by: grouped normal form tests.
-use super::push;
+use super::Step;
+
+fn push(kept: &mut Vec<Step>, write: Write) {
+    super::push(kept, Step::capture(write, &mut None));
+}
 use verity_document::{Identity, Own, ProjectFacts, Write};
 
 fn list(at: usize, old: &[Identity], new: &[Identity]) -> Write {
@@ -61,6 +65,7 @@ fn every_pair_of_small_splices_agrees_in_both_directions() -> Result<(), String>
             let mut kept = Vec::new();
             push(&mut kept, first.clone());
             push(&mut kept, second);
+            let mut kept = kept.into_iter().map(Step::expand).collect::<Vec<_>>();
             assert_eq!(run(initial, &kept, false)?, expected);
             kept.reverse();
             assert_eq!(run(&expected, &kept, true)?, initial);
@@ -79,7 +84,7 @@ fn bridge_retries_the_previous_run_and_respects_separate_lists() {
     push(&mut kept, list(2, &[], &[b]));
     assert_eq!(kept.len(), 2);
     push(&mut kept, list(1, &[x], &[]));
-    assert_eq!(kept, [list(0, &[x], &[a, b])]);
+    assert_eq!(kept, [Step::Other(list(0, &[x], &[a, b]))]);
     push(&mut kept, list(0, &[a, b], &[x]));
     assert!(kept.is_empty());
     let mut other = list(1, &[], &[b]);
@@ -108,7 +113,7 @@ fn own_replacements_keep_the_outer_values_or_cancel() {
     let mut kept = Vec::new();
     push(&mut kept, own("A", "B"));
     push(&mut kept, own("B", "C"));
-    assert_eq!(kept, [own("A", "C")]);
+    assert_eq!(kept, [Step::capture(own("A", "C"), &mut None)]);
     push(&mut kept, own("C", "A"));
     assert!(kept.is_empty());
 }

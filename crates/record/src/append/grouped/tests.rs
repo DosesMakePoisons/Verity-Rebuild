@@ -51,10 +51,15 @@ fn cancellation_spends_nothing_but_a_real_group_preserves_spent_numbers() -> Res
         vec![add(), remove, Change::SetTitle("Menu".into())],
     ))?
     .ok_or("real")?;
+    let writes = group
+        .writes
+        .into_iter()
+        .map(super::normal::Step::expand)
+        .collect::<Vec<_>>();
     assert_eq!(group.next.snapshot().counter, 3);
     assert!(group.next.row(third).is_none());
     assert!(matches!(
-        group.writes.as_slice(),
+        writes.as_slice(),
         [
             Write::List { .. },
             Write::Made(_),
@@ -64,11 +69,8 @@ fn cancellation_spends_nothing_but_a_real_group_preserves_spent_numbers() -> Res
         ]
     ));
     assert!(group.reads.is_empty());
-    assert_eq!(
-        ok(start.replay(&group.writes, Direction::Forward))?,
-        group.next
-    );
-    let prior = ok(group.next.replay(&group.writes, Direction::Backward))?;
+    assert_eq!(ok(start.replay(&writes, Direction::Forward))?, group.next);
+    let prior = ok(group.next.replay(&writes, Direction::Backward))?;
     assert_eq!(prior.snapshot().rows, start.snapshot().rows);
     assert_eq!(prior.snapshot().counter, 3);
     Ok(())
@@ -157,22 +159,21 @@ fn saved_forms_round_trip_all_four_shapes_and_reject_an_inconsistent_plan() -> R
     ))?
     .ok_or("plan")?;
     let names = vec![SourceName::Thing(Identity::PROJECT)];
-    let body = ok(super::encoding::body(
+    let (body, writes) = ok(super::encoding::prepare(
         &state,
         (1, Some(123)),
         names,
-        &group.writes,
-    ))?;
+        group.writes,
+    ))?
+    .ok_or("checkpoint")?;
     ok(super::encoding::verify(
         &state.document,
         &group.next,
-        &group.writes,
+        &writes,
         &body,
     ))?;
     assert!(super::encoding::verify(&state.document, &group.next, &[], &body).is_err());
-    assert!(
-        super::encoding::verify(&state.document, &state.document, &group.writes, &body).is_err()
-    );
+    assert!(super::encoding::verify(&state.document, &state.document, &writes, &body).is_err());
     Ok(())
 }
 
@@ -186,14 +187,15 @@ fn a_single_title_has_exactly_the_existing_wire_form() -> Result<(), String> {
     ))?
     .ok_or("title")?;
     let names = vec![SourceName::Thing(Identity::PROJECT)];
-    let title = crate::append_wire::change(&state, 1, None, &group.writes, vec![], names.clone())
-        .ok_or("encode")?;
-    let body = ok(super::encoding::body(
+    let (body, writes) = ok(super::encoding::prepare(
         &state,
         (1, None),
-        names,
-        &group.writes,
-    ))?;
+        names.clone(),
+        group.writes,
+    ))?
+    .ok_or("checkpoint")?;
+    let title =
+        crate::append_wire::change(&state, 1, None, &writes, vec![], names).ok_or("encode")?;
     assert_eq!(body, title);
     Ok(())
 }
@@ -260,5 +262,83 @@ fn interrupted_group_preserves_the_entire_original_before_retry() -> Result<(), 
         Ok(AppendOutcome::Accepted { .. })
     ));
     assert_eq!(ok(std::fs::read(&path))?, saved);
+    Ok(())
+}
+
+#[test]
+fn grouped_checkpoint_counts_each_text_byte_and_the_complete_envelope() -> Result<(), String> {
+    use crate::{AppendOutcome, EditBasis, GroupEdit, NotYetBuilt, TrialOutcome, cases::Folder};
+    let folder = Folder::new("grouped-limit");
+    let path = folder.path();
+    let original = include_bytes!("../../../tests/fixtures/atlas.bin");
+    ok(std::fs::write(&path, original))?;
+    let state = ok(open_file(&path))?;
+    let basis = EditBasis {
+        project: state.project,
+        report: &state.report,
+    };
+    let expected = state.report.state_at.ok_or("missing seal")?;
+    let edit = |suffix: &str| GroupEdit {
+        expected,
+        actor: 1,
+        time: None,
+        worked_from: vec![SourceName::WholeDocument],
+        commands: vec![
+            Change::SetTitle("\u{1f35c}".repeat(4000)),
+            Change::SetAuthor("\u{1f35c}".repeat(1408)),
+            Change::RenameDocket(Identity::STARTING_DOCKET, format!("XXXX{suffix}")),
+            Change::SetLanguage("de".into()),
+        ],
+    };
+    let above = ok(basis.trial_group(&path, edit("x")))?;
+    let AppendOutcome::Accepted { byte_len, .. } = ok(basis.append_group(&path, edit("")))? else {
+        return Err("save".into());
+    };
+    assert_eq!(
+        byte_len
+            .checked_sub(ok(u64::try_from(original.len()))?)
+            .ok_or("size")?,
+        65_535
+    );
+    assert_eq!(
+        above.outcome,
+        TrialOutcome::InspectionOnly(NotYetBuilt::CheckpointOutsidePilot)
+    );
+    assert_eq!(ok(open_file(&path))?.report.verified_end, byte_len);
+    Ok(())
+}
+
+#[test]
+fn oversize_intermediate_edits_can_cancel_or_refuse_late() -> Result<(), String> {
+    use verity_document::Own;
+    let first = opening()?;
+    let docket = Identity::STARTING_DOCKET;
+    let Own::Docket(info) = &first.row(docket).ok_or("docket")?.own else {
+        return Err("kind".into());
+    };
+    let Own::Project(old) = &first.row(Identity::PROJECT).ok_or("project")?.own else {
+        return Err("kind".into());
+    };
+    let mut commands = vec![Change::SetTitle("\u{1f35c}".repeat(4000))];
+    for i in 0..32 {
+        commands.push(Change::RenameDocket(docket, format!("D{i}")));
+        commands.push(Change::SetLanguage(
+            if i % 2 == 0 { "de" } else { "en" }.into(),
+        ));
+    }
+    commands.extend([
+        Change::SetLanguage(old.language.clone()),
+        Change::RenameDocket(docket, info.name.clone()),
+        Change::SetTitle(old.title.clone()),
+    ]);
+    assert!(ok(plan(&first, commands.clone()))?.is_none());
+    commands.push(Change::DeleteDocket(docket));
+    assert!(matches!(
+        plan(&first, commands),
+        Err((
+            RecordRefusal::ChangeRefused,
+            InTheWay::Change { command: 69, .. }
+        ))
+    ));
     Ok(())
 }

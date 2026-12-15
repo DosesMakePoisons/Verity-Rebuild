@@ -143,11 +143,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/walk_cases.rs | 271 |
 | crates/numbers/tests/cases.rs | 123 |
 | crates/record/Cargo.toml | 17 |
-| crates/record/src/append/grouped/encoding.rs | 103 |
-| crates/record/src/append/grouped/normal/tests.rs | 114 |
-| crates/record/src/append/grouped/normal.rs | 87 |
-| crates/record/src/append/grouped/tests.rs | 264 |
-| crates/record/src/append/grouped.rs | 101 |
+| crates/record/src/append/grouped/encoding.rs | 126 |
+| crates/record/src/append/grouped/normal/tests.rs | 119 |
+| crates/record/src/append/grouped/normal.rs | 177 |
+| crates/record/src/append/grouped/tests.rs | 344 |
+| crates/record/src/append/grouped.rs | 98 |
 | crates/record/src/append/tests.rs | 120 |
 | crates/record/src/append/trial.rs | 109 |
 | crates/record/src/append.rs | 346 |
@@ -395,6 +395,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/document-review/REVIEWER_FINDINGS.md | 291 |
 | experiments/door-3a/compare.rs | 165 |
 | experiments/door-3a/record_probe.rs | 102 |
+| experiments/record-r2/group.rs | 43 |
 | rust-toolchain.toml | 3 |
 | rustfmt.toml | 3 |
 | xtask/Cargo.toml | 8 |

@@ -42,16 +42,39 @@ fn encode(write: &Write) -> Result<FieldValue, Issue> {
     Ok(Group(fields))
 }
 
-/// Grouped edits carry named inputs only in this first writer.
+/// Size the empty envelope and each entry using the actual encoder. The
+/// fixed-width list length is already in the envelope. Above the checkpoint
+/// limit keep counting one entry at a time for the larger record limit.
 /// Used by: grouped admission.
-pub(super) fn body(
+pub(super) fn prepare(
     state: &CheckedState,
     author: (u64, Option<i64>),
     names: Vec<SourceName>,
-    writes: &[Write],
-) -> Result<FieldValue, Issue> {
-    let saved = writes.iter().map(encode).collect::<Result<Vec<_>, _>>()?;
-    Ok(append_wire::body(state, author, (Vec::new(), names), saved))
+    steps: Vec<super::normal::Step>,
+) -> Result<Option<(FieldValue, Vec<Write>)>, Issue> {
+    use super::super::{MIN_SNAPSHOT_INTERVAL_BYTES, change_size};
+    let frame = append_wire::body(state, author, (Vec::new(), names.clone()), Vec::new());
+    let mut bytes = append_wire::encoded_size(&frame);
+    let overhead = crate::wire::to_count(crate::wire::PART_OVERHEAD);
+    let mut kept = Some((Vec::new(), Vec::new()));
+    for step in steps {
+        let write = step.expand();
+        let item = encode(&write)?;
+        bytes = bytes.and_then(|n| n.checked_add(append_wire::encoded_size(&item)?));
+        if change_size(bytes)?.checked_add(overhead).ok_or(WORKING)? >= MIN_SNAPSHOT_INTERVAL_BYTES
+        {
+            kept = None;
+        } else if let Some((writes, saved)) = &mut kept {
+            writes.push(write);
+            saved.push(item);
+        }
+    }
+    Ok(kept.map(|(writes, saved)| {
+        (
+            append_wire::body(state, author, (Vec::new(), names), saved),
+            writes,
+        )
+    }))
 }
 
 /// Use the reader's checks before publication. At this entry point the original
