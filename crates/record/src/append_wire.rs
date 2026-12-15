@@ -57,7 +57,18 @@ pub(crate) fn change(
         .into_iter()
         .map(|(label, bytes)| Group(vec![Text(label), Bytes(bytes)]))
         .collect();
-    Some(Group(vec![
+    Some(body(state, (actor, time), (given, names), vec![saved]))
+}
+
+/// Frame the first change at the authenticated starting snapshot.
+/// Used by: title and grouped admission.
+pub(crate) fn body(
+    state: &CheckedState,
+    (actor, time): (u64, Option<i64>),
+    (given, names): (Vec<FieldValue>, Vec<SourceName>),
+    saved: Vec<FieldValue>,
+) -> FieldValue {
+    Group(vec![
         Whole(1),
         Bytes(state.project.to_vec()),
         Whole(3),
@@ -67,8 +78,8 @@ pub(crate) fn change(
         time.map_or(Nothing, Whole),
         List(given),
         List(names.into_iter().map(encode_source).collect()),
-        Group(vec![List(vec![saved])]),
-    ]))
+        Group(vec![List(saved)]),
+    ])
 }
 
 /// The length of the very same field tree fed to `wire::encode`. Checked to avoid overflow on a large tree.

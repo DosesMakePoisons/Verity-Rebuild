@@ -141,3 +141,59 @@ fn explicit_names_must_exist_at_a_boundary_even_with_a_wider_name() -> Result<()
     );
     Ok(())
 }
+
+#[test]
+fn saved_forms_round_trip_all_four_shapes_and_reject_an_inconsistent_plan() -> Result<(), String> {
+    let view = ok(open_file(Path::new("tests/fixtures/atlas.bin")))?;
+    let (_, state) = super::super::split(view);
+    let third = Identity::new(3).ok_or("id")?;
+    let group = ok(plan(
+        &state.document,
+        vec![
+            add(),
+            Change::RenameDocket(third, "Tea".into()),
+            Change::DeleteDocket(Identity::STARTING_DOCKET),
+        ],
+    ))?
+    .ok_or("plan")?;
+    let names = vec![SourceName::Thing(Identity::PROJECT)];
+    let body = ok(super::encoding::body(
+        &state,
+        (1, Some(123)),
+        names,
+        &group.writes,
+    ))?;
+    ok(super::encoding::verify(
+        &state.document,
+        &group.next,
+        &group.writes,
+        &body,
+    ))?;
+    assert!(super::encoding::verify(&state.document, &group.next, &[], &body).is_err());
+    assert!(
+        super::encoding::verify(&state.document, &state.document, &group.writes, &body).is_err()
+    );
+    Ok(())
+}
+
+#[test]
+fn a_single_title_has_exactly_the_existing_wire_form() -> Result<(), String> {
+    let view = ok(open_file(Path::new("tests/fixtures/atlas.bin")))?;
+    let (_, state) = super::super::split(view);
+    let group = ok(plan(
+        &state.document,
+        vec![Change::SetTitle("Atlas revised".into())],
+    ))?
+    .ok_or("title")?;
+    let names = vec![SourceName::Thing(Identity::PROJECT)];
+    let title = crate::append_wire::change(&state, 1, None, &group.writes, vec![], names.clone())
+        .ok_or("encode")?;
+    let body = ok(super::encoding::body(
+        &state,
+        (1, None),
+        names,
+        &group.writes,
+    ))?;
+    assert_eq!(body, title);
+    Ok(())
+}

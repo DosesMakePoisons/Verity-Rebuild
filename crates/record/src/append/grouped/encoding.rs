@@ -1,0 +1,96 @@
+//! Encode the four Rec 4 write shapes using the existing snapshot vocabulary.
+//! Used by: grouped admission.
+use crate::FieldValue::{Group, List, Whole};
+use crate::journal::{Issue, WORKING};
+use crate::wire::whole;
+use crate::{CheckedState, FieldValue, SourceName, append_wire, changes::History, export};
+use verity_document::{Direction, Document, Identity, Write};
+
+/// The current Document lists contain identities in author order.
+/// Used by: encode.
+fn run(ids: &[Identity]) -> FieldValue {
+    List(ids.iter().map(|id| whole(id.value())).collect())
+}
+
+/// Serialize only the changed fields for replacements and both sides of each splice.
+/// Used by: body.
+fn encode(write: &Write) -> Result<FieldValue, Issue> {
+    let fields = match write {
+        Write::Made(row) => vec![Whole(1), export::row_fields(row.clone())],
+        Write::Removed(row) => vec![Whole(2), export::row_fields(row.clone())],
+        Write::Own { id, earlier, new } => vec![
+            Whole(3),
+            whole(id.value()),
+            export::row_values(earlier.clone(), Vec::new()).0,
+            export::row_values(new.clone(), Vec::new()).0,
+        ],
+        Write::List {
+            id,
+            list,
+            place,
+            earlier,
+            new,
+        } => vec![
+            Whole(4),
+            whole(id.value()),
+            Whole(i64::from(*list)),
+            Whole(i64::try_from(*place).map_err(|_| WORKING)?),
+            run(earlier),
+            run(new),
+        ],
+    };
+    Ok(Group(fields))
+}
+
+/// Grouped edits carry named inputs only in this first writer.
+/// Used by: grouped admission.
+pub(super) fn body(
+    state: &CheckedState,
+    author: (u64, Option<i64>),
+    names: Vec<SourceName>,
+    writes: &[Write],
+) -> Result<FieldValue, Issue> {
+    let saved = writes.iter().map(encode).collect::<Result<Vec<_>, _>>()?;
+    Ok(append_wire::body(state, author, (Vec::new(), names), saved))
+}
+
+/// Use the reader's checks before publication. At this entry point the original
+/// is the ordinary first save. Undo must restore its rows but retain spent IDs.
+/// Used by: grouped admission.
+pub(super) fn verify(
+    before: &Document,
+    after: &Document,
+    writes: &[Write],
+    body: &FieldValue,
+) -> Result<(), Issue> {
+    let record =
+        crate::snapshot::parse_record(body, crate::grammar::has_write_shapes).ok_or(WORKING)?;
+    let start = before.snapshot();
+    let mut history = History::start(
+        before,
+        start.counter,
+        start.rows.iter().map(|row| Some(row.id)),
+    )
+    .ok_or(WORKING)?;
+    let Some((next, decoded)) = history.apply(&record, before).map_err(|_| WORKING)? else {
+        return Err(WORKING);
+    };
+    if decoded != writes || &next != after {
+        return Err(WORKING);
+    }
+    let prior = next
+        .replay(&decoded, Direction::Backward)
+        .map_err(|_| WORKING)?;
+    let restored = prior.snapshot();
+    if restored.rows != start.rows || restored.counter != after.snapshot().counter {
+        return Err(WORKING);
+    }
+    if prior
+        .replay(&decoded, Direction::Forward)
+        .map_err(|_| WORKING)?
+        != next
+    {
+        return Err(WORKING);
+    }
+    Ok(())
+}

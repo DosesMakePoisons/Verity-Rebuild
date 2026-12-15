@@ -61,16 +61,16 @@ pub(crate) fn project_values(project: ProjectFacts) -> Vec<FieldValue> {
 
 /// Emit the kind's full saved shape, including empty reserved slots. Preserve the identity and
 /// member order from Document.
-/// Used by: `document_fields`.
+/// Used by: `row_fields` and grouped change encoding.
 #[allow(
     clippy::too_many_lines,
     reason = "The seven flat arms mirror the allocated Document table."
 )]
-fn row_fields(row: Row) -> FieldValue {
+pub(crate) fn row_values(value: Own, order: Vec<Identity>) -> (FieldValue, FieldValue) {
     let empty = || List(Vec::new());
-    let members = || List(row.order.into_iter().map(identity).collect());
-    let kind = ThingKind::of(&row.own);
-    let (mut own, lists) = match row.own {
+    let members = || List(order.into_iter().map(identity).collect());
+    let kind = ThingKind::of(&value);
+    let (mut own, lists) = match value {
         Own::Project(value) => (project_values(value), vec![members()]),
         Own::Docket(value) => {
             let facing = match value.facing {
@@ -121,11 +121,19 @@ fn row_fields(row: Row) -> FieldValue {
     if kind != ThingKind::Project {
         own.extend([Nothing, Text(String::new()), empty()]);
     }
+    (Group(own), List(lists))
+}
+
+/// Keep snapshot and change row representations identical.
+/// Used by: `document_fields` and grouped change encoding.
+pub(crate) fn row_fields(row: Row) -> FieldValue {
+    let kind = ThingKind::of(&row.own);
+    let (own, lists) = row_values(row.own, row.order);
     Group(vec![
         identity(row.id),
         Whole(i64::from(kind.saved_number())),
-        Group(own),
-        List(lists),
+        own,
+        lists,
     ])
 }
 /// Exports every checked row and its ordered members without reassigning identities.
