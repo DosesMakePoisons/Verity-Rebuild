@@ -27,6 +27,9 @@ mod program;
 #[path = "cases/draft.rs"]
 mod draft;
 
+#[path = "cases/trial.rs"]
+mod trial;
+
 type Check = Result<(), String>;
 
 fn fixture(name: &str) -> PathBuf {

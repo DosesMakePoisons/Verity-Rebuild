@@ -192,6 +192,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use proposal::{Choice, Proposal, ReviewError}`
 - `pub use query::{Facts, Question}`
 - `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`
+- `pub use trial::TitleTrialError`
 - `pub use written::{FormatUsers, NotAsked}`
 - `pub struct Revision`
 - `pub enum Replay`
@@ -259,6 +260,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn subjects`
 - `pub fn count`
 - `pub fn users`
+
+## crates/door/src/trial.rs
+
+- `pub enum TitleTrialError`
+- `pub fn trial_title`
 
 ## crates/door/src/written.rs
 

@@ -272,3 +272,14 @@ fn saved_readers_never_see_the_private_version() -> Check {
     );
     Ok(())
 }
+
+#[test]
+fn new_draft_cannot_try_a_title_against_an_unrelated_saved_project() -> Check {
+    let group = ok(verity_door::Group::new(project()?))?;
+    let preview = ok(group.apply(Edit::SetTitle("New".into())))?.finish();
+    assert!(matches!(
+        preview.trial_title(&fixture("shared"), 1, None),
+        Err(verity_door::TitleTrialError::Unsaved)
+    ));
+    Ok(())
+}

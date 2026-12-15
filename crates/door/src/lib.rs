@@ -13,6 +13,7 @@ mod lines;
 mod proposal;
 mod query;
 mod scope;
+mod trial;
 mod written;
 
 use query::Pages;
@@ -44,6 +45,10 @@ pub use query::{Facts, Question};
 /// Docket-scoped format reads for restricted callers.
 /// Used by: hosts granting metadata access.
 pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope};
+
+/// Limits on translating a private proposal into Record's title trial.
+/// Used by: trusted proposal hosts.
+pub use trial::TitleTrialError;
 
 /// The first written read and its pre-dispatch diagnostics.
 /// Used by: native adapters sharing Door's request spelling.
