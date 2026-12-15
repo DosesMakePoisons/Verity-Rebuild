@@ -24,6 +24,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | Crate | Uses | Tests also use |
 |---|---|---|
 | verity-document | verity-numbers | nothing |
+| verity-door | verity-document, verity-record | nothing |
 | verity-numbers | nothing | nothing |
 | verity-record | verity-document, verity-numbers, rustix | nothing |
 | xtask | nothing | nothing |

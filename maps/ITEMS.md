@@ -114,6 +114,29 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn order`
 - `pub fn to_row`
 
+## crates/door/src/lib.rs
+
+- `pub use query::{Facts, Question}`
+- `pub struct Revision`
+- `pub enum Replay`
+- `pub enum ReadError`
+- `pub struct Capture`
+- `pub fn open`
+- `pub fn revision`
+- `pub fn report`
+- `pub fn unsupported`
+- `pub fn coverage`
+- `pub fn ask<'a>`
+- `pub struct Answer<'a>`
+- `pub fn capture`
+- `pub fn question`
+- `pub fn facts`
+
+## crates/door/src/query.rs
+
+- `pub enum Question<'a>`
+- `pub enum Facts<'a>`
+
 ## crates/numbers/src/angle.rs
 
 - `pub struct Angle`

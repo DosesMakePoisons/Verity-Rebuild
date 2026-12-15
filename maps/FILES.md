@@ -53,6 +53,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases/replay_cost.rs | 66 |
 | crates/document/tests/cases/stored.rs | 374 |
 | crates/document/tests/cases.rs | 119 |
+| crates/door/Cargo.toml | 12 |
+| crates/door/src/lib.rs | 162 |
+| crates/door/src/query.rs | 141 |
+| crates/door/tests/cases.rs | 249 |
+| crates/door/tests/fixtures/README.md | 15 |
 | crates/numbers/Cargo.toml | 8 |
 | crates/numbers/src/angle.rs | 134 |
 | crates/numbers/src/bits.rs | 229 |

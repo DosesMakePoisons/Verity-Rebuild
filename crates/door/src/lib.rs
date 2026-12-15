@@ -1,0 +1,162 @@
+//! Native read proof for callers already trusted to inspect an entire project.
+//! A captured revision says nothing about later changes to a path or permission to edit.
+//!
+//! Used by: the Door integration cases.
+#![forbid(unsafe_code)]
+
+mod query;
+
+use std::path::Path;
+use verity_document::{Document, Refusal};
+use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedRecord, open_file};
+
+/// The three relationship reads and title inspection.
+/// Used by: native read callers.
+pub use query::{Facts, Question};
+
+/// Project and applied seal. The same revision can have different recovery evidence.
+/// Used by: callers retaining an exact base across reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Revision {
+    /// Project from the checked header or record.
+    /// Used by: project selection.
+    pub project: [u8; 32],
+    /// Last record applied to the returned state.
+    /// Used by: revision comparisons.
+    pub applied: SealedRecord,
+}
+
+/// Which captured states can answer this question.
+/// Used by: callers choosing whether to inspect an earlier state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Replay {
+    /// Require replay through the captured end. Asset findings can still exist.
+    /// Used by: readers requiring complete journal application.
+    Complete,
+    /// Accept the checked state even when later records could not be applied.
+    /// Used by: recovery inspection.
+    AllowPrefix,
+}
+
+/// Reason a read could not be answered at the requested revision.
+/// Used by: callers distinguishing stale requests, partial replay and domain errors.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ReadError {
+    /// The project or applied record differs from the requested base.
+    /// Used by: callers refreshing stale selections.
+    DifferentRevision,
+    /// Only a prefix could be applied. The capture carries the reason.
+    /// Used by: complete replay callers.
+    IncompleteReplay,
+    /// Document rejected a subject or found a broken invariant.
+    /// Used by: native diagnostics.
+    Document(Refusal),
+}
+
+/// Immutable metadata from one open. No file handle or asset bytes are retained.
+/// Used by: whole-project inspection.
+pub struct Capture {
+    document: Document,
+    project: [u8; 32],
+    report: Report,
+    coverage: Coverage,
+    unsupported: Option<UnsupportedRecord>,
+}
+
+impl Capture {
+    /// Inspect the file once, retaining the checked state and evidence together.
+    ///
+    /// # Errors
+    /// Returns Record's original failure if no readable state can be obtained.
+    /// Used by: trusted native file callers.
+    pub fn open(path: &Path) -> Result<Self, RecordError> {
+        let file = open_file(path)?;
+        Ok(Self {
+            document: file.document,
+            project: file.project,
+            report: file.report,
+            coverage: file.coverage,
+            unsupported: file.unsupported,
+        })
+    }
+
+    /// Identify the state that can answer questions, even after a replay stop.
+    /// Used by: callers preparing revision-bound queries.
+    pub fn revision(&self) -> Option<Revision> {
+        Some(Revision {
+            project: self.project,
+            applied: self.report.state_at?,
+        })
+    }
+
+    /// Includes the last joined seal, first stop, findings and recovery warning.
+    /// Used by: callers reporting the limits of a read.
+    pub fn report(&self) -> &Report {
+        &self.report
+    }
+
+    /// First joined record outside the reader's vocabulary, if any.
+    /// Used by: callers explaining a stop without a damage warning.
+    pub fn unsupported(&self) -> Option<&UnsupportedRecord> {
+        self.unsupported.as_ref()
+    }
+
+    /// Extent applied by Record, independent of warnings and missing payloads.
+    /// Used by: readers deciding whether to inspect a prefix.
+    pub fn coverage(&self) -> Coverage {
+        self.coverage
+    }
+
+    /// Check the base and coverage before looking up any subject.
+    ///
+    /// # Errors
+    /// Refuses a different revision, disallowed prefix or invalid request as a whole.
+    /// Used by: native inspection and relationship queries.
+    pub fn ask<'a>(
+        &'a self,
+        expected: Revision,
+        replay: Replay,
+        question: Question<'a>,
+    ) -> Result<Answer<'a>, ReadError> {
+        if self.revision() != Some(expected) {
+            return Err(ReadError::DifferentRevision);
+        }
+        if replay == Replay::Complete && self.coverage != Coverage::Current {
+            return Err(ReadError::IncompleteReplay);
+        }
+        let facts = query::resolve(question, &self.document).map_err(ReadError::Document)?;
+        Ok(Answer {
+            capture: self,
+            question,
+            facts,
+        })
+    }
+}
+
+/// The exact request and its evidence stay attached even for an empty result.
+/// Used by: readers presenting or comparing an answer.
+pub struct Answer<'a> {
+    capture: &'a Capture,
+    question: Question<'a>,
+    facts: Facts<'a>,
+}
+
+impl<'a> Answer<'a> {
+    /// Original state and evidence for this answer.
+    /// Used by: views presenting replay status and findings.
+    pub fn capture(&self) -> &'a Capture {
+        self.capture
+    }
+
+    /// The original subjects, including those with no users.
+    /// Used by: callers interpreting absence.
+    pub fn question(&self) -> Question<'a> {
+        self.question
+    }
+
+    /// Borrow the answer in project order.
+    /// Used by: native callers displaying facts.
+    pub fn facts(&self) -> &Facts<'a> {
+        &self.facts
+    }
+}

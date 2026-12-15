@@ -1,0 +1,12 @@
+[package]
+name = "verity-door"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+verity-document = { path = "../document", version = "=0.0.0" }
+verity-record = { path = "../record", version = "=0.0.0" }

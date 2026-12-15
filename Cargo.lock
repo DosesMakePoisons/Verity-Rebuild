@@ -51,6 +51,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "verity-door"
+version = "0.0.0"
+dependencies = [
+ "verity-document",
+ "verity-record",
+]
+
+[[package]]
 name = "verity-numbers"
 version = "0.0.0"
 
