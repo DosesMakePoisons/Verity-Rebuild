@@ -29,6 +29,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/cli/src/lib.rs | 161 |
 | crates/cli/src/main.rs | 11 |
 | crates/cli/src/output.rs | 193 |
+| crates/cli/tests/cases.rs | 234 |
 | crates/document/Cargo.toml | 10 |
 | crates/document/src/change.rs | 335 |
 | crates/document/src/document.rs | 122 |
@@ -246,6 +247,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/CSS_AND_VISUAL_AUTHORING_RESEARCH_PROMPT.md | 40 |
 | docs/handoffs/DOCUMENT_TO_FOUR_PAGE_ALPHA.md | 39 |
 | docs/handoffs/DOOR_2A.md | 149 |
+| docs/handoffs/DOOR_2B.md | 43 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
