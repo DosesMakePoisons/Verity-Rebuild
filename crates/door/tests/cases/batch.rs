@@ -68,6 +68,8 @@ fn check_counts(capture: &Capture, base: Revision) -> Check {
     let shared = [id(8)?];
     for (subjects, project, local) in [
         (mixed.as_slice(), 5, 2),
+        (&[id(8)?, id(23)?], 5, 2),
+        (&[id(24)?, id(23)?], 2, 1),
         (&shared, 3, 1),
         (&spare, 0, 0),
         (&[], 0, 0),
@@ -75,7 +77,14 @@ fn check_counts(capture: &Capture, base: Revision) -> Check {
         let answer = capture
             .ask(base, Replay::Complete, Question::CountFormatUsers(subjects))
             .map_err(|e| format!("{e:?}"))?;
-        assert_eq!(answer.facts(), &Facts::UserCount(project));
+        let listing = capture
+            .ask(base, Replay::Complete, Question::FormatUsers(subjects))
+            .map_err(|e| format!("{e:?}"))?;
+        let Facts::Users(users) = listing.facts() else {
+            return Err("expected project users".into());
+        };
+        assert_eq!(users.len(), project);
+        assert_eq!(answer.facts(), &Facts::UserCount(users.len()));
         let count = view
             .count_format_users(Scope::Docket(front), subjects)
             .map_err(|e| format!("{e:?}"))?;
@@ -222,5 +231,35 @@ fn mixed_counts_skip_unselected_formats_in_the_same_docket() -> Check {
         .count_format_users(Scope::Docket(docket), &subjects)
         .map_err(|e| format!("{e:?}"))?;
     assert_eq!(count.count(), 1);
+    Ok(())
+}
+
+#[test]
+fn distinct_subjects_determine_page_and_asset_results() -> Check {
+    let (walk, base) = open(&fixture("shared"))?;
+    let indexed = open(&fixture("shared"))?.0.with_page_links();
+    let pages = [id(20)?, id(20)?, id(18)?];
+    let assets = [id(21)?, id(21)?, id(6)?];
+    for (distinct, repeated) in [
+        (Question::Locate(&pages[..1]), Question::Locate(&pages[..2])),
+        (Question::Locate(&pages[1..]), Question::Locate(&pages)),
+        (
+            Question::AssetSources(&assets[..1]),
+            Question::AssetSources(&assets[..2]),
+        ),
+        (
+            Question::AssetSources(&assets[1..]),
+            Question::AssetSources(&assets),
+        ),
+    ] {
+        let expected = walk
+            .ask(base, Replay::Complete, distinct)
+            .map_err(|e| format!("{e:?}"))?;
+        let answer = indexed
+            .ask(base, Replay::Complete, repeated)
+            .map_err(|e| format!("{e:?}"))?;
+        assert_eq!(answer.facts(), expected.facts());
+        assert_eq!(answer.question(), repeated);
+    }
     Ok(())
 }

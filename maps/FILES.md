@@ -55,9 +55,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases.rs | 119 |
 | crates/door/Cargo.toml | 12 |
 | crates/door/src/lib.rs | 253 |
-| crates/door/src/query.rs | 263 |
+| crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 199 |
-| crates/door/tests/cases/batch.rs | 226 |
+| crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases.rs | 296 |
 | crates/door/tests/fixtures/README.md | 25 |

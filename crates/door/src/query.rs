@@ -77,8 +77,11 @@ pub(super) fn resolve<'a>(question: Question<'_>, pages: &'a Pages) -> Result<Fa
         },
         Question::Locate(ids) => {
             let wanted = selected(doc, ids, |own| matches!(own, Own::Page(_)))?;
-            if let (Pages::Indexed(links), [page]) = (pages, ids) {
-                return Ok(Facts::Places(vec![(*page, links.page_place(*page)?)]));
+            if let Pages::Indexed(links) = pages
+                && wanted.len() == 1
+                && let Some(&page) = wanted.first()
+            {
+                return Ok(Facts::Places(vec![(page, links.page_place(page)?)]));
             }
             locate(doc, &wanted).map(Facts::Places)
         }
@@ -92,8 +95,11 @@ pub(super) fn resolve<'a>(question: Question<'_>, pages: &'a Pages) -> Result<Fa
         }
         Question::AssetSources(ids) => {
             let assets = selected(doc, ids, |own| matches!(own, Own::Asset { .. }))?;
-            if let (Pages::Indexed(links), [asset]) = (pages, ids) {
-                return links.asset_sources(*asset).map(Facts::Sources);
+            if let Pages::Indexed(links) = pages
+                && assets.len() == 1
+                && let Some(&asset) = assets.first()
+            {
+                return links.asset_sources(asset).map(Facts::Sources);
             }
             sources(doc, &assets).map(Facts::Sources)
         }
