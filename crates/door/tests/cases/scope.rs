@@ -12,13 +12,16 @@ fn two_views_of_one_revision_have_different_complete_answers() -> Check {
     let requested = [id(8)?, id(23)?, id(8)?];
     let first = id(9)?;
     let second = id(1)?;
-    let a = vec![(id(19)?, id(23)?), (id(18)?, id(8)?)];
-    let b = vec![(id(12)?, id(8)?), (id(20)?, id(23)?), (id(4)?, id(8)?)];
+    let front_users = vec![(id(19)?, id(23)?), (id(18)?, id(8)?)];
+    let back_users = vec![(id(12)?, id(8)?), (id(20)?, id(23)?), (id(4)?, id(8)?)];
     let full = capture
         .ask(base, Replay::Complete, Question::FormatUsers(&requested))
         .map_err(|e| format!("{e:?}"))?;
-    assert_eq!(full.facts(), &Facts::Users([a.clone(), b.clone()].concat()));
-    for (docket, expected) in [(first, a), (second, b)] {
+    assert_eq!(
+        full.facts(),
+        &Facts::Users([front_users.clone(), back_users.clone()].concat())
+    );
+    for (docket, expected) in [(first, front_users), (second, back_users)] {
         let grant = DocketGrant {
             docket,
             formats: &formats,
@@ -153,22 +156,22 @@ fn page_positions_restart_in_author_order() -> Check {
         .ask(base, Replay::Complete, Question::Locate(&pages))
         .map_err(|e| format!("{e:?}"))?;
     let first = id(9)?;
-    let a = |position| PagePlace {
+    let front_place = |position| PagePlace {
         docket: first,
         position,
     };
-    let b = |position| PagePlace {
+    let back_place = |position| PagePlace {
         docket: Identity::STARTING_DOCKET,
         position,
     };
     assert_eq!(
         answer.facts(),
         &Facts::Places(vec![
-            (id(19)?, a(0)),
-            (id(18)?, a(1)),
-            (id(12)?, b(0)),
-            (id(20)?, b(1)),
-            (id(4)?, b(2))
+            (id(19)?, front_place(0)),
+            (id(18)?, front_place(1)),
+            (id(12)?, back_place(0)),
+            (id(20)?, back_place(1)),
+            (id(4)?, back_place(2))
         ])
     );
     Ok(())

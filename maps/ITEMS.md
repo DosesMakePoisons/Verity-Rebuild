@@ -125,12 +125,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub const fn name`
 - `pub struct Capture`
 - `pub fn open`
+- `pub fn with_page_links`
+- `pub fn without_page_links`
 - `pub fn revision`
 - `pub fn report`
 - `pub fn unsupported`
 - `pub fn coverage`
 - `pub fn replay_complete`
 - `pub fn ask<'a>`
+- `pub fn ask_batch<'a>`
 - `pub struct Answer<'a>`
 - `pub fn capture`
 - `pub fn question`

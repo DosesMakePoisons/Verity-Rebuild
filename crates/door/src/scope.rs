@@ -59,15 +59,15 @@ impl Capture {
         grant: DocketGrant<'_>,
     ) -> Result<DocketView<'_>, ReadError> {
         self.check_read(expected, replay)?;
-        let owner = self
-            .document
+        let document = self.pages.document();
+        let owner = document
             .row(grant.docket)
             .ok_or(ReadError::Document(Refusal::NoSuchThing(grant.docket)))?;
         if !matches!(owner.own, Own::Docket(_)) {
             return Err(ReadError::Document(Refusal::WrongKind(grant.docket)));
         }
         let formats =
-            query::working_formats(&self.document, grant.formats).map_err(ReadError::Document)?;
+            query::working_formats(document, grant.formats).map_err(ReadError::Document)?;
         Ok(DocketView {
             capture: self,
             owner,
@@ -94,7 +94,7 @@ impl DocketView<'_> {
         if !wanted.is_subset(&self.formats) {
             return Err(ReadError::OutsideGrant);
         }
-        let users = query::format_users(&self.capture.document, self.owner.order(), &wanted)
+        let users = query::format_users(&self.capture.pages, Some(self.owner), &wanted)
             .map_err(ReadError::Document)?;
         Ok(DocketUsers {
             view: self,

@@ -8,8 +8,9 @@
 mod query;
 mod scope;
 
+use query::Pages;
 use std::path::Path;
-use verity_document::{Document, Refusal};
+use verity_document::{PageLinks, Refusal};
 use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedRecord, open_file};
 
 /// The three relationship reads and title inspection.
@@ -86,7 +87,7 @@ impl ReadError {
 /// Immutable metadata from one open. No file handle or asset bytes are retained.
 /// Used by: whole-project inspection.
 pub struct Capture {
-    document: Document,
+    pages: Pages,
     project: [u8; 32],
     report: Report,
     coverage: Coverage,
@@ -102,12 +103,33 @@ impl Capture {
     pub fn open(path: &Path) -> Result<Self, RecordError> {
         let file = open_file(path)?;
         Ok(Self {
-            document: file.document,
+            pages: Pages::Walk(file.document),
             project: file.project,
             report: file.report,
             coverage: file.coverage,
             unsupported: file.unsupported,
         })
+    }
+
+    /// Build optional lookup tables once for this capture. Retain the capture
+    /// across reads to reuse them. Calling this again keeps the existing tables.
+    /// Used by: native sessions with repeated relationship queries.
+    #[must_use]
+    pub fn with_page_links(mut self) -> Self {
+        if let Pages::Walk(document) = self.pages {
+            self.pages = Pages::Indexed(PageLinks::new(document));
+        }
+        self
+    }
+
+    /// Release lookup storage without reopening the file or changing its evidence.
+    /// Used by: native sessions returning to occasional reads.
+    #[must_use]
+    pub fn without_page_links(mut self) -> Self {
+        if let Pages::Indexed(links) = self.pages {
+            self.pages = Pages::Walk(links.into_document());
+        }
+        self
     }
 
     /// Identify the state that can answer questions, even after a replay stop.
@@ -168,7 +190,32 @@ impl Capture {
         question: Question<'a>,
     ) -> Result<Answer<'a>, ReadError> {
         self.check_read(expected, replay)?;
-        let facts = query::resolve(question, &self.document).map_err(ReadError::Document)?;
+        self.answer(question)
+    }
+
+    /// Answer a list against this one immutable capture in request order.
+    /// Even an empty list checks the base. Each question chooses its own read path.
+    ///
+    /// # Errors
+    /// Returns the first refusal and no partial answers.
+    /// Used by: native callers combining inspection, locations and relationships.
+    pub fn ask_batch<'a>(
+        &'a self,
+        expected: Revision,
+        replay: Replay,
+        questions: &[Question<'a>],
+    ) -> Result<Vec<Answer<'a>>, ReadError> {
+        self.check_read(expected, replay)?;
+        questions
+            .iter()
+            .map(|&question| self.answer(question))
+            .collect()
+    }
+
+    /// Attach one request to the exact evidence checked for this call.
+    /// Used by: `Capture::ask` and `Capture::ask_batch`.
+    fn answer<'a>(&'a self, question: Question<'a>) -> Result<Answer<'a>, ReadError> {
+        let facts = query::resolve(question, &self.pages).map_err(ReadError::Document)?;
         Ok(Answer {
             capture: self,
             question,

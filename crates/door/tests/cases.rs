@@ -6,6 +6,9 @@ use verity_document::{Identity, PageLinks, PagePlace, PageSource, Refusal};
 use verity_door::{Capture, Facts, Question, ReadError, Replay, Revision};
 use verity_record::{Coverage, Position, open_file};
 
+#[path = "cases/batch.rs"]
+mod batch;
+
 #[path = "cases/scope.rs"]
 mod scope;
 

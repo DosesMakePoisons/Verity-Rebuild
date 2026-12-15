@@ -1,8 +1,28 @@
-//! One pass over the author's order per batch. A query never reads asset bytes.
+//! Resolve each question on one retained state. No payloads are read.
 //! Used by: `Capture::ask`.
 
 use std::collections::BTreeSet;
-use verity_document::{Document, Identity, Own, PagePlace, PageSource, Refusal};
+use verity_document::{
+    Document, Identity, LiveRow, Own, PageLinks, PagePlace, PageSource, Refusal,
+};
+
+/// Exactly one owner of the captured document, with or without its inverse lists.
+/// Used by: both project and restricted reads.
+pub(super) enum Pages {
+    Walk(Document),
+    Indexed(PageLinks),
+}
+
+impl Pages {
+    /// Borrow the authoritative revision in either representation.
+    /// Used by: subject validation and ordered walks.
+    pub(super) fn document(&self) -> &Document {
+        match self {
+            Self::Walk(document) => document,
+            Self::Indexed(links) => links.document(),
+        }
+    }
+}
 
 /// Whole-project questions. Subject lists select a set, with duplicates ignored.
 /// Used by: callers batching one kind of read at a time.
@@ -42,26 +62,30 @@ pub enum Facts<'a> {
 
 /// Resolve only after checking the caller's base.
 /// Used by: `Capture::ask`.
-pub(super) fn resolve<'a>(question: Question<'_>, doc: &'a Document) -> Result<Facts<'a>, Refusal> {
+pub(super) fn resolve<'a>(question: Question<'_>, pages: &'a Pages) -> Result<Facts<'a>, Refusal> {
+    let doc = pages.document();
     match question {
         Question::Title => match doc.row(Identity::PROJECT).map(|row| &row.own) {
             Some(Own::Project(facts)) => Ok(Facts::Title(&facts.title)),
             _ => Err(Refusal::WorkingFault),
         },
         Question::Locate(ids) => {
-            let pages = selected(doc, ids, |own| matches!(own, Own::Page(_)))?;
-            locate(doc, &pages).map(Facts::Places)
+            let wanted = selected(doc, ids, |own| matches!(own, Own::Page(_)))?;
+            if let (Pages::Indexed(links), [page]) = (pages, ids) {
+                return Ok(Facts::Places(vec![(*page, links.page_place(*page)?)]));
+            }
+            locate(doc, &wanted).map(Facts::Places)
         }
         Question::FormatUsers(ids) => {
             let formats = working_formats(doc, ids)?;
-            format_users(doc, doc.pages(), &formats).map(Facts::Users)
+            format_users(pages, None, &formats).map(Facts::Users)
         }
         Question::AssetSources(ids) => {
             let assets = selected(doc, ids, |own| matches!(own, Own::Asset { .. }))?;
-            matching(doc.pages(), &assets, |page| {
-                Ok(doc.page_source(page)?.map(|path| (path.asset, path)))
-            })
-            .map(Facts::Sources)
+            if let (Pages::Indexed(links), [asset]) = (pages, ids) {
+                return links.asset_sources(*asset).map(Facts::Sources);
+            }
+            sources(doc, &assets).map(Facts::Sources)
         }
     }
 }
@@ -75,18 +99,57 @@ pub(super) fn working_formats(
     selected(doc, ids, |own| matches!(own, Own::Format { .. }))
 }
 
-/// Walk only the pages supplied by the caller's scope.
+/// Return page and format pairs in author order.
 /// Used by: project and docket format queries.
 pub(super) fn format_users(
-    doc: &Document,
-    pages: impl Iterator<Item = Identity>,
+    pages: &Pages,
+    owner: Option<&LiveRow>,
     formats: &BTreeSet<Identity>,
 ) -> Result<Vec<(Identity, Identity)>, Refusal> {
-    matching(pages, formats, |page| {
-        Ok(doc
-            .page_format(page)?
-            .map(|format| (format, (page, format))))
-    })
+    let mut users = Vec::new();
+    visit_users(pages, owner, formats, |format, members| {
+        users.extend(members.iter().map(|&page| (page, format)));
+        Ok(())
+    })?;
+    Ok(users)
+}
+
+/// A single format has an ordered inverse list. Several can interleave, so
+/// follow the authored order once instead of concatenating their lists.
+/// Used by: format listings after scope and subject checks.
+fn visit_users(
+    pages: &Pages,
+    owner: Option<&LiveRow>,
+    formats: &BTreeSet<Identity>,
+    mut visit: impl FnMut(Identity, &[Identity]) -> Result<(), Refusal>,
+) -> Result<(), Refusal> {
+    let Some(&first) = formats.first() else {
+        return Ok(());
+    };
+    let doc = pages.document();
+    if let Pages::Indexed(links) = pages
+        && formats.len() == 1
+    {
+        if let Some(row) = owner {
+            return visit(first, links.format_users_in(row.id, first)?);
+        }
+        for docket in doc.dockets() {
+            visit(first, links.format_users_in(docket, first)?)?;
+        }
+        return Ok(());
+    }
+    let mut check = |page| {
+        if let Some(format) = doc.page_format(page)?
+            && formats.contains(&format)
+        {
+            visit(format, &[page])?;
+        }
+        Ok(())
+    };
+    match owner {
+        Some(row) => row.order().try_for_each(&mut check),
+        None => doc.pages().try_for_each(check),
+    }
 }
 
 /// A missing identity outranks a wrong kind. The lowest identity breaks ties.
@@ -137,23 +200,19 @@ fn locate(
     Err(Refusal::WorkingFault)
 }
 
-/// Follow Document's forward links once per page and keep only requested matches.
-/// Used by: working-format and asset questions.
-fn matching<T>(
-    pages: impl Iterator<Item = Identity>,
-    wanted: &BTreeSet<Identity>,
-    follow: impl Fn(Identity) -> Result<Option<(Identity, T)>, Refusal>,
-) -> Result<Vec<T>, Refusal> {
-    let mut result = Vec::new();
+/// Follow the actual source chain once per page for a batch of assets.
+/// Used by: project source queries.
+fn sources(doc: &Document, wanted: &BTreeSet<Identity>) -> Result<Vec<PageSource>, Refusal> {
+    let mut paths = Vec::new();
     if wanted.is_empty() {
-        return Ok(result);
+        return Ok(paths);
     }
-    for page in pages {
-        if let Some((id, fact)) = follow(page)?
-            && wanted.contains(&id)
+    for page in doc.pages() {
+        if let Some(path) = doc.page_source(page)?
+            && wanted.contains(&path.asset)
         {
-            result.push(fact);
+            paths.push(path);
         }
     }
-    Ok(result)
+    Ok(paths)
 }
