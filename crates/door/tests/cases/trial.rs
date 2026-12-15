@@ -153,3 +153,63 @@ fn grouped_trial_compares_each_command_before_record_joins_its_writes() -> Check
     assert_eq!(ok(std::fs::read(&path))?, original);
     Ok(())
 }
+
+#[test]
+fn grouped_cancellation_and_unsupported_openings_do_not_publish() -> Check {
+    let path = files("atlas");
+    let bytes = ok(std::fs::read(&path))?;
+    let group = ok(title_group(1)?.apply(Edit::SetTitle("New".into())))?;
+    let preview = ok(group.apply(Edit::SetTitle("Atlas".into())))?.finish();
+    assert_eq!(preview.writes().count(), 2);
+    assert_eq!(
+        ok(preview.trial_group(&path, 0, Some(-1)))?.outcome,
+        TrialOutcome::NothingToAdd
+    );
+    let changed = ok(title_group(1)?.apply(Edit::SetTitle("New".into())))?.finish();
+    for (actor, time, reason) in [
+        (0, None, "unknown_actor"),
+        (1, Some(-1), "time_not_allowed"),
+    ] {
+        let Err(verity_door::GroupTrialError::Record(error)) =
+            changed.trial_group(&path, actor, time)
+        else {
+            return Err(reason.into());
+        };
+        assert_eq!(error.refusal.name, reason);
+        assert!(error.attempted.is_none());
+    }
+    assert_eq!(ok(std::fs::read(&path))?, bytes);
+    let next = fixture("applied");
+    let (book, base) = open(&next)?;
+    let group = ok(book.group(ok(book.decision(base))?))?;
+    let preview = ok(group.apply(Edit::SetTitle("Third".into())))?.finish();
+    assert_eq!(
+        ok(preview.trial_group(&next, 1, None))?.outcome,
+        TrialOutcome::InspectionOnly(NotYetBuilt::StartingFileRequired)
+    );
+    Ok(())
+}
+
+#[test]
+fn grouped_trial_rechecks_the_report_even_when_the_seal_and_title_stay_the_same() -> Check {
+    let group = ok(title_group(0)?.apply(Edit::SetTitle("Atlas".into())))?;
+    let preview = group.finish();
+    let mut bytes = ok(std::fs::read(files("atlas")))?;
+    *bytes.first_mut().ok_or("header")? = 0;
+    let tmp = std::env::temp_dir().join(format!("door-group-trial-{}.bin", std::process::id()));
+    let mut file = ok(std::fs::File::create_new(&tmp))?;
+    ok(std::io::Write::write_all(&mut file, &bytes))?;
+    drop(file);
+    let result = preview.trial_group(&tmp, 0, Some(-1));
+    let saved = std::fs::read(&tmp);
+    ok(std::fs::remove_file(&tmp))?;
+    let Err(verity_door::GroupTrialError::Record(error)) = result else {
+        return Err("stale".into());
+    };
+    let report = error.report.as_deref().ok_or("no report")?;
+    assert_eq!(error.refusal.name, "changed_elsewhere");
+    assert_eq!(report.state_at, preview.report().ok_or("base")?.state_at);
+    assert_ne!(Some(report), preview.report());
+    assert_eq!(ok(saved)?, bytes);
+    Ok(())
+}

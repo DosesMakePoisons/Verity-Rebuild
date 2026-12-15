@@ -70,7 +70,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/proposal.rs | 317 |
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 213 |
-| crates/door/src/trial.rs | 211 |
+| crates/door/src/trial.rs | 263 |
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/builder.rs | 73 |
@@ -82,7 +82,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/proposal.rs | 399 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases/selected.rs | 93 |
-| crates/door/tests/cases/trial.rs | 155 |
+| crates/door/tests/cases/trial.rs | 215 |
 | crates/door/tests/cases/written.rs | 320 |
 | crates/door/tests/cases.rs | 314 |
 | crates/door/tests/fixtures/README.md | 35 |
@@ -274,6 +274,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_3BC.md | 84 |
 | docs/handoffs/DOOR_R1.md | 74 |
 | docs/handoffs/DOOR_R2.md | 52 |
+| docs/handoffs/DOOR_R2_TRIAL.md | 67 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
