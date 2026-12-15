@@ -1,4 +1,6 @@
 [package]
+# Compile the public cases and private evidence checks together.
+autotests = false
 name = "verity-door"
 version.workspace = true
 edition.workspace = true

@@ -213,3 +213,39 @@ fn grouped_trial_rechecks_the_report_even_when_the_seal_and_title_stay_the_same(
     assert_eq!(ok(saved)?, bytes);
     Ok(())
 }
+
+// Rec 8 and Add 5. At thirteen bytes the one consumed source tips the
+// complete part over the checkpoint threshold. A second use names it once.
+#[test]
+fn grouped_trial_passes_consumed_sources_to_record_at_the_checkpoint_boundary() -> Check {
+    let path = files("atlas");
+    let before = ok(std::fs::read(&path))?;
+    for (used, length, due) in [
+        (0, 12, false),
+        (1, 12, false),
+        (2, 12, false),
+        (0, 13, false),
+        (1, 13, true),
+        (2, 13, true),
+    ] {
+        let group = title_group(used)?;
+        let docket = ok(group
+            .draft()
+            .original(verity_document::Identity::STARTING_DOCKET))?;
+        let group = ok(group.apply(Edit::SetTitle("\u{1f35c}".repeat(4000))))?;
+        let group = ok(group.apply(Edit::SetAuthor("\u{1f35c}".repeat(1408))))?;
+        let group = ok(group.apply(Edit::RenameDocket(&docket, "X".repeat(length))))?;
+        let preview = ok(group.apply(Edit::SetLanguage("de".into())))?.finish();
+        let trial = ok(preview.trial_group(&path, 1, None))?;
+        let checkpoint = match trial.outcome {
+            TrialOutcome::Ready(_) => false,
+            TrialOutcome::InspectionOnly(NotYetBuilt::CheckpointOutsidePilot) => true,
+            other @ (TrialOutcome::NothingToAdd | TrialOutcome::InspectionOnly(_)) => {
+                return Err(format!("uses {used}, bytes {length}, unexpected {other:?}"));
+            }
+        };
+        assert_eq!(checkpoint, due, "uses {used}, bytes {length}");
+    }
+    assert_eq!(ok(std::fs::read(&path))?, before);
+    Ok(())
+}

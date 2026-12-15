@@ -285,3 +285,10 @@ impl<'a> Answer<'a> {
         &self.facts
     }
 }
+
+#[cfg(test)]
+extern crate self as verity_door;
+
+#[cfg(test)]
+#[path = "../tests/cases.rs"]
+mod cases;
