@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 use verity_document::{Change, Document, Identity, Outcome, PageSize, Write};
-use verity_door::{Capture, DraftChange as Edit, Facts, Question};
+use verity_door::{Capture, Choice, Draft, DraftChange as Edit, Facts, Question};
 use verity_numbers::length::Length;
 
 const FIRST: Identity = Identity::STARTING_DOCKET;
@@ -71,6 +71,10 @@ fn through(capture: &Capture, n: usize) -> (Duration, Vec<(Identity, Identity)>)
         .apply(Edit::LinkFormat(&pages, Some(&format)))
         .unwrap();
     let elapsed = then.elapsed();
+    (elapsed, check(&done, n))
+}
+
+fn check(done: &Draft, n: usize) -> Vec<(Identity, Identity)> {
     let ids = [style()];
     assert_eq!(
         done.ask(&done.state(), Question::CountFormatUsers(&ids)),
@@ -82,7 +86,44 @@ fn through(capture: &Capture, n: usize) -> (Duration, Vec<(Identity, Identity)>)
     else {
         panic!()
     };
-    (elapsed, rows)
+    rows
+}
+
+fn recorded(capture: &Capture, n: usize) -> (Duration, Duration, Vec<(Identity, Identity)>) {
+    let then = Instant::now();
+    let decision = capture.decision(capture.revision().unwrap()).unwrap();
+    let mut group = capture.group(decision).unwrap();
+    let docket = group.draft().original(FIRST).unwrap();
+    let format = group.draft().original(style()).unwrap();
+    for pos in 3..n + 3 {
+        group = group.apply(Edit::AddPage(&docket, pos, size())).unwrap();
+    }
+    let pages = (1..=n)
+        .map(|i| group.draft().made(i, 1).unwrap())
+        .collect::<Vec<_>>();
+    let done = group
+        .apply(Edit::LinkFormat(&pages, Some(&format)))
+        .unwrap();
+    let built = then.elapsed();
+    let rows = check(done.draft(), n);
+    let offer = done
+        .finish()
+        .propose(vec![Choice {
+            label: "Add and link".into(),
+            through: n + 1,
+            requires: vec![],
+        }])
+        .unwrap();
+    let again = Instant::now();
+    let full = offer.select(Some(capture), &[], &[true]).unwrap();
+    let rebuilt = again.elapsed();
+    assert_eq!(check(full.draft(), n), rows);
+    (built, rebuilt, rows)
+}
+
+fn median(mut times: Vec<Duration>) -> u128 {
+    times.sort_unstable();
+    ((times[4] + times[5]) / 2).as_micros()
 }
 
 fn main() {
@@ -90,29 +131,35 @@ fn main() {
     let doc = verity_record::open_file(path).unwrap().document;
     assert_eq!(doc.row(FIRST).unwrap().order().count(), 3);
     let capture = Capture::open(path).unwrap();
-    println!("added pages,Document median us,Door median us");
+    println!("added pages,Document median us,Draft median us,Recorded median us,Rebuild median us");
     for n in [64, 400, 1600, 3200, 16384] {
         let mut a = Vec::new();
         let mut b = Vec::new();
+        let mut c = Vec::new();
+        let mut d = Vec::new();
         for i in 0..12 {
-            let (x, y) = if i % 2 == 0 {
-                (direct(&doc, n), through(&capture, n))
+            let (x, y, z) = if i % 2 == 0 {
+                (direct(&doc, n), through(&capture, n), recorded(&capture, n))
             } else {
+                let z = recorded(&capture, n);
                 let y = through(&capture, n);
-                (direct(&doc, n), y)
+                (direct(&doc, n), y, z)
             };
             assert_eq!(x.1, y.1);
+            assert_eq!(z.2, x.1);
             if i >= 2 {
                 a.push(x.0);
                 b.push(y.0);
+                c.push(z.0);
+                d.push(z.1);
             }
         }
-        a.sort_unstable();
-        b.sort_unstable();
         println!(
-            "{n},{},{}",
-            ((a[4] + a[5]) / 2).as_micros(),
-            ((b[4] + b[5]) / 2).as_micros()
+            "{n},{},{},{},{}",
+            median(a),
+            median(b),
+            median(c),
+            median(d)
         );
     }
 }
