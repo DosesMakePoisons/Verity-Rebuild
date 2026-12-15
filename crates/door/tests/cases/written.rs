@@ -8,7 +8,9 @@ use verity_door::{DocketGrant, FormatUsers, Question, ReadError, Replay, Scope};
 fn one_spelling_round_trips_exact_identities() -> Check {
     for scope in [Scope::Project, Scope::Docket(id(9)?)] {
         for formats in [vec![], vec![id(0)?, id(9_007_199_254_740_991)?, id(0)?]] {
-            let request = FormatUsers { scope, formats };
+            let request = FormatUsers::new(scope, formats.clone()).map_err(|e| format!("{e:?}"))?;
+            assert_eq!(request.scope(), scope);
+            assert_eq!(request.formats(), formats);
             let text = request.to_string();
             assert_eq!(FormatUsers::parse(&text), Ok(request));
         }
@@ -274,5 +276,45 @@ fn written_reads_keep_replay_separate_from_local_completeness() -> Check {
         .write_read(base, "read-format-users scope=project formats=[]", &mut out)
         .map_err(|e| e.to_string())?;
     assert!(out.contains("part: door\nname: incomplete_replay\n"));
+    Ok(())
+}
+
+#[test]
+fn a_missing_equals_sign_never_borrows_one_from_a_later_field() {
+    for (fields, name, word) in [
+        ("scope=9 bogus formats=[]", "unknown_field", "bogus"),
+        ("scope=9 formats formats=[]", "value_not_read", "formats"),
+        ("scope=9 formats=[] bogus page=1", "unknown_field", "bogus"),
+        ("scope=9 formats=[] scope page=1", "field_twice", "scope"),
+        ("scope=made:1:2 formats=[]", "made_not_earlier", "made:1:2"),
+        (
+            "scope=9 formats=[8 made:1:1]",
+            "made_not_earlier",
+            "made:1:1",
+        ),
+        ("scope=9 formats=[made:0:1]", "value_not_read", "formats"),
+        ("scope=9 formats=[made:1:]", "value_not_read", "formats"),
+        ("scope=9 formats=[made:a:1]", "value_not_read", "formats"),
+        ("scope=9 formats=[made:1:01]", "value_not_read", "formats"),
+    ] {
+        let text = format!("read-format-users {fields}");
+        assert_eq!(
+            FormatUsers::parse(&text).map_err(|e| (e.name, e.word)),
+            Err((name, word))
+        );
+    }
+}
+
+#[test]
+fn the_writer_rejects_one_byte_over_the_reader_limit() -> Check {
+    // 42 fixed bytes, 17 for each repeated maximum with separator, then 14 digits.
+    let mut formats = vec![id(9_007_199_254_740_991)?; 3_947_577];
+    formats.push(id(10_000_000_000_000)?);
+    assert_eq!(
+        FormatUsers::new(Scope::Project, formats)
+            .err()
+            .map(|e| e.name),
+        Some("request_too_long")
+    );
     Ok(())
 }

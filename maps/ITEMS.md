@@ -186,6 +186,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct NotAsked<'a>`
 - `pub struct FormatUsers`
+- `pub fn new`
+- `pub fn scope`
+- `pub fn formats`
 - `pub fn parse`
 - `pub fn in_project<'a>`
 - `pub fn in_docket<'a>`

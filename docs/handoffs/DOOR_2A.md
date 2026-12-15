@@ -20,8 +20,17 @@ docket identity. Identity uses canonical unsigned decimal digits in Document's
 range 0 through 9007199254740991. Zero parses and remains subject to kind and
 grant checks. No sign, abbreviation, made reference or leading zero is accepted.
 The empty list selects nothing. The request preserves order and repetitions.
-Matching pages occur once, in author order. The reader caps a request at
-67,108,864 bytes per draft decision 21. The host bounds transport before buffering.
+Matching pages occur once, in author order. The reader and typed constructor enforce
+the same 67,108,864 byte limit from draft decision 21. The constructor counts
+the canonical writer's bytes before returning an immutable request. A reference
+like made:1:1 names an earlier creation and gives made_not_earlier outside a
+request file. Invalid references such as made:0:1 give value_not_read.
+A missing equals sign never consumes a later field when naming the first error.
+
+Hosts should bound transport before buffering and account for expanded lists
+when setting their own budgets. A near-limit list of repeated single-digit
+subjects can retain 256 MiB of identities. A restricted read inserts subjects
+into a set incrementally to avoid sorting another copy of that list.
 
 The whole-project entry uses a Capture with the expected project and applied seal.
 The restricted entry uses a DocketView already pinned to its state and replay

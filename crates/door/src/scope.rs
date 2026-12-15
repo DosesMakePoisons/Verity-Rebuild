@@ -135,7 +135,9 @@ impl DocketView<'_> {
         if scope != Scope::Docket(self.owner.id) {
             return Err(ReadError::OutsideGrant);
         }
-        let wanted: BTreeSet<_> = subjects.iter().copied().collect();
+        // Insert as we go. Sorting a copy can double memory for repeated subjects.
+        let mut wanted = BTreeSet::new();
+        wanted.extend(subjects.iter().copied());
         if !wanted.is_subset(&self.formats) {
             return Err(ReadError::OutsideGrant);
         }
