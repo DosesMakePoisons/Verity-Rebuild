@@ -65,14 +65,7 @@ impl ProjectText {
     /// Internal compression applies only to an exact, single project replacement.
     /// Used by: `Group::record`.
     pub(super) fn capture(&mut self, writes: Vec<Write>) -> Evidence {
-        let [
-            Write::Own {
-                id: Identity::PROJECT,
-                earlier: Own::Project(before),
-                new: Own::Project(after),
-            },
-        ] = writes.as_slice()
-        else {
+        let Some((before, after)) = project_pair(&writes) else {
             return Evidence::Direct(writes);
         };
         let earlier = self
@@ -123,7 +116,45 @@ impl ProjectWrite {
     }
 }
 
+/// Used by: capture and trial comparison.
+fn project_pair(writes: &[Write]) -> Option<(&ProjectFacts, &ProjectFacts)> {
+    match writes {
+        [
+            Write::Own {
+                id: Identity::PROJECT,
+                earlier: Own::Project(before),
+                new: Own::Project(after),
+            },
+        ] => Some((before, after)),
+        _ => None,
+    }
+}
+
 impl Evidence {
+    /// Compare the original ordered effects without expanding any stored text.
+    /// Used by: title and group trials.
+    pub(super) fn matches(&self, writes: &[Write]) -> bool {
+        match self {
+            Self::Direct(saved) => saved == writes,
+            Self::Project(pair) => project_pair(writes).is_some_and(|(before, after)| {
+                pair.earlier.matches(before) && pair.new.matches(after)
+            }),
+        }
+    }
+
+    /// A project replacement can never allocate an identity.
+    /// Used by: proposal reconstruction.
+    pub(super) fn creations(&self) -> impl Iterator<Item = Identity> + '_ {
+        let writes = match self {
+            Self::Direct(items) => items.as_slice(),
+            Self::Project(_) => &[],
+        };
+        writes.iter().filter_map(|w| match w {
+            Write::Made(row) => Some(row.id),
+            Write::Removed(_) | Write::Own { .. } | Write::List { .. } => None,
+        })
+    }
+
     /// Keep the borrowed API stable, including across threads.
     /// Used by: `Member::writes`.
     pub(super) fn slice(&self) -> &[Write] {

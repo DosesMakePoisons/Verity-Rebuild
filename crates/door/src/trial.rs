@@ -68,8 +68,8 @@ impl Preview {
             .trial(path, edit)
             .map_err(|error| TitleTrialError::Record(Box::new(error)))?;
         let agrees = match &trial.outcome {
-            TrialOutcome::Ready(writes) => writes == member.writes(),
-            TrialOutcome::NothingToAdd => member.writes().is_empty(),
+            TrialOutcome::Ready(writes) => member.writes.matches(writes),
+            TrialOutcome::NothingToAdd => member.writes.matches(&[]),
             TrialOutcome::InspectionOnly(_) => true,
         };
         if !agrees {
@@ -165,7 +165,7 @@ impl Comparison {
             let ids = member.reads().iter().map(|source| match source {
                 ReadSource::Opening(id) | ReadSource::Created(id) => id,
             });
-            member.writes() == writes && ids.eq(reads)
+            member.writes.matches(writes) && ids.eq(reads)
         });
         self.seen = self.seen.saturating_add(1);
         if !agrees {

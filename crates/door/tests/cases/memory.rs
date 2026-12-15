@@ -56,3 +56,34 @@ fn memory_keeps_both_sides_and_shares_only_unchanged_text() -> Result<(), String
     assert_eq!(fresh.slice(), first);
     Ok(())
 }
+
+#[test]
+fn memory_comparison_checks_all_fields_without_expanding_either_side() -> Result<(), String> {
+    let before = project("Lunch", "Ada", "en");
+    let after = project("Dinner", "Ben", "fr");
+    let original = edit(before.clone(), after.clone());
+    let evidence = ProjectText::default().capture(original.clone());
+    assert!(evidence.matches(&original));
+    assert!(!evidence.matches(&[]));
+    assert!(!evidence.matches(&[original.clone(), original].concat()));
+    for other in [
+        project("Tea", "Ada", "en"),
+        project("Lunch", "Cal", "en"),
+        project("Lunch", "Ada", "it"),
+    ] {
+        assert!(!evidence.matches(&edit(other, after.clone())));
+    }
+    for other in [
+        project("Tea", "Ben", "fr"),
+        project("Dinner", "Cal", "fr"),
+        project("Dinner", "Ben", "it"),
+    ] {
+        assert!(!evidence.matches(&edit(before.clone(), other)));
+    }
+    assert_eq!(evidence.creations().count(), 0);
+    let Evidence::Project(pair) = evidence else {
+        return Err("expected shared text".into());
+    };
+    assert!(pair.expanded.get().is_none());
+    Ok(())
+}

@@ -22,7 +22,7 @@ pub enum ReadSource {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Member {
     command: Change,
-    writes: Evidence,
+    pub(super) writes: Evidence,
     reads: Vec<ReadSource>,
 }
 

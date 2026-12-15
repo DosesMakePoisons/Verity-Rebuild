@@ -3,7 +3,7 @@
 
 use super::{Capture, Draft, DraftError, Group, Input, Member, Preview, ReadError, group::Opening};
 use std::collections::BTreeMap;
-use verity_document::{Change, Identity, Write};
+use verity_document::{Change, Identity};
 
 /// A contiguous set of members chosen together. The first starts at member one.
 /// Used by: hosts attaching labels and prerequisite choices to a preview.
@@ -242,8 +242,8 @@ fn replay(
         cause: e.cause,
     })?;
     let actual = group.members().last().ok_or(ReviewError::Inconsistent)?;
-    let mut results = creations(actual);
-    for before in creations(offered) {
+    let mut results = actual.writes.creations();
+    for before in offered.writes.creations() {
         let after = results.next().ok_or(ReviewError::Inconsistent)?;
         ids.insert(before, after);
     }
@@ -264,15 +264,6 @@ fn offered_item(cause: &DraftError, ids: &BTreeMap<Identity, Identity>) -> Optio
         .iter()
         .find_map(|(&before, &after)| (after == current).then_some(before));
     Some(offered.unwrap_or(current))
-}
-
-/// Only freshly created identities can change when choices are omitted.
-/// Used by: the per-member mapping.
-fn creations(member: &Member) -> impl Iterator<Item = Identity> + '_ {
-    member.writes().iter().filter_map(|w| match w {
-        Write::Made(row) => Some(row.id),
-        Write::Removed(_) | Write::Own { .. } | Write::List { .. } => None,
-    })
 }
 
 /// Resolve every operand against the opening or an earlier retained creation.
