@@ -262,3 +262,106 @@ fn refusal_details_and_precedence_match_the_writer() {
     assert_eq!(failure.refusal.name, "changed_elsewhere");
     assert_eq!(fs::read(&path).expect("intact"), ATLAS);
 }
+
+#[test]
+fn a_successful_trial_does_not_reserve_the_writer_lock() {
+    let folder = Folder::new("trial-lock");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("base");
+    let source = open_file(&path).expect("open");
+    let report = source.report.clone();
+    let project = source.project;
+    drop(source);
+    let basis = TitleBasis {
+        project,
+        report: &report,
+    };
+    let request = edit(PRESENT.0, PRESENT.1);
+    let trial = basis.trial(&path, request.clone()).expect("trial");
+    assert!(matches!(trial.outcome, TrialOutcome::Ready(_)));
+    let holder = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&path)
+        .expect("contender");
+    holder.try_lock().expect("obtain competing lock");
+    let error = basis.append(&path, request.clone()).expect_err("busy");
+    assert_eq!(error.refusal.name, "open_elsewhere");
+    assert!(error.attempted.is_none());
+    drop(holder);
+    assert_eq!(fs::read(&path).expect("unchanged"), ATLAS);
+    assert!(matches!(
+        basis.append(&path, request),
+        Ok(AppendOutcome::Accepted { .. })
+    ));
+    assert_eq!(fs::read(&path).expect("saved"), PRESENT.2);
+}
+
+#[test]
+fn trial_and_ordinary_writer_agree_on_combined_admission_cases() -> Result<(), String> {
+    let folder = Folder::new("trial-matrix");
+    let path = folder.path();
+    let mut totals = [0_usize; 4];
+    for mask in 0_u8..64 {
+        fs::write(&path, ATLAS).expect("fresh start");
+        let source = open_file(&path).expect("open");
+        let report = source.report.clone();
+        let project = source.project;
+        drop(source);
+        let basis = TitleBasis {
+            project,
+            report: &report,
+        };
+        let mut command = edit(if mask & 1 == 0 { "Atlas" } else { PRESENT.0 }, PRESENT.1);
+        if mask & 2 != 0 {
+            command.actor = 9;
+        }
+        if mask & 4 != 0 {
+            command.time = Some(-1);
+        }
+        if mask & 8 != 0 {
+            command.worked_from.clear();
+        }
+        if mask & 16 != 0 {
+            command.given.push(("photo".into(), vec![4, 7]));
+        }
+        if mask & 32 != 0 {
+            command.expected.seal = [3; 32];
+        }
+        let trial = basis.trial(&path, command.clone());
+        assert_eq!(fs::read(&path).expect("trial left no writes"), ATLAS);
+        let actual = append_title(&path, command);
+        let kind = compare(trial, actual)?;
+        totals[kind] = totals[kind].saturating_add(1);
+        let expected = if kind == 0 { PRESENT.2 } else { ATLAS };
+        assert_eq!(fs::read(&path).expect("after request"), expected);
+    }
+    assert_eq!(totals, [1, 16, 3, 44]);
+    Ok(())
+}
+
+fn compare(
+    trial: Result<crate::TitleTrial, crate::RecordError>,
+    actual: Result<AppendOutcome, crate::RecordError>,
+) -> Result<usize, String> {
+    match (trial.map(|t| t.outcome), actual) {
+        (Ok(TrialOutcome::Ready(expected)), Ok(AppendOutcome::Accepted { writes, .. })) => {
+            assert_eq!(expected, writes);
+            Ok(0)
+        }
+        (Ok(TrialOutcome::NothingToAdd), Ok(AppendOutcome::NothingToAdd { .. })) => Ok(1),
+        (
+            Ok(TrialOutcome::InspectionOnly(limit)),
+            Ok(AppendOutcome::InspectionOnly { reason, .. }),
+        ) => {
+            assert_eq!(limit, reason);
+            Ok(2)
+        }
+        (Err(a), Err(b)) => {
+            assert_eq!(a.refusal, b.refusal);
+            assert_eq!(a.report, b.report);
+            Ok(3)
+        }
+        _ => Err("trial and real writer disagreed".into()),
+    }
+}

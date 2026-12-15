@@ -203,7 +203,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/storage_faults.rs | 382 |
 | crates/record/tests/cases/table.rs | 50 |
 | crates/record/tests/cases/title_append.rs | 399 |
-| crates/record/tests/cases/title_trial.rs | 264 |
+| crates/record/tests/cases/title_trial.rs | 367 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
 | crates/record/tests/cases.rs | 398 |
 | crates/record/tests/deep_cases/mod.rs | 368 |
@@ -265,6 +265,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_2C.md | 119 |
 | docs/handoffs/DOOR_3A.md | 110 |
 | docs/handoffs/DOOR_3BC.md | 84 |
+| docs/handoffs/DOOR_R1.md | 74 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
