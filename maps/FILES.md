@@ -59,6 +59,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases/stored.rs | 374 |
 | crates/document/tests/cases.rs | 119 |
 | crates/door/Cargo.toml | 12 |
+| crates/door/examples/most_used/choose.rs | 57 |
+| crates/door/examples/most_used/main.rs | 71 |
 | crates/door/src/decision.rs | 167 |
 | crates/door/src/discovery.rs | 74 |
 | crates/door/src/lib.rs | 270 |
@@ -69,9 +71,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/decision.rs | 228 |
 | crates/door/tests/cases/discovery.rs | 212 |
+| crates/door/tests/cases/program.rs | 59 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases/written.rs | 320 |
-| crates/door/tests/cases.rs | 305 |
+| crates/door/tests/cases.rs | 308 |
 | crates/door/tests/fixtures/README.md | 35 |
 | crates/numbers/Cargo.toml | 8 |
 | crates/numbers/src/angle.rs | 134 |
