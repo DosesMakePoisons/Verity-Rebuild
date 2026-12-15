@@ -55,6 +55,7 @@ name = "verity-door"
 version = "0.0.0"
 dependencies = [
  "verity-document",
+ "verity-numbers",
  "verity-record",
 ]
 
