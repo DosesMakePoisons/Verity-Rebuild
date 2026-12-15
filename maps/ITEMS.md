@@ -155,6 +155,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn question`
 - `pub fn facts`
 
+## crates/door/src/lines.rs
+
+- `pub fn write_read`
+- `pub fn write_read`
+
 ## crates/door/src/query.rs
 
 - `pub enum Question<'a>`

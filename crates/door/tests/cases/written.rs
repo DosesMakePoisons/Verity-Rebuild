@@ -159,3 +159,120 @@ fn parsing_a_scope_cannot_grant_it() -> Check {
     }
     Ok(())
 }
+
+#[test]
+fn fixed_lines_distinguish_state_syntax_and_domain_errors() -> Check {
+    let (capture, base) = open(&fixture("shared"))?;
+    let (_, stale) = open(&fixture("applied"))?;
+    let seal = "cf2e955f8b8785caa258dedb972bfbe9acaff5de606782cbbcb127eefc3560e3";
+    let question = "read-format-users scope=project formats=[8 8]";
+    let mut out = String::new();
+    capture
+        .write_read(base, question, &mut out)
+        .map_err(|e| e.to_string())?;
+    assert_eq!(
+        out,
+        format!(
+            "answer: 1\noutcome: done\ntrial: no\nstate: {}:{seal}\ncomplete-in: project\nreplay: complete\nuser: 18 8\nuser: 12 8\nuser: 4 8\n",
+            base.applied.number
+        )
+    );
+    for (expected, text, diagnostic) in [
+        (
+            base,
+            "read-format-users scope=project formats=[90]",
+            "part: document\nname: no_such_thing\nin-the-way: thing 90\n",
+        ),
+        (
+            base,
+            "read-format-users scope=project formats=[4]",
+            "part: document\nname: wrong_kind\nin-the-way: thing 4\n",
+        ),
+        (stale, question, "part: door\nname: out_of_date\n"),
+    ] {
+        out.clear();
+        capture
+            .write_read(expected, text, &mut out)
+            .map_err(|e| e.to_string())?;
+        assert!(out.starts_with("answer: 1\noutcome: refused\ntrial: no\n"));
+        assert!(out.contains(diagnostic));
+        assert!(!out.contains("user:"));
+    }
+    out.clear();
+    capture
+        .write_read(stale, "x\n\"\\\u{7f}\u{2028}\u{2029}Z", &mut out)
+        .map_err(|e| e.to_string())?;
+    assert!(out.contains("outcome: not-asked\n"));
+    assert!(
+        out.ends_with("name: unknown_kind\nword: \"x\\u{A}\\\"\\\\\\u{7F}\\u{2028}\\u{2029}Z\"\n")
+    );
+    Ok(())
+}
+
+#[test]
+fn restricted_lines_only_name_the_granted_scope() -> Check {
+    let (capture, base) = open(&fixture("shared"))?;
+    let grant = DocketGrant {
+        docket: id(9)?,
+        formats: &[id(8)?, id(24)?],
+    };
+    let view = capture
+        .docket_view(base, Replay::Complete, grant)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut out = String::new();
+    for (text, rows) in [
+        ("read-format-users scope=9 formats=[8]", "user: 18 8\n"),
+        ("read-format-users scope=9 formats=[24]", ""),
+    ] {
+        out.clear();
+        view.write_read(text, &mut out).map_err(|e| e.to_string())?;
+        assert_eq!(
+            out,
+            format!(
+                "answer: 1\noutcome: done\ntrial: no\ncomplete-in: 9\nreplay: complete\n{rows}"
+            )
+        );
+    }
+    for text in [
+        "read-format-users scope=1 formats=[8]",
+        "read-format-users scope=9 formats=[90]",
+        "read-format-users scope=9 formats=[23]",
+    ] {
+        out.clear();
+        view.write_read(text, &mut out).map_err(|e| e.to_string())?;
+        assert_eq!(
+            out,
+            "answer: 1\noutcome: refused\ntrial: no\npart: door\nname: outside_grant\nsentence: \"The request is outside the granted scope.\"\n"
+        );
+    }
+    out.clear();
+    view.write_read("bad", &mut out)
+        .map_err(|e| e.to_string())?;
+    assert_eq!(
+        out,
+        "answer: 1\noutcome: not-asked\ntrial: no\nname: unknown_kind\nword: \"bad\"\n"
+    );
+    Ok(())
+}
+
+#[test]
+fn written_reads_keep_replay_separate_from_local_completeness() -> Check {
+    let (capture, base) = open(&fixture("damaged"))?;
+    let grant = DocketGrant {
+        docket: id(1)?,
+        formats: &[],
+    };
+    let view = capture
+        .docket_view(base, Replay::AllowPrefix, grant)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut out = String::new();
+    view.write_read("read-format-users scope=1 formats=[]", &mut out)
+        .map_err(|e| e.to_string())?;
+    assert!(out.ends_with("complete-in: 1\nreplay: prefix\n"));
+    out.clear();
+    capture
+        .write_read(base, "read-format-users scope=project formats=[]", &mut out)
+        .map_err(|e| e.to_string())?;
+    assert!(out.contains("part: door\nname: incomplete_replay\n"));
+    Ok(())
+}

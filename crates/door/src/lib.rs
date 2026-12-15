@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 mod decision;
+mod lines;
 mod query;
 mod scope;
 mod written;
