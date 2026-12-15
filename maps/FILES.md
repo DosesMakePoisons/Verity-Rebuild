@@ -189,6 +189,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/eof_regression.rs | 103 |
 | crates/record/tests/cases/folder.rs | 50 |
 | crates/record/tests/cases/grammar_edges.rs | 373 |
+| crates/record/tests/cases/grouped.rs | 196 |
 | crates/record/tests/cases/header_gap.rs | 87 |
 | crates/record/tests/cases/journal_admission.rs | 350 |
 | crates/record/tests/cases/journal_read.rs | 348 |
@@ -210,7 +211,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/title_append.rs | 399 |
 | crates/record/tests/cases/title_trial.rs | 367 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
-| crates/record/tests/cases.rs | 398 |
+| crates/record/tests/cases.rs | 400 |
 | crates/record/tests/deep_cases/mod.rs | 368 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 214 |
 | crates/record/tests/foundation/examples.rs | 291 |

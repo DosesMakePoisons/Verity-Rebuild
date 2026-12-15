@@ -368,6 +368,8 @@ mod deep_cases;
 #[path = "cases/eof_regression.rs"]
 mod eof_regression;
 mod foundation;
+#[path = "cases/grouped.rs"]
+mod grouped;
 #[path = "cases/header_gap.rs"]
 mod header_gap;
 #[path = "cases/journal_read.rs"]
