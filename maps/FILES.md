@@ -32,7 +32,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/src/formats.rs | 243 |
 | crates/document/src/identity.rs | 97 |
 | crates/document/src/lib.rs | 50 |
-| crates/document/src/links.rs | 383 |
+| crates/document/src/links.rs | 400 |
 | crates/document/src/model.rs | 261 |
 | crates/document/src/order.rs | 202 |
 | crates/document/src/refusal.rs | 168 |
@@ -55,9 +55,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases.rs | 119 |
 | crates/door/Cargo.toml | 12 |
 | crates/door/src/lib.rs | 253 |
-| crates/door/src/query.rs | 218 |
-| crates/door/src/scope.rs | 131 |
-| crates/door/tests/cases/batch.rs | 102 |
+| crates/door/src/query.rs | 263 |
+| crates/door/src/scope.rs | 199 |
+| crates/door/tests/cases/batch.rs | 226 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases.rs | 296 |
 | crates/door/tests/fixtures/README.md | 25 |

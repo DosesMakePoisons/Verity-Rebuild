@@ -4,7 +4,7 @@
 use super::{Check, fixture, id, open};
 use std::sync::Arc;
 use verity_document::{Identity, Refusal};
-use verity_door::{Facts, Question, ReadError, Replay};
+use verity_door::{Capture, DocketGrant, Facts, Question, ReadError, Replay, Revision, Scope};
 
 #[test]
 fn batches_keep_evidence_order_repetitions_and_the_old_revision() -> Check {
@@ -17,6 +17,7 @@ fn batches_keep_evidence_order_repetitions_and_the_old_revision() -> Check {
     let assets = [id(21)?];
     let questions = [
         Question::Title,
+        Question::CountFormatUsers(&selected),
         Question::Locate(&pages),
         Question::FormatUsers(&selected),
         Question::AssetSources(&assets),
@@ -49,19 +50,90 @@ fn batches_keep_evidence_order_repetitions_and_the_old_revision() -> Check {
         .without_page_links()
         .without_page_links();
     assert_eq!(released.report(), walk.report());
+    check_counts(&released, base)
+}
+
+fn check_counts(capture: &Capture, base: Revision) -> Check {
+    let front = id(9)?;
+    let formats = [id(8)?, id(23)?, id(24)?];
+    let grant = DocketGrant {
+        docket: front,
+        formats: &formats,
+    };
+    let view = capture
+        .docket_view(base, Replay::Complete, grant)
+        .map_err(|e| format!("{e:?}"))?;
+    let mixed = [id(23)?, id(8)?, id(8)?];
+    let spare = [id(24)?];
+    let shared = [id(8)?];
+    for (subjects, project, local) in [
+        (mixed.as_slice(), 5, 2),
+        (&shared, 3, 1),
+        (&spare, 0, 0),
+        (&[], 0, 0),
+    ] {
+        let answer = capture
+            .ask(base, Replay::Complete, Question::CountFormatUsers(subjects))
+            .map_err(|e| format!("{e:?}"))?;
+        assert_eq!(answer.facts(), &Facts::UserCount(project));
+        let count = view
+            .count_format_users(Scope::Docket(front), subjects)
+            .map_err(|e| format!("{e:?}"))?;
+        let pairs = view
+            .format_users(Scope::Docket(front), subjects)
+            .map_err(|e| format!("{e:?}"))?;
+        assert_eq!(count.count(), local);
+        assert_eq!(count.count(), pairs.users().len());
+        assert_eq!(count.subjects(), subjects);
+        assert_eq!(count.complete_in(), Scope::Docket(front));
+        assert!(count.replay_complete());
+        assert_eq!(format!("{count:?}"), "DocketAnswer { .. }");
+        assert_eq!(format!("{pairs:?}"), "DocketAnswer { .. }");
+    }
+    assert_eq!(format!("{grant:?}"), "DocketGrant { .. }");
+    assert_eq!(format!("{view:?}"), "DocketView { .. }");
     Ok(())
 }
 
 #[test]
-fn a_refused_question_stops_the_batch() -> Check {
+fn project_and_docket_summaries_count_each_matching_page_once() -> Check {
     let (capture, base) = open(&fixture("shared"))?;
+    check_counts(&capture, base)?;
+    check_counts(&capture.with_page_links(), base)
+}
+
+#[test]
+fn no_scope_expansion_through_summaries_or_empty_questions() -> Check {
+    let (capture, base) = open(&fixture("shared"))?;
+    let granted = [id(8)?];
+    let docket = id(9)?;
+    let grant = DocketGrant {
+        docket,
+        formats: &granted,
+    };
     let (indexed, _) = open(&fixture("shared"))?;
     for current in [capture, indexed.with_page_links()] {
+        let view = current
+            .docket_view(base, Replay::Complete, grant)
+            .map_err(|e| format!("{e:?}"))?;
+        for scope in [Scope::Project, Scope::Docket(id(1)?)] {
+            assert_eq!(
+                view.count_format_users(scope, &[]).err(),
+                Some(ReadError::OutsideGrant)
+            );
+        }
+        for extra in [id(23)?, id(19)?, id(90)?] {
+            assert_eq!(
+                view.count_format_users(Scope::Docket(docket), &[id(8)?, extra])
+                    .err(),
+                Some(ReadError::OutsideGrant)
+            );
+        }
         let missing = [Identity::PROJECT, id(80)?];
         let wrong = [id(4)?];
         let queries = [
             Question::Title,
-            Question::FormatUsers(&missing),
+            Question::CountFormatUsers(&missing),
             Question::AssetSources(&wrong),
         ];
         assert_eq!(
@@ -92,11 +164,63 @@ fn empty_batches_still_check_state_and_replay_before_lookup() -> Check {
             .is_empty()
     );
     let answers = current
-        .ask_batch(base, Replay::AllowPrefix, &[Question::Title])
+        .ask_batch(
+            base,
+            Replay::AllowPrefix,
+            &[Question::Title, Question::CountFormatUsers(&[])],
+        )
         .map_err(|e| format!("{e:?}"))?;
     assert_eq!(
         answers.first().ok_or("title")?.facts(),
         &Facts::Title("New")
     );
+    assert_eq!(answers.last().ok_or("count")?.facts(), &Facts::UserCount(0));
+    let docket = Identity::STARTING_DOCKET;
+    let view = current
+        .docket_view(
+            base,
+            Replay::AllowPrefix,
+            DocketGrant {
+                docket,
+                formats: &[],
+            },
+        )
+        .map_err(|e| format!("{e:?}"))?;
+    let count = view
+        .count_format_users(Scope::Docket(docket), &[])
+        .map_err(|e| format!("{e:?}"))?;
+    assert!(!count.replay_complete());
+    assert_eq!(count.complete_in(), Scope::Docket(docket));
+    Ok(())
+}
+
+#[test]
+fn mixed_counts_skip_unselected_formats_in_the_same_docket() -> Check {
+    let (capture, base) = open(&fixture("shared"))?;
+    let indexed = capture.with_page_links();
+    let subjects = [id(23)?, id(24)?];
+    let docket = id(1)?;
+    let answer = indexed
+        .ask(
+            base,
+            Replay::Complete,
+            Question::CountFormatUsers(&subjects),
+        )
+        .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(answer.facts(), &Facts::UserCount(2));
+    let view = indexed
+        .docket_view(
+            base,
+            Replay::Complete,
+            DocketGrant {
+                docket,
+                formats: &subjects,
+            },
+        )
+        .map_err(|e| format!("{e:?}"))?;
+    let count = view
+        .count_format_users(Scope::Docket(docket), &subjects)
+        .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(count.count(), 1);
     Ok(())
 }

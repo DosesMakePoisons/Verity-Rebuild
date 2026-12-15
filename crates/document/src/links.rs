@@ -148,6 +148,23 @@ impl PageLinks {
         Ok(pages.users_of(format))
     }
 
+    /// Visit the working formats used here and their page counts in identity order.
+    /// An unused format has no entry. This borrows the existing inverse lists.
+    ///
+    /// # Errors
+    /// Refuses a missing identity or a thing other than a docket.
+    /// Used by: Door summaries covering several working formats.
+    pub fn format_counts_in(
+        &self,
+        docket: Identity,
+    ) -> Result<impl Iterator<Item = (Identity, usize)> + '_, Refusal> {
+        let pages = self.in_docket(docket)?;
+        Ok(pages
+            .users
+            .iter()
+            .map(|(&format, users)| (format, users.len())))
+    }
+
     /// Returns all page-format paths to this asset, in author order.
     /// Resolves originals on the current revision, including hidden originals.
     ///

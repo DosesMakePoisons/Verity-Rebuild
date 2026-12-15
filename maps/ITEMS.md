@@ -71,6 +71,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn page_place`
 - `pub fn format_users`
 - `pub fn format_users_in`
+- `pub fn format_counts_in`
 - `pub fn asset_sources`
 - `pub fn apply`
 - `pub fn replay`
@@ -117,7 +118,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/door/src/lib.rs
 
 - `pub use query::{Facts, Question}`
-- `pub use scope::{DocketGrant, DocketUsers, DocketView, Scope}`
+- `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`
 - `pub struct Revision`
 - `pub enum Replay`
 - `pub enum ReadError`
@@ -149,12 +150,16 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Scope`
 - `pub struct DocketGrant<'a>`
 - `pub struct DocketView<'a>`
-- `pub struct DocketUsers<'a>`
+- `pub type DocketUsers<'a>`
+- `pub type DocketCount<'a>`
+- `pub struct DocketAnswer<'a, T>`
 - `pub fn docket_view`
 - `pub fn format_users<'a>`
+- `pub fn count_format_users<'a>`
 - `pub fn complete_in`
 - `pub fn replay_complete`
 - `pub fn subjects`
+- `pub fn count`
 - `pub fn users`
 
 ## crates/numbers/src/angle.rs

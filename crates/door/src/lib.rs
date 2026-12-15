@@ -18,7 +18,7 @@ use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedReco
 pub use query::{Facts, Question};
 /// Docket-scoped format reads for restricted callers.
 /// Used by: hosts granting metadata access.
-pub use scope::{DocketGrant, DocketUsers, DocketView, Scope};
+pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope};
 
 /// Project and applied seal. The same revision can have different recovery evidence.
 /// Used by: callers retaining an exact base across reads.

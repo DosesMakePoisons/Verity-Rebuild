@@ -37,6 +37,9 @@ pub enum Question<'a> {
     /// Find pages directly using any selected working format.
     /// Used by: format inspection.
     FormatUsers(&'a [Identity]),
+    /// Count the distinct pages using any selected working format.
+    /// Used by: callers that need only a total.
+    CountFormatUsers(&'a [Identity]),
     /// Trace imported page formats back to selected assets, including hidden originals.
     /// Used by: provenance inspection.
     AssetSources(&'a [Identity]),
@@ -55,6 +58,9 @@ pub enum Facts<'a> {
     /// Each page paired with its working format.
     /// Used by: format inspection.
     Users(Vec<(Identity, Identity)>),
+    /// Number of matching pages, without materializing their identities.
+    /// Used by: project summaries.
+    UserCount(usize),
     /// Import paths only. No claim about placement, reflow or available bytes.
     /// Used by: provenance inspection.
     Sources(Vec<PageSource>),
@@ -79,6 +85,10 @@ pub(super) fn resolve<'a>(question: Question<'_>, pages: &'a Pages) -> Result<Fa
         Question::FormatUsers(ids) => {
             let formats = working_formats(doc, ids)?;
             format_users(pages, None, &formats).map(Facts::Users)
+        }
+        Question::CountFormatUsers(ids) => {
+            let formats = working_formats(doc, ids)?;
+            count_users(pages, None, &formats).map(Facts::UserCount)
         }
         Question::AssetSources(ids) => {
             let assets = selected(doc, ids, |own| matches!(own, Own::Asset { .. }))?;
@@ -114,9 +124,44 @@ pub(super) fn format_users(
     Ok(users)
 }
 
+/// Count matching pages directly from a walk or borrowed user lists.
+/// Used by: project and docket summaries.
+pub(super) fn count_users(
+    pages: &Pages,
+    owner: Option<&LiveRow>,
+    formats: &BTreeSet<Identity>,
+) -> Result<usize, Refusal> {
+    let mut count = 0_usize;
+    let mut add = |size| {
+        count = count.checked_add(size).ok_or(Refusal::WorkingFault)?;
+        Ok(())
+    };
+    match (pages, formats.len()) {
+        // Count used definitions once per docket, even if most subjects are unused.
+        (Pages::Indexed(links), 2..) => {
+            let mut tally = |docket| {
+                links
+                    .format_counts_in(docket)?
+                    .filter(|(format, _)| formats.contains(format))
+                    .map(|(_, size)| size)
+                    .try_for_each(&mut add)
+            };
+            match owner {
+                Some(row) => tally(row.id)?,
+                None => links.document().dockets().try_for_each(tally)?,
+            }
+        }
+        // Empty and single-format queries share the listing's existing fast paths.
+        (Pages::Indexed(_), 0..=1) | (Pages::Walk(_), _) => {
+            visit_users(pages, owner, formats, |_, members| add(members.len()))?;
+        }
+    }
+    Ok(count)
+}
+
 /// A single format has an ordered inverse list. Several can interleave, so
 /// follow the authored order once instead of concatenating their lists.
-/// Used by: format listings after scope and subject checks.
+/// Used by: both projections after scope and subject checks.
 fn visit_users(
     pages: &Pages,
     owner: Option<&LiveRow>,
