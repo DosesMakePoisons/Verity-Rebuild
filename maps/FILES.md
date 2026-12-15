@@ -63,9 +63,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/decision.rs | 228 |
+| crates/door/tests/cases/discovery.rs | 212 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases/written.rs | 320 |
-| crates/door/tests/cases.rs | 302 |
+| crates/door/tests/cases.rs | 305 |
 | crates/door/tests/fixtures/README.md | 35 |
 | crates/numbers/Cargo.toml | 8 |
 | crates/numbers/src/angle.rs | 134 |
