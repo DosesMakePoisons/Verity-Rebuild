@@ -84,7 +84,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/program.rs | 59 |
 | crates/door/tests/cases/proposal.rs | 399 |
 | crates/door/tests/cases/scope.rs | 274 |
-| crates/door/tests/cases/selected.rs | 93 |
+| crates/door/tests/cases/selected.rs | 153 |
 | crates/door/tests/cases/trial.rs | 251 |
 | crates/door/tests/cases/written.rs | 320 |
 | crates/door/tests/cases.rs | 314 |
@@ -275,6 +275,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_2C.md | 119 |
 | docs/handoffs/DOOR_3A.md | 110 |
 | docs/handoffs/DOOR_3BC.md | 84 |
+| docs/handoffs/DOOR_MEMORY.md | 64 |
 | docs/handoffs/DOOR_R1.md | 74 |
 | docs/handoffs/DOOR_R2.md | 52 |
 | docs/handoffs/DOOR_R2_TRIAL.md | 67 |
@@ -400,6 +401,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/document-review/REVIEWER_FINDINGS.md | 291 |
 | experiments/door-3a/compare.rs | 165 |
 | experiments/door-3a/record_probe.rs | 102 |
+| experiments/door-memory/preview.rs | 74 |
 | experiments/record-r2/group.rs | 43 |
 | rust-toolchain.toml | 3 |
 | rustfmt.toml | 3 |

@@ -91,3 +91,63 @@ fn apply_members(
     }
     Ok(document)
 }
+
+#[test]
+fn memory_partial_selections_derive_each_project_write_from_the_selected_prefix() -> Check {
+    use verity_door::{Choice, DraftChange as Edit};
+    let path = files("atlas");
+    let (book, base) = open(&path)?;
+    let mut group = ok(book.group(ok(book.decision(base))?))?;
+    let heading = "Soup ".repeat(300);
+    for edit in [
+        Edit::SetTitle(heading.clone()),
+        Edit::SetLanguage("de".into()),
+        Edit::SetTitle(heading),
+        Edit::SetAuthor("Ada".into()),
+        Edit::SetTitle("Atlas".into()),
+    ] {
+        group = ok(group.apply(edit))?;
+    }
+    let choices = (1..=5)
+        .map(|through| Choice {
+            label: format!("Step {through}"),
+            through,
+            requires: vec![],
+        })
+        .collect();
+    let proposal = ok(group.finish().propose(choices))?;
+    let opening = ok(verity_record::open_file(&path))?.document;
+    for mask in 0_u8..32 {
+        let picks = [1, 2, 4, 8, 16].map(|bit| mask & bit != 0);
+        let picked = ok(proposal.select(Some(&book), &[], &picks))?.finish();
+        let (expected, raw) = selected_effects(&opening, proposal.preview().members(), picks)?;
+        let mut seen = Vec::new();
+        picked.visit_writes(|write| seen.push(write.clone()));
+        assert_eq!(seen, raw, "mask {mask}");
+        let outcome = ok(picked.trial_group(&path, 1, None))?.outcome;
+        let actual = match outcome {
+            TrialOutcome::NothingToAdd => opening.clone(),
+            TrialOutcome::Ready(writes) => ok(opening.replay(&writes, Direction::Forward))?,
+            TrialOutcome::InspectionOnly(reason) => return Err(format!("mask {mask} {reason:?}")),
+        };
+        assert_eq!(actual, expected, "mask {mask}");
+    }
+    Ok(())
+}
+
+fn selected_effects(
+    opening: &verity_document::Document,
+    members: &[verity_door::Member],
+    picks: [bool; 5],
+) -> Result<(verity_document::Document, Vec<verity_document::Write>), String> {
+    let mut expected = opening.clone();
+    let mut raw = Vec::new();
+    for (member, _) in members.iter().zip(picks).filter(|(_, take)| *take) {
+        let outcome = ok(expected.apply(member.command().clone()))?;
+        if let verity_document::Outcome::Done(next, writes, _) = outcome {
+            expected = next;
+            raw.extend(writes);
+        }
+    }
+    Ok((expected, raw))
+}
