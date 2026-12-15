@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 mod decision;
+mod discovery;
 mod lines;
 mod query;
 mod scope;
@@ -19,6 +20,12 @@ use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedReco
 /// Explicit evidence kept by a trusted caller considering an edit.
 /// Used by: native proposal hosts.
 pub use decision::{Decision, Input};
+/// Versioned metadata for discovery through a specific handle.
+/// Used by: adapters inspecting available reads.
+pub use discovery::{DISCOVERY_VERSION, Operation, Projection};
+/// A checked batch of format-user answers.
+/// Used by: native and written adapters.
+pub use lines::FormatBatch;
 /// The three relationship reads and title inspection.
 /// Used by: native read callers.
 pub use query::{Facts, Question};

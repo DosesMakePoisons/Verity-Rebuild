@@ -128,9 +128,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn use_count`
 - `pub fn use_outside`
 
+## crates/door/src/discovery.rs
+
+- `pub const DISCOVERY_VERSION: u16`
+- `pub struct Operation`
+- `pub enum Projection`
+- `pub const PROJECT_READ_NAMES: [&'static str`
+- `pub fn operations`
+
 ## crates/door/src/lib.rs
 
 - `pub use decision::{Decision, Input}`
+- `pub use discovery::{DISCOVERY_VERSION, Operation, Projection}`
+- `pub use lines::FormatBatch`
 - `pub use query::{Facts, Question}`
 - `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`
 - `pub use written::{FormatUsers, NotAsked}`
@@ -158,6 +168,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/door/src/lines.rs
 
 - `pub fn write_read`
+- `pub fn written_batch<'a>`
+- `pub fn write_inspection`
+- `pub fn write_findings`
+- `pub struct FormatBatch<'a>`
+- `pub fn answers`
+- `pub fn write_lines`
+- `pub fn write_lines`
+- `pub fn write_lines`
 - `pub fn write_read`
 
 ## crates/door/src/query.rs
@@ -174,6 +192,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub type DocketCount<'a>`
 - `pub struct DocketAnswer<'a, T>`
 - `pub fn docket_view`
+- `pub fn operations`
 - `pub fn format_users<'a>`
 - `pub fn count_format_users<'a>`
 - `pub fn complete_in`

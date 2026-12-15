@@ -85,6 +85,12 @@ impl Capture {
 }
 
 impl DocketView<'_> {
+    /// Expose only the local read. A host that lent a prefix explicitly allowed inspection.
+    /// Used by: callers discovering a view without receiving its grant list or capture.
+    pub fn operations(&self) -> [super::Operation; 1] {
+        [super::Operation::users(Scope::Docket(self.owner.id), true)]
+    }
+
     /// Read in page order, with each matching page returned once.
     ///
     /// # Errors

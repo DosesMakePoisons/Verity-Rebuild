@@ -7,7 +7,7 @@ use super::{
 use std::fmt::{self, Write};
 use verity_document::Identity;
 
-const KIND: &str = "read-format-users";
+pub(super) const KIND: &str = "read-format-users";
 const MAX_BYTES: usize = 67_108_864;
 
 /// Syntax failed before a read. The word borrows untrusted text and needs quoting for display.
@@ -105,10 +105,26 @@ impl FormatUsers {
         expected: Revision,
         replay: Replay,
     ) -> Result<Answer<'a>, ReadError> {
+        capture.ask(
+            expected,
+            replay,
+            self.project_question(super::Projection::Rows)?,
+        )
+    }
+
+    /// Enforce scope before making either project query, including on an empty selection.
+    /// Used by: typed requests and the batch reader.
+    pub(super) fn project_question(
+        &self,
+        projection: super::Projection,
+    ) -> Result<Question<'_>, ReadError> {
         if self.scope != Scope::Project {
             return Err(ReadError::OutsideGrant);
         }
-        capture.ask(expected, replay, Question::FormatUsers(&self.formats))
+        Ok(match projection {
+            super::Projection::Rows => Question::FormatUsers(&self.formats),
+            super::Projection::Count => Question::CountFormatUsers(&self.formats),
+        })
     }
 
     /// Ask only within the supplied view, including for an empty list.

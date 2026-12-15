@@ -2,7 +2,8 @@
 //! Used by: hosts forwarding output to a tool or script without interpreting it.
 
 use super::{
-    Capture, DocketView, Facts, FormatUsers, NotAsked, ReadError, Replay, Revision, Scope,
+    Answer, Capture, DocketView, Facts, FormatUsers, NotAsked, Projection, Question, ReadError,
+    Replay, Revision, Scope,
 };
 use std::fmt::{self, Write};
 use verity_document::Identity;
@@ -20,15 +21,146 @@ impl Capture {
             Ok(request) => request,
             Err(error) => return unreadable(out, state, &error),
         };
-        let answer = match request.in_project(self, expected, Replay::Complete) {
-            Ok(answer) => answer,
-            Err(error) => return refused(out, state, &error),
+        match self.written_batch(expected, std::slice::from_ref(&request), Projection::Rows) {
+            Ok(batch) => batch.write_lines(out),
+            Err(error) => refused(out, state, &error),
+        }
+    }
+
+    /// Adapt written format requests to one revision before exposing any answer.
+    /// Native callers use `Self::ask_batch` directly with borrowed questions.
+    ///
+    /// # Errors
+    /// A stale base, incomplete replay, docket request or invalid subject refuses the batch.
+    /// Used by: single and repeated project reads.
+    pub fn written_batch<'a>(
+        &'a self,
+        expected: Revision,
+        requests: &'a [FormatUsers],
+        projection: Projection,
+    ) -> Result<FormatBatch<'a>, ReadError> {
+        self.check_read(expected, Replay::Complete)?;
+        let answers = requests
+            .iter()
+            .map(|request| self.answer(request.project_question(projection)?))
+            .collect::<Result<_, _>>()?;
+        Ok(FormatBatch { answers })
+    }
+
+    /// Describe the applied state and opening findings without reading any payload.
+    ///
+    /// # Errors
+    /// Returns output failures. A partial replay is explicitly labeled.
+    /// Used by: project inspection.
+    pub fn write_inspection(&self, out: &mut impl Write) -> fmt::Result {
+        header(out, self.revision(), "done")?;
+        self.write_findings(out)?;
+        self.write_state(out)
+    }
+
+    /// Write opening findings for a trusted project caller, including recovery evidence.
+    ///
+    /// # Errors
+    /// Returns output failures.
+    /// Used by: trusted inspection and CLI opening reports.
+    pub fn write_findings(&self, out: &mut impl Write) -> fmt::Result {
+        let report = self.report();
+        writeln!(
+            out,
+            "word-owed: {}",
+            if report.word_needed() { "yes" } else { "no" }
+        )?;
+        if let Some(warning) = &report.warning {
+            write!(out, "recovery-warning: ")?;
+            quoted(out, warning)?;
+        }
+        for finding in &report.findings {
+            finding_line(out, finding)?;
+        }
+        Ok(())
+    }
+
+    /// Describe the replay boundary and any title available there.
+    /// Used by: project inspection after reporting findings.
+    fn write_state(&self, out: &mut impl Write) -> fmt::Result {
+        writeln!(
+            out,
+            "replay: {}",
+            if self.replay_complete() {
+                "complete"
+            } else {
+                "prefix"
+            }
+        )?;
+        let Some(base) = self.revision() else {
+            return Ok(());
         };
-        let Facts::Users(rows) = answer.facts() else {
-            return Err(fmt::Error);
-        };
-        header(out, state, "done")?;
-        listing(out, Scope::Project, true, rows)
+        let answer = self
+            .ask(base, Replay::AllowPrefix, Question::Title)
+            .map_err(|_| fmt::Error)?;
+        if let Facts::Title(title) = answer.facts() {
+            write!(out, "title: ")?;
+            quoted(out, title)?;
+        }
+        Ok(())
+    }
+}
+
+/// Checked results tied to the exact questions and capture.
+/// Used by: hosts presenting native answers or streaming fixed lines.
+pub struct FormatBatch<'a> {
+    answers: Vec<Answer<'a>>,
+}
+
+impl FormatBatch<'_> {
+    /// Borrow each native answer without copying rows or serializing them.
+    /// Used by: readers retaining evidence and showing results.
+    pub fn answers(&self) -> &[Answer<'_>] {
+        &self.answers
+    }
+
+    /// Write one complete answer per request in argument order.
+    ///
+    /// # Errors
+    /// Stop on the first sink error. Discard unfinished output.
+    /// Used by: hosts streaming machine-readable replies.
+    pub fn write_lines(&self, out: &mut impl Write) -> fmt::Result {
+        self.answers
+            .iter()
+            .try_for_each(|answer| project_lines(out, answer))
+    }
+}
+
+/// Print only the projections admitted by the format query.
+/// Used by: the checked batch writer.
+fn project_lines(out: &mut impl Write, answer: &Answer<'_>) -> fmt::Result {
+    header(out, answer.capture().revision(), "done")?;
+    match answer.facts() {
+        Facts::Users(rows) => listing(out, Scope::Project, true, rows),
+        Facts::UserCount(n) => writeln!(out, "complete-in: project\nreplay: complete\ncount: {n}"),
+        Facts::Title(_) | Facts::Sources(_) | Facts::Places(_) => Err(fmt::Error),
+    }
+}
+
+impl NotAsked<'_> {
+    /// Write a pre-open diagnostic with a bounded echo of the offending word.
+    ///
+    /// # Errors
+    /// Returns sink failures.
+    /// Used by: hosts parsing before opening a file.
+    pub fn write_lines(&self, out: &mut impl Write) -> fmt::Result {
+        unreadable(out, None, self)
+    }
+}
+
+impl ReadError {
+    /// Write a project refusal using the host's current revision.
+    ///
+    /// # Errors
+    /// Returns sink failures.
+    /// Used by: project adapters after a refused batch.
+    pub fn write_lines(&self, current: Option<Revision>, out: &mut impl Write) -> fmt::Result {
+        refused(out, current, self)
     }
 }
 
@@ -64,10 +196,32 @@ fn header(out: &mut impl Write, state: Option<Revision>, outcome: &str) -> fmt::
     writeln!(out, "answer: 1\noutcome: {outcome}\ntrial: no")?;
     if let Some(base) = state {
         write!(out, "state: {}:", base.applied.number)?;
-        for byte in base.applied.seal {
-            write!(out, "{byte:02x}")?;
-        }
+        hex(out, &base.applied.seal)?;
         writeln!(out)?;
+    }
+    Ok(())
+}
+
+/// Distinguish absent assets even when their offsets coincide.
+/// Used by: project findings.
+fn finding_line(out: &mut impl Write, finding: &verity_record::FileFinding) -> fmt::Result {
+    write!(
+        out,
+        "finding: {} {} {}",
+        finding.refusal.name, finding.offset, finding.byte_count
+    )?;
+    if let verity_record::InTheWay::Fingerprint(bytes) = &finding.refusal.cause {
+        write!(out, " fingerprint=")?;
+        hex(out, bytes)?;
+    }
+    writeln!(out)
+}
+
+/// Write a fixed-width digest without building an intermediate string.
+/// Used by: applied seals and asset fingerprints.
+fn hex(out: &mut impl Write, bytes: &[u8]) -> fmt::Result {
+    for byte in bytes {
+        write!(out, "{byte:02x}")?;
     }
     Ok(())
 }
@@ -120,6 +274,10 @@ fn refused(out: &mut impl Write, state: Option<Revision>, error: &ReadError) -> 
 fn unreadable(out: &mut impl Write, state: Option<Revision>, error: &NotAsked<'_>) -> fmt::Result {
     header(out, state, "not-asked")?;
     writeln!(out, "name: {}", error.name)?;
+    // One input byte can require six output bytes. Never echo a partial token.
+    if error.word.len() > 1024 {
+        return writeln!(out, "word-omitted: yes");
+    }
     write!(out, "word: ")?;
     quoted(out, error.word)
 }
