@@ -1,0 +1,74 @@
+diff --git a/crates/record/src/write.rs b/crates/record/src/write.rs
+index f582cdf..136a3c8 100644
+--- a/crates/record/src/write.rs
++++ b/crates/record/src/write.rs
+@@ -85,7 +85,7 @@ impl FirstRecords {
+         let first = self.append(&mut bytes, initial, (1, RecordKind::Roll, roll));
+         let fields = document_fields(document);
+         let snapshot = Group(vec![
+-            Whole(SnapshotReason::First.saved_number()),
++            Whole(SnapshotReason::CleanCopy.saved_number()),
+             List(vec![Group(actor)]),
+             whole(fields.counter),
+             List(fields.rows),
+@@ -348,3 +348,60 @@ pub(crate) fn initial_evidence(
+         .checked_sub(to_count(crate::wire::PART_OVERHEAD))?;
+     Some((created, size))
+ }
++
++#[test]
++fn door_program_files() {
++    use verity_document::{Identity, Own, Row};
++    let id = |n| Identity::new(n).unwrap();
++    let input = crate::open_file(Path::new("../door/tests/fixtures/shared.bin"))
++        .unwrap()
++        .document;
++    let Own::Page(mut page) = input.row(id(4)).unwrap().own else {
++        panic!()
++    };
++    let local = input.row(id(24)).unwrap().own.clone();
++    let output = std::path::PathBuf::from(std::env::var("DOOR_CASES").unwrap());
++    for size in [1024u64, 32768] {
++        let mut state = input.snapshot();
++        assert_eq!(state.counter, 24);
++        for k in 25..=29 {
++            state.rows.push(Row {
++                id: id(k),
++                own: local.clone(),
++                order: vec![],
++            });
++        }
++        let formats = [8, 23, 24, 25, 26, 27, 28, 29];
++        let mut pages = vec![id(19), id(18), id(12), id(20), id(4)];
++        for k in 5..size {
++            let key = id(30 + k - 5);
++            page.working = Some(id(formats[(k % 8) as usize]));
++            pages.push(key);
++            state.rows.push(Row {
++                id: key,
++                own: Own::Page(page),
++                order: vec![],
++            });
++        }
++        for row in &mut state.rows {
++            if row.id == id(9) {
++                row.order = pages[..pages.len() / 2].to_vec();
++            }
++            if row.id == id(1) {
++                row.order = pages[pages.len() / 2..].to_vec();
++            }
++        }
++        state.counter = 24 + size;
++        let document = Document::open(state).unwrap();
++        let bytes = FirstRecords {
++            project: [42; 32],
++            time: None,
++        }
++        .file(ActorKind::Person, "Reader", &document)
++        .0;
++        let name = output.join(format!("pages-{size}.bin"));
++        std::fs::write(&name, &bytes).unwrap();
++        assert_eq!(crate::open_file(&name).unwrap().document, document);
++        println!("verified {size} pages, {} bytes", bytes.len());
++    }
++}
