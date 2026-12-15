@@ -183,7 +183,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
-| docs/HANDOFF_2026-12-14.md | 111 |
+| docs/HANDOFF_2026-12-14.md | 110 |
 | docs/TECH_DEBT.md | 173 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
