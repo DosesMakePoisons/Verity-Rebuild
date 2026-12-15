@@ -432,6 +432,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct TitleTrial`
 - `pub enum TrialOutcome`
 - `pub fn trial`
+- `pub fn append`
 
 ## crates/record/src/append.rs
 

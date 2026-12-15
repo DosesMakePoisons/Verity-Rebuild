@@ -280,17 +280,28 @@ pub fn append_title(path: &Path, edit: TitleEdit) -> Result<AppendOutcome, Recor
     append_on(&mut crate::disk::LocalDisk, path, edit)
 }
 
-/// Keep the same disk and claimed handle through inspection and commit.
+/// Preserve the original seal-only entry point for existing callers.
 /// Used by: `append_title`.
 pub(crate) fn append_on(
     disk: &mut impl crate::disk::Disk,
     path: &Path,
     edit: TitleEdit,
 ) -> Result<AppendOutcome, RecordError> {
+    append_checked(disk, path, edit, None)
+}
+
+/// Keep the claimed file through inspection, verification and commit.
+/// Used by: ordinary append and append with reviewed opening evidence.
+fn append_checked(
+    disk: &mut impl crate::disk::Disk,
+    path: &Path,
+    edit: TitleEdit,
+    basis: Option<trial::TitleBasis<'_>>,
+) -> Result<AppendOutcome, RecordError> {
     let file = disk.lock(path)?;
     let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
     let edit_head = edit.expected;
-    match admit(&state, edit, None) {
+    match admit(&state, edit, basis) {
         Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
         Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
             head: edit_head,

@@ -1,4 +1,4 @@
-//! Read-only admission for the same title edit that Record knows how to append.
+//! Shared opening checks for a title trial and an independently requested append.
 //! Used by: trusted hosts checking proposed title changes.
 use super::{Judgment, admit, split};
 use crate::{CheckedState, NotYetBuilt, RecordError, Report, TitleEdit, open_file};
@@ -53,5 +53,15 @@ impl TitleBasis<'_> {
             Err((name, cause)) => return Err(RecordError::checked(name, cause, state)),
         };
         Ok(TitleTrial { state, outcome })
+    }
+
+    /// Submit an actual title command against the reviewed opening. Lock and
+    /// inspect again before judging it. No prior trial result is trusted.
+    ///
+    /// # Errors
+    /// Reports a changed basis, ordinary writer refusal or unresolved storage error.
+    /// Used by: trusted hosts explicitly requesting a title append.
+    pub fn append(self, path: &Path, edit: TitleEdit) -> Result<crate::AppendOutcome, RecordError> {
+        super::append_checked(&mut crate::disk::LocalDisk, path, edit, Some(self))
     }
 }
