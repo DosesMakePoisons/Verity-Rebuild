@@ -15,6 +15,9 @@ mod decision;
 #[path = "cases/scope.rs"]
 mod scope;
 
+#[path = "cases/written.rs"]
+mod written;
+
 type Check = Result<(), String>;
 
 fn fixture(name: &str) -> PathBuf {

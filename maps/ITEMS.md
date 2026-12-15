@@ -133,6 +133,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use decision::{Decision, Input}`
 - `pub use query::{Facts, Question}`
 - `pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope}`
+- `pub use written::{FormatUsers, NotAsked}`
 - `pub struct Revision`
 - `pub enum Replay`
 - `pub enum ReadError`
@@ -175,6 +176,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn subjects`
 - `pub fn count`
 - `pub fn users`
+
+## crates/door/src/written.rs
+
+- `pub struct NotAsked<'a>`
+- `pub struct FormatUsers`
+- `pub fn parse`
+- `pub fn in_project<'a>`
+- `pub fn in_docket<'a>`
 
 ## crates/numbers/src/angle.rs
 

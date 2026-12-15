@@ -8,6 +8,7 @@
 mod decision;
 mod query;
 mod scope;
+mod written;
 
 use query::Pages;
 use std::path::Path;
@@ -23,6 +24,10 @@ pub use query::{Facts, Question};
 /// Docket-scoped format reads for restricted callers.
 /// Used by: hosts granting metadata access.
 pub use scope::{DocketAnswer, DocketCount, DocketGrant, DocketUsers, DocketView, Scope};
+
+/// The first written read and its pre-dispatch diagnostics.
+/// Used by: native adapters sharing Door's request spelling.
+pub use written::{FormatUsers, NotAsked};
 
 /// Project and applied seal. The same revision can have different recovery evidence.
 /// Used by: callers retaining an exact base across reads.

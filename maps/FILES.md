@@ -55,13 +55,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases.rs | 119 |
 | crates/door/Cargo.toml | 12 |
 | crates/door/src/decision.rs | 167 |
-| crates/door/src/lib.rs | 257 |
+| crates/door/src/lib.rs | 262 |
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 205 |
+| crates/door/src/written.rs | 174 |
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/decision.rs | 228 |
 | crates/door/tests/cases/scope.rs | 274 |
-| crates/door/tests/cases.rs | 299 |
+| crates/door/tests/cases/written.rs | 161 |
+| crates/door/tests/cases.rs | 302 |
 | crates/door/tests/fixtures/README.md | 35 |
 | crates/numbers/Cargo.toml | 8 |
 | crates/numbers/src/angle.rs | 134 |
