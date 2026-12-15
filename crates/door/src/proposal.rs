@@ -17,7 +17,7 @@ pub struct Choice {
     pub requires: Vec<usize>,
 }
 
-/// Selection errors always refer to the offered numbering, before any omissions.
+/// Member and choice numbers refer to the offer. A raw Document cause uses the rebuilt draft.
 /// Used by: hosts explaining why a new private reconstruction is needed.
 #[derive(Debug, PartialEq, Eq)]
 pub enum ReviewError {
@@ -51,7 +51,9 @@ pub enum ReviewError {
     Member {
         /// One-based member in the original offer.
         number: usize,
-        /// Original draft refusal.
+        /// Item to highlight in the original offer when the refusal identifies one.
+        offered_item: Option<Identity>,
+        /// Original refusal, with any identity local to the rebuilt draft.
         cause: DraftError,
     },
     /// Reconstruction disagreed with the offer's creation count or full results.
@@ -236,6 +238,7 @@ fn replay(
     let command = rebind(offered.command(), group.draft(), ids, number)?;
     let group = group.record(command).map_err(|e| ReviewError::Member {
         number,
+        offered_item: offered_item(&e.cause, ids),
         cause: e.cause,
     })?;
     let actual = group.members().last().ok_or(ReviewError::Inconsistent)?;
@@ -248,6 +251,19 @@ fn replay(
         return Err(ReviewError::Inconsistent);
     }
     Ok(group)
+}
+
+/// Look up the offered identity only on failure. Opening rows keep their identities.
+/// Used by: review diagnostics after a partial selection.
+fn offered_item(cause: &DraftError, ids: &BTreeMap<Identity, Identity>) -> Option<Identity> {
+    let DraftError::Document(reason) = cause else {
+        return None;
+    };
+    let current = reason.thing()?;
+    let offered = ids
+        .iter()
+        .find_map(|(&before, &after)| (after == current).then_some(before));
+    Some(offered.unwrap_or(current))
 }
 
 /// Only freshly created identities can change when choices are omitted.

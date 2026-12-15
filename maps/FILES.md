@@ -64,13 +64,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/decision.rs | 167 |
 | crates/door/src/discovery.rs | 74 |
 | crates/door/src/draft.rs | 342 |
-| crates/door/src/group.rs | 216 |
+| crates/door/src/group.rs | 218 |
 | crates/door/src/lib.rs | 287 |
 | crates/door/src/lines.rs | 299 |
-| crates/door/src/proposal.rs | 301 |
+| crates/door/src/proposal.rs | 317 |
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 213 |
-| crates/door/src/trial.rs | 89 |
+| crates/door/src/trial.rs | 91 |
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/builder.rs | 73 |
@@ -79,7 +79,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/draft.rs | 285 |
 | crates/door/tests/cases/group.rs | 164 |
 | crates/door/tests/cases/program.rs | 59 |
-| crates/door/tests/cases/proposal.rs | 361 |
+| crates/door/tests/cases/proposal.rs | 395 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases/trial.rs | 129 |
 | crates/door/tests/cases/written.rs | 320 |

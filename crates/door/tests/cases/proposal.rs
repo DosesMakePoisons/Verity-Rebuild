@@ -169,6 +169,7 @@ fn late_failure_reports_the_offered_position_and_allows_an_independent_retry() -
         offer.select(None, &[], &[false, true]).err(),
         Some(Error::Member {
             number: 3,
+            offered_item: Some(Identity::STARTING_DOCKET),
             cause: DraftError::Document(Refusal::PlaceOutOfRange(Identity::STARTING_DOCKET))
         })
     );
@@ -271,6 +272,10 @@ fn saved_import_rebinds_each_result_and_checks_the_decision_and_current_report()
     let (recovered, same) = result?;
     assert_eq!(same, base);
     assert_eq!(review(Some(&recovered)).err(), Some(Error::ChangedReport));
+    let earlier = ok(book.decision(base))?;
+    let fresh = ok(recovered.group(earlier))?.finish();
+    assert_ne!(book.report(), recovered.report());
+    assert_eq!(fresh.report(), Some(recovered.report()));
     Ok(())
 }
 
@@ -355,6 +360,35 @@ fn check_menu_links(draft: &super::Draft, picks: [bool; 5]) -> Check {
         assert_eq!(
             draft.ask(&now, Question::FormatUsers(&[style])),
             Ok(Facts::Users(expected))
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn position_failure_names_the_offered_docket_even_if_an_omitted_format_had_its_new_id() -> Check {
+    let group = ok(Group::new(project()?))?;
+    let group = ok(group.apply(Edit::MakeFormat(format()?)))?;
+    let group = ok(group.apply(Edit::AddDocket(docket("Soups"), 1)))?;
+    let soups = ok(group.draft().made(2, 1))?;
+    let group = ok(group.apply(Edit::AddPage(&soups, 0, page()?)))?;
+    let group = ok(group.apply(Edit::AddPage(&soups, 1, page()?)))?;
+    let offer = ok(group.finish().propose(vec![
+        choice("Format", 1, &[]),
+        choice("Soups", 2, &[]),
+        choice("First page", 3, &[]),
+        choice("Second page", 4, &[]),
+    ]))?;
+    for (take_format, actual) in [(false, 3), (true, 4)] {
+        assert_eq!(
+            offer
+                .select(None, &[], &[take_format, true, false, true])
+                .err(),
+            Some(Error::Member {
+                number: 4,
+                offered_item: Some(id(4)?),
+                cause: DraftError::Document(Refusal::PlaceOutOfRange(id(actual)?))
+            })
         );
     }
     Ok(())

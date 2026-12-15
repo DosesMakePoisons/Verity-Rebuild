@@ -71,7 +71,9 @@ pub struct Preview {
 }
 
 impl Capture {
-    /// Start recording from a decision at this complete revision.
+    /// Start recording from a decision at this complete revision. A decision names
+    /// the project and seal. The report is pinned here, from this capture, even
+    /// when the decision came from another opening with the same revision.
     ///
     /// # Errors
     /// Rejects a stale decision or incomplete replay.

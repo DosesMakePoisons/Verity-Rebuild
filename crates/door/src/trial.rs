@@ -25,6 +25,8 @@ impl Preview {
     /// Reopen a saved project read-only and ask Record to try this exact title edit.
     /// A title answer used in the decision names the project. Browsing alone adds no
     /// source. No trial publishes changes, reserves a file or confers edit authority.
+    /// Only a trusted host may choose the path. Even a stale request can return
+    /// the current file's full state. Keep this evidence inside the host.
     ///
     /// # Errors
     /// Refuses unsupported proposals, unrepresentable inputs, changed openings,
