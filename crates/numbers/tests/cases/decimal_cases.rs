@@ -18,7 +18,7 @@ pub(crate) fn shown(decimal: Decimal) -> (i64, u8) {
 }
 
 /// `first` and `second`, each given as digits and places, joined by `join`, as a case sees it.
-fn joined(
+pub(crate) fn joined(
     first: (i64, u8),
     second: (i64, u8),
     join: fn(Decimal, Decimal) -> Result<Decimal, Refusal>,
@@ -262,6 +262,111 @@ fn decimal_exact_cases() {
             "N8 Dec 4 exact: 0.000000001 squared is 18 places",
             joined((1, 9), (1, 9), Decimal::multiply),
             Ok((1, 18)),
+        ),
+        (
+            "N8 Dec 3 2 plus 0.0 is 2.0: the larger count, though that side is zero",
+            joined((2, 0), (0, 1), Decimal::plus),
+            Ok((20, 1)),
+        ),
+        (
+            "N8 Dec 3 18 nines plus 0 is 18 nines",
+            joined((NINES, 0), (0, 0), Decimal::plus),
+            Ok((NINES, 0)),
+        ),
+        (
+            "N8 Dec 3 18 nines plus 0.0 is decimal_range: 19 digits at the larger count",
+            joined((NINES, 0), (0, 1), Decimal::plus),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 3 1.5 minus 2 is -0.5",
+            joined((15, 1), (2, 0), Decimal::minus),
+            Ok((-5, 1)),
+        ),
+        (
+            "N8 Dec 3 2 minus 1.5 is 0.5",
+            joined((2, 0), (15, 1), Decimal::minus),
+            Ok((5, 1)),
+        ),
+        (
+            "N8 Dec 3 0.00000000000000001 plus 0.000000000000000005 is 0.000000000000000015",
+            joined((1, 17), (5, 18), Decimal::plus),
+            Ok((15, 18)),
+        ),
+        (
+            "N8 Dec 3 18 nines less 1, plus 1, is 18 nines",
+            joined((NINES - 1, 0), (1, 0), Decimal::plus),
+            Ok((NINES, 0)),
+        ),
+        (
+            "N8 Dec 3 Gen 7 10^17 plus -0.1 is 99999999999999999.9",
+            joined((100_000_000_000_000_000, 0), (-1, 1), Decimal::plus),
+            Ok((NINES, 1)),
+        ),
+        (
+            "N8 Dec 3 Gen 7 1 minus 0.999999999999999999 is 0.000000000000000001",
+            joined((1, 0), (NINES, 18), Decimal::minus),
+            Ok((1, 18)),
+        ),
+        (
+            "N8 Dec 3 Gen 7 10 minus 0.999999999999999999 is decimal_range",
+            joined((10, 0), (NINES, 18), Decimal::minus),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 3 Gen 7 18 nines plus 18 nines with 18 places is decimal_range",
+            joined((NINES, 0), (NINES, 18), Decimal::plus),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 4 exact: 0 with 17 places times 0.2 is 0 with 18 places",
+            joined((0, 17), (2, 1), Decimal::multiply),
+            Ok((0, 18)),
+        ),
+        (
+            "N8 Dec 4 exact: 999999999 times 1000000001 is 18 nines",
+            joined((999_999_999, 0), (1_000_000_001, 0), Decimal::multiply),
+            Ok((NINES, 0)),
+        ),
+        (
+            "N8 Dec 4 exact: -999999999 times 1000000001 is minus 18 nines",
+            joined((-999_999_999, 0), (1_000_000_001, 0), Decimal::multiply),
+            Ok((-NINES, 0)),
+        ),
+        (
+            "N8 Dec 4 exact: 10^9 squared is decimal_range: 19 digits",
+            joined((1_000_000_000, 0), (1_000_000_000, 0), Decimal::multiply),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 4 Gen 3 exact: 2^32 squared is decimal_range, never 2^64 wrapped to 0",
+            joined((4_294_967_296, 0), (4_294_967_296, 0), Decimal::multiply),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 4 exact: 18 nines squared is decimal_range",
+            joined((NINES, 0), (NINES, 0), Decimal::multiply),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 4 exact: 0.000000000000000005 times 0.2 is decimal_range: 19 places",
+            joined((5, 18), (2, 1), Decimal::multiply),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 4 exact: 1.0 times 18 nines is decimal_range: 19 digits at 1 place",
+            joined((10, 1), (NINES, 0), Decimal::multiply),
+            refused(Refusal::DecimalRange),
+        ),
+        (
+            "N8 Dec 4 exact: 18 nines with 18 places times 1 is itself",
+            joined((NINES, 18), (1, 0), Decimal::multiply),
+            Ok((NINES, 18)),
+        ),
+        (
+            "N8 Dec 4 exact: -0.3 times -0.04 is 0.012",
+            joined((-3, 1), (-4, 2), Decimal::multiply),
+            Ok((12, 3)),
         ),
     ];
     let mut failures = Vec::new();

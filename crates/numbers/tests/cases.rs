@@ -1,10 +1,30 @@
-//! Named cases for Numbers, written from the ruled brief (`docs/briefs/NUMBERS_BRIEF.md`) by
-//! the case writer, who has not seen either build. They call only the public interface fixed
-//! in `docs/plans/NUMBERS_PLAN.md`, section 2, and use nothing but Numbers and the standard
-//! library (guide H14). Every case names the rule and the statement it proves (X4); each test
-//! walks a named list and fails once at the end, naming every failing case (X1, X2). Every
-//! expected number is written out in its case and was worked again by the case writer with
-//! exact arithmetic of its own (X7). Random input comes from fixed seeds (X12).
+//! The one test program for Numbers (X3). Cargo builds it from this file and the case files
+//! below. It calls only the public interface fixed in `docs/plans/NUMBERS_PLAN.md`, section 2,
+//! and uses nothing but Numbers and the standard library (guide H14).
+//!
+//! **How a test reports.** Every case names the rule and the statement it proves (X4). Most
+//! tests walk a named list of cases and fail once at the end, naming every failing case
+//! (X1, X2). Some name fewer than every failure. For example, the three tests in
+//! `decimal_scan.rs` each walk many pairs of decimals against a rule and fail on the number of
+//! pairs that differ, naming the first few. Random input comes from fixed seeds (X12).
+//!
+//! **What the files hold.**
+//!
+//! - **The named cases** are written from the ruled brief (`docs/briefs/NUMBERS_BRIEF.md`),
+//!   not from the build. Most expected results are written out in their case. Some files
+//!   compute theirs with `exact.rs`, the case writer's own exact working.
+//! - **The exact decimal files.** `decimal_cases.rs`, `decimal_sum_cases.rs` and
+//!   `decimal_edge_cases.rs` write out every expected result. `decimal_scan.rs` computes its
+//!   own, as its opening comment explains. The rows added to `decimal_cases.rs` come from the
+//!   brief, five of them on pairs supplied without their answers. The rows of
+//!   `decimal_sum_cases.rs` and `decimal_edge_cases.rs` were aimed at described wrong builds,
+//!   some on supplied pairs. All of them give their expected answers independently of the
+//!   scan.
+//! - **`build_cases.rs` and `build_failure_cases.rs`** are the builders' own checks, not the
+//!   case writer's.
+//!
+//! The record of who wrote which cases, and what each had seen, is in
+//! `docs/plans/NUMBERS_DECIMAL_CASES_NOTES.md` for the exact decimal files.
 
 #[path = "cases/angle_cases.rs"]
 mod angle_cases;
@@ -22,8 +42,16 @@ mod child_grid_cases;
 mod crossing_cases;
 #[path = "cases/decimal_cases.rs"]
 mod decimal_cases;
+#[path = "cases/decimal_edge_cases.rs"]
+mod decimal_edge_cases;
 #[path = "cases/decimal_rounding_cases.rs"]
 mod decimal_rounding_cases;
+#[path = "cases/decimal_scan.rs"]
+mod decimal_scan;
+#[path = "cases/decimal_scan_pairs.rs"]
+mod decimal_scan_pairs;
+#[path = "cases/decimal_sum_cases.rs"]
+mod decimal_sum_cases;
 #[path = "cases/double_cases.rs"]
 mod double_cases;
 #[path = "cases/double_limit_cases.rs"]

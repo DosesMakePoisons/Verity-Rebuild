@@ -72,8 +72,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/child_count_cases.rs | 291 |
 | crates/numbers/tests/cases/child_grid_cases.rs | 249 |
 | crates/numbers/tests/cases/crossing_cases.rs | 177 |
-| crates/numbers/tests/cases/decimal_cases.rs | 272 |
+| crates/numbers/tests/cases/decimal_cases.rs | 377 |
+| crates/numbers/tests/cases/decimal_edge_cases.rs | 124 |
 | crates/numbers/tests/cases/decimal_rounding_cases.rs | 392 |
+| crates/numbers/tests/cases/decimal_scan.rs | 282 |
+| crates/numbers/tests/cases/decimal_scan_pairs.rs | 145 |
+| crates/numbers/tests/cases/decimal_sum_cases.rs | 393 |
 | crates/numbers/tests/cases/double_cases.rs | 385 |
 | crates/numbers/tests/cases/double_limit_cases.rs | 235 |
 | crates/numbers/tests/cases/double_scan.rs | 263 |
@@ -99,7 +103,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/trait_cases.rs | 249 |
 | crates/numbers/tests/cases/turn_cases.rs | 152 |
 | crates/numbers/tests/cases/walk_cases.rs | 271 |
-| crates/numbers/tests/cases.rs | 95 |
+| crates/numbers/tests/cases.rs | 123 |
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/tests.rs | 120 |
 | crates/record/src/append.rs | 299 |
@@ -209,6 +213,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
+| docs/handoffs/NUMBERS_DECIMAL_CASES.md | 174 |
 | docs/handoffs/NUMBERS_REVIEW.md | 102 |
 | docs/handoffs/NUMBERS_TWIN_BUILDER.md | 89 |
 | docs/handoffs/RECORD_REPAIRS_REVIEW.md | 129 |
@@ -267,12 +272,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/DOCUMENT_PLAN.md | 148 |
 | docs/plans/DOCUMENT_TASKS.md | 53 |
 | docs/plans/NUMBERS_BUILD_NOTES.md | 530 |
+| docs/plans/NUMBERS_DECIMAL_CASES_NOTES.md | 1687 |
 | docs/plans/NUMBERS_OPEN_POINTS.md | 25 |
 | docs/plans/NUMBERS_PLAN.md | 1108 |
 | docs/plans/NUMBERS_TASKS.md | 985 |
 | docs/proofs/DOCUMENT_FAULTS.md | 86 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
-| docs/proofs/NUMBERS_FAULTS.md | 813 |
+| docs/proofs/NUMBERS_FAULTS.md | 1006 |
 | docs/proofs/RECORD_FAULTS.md | 56 |
 | docs/proofs/XTASK_FAULTS.md | 63 |
 | docs/reviews/CARD_CORRECTIONS_AGAINST_BRIEFS_2026-12-10.md | 333 |
