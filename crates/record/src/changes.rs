@@ -21,7 +21,7 @@ pub(crate) struct History {
 /// Identify the row whose final state must be compared with the starting document, including
 /// rows made or removed in this change.
 /// Used by: `GroupFacts::add`.
-fn owner(write: &Write) -> Identity {
+pub(crate) fn owner(write: &Write) -> Identity {
     match write {
         Write::Own { id, .. } | Write::List { id, .. } => *id,
         Write::Made(row) | Write::Removed(row) => row.id,

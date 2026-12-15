@@ -145,10 +145,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/grouped/normal/tests.rs | 114 |
 | crates/record/src/append/grouped/normal.rs | 87 |
-| crates/record/src/append/grouped.rs | 3 |
+| crates/record/src/append/grouped/tests.rs | 143 |
+| crates/record/src/append/grouped.rs | 53 |
 | crates/record/src/append/tests.rs | 120 |
 | crates/record/src/append/trial.rs | 67 |
-| crates/record/src/append.rs | 320 |
+| crates/record/src/append.rs | 322 |
 | crates/record/src/append_io.rs | 386 |
 | crates/record/src/append_types.rs | 254 |
 | crates/record/src/append_wire.rs | 115 |

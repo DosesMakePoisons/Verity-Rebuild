@@ -109,14 +109,15 @@ fn is_valid_source(document: &Document, source: SourceName) -> bool {
 /// saved order, dropping duplicates and names covered by a wider source.
 /// Used by: `judge`.
 fn collect_source_names(
-    state: &CheckedState,
+    before: &Document,
+    after: &Document,
     explicit: Vec<SourceName>,
     reads: Vec<Identity>,
 ) -> Result<Vec<SourceName>, Issue> {
-    // A SetTitle Own changes no identities or list slots, so before and after have identical names.
+    // Validate against either boundary before omitting creations and removals.
     if let Some(bad) = explicit
         .iter()
-        .find(|name| !is_valid_source(&state.document, **name))
+        .find(|name| !is_valid_source(before, **name) && !is_valid_source(after, **name))
     {
         return Err((RecordRefusal::NameNotFound, InTheWay::Source(*bad)));
     }
@@ -126,6 +127,7 @@ fn collect_source_names(
     let names: BTreeSet<_> = explicit
         .into_iter()
         .chain(reads.into_iter().map(SourceName::Thing))
+        .filter(|name| is_valid_source(before, *name) && is_valid_source(after, *name))
         .collect();
     let mut kept: Vec<_> = names.iter().copied().filter(|name|
         !matches!(name, SourceName::List(id, _) if names.contains(&SourceName::Thing(*id)))).collect();
@@ -248,7 +250,7 @@ fn judge(state: &CheckedState, edit: TitleEdit) -> Result<Judgment, Issue> {
         ));
     }
     check_given(&edit.given)?;
-    let names = collect_source_names(state, edit.worked_from, reads)?;
+    let names = collect_source_names(&state.document, &next, edit.worked_from, reads)?;
     let readable = edit.given.is_empty() && names == [SourceName::Thing(Identity::PROJECT)];
     let body = append_wire::change(state, edit.actor, edit.time, &writes, edit.given, names)
         .ok_or(WORKING)?;
