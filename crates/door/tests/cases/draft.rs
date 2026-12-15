@@ -7,6 +7,8 @@ mod builder;
 mod group;
 #[path = "proposal.rs"]
 mod proposal;
+#[path = "selected.rs"]
+mod selected;
 
 use super::{Check, fixture, id, open};
 use verity_document::{

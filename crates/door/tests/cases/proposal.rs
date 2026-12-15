@@ -19,6 +19,10 @@ fn menu() -> Result<Proposal, String> {
     let mut group = ok(Group::new(project()?))?;
     group.use_outside(b"photo");
     group.use_outside(b"regions");
+    menu_on(group)
+}
+
+pub(super) fn menu_on(group: Group) -> Result<Proposal, String> {
     let group = ok(group.apply(Edit::MakeFormat(format()?)))?;
     let group = ok(group.apply(Edit::AddDocket(docket("Soups"), 1)))?;
     let soups = ok(group.draft().made(2, 1))?;

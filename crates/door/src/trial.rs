@@ -191,3 +191,21 @@ impl Comparison {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Identity, Input, SourceName, project_sources};
+
+    #[test]
+    fn grouped_sources_keep_only_consumed_answers_and_refuse_unknowns() {
+        assert_eq!(project_sources(&[]), Ok(vec![]));
+        assert_eq!(
+            project_sources(&[Input::Title, Input::Title]),
+            Ok(vec![SourceName::Thing(Identity::PROJECT)])
+        );
+        assert_eq!(
+            project_sources(&[Input::Title, Input::Outside([0; 32]), Input::Title]),
+            Err(2)
+        );
+    }
+}
