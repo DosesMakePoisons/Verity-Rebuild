@@ -1,7 +1,10 @@
 # Shape work: gaps in the guide to settle with its brief
 
 **Drafted 2026-12-10 by the brief writer; revised the same day beside draft 2 of the brief, after
-its blind read. Proposed; not ruled. The guide itself is unchanged.**
+its blind read. Proposed; not ruled, except where a gap says so.** On 2026-12-10 the owner ruled
+the briefs' ruling sheet (`BRIEFS_RULING_SHEET.md`). It closes gap 1, gap 8 and part (c) of gap 9,
+each marked "Closed by ruling" below with the question that closed it. N7 in the guide was reworded
+the same day. Every other gap stands as it was, and the guide is otherwise unchanged by this file.
 
 The owner asked the lead on 2026-12-10 to start the briefs ahead ("Yes, commit and start tracks
 B, C and D"). Step 7 is shape work. Before writing its brief, the brief writer listed the places
@@ -57,7 +60,12 @@ unruled.
   with no skew, the box of an object with straight edges is worked in whole numbers: exact while
   the working fits, and a bound where it does not (N7)." A curve's box needs a square root and is
   worked in doubles on every chain.
-- **Brief:** decisions 1 and 16(a).
+- **Closed by ruling, 2026-12-10** (question 1). Shape work builds the exact walk through nested
+  levels and first proves it at step 7, and placement work calls that same walk at step 9. N7 and
+  Numbers decision 11, how far step 1 proves nesting, now say so, in place of the words quoted
+  above. Choice (a) follows: one part answers for every chain. Not ruled, and still proposed: T7's
+  added sentence, and where a chain turns to doubles.
+- **Brief:** decisions 1 and 16(a); Wlk 1, Wlk 2 and Wlk 10.
 
 ## 2. The order of the six is unruled
 
@@ -155,7 +163,10 @@ unruled.
 - **Recommended: (a).** A ratio made from a double is rarely the ratio the author meant: the
   double nearest a third is 6,004,799,503,160,661 over 18,014,398,509,481,984. How that is made
   simple belongs with I6, in the importers' brief.
-- **Brief:** decision 10.
+- **Closed by ruling, 2026-12-10** (question 12 and its list). The rounding of a double to a ratio
+  is step 12's, ruled with the importers' brief, and nothing is added to Numbers for it before then.
+  So choice (b) is gone. The three cases in which a join is exact are the brief's, still proposed.
+- **Brief:** decision 10; Bak 3.
 
 ## 9. What an outer box holds
 
@@ -168,9 +179,13 @@ unruled.
   the true shape must lie inside the box whatever the doubles lost. A box rounded outward from a
   double that fell a hair short does not hold its object.
 - **Recommended.** (a) Geometry only, until paint is ruled. (b) The members' own points, each sent
-  through the whole chain. (c) Open; it is Document's to say. (d) Any level the caller names. (e)
+  through the whole chain. (c) Closed by ruling, below. (d) Any level the caller names. (e)
   Yes: each edge is moved outward by a stated bound on the working's error before it is rounded.
-- **Brief:** decisions 7 and 8; (c) is carried as open.
+- **Part (c) closed by ruling, 2026-12-10** (question 9). Everything a child page holds is kept and
+  placed, whatever its size. What passes its edge is drawn by default, and cutting off is a stored
+  setting the author chooses. What the box is under each setting is the brief's, still proposed:
+  with cutting off, the child page's own size; without, its size and all it holds.
+- **Brief:** decisions 7 and 8; Box 8 for (c).
 
 ## 10. What "the loss" of a baking is
 

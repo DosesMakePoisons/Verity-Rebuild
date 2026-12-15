@@ -183,6 +183,9 @@ Claude Code, and is built for running benchmarks. Its two ideas are what is usef
 
 - Fable is used for three things only: the lead, the briefs, and building the three parts
   that decide what is saved.
+- **Until Fable's limit resets (2026-12-12, 1:00 EST), Opus 5.5 leads and writes the
+  briefs,** beside Sonnet and ChatGPT's Astra in their own roles. The owner's word,
+  2026-12-10. It ends with the reset.
 - Opus carries most building, planning, case writing, finding checks and the watches.
 - Sonnet and Haiku carry reading, measuring and looking things up.
 - A second implementation is budgeted for Numbers, Record and the text seam. The cost of

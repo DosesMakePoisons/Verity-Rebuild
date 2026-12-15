@@ -1,0 +1,25 @@
+Finding checker result for D1 (Document foundation, blinded W3 review)
+
+Verdict: CONFIRMED.
+
+Brief text relied on (requirements/DOCUMENT_BRIEF.md):
+- Decision 39(a): a stored state is "the counter ...; then the project's own entry ...; and then every thing in order of identity". Order among rows with one identity carries no meaning in the brief.
+- Decision 39(c): "One check walks a stored state and hands back either a document or every broken state in it".
+- Decision 39, what Record may rely on: "the check names every broken state and misses none".
+- 4.13: "Report distinct findings in printed table-row order, then lexicographically by their named identities". Brk 3 points_to_wrong_kind: "A stored identity naming the wrong kind or sort"; Brk 2 in_no_list: "Required holder membership ... missing".
+- Not in the brief: the reviewer's phrase "so the report depends only on the stored state" is the reviewer's paraphrase, not brief text. The requirement follows anyway from "misses none" plus 39(a).
+
+Why it is not disproved: both inputs are in ascending identity order, so both are stored states of the form 39(a) describes, holding the same things. Under any reading in which findings are a function of the things stored, the two outputs must match. If docket 1 listing identity 3 (which names a page and an asset) is a broken state, the asset-first order misses it. If it is not, the page-first order reports in_no_list for a page that docket 1 lists. Either way one order is wrong. The reproducer only asserts that the two outputs are equal. It does not guess which set is correct.
+
+Commands and results:
+1. Reviewer's reproducer (unchanged), run from review-repro/document:
+   cargo test --offline --no-fail-fast --target-dir .../scratchpad/check-target/d1 --test reproduced d1 -- --nocapture --test-threads=1
+   FAILED. page row first: [identity_twice [3], in_no_list [3], points_to_wrong_kind [1,3]]; asset row first: [identity_twice [3]].
+2. Own cases (check-repro/d1/tests/d1_check.rs):
+   cargo test --offline --no-fail-fast --target-dir .../scratchpad/check-target/d1 --test d1_check -- --nocapture --test-threads=1
+   owner_edge_path: FAILED, same output as (1); both orders have row ids [0,1,2,3,3]; identity_twice [3] present in both.
+   format_link_path: page 3 uses working format 4, plus asset row 4. FAILED. format row first: [identity_twice [4], points_to_wrong_kind [3,4]]; asset row first: [identity_twice [4]].
+
+Corrections:
+- file:line: validation.rs (sha256 matches SHA256SUMS) is 270 lines. index.insert is validation.rs:73, not 205. The lookup in check_owner is validation.rs:179 (fn at 172), not 311. The lookup in check_format_link is validation.rs:258 (fn at 248), not 390. By reading only (not run): the same last-row-wins index also feeds the lookups at lines 93, 98 and 106.
+- Severity: wrong result, but limited to the diagnostic list. identity_twice is reported in every order, so the open is refused either way. No broken state can be accepted through this fault.

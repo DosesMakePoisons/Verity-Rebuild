@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cmd.exe /d /c call \"C:\\Users\\John\\Desktop\\Projects\\verity-rebuild\\.codex\\run-guard.cmd\" || exit /b 2"
+          }
+        ]
+      }
+    ]
+  }
+}

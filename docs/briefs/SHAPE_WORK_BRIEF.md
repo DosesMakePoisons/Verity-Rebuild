@@ -1,19 +1,36 @@
 # Shape work: the brief for step 7
 
-**Draft 2, 2026-12-10. Proposed; not ruled.** The owner wants step 7 ready to rule ahead of its
-turn, and the lead asked for this draft the same day. Draft 1 was read blind
-(`docs/reviews/SHAPE_WORK_BRIEF_BLIND_READ.md`): its arithmetic held, but it was behind the guide
-as ruled on 2026-12-10, and it left curves, one refusal and several proofs unfinished. Draft 2
-builds on the ruled Numbers rules, gives the curve workings in full, and answers every numbered
-finding (section 9). Shape work is the part that does strict-double geometry. A planner, a case
-writer and a builder will build from this text alone, and nothing is built before he rules.
+**Draft 3, 2026-12-10. Proposed; not ruled, except the cross-brief rulings it cites.** The owner
+now has a brief for every part from step 1 to step 9. One reader took the eight unruled briefs
+together and listed where two of them cannot both stand, and the owner then ruled twelve
+cross-brief choices the same day ("Yes to all"). The lead asked each brief writer to revise its
+brief against those rulings and its neighbours, all at once. Draft 3 does that for shape work and
+changes nothing else: section 9 lists every ruling applied and every finding answered. Draft 2
+(as committed, 71f06f3) answered the blind read of draft 1, and its list of those answers stays
+there. Shape work is the part that does strict-double geometry, and from this draft it also holds
+the exact walk through nested levels (N7, ruled). A planner, a case writer and a builder will
+build from this text alone, and nothing is built before he rules.
 
 Rules are cited by their guide names; "standard" is `docs/CODE_STANDARD.md`. L106 to L125 are the
 look-backs in `SHAPE_WORK_LOOKBACKS.md`, answered by cards 1 to 6 (`docs/lessons/LESSON_SHAPE_1.md`
 to `6`). "Gap 1" to "gap 15" are `SHAPE_WORK_GUIDE_GAPS.md`. "The triage" is
-`docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_4_7.md`. The Numbers brief is **ruled** (2026-12-10,
-every decision); its statements are cited by name: Len 3, Chi 9 to Chi 12, Ang 6, Dbl 1. The
-Document brief is draft 3 and unruled; its statements are cited by name too: Six 3, Grp 3, Obj 7.
+`docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_4_7.md`.
+
+**The rulings and the cross-read.** "The ruling sheet" is `docs/briefs/BRIEFS_RULING_SHEET.md`,
+ruled by the owner on 2026-12-10; its twelve choices are "question 1" to "question 12". "The
+cross-read" is `docs/reviews/BRIEFS_CROSS_READ.md`. Its conflicts are written C1 to C40 here, and
+are never the guide's rules C1 to C9, which this brief does not cite. A row of its first table is
+written "row T14", a need "need 23" and a stale citation "stale 17", so that none is taken for a
+guide rule. Where a neighbour's brief and the ruling sheet differ, this brief follows the ruling
+sheet and says so. A statement is marked **ruled**, with its date, only where the ruling sheet or
+the guide rules it; everything else is proposed.
+
+**Citing another brief (C31).** A bare label, such as Dbl 4 or Str 2, is a statement of this
+brief. A statement of another brief always carries that brief's name: Numbers Chi 12, Numbers
+Dbl 1, Document Grp 3. A decision of another brief is cited by its subject as well as its number,
+since seven neighbours are being revised as this is written and a number may move. The Numbers
+brief is **ruled** (2026-12-10, every decision). The Document, Record, door, text seam and
+placement work briefs are unruled; each was read only where a finding of the cross-read points.
 
 **Words.** These are not in guide section 2 and would go there first (H10). A **path** is a run of
 **pieces**, each a straight line or a curve, each starting where the last ended. A **chain** is the
@@ -25,10 +42,14 @@ numbers to whole numbers. The **slant number** of a skew is its sine over its co
 working in doubles may have lost (decision 7). An **unrounded six** is six doubles found by taking
 a matrix apart, before Numbers rounds them. The **widest gap** is the greatest distance between a
 curve and what a baking put in its place. **Saved bits** are expected doubles kept in the
-repository, written in base 16. Two words here change words the guide has ruled, and decision 15
-asks for them: a **level** here is any object's six with the grid inside it and the grid outside
-it, where the guide's is a child page only; and **upright** here also names a level whose angle is
-a whole count of quarter turns and whose skew is zero, and a chain of such levels.
+repository, written in base 16. A child page **cuts off** when its stored setting says that what
+lies past its edge is not drawn; the setting and its name are Document's (question 9). Three words
+here widen words the guide has ruled, and decision 15 asks for them: a **level** here is any
+object's six with the grid inside it and the grid outside it, where the guide's is a child page
+only; **upright** here also names a level whose angle is a whole count of quarter turns and whose
+skew is zero, and a chain of such levels; and the **origin** of a rounded angle or skew is the
+stored angle or skew that the rounded turn is added to (Org 2), where the guide's origin is a
+place.
 
 A matrix is written as six numbers a, b, c, d, e, f. It sends the point (x, y) to
 (a x + c y + e, b x + d y + f). Doubles are written by their 64 bits in base 16. A box is always
@@ -36,23 +57,25 @@ written low first edge, low second edge, high first edge, high second edge.
 
 ## 1. Decisions for the owner
 
-Every item is **proposed**. Parts he may rule apart are lettered. Each gives the recommended
-answer, the reason, the cost and the other choice. Decisions 1(a) and 2 ask him to change
-something he has already ruled, and say so.
+Every item is **proposed** unless it is marked **ruled**, with its date. Parts he may rule apart
+are lettered. Each proposed part gives the recommended answer, the reason, the cost and the other
+choice. Draft 2's decisions 1(a) and 2 asked him to change something he had ruled. Both are now
+ruled, by the ruling sheet, and no decision here asks for a ruled thing to change.
 
-1. **Who answers for an upright chain (gap 1).**
-   - (a) **This asks for a change to a ruled rule.** N7 says "placement work's own walk through
-     nested levels is first proved at step 9", and ruled Numbers decision 11 and Chi 8 have
-     placement work build the walk of Chi 12. Recommended: shape work builds that walk at step 7
-     and answers for every chain; placement work asks it. N7's line would read "shape work's
-     walk through nested levels is first proved at step 7". Reason: N6 promises that quarter
-     turns and flips are exact, and one part must decide which working a chain gets, or two parts
-     make one test twice (card 3, L115, item 5). In doubles, a 100 by 50 box at ratios 1/3 turned
-     a quarter turn gets the box -7, 19, 11, 54; exactly it is -7, 20, 10, 54 (Wlk 8). Cost: a
-     ruling is changed, and shape work holds whole-number work. Other choice, which changes
-     nothing ruled: withdraw. Shape work then takes only a chain with a real turn or a skew and
-     answers `chain_is_upright` for the rest; Wlk 2 leaves this brief for placement work's; and
-     until step 9 nothing can give the box of an unturned object.
+1. **Who answers for an upright chain, and who builds the walk (gap 1).**
+   - (a) **Ruled 2026-12-10** (the ruling sheet, question 1; C1, row T14; guide N7 and Numbers
+     decision 11, how far step 1 proves nesting, both reworded that day). Shape work builds the
+     exact walk through nested levels and first proves it at step 7. Placement work calls that
+     same walk at step 9 and builds none of its own. The walk keeps the ruled working: the
+     fallback, the losses handed on, and the origin added after rounding (N7; Numbers Chi 12, the
+     rule a walk follows). So shape work answers for every chain, upright or not, and one part
+     decides which working a chain gets; with two, one test is made twice (card 3, L115, item 5).
+     In doubles, a 100 by 50 box at ratios 1/3 turned a quarter turn gets the box -7, 19, 11, 54;
+     exactly it is -7, 20, 10, 54 (Wlk 8). What the ruling asks of this brief: the walk stated as
+     shape work's own (Wlk 1, Wlk 2); and one case that follows a point through both callers,
+     shape work at step 7 and placement work at step 9, and gets the same place and the same
+     losses (Wlk 10). Draft 2's other choice, to withdraw, is gone, and the refusal
+     `chain_is_upright` with it.
    - (b) **Where a chain with one level that is not upright turns to doubles.** Recommended: the
      whole chain is walked in doubles. The triage (its shape gap 6) recommends exact work up to
      the first level that is not upright, and doubles from there. Reason for the whole chain: an
@@ -61,16 +84,51 @@ something he has already ruled, and say so.
      a scale below a turned level is worked in doubles, about one part in 2^53 less true. Cost of
      the triage's answer: a new conversion, fraction to double, which G1 as ruled keeps out of
      Numbers.
-2. **How a rounded double takes its origin (N3, N7). This asks for a change to a ruled
-   statement.** N7 says a rounded distance need not itself be a count; only the place, with its
-   origin added, must be. Ruled Chi 11 takes the origin for a fraction. Ruled Dbl 1 of Numbers,
-   the rounding from a double, takes none and checks the rounded distance itself. Recommended:
-   Dbl 1 gains an origin as Chi 11 has: the origin is added to the rounded whole number and the
-   range is checked on that sum alone. Reason: N7's sentence then holds on a turned chain as on
-   an upright one. Cost: a ruled statement of a part built at step 1 changes at step 7. Other
-   choice: leave Dbl 1 as ruled. Shape work then rounds the distance and adds the origin by Len 3
-   or Chi 2, and a place whose local distance is past a length's range is refused on a turned
-   chain though the place would fit (Wlk 9); that is 62,550 km out.
+   - (c) **How the walk's whole-number work is kept apart from the part's doubles.** The ruling
+     of question 1 has the walk stay "whole-number work, kept apart from shape work's doubles",
+     and does not say how. Recommended: one crate, with the exact walk in files of its own. Those
+     files use Numbers and Document's plain types and nothing else of the crate. The lint that
+     bars double arithmetic in the rest of the core (H3) is set again for them, and no item in
+     them takes, holds or hands back a double. One small file chooses a chain's working, by a
+     test in whole numbers (Wlk 1), and calls one side or the other; the two sides never call
+     each other. A test reads the crate's own files and fails on a double type in an exact file,
+     or on a use between the sides, as H8's test does for the parts. Reason: F7 parts strict code
+     from free code because a compiler setting can leak from one to the other; whole-number code
+     has no such setting to leak, so F7 asks for no second crate, and section 9 gives one part
+     one crate. The parts table's "Strict doubles" for shape work would then read "Strict doubles,
+     and whole numbers through Numbers" (gap 11); the guide is the lead's to change. Cost: one
+     lint set file by file, and one more test of the crate's own shape. Other choice: a second
+     crate for the exact walk. Cost: a row in section 9's table that N7 does not name, and a
+     third crate, or each caller, to choose between the two.
+2. **How a rounded double takes its origin (N3, N7).**
+   - (a) **Ruled 2026-12-10** (the ruling sheet, question 12 and its list; C2, row T28). The four
+     roundings from a double that exist in Numbers are left exactly as ruled (Numbers decision
+     14, the rounding from a double; Numbers Dbl 1 to Dbl 4). Four new ones that take an origin
+     are added beside them at step 7, and are ruled and built with this brief. Nothing is added
+     to Numbers before step 7. Draft 2 asked for ruled Numbers Dbl 1 to change; that is
+     withdrawn.
+   - (b) **What each new rounding does.** Org 1 to Org 6, proposed. In short: the double's bits
+     and the measure are rounded exactly as the ruled rounding rounds them, and the loss is
+     counted then; the origin, a whole number of the same kind, is added to the rounded whole
+     number; and the range is checked on that sum alone. An angle's sum comes back into range by
+     whole turns. With an origin of zero each gives what the ruled rounding gives. Reason: N7 says
+     a rounded distance need not itself be a count, and only the place, with its origin added,
+     must be; ruled Numbers Chi 11, the rounding of an unrounded count, already takes the origin
+     for a fraction, and this makes the sentence hold on a turned chain too. The case that
+     decides, by the second opinion on the ruling sheet: a rounded local distance outside a
+     length's range whose place, with the origin added, fits. It must succeed: Org 3 says so, and
+     Org 7 and Wlk 9 work it. Cost: Numbers, built at step 1, gains four public operations at
+     step 7, which the map points out (M4). Other choice, for the skew alone: check the rounded
+     skew before its origin is added. Cost: N7's sentence then holds for three kinds of number
+     and not the fourth.
+   - (c) **Which of the four shape work calls. For his eye.** Dbl 4 calls the two for a length
+     and for a count of child steps. No statement of this brief calls the two for an angle and
+     for a skew: the unrounded six of Apt 4 is rounded by its caller with the four ruled
+     roundings (Apt 5). The ruling adds four, so all four are set out here, each with a worked
+     case (Org 7), and until a later part calls them the cases are the only callers of two. The
+     standard, section 9, deletes what nothing uses, and question 11 puts no unused cause into a
+     build. Recommended: four, as ruled. Other choice, which would narrow the ruling: the two
+     for an angle and a skew wait for the part that first calls them.
 3. **Sine and cosine are fixed by the true value (gap 4).**
    - (a) For every whole number of nanodegrees, Verity's sine is the double nearest the true
      sine, and its cosine likewise (Trg 1). Reason: any sound working gives the same bits, so the
@@ -142,6 +200,19 @@ something he has already ruled, and say so.
      whole chain. Other choice: the box of its members' boxes, which is simpler and grows with
      every turned level.
    - (c) The caller names the level the box is wanted in. Other choice: always the page.
+   - (d) **A child page's box (gap 9c). Ruled 2026-12-10** (the ruling sheet, question 9; C30, row
+     T21): everything a child page holds is kept and placed, whatever its size (D4); what lies past
+     its edge is drawn by default; and cutting off is a setting the author chooses. That the
+     setting is stored follows from the ruling and is not itself ruled (Document's decision 43).
+     **Proposed here:** what the box is under each setting (Box 8). Where the child page cuts off,
+     its box is the box of its own size. Where it does not, its box is the box of its size together
+     with everything it holds, as a group's is (b). The box of an object the child page holds is
+     the same under either setting. Reason: an outer box is the smallest upright rectangle that
+     holds an object, T7 has placement work and the seam use it to keep text clear, and what is
+     drawn past the edge must be kept clear of too. Cost: under the default a child page's box
+     depends on all it holds, at every depth, as a group's does. Other choice: the box of its own
+     size under both settings, and a second question for all that shows. Cost: text may run under
+     what is drawn.
 9. **Taking a matrix apart (gap 7; I7 to I9).**
    - (a) One fixed order of steps (Apt 3), so one matrix gives one unrounded six; a mirror is a
      first scale below zero (N6). Shape work hands back doubles and rounds nothing.
@@ -159,20 +230,29 @@ something he has already ruled, and say so.
      two first; more working to fix and prove.
    - (d) The caller rounds the six in a fixed order, and the first refusal met is the one handed
      back (Apt 5). A skew that rounds to a quarter turn is Numbers' `skew_range`.
-10. **Joining two sixes (gap 8).** When a group is dissolved (Grp 3), a member's new six is
-    worked in whole numbers in three cases, each exact (Bak 3): the group's six has no skew and
-    ratios of one size; or it has no skew and the member is upright; or the member has no skew,
-    ratios of one size and an angle of 0 or a half turn. Ratios, angle and skew then lose
-    nothing, and only the two offsets are rounded. Any other join is refused as `join_not_exact`
-    until Numbers can round a double to a ratio, at step 12. Reason: a 1:50 scale stays 1:50; a
-    ratio made from a double does not (the double nearest a third is 6,004,799,503,160,661 over
-    18,014,398,509,481,984). Cost: until step 12 a group cannot be dissolved when it is slanted,
-    or stretched unevenly, and holds a member that is turned by other than a quarter turn,
-    slanted, or itself stretched unevenly; nor a group that is slanted and holds a member turned
-    a quarter turn. Other choice: bring that Numbers operation forward to step 7.
+10. **Joining two sixes (gap 8; C7, row T27).** When a group that is not plain is dissolved
+    (Document Grp 3, dissolving any other group), a member's new six is worked in whole numbers
+    in three cases, each exact (Bak 3): the group's six has no skew and ratios of one size; or it
+    has no skew and the member is upright; or the member has no skew, ratios of one size and an
+    angle of 0 or a half turn. Ratios, angle and skew then lose nothing, and only the two offsets
+    are rounded. Any other join is refused as `join_not_exact` until Numbers can round a double
+    to a ratio. **Ruled 2026-12-10** (the ruling sheet, question 12 and its list): that rounding
+    is step 12's. The importers first use it, it is ruled with their brief, and nothing is added
+    to Numbers for it before then. So draft 2's other choice, to bring it forward to step 7, is
+    gone, and Bak 3 is extended at step 12 (section 10 of the guide lets a later step extend a
+    part). Reason for the three cases: a 1:50 scale stays 1:50; a ratio made from a double does
+    not (the double nearest a third is 6,004,799,503,160,661 over 18,014,398,509,481,984). Cost:
+    until step 12 a group cannot be dissolved when it is slanted, or stretched unevenly, and
+    holds a member that is turned by other than a quarter turn, slanted, or itself stretched
+    unevenly; nor a group that is slanted and holds a member turned a quarter turn. Document Grp
+    3 says shape work supplies each member's new six from step 7; it supplies them in the three
+    cases and refuses the rest, so that change of Document's can be refused until step 12.
 11. **Baking (gaps 10 and 12).**
-    - (a) **What it reports:** the new whole numbers, each rounding's loss or mark as Numbers
-      gives it, and, where a curve was replaced by another kind, the widest gap (Bak 9).
+    - (a) **What it reports:** the new whole numbers, each rounding's loss or mark as Numbers gives
+      it, and, where a curve was replaced by another kind, the widest gap (Bak 9). Shape work hands
+      the whole report to its caller and keeps nothing. No record keeps any of it: that is Record's
+      answer, proposed and not ruled (the Record brief's decision 14c; C19). The answer to the
+      request lists it (Dor 5).
     - (b) **What step 7 builds:** flattening a transform, for paths of lines, quadratic and cubic
       curves and for the corners of a size, into points (Bak 2), and into a joined six in the
       three cases of decision 10 (Bak 3). An ellipse or a corner radius cannot yet be flattened
@@ -192,20 +272,39 @@ something he has already ruled, and say so.
     `walk_range`; and flat judged on rounded products (decision 9b). Reason: card 3 lists some
     forty old tolerances and six faults from them. No other choice is offered.
 14. **Limits, causes and refusals.**
-    - (a) A path holds at most 65,536 points (Document decision 23). A chain has no limit of
-      length; a walk in doubles is refused as `walk_range` when a number on its way, the
-      allowance among them, leaves 2^-512 to 2^512 (Wlk 6). Other choice: a limit on length.
-    - (b) Numbers gains two causes, `outer_box` and `bake`, by the way its ruled decision 5
-      gives: "a later part adds its own in its brief ... by changing Numbers, which the map points
-      out". A rounding asked for by a box or by a baking always carries that cause, whatever grid
-      it lands on. A matrix taken apart is rounded under its caller's cause, named in that
-      caller's brief. Other choice: reuse `parent_grid`; a list of losses then cannot tell a
-      baking from a placing.
+    - (a) A path holds at most 65,536 points (the Document brief's decision 23, limits that are
+      choices). A chain has no limit of length; a walk in doubles is refused as `walk_range`
+      when a number on its way, the allowance among them, leaves 2^-512 to 2^512 (Wlk 6). Other
+      choice: a limit on length.
+    - (b) **The two causes. Ruled 2026-12-10** (the ruling sheet, questions 11 and 12; C37, row
+      T15): `outer_box` and `bake` are shape work's. They are ruled with this brief and built at
+      step 7, by the way Numbers decision 5, the form of the cause, gives; no cause goes into
+      Numbers before the part that first uses it is built; and the brief writers draft one list
+      of all the causes, saying which wins where two meet. **Proposed here:** what each of the
+      two means (Cau 1 to Cau 4), and its rule against each of the other ten in the full list of
+      eleven (Cau 5, Cau 6). In short: a cause names the question that asked Numbers for one
+      rounding. `working_limit` keeps a fallback's middle rounding, as ruled. `outer_box` and
+      `room_size` are two roundings by two parts and never one. `bake` names a rounding that a
+      baking of shape work asks for, and `grid_move` one that placement work asks for when it
+      restates stored numbers on the other grid and no six is taken in. A matrix taken apart is
+      rounded under its caller's cause, named in that caller's brief. Other choice for both:
+      reuse `parent_grid`; a list of losses then cannot tell a baking from a placing.
     - (c) The refusals of 3.11 are published names.
-15. **Words.** Those under "Words" above. Two change ruled words of guide section 2. "Level"
+    - (d) **The form of a refusal. Ruled 2026-12-10** (the ruling sheet, questions 5 and 6; C3,
+      C8, rows T16 and T17). A branch no input reaches returns `working_fault`, the same name in
+      every part, told apart by the part the refusal names. A refusal carries four things: the
+      part, the fixed name, what is in the way, and one sentence made by the part that owns the
+      cause. The first three stay fields a script can act on, so a caller tells a fault in
+      Numbers from one in shape work without reading a sentence. The owner writes the words.
+      **Proposed here:** what shape work can name as in the way, and a first wording of each
+      sentence for him to rewrite (3.11).
+15. **Words.** Those under "Words" above. Three widen ruled words of guide section 2. "Level"
     would read "one object set in its holder, with its six and its two grids; for a child page,
-    its scale ratio and its origin". "Upright" gains its second sense. Other choice: new words,
-    "stage" and "square-on", and the ruled words stay as they are. The triage (finding 8.5)
+    its scale ratio and its origin". "Upright" gains its second sense. "Origin" gains "for a
+    rounded angle or skew, the stored angle or skew it is added to". The ruling sheet lists the
+    first two under question 12 as words only, for step 7, so they are ruled with this brief
+    (C40, part f); the third is new in this draft. Other choice: new words, "stage",
+    "square-on" and "base", and the ruled words stay as they are. The triage (finding 8.5)
     proposes words for "shape", "outline" and a drawn letter; this brief needs "outline" only in
     Bak 7.
 16. **Curves, arcs and splines (gap 14).**
@@ -214,31 +313,37 @@ something he has already ruled, and say so.
       doubles on every chain, so an edge that is truly whole may lie one step out even on an
       upright chain; N6's exactness is kept for objects with straight edges. Other choice: the
       box of the control points, which is exact on an upright chain and far too large (Crv 4).
-    - (b) Document draft 3 (its decision 32, Obj 7, Obj 9) gives an arc and a spline a stored
-      form and asks shape work two questions. Assumed answers, both proposed: an arc piece whose
-      radii cannot reach its end point has both radii enlarged by the one factor that just lets
-      them reach; a spline runs where its degree, points, weights and knots put it, from the knot
-      numbered by its degree to the knot numbered by its count of points, and shape work mends
-      none of them. Their boxes and bakings are not built at step 7 (`kind_not_built`) and come
-      with the importer that first needs them, at step 12. Other choice: build them now on a
-      stored form that is not yet ruled.
+    - (b) The Document brief's decision 32, what a curve stores, with Document Obj 7 and Obj 9,
+      gives a curve two more kinds of piece, an arc of an ellipse and a spline, and asks shape
+      work two questions. An arc is a curve of one arc piece and has no kind of its own (stale
+      17). Assumed answers, both proposed: an arc piece whose radii cannot reach its end point
+      has both radii enlarged by the one factor that just lets them reach; a spline runs where
+      its degree, points, weights and knots put it, from the knot numbered by its degree to the
+      knot numbered by its count of points, and shape work mends none of them. The box and the
+      baking of a curve that has such a piece are not built at step 7 (`kind_not_built`) and
+      come with the importer that first needs them, at step 12. So from step 2 to step 12 a
+      document may hold a curve that has no box, and neither has a group that holds it, nor a
+      child page that holds it and does not cut off (C32, need 29); what placement work does
+      with that refusal is its brief's to say. Other choice: build them now on a stored form
+      that is not yet ruled.
 
 ## 2. What the part holds, what leaves it, and what it rests on
 
-**Holds** (section 9; F2, F3, T2, T3, T5, T7, I7 to I9): Verity's own sine, cosine and arc
-tangent; the matrix of a level; the walk of a point through a chain, exact or in doubles; outer
-boxes; the boxes of curves; taking a matrix apart; joining two sixes; baking; its one list of
-refusals (H7). **Uses** Numbers and the plain types of Document, and no outside code (H8, H14). It
-keeps no state: every operation is worked from its inputs alone (T2). F2 names "T7 and baking" as
-the part's jobs; building and taking apart matrices are neither (gap 6), and are taken as meant.
+**Holds** (section 9; N7; F2, F3, T2, T3, T5, T7, I7 to I9): Verity's own sine, cosine and arc
+tangent; the matrix of a level; the walk of a point through a chain, which is the exact walk
+through nested levels that N7 gives this part and the walk in doubles beside it; outer boxes; the
+boxes of curves; taking a matrix apart; joining two sixes; baking; its one list of refusals (H7).
+**Uses** Numbers and the plain types of Document, and no outside code (H8, H14). It keeps no
+state: every operation is worked from its inputs alone (T2). F2 names "T7 and baking" as the
+part's jobs; building and taking apart matrices are neither (gap 6), and are taken as meant.
 
 **What leaves the crate.** The plan names the operations; this fixes what each hands back.
 
 | Operation | Hands back | For |
 |---|---|---|
-| Place a point (Wlk 4) | Whole numbers, with losses and causes | Any part |
-| Outer box (Box 1) | Four whole numbers, with losses | Any part |
-| Bake, join (Bak 2, Bak 3) | Whole numbers or a six, with a report | Any part |
+| Place a point (Wlk 4) | Whole numbers, with every loss, in order (Wlk 2) | Any part |
+| Outer box (Box 1) | Four whole numbers, with every loss | Any part |
+| Bake, join (Bak 2, Bak 3) | Whole numbers or a six, with a report (Bak 9) | Any part |
 | Walk a point (Wlk 3) | lx, ly and E, as doubles | Strict-double callers; the cases |
 | Matrix of a level (Mat 1) | Four doubles | Strict-double callers; the cases |
 | Take apart (Apt 4) | An unrounded six, as doubles | Strict-double callers; the cases |
@@ -250,10 +355,11 @@ the plan needs it.
 
 **Not in this part, and why:** any rounding (Numbers; G1 as ruled); what is stored and any change
 to it (Document; a baking's result reaches the document as a change the door carries, and the
-earlier values are that change's to keep, T6); which chain to walk and where frames sit
-(placement work, step 9); drawing, dragging, snapping and quick answers (the window, in free
-doubles, F4, F7); fonts and letter outlines (the text engine, S3; gap 13); importers' choices
-(step 12).
+earlier values are that change's to keep, T6); what a record holds, a baking's report among it
+(Record; C19); which chain to walk and where frames sit (placement work, step 9); drawing,
+dragging, snapping and quick answers (the window, in free doubles, F4, F7); fonts and letter
+outlines (the text engine, S3; gap 13); importers' choices, and the rounding of a double to a
+ratio (step 12; question 12).
 
 **Ruled, and used as ruled:** lengths within 2^53 - 1, so a count is an exact double (N1; Dbl 1);
 halves away from zero, and a distance rounded before its origin is added (N3; Wlk 4, Box 2); a
@@ -261,7 +367,13 @@ flip is a ratio below zero and a positive angle turns the first axis toward the 
 2, Apt 3); the ranges of an angle and a skew (N5; Trg 1, Apt 5); marks (N3; Bak 9); 1,000 child
 steps (N7; Dbl 3); a double reaches Numbers as its bits (G1; Dbl 4); one rounding at the top where
 the working fits, and a bound on the asked side where it does not (N7; Wlk 2); a rounded distance
-need not be a count (N7; decision 2).
+need not be a count (N7; Org 3). **Ruled on 2026-12-10 by the ruling sheet, and used as ruled:**
+the exact walk is this part's, and placement work calls it (question 1; Wlk 1, Wlk 2, Wlk 10);
+the four ruled roundings from a double stay as they are, and four that take an origin are added
+at step 7 (question 12; Org 1); `outer_box` and `bake` are this part's causes (questions 11 and
+12; Cau 2, Cau 3); a child page keeps and places all it holds, and draws past its edge unless set
+to cut off (question 9; Box 8); `working_fault`, and the four things a refusal carries
+(questions 5 and 6; 3.11); the rounding of a double to a ratio is step 12's (question 12; Bak 3).
 
 | Rests on (unruled) | What here leans on it | If he rules the other way |
 |---|---|---|
@@ -270,11 +382,55 @@ need not be a count (N7; decision 2).
 | Document 6: second ratio above zero | Mat 1, Apt 3, Bak 3 | Apt 3's step 4 and Bak 3's signs |
 | Document 5, 25C, Fig 3: sizes and crops | Box 3 | The list of Box 3 |
 | Document 23: 65,536 points | Bak 10 | Another number |
-| Document 32, Obj 7, Obj 9: curves | Crv 1, Crv 7 | Decision 16(b) |
+| Document 32, Obj 7, Obj 9: what a curve stores | Crv 1, Crv 7 | Decision 16(b) |
+| Document Grp 3: dissolving a group that is not plain | Bak 3, the session | Decision 10 |
+| Document Grp 6: a child page's size and grid | Box 8 | Box 8's geometry |
+| Document 43: the setting to cut off | Box 8 | The edge and the field Box 8 reads |
+| Placement Nst 3: a place is asked nearest, `parent_grid` | Wlk 10, Cau 4 | Wlk 10's cause |
 
-Assumed of Document decision 3, in full: the first axis runs right and the second down; a point
-is scaled, then slanted (the first coordinate gains the second times the slant number), then
-turned about the origin of the object's own space, then moved.
+Every number in the first column is a decision of the Document brief, as draft 3 numbered it, but
+for 43, which is new in its draft 4, being written beside this one; the labels are its statements.
+Assumed of its decision 3, in full: the first axis runs right and the second down; a point is
+scaled, then slanted (the first coordinate gains the second times the slant number), then turned
+about the origin of the object's own space, then moved.
+
+**What the door gains at step 7 (C39, C15; the door's decision 33 and table 4.14).** Proposed,
+stated in the door's terms, and ruled with this brief. Document may use Numbers alone (section 9),
+so it cannot ask shape work; the door may use both.
+
+| Kind of request | Names a state | Outcomes |
+|---|---|---|
+| Read an outer box: a thing, in a holder the caller names | No | Done; refusal |
+| Bake: dissolve a group that is not plain, or flatten a curve's own six | Yes, or its grouped edit | All three |
+
+- **Dor 1.** *The box.* The holder is a page, a group or a child page that holds the thing at any
+  depth. The door makes the chain and hands back the box (Box 1), the grid it counts on and each
+  loss. It is worked afresh and never stored. Its written read is `read-outer-box`, with the fields
+  `thing` and `holder`; it counts as read every thing whose stored values the door handed over (the
+  door's Wfm 4). Whether a script may ask it is the host brief's decision 17, his to answer.
+- **Dor 2.** *A dissolving* (Document Grp 3; row 29 of Document's 4.16). The caller names the group
+  and no six. The door asks shape work for each member's joined six (Bak 3), puts them into
+  Document's change, and works that as any change. Written, it is `bake-group`, with the field
+  `group`.
+- **Dor 3.** *A flattening* (Bak 2). The caller names a curve. Its points are walked through its
+  own level, and the door then works two of Document's changes as one: the curve with its new
+  points, and its six with offsets 0, ratios 1/1 and no turn or skew (rows 20 and 17). Written, it
+  is `bake-curve`, with the field `curve`. The corners of a size have no request yet, since no
+  change of Document's makes a rectangle a curve; the cases ask shape work for them.
+- **Dor 4.** *How both are taken.* Each is a change wherever the door speaks of one: it can be
+  tried, can be one member of a grouped edit, and adds one record and one undo step. An identity
+  that is not there, or is of another kind, is Document's refusal and comes first; then a refusal
+  of shape work's or Numbers', whole, under its own part; then Document's change.
+- **Dor 5.** *Lines.* `box`, the four whole numbers in Box 1's order and then `unit` or
+  `child-step`; `allowance`, which is `zero` or `above-zero`, for a box and for a baking (Wlk 4);
+  and the door's own `lost` (its Cli 23), in the order of the report (Bak 9). The widest gap has no
+  line: it is zero in every baking of step 7.
+- **Dor 6.** *Names.* The published line `part` gains the value `shape-work`. The door gains one
+  cause, `not_in_holder`, with the thing in the way: "That thing is not inside what was named as
+  its holder." A thing in a line of text meets it for any holder above the line until step 9, when
+  placement work gives its chain (Placement Dor 5). Nothing new is needed for what is in the way:
+  at step 7 it is a thing or a limit, since the entries of a matrix (3.11) reach only strict-double
+  callers.
 
 ## 3. The behaviour
 
@@ -313,6 +469,11 @@ Statements are numbered so a case can cite them. Names of types and operations a
 - **Str 5.** The crate holds no free-double code (F7). The builder sets nothing more: a separate
   crate is the whole of it, and the workspace's compiler settings are the crate's.
 - **Str 6.** The proof is decision 5(b), each part in the gate, as section 6 sets out.
+- **Str 7.** The exact walk is kept apart from the doubles inside the one crate (decision 1c). Its
+  files use Numbers and Document's plain types alone, hold no double type, and do no double
+  arithmetic: the lint of H3 is set for them. The file that chooses a chain's working (Wlk 1) is
+  the only one that uses both sides. A test reads the crate's files and fails on a double in an
+  exact file, or on a use between the two sides. Str 1 to Str 4 bind the doubles side alone.
 
 ### 3.2 Numbers in and out (H5; decisions 2 and 6)
 
@@ -328,12 +489,58 @@ Statements are numbered so a case can cite them. Names of types and operations a
   its two ratio doubles is then divided by 1,000; in the reverse case, multiplied by 1,000. That
   is a second operation, never one division by the bottom times 1,000. 1/1 with child steps
   inside is 0x3F50624DD2F1A9FC. Nothing else in a level depends on its grids.
-- **Dbl 4.** A double becomes a whole number only by Numbers' rounding from a double. Shape work
-  passes the bits, the ratio 1/1 of the grid landed on, a direction, a cause and, under decision
-  2, the origin: a count on that grid. Numbers adds the origin to the rounded whole number and
-  checks the range on the sum. The result, the loss or mark, and any refusal (`length_range`,
-  `child_step_range`) come back as Numbers gives them. An angle and a skew never become doubles
-  of degrees on the way in: Trg 1 takes the whole number.
+- **Dbl 4.** A double becomes a whole number only by a rounding from a double in Numbers. For a
+  place or a box edge, shape work calls the new rounding that takes an origin (Org 2), for a
+  length or for a count of child steps as the grid landed on asks. It passes the bits, the
+  measure 1/1, a direction, a cause and the origin: a count on that grid. Numbers adds the origin
+  to the rounded whole number and checks the range on the sum (Org 3). The result, the loss or
+  mark, and any refusal (`length_range`, `child_step_range`) come back as Numbers gives them. An
+  angle and a skew never become doubles of degrees on the way in: Trg 1 takes the whole number.
+
+**The four roundings from a double that take an origin** (decision 2; C2). They are Numbers'
+operations, stated here because step 7 is their first use. Their names are the Numbers planner's.
+
+- **Org 1.** At step 7 Numbers gains four roundings from a double that take an origin, one each
+  for a length, a count of child steps, an angle and a skew. They stand beside the four ruled ones
+  (Numbers Dbl 1 to Dbl 4), which keep their inputs, their answers and their refusals.
+- **Org 2.** Each takes what Numbers Dbl 1 takes (the double's 64 bits, a measure, a direction and
+  a cause) and an origin: a whole number of the very kind it lands on, zero where there is none.
+- **Org 3.** The order is fixed. First the bits times the measure are rounded exactly as Numbers
+  Dbl 2 and Dbl 3 say, and the loss, a fraction or a mark, is counted then and never again. Then
+  the origin is added to the rounded whole number. Then the range is checked, on that sum alone.
+  The rounded distance before its origin is a working number and need not be a count (N7; Numbers
+  decision 21, a rounded local distance): a length whose rounded distance is out of range and
+  whose place is in range succeeds. The origin is never added to the double.
+- **Org 4.** An angle's sum comes back into range by whole turns and is never refused (N5). A
+  skew's sum must lie strictly between -90 and +90 degrees; the rounded skew before it need not.
+- **Org 5.** Refusals, in this order: `not_finite`, whatever the origin; then the range name of
+  the kind landed on (`length_range`, `child_step_range`, `skew_range`; an angle has none); and
+  `working_fault` on no input. A sum can be in range only where the rounded distance is at most
+  2^54 - 2 steps in size, or 179,999,999,998 nanodegrees for a skew, so no working grows.
+- **Org 6.** With an origin of zero each gives what the ruled rounding of its kind gives, for every
+  input: the same result, loss or mark, or refusal.
+- **Org 7.** Worked, the bits in base 16; nearest, and with the measure 1/1, unless it says.
+  - *A length, the case that decides.* 12,738,103,345,051,544 is 0x4346A09E667F3BCC. With the
+    origin -5,000,000,000,000,000 the rounded distance is past a length's range and the place,
+    7,738,103,345,051,544, is inside it: it is handed back, nothing lost. With the origin 0 it is
+    `length_range`. The other way about: 1, 0x3FF0000000000000, with the origin
+    9,007,199,254,740,991 is `length_range`, though the distance is in range.
+  - *A length, the order.* -0.5, 0xBFE0000000000000, with the origin 1: rounded -1, lost -1/2,
+    and the place is 0. Added first it would be 1. 1.5, 0x3FF8000000000000, with the origin 100:
+    102, lost +1/2.
+  - *A length, a mark.* 2^-127, 0x3800000000000000, up, with the origin 5: 6, and the mark
+    `almost_step_above`.
+  - *A count of child steps.* 9,007,199,254,740,994, 0x4340000000000001, with the origin -3:
+    9,007,199,254,740,991, nothing lost; with the origin 0 it is `child_step_range`. A sixteenth of
+    a unit, 0x3FB0000000000000, with the measure 1,000/1 and the origin 10: nearest 73, lost +1/2;
+    down 72, lost -1/2.
+  - *An angle.* 179.5 degrees, 0x4066700000000000, with the measure 1,000,000,000/1 and the origin
+    1,000,000,000: -179,500,000,000, nothing lost. 1.5 nanodegrees, 0x3FF8000000000000, with the
+    origin 179,999,999,999: rounded 2, lost +1/2, and stored as -179,999,999,999.
+  - *A skew.* 90 degrees, 0x4056800000000000, with the measure 1,000,000,000/1 and the origin -1:
+    89,999,999,999, nothing lost, where with the origin 0 it is `skew_range`. 89 degrees,
+    0x4056400000000000, with the same measure and the origin 1,000,000,000: `skew_range`.
+  - *Every kind.* An infinity, 0x7FF0000000000000, with any origin: `not_finite`.
 
 ### 3.3 Sine, cosine and the rest (F3; decisions 3 and 4)
 
@@ -346,9 +553,9 @@ Statements are numbered so a case can cite them. Names of types and operations a
   the turning into the first eighth of a turn is whole-number work:
   - at 0, 90, -90 and -180 degrees the sine and cosine are exactly 0, 1 or -1;
   - the sine of 30 degrees and the cosine of 60 are exactly 1/2; at 45 degrees the two are equal;
-  - the sine of an angle with its sign changed (Ang 4) is the sine with its sign changed, and the
-    cosine is the same; the cosine of an angle is the sine of that angle plus a quarter turn; the
-    sine of a half turn less an angle is the sine of the angle. Each is equality of bits;
+  - the sine of an angle with its sign changed (Numbers Ang 4) is the sine with its sign changed,
+    and the cosine is the same; the cosine of an angle is the sine of that angle plus a quarter
+    turn; the sine of a half turn less an angle is the sine of the angle. Each is equality of bits;
   - no result is minus zero, and none is above 1 in size.
 - **Trg 3.** Worked, each from 320-bit whole-number working checked a second way to 80 places; the
   blind read worked all of them again two ways of its own. At 15 degrees: sine
@@ -382,9 +589,9 @@ Statements are numbered so a case can cite them. Names of types and operations a
 
 ### 3.4 The matrix of a level (T1, T2)
 
-- **Mat 1.** It takes one level: a six as Document stores it (Six 1 to Six 3: no ratio of zero, the
-  second ratio above zero) and the two grids. It gives four doubles a, b, c, d. The offsets are not
-  part of it: they stay whole numbers (Wlk 4).
+- **Mat 1.** It takes one level: a six as Document stores it (Document Six 1 to Six 3: no ratio of
+  zero, the second ratio above zero) and the two grids. It gives four doubles a, b, c, d. The
+  offsets are not part of it: they stay whole numbers (Wlk 4).
 - **Mat 2.** The fixed order. f1 and f2 are the ratio doubles (Dbl 2, Dbl 3); co and si the cosine
   and sine of the angle; sl the slant number of the skew.
   1. a = co x f1. b = si x f1.
@@ -395,7 +602,7 @@ Statements are numbered so a case can cite them. Names of types and operations a
   0x3FE8000000000000 (exactly 3/4), c 0xBFCDA2CDFD649A0C, d 0x3FE45B24C3E0AEC1. Ratios 1/1, 15
   degrees, no skew: a and d 0x3FEEE8DD4748BF15, b 0x3FD0907DC1930690, c 0xBFD0907DC1930690. A half
   turn at ratios 1/1: -1, 0, 0, -1, where step 3 gives minus zero for c before step 4. Ratios -1/1
-  and 1/1 at -180 degrees, the stored mirror top to bottom (Six 3): 1, 0, 0, -1.
+  and 1/1 at -180 degrees, the stored mirror top to bottom (Document Six 3): 1, 0, 0, -1.
 - **Mat 4.** At a limit: every valid six gives four finite doubles, each zero or between 2^-200
   and 2^110 in size. The largest comes from the largest ratio, the largest slant number and a
   change of grid; the smallest from the smallest ratio, the smallest cosine and slant number that
@@ -409,15 +616,24 @@ Statements are numbered so a case can cite them. Names of types and operations a
 
 - **Wlk 1.** A walk takes a point in the own space of the deepest level, as whole or half steps of
   that level's inside grid, and a chain of one or more levels. It lands on the outside grid of the
-  top level. The top level's offsets are its origin and are added after the rounding (N3).
-- **Wlk 2.** An upright chain is walked exactly, with no double, by the ruled rule of Chi 12, here
-  for two coordinates. The point's two counts are made unrounded (Chi 9). Each level scales each
-  coordinate by its own ratio with the change of grid (Chi 10), turns the pair by its quarter
-  turns (Ang 6), and, below the top, adds its offsets (Chi 10). At the top each coordinate is
-  rounded once with the top offset as its origin (Chi 11). Where a step does not fit, Chi 12's
-  fallback applies as ruled, for nearest and for down and up alike: the point is rounded at that
-  level with the cause `working_limit`, on the side that keeps a down or an up true, a quarter
-  turn above counting by its sign; the result is then a bound (N7). One level needs no fallback.
+  top level. The top level's offsets are its origin and are added after the rounding (N3). Whether
+  the chain is upright is asked in whole numbers, of every level: its angle is a count of quarter
+  turns (Numbers Ang 5) and its skew is zero. An upright chain is walked by Wlk 2 and any other by
+  Wlk 3, whoever asks (Str 7).
+- **Wlk 2.** This is the exact walk through nested levels that N7 gives shape work: whole-number
+  work of this part's own, built and first proved at step 7, and the same walk placement work
+  calls at step 9 (question 1). An upright chain is walked exactly, with no double, by the ruled
+  rule of Numbers Chi 12, here for two coordinates. The point's two counts are made unrounded
+  (Numbers Chi 9). Each level scales each coordinate by its own ratio with the change of grid
+  (Numbers Chi 10), turns the pair by its quarter turns (Numbers Ang 6), and, below the top, adds
+  its offsets (Numbers Chi 10). At the top each coordinate is rounded once with the top offset as
+  its origin (Numbers Chi 11). Where a step does not fit, Numbers Chi 12's fallback applies as
+  ruled, for nearest and for down and up alike: the point is rounded at that level with the cause
+  `working_limit`, on the side that keeps a down or an up true, a quarter turn above counting by
+  its sign; the result is then a bound (N7). One level needs no fallback. Numbers Chi 12 is a rule
+  for one coordinate, so a coordinate that does not fit is rounded and the other stays exact.
+  Every loss is handed on, in the order of the levels where it was met and, at one level, the
+  first coordinate before the second, each with its level, its grid and its cause.
 - **Wlk 3.** Any other chain is walked in strict doubles. The point's coordinates x and y start as
   exact doubles and the allowance E starts at 0. For each level, deepest first, with a, b, c, d of
   Mat 2 and that level's f1, f2 and sl:
@@ -432,9 +648,11 @@ Statements are numbered so a case can cite them. Names of types and operations a
      that addition, found by the error-free sum: s = v + o; v' = s - o; o' = s - v'; error =
      (v - v') + (o - o'). Then E = (E + the larger of the two errors' sizes) x (1 + 2^-50). Then
      the range test of Wlk 6, on x, y and E.
-- **Wlk 4.** A point is placed by rounding lx and ly to nearest, each by Dbl 4 with the top
-  level's offset as its origin. The allowance is handed back beside the result: the true local
-  distance lies within it of the double that was rounded.
+- **Wlk 4.** A point is placed by rounding lx and ly to nearest, each by Dbl 4 with the top level's
+  offset as its origin. The true local distance lies within the allowance of the double that was
+  rounded. The allowance goes to a strict-double caller and to the cases; any other caller is told
+  only whether it was zero. On an upright chain the rounding is Wlk 2's and there is no allowance,
+  which counts as zero. On both, the top rounding carries the cause the caller names (Cau 4).
 - **Wlk 5.** What the allowance promises: the true local distance, worked without error from the
   stored whole numbers and the true sine and cosine, differs from lx and from ly by at most E.
   Where E is exactly zero, every operation of the walk was exact; the reverse does not hold. **It
@@ -473,29 +691,56 @@ Statements are numbered so a case can cite them. Names of types and operations a
   -138,460,867,925/1,099,511,627,776. At a limit: the point (9,007,199,254,740,991,
   9,007,199,254,740,991) turned 45 degrees has ly 0x4346A09E667F3BCC, 12,738,103,345,051,544. With
   offsets 0 and 0 the place is past a length's range: `length_range`. With offsets 0 and
-  -5,000,000,000,000,000 the place is 7,738,103,345,051,544, which fits: it is handed back under
-  decision 2, and refused under its other choice. The origin of any level's own space walks to lx
-  0, ly 0, E 0.
+  -5,000,000,000,000,000 the place is 7,738,103,345,051,544, which fits: it is handed back (Org
+  3). The origin of any level's own space walks to lx 0, ly 0, E 0.
+- **Wlk 10.** One point through both callers (question 1). The point (1,997, 7) of an object on the
+  child grid. The object's level: ratios 9,223,372,036,854,775,781/9,223,372,036,854,775,783 and
+  1/3, no turn, offsets 0 and 5 child steps. It sits in a child page on the child grid, set on a
+  page: ratios 9,999,999,999,999,997/9,999,999,999,999,999 and 5/4, one quarter turn, offsets -12
+  and 40 units. Asked for nearest with the cause `parent_grid`, as placement work asks (Placement
+  Nst 3), the place is -12, 42 and three losses are handed on, in this order:
+  1. at the second level the first coordinate does not fit: it is rounded to 1,997 child steps,
+     lost +3,994/9,223,372,036,854,775,783, cause `working_limit`;
+  2. at the top, the first coordinate: exactly -11/1,200, rounded 0, lost +11/1,200, `parent_grid`;
+  3. at the top, the second: 2, lost +30,000,000,000,003,991/9,999,999,999,999,999,000,
+     `parent_grid`.
+
+  Step 7 calls the walk with the two levels written out. Step 9 builds the same two levels as a
+  document and asks placement work. The place, and every loss with its level, grid and cause, must
+  be the same; so must those of Wlk 9's first point, whose chain is not upright. Flattened by a
+  baking (Bak 2), the point has the same place and losses, with `bake` for `parent_grid`.
+- **Wlk 11.** Worked, down and up through a fallback and a quarter turn. Write q for
+  7,968,000,000,000,000,001/8,000,000,000,000,000,001, as Numbers Chi 13 does. A path whose points
+  all lie at (100, 100), on the child grid; two levels on the child grid, each with ratios q and q
+  and offsets 0, the second with one quarter turn. The true place is about -99.2016, 99.2016, and
+  no second scale fits. Each edge of the box is a walk of its own. The second coordinate, which
+  the turn leaves above zero: low, rounded down at the middle and at the top, 99 then 98; high, up
+  and up, 100 then 100. The first, whose sign the turn changes: low, up at the middle and down at
+  the top, 100 then -100; high, down and up, 99 then -98. The box is -100, 98, -98, 100. Each edge
+  is on its asked side; two of them are one step further out than the closest (N7).
 
 ### 3.6 Outer boxes (T7; decisions 7 and 8)
 
-- **Box 1.** It takes an object's geometry, a chain from the object's own space, and nothing else.
-  It gives four whole numbers on the top level's outside grid, in the order low first edge, low
-  second edge, high first edge, high second edge. It is a rebuildable answer and is never stored.
+- **Box 1.** It takes an object's geometry and a chain from the object's own space, each thing and
+  each level with its Document identity, and nothing else. An identity is read for nothing but to
+  say, in a refusal, which thing is in the way (3.11); no answer depends on it. It gives four whole
+  numbers on the top level's outside grid, in the order low first edge, low second edge, high first
+  edge, high second edge. It is a rebuildable answer and is never stored.
 - **Box 2.** How it is rounded outward. Each candidate is a double with its own allowance: for a
-  walked point, lx with E. Along the first axis the low side of each candidate is its value less
-  its allowance and the high side its value plus its allowance, one subtraction and one addition.
-  The lowest low side is rounded down and the highest high side rounded up, each once, by Dbl 4,
-  with the cause `outer_box` and the top level's offset as origin. The second axis is alike. On
-  an upright chain the candidates are exact fractions, rounded the same two ways by Chi 11.
-- **Box 3.** Geometry, by kind (Document 4.4). A frame, a rectangle and a child page: the four
-  corners of the size, from (0, 0) to (width, height). A placement: the four corners of its crop,
+  walked point, lx with E. Along the first axis the low side of each candidate is its value less its
+  allowance and the high side its value plus its allowance, one subtraction and one addition. The
+  lowest low side is rounded down and the highest high side rounded up, each once, by Dbl 4, with
+  the cause `outer_box` and the top level's offset as origin. The second axis is alike. On an
+  upright chain the candidates are exact fractions, rounded the same two ways by Numbers Chi 11.
+- **Box 3.** Geometry, by kind (Document 4.4). A frame, a rectangle and a child page that cuts off:
+  the four corners of the size, from (0, 0) to (width, height). A child page that does not cut off:
+  Box 8. A placement: the four corners of its crop,
   from (left, top) to (left + width, top + height) in the placement's own space, which is its
-  source's (Fig 3). A line and a free curve: Crv 2 to Crv 4. An ellipse and a rectangle with a
-  corner radius: Crv 5 and Crv 6. A group, and anything else that holds objects as a group does:
-  every candidate of every member, each through the member's own level and then the group's
-  chain. Every object has at least one point: a path has two or more (Obj 7) and a group one
-  member or more (Grp 4), so "nothing at all" cannot come in.
+  source's (Document Fig 3). A line and a free curve: Crv 2 to Crv 4. An ellipse and a rectangle
+  with a corner radius: Crv 5 and Crv 6. A group, and anything else that holds objects as a group
+  does: every candidate of every member, each through the member's own level and then the group's
+  chain. Every object has at least one point: a path has two or more (Document Obj 7) and a group
+  one member or more (Document Grp 4), so "nothing at all" cannot come in.
 - **Box 4.** The promises. The true object lies inside the box, edges included. On an upright
   chain whose working fits, each edge of an object with straight edges is the exact edge rounded
   outward, and is the exact edge when that is whole. Elsewhere an edge passes the true edge by
@@ -504,9 +749,9 @@ Statements are numbered so a case can cite them. Names of types and operations a
   by the same chain lies inside the box, unless that placing took a `working_limit` rounding. A
   curve's control points may be placed outside its box: the box is of the curve (Crv 4).
 - **Box 5.** Degenerate inputs. A single point, or a path whose points coincide, has a box one or
-  two steps wide along each axis, unless its place is whole and its allowance zero, when the low
-  and high edges are equal: the point (100, 0) turned 30 degrees has the box 86, 49, 87, 51. A
-  scale of zero cannot come in (Six 2). No input is refused for being thin.
+  two steps wide along each axis, unless its place is whole and its allowance zero, when the low and
+  high edges are equal: the point (100, 0) turned 30 degrees has the box 86, 49, 87, 51. A scale of
+  zero cannot come in (Document Six 2). No input is refused for being thin.
 - **Box 6.** Worked. A 10 by 10 box at 45 degrees: -8, 0, 8, 15. A 200 by 100 box at 30 degrees:
   -51, 0, 174, 187, where the true low edge is exactly -50 and the true high edges are 173.205...
   and 186.602... (decision 7's first cost). A box 4,000,000,000,000 by 2,000,000,000,000 turned 1
@@ -518,14 +763,32 @@ Statements are numbered so a case can cite them. Names of types and operations a
 - **Box 7.** At a limit. An edge whose place is outside the range of a length is refused by
   Numbers (`length_range`, or `child_step_range` on the child grid), and no box is handed back.
   An edge's loss may be a mark.
-- **Box 8.** Open, carried from gap 9c: whether what a child page holds can show outside it. Until
-  Document says, a child page's box is the box of its own size.
+- **Box 8.** A child page (decision 8d; D4). That everything it holds is kept and placed, whatever
+  its size, that what passes its edge is drawn by default, and that cutting off is a setting the
+  author chooses, are ruled (question 9); that the setting is stored follows. The setting is
+  Document's decision 43, what shows past a child page's edge: the edge is the box of the child
+  page's own size, in its own space. Shape work reads it.
+  - *Not cutting off, the default:* the box holds the four corners of the child page's size and
+    every candidate of everything it holds, each sent through the object's own level, then the
+    child page's, then the chain, as for a group (Box 3).
+  - *Cutting off:* the box is that of its size alone. What it holds is not read, so a thing in it
+    that has no box yet (Crv 7) refuses nothing.
+  - *One child page in another:* each goes by its own setting. One that cuts off gives the page
+    around it, or a group, its own size and no more.
+  - *An object a child page holds,* asked about itself, has the same box under either setting. The
+    setting changes what is drawn, never where a thing sits.
+  - *Worked.* A child page on the child grid of 288,000,000,000 by 144,000,000,000 child steps
+    (2,000 by 1,000 mm), ratios 1/50 and 1/50, offsets 2,880,000 and 14,400,000 units, holds one
+    rectangle at 216,000,000,000 and 72,000,000,000, of 144,000,000,000 by 36,000,000,000, which
+    passes its right edge. Cutting off, the box is 2,880,000, 14,400,000, 8,640,000, 17,280,000.
+    Not cutting off, it is 2,880,000, 14,400,000, 10,080,000, 17,280,000. The rectangle's own box
+    is 7,200,000, 15,840,000, 10,080,000, 16,560,000 under both. Nothing is lost in any.
 
 ### 3.7 Curves (D7; decision 16)
 
-- **Crv 1.** Shape work reads the kinds Document stores (Obj 7, Obj 9) and changes none except by
-  a baking. At step 7 it answers for straight lines, quadratic curves and cubic curves, for whole
-  ellipses, and for rectangles with a corner radius.
+- **Crv 1.** Shape work reads the kinds Document stores (Document Obj 7, Obj 9) and changes none
+  except by a baking. At step 7 it answers for straight lines, quadratic curves and cubic curves,
+  for whole ellipses, and for rectangles with a corner radius.
 - **Crv 2.** The box of a line is the box of its two ends, each walked as its chain asks (Wlk 2
   or Wlk 3).
 - **Crv 3.** The box of a cubic curve, one axis at a time, on every chain. Its four points are
@@ -577,17 +840,18 @@ Statements are numbered so a case can cite them. Names of types and operations a
   ellipse in a 200 by 100 size, turned 30 degrees: -29, 27, 152, 160. Sample S10 and S11, 12,000
   axis boxes: the true ellipse was never outside, and in S11 no side passed the true edge by
   more than 0.0041 of a step.
-- **Crv 6.** A corner radius is drawn no larger than half the smaller side, whatever is stored (Obj
-  8; card 4, P8-89); the drawn radius is a whole or half step. The box of a rectangle with a
-  corner radius is the box of its four corner circles: each has the drawn radius, sits that far
-  in from its corner along both sides, and is worked as Crv 5 from its centre and the ends of its
-  two half-axes. Together they reach every edge the rounded shape reaches. On an upright chain
+- **Crv 6.** A corner radius is drawn no larger than half the smaller side, whatever is stored
+  (Document Obj 8; card 4, P8-89); the drawn radius is a whole or half step. The box of a rectangle
+  with a corner radius is the box of its four corner circles: each has the drawn radius, sits that
+  far in from its corner along both sides, and is worked as Crv 5 from its centre and the ends of
+  its two half-axes. Together they reach every edge the rounded shape reaches. On an upright chain
   it is the rectangle's box, by Wlk 2. Worked: 200 by 100, radius 30, turned 30 degrees: -40, 10,
   163, 176.
-- **Crv 7.** An arc piece, an arc object and a spline are `kind_not_built` at step 7, by name, in
-  a box and in a baking (decision 16b). Assumed of Document draft 3: an arc piece stores two
-  radii, a turn, which arc and which way; an arc object a size, a start and a sweep; a spline a
-  degree from 1 to 9, weights and knots as ratios, weights above zero.
+- **Crv 7.** An arc piece and a spline are `kind_not_built` at step 7, by name, in a box and in a
+  baking (decision 16b), and the refusal names the curve that has one. Assumed of Document Obj 7,
+  what a curve stores: an arc piece stores two radii, a turn, which arc and which way; a spline a
+  degree from 1 to 9, weights and knots as ratios, weights above zero. An arc is a curve of one arc
+  piece, with no kind of its own (Document Obj 9).
 
 ### 3.8 Taking a matrix apart (I7 to I9; decision 9)
 
@@ -612,8 +876,10 @@ Statements are numbered so a case can cite them. Names of types and operations a
   doubles. It rounds nothing and stores nothing.
 - **Apt 5.** The caller rounds by name through Numbers (I7), in this order, and the first refusal
   met is the one result: first offset, second offset, first scale, second scale, angle, skew. The
-  offsets go to steps; the angle and the skew with the ratio 1,000,000,000/1; the scales by the
-  rounding of a double to a ratio, which Numbers gains at step 12. An angle of 180 is stored as
+  offsets go to steps; the angle and the skew with the ratio 1,000,000,000/1; these by the ruled
+  roundings, which take no origin (decision 2c). The scales go by the rounding of a double to a
+  ratio, which Numbers gains at step 12 (question 12). Each carries the cause the caller's own brief
+  names (Cau 4). An angle of 180 is stored as
   -180,000,000,000 (N5). A skew that rounds to 90,000,000,000 in size is refused there as
   `skew_range`: that is I9's one result for an extreme skew. The true slant number at the edge is
   about 1.145915590 x 10^11.
@@ -627,8 +893,8 @@ Statements are numbered so a case can cite them. Names of types and operations a
   promised, and I8's comparing of where points land will see it.
 - **Apt 7.** Worked, the angle and skew given as the nanodegrees they round to. (1, 0, 0, 1): 1, 1,
   0, 0. Mirror top to bottom (1, 0, 0, -1): -1, 1, 180 degrees stored as -180,000,000,000, 0, which
-  is Six 3's own example. Mirror left to right (-1, 0, 0, 1): -1, 1, 0, 0. Half turn (-1, 0, 0,
-  -1): 1, 1, -180,000,000,000, 0. A quarter turn stretched by 2 and 3, (0, 2, -3, 0): 2, 3,
+  is Document Six 3's own example. Mirror left to right (-1, 0, 0, 1): -1, 1, 0, 0. Half turn (-1,
+  0, 0, -1): 1, 1, -180,000,000,000, 0. A quarter turn stretched by 2 and 3, (0, 2, -3, 0): 2, 3,
   90,000,000,000, 0. A slant, (1, 0, 1, 1): 1, 1, 0, 45,000,000,000. The matrix of Mat 3's first
   case: first scale exactly 0x3FF8000000000000, second 0x3FE5555555555555, 30,000,000,000 and
   10,000,000,000.
@@ -648,7 +914,7 @@ Statements are numbered so a case can cite them. Names of types and operations a
 - **Bak 1.** A baking takes stored whole numbers and hands back new whole numbers, with its report
   (Bak 9). It changes no document and none of what it was handed. Each new number comes from one
   named rounding by Numbers, with the cause `bake`. On an upright chain no double is used, and
-  Chi 12's fallback may add a `working_limit` rounding of its own, which is reported too.
+  Numbers Chi 12's fallback may add a `working_limit` rounding of its own, which is reported too.
 - **Bak 2.** Flattening a transform into points. It takes a path of lines, quadratic and cubic
   curves, or the four corners of a size, and a chain. Every point, control points too, is walked
   and placed by Wlk 4. Kinds are kept: the true image of such a curve is the curve of its walked
@@ -656,13 +922,13 @@ Statements are numbered so a case can cite them. Names of types and operations a
   axis, and so does every point of the curve. Points that were equal stay equal. Rounding may make
   two edges touch or cross that did not: this kind makes no new points and decision 12 does not
   bind it. An ellipse, a corner radius, an arc and a spline are `kind_not_built` here.
-- **Bak 3.** Flattening a transform into a joined six (Grp 3): the six that does what the inner six
-  and then the outer six did. A group and its members are on one grid, so a join never crosses
-  grids. Exact in three cases, tried in this order.
-  - *The outer six has no skew and ratios of one size s.* Ratios: s times the inner ratios (Rat
-    3), the first with its sign changed if the outer first ratio is below zero. Angle: the outer
-    plus the inner; for an outer mirror, the outer minus the inner (Ang 4). Skew: the inner; for an
-    outer mirror, the inner with its sign changed.
+- **Bak 3.** Flattening a transform into a joined six (Document Grp 3): the six that does what the
+  inner six and then the outer six did. A group and its members are on one grid, so a join never
+  crosses grids. Exact in three cases, tried in this order.
+  - *The outer six has no skew and ratios of one size s.* Ratios: s times the inner ratios (Numbers
+    Rat 3), the first with its sign changed if the outer first ratio is below zero. Angle: the outer
+    plus the inner; for an outer mirror, the outer minus the inner (Numbers Ang 4). Skew: the inner;
+    for an outer mirror, the inner with its sign changed.
   - *The outer six has no skew and the inner six is upright.* Angle: the sum. Skew: zero. Ratios:
     where the inner angle is 0 or 2 quarter turns, outer first times inner first and outer second
     times inner second; where it is 1 or 3, outer second times inner first and outer first times
@@ -671,11 +937,13 @@ Statements are numbered so a case can cite them. Names of types and operations a
     outer first times inner first and outer second times inner second. Angle: the outer plus the
     inner. Skew: the outer.
 
-  Six 3 then gives the stored spelling. In each, the joined offsets are the inner offsets sent
-  through the outer level by Wlk 2 or Wlk 3 and placed by Wlk 4, the only rounding. A ratio
+  Document Six 3 then gives the stored spelling. In each, the joined offsets are the inner offsets
+  sent through the outer level by Wlk 2 or Wlk 3 and placed by Wlk 4, the only rounding. A ratio
   product that will not fit is Numbers' `ratio_range`. Any other pair is `join_not_exact`
-  (decision 10). Checked on sample S12: 3,000 joins, the joined six's matrix within 4.7 x 10^-16
-  of the product of the two matrices, in proportion to the largest entry.
+  (decision 10), and one member that does not join refuses the whole dissolving, naming that
+  member. That holds until step 12 (question 12). Checked on sample S12: 3,000 joins, the joined
+  six's matrix within 4.7 x 10^-16 of the product of the two matrices, in proportion to the
+  largest entry.
 - **Bak 4.** Combining shapes. Not built at step 7. It waits for: a shape of several closed runs,
   for a result with a hole; a rule for what is inside a shape that crosses itself; and the list of
   combinings (gap 12). Fixed now: it keeps Bak 8; a curve it cuts into lines is cut so that the
@@ -687,20 +955,27 @@ Statements are numbered so a case can cite them. Names of types and operations a
   falls (card 6, L124).
 - **Bak 6.** Outlining a stroke. Not built at step 7. It waits for paint: a stroke's width, joins
   and ends. Fixed now: Bak 8, and the stroke's instruction is kept by the change that bakes it.
-- **Bak 7.** Turning text into outlines. Open, carried from gap 13. Shape work will bake an outline
-  it is handed, by Bak 2, and asks no part for one. Which part hands it over waits for the seam.
-  One old test may serve as its measure when it is built: letters compared with the engine's own
-  outlines, at most 8 pixels in 1,000 differing after a slight blur (card 6, L125, as corrected).
+- **Bak 7.** Turning text into outlines. Not built at step 7. Shape work will bake an outline it is
+  handed, by Bak 2, and asks no part for one. The text seam brief's decision 8, a glyph's outline
+  as a second question, has the seam answer it. Proposed for who asks (need 27): the door, which
+  may use both parts, asks the seam and hands shape work the outline. The door's brief agrees (Door
+  Ltr 4). One old test may serve as its measure when it is built: letters compared with the
+  engine's own outlines, at most 8 pixels in 1,000 differing after a slight blur (card 6, L125, as
+  corrected).
 - **Bak 8.** The promise, for every baking that makes new points (decision 12). No two edges of the
   result cross unless their true edges did. A point that two pieces share, or that two results of
   one baking share, is rounded once and has the same whole numbers wherever it is used. The side
   of an edge a point lies on, and whether two edges cross, are worked exactly: lengths differ by
   less than 2^54 and a product of two differences is below 2^108, inside Numbers' 128 bits.
 - **Bak 9.** The report. Every rounding's loss or mark, in the order of the points, each with its
-  cause; the largest allowance, as a double's bits; and the widest gap, zero when no kind was
-  replaced. The widest gap is a length, rounded up by name from the double that bounds it. No
-  "largest loss" is worked out: a mark is not a number. What the author is shown and what a
-  record keeps are the door's and Record's (T5, T6).
+  cause; the largest allowance, which goes as a double's bits to a strict-double caller and to the
+  cases, and to any other caller only as whether it was zero; and the widest gap, zero when no kind
+  was replaced. The widest gap is a length, rounded up by name from the double that bounds it. No
+  "largest loss" is worked out: a mark is not a number. It is handed over whole, with the baking's
+  result, as whole numbers, fractions and fixed names, so every part of it can be spelled without a
+  second rounding. Shape work keeps none of it. No record keeps it either, as the Record brief
+  proposes (its decision 14c; C19); the door's answer lists it (Dor 5; T5), and the earlier values
+  are kept in the record (T6).
 - **Bak 10.** Limits. A result of more than 65,536 points is refused as `too_many_points`, and
   nothing is cut short (card 6, L123: the old count was checked only after the work). A result out
   of a length's range is refused by Numbers. A refused baking hands back nothing.
@@ -714,6 +989,8 @@ Statements are numbered so a case can cite them. Names of types and operations a
 | Nearest double, every angle (Trg 1) | The working's own written bound, owed in the plan (3b) |
 | Mat 2 gives finite entries (Mat 4) | Counting the largest and smallest factors; argued here |
 | The allowance bounds the walk (Wlk 5) | **Sampled only:** 30,000 chains here, 48,000 blind |
+| Both callers get one answer (Wlk 10) | One walk, called twice; two cases at step 9 |
+| The exact walk at any depth (Wlk 2) | A loop over Numbers' bounded steps; cases to 100,000 |
 | A walk not refused is finite (Wlk 6) | The range test; argued here |
 | A curve lies inside its candidates (Crv 4) | Crv 4's argument; its allowance **sampled only** |
 | An ellipse's box holds it (Crv 5) | **Sampled only;** bound owed in the plan |
@@ -724,47 +1001,137 @@ Statements are numbered so a case can cite them. Names of types and operations a
 
 ### 3.11 Refusals
 
-A refusal is a returned value with a short fixed name (R10, H7, standard section 6). The names are
-published. A refusal of Numbers is handed on under Numbers' own name, unchanged; `not_finite` is
-Numbers' alone, and shape work never causes it.
+A refusal is a returned value (R10, H7, standard section 6). **Ruled 2026-12-10** (questions 5 and
+6; C3, C8): it carries four things. The **part** is `shape-work`. The **fixed name** is published.
+**What is in the way** stays a field a script can act on. The **sentence** is made here, one for
+each name, and the owner writes the words. What is in the way is nothing, or one of these: a thing,
+by the identity it was handed over with (Box 1); an entry of a matrix, by its letter; or a limit,
+by its name. So the door can pass a refusal on whole (Door Ref 3, what the door does with a lower
+part's refusal).
 
-| Name | Cause | Met in |
-|---|---|---|
-| `entry_not_finite` | A matrix entry that is not-a-number or an infinity | Apt 1 |
-| `matrix_range` | A matrix entry below 2^-255 or at or above 2^255 in size | Apt 2 |
-| `flat_matrix` | A matrix that squeezes the page onto a line or a point | Apt 2 |
-| `walk_range` | A number on a walk's way, or its allowance, out of range | Wlk 6 |
-| `join_not_exact` | Two sixes that do not join in whole numbers | Bak 3 |
-| `kind_not_built` | An arc, a spline, or a kind a baking cannot yet take | Crv 7; Bak 2 |
-| `too_many_points` | A baking's result above 65,536 points | Bak 10 |
-| Numbers' own | A length, a child-step count or a ratio out of range | Dbl 4; Box 7; Bak 3 |
+| Name | Cause | In the way | Met in |
+|---|---|---|---|
+| `entry_not_finite` | An entry that is not-a-number or an infinity | The entry | Apt 1 |
+| `matrix_range` | An entry below 2^-255 or at or above 2^255 in size | The entry | Apt 2 |
+| `flat_matrix` | A matrix that squeezes the page onto a line or a point | Nothing | Apt 2 |
+| `walk_range` | A number on a walk's way, or its allowance, out of range | The thing | Wlk 6 |
+| `join_not_exact` | Two sixes that do not join in whole numbers | The member | Bak 3 |
+| `kind_not_built` | A kind a box or a baking cannot yet take | The object | Crv 7; Bak 2 |
+| `too_many_points` | A baking's result above 65,536 points | The limit | Bak 10 |
+| `working_fault` | A branch no input reaches | Nothing | Below |
 
-Under the other choice of decision 1(a) there is one more, `chain_is_upright`.
+**A first wording,** proposed, for him to rewrite. No case checks the words, only that each is one
+line, not empty, and different from the others.
+
+- `entry_not_finite`: "the matrix holds an entry that is not a finite number"
+- `matrix_range`: "the matrix holds an entry too large or too small to take apart"
+- `flat_matrix`: "the matrix flattens everything onto a line or a point"
+- `walk_range`: "the scales above this object are too large or too small to work with"
+- `join_not_exact`: "this object's scale, turn and slant cannot be joined exactly to its group's"
+- `kind_not_built`: "Verity cannot yet work this out for a shape of this kind"
+- `too_many_points`: "the result would have more than 65,536 points"
+- `working_fault`: "a fault in shape work itself: a step that no input can reach was reached"
+
+**`working_fault`.** It is the same name in every part, told apart by the part (question 5). Here it
+stands last, and is returned only where no other cause holds: for a scale from a count that does not
+fit (Numbers Chi 12 says it always fits), a second scale of zero (Apt 3), an object with no point
+(Box 3). No input causes it, so no case can; the cases owe instead that no operation returns it.
+
+**Numbers' refusals.** `length_range` and `child_step_range` (Dbl 4, Box 7), `ratio_range` (Bak 3)
+and Numbers' own `working_fault` are handed on whole, under the part Numbers and their own names, so
+a caller tells a fault in Numbers from one here by the part alone. `unrounded_range` is met by the
+walk and answered by its fallback (Wlk 2), never handed on. Any other refusal of Numbers would mean
+that shape work had asked wrongly, `not_finite` among them: that is shape work's `working_fault`.
+
+### 3.12 The two causes (N3; decision 14b)
+
+Ruled 2026-12-10: the two causes are shape work's, ruled with this brief and built at step 7
+(questions 11 and 12). Everything below is proposed. Cau 5 and Cau 6 are this part's lines of the
+one list of eleven that the brief writers draft, so a neighbour's brief must give each pair the
+same answer. The list is kept with Numbers.
+
+- **Cau 1.** A cause names the question that asked Numbers for one rounding, and one rounding
+  carries one cause. Two causes compete only where both could describe that one rounding. Where two
+  parts each round, one after the other, there are two roundings, each with its own cause and its
+  own loss, and neither wins.
+- **Cau 2.** `outer_box` is the rounding of one edge of an outer box onto the grid the box is
+  wanted in: down for a low edge, up for a high one (Box 2). Nothing else carries it.
+- **Cau 3.** `bake` is the rounding of a number that a baking of shape work hands back: a flattened
+  point or corner (Bak 2) and a joined offset (Bak 3), to nearest, and a widest gap, up (Bak 9).
+- **Cau 4.** Two roundings near these carry neither. A point placed for a caller (Wlk 4) carries
+  the cause the caller names, which is `parent_grid` for a place that is worked out and never
+  stored (Placement Nst 3). A six taken from a matrix is rounded by its caller (Apt 5), under the
+  cause its brief names.
+- **Cau 5.** `outer_box` against each of the other ten.
+  - `typed`: they never meet. A typed size is rounded when it is typed; the box is worked from the
+    stored count.
+  - `scale`: `outer_box` wins. The ratios are worked inside the walk, where nothing is rounded for
+    their sake.
+  - `parent_grid`: `outer_box` wins. An edge is also a place on the parent's grid, but that name is
+    left to placed points.
+  - `working_limit`: it keeps the middle rounding of a fallback, as ruled; `outer_box` has the
+    rounding at the top. They are never one rounding.
+  - `formula` and `shown`: they never meet. Those two round a value, and no edge is one.
+  - `bake`: they never meet. A baking hands back no box, and a baked thing's box is worked after,
+    from its new whole numbers.
+  - `line_place`: they never meet. An inline object's box is worked, with `outer_box`, before the
+    engine is asked; the engine then sets its place in the line, with `line_place`.
+  - `room_size`: two roundings by two parts, and neither wins. Shape work rounds the edge onto the
+    grid of the holder it was asked for, with `outer_box`. Only if that is the child grid does
+    placement work round the whole number again, to units, with `room_size` (Placement Clr 2). An
+    edge on the unit grid is never rounded twice. Worked: an object 1 child step wide, first ratio
+    -1/2, first offset 1,500 child steps. Its low edge is at -1/2 of its own: -1, lost -1/2 of a
+    child step, `outer_box`, so the edge is 1,499. For a frame at offset 0 it is then taken down
+    to units: 1, lost -499/1,000 of a unit, `room_size`.
+  - `grid_move`: they never meet. `grid_move` restates stored numbers and no box is stored. A moved
+    object's box is worked after the move.
+- **Cau 6.** `bake` against each of the other ten.
+  - `typed`: they never meet. A typed angle or scale is rounded as `typed`; a baking starts from
+    what is then stored.
+  - `scale`: `bake` wins where a baking works a ratio into a stored number. `scale` is left to a
+    size or an offset scaled with no baking.
+  - `parent_grid`: `bake` wins. The place is the same, but a baked one is stored.
+  - `working_limit`: as in Cau 5. It keeps the middle rounding, and the report shows both.
+  - `formula` and `shown`: they never meet. A baking takes no value.
+  - `outer_box`: they never meet, as in Cau 5.
+  - `line_place`: two roundings, and neither wins. A glyph's place in its line was rounded by the
+    engine; if text is ever baked into outlines (Bak 7), each point is rounded with `bake`.
+  - `room_size`: they never meet. A room is put into a question and never stored.
+  - `grid_move`: what is worked into the number decides. If a level is worked into it, whatever its
+    ratios, turn, skew and offsets, it is `bake`, and a change of grid on the way is part of that
+    one rounding (N7: a scale and a change of grid are one, never two). If a stored number is
+    restated on the other grid and no level is worked into it, it is `grid_move`, and placement
+    work asks for it (Placement Grd 3). One number never takes both. Worked: 1,500 child steps
+    restated in units are 2, lost +1/2, `grid_move`. The same 1,500 flattened through a level with
+    the ratio 1/3 onto the unit grid is exactly 1/2: 1, lost +1/2, `bake`.
 
 ## 4. The four questions (A6), and the author (A7)
 
 1. **What goes in the journal?** Nothing: shape work writes no record. A box, a matrix and an
    unrounded six are rebuildable answers (T7). A baking's whole numbers reach a record only inside
-   the change that carries them, with the earlier values beside them (T6); its report is whole
-   numbers, fractions and fixed names a record may keep as they stand.
-2. **Where does it round?** Nowhere itself. It asks Numbers, in three places: a box edge, down or
+   the change that carries them, with the earlier values beside them (T6). Its report is handed
+   over as whole numbers, fractions and fixed names; the answer lists it, and no record keeps it
+   (the Record brief's decision 14c, proposed).
+2. **Where does it round?** Nowhere itself. It asks Numbers, in four places: a box edge, down or
    up, cause `outer_box` (Box 2); a placed or baked point, nearest, with the cause `bake` when
-   baking and the caller's cause otherwise (Wlk 4, Bak 1); and a widest gap, up (Bak 9). The
-   caller of Apt 4 rounds the unrounded six.
+   baking and the caller's cause otherwise (Wlk 4, Bak 1); a widest gap, up, cause `bake` (Bak 9);
+   and, on an upright chain whose working does not fit, the middle rounding of the fallback, cause
+   `working_limit` (Wlk 2). The caller of Apt 4 rounds the unrounded six.
 3. **What shows before it settles?** Nothing of its own: every operation finishes at once. A turn
    in progress is the window's, in free doubles, and stores nothing (T4). The window's quick
    answer may differ from the settled box by a hair, since its sine is not this one (gap 15); the
    settled box replaces it (P3).
 4. **What does its cache depend on?** It has none. A caller's kept box depends on exactly: the
    object's own geometry (size, points and kinds, corner radius, crop); for a group, the same for
-   every member at every depth, with each member's six; every six and both grids of every level
-   of the chain; and the program's version, because Wlk 3's formula, the curve workings and the
-   arc tangent's method are fixed methods that a later version may change by ruling. Not the
-   camera, the selection, the page's other objects or the order of work.
+   every member at every depth, with each member's six; for a child page, its setting to cut off
+   and, where it does not, the same for everything it holds (Box 8); every six and both grids of
+   every level of the chain; and the program's version, because Wlk 3's formula, the curve
+   workings and the arc tangent's method are fixed methods that a later version may change by
+   ruling. Not the camera, the selection, the page's other objects or the order of work.
 
 **A7 applies in part.** The author never calls this part, but sees two of its answers at once:
 the box of a turned thing, and what a dissolving did. The session is the Document brief's, taken
-on from its step 7. Group [10] on page [3] has offsets 2,880,000 and 2,880,000; it holds frame [4]
+on from its step 7. Group [12] on page [3] has offsets 2,880,000 and 2,880,000; it holds frame [4]
 at 0 and 0, 14,400,000 by 7,200,000, and placement [9] at 0 and 8,640,000, ratios 1/2 and 1/2, crop
 left 7,315,200, top 0, 14,630,400 by 14,630,400.
 
@@ -780,14 +1147,21 @@ left 7,315,200, top 0, 14,630,400 by 14,630,400.
    nanodegrees; its offsets walk to the local distance -2,236,196.549685779 and
    8,345,599.13913755, rounded to -2,236,197 and 8,345,599, lost -483,521,213/1,073,741,824 and
    -149,397,807/1,073,741,824, so with the group's offsets as origin they are 643,803 and
-   11,225,599. The report names those two losses. The picture now sits up to half a unit from
-   where it was: its box is 2,283,460, 12,172,255, 11,242,714, 21,131,510, the high first edge
-   one unit lower.
+   11,225,599. The report names those two losses, each with the cause `bake`, and shape work keeps
+   neither. The picture now sits up to half a unit from where it was: its box is 2,283,460,
+   12,172,255, 11,242,714, 21,131,510, the high first edge one unit lower.
 3. **Undoes.** Sees the group back. The earlier sixes come back from the record (T6); nothing is
    multiplied back, and the picture's box is again the one of step 1.
 4. **Stretches a group to ratios 2/1 and 1/1, turns a member 15 degrees, and dissolves it.** Sees a
-   refusal that names the group: the join is not exact (`join_not_exact`, decision 10). Had the
-   member been a plain frame, or turned a quarter turn, it would have dissolved.
+   refusal that names the member: its six does not join its group's exactly (`join_not_exact`, from
+   shape work; decision 10). Nothing changes. Had the member been a plain frame, or turned a quarter
+   turn, it would have dissolved. From step 12 such a join is to
+   be rounded, not refused (decision 10).
+5. **On another page, sets a drawing to cut off what passes its edge.** The drawing is the child
+   page of Box 8, 40 mm wide on the page, with a rectangle that runs 10 mm past its right edge. Sees
+   the part past the edge go, and the drawing's selection box shrink by those 10 mm: its box was
+   2,880,000, 14,400,000, 10,080,000, 17,280,000 and is 2,880,000, 14,400,000, 8,640,000,
+   17,280,000. The rectangle is still held, whole and where it was. Undone, all of it shows again.
 
 ## 5. The look-backs, written in (A5)
 
@@ -869,6 +1243,29 @@ true crossing of two curves (L117); a measured gap (L118, L123); a fault row for
 
 ## 6. Proofs this part owes
 
+**The exact walk, first proved here (N7, ruled; question 1).** Numbers proved the operations at
+step 1; these prove the walk. (a) Every worked sequence of Numbers Chi 13 that ends in a place,
+one to four levels, walked by Wlk 2 with a second coordinate of 0 and second ratios of 1/1: the
+result, and every loss with its level, grid and cause, in order. Those asked for down or up are
+asked as a box's edges. (b) Wlk 10 and Wlk 11. (c) The chain of 300 levels of the Numbers brief's
+section 6, from 7 child steps to 7, with one rounding. (d) 100,000 levels of whole moves, each
+with a first offset of 1: the point (0, 0) lands at 100,000 and 0, and no walk uses the machine's
+own stack (H7; row T26). That case has no timing yet. (e) 1,000 fixed-seed upright chains of one
+to four levels, checked against the case writer's own single rounding of the exact place. Each
+must fit. Placement work proves at step 9 that a document's nesting gives the right chain.
+
+**The four new roundings (question 12).** Every line of Org 7, for each kind of number; and, for
+1,000 fixed-seed doubles of each kind, an origin of zero against the ruled rounding (Org 6). These
+are cases of Numbers, and run in its test program.
+
+**The refusals and the causes.** Every name of 3.11 is met by a case that checks its part, its name
+and what is in the way, but for `working_fault`, which no case can cause. Every loss that any case
+meets has its cause checked, and both worked pairs of Cau 5 and Cau 6 are cases.
+
+**A child page's edge (question 9).** Box 8's worked case, under each setting, and once more with
+the child page inside a group and inside another child page. The same document then serves drawing
+(step 10) and export (step 13).
+
 **Rules that apply at step 7:** X1 to X12. Each case cites its rule and its statement here. The
 cases must fit the budgets of B3; the sine by long working is slow, and the builder brings its
 measured time (decisions 3a and 5c).
@@ -927,9 +1324,17 @@ build folder of its own inside the worktree's (B5).
   square root always down (Trg 5).
 - F7, X11: compile a fused multiply-add into the optimised build alone, by hand, so the second
   build differs from the saved bits.
-- N3: round halves toward zero in Wlk 4; add the top offset before rounding.
+- N3: round halves toward zero in Wlk 4; add the top offset before rounding; add an origin to the
+  double (Org 3); hand back a box edge under `parent_grid`, or a baked point under `grid_move`.
+- N5, N7: check a rounded distance's range before its origin is added, for each kind of number
+  (Org 3, Org 4); refuse an angle's sum that passes a half turn.
 - N6: walk in doubles a point on an upright chain whose working fits. N7: round at a middle level
-  of an upright chain whose working fits.
+  of an upright chain whose working fits; round both coordinates where one does not fit; hand on
+  the last loss alone; keep the asked direction at the middle under a turn that changes the sign
+  (Wlk 11).
+- H3: use a double in a file of the exact walk (Str 7).
+- D4: leave what passes a child page's edge out of its box where it does not cut off; count it where
+  it does (Box 8).
 - T1, I7: slant the second axis; turn before the slant; swap c and b.
 - T2: give a box worked for other inputs. T3: apply a group's six to a member twice.
 - T5: round a baked point twice; drop a loss from the report; give two equal points two places;
@@ -939,7 +1344,7 @@ build folder of its own inside the worktree's (B5).
   group's box from its members' boxes.
 - I9: let (1, 2, 2, 4) through; give a mirror a second scale below zero.
 - H7, R10: hand back an infinity instead of `walk_range`, for a coordinate and for the allowance
-  (Wlk 6); refuse under the wrong name.
+  (Wlk 6); refuse under the wrong name; hand on a refusal of Numbers as shape work's own.
 
 **X10, by repetition.** 400 quarter turns of a box by Wlk 2 end at its start, the first three
 checked beside it. 1,000 boxes of 1,000 different fixed-seed objects, each worked twice with
@@ -951,10 +1356,12 @@ the second within one part in 10^12; the outward step is proved apart by Mat 3's
 **X12.** Seeds are fixed and written in the cases.
 
 **Not provable until a later part exists:** that "every machine" gives the saved bits, until a
-second machine runs them; that placement work asks for the walk and builds none of its own (step
-9); that the window's drawn points lie in the settled box (step 10); that an importer rounds the
-unrounded six in Apt 5's order and reports (step 12); Bak 4 to Bak 8; that a record keeps what T6
-asks.
+second machine runs them; that placement work asks for the walk, builds none of its own, and gets
+the place and the losses of Wlk 10 (step 9); that what passes a child page's edge is drawn, or is
+not, as its setting says (steps 10 and 13); that the window's drawn points lie in the settled box
+(step 10); that an importer rounds the unrounded six in Apt 5's order and reports (step 12); Bak 4
+to Bak 8; that a record keeps what T6 asks; that `working_fault` is never met, which rests on the
+bounds (3.11).
 
 ## 7. Left out on purpose
 
@@ -973,81 +1380,90 @@ asks.
 - **The scripts.** Every worked number came from scripts kept outside the repository, in the
   scratchpad folder `shape1`, run with `python -I` on 2026-12-10: `trig.py`, `walk2.py`,
   `curves2.py`, `draft2.py`, `draft2_curves.py`, and draft 1's `numbers.py`, `apart.py` and
-  `ellipse.py`. Python's doubles stand in for the crate's; no Rust was written or run.
+  `ellipse.py`. Python's doubles stand in for the crate's; no Rust was written or run. The numbers
+  new in draft 3 (Org 5, Org 7, Wlk 10, Wlk 11, Box 8, Cau 5, Cau 6) were worked in whole numbers
+  and fractions by `calc1.py`, `calc2.py` and `calc4.py`, and all again, in another language and
+  with no shared code, by `third.js`, in the scratchpad folder `shape3`. Draft 2's numbers are
+  unchanged and were not worked again.
 - **The bounds are tested, not proved.** 3.10 lists each. The plan owes a written bound for Wlk
   3 on both of its paths, for the allowances of Crv 3 and Crv 5, and for the arc tangent. If a
   bound needs a larger constant, an edge that lies within the allowance of a whole number may
   change by one step, and the worked allowances of Wlk 7 and Box 6 change.
 - **The sine.** The brief writer checked the angles of Trg 3 and two samples of 20,000, not all
   360,000,000,000. Decision 3(b) names the proof.
-- **The exact walk's down and up through a quarter turn.** Wlk 2 leans on the ruled Chi 12 for
-  which side a middle rounding takes when a level above turns the pair. No case of it was worked
-  here.
 - **The language.** Not checked here: that the compiler never fuses a multiply and an add unasked,
   that its square root is the IEEE one on every target, and that its cast of a large whole number
   rounds halves to even. The saved bits and Trg 5's case are the checks.
-- **The Document brief** is draft 3 and was being redrafted while this was written. Its names
-  cited here were present when checked; Crv 7 says what is assumed of its curves.
-- **Not run:** the gate, the map tool, and any check but `typos` on this file and the gaps file.
+- **The neighbours.** The Document brief's draft 4, the text seam brief's draft 2 and perhaps
+  others were being written while this was. Their statements were read as they stood, only where a
+  finding of the cross-read points. Document's decision 43 was read as first written; its statement
+  under Document Grp 6 was not yet there.
+- **The causes of the other briefs.** Cau 5 and Cau 6 were written from what those briefs say their
+  causes mean. `ROUNDING_CAUSES.md` has since set all the briefs side by side and finds one outcome
+  for every pair.
+- **Not run:** the gate, the map tool, and any check but `typos` and the line form on this file
+  and the gaps file.
 
-## 9. Changes from draft 1
+## 9. Changes from draft 2
 
-Each numbered finding of the blind read, answered: taken, in part, or not taken.
+Draft 2's answers to the blind read of draft 1 are in draft 2, as committed (71f06f3). "C" numbers
+are the cross-read's conflicts; "row", "need" and "stale" are its tables (the head says how).
 
-**The ten most harmful.**
+**The rulings of 2026-12-10.**
 
-- **3.1, 2.8. Taken.** A rounding now carries its origin (Dbl 4, Wlk 4, Box 2, Wlk 9). The upright
-  walk uses the ruled Chi 11. For a double, ruled Dbl 1 of Numbers takes no origin, so decision 2
-  asks for that change by name and gives the other choice.
-- **1.1. Taken.** Section 2 has a table of what leaves the crate and to whom.
-- **6.1. Taken.** Decision 3(b) names the proof; 3.10 and section 6 say what the saved bits do
-  not prove; Trg 1 gives the reason no value lies half way.
-- **2.6. Taken.** `matrix_range` is now 2^-255 to 2^255, with the reason and the search (decision
-  9c, Apt 2, Mat 4, Apt 8). Apt 6 claims its samples only.
-- **3.2, 3.3, 3.4. Taken.** The head and section 2 say what is ruled. Decision 1(a) says it
-  changes a ruled rule and gives withdrawal as the other choice. Wlk 2 follows N7's bound.
-- **1.9, 2.4. Taken.** Crv 3, Crv 5 and Crv 6 give formulas, orders and allowances; Crv 4 states
-  each degenerate result.
-- **3.11. Taken.** Bak 3 has a third exact case and a wider second; decision 10's cost is
-  restated.
-- **2.2. Taken.** Box 5 and decision 7.
-- **2.5, 1.7. Taken.** Apt 8's cases are clear of the bound, and Trg 6 says what the bound
-  decides. Flat is judged on t, so the second scale is never zero (decision 9b); Apt 5 gives the
-  order of the caller's roundings.
-- **6.3, 1.2. Taken.** Section 6 lists the saved bits in full; Str 1 allows a double's bits and
-  the finite test, and Str 2 bars the remainder.
+- **Question 1** (C1, row T14, need 38). The exact walk is shape work's, built and first proved at
+  step 7, and placement work calls it. Decision 1(a) is ruled; 1(c) and Str 7 keep it apart from the
+  doubles; Wlk 1, Wlk 2 and Wlk 4 say it; Wlk 10 is the point through both callers; Wlk 11 and
+  section 6 are the proofs that came with it. The refusal `chain_is_upright` is gone.
+- **Question 5** (C3, row T16). `working_fault`, in 3.11.
+- **Question 6** (C8, row T17). A refusal carries part, name, what is in the way and one sentence:
+  decision 14(d) and 3.11. Box 1 takes each thing's identity, so a refusal can name it.
+- **Question 9** (C30, row T21, need 25). Decision 8(d) and Box 8: the box under each setting.
+- **Question 11** (C37, row T15). Cau 1 to Cau 6: each of the two causes against the other ten.
+- **Question 12** (C2, row T28, need 23). The four ruled roundings stay as they are; four that take
+  an origin stand beside them: decision 2, Dbl 4 and Org 1 to Org 7. Draft 2's request to change
+  ruled Numbers Dbl 1 is withdrawn. Its list also settles decision 10: the rounding of a double to a
+  ratio is step 12's (need 24).
+- **Questions 2, 3, 4, 7, 8 and 10** ask nothing of this part.
 
-**Section 1.** 1.3 taken (decision 6; Dbl 1, Dbl 2). 1.4 taken (Wlk 3 steps 5 and 7; Wlk 6). 1.5
-taken (Wlk 3 step 4; Crv 3; Apt 3; Str 4). 1.6 taken (the head; Box 1). 1.8 taken by removal:
-no exact comparison is left. 1.10 taken (Box 3). 1.11 taken (Trg 6). 1.12 taken (Bak 9). 1.13
-taken (Bak 3). 1.14 taken (Str 5).
+**The cross-read's other items.**
 
-**Section 2.** 2.1 taken: the allowance is tested too (Wlk 6), with its worked result. 2.3 taken
-(Box 3). 2.7 taken (Apt 6). 2.9 taken (Box 4). 2.10 needed nothing.
+- **C7, row T27, need 28.** Decision 10 and Bak 3: a dissolved group's new sixes are supplied in
+  three exact cases and refused otherwise until step 12.
+- **C15.** Section 2, Dor 6: the door's published line gains `shape-work`.
+- **C19, need 26.** Decision 11(a) and Bak 9: what is handed over, in what form, and that no record
+  keeps it.
+- **C31.** The head's rule for citing another brief, and its brief's name on each such citation.
+- **C32, need 29.** Decision 16(b) and Crv 7: what has no box until step 12, and the two assumed
+  answers about arcs and splines.
+- **C39.** Section 2: what the door gains at step 7.
+- **C40, part (f).** Decision 15: "level" and "upright" are ruled with this brief; "origin" joins
+  them.
+- **Need 27.** Bak 7: the door is proposed as the part that asks for a letter's outline.
+- **Row T26.** Section 6: the depths the walk is tested to, now that the walk is here.
+- **Stale 17.** The arc object is gone from Crv 7, 3.11 and decision 16(b).
+- **Stale 18.** The session's group is [12].
 
-**Section 3.** 3.5 taken (decision 14b quotes the ruled way). 3.6, 3.18 taken: curves are worked
-in doubles on every chain, said as a cost (decision 16a), and the gaps file's words for T7 are
-narrowed. 3.7 taken (gap 11's words for T5). 3.8 taken (Mat 5, Apt 9). 3.9 taken (Words; decision
-15). 3.10 taken (decision 7; Wlk 5). 3.12 taken (Box 4). 3.13 taken (X6's N6 fault). 3.14 taken
-(question 4; L108's line; gap 4). 3.15 taken (decision 11b). 3.16 taken (`entry_not_finite`).
-3.17 taken: the minus-zero fault is under F3, and the T6 fault is gone (Bak 1 says a baking
-changes nothing it was handed). 3.19 taken (gap 7). 3.20 taken (the gaps file's smaller points).
+**Not settled here, and why.**
 
-**Sections 4 and 5.** 4.4 taken: all five figures are worked again and their samples named
-(Wlk 5, Wlk 7, decision 7, Apt 6). 4.5 taken (the table of samples; Trg 3's count is now 15,528).
-5.3 taken (Wlk 5's two paths). 5.4 taken (Wlk 6). 5.5 taken in part: the curve allowances are now
-here and sampled; none is proved. 5.6 taken (Box 4, Box 5).
+- **C31, the general rule.** A line in the rules for brief writers is the lead's.
+- **Need 24.** No brief yet owns the rounding of a double to a ratio; by the ruling the importers'
+  brief will.
 
-**Section 6.** 6.2 taken (Trg 5). 6.4 taken (decision 5b; X6). 6.5 taken (X10 compares both
-scales). 6.6 taken (3.10; decision 7's third cost). 6.7 taken (X10). 6.8 taken (X6).
+**Also changed.** Wlk 2 now says that a coordinate that does not fit is rounded alone, and in what
+order losses are handed on, since two callers cannot otherwise be compared. Labels are kept where
+the meaning is unchanged; Str 7, Org 1 to Org 7, Wlk 10, Wlk 11 and Cau 1 to Cau 6 are new.
 
-**Section 7.** 7.1 taken. 7.2 taken: the six are now in section 2, and the number 2 holds a new
-decision. 7.3 to 7.5, 7.7 to 7.11, 7.14 taken: parts are lettered and costs filled. 7.6 taken.
-7.12 taken: the decision and Bak 8 promise the same thing, and waiting is its other choice. 7.13
-taken. 7.15 taken. 7.16 taken pair by pair, through the findings above. **In part:** decisions
-9(a) and (d) and 14(c) still offer no other choice, as none was found worth his time.
+**After the second cross-read** (`docs/reviews/BRIEFS_SECOND_CROSS_READ.md`; F numbers are its
+failures). New: Dor 1 to Dor 6, in section 2.
 
-**Also changed.** The triage's three differences are now decisions with both answers: the
-tangent (4a), where a chain turns to doubles (1b), and X11's timing (5c). Document draft 3's
-curves are taken in (decision 16; Crv 7). The corrected card 6 gives Bak 7 its one old test.
-The numbers of draft 1's decisions are kept, but for 2, which is new, and 16, which is added.
+- F1: section 2 states what the door gains at step 7: a read of a box, two bakings, their written
+  forms and lines, one cause and the value `shape-work`. The words "the requests are the door's
+  brief to state" are struck.
+- F3: Dor 1 points to the host brief's decision 17 for whether a script may read a box.
+- F4: decision 11(a), Bak 9 and section 4 cite Record's decision 14(c), proposed. C19, C15 and C39
+  leave the list of what is not settled.
+- F13: Wlk 4 and Bak 9, who is handed the allowance.
+- Question 9: decision 8(d) and Box 8 say that storing the setting follows from the ruling.
+- Causes: Cau 5 and Cau 6 already say "never meet"; nothing changes.
+- Old words: Bak 7 and need 27, on the door; section 8, on the neighbours' causes.

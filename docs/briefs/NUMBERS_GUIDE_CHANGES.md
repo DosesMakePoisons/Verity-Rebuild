@@ -139,6 +139,12 @@ lines for section 2, five touch a ruled rule's wording: flip (N6), working value
 position in place of point (N7), never refused (N5, and false after ruling C16 as it is
 worded), and exact (N3, N4). They are in `docs/reviews/NUMBERS_WORD_READ.md`.
 
+**19. Shape work's row in section 9.** The owner ruled on 2026-12-10 that shape work builds
+the exact walk through nested levels, which is whole-number work. Its row says "Strict
+doubles" alone, and leaves the walk out of what it holds. Proposed: add "the exact walk
+through nested levels" to what it holds, and "Strict doubles; whole for the walk" to its
+numbers.
+
 ## Not drafted here
 
 These also wait on the owner, or on another part's brief. No wording is offered for them.

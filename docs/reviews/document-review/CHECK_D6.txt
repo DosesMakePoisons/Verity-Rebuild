@@ -1,0 +1,17 @@
+D6 finding check: CONFIRMED.
+
+Brief: 4.13 "A finding carries the part, its name, the things the last column says, and the one
+sentence of 4.15". 35(a): "The first three stay fields a script can act on" ... "The four things
+go with a broken state and a refused answer too." Required on each finding, not on a report.
+
+Public routes tried (all fail): Broken::part() E0599; Finding::part() E0599; field Finding.part
+E0609; Display for Finding E0277; ReplayError::part() E0599. Document::open on an empty snapshot
+gives 3 findings; their Debug, name and sentence never contain "document". Control:
+Refusal::DoesNotFit.part() == "document".
+
+Cases: review-repro/document/examples/finding_part.rs (reviewer);
+check-repro/d6/examples/compile_probe.rs and runtime_probe.rs (checker).
+Where (this packet): validation.rs:43-51 (Finding: kind, things), validation.rs:196-246
+(impl Broken: name, sentence only), replay.rs:30-36 (ReplayError), refusal.rs:61-64
+(Refusal::part). The reviewer's lines 176-182, 328-378 and refusal.rs:178-181 do not match.
+Plan disagrees with brief: candidate/docs/plans/DOCUMENT_PLAN.md:34.

@@ -1,390 +1,289 @@
 # The door: the brief for step 4
 
-**Draft 2, 2026-12-10. Proposed; not ruled.** The owner asked on 2026-12-10 whether everything that
-can run beside step 1 is running, while Numbers waits for its review. Step 4 of the build order is
-the door, the command-line tool and a very small XHTML writer; the program is begun there too. Draft
-1 was read blind (`docs/reviews/DOOR_BRIEF_BLIND_READ.md`), and this draft answers every finding of
-that read, so that the brief is ready for a second opinion from the other model family (W4) and then
-for his ruling when its turn comes. Whatever the guide has not already ruled is **proposed** here.
-Section 10 lists the changes, one line to a finding.
+**Draft 3, 2026-12-10. Proposed; not ruled, except the cross-brief rulings it cites.** Step 4 of
+the build order is the door, the command-line tool and a very small XHTML writer; the program is
+begun there too. One reader took the eight unruled briefs together
+(`docs/reviews/BRIEFS_CROSS_READ.md`, "the cross-read") and found 40 places where they conflict,
+20 of them touching this brief. The owner then ruled twelve cross-brief choices on 2026-12-10
+(`docs/briefs/BRIEFS_RULING_SHEET.md`, "the sheet"). This draft applies those rulings and answers
+the cross-read. Only what is marked **ruled 2026-12-10** is ruled; all else is **proposed**. Section
+10 lists the changes.
 
 **What can be ruled from this text, and what cannot.** Every decision that is the door's own is in
 section 1, and 1.1 puts them on one page. But the door is built on Document (step 2) and Record
 (step 3), and neither brief is ruled. So this brief cannot be ruled before them, and step 4 cannot
-be planned before them. Section 2 names every unruled decision of theirs that this brief leans on,
-in words, with what changes here if he rules the other way; decisions 27, 29 and 30 here are each
-one question with the Record brief and are ruled with it. Once the three briefs are ruled, a
-planner, a case writer and a builder build from this text, from the two ruled briefs where section 2
-names them, and from two tables that the planners write and he sees before the build (decision 28).
+be planned before them. Section 2 names what this brief leans on in each. Decisions 27, 29 and 30
+are each one question with the Record brief and are ruled with it. A planner, a case writer and a
+builder then build from this text, from the two ruled briefs where section 2 names them, and from
+two tables that the planners write and he sees before the build (decision 28).
 
-**Who reads what.** Sections 1, 2 and 10 are for the owner; where a decision cites a statement of
+**Who reads what.** Sections 1, 2 and 10 are for the owner. Where a decision cites a statement of
 section 4, the statement adds detail for the builder and no new choice. Sections 3 to 9 are for the
 planner, the case writer and the builder.
 
-Rules are cited by their guide names; "standard" is `docs/CODE_STANDARD.md`. L86 to L105 are the
-look-backs in `DOOR_LOOKBACKS.md`, answered by cards 1 to 6 (`docs/lessons/LESSON_DOOR_1.md` to
-`6`), read as the seer corrected cards 3, 4 and 5 on 2026-12-10. "Gap 1" to "gap 15" are those of
-`DOOR_GUIDE_GAPS.md`; that file was written before draft 1, and where it and this brief differ this
-brief is the later text (section 10 lists the six places). "The Document brief" is
-`DOCUMENT_BRIEF.md`, draft 3, and "the Record brief" is `RECORD_BRIEF.md`, draft 1. Neither is
-ruled, and the Record brief is being revised as this is written, so its decisions are cited by
-number and said in words; its statement names (Rec 10, Add 3) may change. "The Numbers brief" is
-`NUMBERS_BRIEF.md`, every decision of which was ruled on 2026-12-10. "C16" and "C13" are rows of
-`docs/plans/NUMBERS_OPEN_POINTS.md`. "Finding 4.2", with no other name, is a finding of
-`docs/reviews/GUIDE_BLIND_READ.md`; "the triage" is
-`docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_4_7.md`, and the end of section 9 says where each of its
-nine gaps for this brief is met. "The older system" and "the newer engine" are the two old systems,
-as the cards name them.
+Rules are cited by their guide names; "standard" is `docs/CODE_STANDARD.md`. A statement or decision
+of another brief is always cited with that brief's name, since several briefs use the same labels
+(cross-read C31); one with no name is this brief's. The other briefs were being revised as this was
+written, so each is cited by subject as well as by number. L86 to L105 are the look-backs in
+`DOOR_LOOKBACKS.md`, answered by cards 1 to 6 (`docs/lessons/LESSON_DOOR_1.md` to `6`). "Gap 1" to
+"gap 15" are those of `DOOR_GUIDE_GAPS.md`; where it and this brief differ, this brief is the later
+text. A number of the cross-read's is always written with its name, "cross-read C16"; a bare "C5",
+or "guide C5", is a rule of the guide; "open point C16" is a row of
+`docs/plans/NUMBERS_OPEN_POINTS.md`. "The triage" is
+`docs/reviews/GUIDE_BLIND_READ_TRIAGE_STEPS_4_7.md`. "The older system" and "the newer engine" are
+the two old systems, as the cards name them.
 
-**Words.** These are not in guide section 2 and would go there first (H10). A **caller** is whatever
-asks the door: the window, the command-line tool, a script, a plugin, an AI. A **way in** is a part
-or an outside item that carries a caller's requests to the door: at step 4 the command-line tool,
-and from step 10 the window. A **request** is the one thing a caller hands the door, its **kind** is
-which sort of request it is, and an **answer** is what comes back. An **outcome** is which of three
-an answer is: done, nothing to do, or a refusal. A **session** is one caller's use of one document
-through the door, from making or opening it to closing it. A **state** is the document as it stands
-after one given record. A **working state** is the document as it stands inside an open grouped
-edit, before anything of it is kept. A **member** is one change inside a grouped edit, and
-its **number** is its count in the grouped edit, from 1. An **undo step** is what one undo takes
-back: one change, or one grouped edit; R7 calls it a step. A **written form** is a request spelled
-out in characters, and a **field** is one named piece of a written form. The **counter** is
-Document's count of the identities it has handed out (the Document brief's decision 1). "For real"
-is the opposite of "as a trial run".
+**Words.** These are not in guide section 2 and would go there first (H10).
 
-Five words are the Document and Record briefs' own, proposed there, and are used here as those
-briefs use them. A **write** is one thing a change did to what is stored, with the earlier values
-and the new. The **roll** is the save's list of actors. A **finding** is one thing Record found
-wrong in a save file as it opened it. An undo step is **in force** when it has not been undone, or
-has been redone since. A **word is owed** when Record has a new finding and will add nothing to the
-file until its caller says "go on".
+| Word | Meaning here |
+|---|---|
+| Caller | Whatever asks the door: the window, the tool, a script, a plugin, an AI |
+| Way in | A part or outside item that carries a caller's requests to the door |
+| Request; its kind | The one thing a caller hands the door; which sort it is |
+| Answer; its outcome | What comes back; done, nothing to do, or a refusal |
+| Session | One caller's use of one document, from making or opening it to closing it |
+| State | The document as it stands after one given record |
+| Working state | The document inside an open grouped edit, before anything of it is kept |
+| Member; its number | One change inside a grouped edit; its count in it, from 1 |
+| Undo step | What one undo takes back: one change or one grouped edit (R7's "step") |
+| Written form | A request spelled out in characters. A **field** is one named piece of it |
+| Written read | A read spelled out: one question about a document (decision 2c) |
+| Fixed line | One line of an answer spelled out for a program |
+| Counter | The count of the identities handed out: Record's, and handed to Document (Record Rec 11) |
+| For real | The opposite of "as a trial run" |
 
-Four words carry one sense each here. *Part* is one of Verity's parts and nothing else; a piece of a
-written form is a field. *Step* alone is a step of the build order; what an undo takes back is
-always written "undo step", and the walk in section 5 has items. *Place* is a place in an order or
-in a paragraph, as the Document brief has it; a member has a number, not a place. *State* has the
-sense above only; what the Document brief calls a broken state is here "what Document's check finds
-broken".
+Five words are the Document and Record briefs' own and are used as they use them. A **write** is one
+thing a change did to what is stored, with the earlier values and the new. The **roll** is the
+save's list of actors. A **finding** is one thing Record found wrong in a save file, and nothing
+else here: what Document's check finds is a **broken state**. An undo step is **in force** when it
+has not been undone, or has been redone since. A **word is owed** when Record has a new finding and
+will add nothing to the file until its caller says "go on".
+
+Four words carry one sense each. *Part* is one of Verity's parts. *Step* alone is a step of the
+build order; what an undo takes back is always "undo step". *Place* is a place in an order or in a
+paragraph. *Identity* alone is a thing's number; an actor's is always "an identity on the roll", and
+a project's is always "the project's identity".
 
 ## 1. Decisions for the owner
 
-Every item is **proposed**. Each gives the recommended answer, the reason, the cost and the other
-choice, so that no other file is needed to rule. A decision in lettered parts may be ruled part by
-part. All hold up step 4 unless the item names another step. Draft 1's numbers are kept, so its
-blind read can still be followed; decisions 24 to 31 are new. The one-page table and the notes on
-how to rule are in 1.1, after the list.
+Every item is **proposed** unless it says **ruled 2026-12-10**. Each gives the recommended answer,
+the reason, the cost and the other choice, so that no other file is needed to rule. A decision in
+lettered parts may be ruled part by part. All hold up step 4 unless the item names another step.
+Earlier numbers are kept; 2(c), 9(e), 32 and 33 are new in this draft.
 
-1. **Rule G2, with two checks (gap 1).** G2 is the rule the door exists to keep, and it is only
-   proposed. Recommended: rule it, and add: "A caller reaches a document that can be changed only by
-   a request to the door, and the door lends a document out only to be read. One request asked
-   through two ways in gives the same answer and adds the same record." "The same record" means the
-   same writes, actor, time handed in and names worked from; its number and its seal follow from the
-   journal it joins, so two save files made alike through two ways in are equal byte for byte. Draft
-   1's sentence began "Only the door holds a document that can be changed"; under the Record brief
-   it is Record that holds it (decision 27), so the sentence now says what a caller can reach, which
-   is true whichever part holds it. Reason: H8 checks which crate uses which, and would pass a door
-   with a second path of its own. The newer engine held its one way in by a scan of its code (L86,
-   L104). Cost: one scan of the door's public items (Rea 4) and one walk of every kind by two ways
-   in (section 7), kept for good. Other choice: leave G2 as it stands, with H8 its only check. Cost:
-   a second path passes the gate; the older system had five (L86).
-2. **What a request is (gap 2).** Two parts.
+1. **Rule G2, with two checks (gap 1).** Recommended: rule it, and add: "A caller reaches a document
+   that can be changed only by a request to the door, and the door lends a document out only to be
+   read. One request asked through two ways in gives the same answer and adds the same record." "The
+   same record" means the same writes, actor, time handed in and names worked from; so two save
+   files made alike through two ways in are equal byte for byte. Reason: H8 checks which crate uses
+   which, and would pass a door with a second path of its own; the older system had five (L86).
+   Cost: one scan of the door's public items (Rea 4) and one walk of every kind by two ways in
+   (section 7). Other choice: H8 its only check. Cost: a second path passes the gate.
+2. **What a request is, and how it is spelled (gap 2).** Three parts.
    - (a) *One typed value, described once, in the door.* A change inside it is Document's own
-     change, carried and not written out again. The door adds no written form and no saved form:
-     what is saved is a record, which is Record's. Reason: the older request lived in five forms and
-     was restated in full twelve times; ten ledger rows came from two forms disagreeing (L88). Other
-     choice: each way in describes its own. Cost: those faults.
-   - (b) *How the one written form is made.* At step 4 a request has exactly one written form, the
-     command-line tool's, and it lives in the tool's crate. It is made from one table of data: each
-     kind's name and, for each field, its name and its kind of value. One reader reads any line
-     against the table and one writer writes any. Beside them each kind has one hand-written pair,
-     which builds the typed request from the named values and takes it apart again. A walk over
-     every kind, each way (Cli 4), holds every pair to the table. Cost: each kind is stated in the
-     table and again in its pair, and every new kind of change touches both in the same commit.
-     Other choices: a macro of our own that makes both from one statement, which needs a ruling
-     (standard, section 5) and hides code from the reader and from the maps; or outside code that
-     reads and writes typed values, which needs a ruling too (H14).
-3. **Every request that adds a record names the state it was made against (gap 3).** A change, an
-   undo, a redo, the opening of a grouped edit, adding or renaming an actor, and the word to go on
-   (decision 16) each name a state. If the document is not at that state the request is refused as
-   out of date, and nothing changes. Every answer names the state the document is then at. Reason:
-   the older system refused a stale change everywhere, and its faults came where one path forgot to
-   (P8-586, a splice that landed in the middle of a word); the newer engine left the check to each
-   window request, two of its stale refusals had no test, and the one cause came out in five
-   different sentences (L90, L91). Cost: a caller must read before it changes, and a change made a
-   moment too late is refused, not merged. Other choices: (b) a request may name a state; cost: the
-   careless caller overwrites. (c) None does; cost: every caller does. What the command-line tool
-   asks of its own caller is decision 14(c).
-4. **Three outcomes, and "nothing to do" (gap 2).** An answer is *done*, *nothing to do*, or
-   a *refusal*; the table in 4.1 says which each kind can have. A request that would leave the
-   document as it is makes no record, spends no undo step and moves no state, and its answer says so
-   in words that differ from done. "Nothing" is judged in two places and nowhere else. Document
-   judges one change (its Gen 2). Record judges the closing of a grouped edit: it is nothing to do
-   when the members' writes, joined as Record joins them, leave none, so a grouped edit whose
-   members cancel out makes no record. The door never compares two documents to find out. Reason:
-   the older system once showed such a request as applied and lost a second click (P8-225), once
-   spent a record on a move from 0 to minus 0 (P8-199), and once wrote an empty record after which
-   the save never opened again (P8-580); the newer engine spends a record and an undo step on every
-   one (L92). Cost: whether members that cancel out leave a write is Record's rule for joining
-   writes, so a case for it is written from the Record brief. Other choice: refuse a request that
-   does nothing. Cost: a caller that sets a value twice must treat a refusal as success.
+     change, carried and not written out again. What is saved is a record, which is Record's.
+     Reason: the older request lived in five forms and was restated twelve times; ten ledger rows
+     came from two forms disagreeing (L88). Other choice: each way in describes its own. Cost: those
+     faults.
+   - (b) *The written form and the answer lines are the door's. **Ruled 2026-12-10** (the sheet,
+     question 7; cross-read C16, T22):* "The door owns the written form of a request and the answer
+     lines a script and the tool both rely on. The tool owns shell quoting, help, colour and how a
+     terminal is laid out." So the table of written forms, its one reader, its one writer and the
+     fixed lines of an answer live in the door's crate; 4.13 says exactly where the line falls.
+     *Proposed, as how it is made:* one table of data gives each kind's name and, for each field,
+     its name and its kind of value. One reader reads any request against it and one writer writes
+     any. Beside them each kind has one hand-written pair, which builds the typed request from the
+     named values and takes it apart again, and a walk holds every pair to the table (Cli 4). Cost:
+     each kind is stated in the table and again in its pair. Other choices: a macro of our own,
+     which needs a ruling and hides code from the reader and the maps; or outside code (H14).
+   - (c) *A read has a written form too (cross-read C17).* The typed door has one read of the
+     document, which lends it whole (decision 11a). A script cannot be lent a document, so the
+     door's crate also holds a closed list of written reads (Wfm 3), each worked on what a read
+     lends and answered in fixed lines. Reason: without it the script host writes a second table.
+     Cost: some of Document's questions are named a second time, as words. Other choice: changes
+     alone are written. Cost: a script changes a document it cannot read.
+3. **Every request that adds a record names the state it was made against (gap 3).** If the document
+   is not at that state the request is refused as out of date, and nothing changes. Every answer
+   names the state the document is then at. Reason: the older system's faults came where one path
+   forgot to check (P8-586, a splice that landed in the middle of a word); in the newer engine the
+   one cause came out in five different sentences (L90, L91). Cost: a caller must read before it
+   changes, and a change made a moment too late is refused, not merged. Other choices: a request
+   may name a state; cost: the careless caller overwrites. Or none does; cost: every caller does.
+   What the tool asks of its own caller is decision 14(c).
+4. **Three outcomes, and "nothing to do" (gap 2).** An answer is *done*, *nothing to do*, or a
+   *refusal* (4.1). A request that would leave the document as it is makes no record, spends no undo
+   step and moves no state, and its answer says so. Document judges one change (Document's Gen 2).
+   Record judges the closing of a grouped edit: it is nothing to do when the members' writes leave
+   none, or leave every thing as it stood (Record's Add 3). The door never compares two documents.
+   Reason: the older system once showed such a request as applied and lost a second click (P8-225),
+   and once wrote an empty record after which the save never opened again (P8-580). Other choice:
+   refuse it. Cost: a caller that sets a value twice must treat a refusal as success.
 5. **What a trial run promises (gap 4).** A trial run does everything the real request would do, by
-   the same operation of Document and the same judgement of Record, and keeps nothing: the document,
-   the counter, the journal, the state and every byte of the save file are exactly as before. Asked
-   next at the same state, by the same actor, the real request gives the same answer, field for
-   field, the identities it makes included; two fields differ, the one that says it was a trial and
-   the state named (Tri 4). A trial may be of one change, of an undo or a redo, or of a whole
-   grouped edit (C5, V6). It does not foretell the disk, and its answer never says "saved". Reason:
-   the older trial once answered from its first checks alone and previewed seven built cases as
-   accepted that the real change refused (P8-576); it reported no identities and never judged the
-   saving layer (L93, L94). Cost: a trial costs what the change costs, and the door keeps the
-   document from before, which is cheap only if the Document brief's Gen 13 is ruled as written. It
-   also asks of Record a judgement that adds nothing (need 5 of Record, in section 2), which the
-   Record brief's draft 1 does not yet offer. Other choice: separate, cheaper code that foretells.
-   Cost: that fault, by construction.
+   the same operation of Document and the same judgement of Record, and keeps nothing. Asked next at
+   the same state, by the same actor, the real request gives the same answer, field for field, the
+   identities it makes included; Tri 4 names the fields that differ. A trial may be of one change,
+   of an undo or a redo, or of a whole grouped edit (guide C5, V6). It does not foretell the disk.
+   Reason: the older trial previewed seven built cases as accepted that the real change refused
+   (P8-576). Cost: a trial costs what the change costs, and the door keeps the document from before,
+   which Document's Gen 13 makes cheap. Other choice: separate, cheaper code. Cost: that fault.
 6. **A grouped edit is all or nothing (gap 5).** It is opened, takes members, and is closed or
-   abandoned. Members are worked on a working state that only the opener can read. Nothing reaches
-   the journal while it is open. The first refused member ends it, and nothing of it is kept.
-   Closing keeps every member as one undo step. A grouped edit does not hold another, and a document
-   has at most one open. If the session ends first, it is abandoned. Reason: C9 and V6 already ask
-   exactly this of a script and of an outside change. Seventeen acts of the older window were
-   several requests each, and a refusal left the earlier ones standing (L96); its importers kept the
-   first part of a refused import as one undo step and once answered as if it were whole (P8-602).
-   Cost: an importer cannot drop one refused item and go on; section 8 says what step 12 would ask
-   for instead. Other choice: a refusal leaves the grouped edit open and closing keeps what was
-   taken. Cost: a half-made undo step is one forgotten check away, and "never half-made" can no
-   longer be tested against every kind (X8).
-7. **Undo and redo are requests to the door (gap 6). Not a choice of its own: it follows from
-   decision 1.** The door passes each to Record and adds three things: the state check, the actor,
-   and the refusal of either while a grouped edit is open. An undo names the undo step it takes
-   back, and a redo names the undo step it brings back (Und 2). Reason: section 9 lets the window
-   and the tool use only the door, and letting them use Record for undo is the second way in that
-   decision 1 rules out. The older system once let an undo into an open group, and the save never
+   abandoned. Only the opener can read its working state. The first refused member ends it, and
+   nothing of it is kept. Closing keeps every member as one undo step. A grouped edit does not hold
+   another, and a document has at most one open. Reason: guide C9 and V6 ask exactly this. Seventeen
+   acts of the older window were several requests each, and a refusal left the earlier ones standing
+   (L96); its importers kept the first part of a refused import (P8-602). Cost: an importer cannot
+   drop one refused item and go on; section 8 says what step 12 would ask for. Other choice: a
+   refusal leaves it open and closing keeps what was taken. Cost: a half-made undo step is one
+   forgotten check away.
+7. **Undo and redo are requests to the door (gap 6). It follows from decision 1.** The door passes
+   each to Record and adds three things: the state check, the actor, and the refusal of either while
+   a grouped edit is open. The older system once let an undo into an open group, and the save never
    opened again (P8-136).
 8. **Making, opening, the copies, the roll, an asset's bytes and the word to go on are requests to
-   the door (gap 6). Not a choice of its own: it follows from decision 1.** Each is a request the
-   door passes to Record, adding the state check where decision 3 names it and nothing else. What
-   Record finds on opening comes back in the opening's answer. There is no request to save at step
-   4: under the Record brief's decision 3 a request that is done is already on the disk (section 2).
-   Reason: as decision 7; the older system's paths of their own were chiefly these (L86).
-9. **The actor (gap 10; R2).** Four parts.
+   the door (gap 6). It follows from decision 1.** There is no request to save: a request that is
+   done is already on the disk (Record's decision 3).
+9. **The actor (gap 10; R2).** Five parts.
    - (a) *Stated once.* A session states its actor when it starts, or states none. Every record the
-     session adds names that actor, and no request changes it, but for (c). A session with no actor
-     may read; a request of its that would add a record is refused (`no_actor`). An actor is a
-     claim: nothing proves it before signing (V8, step 18). Reason: neither old system kept a maker
-     in any record, so an import looked like a hand edit (L62, L64, L87). Other choice: every
-     request names its actor. Cost: one more field in every request, and nothing ties the records of
-     one sitting together.
-   - (b) *Named by its entry on the roll.* This follows the Record brief's decision 12, which is not
-     ruled: the save keeps a roll of actors, each with an identity, a kind and a name, and a record
-     holds the identity. Making a project states a kind and a name, which become actor 1. A session
-     that opens a save names an identity on the roll. A further actor is entered, and a name
-     changed, by a request of its own, which adds a record like any other. Other choice: a session
-     states a kind and a name, and the door finds the entry or adds one. Cost: two actors may share
-     a name, so the door would be matching by name; and a record would be written because a session
-     said who it was. If he rules the roll out, a session states a kind and a name and nothing is
-     entered.
-   - (c) *One exception: a grouped edit may name another actor.* The opening of a grouped edit may
-     name an actor on the roll other than the session's, and the undo step it makes then names that
-     actor. Reason: V6 records an accepted outside change with "the outside program as the actor",
-     in a session a person started, and C8 records a script's results as a script's; both are
-     grouped edits (V6, C5). Without this, and with one session for change to a document (decision
-     31), step 5 could not record a script as a script. Cost: any caller can open a grouped edit in
-     another actor's name; that is no more than (a) already allows, since every actor is a claim.
-     Other choice: no exception. Cost: V6, C5 and C8 are each recorded under the person who started
-     the session.
-   - (d) *The command-line tool has no actor of its own.* A run names an actor by the option
-     `--actor` and an identity on the roll; `new` takes `--actor-kind` and `--actor-name`. With no
-     option a run can read, and anything that would add a record is refused (`no_actor`). Reason:
-     the tool cannot tell a person from a program driving it, and a default actor would need an
-     entry on the roll that nobody asked for. Cost: every run that changes carries one more word
-     that proves nothing, X13's included. Other choice, which draft 1 recommended: with no option,
-     the actor is a program named "command-line tool". Cost: under (b) the tool writes a record to
-     the roll unasked, and a person at a terminal is recorded as a program.
-
-   The kinds of actor are Record's list. Guide section 2 has five; the Record brief's decision 12
-   proposes seven, adding an importer and Verity itself, which no caller may state.
+     session adds names that actor, but for (c). A session with no actor may read; a request of its
+     that would add a record is refused (`no_actor`). An actor is a claim: nothing proves it before
+     signing (V8). Reason: neither old system kept a maker in any record (L62, L64, L87). Other
+     choice: every request names its actor. Cost: one more field everywhere, and nothing ties one
+     sitting's records together.
+   - (b) *Named by its entry on the roll* (Record's decision 12, the roll, not ruled). Making a
+     project states a kind and a name, which become actor 1. A session that opens a save names an
+     identity on the roll. A further actor is entered, and a name changed, by a request of its own,
+     which adds a record. Other choice: a session states a kind and a name and the door finds the
+     entry. Cost: two people may share a name, and a record is written because a session said who it
+     was.
+   - (c) *A grouped edit may name another actor,* one on the roll other than the session's, and its
+     undo step then names that actor. Reason: V6 and C8 record an outside program's and a script's
+     work as theirs, in a session a person started. Cost: any caller can do it; that is no more than
+     (a) allows. Other choice: none may. Cost: those are recorded under the person.
+   - (d) *The command-line tool has no actor of its own.* A run names one by `--actor`; `new` takes
+     `--actor-kind` and `--actor-name`. With neither, a run can only read. Reason: the tool cannot
+     tell a person from a program driving it. Cost: every run that changes carries one more word.
+     Other choice: the actor is a program named "command-line tool". Cost: the tool writes a record
+     to the roll unasked, and a person at a terminal is recorded as a program.
+   - (e) *An actor that is not on the roll yet (cross-read C21). Holds up step 5.* From step 5 the
+     opening of a grouped edit may name its actor by a kind and a name instead, for any kind but a
+     person. The door takes the first entry on the roll with exactly that kind and name. If there
+     is none, the actor is entered **only if the closing keeps something**: Record judges the
+     roll's record and the change's record together, then writes the one and, straight after it,
+     the other. So a script's first run that fails, its first trial, and one that changes nothing
+     leave no trace on the roll, as the host brief's Run 5, and Tri 3 here, both ask. In the
+     answer, the line `record` gives the change record; `enters` gives the actor entered before it,
+     with that record's number (the host brief's Gan 2). Reason: a person is picked by entry, since
+     two may share a name; a script is the same maker under the same name. Cost: two records for a
+     first run, of which undo takes back the second only; and one thing more asked of Record, which
+     takes it (its Rol 6). Other choice: a script is entered by a request of its own before its
+     first run. Cost: that record stands after a run that failed.
 10. **How a refusal is shown (gap 11; R10).** Two parts.
-    - (a) *Its form.* A refusal is a value with four things: the part that owns the cause; a short
-      fixed name; what is in the way; and one sentence. One cause has one name and one name has one
-      sentence, made in one place by the part that owns the cause. The door passes a lower part's
-      refusal on whole, under that part and that name, and adds only a member's number. A branch of
-      the door that no request can reach returns a refusal under one fixed name of its own,
-      `working_fault`, never a made-up answer and never another cause's name. Reason: this is the
-      form he ruled for Numbers on 2026-12-10 (the Numbers brief's Gen 4; C16, "Yes, a refusal");
-      here it is proposed for the door. The older system wrote 234 refusals by hand at its routes;
-      one cause had two sentences there and five in the newer engine; two refusals each stood for
-      every rule of another part; one gave the source file and line of a check as its cause (L90).
-      Draft 1 had three things, and asked that one name have one cause across all parts. The part is
-      added because the Document and Record briefs each have a `name_not_allowed`, and
-      `does_not_fit` is a refusal in one and a finding in the other; so a name is the only one of
-      its kind within its part, and not across them. Other choice: each way in words its own
-      refusals. Cost: the 234, and the five sentences.
-    - (b) *What a way in may add.* Every way in shows the part, the name, what is in the way and the
-      sentence, unchanged. Around them it may show only what the same answer holds: a head such as
-      "Refused:", the member's number, the state, and the words "Nothing changed", which every
-      refusal makes true (Ref 9). It never swaps in a sentence of its own and never shows the name
-      alone. Other choice: a head and nothing else, as draft 1 had it. Cost: the state and the
-      member's number, which the caller needs next, must be asked for again.
-
-    The sentences themselves are his to write; the builds use the plan's words until he does (C13).
+    - (a) *Its form. **Ruled 2026-12-10** (the sheet, questions 5 and 6; cross-read C3, C8):* "A
+      refusal carries the part, the fixed name, what is in the way, and one sentence made by the
+      owning part. The owner writes the words." The part, the name and the thing or limit in the way
+      stay as fields a script can act on, beside the sentence. A branch that no input can reach
+      returns `working_fault` **in every part**, so a caller tells a fault in Numbers from one in
+      Record by the part alone, without reading a sentence. *Proposed:* the door passes a lower
+      part's refusal on whole, and adds only a member's number (Ref 3, Ref 4). Reason: the older
+      system wrote 234 refusals by hand at its routes, and one cause had five sentences in the newer
+      engine (L90).
+    - (b) *What a way in may add.* Every way in shows all four things unchanged. Around them it may
+      show only what the same answer holds: a head such as "Refused:", the member's number, the
+      state, and the words "Nothing changed", which every refusal makes true. It never swaps in a
+      sentence of its own and never shows the name alone. Other choice: a head and nothing else.
+      Cost: the state and the member's number must be asked for again.
 11. **Reading (gap 12).** Three parts.
     - (a) *A read lends the session's whole document, as Document's own types,* to be looked at and
-      not changed, with the name of its state. The door makes no second set of types for a document.
-      Reason: the newer engine lent its project only for reading and had no stale-copy fault on the
-      ledger. The older window kept a copy of its own, and sixteen faults came from that copy
-      falling behind, fifteen ledger rows and one audit finding; a seventeenth, a ledger row that is
-      still open (P8-747), foretold the same in the native window, where the code as it stands shows
-      an empty page and not a stale one (L97 to L99; card 4 as corrected). Cost: every caller sees
-      Document's types, so a change to them reaches every caller; the map shows it (M4). Other
-      choice: the door's own reading types. Cost: a second statement of the document.
+      not changed, with the name of its state. Reason: the newer engine lent its project only for
+      reading and had no stale-copy fault; the older window kept a copy of its own, and sixteen
+      faults came from that copy falling behind (L97 to L99). Cost: a change to Document's types
+      reaches every caller; the map shows it (M4). Other choice: the door's own reading types. Cost:
+      a second statement of the document.
     - (b) *No pushed notice at step 4.* A caller learns of a change from the answer to its own
-      request, which lists what was written, or by reading again. Other choice: the door tells every
-      session. Cost: a thing with no user while a document has one session for change (decision 31).
-    - (c) *A working state has a name no state has.* A read inside an open grouped edit names three
-      things: the state the grouped edit was opened at, the grouped edit, and the count of members
-      done so far. So nothing read from a working state can be kept as if it were read from a state.
-      Reason: the older window's key for a held page needed a part for "which what-if layout is
-      active", beside the document's fingerprint and the layout's revision (card 4, L98, as
-      corrected); draft 1 gave a working state the bare name of the state it was opened at. Other
-      choice: the bare name, and a mark on the read. Cost: a cache that keys on the name alone shows
-      a trial's page for the real document.
-12. **One program, and the hand-off at the start (gaps 7 and 8; finding 5.1).** The program is the
-    one thing that runs. It makes the door, hands it to the command-line tool with the arguments,
-    and exits with the tool's result. From step 5 the door's maker takes one value, the starting
-    parts, with a named field for each part handed in: the script host at step 5, an engine at
-    step 8. The door's crate describes what it asks of a script host, since the script host may use
-    the door and not the other way round. At step 4 there is nothing to hand in, so the door's maker
-    takes nothing and the starting parts are not built. Reason: an outside item may not name an
-    engine, so the tool cannot make the door from step 8 on; and the standard forbids code "for
-    later". Cost: step 5 changes one public item of the door, its maker, and with it the program and
-    every test that makes a door; M4 points it out, and no caller changes. Other choice, which the
-    triage recommends: build the script host's side at step 4, proved by a stand-in that the door's
-    own tests supply, so that step 5 changes no public item of the door. Cost: a request to run a
-    script, a question and a stand-in with no real user for one step; and what the question holds,
-    its grants among it, waits on step 5's brief and on open rulings 8 and 15.
-13. **An outside program's way in (gap 9; finding 4.2).** Until step 15 the one channel Verity
-    offers and proves from outside the program is the command-line tool. Its commands, options,
-    written forms, fixed lines, exit results and the names in them are published from the first
-    release to a user (standard, section 9); until then a change to one needs only his word. Reason:
-    G6 rules out a server, and X13 already says "through the command-line tool". Cost: at that
-    release every spelling is frozen, and a later change to one needs a ruling on compatibility; so
-    he rules the tables of 4.11 here and the two tables of decision 28 before the build. Other
-    choices: a channel between two programs on one machine, built at step 4; cost: a second way in
-    to build and prove. Or each outside item finds its own way; cost: G2. The Record brief's
-    decision 20 says that a record another program adds to the save by the published rule is read
-    like any other, if its seal follows on from the record before and its writes fit the document,
-    since Verity cannot tell it from its own. The two stand together: the tool is the way in Verity
-    offers and proves, and such a record is a fact about a file, guarded by Record on opening.
+      request, or by reading again. Other choice: the door tells every session. Cost: a thing with
+      no user while a document has one session for change.
+    - (c) *A working state has a name no state has:* the state the grouped edit was opened at, the
+      grouped edit, and the count of members done so far. Reason: the older window's key for a held
+      page needed a part for "which what-if layout is active" (L98). Other choice: the bare name.
+      Cost: a cache that keys on it shows a trial's page for the real document.
+12. **One program, and the hand-off at the start (gaps 7 and 8).** The program makes the door, hands
+    it to the tool with the arguments, and exits with the tool's result. From step 5 the door's
+    maker takes one value, the starting parts, with a named field for each part handed in: the
+    script host at step 5, the package installer at step 6, an engine at step 8. At step 4 there is
+    nothing to hand in, so none of this is built. Reason: an outside item may not name an engine,
+    and the standard forbids code "for later". Cost: step 5 changes the door's maker, the program
+    and every test that makes a door, and no caller. Other choice: build the host's side now, proved
+    by a test double. Cost: a request with no real user for one step.
+13. **An outside program's way in (gap 9; cross-read T4).** Until step 15 the one channel Verity
+    offers and proves from outside is the command-line tool. Its commands, options, written forms,
+    fixed lines, exit results and names are published from the first release to a user; until then a
+    change needs only his word. Reason: G6 rules out a server, and X13 says "through the
+    command-line tool". Cost: every spelling freezes at that release. Other choice: a channel
+    between two programs, at step 4. Cost: a second way in to build and prove. Record's decision 20
+    (records another program adds) stands beside this: such a record is read if it joins, is made by
+    the rules, fits and breaks nothing, since Verity cannot tell it from its own.
 14. **What the command-line tool can do at step 4 (gap 13).** Eight parts.
-    - (a) *Every kind of request can be reached through the tool,* and a test fails on a kind that
-      cannot. Cli 19 says how each is reached: a kind that carries fields has exactly one written
-      form, and the kinds that open and close things are done by the run itself. Reason: the older
-      system had changes no way in could reach (P8-230, P8-500, and P8-564 with five rows like it),
-      and tests that passed on prepared data the real way in never gave (P8-595). Cost: a written
-      form for every kind of change Document offers, which is many. Other choice: a dozen named
-      commands at step 4. Cost: the rest is reached only from tests, and steps 5 and 6 each add what
-      they need by hand.
-    - (b) *One run is one session:* it makes or opens one save file, asks, and closes. No run leaves
-      a session or a grouped edit open. Other choice: a run that stays and takes requests one after
-      another. Cost: a channel between programs, which decision 13 puts off.
-    - (c) *The state is said, never assumed.* Every run that adds a record gives `--at`, with a
-      state's name or the one word `opened`, which means "whatever state this run opens, unread".
-      With neither, the run is not asked. Reason: draft 1 let a run with no state option name the
-      state it opened, which is choice (b) of decision 3 for every program that drives the tool and
-      forgets. Cost: a person types one word more; a program that passes `opened` can still
-      overwrite, but only by saying so. Other choices: no such word, so that every run gives a full
-      name, which is a record's number and its seal in 64 digits; cost: a person copies some 70
-      characters for each change. Or draft 1's silent default; cost: that.
-    - (d) *A file of written requests is run as one grouped edit,* all of it or none, and may hold
-      changes only. Other choice: each line its own request. Cost: a refused line leaves the earlier
-      ones standing (L96).
-    - (e) *A change, an undo, a redo or a file can be asked as a trial run,* by one option. Other
-      choice: no trial in the tool. Cost: C5's preview cannot be driven from the command line at
-      step 5.
-    - (f) *It prints in two forms:* words for a person, which are not published, and fixed lines for
-      a program, which are. Both come from the same answer. Other choice: one form. Cost: a program
-      reads sentences, or a person reads names.
-    - (g) *It uses no outside code* (H14). Cost: the reading of its arguments and of written forms
-      is written by hand. Other choice: an outside reader of arguments, by ruling.
-    - (h) *One request is one argument.* The whole written request is handed to the tool as one
-      argument, so the same characters serve on a command line and on a line of a file, and there is
-      one reader. Cost: a person quotes the request once for the shell, and how is the shell's
-      affair. Other choice: each field its own argument. Cost: the shell strips the quotation marks
-      a text needs, so a command line and a file are read by two readers, and Cli 4's walk covers
-      one of them.
-15. **The exit results (gap 13).** Five numbers, in Cli 16: 0 answered; 1 refused; 2 not asked,
-    because the command line or a file of requests could not be read as a request, a limit of
-    decision 21 among the causes; 3 a file could not be read, made or written; 4 the save has a new
-    finding and the word to go on is owed (decision 16). A trial run exits as the real run would.
-    Where two hold, the first met in the order of Cli 2 decides. Reason: a program driving the tool
-    (X13) must tell "your request was refused" from "your request never reached the door" from "the
-    disk failed". The old command-line program used exits 0 to 16, where 1, 3 and 6 each meant two
-    things (L100). Cost: five published numbers. Other choice: 0 and 1 only. Cost: the caller must
-    read words to tell them apart.
-16. **R9's one question when there is no window (gap 13).** Two parts. Both follow the Record
-    brief's decision 10, which is not ruled: opening writes nothing; a save with a new finding still
-    opens and can be read; and Record adds nothing to it until its caller gives one word, "go on".
-    - (a) *The word is a request of its own.* The tool never waits for a key. A run that asks only
-      to read is answered, and prints what Record found. A run that would add to the save is refused
-      by Record and exits 4, with what Record found, and nothing is written. The author answers R9's
-      question by one more run, the written request `go-on`. Reason: a tool that asks and waits
-      hangs every program that drives it. Cost: two runs to go on after damage. Other choices: an
-      option on any run that gives the word first; cost: a trial run or a read with that option
-      writes to the save. Or go on without asking; cost: against R9.
-    - (b) *The door never gives the word unasked, and at step 4 the tool does not either.* The
-      Record brief has the door give it by itself after a crash's unfinished last write. Recommended
-      here: a way in may; the door does not. At step 4 the tool does not, so a program learns that
-      its last request was lost. Step 10's brief says whether the window does. Cost: after a crash,
-      one run more. Other choice: the door gives the word itself whenever the one new finding is an
-      unfinished last write. Cost: the first request after a crash writes to the save before it is
-      judged, a trial run among them, or a trial answers otherwise than the real run.
-17. **The project map is a command of the tool (gap 12; M7).** The tool writes the project map from
-    a read, on request, to a file the caller names. The gate's map tool does not run it, and no
-    project map is saved in the repository: M2 to M5 cover the three code maps. Reason: the map tool
-    is the gate program, which uses no part; and a project map is of a project, not of the code.
-    Cost: nothing in the gate shows a project's shape but the cases of Cli 25. Other choice, which
-    draft 1 took: the map tool runs the tool. Cost: the program must be built before the gate starts
-    (M2), a project file must be kept for it, and its time counts against B3. A third: a row in
-    section 9 for the map tool. Cost: the whole core inside every Quick gate.
-18. **The XHTML writer's crate and its rule (gap 14).** It is the XHTML exporter's own crate, an
-    outside item, begun at step 4 and extended at step 13. Its rule: "The writer takes meaning only
-    from what is stored as meaning, never from how a thing looks, and it reports whatever it leaves
-    out." It is handed one read of a document, changes nothing and makes no record. The tool runs
-    it, which needs decision 24(c). Reason: step 4 calls it a running proof, and a proof thrown away
-    at step 13 stops running. The older writer read heading levels as stored, but its importers had
-    set them from font size and from a style's name (L103). Cost: an exporter's crate exists nine
-    steps before the other exporters. Other choice: a throwaway inside the tool. Cost: the proof
-    ends at step 13, and the tool gains a job.
-19. **What the writer carries at step 4, and how (gap 14; E2, D9 to D11).** The tables in 4.12,
-    which rest on the Document brief's lists of roles, relations and text pointers (section 2).
-    Three parts.
-    - (a) *Headings.* A title is `h1`. Heading levels 1 to 5 are `h2` to `h6`. Level 6 is a `div`
-      with `role="heading"` and `aria-level="7"`, the standard way past six. Other choice: levels 1
-      to 6 as `h1` to `h6`, a title as `h1` too. Cost: a title and a first heading read alike.
-    - (b) *One file for the project,* every docket a `section`, in the project's stored order of
-      dockets (the Document brief's Gen 10). Other choice: one file to a docket. Cost: a reference
-      from one docket to another becomes a link between files, and Xht 6's "names no other file"
-      goes.
-    - (c) *Left out at step 4, and reported where there is something to report:* the rows of Xht 16.
-      For each row the other choice is to carry it at step 4, and the table gives what that would
-      need: a later part, an open ruling, or a rule the guide lacks.
+    - (a) *Every kind of request can be reached,* and a test fails on one that cannot. Reason: the
+      older system had changes no way in could reach (P8-230, P8-500, P8-564). Other choice: a dozen
+      named commands. Cost: the rest is reached only from tests.
+    - (b) *One run is one session;* none is left open. Other choice: a run that stays. Cost: the
+      channel that decision 13 puts off.
+    - (c) *The state is said, never assumed:* `--at` takes a state's name, or the one word `opened`,
+      "whatever state this run opens, unread". Reason: a silent default is a careless overwrite.
+      Other choice: a full name always. Cost: a person copies some 70 characters for each change.
+    - (d) *A file of written requests is one grouped edit,* and holds changes only. Other choice:
+      each line alone. Cost: a refused line leaves the earlier ones standing (L96).
+    - (e) *A change, an undo, a redo or a file can be asked as a trial,* by one option. Other
+      choice: none. Cost: no preview from the command line at step 5.
+    - (f) *Two forms of printing:* words for a person, not published, and fixed lines for a program,
+      published. Other choice: one form. Cost: a program reads sentences, or a person reads names.
+    - (g) *No outside code* (H14). Other choice: an outside reader of arguments, by ruling.
+    - (h) *One request is one argument,* so the same characters serve a command line, a file and a
+      script. Other choice: an argument to a field. Cost: the shell strips a text's quotation marks.
+15. **The exit results (gap 13).** Five numbers, in Cli 16: 0 answered; 1 refused; 2 not asked; 3 a
+    file could not be read, made or written; 4 the word to go on is owed. Where two hold, the first
+    met in the order of Cli 2 decides. Reason: a program driving the tool (X13) must tell these
+    apart; the old program's exits 1, 3 and 6 each meant two things (L100). Cost: five published
+    numbers. Other choice: 0 and 1. Cost: the caller must read words.
+16. **R9's one question when there is no window (gap 13).** Both parts follow Record's decision 10
+    (a damaged file), not ruled: opening writes nothing, and Record adds nothing to a save with a
+    new finding until its caller says "go on".
+    - (a) *The word is a request of its own.* The tool never waits for a key. A run that only reads
+      is answered and prints what Record found. A run that would add is refused by Record and exits
+      4. The author answers by one more run, `go-on`. Cost: two runs to go on after damage. Other
+      choice: an option on any run. Cost: a trial or a read with that option writes to the save.
+    - (b) *The door never gives the word unasked, and at step 4 the tool does not either.* Record's
+      decision 10(d) leaves this to the door. A way in may; step 10's brief says whether the window
+      does after a crash's unfinished last write. Cost: after a crash, one run more. Other choice:
+      the door gives it then. Cost: a trial run could write to the save.
+17. **The project map is a command of the tool (gap 12; M7),** written on request to a file the
+    caller names. The gate's map tool does not run it: M2 to M5 cover the three code maps. Cost:
+    nothing in the gate shows a project's shape but the cases of Cli 25. Other choice: the map tool
+    runs the tool. Cost: the program is built before every gate starts.
+18. **The XHTML writer's crate and its rule (gap 14).** It is the XHTML exporter's own crate, begun
+    at step 4 and extended at step 13. Its rule: "The writer takes meaning only from what is stored
+    as meaning, never from how a thing looks, and it reports whatever it leaves out." It is handed
+    one read, changes nothing and makes no record. Reason: a proof thrown away at step 13 stops
+    running. Other choice: a throwaway inside the tool. Cost: that.
+19. **What the writer carries at step 4, and how (gap 14; E2, D9 to D11).** Four parts.
+    - (a) *Headings.* A title is `h1`; levels 1 to 5 are `h2` to `h6`; level 6 is a `div` with
+      `role="heading"` and `aria-level="7"`. Other choice: levels 1 to 6 as `h1` to `h6`. Cost: a
+      title and a first heading read alike.
+    - (b) *One file for the project,* every docket a `section`, in the stored order of dockets.
+      Other choice: one file to a docket. Cost: a reference between dockets becomes a link between
+      files.
+    - (c) *Left out at step 4, and reported:* the rows of Xht 16, which say what each would need.
+    - (d) *A footnote's number is Document's answer. **Ruled 2026-12-10** (the sheet, question 10;
+      cross-read C18, T25):* Document answers it "from step 2, counted through a docket in reading
+      order and never stored. The page and the XHTML then cannot count differently." The writer asks
+      and has no rule of its own (Xht 15).
 20. **The writer's proof, and no outside code (gap 14; H14, X7).** Two parts.
-    - (a) *The proof is six checks* (section 7). Two documents alike in every stored meaning and
-      unlike in look give the same bytes. Two alike in meaning and made in another order give the
-      same bytes once identities are renumbered by first appearance. Each change of a stored meaning
-      changes the bytes or the report. The file is well-formed, by a small check of our own. The
-      file, read back, gives the list of meanings the proof document holds, a list written from this
-      brief and not from the writer's output. And a saved expected file, which the owner opens in a
-      browser once, as XHTML, before it is trusted. Reason: the first three alone pass a writer that
-      puts each meaning in the wrong element, and a browser shows no difference for a wrong `id`,
-      `headers`, `scope` or `lang`. Cost: a reader of our own in the tests, some hundreds of lines.
-      Other choice: draft 1's three checks. Cost: that.
-    - (b) *No outside code.* The writer writes its characters itself, through one escaping function,
-      and the tests check them themselves. Other choice: an outside checker of XHTML in the tests,
-      by ruling. Cost: outside code in the workspace for one test; it would check more of XHTML's
-      own rules than our check does.
-21. **Limits that are choices.** Each is one named number in one place, and each can be widened
-    later without stranding a document; a narrower one would need a ruling once the tool is
-    published (decision 13). A test of a limit hands in a small one. Each row may be ruled alone.
+    - (a) *The proof is six checks* (section 7). Cost: a small reader of our own in the tests. Other
+      choice: the first three alone. Cost: they pass a writer that puts each meaning in the wrong
+      element.
+    - (b) *No outside code.* Other choice: an outside checker of XHTML in the tests, by ruling.
+21. **Limits that are choices.** Each is one named number in one place, can be widened later without
+    stranding a document, and is tested with a small one handed in. Each row may be ruled alone.
 
     | | Thing | Limit | Where the number comes from |
     |---|---|---|---|
@@ -393,377 +292,302 @@ how to rule are in 1.1, after the list.
     | (c) | A file of written requests | 1 to 1,073,741,824 bytes | Record's limit for one record |
     | (d) | Members of a grouped edit | None of the door's own | Record's limits (Ged 10) |
 
-    For (a): 67,108,864 is 2^26. Two values of the Document brief set it (its decision 23). One
-    piece of extension data, 16,777,216 bytes, is 33,554,432 characters when written in hexadecimal
-    (Cli 5). A source's 65,536 part names of 200 Unicode scalar values each, at four bytes to a
-    scalar value, are 52,428,800 bytes, and 52,625,408 with their quotation marks and spaces. 2^25
-    is 33,554,432, which holds neither with the rest of its request, so 2^26 is the first power of
-    two that holds either. A paragraph of 1,000,000 items, each written by number at ten bytes, is
-    10,000,000 bytes and fits. This is worked from the Document brief's draft 3; when the table of
-    decision 28(a) is written, any one change that could carry more raises the limit before the tool
-    is published. No operating system's command line carries a request near this size, so a long one
-    comes in a file. For (c): under the Record brief's decision 2 a grouped edit is one record, and
-    no record may pass 1,073,741,824 bytes (its decision 23). An actor's name has no limit of the
-    door's: it is Record's, 1 to 200 Unicode scalar values.
-22. **A pointer, not a decision: new terms for section 2, and guide wording that would follow.**
-    Terms: *caller*, *way in*, *request*, *kind*, *answer*, *outcome*, *session*, *state*, *working
-    state*, *member*, *undo step*, *written form*, *field*, *counter*. Wording: G2 (decision 1); a
-    rule for a trial run in section 8, which names an undo and a redo as well as a change and a
-    grouped edit (5); R7 (6); R2 and section 2's "actor" (9); R10 (10); section 9's table and notes,
-    for the program, the hand-off, the outside channel, "plain types" and the tool's use of other
-    outside items (12, 13, 24); O11 (13); M2 and M7 (17); E2 and a rule for the writer (18); F4 (gap
-    15). The brief writer may not edit the guide, so the lead drafts these when he rules.
-23. **Accepting what a trial run showed (V6, C5, O7). Holds up steps 5 and 15, not step 4.** Each of
-    those rules shows a change first and makes it only if it is accepted. Recommended: the door
-    holds nothing between the two. The caller asks for the same members again, for real, naming the
-    trial's state: Tri 4 then promises the answer that was shown, and Sta 2 refuses if the document
-    has moved. Where something other than the caller made the members (a script, the comparison of
-    V5, a package), the answer to that request, trial or real, lists the members themselves, so
-    accepting never runs their maker a second time and Tri 4 holds for that kind too. In the tool
-    that is a file of written requests with the state option (Cli 7, Cli 9), which is also how a
-    gate with no person accepts (X15). Reason: a script granted a clock (C7) could do something on
-    its second run that the author never saw. Other choice, which the triage recommends: the door
-    keeps a held grouped edit that can be listed, accepted or refused later. Cost: something new to
-    keep, in the door for one session, or in the save file between two runs of the tool, where it
-    would be Record's to hold and a published thing. Step 4 builds only Tri 4 and Cli 7; the briefs
-    of steps 5 and 15 carry the rest, with O7's check that a plugin does not replace what a person
-    last wrote (the triage's gap 6).
-24. **What a caller may use of the parts below the door (gap 12; finding 0.2).** Section 9 lets a
-    caller use the door and "the plain types of Numbers and Document". It does not say what a plain
-    type is, and it lets an outside item use no other outside item. Three parts.
+    For (a): 67,108,864 is 2^26. One piece of extension data, 16,777,216 bytes, is 33,554,432
+    characters in hexadecimal (Cli 5). A source's 65,536 part names of 200 Unicode scalar values, at
+    four bytes each, are 52,428,800 bytes, and 52,625,408 with their quotation marks and spaces.
+    2^25 is 33,554,432, which holds neither with the rest of its request, so 2^26 is the first power
+    of two that holds either. These are the limits of Document's decision 23; when the table of
+    decision 28(a) is written, any change that could carry more raises this limit first. A request
+    too long for a command line comes in a file.
+22. **A pointer, not a decision: guide wording that would follow.** The words under "Words"; G2 (1);
+    a rule for a trial run in section 8 (5); R7 (6); R2 and section 2's "actor" (9); R10 (10);
+    section 9's table and notes (12, 13, 24); O11 (13); M2 and M7 (17); E2 and a rule for the writer
+    (18). The lead drafts these when he rules.
+23. **Accepting what a trial run showed (V6, guide C5, O7; cross-read C22, T19). Holds up steps 5
+    and 15, not step 4.** Recommended: the door holds nothing between the two. The caller asks for
+    the same members again, for real, naming the trial's state: Tri 4 promises the answer that was
+    shown, and Sta 2 refuses if the document has moved. Where a script made the members, the
+    trial's answer is a preview that lists them, and the host brief's decision 10 writes it to a
+    file. **From step 5, accepting a preview is one kind of request in the door,** which carries
+    the whole preview: the door has Record work its fingerprint, and runs its members as one
+    grouped edit with its actor, its given items and its things read, as the preview holds them.
+    The script is not run again. Reason: the tool at step 5 and the window at step 10 both accept
+    previews, and G2 says they do it alike; what is checked is then checked in one place. Cost: the
+    door learns the form of a preview. Other choices: the tool runs the members as a file; cost:
+    the window writes the same checks again. Or the door keeps a held grouped edit; cost: something
+    new to keep between two runs. At step 4 a person who tried a file simply runs it.
+24. **What a caller may use of the parts below the door (gap 12).** Three parts.
     - (a) *Numbers and Document.* Recommended wording for section 9: "A plain type is a public type
       of Numbers or Document, with every operation on it that changes no document the door holds.
-      Any part may use these." So a caller reads what it was lent as Document's own types, and may
-      ask Document's questions of it: a format's answer, a formula's answer, a page's number. Other
-      choice: the door restates each question as a kind of read. Cost: every question stated twice,
-      and more kinds in every table here.
-    - (b) *Record.* Recommended: no caller uses Record. Five things of Record's reach a caller, and
-      the door hands each over as a plain value of its own: the name of a state, an entry of the
-      list of undo steps, an entry of the roll, a finding of the opening's report, and a refusal.
-      Reason: H8 then still shows, crate by crate, that nothing but the door can open a save. Cost:
-      five small things stated twice. Other choice: section 9 adds Record's plain types. Cost: the
-      tool's crate may then use Record's, and only a scan of every call could show that it never
-      opens a save itself.
-    - (c) *The command-line tool runs other outside items.* Recommended wording for section 9's
-      table: "The command-line tool may also use the outside items it runs." At step 4 that is the
-      XHTML writer; at step 6 the package installer. Other choice: the program hands the tool each
-      one at the start. Cost: a seam with one user, and logic in the program, which section 9 says
-      has none.
-25. **How a line of a file names what an earlier line made.** No change takes an identity from its
-    caller (the Document brief's Gen 11), and a file is written whole before any line of it runs.
-    Recommended: in a file, where an identity is wanted, a line may write `made:L:N`: the Nth thing
-    made by request L of the same file, both counted from 1, L being an earlier request. The tool
-    puts the identity in as the grouped edit runs, from the answer to that member; the order of what
-    one change makes is fixed (the Document brief's Idn 8). Reason: without it line 2 of a file can
-    only guess the identity line 1 will make, which is the made-up identity of an old fault
-    (P8-195). Cost: one more spelling, allowed only in a file. Other choice: run a trial first and
-    write the identities in by hand. Cost: the file must already be whole to be tried, and the
-    identities are right only at one state.
-26. **The door's own causes and outcomes are closed lists (R10).** The door refuses for six causes
-    of its own and no others: a grouped edit is already open; not while a grouped edit is open; no
-    such grouped edit is open; no actor; out of date; and the working fault of decision 10(a). The
-    table in 4.9 gives each its name and what is in the way, and the table in 4.1 gives every kind
-    of request its outcomes. Every other refusal a caller meets is Numbers', Document's or Record's,
-    under its own part and name. Reason: draft 1 had three causes, and its blind read found four
-    requests that none of them fitted. Cost: six published names and their sentences. Other choice:
-    fewer, wider names. Cost: one name for two causes, which decision 10 rules out.
-27. **Which part works a change that is kept (with the Record brief; P4 of draft 1).** One question
-    for both briefs. The Record brief's draft 1 has Record hold the document and put each change to
-    Document itself when a record is added. Recommended: the same. The door works a member, to
-    answer it and to show the working state, on a document it keeps beside the real one; at the
-    closing it hands Record the members in order, and Record works them again on the real document
-    and adds one record. A trial run asks Record for its judgement without the adding. Reason: one
-    part alone alters the document that is kept, and what Record hands out is always what the save
-    file would build. Cost: every member of a grouped edit is worked twice, once to answer and once
-    to keep. The two must agree, which holds because a change of Document's is worked the same way
-    every time (its Gen 6 and Idn 8), and Ged 12 checks it. Other choice: the door works every
-    change and hands Record the writes, and Record only checks that they fit. Cost: before it trusts
-    what the writes leave, Record must run Document's whole check on it (the Document brief's
-    decision 39), one walk of the document for each change. The door's statements in section 4 hold
-    under either answer; its plan does not.
-28. **The published face of the tool: what is ruled here, and two tables before the build.** Ruled
-    here, in 4.11: the commands, the options, how a value is written, the fixed lines, the tool's
-    own causes and the exit results. Not ruled here, because they are named from another part's
-    plan: (a) the written name of each kind of change and of each of its fields, which the door's
-    planner takes from Document's ruled plan by the rule of Cli 3; and (b) the form that prints one
-    thing in full, which follows the table of every kind of thing that the Document brief's Gen 12
-    has its planner write. He sees both tables before the build. Reason: the blind read found that
-    draft 1 left every spelling to the planner while decision 13 published them all. Cost: one more
-    thing for him to read before step 4 is built. Other choice: fix the names of changes here. Cost:
-    this brief would name Document's changes before Document's plan does, and the two would differ.
-29. **What a request says it was worked from (R2, R4; with the Record brief's decision 8).** R2 has
-    each record name what it reads, and R4 refuses an undo when a later record stored a result
-    worked out from the thing. Document says what each change read (its Gen 4). What a caller read
-    before it asked, only the caller knows. Recommended: a request that adds a record may carry a
-    list of things, by identity, that the caller worked from; the door passes it to Record unchanged
-    and adds nothing of its own. Reason: a script that reads a value and writes a caption from it
-    has worked from the value, and no part but the script knows it. Cost: a caller that leaves the
-    list out weakens R4 for its own records: an undo goes ahead that a careful caller would have
-    stopped. Other choice: the door counts everything a session read since its last request as
-    worked from. Cost: a read lends the whole document (decision 11), so every record would be
-    worked from every thing, and every undo out of turn would be refused.
-30. **The time in a record (with the Record brief's decision 13).** That decision, not ruled, has a
-    record carry the time its caller hands in, or none, and has Record read no clock. Recommended:
-    the door reads no clock either. A request that adds a record carries the time, in whole seconds,
-    or none. The command-line tool reads the machine's clock once, at the start of a run, and uses
-    that time for every record of the run, unless the run gives `--time` or `--no-time`. Reason: the
-    door then gives the same answer and the same record on every run, which decision 1's second
-    check needs, and a test states the time it expects (X5, X12). Cost: a caller can state any time;
-    like the actor, it is a claim. Other choice: the door reads the clock. Cost: a core part that
-    differs from run to run, and a check of decision 1 that must leave the time out. If he rules
-    that a record carries no time, the field and the two options go.
-31. **Sessions and documents at step 4.** One door serves any number of documents at once, each in a
-    session of its own. A save file has at most one session open for change, in this program or
-    another; Record's lock holds that (its decision 22, not ruled). Sessions opened for reading are
-    not limited. Reason: nothing at step 4 needs two sessions for change on one document, and what
-    several would see of each other is a question for step 10 (the window and a script) and step 17
-    (shared work). Cost: until then the window and a script cannot both change one open project.
-    Other choice: one door, one document. Cost: a test cannot hold two documents side by side
-    through one door, which the writer's proof does; and the door's public face would change at
-    step 10.
-
+      Any part may use these." Other choice: the door restates each question as a kind of request.
+      Cost: every question stated twice in the typed door.
+    - (b) *Record.* No caller uses Record. The name of a state, an entry of the list of undo steps,
+      an entry of the roll, a finding and a refusal are handed over as plain values of the door's
+      own. Reason: H8 then shows that nothing but the door can open a save. Cost: five small things
+      stated twice. Other choice: Record's plain types too. Cost: only a scan of every call could
+      show that.
+    - (c) *The tool runs other outside items.* Recommended wording: "The command-line tool may also
+      use the outside items it runs": the XHTML writer at step 4, the package installer at step 6.
+      Other choice: the program hands each over. Cost: logic in the program, which has none.
+25. **How a line of a file names what an earlier line made.** In a file, where an identity is
+    wanted, a line may write `made:L:N`: the Nth thing made by request L, both counted from 1.
+    Document fixes the order of what one change makes (its Idn 8). Reason: no change takes an
+    identity from its caller, and a file is written whole before any line runs; a guessed identity
+    is an old fault (P8-195). Other choice: a trial first, and the identities written in by hand.
+    Cost: the file must already be whole to be tried.
+26. **The door's own causes, and how the list grows (R10; cross-read C15).** At step 4 the door
+    refuses for six causes of its own (4.9). Every other refusal a caller meets is another part's,
+    under that part and name. **Both lists grow by ruling with each later part:** a later brief that
+    needs a new cause of the door's states it in its own section on the door (decision 33), and the
+    published line `part` takes the name of any part. Reason: four later briefs already bring causes
+    and parts. Cost: a program that reads the fixed lines must expect a name it does not know, and
+    the published description says so from the first. Other choice: closed for good. Cost: a later
+    cause is passed off as another.
+27. **Which part works a change that is kept (with Record's decision on it; cross-read T3).** One
+    question for both briefs, and both recommend the same: Record holds the document and puts each
+    change to Document itself (Record's Gen 2 and Add 2). The door works a member, to answer it, on
+    a document it keeps beside the real one; at the closing it hands Record the members in order,
+    and Record works them again and adds one record. Reason: one part alone alters the document that
+    is kept. Cost: each member is worked twice, and the two must agree, which Ged 12 checks. Other
+    choice: the door works every change and Record checks that the writes fit. Cost: Record must run
+    Document's whole check after each change.
+28. **The published face of the tool.** Fixed here, in 4.11 and 4.13, once he rules: the commands,
+    options, values, lines, causes and exits. Two tables come later, and he sees both before the
+    build: (a) the written name of each kind of change and of each of its fields, which the door's
+    planner takes from Document's ruled plan by the rule of Cli 3; (b) the form that prints one
+    thing in full, which follows the table of every kind of thing that Document's Gen 12 has its
+    planner write. Other choice: fix the names of changes here. Cost: this brief would name
+    Document's changes before Document's plan does.
+29. **What a request says it was worked from (R2, R4; with Record's decision 8(d) and the host
+    brief's decision 7; cross-read T8, C26).** A request that adds a record may carry a list of
+    things, by identity, that the caller worked from; the door passes it to Record unchanged. **A
+    listing is not a reading:** a written read that gives only identities, kinds and counts names
+    nothing as worked from, and one that gives a thing's values, or an answer worked out from them,
+    names those things (Wfm 4). Reason: the host brief names everything a run read; if a list
+    counted, one script that lists the document would block every earlier undo out of turn. Cost: a
+    caller that leaves its list out weakens R4 for its own records. Other choice: the door counts
+    all that a session read. Cost: a read lends the whole document, so every undo out of turn would
+    be refused.
+30. **The time in a record (with Record's decision 13; cross-read T7).** The door reads no clock. A
+    request that adds a record carries the time, in whole seconds, or none. The tool reads the
+    machine's clock once, as a run starts, unless the run gives `--time` or `--no-time`. Reason: the
+    same request then gives the same record (decision 1), and a test states the time it expects (X5,
+    X12). Cost: like the actor, a time is a claim. Other choice: the door reads the clock. Cost: a
+    core part that differs from run to run.
+31. **Sessions and documents at step 4.** One door serves any number of documents, each in a session
+    of its own. A save file has at most one session open for change (Record's decision 22, the
+    lock); sessions for reading are not limited. Cost: until steps 10 and 17 the window and a script
+    cannot both change one open project. Other choice: one door, one document. Cost: a test cannot
+    hold two side by side.
+32. **An asset's bytes can be read out (cross-read C35, N32).** Recommended: a kind of request, from
+    step 4: it names a fingerprint and is lent the bytes, which Record has checked (its Ast 2).
+    Reason: without it nobody can hand placement work a font, since a caller may not use Record and
+    placement work may not either; and taking bytes in, which step 4 builds, cannot be proved by its
+    way out (X9). From step 9 the door itself reads the bytes of each font that a question needs and
+    hands them to placement work; no caller carries them. Cost: one command of the tool. Other
+    choice: from step 9. Cost: step 8's trial builds its fonts by hand, and nothing at step 4 shows
+    that what was taken in can be had again.
+33. **Who states the door's later requests (cross-read C39).** The sheet leaves this open.
+    Recommended: each later part's brief carries a section, ruled with it, that states what the door
+    gains at that step in this brief's terms: the kind of request, its outcomes, its written form,
+    its fixed lines and any new cause. Table 4.14 here names each, and its owner, so that none has
+    two owners or none. **Outer boxes and baking: the shape work brief, step 7. Placings, and the
+    kept answers that the door holds for a session: the placement work brief, step 9.** Reason: the
+    part that gives an answer knows what it holds; the form is the door's. Cost: this brief is
+    complete for step 4 only. Other choice: this brief is redrafted at each step. Cost: four more
+    drafts of one text.
 
 ### 1.1 The rulings on one page
 
-A letter is a part that can be ruled alone. "Follows" means the item is not a choice of its own.
+"Follows" means the item is not a choice of its own. A letter is a part that can be ruled alone.
 
 | # | Question | Recommended | The other choice |
 |---|---|---|---|
 | 1 | Is G2 ruled, with two checks? | Yes | H8 alone checks it |
 | 2a | What is a request? | One typed value, in the door | Each way in has its own |
+| 2b | Whose are the written form and lines? | **Ruled:** the door's | None |
 | 2b | How is the written form made? | One table; one pair to a kind | A macro, or outside code |
+| 2c | Has a read a written form? | Yes, a closed list | Changes alone |
 | 3 | Must a request name its state? | Yes, if it adds a record | It may; or none does |
 | 4 | A request that changes nothing? | "Nothing to do"; no record | Refuse it |
 | 5 | What does a trial promise? | The real answer; keeps nothing | Cheaper code that foretells |
 | 6 | A refused member of a grouped edit? | Ends it; nothing is kept | The rest may still be kept |
-| 7 | Undo and redo through the door? | Yes | Follows from 1 |
-| 8 | Opening, copies, the roll through it? | Yes | Follows from 1 |
+| 7, 8 | Undo, opening, copies, the roll through the door? | Yes | Follows from 1 |
 | 9a | When is the actor stated? | Once, as a session starts | With every request |
-| 9b | How is it named? | By its entry on Record's roll | By kind and name |
+| 9b | How is it named? | By its entry on the roll | By kind and name |
 | 9c | May a grouped edit name another? | Yes | No |
 | 9d | The tool's actor with no option? | None: it may only read | A program, "command-line tool" |
-| 10a | A refusal's form? | Part, name, in the way, sentence | Each way in words its own |
+| 9e | A script not yet on the roll? | Entered if its run keeps something | Before its first run |
+| 10a | A refusal's form; `working_fault`? | **Ruled:** four things; in every part | None |
 | 10b | What may a way in add? | Head, member, state, "Nothing changed" | A head only |
 | 11a | What does a read lend? | The document, as Document's types | Types of the door's own |
 | 11b | A pushed notice of a change? | Not at step 4 | The door tells every session |
 | 11c | A working state's name? | Its own, of three things | The opening state's name |
-| 12 | The hand-off at the start? | Built from step 5; none at step 4 | Built now, with a stand-in |
+| 12 | The hand-off at the start? | Built from step 5 | Built now, with a test double |
 | 13 | An outside program's way in? | The command-line tool alone | A channel between programs |
 | 14a | What can the tool reach? | Every kind of request | A dozen named commands |
 | 14b | One run? | One session | A run that stays open |
-| 14c | The state in a run? | Said: a name, or `opened` | A name always; or assumed |
+| 14c | The state in a run? | Said: a name, or `opened` | A name always |
 | 14d | A file of requests? | One grouped edit | Each line its own request |
 | 14e | Trial runs in the tool? | By one option | None |
 | 14f | What it prints? | Words, and fixed lines | One form |
 | 14g | Outside code in the tool? | None | An outside reader, by ruling |
 | 14h | A request on the command line? | One argument | An argument to a field |
 | 15 | The exit results? | Five: 0 to 4 | 0 and 1 only |
-| 16a | R9's question with no window? | A request of its own, `go-on` | An option; or never asked |
+| 16a | R9's question with no window? | A request of its own, `go-on` | An option on any run |
 | 16b | Who gives the word unasked? | Never the door; not the tool | The door, after a crash |
-| 17 | The project map? | A command of the tool, on request | The gate's map tool runs it |
+| 17 | The project map? | A command of the tool | The gate's map tool runs it |
 | 18 | The writer's crate? | The exporter's own, begun now | A throwaway in the tool |
 | 19a | Headings? | Title `h1`; levels from `h2` | Levels 1 to 6 as `h1` to `h6` |
 | 19b | How many files? | One for the project | One to a docket |
 | 19c | Left out at step 4? | The rows of Xht 16 | Carry a row now |
-| 20a | The writer's proof? | Six checks | Draft 1's three |
+| 19d | A footnote's number? | **Ruled:** Document's answer | None |
+| 20a | The writer's proof? | Six checks | Three |
 | 20b | Outside code in its tests? | None | An outside checker, by ruling |
-| 21a | One written request? | Up to 67,108,864 bytes | Another number |
-| 21b | Requests in a file? | Up to 1,000,000 | Another number |
-| 21c | Bytes in a file? | Up to 1,073,741,824 | Another number |
-| 21d | Members of a grouped edit? | No limit of the door's | A limit of the door's |
-| 22 | Terms and guide wording | A pointer | Follows from the rest |
-| 23 | Accepting what a trial showed? | Ask again, for real | A held grouped edit |
+| 21a-d | Limits | The table in 21 | Other numbers |
+| 23 | Accepting a preview (step 5)? | A request; nothing is held | The tool runs the members |
 | 24a | What is a "plain type"? | Types and questions; no change | The door restates each question |
 | 24b | May a caller use Record? | No; five values of the door's | Record's plain types too |
 | 24c | May the tool run the writer? | Yes | The program hands it over |
 | 25 | Naming what an earlier line made? | `made:L:N` | A trial first, by hand |
-| 26 | The door's own causes? | Six, a closed list | Fewer, wider names |
-| 27 | Which part works a kept change? | Record, as its brief has it | The door; Record checks fit |
+| 26 | The door's own causes? | Six at step 4; grows by ruling | Closed for good |
+| 27 | Which part works a kept change? | Record | The door; Record checks fit |
 | 28 | Where are the tool's spellings ruled? | Here, and two tables later | All of them here |
-| 29 | What was a request worked from? | The caller may say | All that the session read |
+| 29 | What was it worked from? | The caller says; a listing is none | All the session read |
 | 30 | The time in a record? | Handed in; the door reads no clock | The door reads the clock |
 | 31 | Sessions on a document? | One for change | One door, one document |
+| 32 | May an asset's bytes be read out? | Yes, from step 4 | From step 9 |
+| 33 | Who states the door's later requests? | Each later part's brief | This brief, redrafted |
 
-- **Only he can answer these,** because each decides what an author or an outside program meets, and
-  no card settles it: 9 (who is recorded, and what a run with no actor may do), 13 (what is
-  published, and when), 14c and 14h (what a person types), 16 (what R9's one question is at a
-  command line), 19 (what the first XHTML holds), 23 (how a preview is accepted) and 31. The
-  sentence of every refusal is his too (C13).
-- **Ruled with another brief, once for both:** 27, 29 and 30 with the Record brief's Add 2 and its
-  decisions 8 and 13; 9b with its decision 12; 13 with its decision 20; 16 with its decision 10.
-- **Rule these first,** because others hang on them: 1 before 7, 8, 11 and 24; 27 before 5 and 6; 2
-  before 14 and 28; 3 before 14c; 10 before 26.
-- **Defaults he can let stand:** 2b, 11b, 14b, 14e to 14g, 15, 17, 20, 21, 25, 26 and 28.
-- **Pairs that draft 1 could not rule together, and how each now stands.** Decision 1 no longer says
-  which part holds the document, so it stands beside 27. Decision 3 stands beside 14c, which assumes
-  nothing. Tri 4 names its two differing fields, so decision 5 stands beside 23. Decision 9c lets a
-  script be recorded as one, beside 14a. Decision 4 says what a grouped edit that cancels out does,
-  beside 6. Decision 12 and Beg 2 now say the same. Decision 24 makes 11 and 18 agree with
-  section 9. Decision 14h gives the one written form one carrier, beside 2. Decision 21 says a long
-  request comes in a file.
+- **Only he can answer these,** because each decides what an author or an outside program meets: 9,
+  13, 14c, 14h, 16, 19, 23 and 31. The sentence of every refusal is his too.
+- **Ruled with another brief, once for both:** 27, 29 and 30 with Record (and 29 with the host
+  brief's decision 7); 9b with Record's decision 12; 13 with its decision 20; 16 with its decision
+  10; 9e and 23 with the host brief's decisions 11(b) and 10.
+- **Rule these first:** 1 before 7, 8, 11 and 24; 27 before 5 and 6; 3 before 14c; 33 before 26.
+- **Defaults he can let stand:** 2b, 11b, 14b, 14e to 14g, 15, 17, 20, 21, 25, 26, 28 and 32.
 
 ## 2. Where this brief leans on other briefs
 
-**On the Numbers brief: all ruled.** Every decision of the Numbers brief was ruled on 2026-12-10, so
-nothing in this list can still go the other way.
+**On the Numbers brief: ruled.** G1 and N3: a double reaches a record only through one named
+rounding, so no request carries a double (Req 7). Numbers' Gen 4 and open point C16: its refusals
+are returned values with short fixed names, `working_fault` among them; they are passed on under
+the part `numbers`. Its decision 4: a loss is an exact fraction of one step, or a mark (Ltr 4 and
+Cli 23 here). N1: a length is a whole number of units (Cli 5). Nothing the sheet asks of Numbers
+later changes the door at step 4.
 
-- *G1 and N3:* a double reaches a record only through one named rounding, which is in Numbers. Req 7
-  rests on it: no request carries a double.
-- *The Numbers brief's Gen 4:* a refusal is a returned value with a short fixed name. Decision 10(a)
-  and Ref 3 pass Numbers' refusals on under those names.
-- *C16, ruled "Yes, a refusal":* a branch no input can reach returns one refusal of its own, never a
-  made-up value. Decision 10(a) proposes the same form for the door. The name `working_fault` is the
-  lead's proposal, there and here, and the words are the owner's.
-- *The Numbers brief's decision 4:* what a rounding lost is an exact fraction of one step, or a
-  mark. Whether a request may carry a loss is P16; the form of a loss is no longer open.
-- *N1:* a length is a whole number of units. Cli 5 writes it so.
+**On the sheet: ruled 2026-12-10.** Questions 5, 6, 7 and 10 are decisions 10(a), 2(b) and 19(d).
+Question 3: the fingerprint is Record's operation, worked by Verity's own code; the door makes none
+and compares none of its own, and asks Record wherever it needs one (an asset at step 4, a preview
+at step 5). Question 2: the counter is a field of Record's snapshot and never an own value of the
+project's entry, so no written thing and no line `wrote` shows it. Questions 1, 4, 8, 9, 11 and 12
+change nothing here: the door places nothing, rounds nothing and draws nothing.
 
-**On the Document brief (draft 3; nothing in it is ruled).** Each line gives the decision in words,
-what here leans on it, and what changes here if he rules the other way.
+**On the Document brief.** The earlier shared rulings and Document 38 and 39 are settled.
 
-- *Decision 1: every thing has a lasting identity, a whole number from one counter, and every
-  pointer holds identities.* Req 5, Rea 7, Cli 5, Xht 8. Otherwise: things are named another way,
-  and every `id`, every written identity and `made:L:N` follow.
-- *Decision 38, as recommended: a change hands back its writes and what it read.* Req 5, Chg 2,
-  decision 29. Otherwise (a reverse change): an answer lists what was written from the second list
-  that choice keeps, and Und 6 is redrafted, since an undo could then do nothing.
-- *Decision 35: one fixed name for one cause, and a refusal names one thing.* Decision 10, Ref 1 to
-  Ref 3. Otherwise: Ref 1's "what is in the way" follows Document's form.
-- *Gen 1 to Gen 3: a refused change alters nothing; a change has three outcomes; no change leaves
-  anything broken.* Req 6, Req 9, decision 4, Ged 4. Otherwise: the door would need checks and a way
-  back of its own.
-- *Gen 11 and Idn 8: no change takes an identity from its caller, and what one change makes is
-  numbered in a fixed order.* Tri 4, Tri 8, decision 25. Otherwise: a trial cannot promise the
-  identities, and `made:L:N` has no fixed N.
-- *Gen 13: a caller may keep the document from before a change, cheaply.* Decision 5, Ged 3.
-  Otherwise: each trial and each grouped edit copies the document whole, and the counts of section 7
-  are cut.
-- *Decisions 16, 18, 34 and 42: the closed lists of roles, relations, cell roles and text pointers,
-  and a stored reading order in which a thing just made is not listed until a caller lists it.* All
-  of 4.12, and item 3 of the walk. Otherwise: the tables of Xht 11 and Xht 16 are redrawn.
-- *Gen 10: the order of a project's dockets is stored.* Xht 10; decision 19(b). Draft 1 of this
-  brief carried this as open; draft 3 of the Document brief states it. Otherwise: the writer has no
-  stored order for dockets, and Xht 10 is redrafted.
-- *Decision 17 and Fmt 4: the language is a format, and every format has an answer at every item.*
-  Xht 12. Otherwise: language needs a rule of its own.
-- *Decisions 19 and 30: a value's six types, a decimal's power of ten, and the three ways to show a
-  value.* Xht 17. Otherwise: the spelling of a shown value is redrawn.
-- *Decision 31: making a project takes every starting value from its caller.* `new` in 4.11; item 1
-  of the walk. Otherwise: `new` takes fewer fields.
-- *Decision 23: the limits.* Decision 21(a), for a piece of extension data, a source's part names
-  and a paragraph; section 7, for a table of 65,536 cells and nine list levels. Otherwise: those
-  numbers follow his.
-- *Decision 22(a): Document is handed an asset's fingerprint and works none out.* The kind "take in
-  an asset's bytes" (Req 2). Otherwise (Document works the fingerprint out): the fingerprint in that
-  kind's answer is Document's, and the kind is redrafted.
-- *Decision 39: a stored state, and one check that turns it into a document.* Not used by the door
-  under decision 27 as recommended; used for every change under its other choice.
+| Document's, by subject | What here leans on it | If he rules the other way |
+|---|---|---|
+| Decision 1: a lasting identity | Req 5, Rea 7, Cli 5, Xht 8 | Every written identity follows |
+| Decision 38, Gen 4: a change hands back earlier and new values | Req 5, Chg 2 | Ruled 2026-12-11 |
+| Decision 35: one fixed name for one cause | Ref 1 to Ref 3 | Ref 1 follows |
+| Gen 1 to Gen 3: a refusal alters nothing | Req 6, Ged 4 | The door needs checks of its own |
+| Gen 11, Idn 8: a fixed order of making | Tri 4, Cli 22 | A trial cannot promise identities |
+| Gen 13: the one before is kept cheaply | Decision 5, Ged 3 | The counts of section 7 are cut |
+| Decisions 16, 18, 34, 42: lists; reading order | 4.12 | Xht 11 and Xht 16 are redrawn |
+| Gen 10: the order of dockets is stored | Xht 10 | Xht 10 is redrafted |
+| Decision 17, Fmt 4: language is a format | Xht 12 | Language needs its own rule |
+| Decisions 19, 30, 47, Val 13: values, and showing one | Xht 17, Wfm 3 | Door uses Document's spelling (47, ruled 2026-12-11) |
+| Decision 31: a new project's starting values come from the caller | `new` | Fewer fields |
+| Decision 23: the limits | Decision 21(a) | The number follows |
+| Decision 39: check the whole state and return every broken relationship | Wfm 3, Ref 3 and Cli 23 | Validation behavior ruled 2026-12-11. The individual names and CLI spelling remain proposals. |
+| Decisions 21 and 44: a footnote's number, **ruled** | Xht 15, Wfm 3 | Ruled |
 
-**Four things the door needs of Document.** The last is not in its draft 3.
+**Five things the door needs of Document.**
 
 1. A change that takes a document and hands back the changed one, its writes and what it read; or
-   nothing to do; or a refusal that names its cause, one thing, and one sentence made in Document.
-2. The questions of Rea 5, asked of a document that was lent.
-3. One spelling of a thing as its identity, kind, own values and lists (its Gen 12), for Cli 23 and
-   decision 28(b).
-4. A list of every kind of change that a test can walk, with one example of each. The test of Cli 3
-   takes its list from there and never from the tool's own table (X8). If Document offers none, the
-   case writer keeps the list by hand, and "every kind" is then only as true as that list.
+   nothing to do; or a refusal with its fixed name, one thing as a field, and one sentence made in
+   Document (ruled: the sheet, question 6).
+2. The questions of Rea 5, asked of a document that was lent, a footnote's number among them, each
+   with the things it read to answer (its Gen 16).
+3. One spelling of a thing as its identity, kind, own values and lists (its Gen 12).
+4. A list of every kind of change that a test can walk, with one example of each. Its Gen 15 and
+   4.16, new in its draft 4, offer it (cross-read N2).
+5. One count of its published names for refused changes, agreeing between its decision 35 and its
+   4.14; the walk of Ref 7 needs the one.
 
-**On the Record brief (draft 1; nothing in it is ruled, and it is being revised).**
+**On the Record brief (not ruled, but for what the sheet rules).**
 
-- *Decision 1: a record holds writes, never an instruction to be worked again.* Und 6. As Document's
-  decision 38.
-- *Decision 2: a grouped edit is one record, whole or absent.* Ged 5, decision 21(c), item 4 of the
-  walk. Otherwise (the lead's choice, several records under one group mark): Ged 5 reads "under one
-  group mark", limit (c) goes, and a closing moves the state on by as many records as members were
-  done.
-- *Decision 3: a record is on the disk before its request is answered.* No request to save (decision
-  8); Cli 2; Cli 13. Otherwise (records kept in memory, and the whole file written at each save):
-  saving is a kind of request again; the tool saves after a request done for real; a refused save
-  exits 3 with "nothing was saved"; and a done answer can be followed by a save that fails, so the
-  door needs an answer for a record that reached no disk.
-- *Decision 4: bursts of typing.* Not used at step 4 (section 8). The count for an open burst in a
-  state's name is then always 0.
-- *Decision 5: a snapshot is a record, and one that is due is added straight after the record that
-  made it due.* Sta 4, Sta 8. Otherwise: nothing here changes while a snapshot is added only with a
-  record that a request added.
-- *Decision 8: an undo names a change record in force, and a redo one that is not; the refusals of
-  each.* Und 2, Und 3, items 8 and 9 of the walk. Otherwise (a redo names the undo record): Und 2
-  and the written form of a redo follow.
-- *Decision 10: opening writes nothing; what is found has fixed names; one word, "go on", before
-  Record adds anything to a file with a new finding.* Ses 6, decision 16, exit 4, Sta 8. Otherwise
-  (the lead's choice, open as far as the last good record): the word and exit 4 may go, and decision
-  16 is redrafted.
-- *Decision 11: the clean copy is a new project, with a new identity, under a new name.* The kind
-  "clean copy" (Req 2); `--project`. Otherwise (a copy that carries the original's identity):
-  `--project` is not taken for a clean copy.
-- *Decision 12: the roll, and seven kinds of actor.* Decision 9(b), Ses 3, Rea 9. Otherwise: as 9(b)
-  says.
-- *Decision 13: a record carries the time handed in, or none.* Decision 30, Req 10. Otherwise: as
-  decision 30 says.
-- *Decision 14: what a maker was given.* Not carried at step 4; step 5 adds it (section 8).
-- *Decision 20: a record another program adds by the published rule is read like any other.*
-  Decision 13 says how the two stand together. Otherwise (no other program may add records): nothing
-  here changes.
-- *Decision 22: the operating system's own lock; a second opening for change is refused, and an
-  opening for reading is not.* Ses 2, decision 31. A run that is killed frees such a lock, so no
-  save is stranded (R9). Otherwise (a file whose presence is the claim): a killed run strands the
-  save, which is an old fault (P8-613, P8-653).
-- *Rec 10: the name of a state is the number of the last record, its seal, and a count for an open
-  burst.* Sta 1, Cli 9. Otherwise: the written form of a state follows.
-- *Add 2 and Gen 2: Record holds the document and puts each change to Document.* Decision 27.
-  Otherwise: its other choice.
+| Record's, by subject | What here leans on it | If he rules the other way |
+|---|---|---|
+| Decision 1: a record holds writes | Und 6 | As Document's 38 |
+| Decision 2: a grouped edit is one record | Ged 5, 21(c) | Ged 5 reads "under one group mark" |
+| Decision 3: on the disk before it is answered | Decision 8, Cli 2 | Saving is a request again |
+| Decision 4: bursts of typing | Not used at step 4 | Nothing |
+| Decision 5, Gen 9: a due snapshot follows the record that made it due | Sta 4, Sta 8 | Nothing |
+| Decision 8, Und 2, Und 3: undo and redo, by number, with causes | Und 1 to Und 6 | Und 2 follows |
+| Decision 10, Dmg 1: opening writes nothing; one word | Ses 6, 16, exit 4 | 16 is redrafted |
+| Decision 11, Cop 2: a clean copy is a new project | Req 2, `--project` | `--project` goes there |
+| Decision 12, Rol 1 to Rol 3: the roll, six kinds of actor on it | 9(b), Ses 3 | As 9(b) says |
+| Decision 13: a time handed in, or none | Decision 30 | As 30 says |
+| Decision 14: items given, saved and handed back to be shown | From step 5 (4.14) | Step 5's section |
+| Decision 20: records another program adds | Decision 13 | Nothing |
+| Decision 22, Opn 1: the system's own lock | Ses 2, 31 | A killed run strands a save |
+| Decision 25: the form of a refusal | Decision 10(a), **ruled** | Ruled |
+| Rec 10: a state's name: number, seal, count of typing changes | Sta 1, Cli 5 | Cli 5 follows |
+| Gen 2, Add 2: Record holds the document and works each change | Decision 27 | Its other choice |
 
-**Fourteen things the door needs of Record.** The Record brief's draft 1 offers each, but for the
-three marked.
+**What the door needs of Record.** Its draft 3 takes all seventeen, at the statements named.
 
-1. To make a save file for a new project, from its starting values, its identity, its first actor
-   and a time: whole, or not at all.
-2. To open a save file for change or for reading, writing nothing, and hand back the document, the
-   roll and what it found.
-3. To lend the document it holds, as Document's own type, to be read.
-4. The name of the present state, and whether two names are equal.
+1. To make a save file for a new project, whole or not at all.
+2. To open one, for change or for reading, writing nothing, and hand back the document, the roll and
+   the findings (Opn 1).
+3. To lend the document it holds, as Document's own type.
+4. The present state's name, and whether two names are equal (Rec 10).
 5. To add one change, or the members of a grouped edit in order, with the actor, the time and the
-   names worked from; and to answer done, with the record's number and its writes, or nothing to
-   add, or a refusal. And the same as a judgement, which adds nothing and keeps nothing. *The
-   judgement is not in draft 1.*
-6. To undo and to redo a named change record; and each as a judgement. *The judgement is not in
-   draft 1.*
-7. The list of change records, each with its number, actor, time, whether it is in force, and the
-   names it wrote.
-8. To add an actor to the roll, and to change an actor's name.
-9. To take the word to go on.
-10. To take in an asset's bytes, and answer their fingerprint and count.
-11. A full copy and a clean copy, each under a new name.
-12. To close, and free the lock.
-13. For every refusal and finding: a fixed name, what is in the way, and one sentence made in
-    Record. *Draft 1 gives the names and what each names; it does not say where the sentences are
-    made.*
-14. That an adding judges in this order: Document's refusal of a change; nothing to add; Record's
-    own causes; the disk (Req 6).
+   names worked from (Add 1 to Add 6); and the same as a judgement that adds nothing (Gen 10).
+6. To undo and to redo a named change record, and each as a judgement (Und 2, Und 3, Gen 10).
+7. The list of change records (Lst 1).
+8. To add an actor to the roll, and to change an actor's name (Rol 2).
+9. To take the word to go on (Dmg 1).
+10. To take in an asset's bytes and answer their fingerprint and count (Ast 1), and to read them out
+    by fingerprint, checked (Ast 2).
+11. A full copy and a clean copy, each under a new name (Cop 1, Cop 2), and to close.
+12. For every refusal and finding: its fixed name, what is in the way as fields, and one sentence
+    made in Record (Gen 3; ruled, the sheet, question 6).
+13. The order of judging of Req 6 (Add 4).
+14. Which of its refusals are about a file: marked *(file)* in its 4.16, so that Cli 17 need not
+    keep a list of its own (cross-read C14, N6).
+15. A fixed name and a sentence for a read of an asset's bytes that are missing: its
+    `asset_bytes_missing` (Ast 2; decision 32).
+16. *From step 5:* an adding whose actor is a kind and a name not on the roll, judged and written
+    as decision 9(e) says (Rol 6); and the fingerprint of any bytes handed in, for a preview (Sea
+    4).
+17. *From step 6:* to read and write a row of parts that is not a save, and to open the save held
+    inside one, for reading (Rop 1 to Rop 5; cross-read N18); and the latest record in force that
+    wrote one thing or one of its lists (its Lst 2), in which a piece of extension data counts as
+    its thing's own values (cross-read C28).
 
-**Three places where the two briefs differ today.** The Record brief has the door give the word to
-go on by itself after a crash; decision 16(b) here says a way in may, and the door does not. The
-Record brief says the door hands Record what Document handed back; under decision 27 as recommended
-the door hands Record the changes, as that brief's own Add 2 has it. And it has seven kinds of actor
-where the guide has five; decision 9 follows whichever is ruled.
+**What a rounding lost (cross-read C19, N26).** No record keeps it: that is the Record brief's
+answer, proposed and not ruled (its decision 14c). The door's own part is fixed here: the answer to
+the request that rounded lists each loss, in lines `lost` (Cli 23), which is guide T5's "is
+reported". Two written reads give them from step 4, and a baking from step 7.
 
 **Open rulings that come first.** Section 24 of the guide sets none against step 4, but the door is
-built on Record (rulings 3, 5, 6, 11 and 14) and on Document (ruling 7). The two briefs carry them;
-none is this brief's to ask.
+built on Record (rulings 3, 5, 6, 11 and 14) and on Document (ruling 7). The two briefs carry them.
 
 ## 3. What the four crates hold, and what they do not
 
 **The door** (section 9; G2): sessions; requests and answers; the state check; grouped edits and
 their working state; trial runs; passing undo, the roll, the copies, an asset's bytes and the word
-to go on to Record; its own six refusals; and, from step 5, the description of the starting parts.
-It uses Numbers, Document and Record at step 4, and no outside code. It has no numbers of its own:
-it computes nothing, rounds nothing and reads no clock.
+to go on to Record; its own causes of refusal; **the written form of a request and the fixed lines
+of an answer** (4.13; ruled, decision 2b); and, from step 5, the starting parts. It uses Numbers,
+Document and Record at step 4, and no outside code. It computes nothing, rounds nothing, makes no
+fingerprint and reads no clock.
 
-**The command-line tool** (an outside item): reading its arguments; the one table of written forms;
-running one session; one module that prints; its own causes; the exit results. It uses the door, the
-plain types of Numbers and Document, and the XHTML writer (decision 24).
+**The command-line tool** (an outside item): reading its arguments; running one session; reading a
+file of requests as lines; one module that prints, with the words for a person, help and colour; its
+own causes; the exit results. It uses the door, the plain types of Numbers and Document, and the
+XHTML writer (decision 24).
 
 **The XHTML writer** (an outside item): turning one read of a document into characters, and its
 report. It uses the plain types of Numbers and Document, asks Document's questions, and uses no
@@ -777,27 +601,28 @@ doubles at step 4. It is handed what it reads and does not ask the door itself.
   answers: Document. Records, the journal, seals, undo's rules, the roll, the save file, what is
   found on opening and the word to go on: Record. The door adds no rule about a document's contents
   (Req 9).
-- Running a script, and the first script of C5: step 5. Lines of text and where things sit: steps 8
-  and 9. Outer boxes and baking: step 7. The door takes each in at that step.
+- What the door takes in at steps 5 to 9 (scripts, packages, outer boxes, lines, placings): 4.14
+  says what each is and which brief states it.
 - The window, the selection, a drag before release, quick answers, bursts of typing: step 10.
 - Importers (step 12), the other exporters (step 13), the reader's view (step 15), shared work (step
   17), the AI connector and signing (step 18).
 
-
 ## 4. The behaviour
 
-Statements are numbered so a case can cite them, and draft 1's labels are kept for the same
-subjects; section 10 says which changed. Names of types and operations are the planner's. The names
-a caller or a program can see are not: the fixed names of refusals, the tool's commands, options,
-lines and causes, and the writer's report names are given here, and a new term goes into guide
-section 2 first (H10).
+Statements are numbered so a case can cite them. Earlier labels are kept for the same subjects, so
+Cli 3 to Cli 5, Cli 22 and Cli 23 keep their labels though they are now the door's and stand in
+4.13. Names of types and operations are the planner's. The names a caller or a program can see are
+not: they are given here.
 
 ### 4.1 Every request (G2)
 
-- **Req 1.** A caller asks the door by a request made in a session, and always gets an answer. A
-  caller reaches a document that can be changed in no other way.
-- **Req 2.** The kinds of request are a closed list, and each has only the outcomes the table gives
-  it. "All three" is done, nothing to do, or a refusal.
+- **Req 1.** A caller asks the door by a request and always gets an answer. A request is made in a
+  session, or it starts one. From step 5 a few kinds concern no document and are asked of the door
+  itself, with no session; their answers name no state (4.14; cross-read C24). A caller reaches a
+  document that can be changed in no other way.
+- **Req 2.** At step 4 the kinds of request are these, and each has only the outcomes the table
+  gives it. Later steps add the kinds of 4.14, by ruling. "All three" is done, nothing to do, or a
+  refusal.
 
 | Kind of request | Names a state | Outcomes |
 |---|---|---|
@@ -816,19 +641,22 @@ section 2 first (H10).
 | Rename an actor | Yes | All three |
 | The word to go on | Yes | All three |
 | Take in an asset's bytes | No | All three |
+| Read an asset's bytes | No | Done; refusal |
 | A full copy; a clean copy | No | Done; refusal |
 
-  A read is done when it lends. Going on is nothing to do when no word is owed. An asset's bytes are
-  nothing to do when the save already holds them; the answer gives their fingerprint and count
-  either way. Renaming an actor to the name it has is whatever Record answers, which its draft 1
-  does not say (P18).
+  A read is done when it lends. Going on is nothing to do when no word is owed. An asset's bytes
+  are nothing to do when the save already holds them; the answer gives their fingerprint and count
+  either way. Renaming an actor to the name it has is nothing to do (Record's Rol 2). A written
+  read (Wfm 3) is no kind of its own: it spells a read of this table, most often the read of the
+  document with a question asked of what was lent. A later step may add a kind of read and the
+  written read that spells it.
 
 - **Req 3.** A request is one typed value, described once, in the door. The change inside it is
   Document's own, not a second statement of it (L88). The value is so made that a request which
   cannot be meant cannot be written: a change names a state and says whether it is for real or a
   trial, or it names a grouped edit and says neither (standard, section 4).
 - **Req 4.** An answer has one of three outcomes: done, nothing to do, or a refusal (Ref 1). It
-  always names a state (Sta 3).
+  always names a state (Sta 3), but for the kinds that have no session.
 - **Req 5.** A done answer lists the identities made, in the order made, the identities removed and
   the things written, as the writes say (the Document brief's Gen 4), and, when it was for real, the
   number of the record added. A caller never has to guess an identity or read the whole document
@@ -846,9 +674,11 @@ section 2 first (H10).
 - **Req 8.** Requests on one document are taken one at a time, each finished before the next is
   begun.
 - **Req 9.** Every rule about what a document may hold is Document's or Record's, so every caller
-  meets it. The door checks nothing about a document's contents, and no way in adds a check that
-  another lacks. The older window refused what its server allowed, and asked a question the server
-  never asked (L89; P8-349, P8-663).
+  meets it. The door adds no rule about a document's contents, and no way in adds a check that
+  another lacks. What one asker may touch is another matter, and is the door's: from step 6 it
+  judges whose piece a package's script asks for, and whether a person last wrote what the script
+  would write over (4.14). The older window refused what its server allowed, and asked a question
+  the server never asked (L89; P8-349, P8-663).
 - **Req 10.** A request that adds a record may carry a list of the things it was worked from, by
   identity, and carries a time in whole seconds, or none (decisions 29 and 30). The door hands both
   to Record unchanged. It adds no name of its own to the first, and it reads no clock.
@@ -888,9 +718,10 @@ section 2 first (H10).
 
 ### 4.3 States (R4, R6, V6)
 
-- **Sta 1.** A state is the document as it stands after one given record, or before the first.
-  Record gives each state its name, and two names are equal only when the journals up to them are
-  equal. The door only asks whether two names are equal.
+- **Sta 1.** A state is the document as it stands after one given record. A new project is written
+  whole, so no state lies before its first record. Record gives each state its name, and two names
+  are equal only when the journals up to them are equal. The door only asks whether two names are
+  equal.
 - **Sta 2.** A request of a kind that the table of Req 2 marks names the state it was made against.
   If that is not the document's present state, the request is refused as out of date; the refusal
   names both states; nothing changes. No request is ever brought up to date and applied anyway (L91;
@@ -899,11 +730,11 @@ section 2 first (H10).
   a refusal, nothing to do, a read, a trial run or an abandoned grouped edit, that is the state from
   before. An answer given inside an open grouped edit names the working state instead (Rea 3).
 - **Sta 4.** The state moves when a record is added, and never otherwise. A done change, a closed
-  grouped edit, an undo, a redo, an added actor and a renamed one each add one record. In the same
-  request Record may add a snapshot of its own straight after, or a snapshot after a repair on the
-  word to go on; the answer names the state after everything the request added. A read, a trial run,
-  a refusal, "nothing to do", an abandoned grouped edit, an asset's bytes, a copy, an opening and a
-  closing move nothing.
+  grouped edit, an undo, a redo, an added actor and a renamed one each add one record; from step 5,
+  two where an actor is entered (decision 9e). In the same request Record may add a snapshot of its
+  own straight after, or a snapshot after a repair on the word to go on; the answer names the state
+  after everything the request added. A read, a trial run, a refusal, "nothing to do", an abandoned
+  grouped edit, an asset's bytes, a copy, an opening and a closing move nothing.
 - **Sta 5.** After an undo the state is a new one. It never takes back an earlier state's name, even
   where the document then equals an earlier one in all but the counter (R3).
 - **Sta 6.** "Out of date" is one fixed name with one sentence, for every kind of request and every
@@ -928,10 +759,10 @@ section 2 first (H10).
   one (L86, L104).
 - **Rea 5.** At step 4 the worked-out answers a caller can have are those Document works out from
   the stored document alone, asked of Document on what a read lent (decision 24a): a page's number,
-  a formula's answer, the answer for a format at an item, what a pointer shows, which notes have
-  lost their target, and which references cite nothing. The door stores none and restates none. A
-  page's number is a count in the stored order of pages and needs no placing. Outer boxes come at
-  step 7 and settled lines at step 9.
+  a formula's answer, the answer for a format at an item, what a pointer shows, a footnote's number
+  (ruled, decision 19d), which notes have lost their target, and which references cite nothing. The
+  door stores none and restates none. A page's number is a count in the stored order of pages and
+  needs no placing. Outer boxes come at step 7 and settled lines at step 9.
 - **Rea 6.** The door pushes no notice of a change at step 4. A caller learns of one from the answer
   to its own request (Req 5), or by reading again.
 - **Rea 7.** Every request and answer names a thing by its identity, never by its place in a list
@@ -942,6 +773,11 @@ section 2 first (H10).
   its undo step is in force. The door hands each entry over as a plain value of its own (decision
   24b).
 - **Rea 9.** A session can read the roll: each actor's identity, kind and name.
+- **Rea 10.** A session can read the bytes of an asset by fingerprint (decision 32). They are lent
+  as Record hands them over, checked against the fingerprint, and the door reads nothing in them.
+  Bytes that are missing are a refusal of Record's, `asset_bytes_missing`, which names the
+  fingerprint; the document is not harmed by it. A working state does not matter to it, so it can
+  be asked inside a grouped edit.
 
 ### 4.5 Changing (R1, R2)
 
@@ -986,13 +822,15 @@ section 2 first (H10).
 ### 4.7 Grouped edits (R7, C9, V6)
 
 - **Ged 1.** A grouped edit is opened by a request that names a state, says whether it is for real
-  or a trial, and may name an actor on the roll other than the session's (decision 9c). The answer
+  or a trial, and may name an actor on the roll other than the session's (decision 9c; for one not
+  on the roll yet, 9e). The answer
   gives the grouped edit a name: a count, from 1, of the grouped edits opened in the session, never
   used twice. A document has at most one open. Opening a second is refused, and the first stays as
   it was (L95). Opening one with no actor to name is refused at the opening (`no_actor`).
 - **Ged 2.** Its members are changes that name it. While one is open these are each refused, and the
   grouped edit stays as it was: an undo, a redo, a change that names a state, adding or renaming an
-  actor, the word to go on, an asset's bytes, and either copy (P8-136). A read is taken (Rea 3).
+  actor, the word to go on, taking in an asset's bytes, and either copy (P8-136). A read is taken
+  (Rea 3).
 - **Ged 3.** The working state starts as the state the grouped edit was opened at. Each done member
   changes the working state and nothing else. The journal, the document's state and the save file do
   not move while it is open. A member's answer has one of the three outcomes and names the working
@@ -1042,40 +880,53 @@ section 2 first (H10).
 - **Und 5.** A grouped edit is undone as one undo step, and redone as one.
 - **Und 6.** An undo or a redo is done or refused. It is never "nothing to do": an undo step holds
   at least one write (decision 4), and a write taken back always alters what is stored. This rests
-  on the Record brief's decision 1. The older system once wrote an empty record for an undo whose
+  on Record's decision 1. The older system once wrote an empty record for an undo whose
   reverse did nothing, and the save never opened again (P8-580).
 
 ### 4.9 Refusals (R10)
 
-- **Ref 1.** A refusal is a value with four things: the part that owns the cause, which is Numbers,
-  Document, Record or the door; a short fixed name; what is in the way; and one sentence. What is in
-  the way is nothing, or one of these: a thing, by identity; a record, by number; the two states; a
-  grouped edit, by name; a limit, by name. A member's refusal holds the member's number beside it.
+- **Ref 1.** A refusal is a value with four things (ruled, decision 10a; the list of what may be in
+  the way is proposed): the part that owns the cause; a short fixed name; what is in the way; and
+  one sentence. The part, the name and what is in the way are fields, so a script acts on them and
+  never reads the sentence. At step 4 the part is Numbers, Document, Record or the door; each later
+  part joins the list as it is built (decision 26). What is in the way is nothing, or one or more of
+  these, in the order its owner gives: a thing, by identity; an actor, by identity on the roll; a
+  record, by number; a fingerprint; the two states; two numbers, the one found and the one known (as
+  Record's `newer_form` and `newer_layout` carry); a grouped edit, by name; a limit, by name;
+  another part's fixed name, where one refusal rests on another's finding (as Record's
+  `would_leave_broken` does); or the operating system's own words (as Record's `disk_refused` hands
+  on). A member's refusal holds the member's number beside it.
 - **Ref 2.** The sentence for a fixed name is made in one place, by the part that owns the cause.
   One name has one sentence. Each sentence is on one line of the source (standard, section 6).
 - **Ref 3.** The door passes a lower part's refusal on whole, under that part and that name. It
   never gives two causes one name and never renames one. Where Record refuses because Document
-  refused a change, the caller is given Document's refusal.
+  refused a change, the caller is given Document's refusal, so Record's `change_refused` is never
+  shown.
+  Where the whole-state check failed, carry every Document finding in its order, including
+  each identity it names. During opening, keep each list with its candidate's Record finding.
+  A later successful recovery must still show why an earlier candidate failed.
 - **Ref 4.** The door adds one thing only: a member's number (Ged 4).
 - **Ref 5.** Every way in shows the part, the fixed name, what is in the way and the sentence,
   unchanged. Around them it may show only what decision 10(b) lists. It never swaps in a sentence of
   its own, and never shows the name alone. Of 48 places where the older window showed a refusal, 29
   had a sentence of their own to fall back on (L100).
 - **Ref 6.** What a way in turns away before asking the door is not a refusal of the door. It has
-  its own name, says the door was not asked, and never borrows a refusal's name (Cli 20).
+  its own name, says the door was not asked, and never borrows a refusal's name (Wfm 2, Cli 20).
 - **Ref 7.** Within one part, one cause has one name and one name has one cause; each part's brief
-  holds that for its own list. Across parts a name is told apart by its part. The door's six names
-  match no name in the Numbers brief, nor in the Document and Record briefs as they stand (X8).
+  holds that for its own list. Across parts a name is told apart by its part, so a caller always
+  compares the two together. `working_fault` is in every part (ruled, decision 10a), and
+  `name_not_allowed`, `does_not_fit` and others are in more than one (cross-read C12).
 - **Ref 8.** No refusal gives a source file, a line number or a debug form of a value as its cause
   (L90).
 - **Ref 9.** The answer that carries a refusal names the unchanged state (Sta 3), which is how a
   caller knows nothing moved.
-- **Ref 10.** A branch of the door that no request can reach returns the refusal `working_fault`
-  (decision 10a). No case reaches it through the door's public face; a planted fault shows that it
-  is what is returned, and not a made-up answer.
+- **Ref 10.** A branch of the door that no request can reach returns `working_fault` under the part
+  `door`; one of Record's comes through as `working_fault` under `record`, and so for each part. No
+  case reaches the door's own through its public face; a planted fault shows that it is returned,
+  and not a made-up answer.
 
-The door's own causes, each one fixed name, in the order of naming: where two hold, the one higher
-in the table is named. The names are published (standard, section 9).
+The door's own causes, each one fixed name: where two hold, the one higher in the table is named.
+The names are published (standard, section 9), and later steps add to them by ruling (4.14).
 
 | Fixed name | Cause | Met in | In the way |
 |---|---|---|---|
@@ -1089,35 +940,36 @@ in the table is named. The names are published (standard, section 9).
 The sentences, proposed until he writes them: "A grouped edit is already open." "This cannot be
 asked while a grouped edit is open." "No grouped edit of that name is open." "This session named no
 actor, so it can add no record." "The document has changed since this request was made." "Verity
-reached a point it should never reach." Every other refusal a caller meets is Numbers', Document's
-or Record's, under its own part and name.
+reached a point it should never reach."
 
 ### 4.10 The start (section 9)
 
 - **Beg 1.** The program makes the door once, when it starts. Nothing else in a running Verity makes
   one. A part's own tests make their own.
 - **Beg 2.** From step 5 the door's maker takes one value, the starting parts, with a named field
-  for each part handed in, written out at the call (standard, section 5). At step 4 the maker takes
-  nothing, and no such value is built (decision 12).
-- **Beg 3.** An engine is handed in as an answerer of the text seam's question, the real engine or
-  the stand-in. The door never learns which and never names either (section 9; S3, S8). This field
-  is built at step 8.
-- **Beg 4.** The script host is handed in as an answerer of a question that the door's own crate
-  describes. What the question and its answer hold waits on step 5's brief; this brief fixes only
-  where they live. This field, and the request to run a script, are built at step 5.
+  for each part handed in, written out at the call (standard, section 5). At step 4 it takes nothing
+  (decision 12).
+- **Beg 3.** An engine, from step 8, is handed in as an answerer of the text seam's question, the
+  real engine or the stand-in. The door never learns which and never names either (section 9; S3,
+  S8).
+- **Beg 4.** The script host, from step 5, and the package installer, from step 6, are each handed
+  in as an answerer of questions that the door's own crate describes. What the questions hold is
+  stated by those steps' briefs (the host brief's Qst 1 to Qst 3; the package brief's decision 5c).
 - **Beg 5.** What is handed in is kept for the door's whole life. No request swaps it, and no caller
   reaches it except by a request.
-- **Beg 6.** At step 4 the door has no request about a script or about lines. A field added at a
-  later step changes the door's maker, the program and the tests that make a door, and no caller.
-- **Beg 7.** The program reads nothing of the command line. It makes the door, hands the door and
-  the arguments to the command-line tool, and exits with the number the tool gives back. That is the
-  whole of the program at step 4.
-
+- **Beg 6.** A field added at a later step changes the door's maker, the program and the tests that
+  make a door, and no caller.
+- **Beg 7.** The program reads nothing of the command line itself. At step 4 it makes the door,
+  hands the door and the arguments to the tool, and exits with the number the tool gives back. From
+  step 6 the installation's folder must be known before the door is made (cross-read C27). Then the
+  program first hands the arguments to one reader that the tool offers, which gives back the folder
+  named by `--inst`, or none; it makes the installer with that answer, and the door with the
+  installer. It still decides nothing.
 
 ### 4.11 The command-line tool (G2, X13)
 
-Everything in this section that a caller types or a program reads is fixed here and is published
-with the tool (decision 13), but for the two tables of decision 28.
+What a caller types and a program reads is fixed here and in 4.13, and is published with the tool
+(decision 13), but for the two tables of decision 28.
 
 - **Cli 1.** The tool is handed a door and the arguments, and hands back an exit result. It never
   makes a door (Beg 1). It reaches Record only through the door, Document's types and questions as
@@ -1127,92 +979,43 @@ with the tool (decision 13), but for the two tables of decision 28.
   alone; (3) it makes or opens the save file; (4) it asks; (5) it writes an output file, if it has
   one; (6) it closes. The first of these to fail ends the run and decides the exit. Whether a
   written request can be read never depends on the document, so (1) and (2) come before the save
-  file is touched. There is no saving: a request that is done is on the disk (section 2). No run
-  leaves a session or a grouped edit open, and no run waits for a key.
-- **Cli 3.** Every kind of request that carries fields has exactly one written form: the kind's
-  name, then each of its fields as a name, an equals sign and a value, in the table's order, each
-  once, with one space between. One table holds the kinds and their fields; the one reader and the
-  one writer work from it, and each kind's pair is held to it (decision 2b). The table is one list
-  that a test can walk, and may lie in several files, a file to a subject (H9). The name of a kind
-  of change, and of each of its fields, is the word Document's ruled plan uses for it, in lower case
-  with hyphens between words (decision 28a). A kind with no written form fails a test, and that test
-  takes its list of kinds from Document, not from the table (X8; need 4 of Document; L105).
-- **Cli 4.** Reading a written form and writing it out again gives the same characters, for every
-  kind; and writing a request and reading it back gives the same request. Each direction has its own
-  check (X9; L88, L104). The reader takes one spelling only: a field out of order, a second space, a
-  leading zero, or a character written by number that need not be, is not read (Cli 6).
-- **Cli 5.** How a value is written. The table of decision 28(a) gives each field one of these
-  kinds.
-
-| Kind of value | Written as |
-|---|---|
-| Nothing | `none` |
-| A whole number | Decimal digits; `-` first when below zero; no `+`, leading zero or `-0` |
-| An identity | A whole number; in a file also `made:L:N` (Cli 22) |
-| A ratio | Two whole numbers with `/` between: the top, then the bottom |
-| One of a closed list | The word the table gives it, in lower case with hyphens |
-| Text | Its characters between quotation marks, as below |
-| Bytes | `x`, then two lower-case hexadecimal digits for each byte |
-| A list | `[`, its values with one space between, `]` |
-| A group | `(`, its fields as a name, `=` and a value, with one space between, `)` |
-
-  Between the quotation marks of a text, a quotation mark is written `\"` and a backslash `\\`. A
-  Unicode scalar value is written by number, as `\u{`, its number in upper-case hexadecimal with no
-  leading zero, and `}`, when it is one of U+0000 to U+001F, U+007F to U+009F, U+2028 or U+2029, and
-  only then; every other is written as itself. So no written request holds a line break. A length is
-  a whole number of units, or of child steps where Document says so. True and false are the words
-  `true` and `false`. A decimal is written as whole numbers, its digits and its places; nothing is
-  written as a decimal fraction (G1).
-
+  file is touched. No run leaves a session or a grouped edit open, and no run waits for a key.
 - **Cli 6.** A command, an option or a field that is missing, unknown, given twice, out of order or
-  of the wrong kind of value stops the run before the door is asked: exit 2, under the tool's own
-  name for the cause, with the word it names (Cli 20). No field has a default. Three options have
-  one, each stated in Cli 21: the form of printing, the time, and a new project's identity. The
-  older routes ignored unknown fields and read a mistyped number as "clear this field" (P8-52,
-  P8-592, P8-644).
-- **Cli 7.** A file of written requests is run as one grouped edit: all of it or none (4.7). The
-  file is UTF-8 with no byte-order mark. A line ends with a line feed, or with a carriage return and
-  a line feed, and the last line may end with neither. A line with no character, or with spaces and
-  tabs only, is skipped; every other line is one request, and there are no comments. Lines are
-  counted from 1 with the skipped ones, and requests from 1 without them. Every request must be a
-  change; any other kind stops the run at (2). So does a file with no request, and one past a limit
-  of decision 21. The run names the line and the request number of a refused member.
-- **Cli 8.** The option `--trial` asks for a trial run of the change, the undo, the redo or the file
-  of requests. The run opens the save for change, so that Record judges as it would for the real
-  run, and writes nothing: every byte of the save file is as before (Tri 3).
+  of the wrong kind of value stops the run before the door is asked: exit 2, under the cause's own
+  name, with the word it names (Wfm 2, Cli 20). No field has a default. Three options have one,
+  stated in Cli 21. The older routes ignored unknown fields and read a mistyped number as "clear
+  this field" (P8-52, P8-592, P8-644).
+- **Cli 7.** A file of written requests is run as one grouped edit (4.7). The file is UTF-8 with no
+  byte-order mark. A line ends with a line feed, or with a carriage return and a line feed, and the
+  last line may end with neither. A line with no character, or with spaces and tabs only, is
+  skipped; every other line is one request, and there are no comments. Lines are counted from 1
+  with the skipped ones, and requests from 1 without them. Every request must be a change; any other
+  kind stops the run at (2). So does a file with no request, and one past a limit of decision 21.
+- **Cli 8.** The option `--trial` asks for a trial run. The run opens the save for change, so that
+  Record judges as it would for the real run, and writes nothing (Tri 3).
 - **Cli 9.** The option `--at` names the state a request was made against: a state's name, or the
   word `opened` (decision 14c). A run of a kind that names a state and gives neither is stopped,
-  exit 2. A state's name is written as its record's number, a colon, and that record's seal as 64
-  lower-case hexadecimal digits (the Record brief's Rec 10). Its third part, the count for an open
-  burst, is always 0 at step 4 and is not written. Every answer prints the state in that form.
+  exit 2.
 - **Cli 10.** The option `--actor` names the session's actor by its identity on the roll. `new`
   takes `--actor-kind` and `--actor-name` instead, both. With no actor a run can read, and what
   would add a record is refused by the door (decision 9d).
-- **Cli 11.** The reads at step 4, each a word after `read`: `state`; `thing` with an identity, 0
-  being the project with its facts; `things`, every thing with its identity and kind, in order of
-  identity; `undo-steps` (Rea 8); `roll` (Rea 9); and `report`, what Record found at this opening.
-  The project map and the XHTML are commands of their own (Cli 19). Each prints the name of the
-  state it read. A run that only reads opens the save for reading.
-- **Cli 12.** One module prints everything (standard, section 2). It prints one answer in one of two
-  forms: words for a person, or, with `--lines`, fixed lines for a program (Cli 23). Both come from
-  the same answer. The fixed lines are published. The words are not: but for a refusal's sentence,
-  which is printed unchanged, they are the tool's own, made in the printing module, drafted in the
-  plan and his to rewrite. The door's answer carries no other English.
-- **Cli 13.** Struck. Draft 1 had the tool save after a request done for real, and print that
-  nothing was saved when the save was refused. Under the Record brief's decision 3 a done request is
-  already on the disk, so no later step can fail apart; section 2 says what returns if he rules
-  otherwise. What remains: "done" is printed only for an answer that is done. The older window once
-  told a person a write was refused that the server had accepted, and once called a document saved
-  that was only in memory (P8-287, P8-581).
+- **Cli 11.** The command `read` takes one written read (Wfm 3), as one argument, and opens the save
+  for reading. The project map and the XHTML are commands of their own.
+- **Cli 12.** One module prints everything (standard, section 2), in one of two forms: words for a
+  person, or, with `--lines`, the fixed lines that the door makes (Cli 23) and, after them, the few
+  that are the tool's own. Both come from the same answer. The words are not published: but for a
+  refusal's sentence, which is printed unchanged, they are the tool's, drafted in the plan and his
+  to rewrite.
+- **Cli 13.** Struck in draft 2: there is no saving step that could fail apart. "Done" is printed
+  only for an answer that is done (P8-287, P8-581).
 - **Cli 14.** In the words form a refusal is printed in this order: the head "Refused:"; the
   sentence; what is in the way; for a file, the member's request number and line; the part and the
-  fixed name; "Nothing changed."; the state. In the words form a done answer, nothing to do and a
-  read go to standard output, and a refusal, a trial that would be refused, and a run that was not
-  asked go to standard error. In the fixed-lines form everything goes to standard output and nothing
-  to standard error.
-- **Cli 15.** The tool never waits for a key. When a word is owed (decision 16), a run that reads is
-  answered and prints the findings; a run that would add to the save is refused by Record, prints
-  the refusal and the findings, and exits 4. The written request `go-on` gives the word.
+  fixed name; "Nothing changed."; the state. A done answer, nothing to do and a read go to standard
+  output; a refusal, a trial that would be refused, and a run that was not asked go to standard
+  error. In the fixed-lines form everything goes to standard output.
+- **Cli 15.** When a word is owed (decision 16), a run that reads is answered and prints the
+  findings; a run that would add to the save is refused by Record, prints the refusal and the
+  findings, and exits 4. The written request `go-on` gives the word.
 
 **Cli 16: the exit results.** Each is a fixed number.
 
@@ -1221,52 +1024,49 @@ with the tool (decision 13), but for the two tables of decision 28.
 | 0 | Done, or nothing to do; a read answered; a trial that would be either | What the run added |
 | 1 | Refused; a trial that would be refused | As before |
 | 2 | Not asked: the command line or a file of requests could not be read | As before |
-| 3 | A file could not be read, made or written | As before |
+| 3 | A file could not be read, made or written | Report the checked state or what remains unknown (Record Wri 6) |
 | 4 | A new finding, and the word to go on is owed | As before |
 
-With exit 0 after a read, a trial run or "nothing to do", the save file is as before too. With exit
-2 the door was not asked at all, with one exception: for `made_nothing_there` members were asked and
-then abandoned, and nothing was kept. With exit 3 "as before" is Record's promise: after a write
-that failed the file is as it was, or, where Record could not shorten it again, it ends in bytes
-that the next opening reports (its Gen 1).
+With exit 2 the door was not asked at all, with one exception: for `made_nothing_there` members were
+asked and then abandoned, and nothing was kept. After a failed save, pass Record's recovery
+warning to the author with the checked state and all opening findings (Wri 6 and Opn 8).
+The warning accompanies the result even when reopening verifies the whole recovered document.
 
-- **Cli 17.** A refusal exits 1, but for these of Record's: 4 for the one that says a word is owed,
-  and 3 for those that say a file could not be read, made or written. As the Record brief's draft 1
-  names them, the first is `word_needed`, and the others are `disk_refused`, `file_exists`,
-  `open_elsewhere`, `not_a_save`, `newer_form` and `no_snapshot_readable`. The tool's own causes
-  exit 2 or 3, as Cli 20 says.
+- **Cli 17.** A refusal exits 1, but for these of Record's. `word_needed` exits 4. The entries that
+  its table marks as about a file (its 4.16) exit 3: `disk_refused`, `file_exists`,
+  `open_elsewhere`, `changed_elsewhere`, `not_a_save`, `no_snapshot_readable`, `newer_form` and
+  `newer_layout`, and the proposed `write_outcome_unknown` if the journal still cannot settle
+  the saved outcome. The tool takes the mark and keeps no list of its own (cross-read C14). A
+  `working_fault` of any part exits 1.
 - **Cli 18.** A trial run exits with the number the real run would give at the same state, a failure
   of the disk apart (Tri 6).
 
-**Cli 19: the commands, and how each kind of request is reached.** The first argument is the
-command. The second, but for `help` and `version`, is the save file. Options come after what the
-command takes, in any order.
+**Cli 19: the commands.** The first argument is the command. The second, for a command that takes
+one, is the save file; `help` and `version` take none. Options come after what the command takes,
+in any order. Later steps add commands by ruling with their own briefs.
 
 | Command | Takes, after the save file | Does |
 |---|---|---|
-| `new` | A written request | Makes a project and its save file |
+| `new` | A written request (Wfm 5) | Makes a project and its save file |
 | `ask` | A written request | One request that adds a record |
 | `run` | `--file` | A file of changes, as one grouped edit |
-| `read` | A word of Cli 11 | A read |
+| `read` | A written read (Wfm 3) | A read |
 | `asset` | `--from` | Takes in an asset's bytes from a file |
+| `asset-out` | `--fingerprint`, `--out` | Writes an asset's bytes to a file (Rea 10) |
 | `copy` | `--out` | A full copy, under a new name |
 | `clean-copy` | `--out` | A clean copy, under a new name |
 | `xhtml` | `--out` | Writes the XHTML, and prints the writer's report |
 | `map` | `--out` | Writes the project map |
 | `help`, `version` | Nothing | Prints the commands and options, or the version; exit 0 |
 
-  Every run opens the save and closes it, which reaches those two kinds: `read`, `xhtml` and `map`
-  open it for reading, and every other command for change. Then `run` opens a grouped edit, closes
-  it when every member is taken, and abandons it otherwise. `ask` takes a change, or one of five
-  written forms that are fixed here: `undo` with the field `record`, a whole number; `redo` with
-  `record`; `add-actor` with `kind`, a word, and `name`, a text; `rename-actor` with `actor`, a
-  whole number, and `name`; and `go-on`, with no field. The kinds of actor are written `person`,
-  `script`, `plugin`, `ai` and `program`, and `importer` if the Record brief's seven are ruled. The
-  request `new` takes is the making's, with the fields of the Document brief's decision 31. No
-  command, and a first argument that is no command, exit 2.
+  Every run opens the save and closes it, which reaches those two kinds: `read`, `asset-out`,
+  `xhtml` and `map` open it for reading, and every other command for change. `run` opens a grouped
+  edit, closes it when every member is taken, and abandons it otherwise. No command, and a first
+  argument that is no command, exit 2.
 
-**Cli 20: the tool's own causes.** Each has a fixed name, is printed after the head "Not asked:"
-with the word or the line it names, and is not a refusal of the door (Ref 6).
+**Cli 20: the tool's own causes.** Each is printed after the head "Not asked:" with the word or the
+line it names, and is not a refusal of the door (Ref 6). The causes of a written request that cannot
+be read are the door's, in Wfm 2, and are printed the same way.
 
 | Fixed name | Cause | Exit |
 |---|---|---|
@@ -1274,18 +1074,11 @@ with the word or the line it names, and is not a refusal of the door (Ref 6).
 | `unknown_option` | An option not in Cli 21 | 2 |
 | `option_not_allowed` | An option the command does not take, or two that shut each other out | 2 |
 | `option_missing` | An option the command needs | 2 |
-| `given_twice` | An option or a field given twice | 2 |
-| `unknown_kind` | A written request whose first word is no kind | 2 |
-| `unknown_field` | A field the kind does not have | 2 |
-| `field_missing` | A field the kind needs | 2 |
-| `field_out_of_order` | A field before one that the table puts first | 2 |
-| `value_not_read` | A value not written as Cli 5 or Cli 9 says for its kind | 2 |
+| `option_twice` | An option given twice | 2 |
+| `option_not_read` | An option whose value is not of its kind | 2 |
 | `not_a_member` | A line of a file that is not a change | 2 |
-| `made_not_earlier` | `made:L:N` where L is no earlier request, or outside a file | 2 |
-| `made_nothing_there` | `made:L:N` where request L made fewer than N things | 2 |
 | `no_request` | A file of requests with no request | 2 |
-| `request_too_long` | A written request past limit (a) of decision 21 | 2 |
-| `too_many_requests` | A file past limit (b) | 2 |
+| `too_many_requests` | A file past limit (b) of decision 21 | 2 |
 | `file_too_long` | A file past limit (c) | 2 |
 | `not_text` | A file of requests that is not UTF-8, or has a byte-order mark | 2 |
 | `file_not_read` | A file of requests or of bytes that cannot be opened or read | 3 |
@@ -1302,7 +1095,8 @@ with the word or the line it names, and is not a refusal of the door (Ref 6).
 | `--trial` | None | `ask`, `run` | For real |
 | `--file` | A path | `run` | Exit 2 |
 | `--from` | A path | `asset` | Exit 2 |
-| `--out` | A path | `copy`, `clean-copy`, `xhtml`, `map` | Exit 2 |
+| `--fingerprint` | 64 hexadecimal digits | `asset-out` | Exit 2 |
+| `--out` | A path | `asset-out`, `copy`, `clean-copy`, `xhtml`, `map` | Exit 2 |
 | `--time` | Whole seconds from the start of 1970 | `new`, `ask`, `run`, `clean-copy` | The clock |
 | `--no-time` | None | The same four | The clock |
 | `--project` | 64 hexadecimal digits | `new`, `clean-copy` | Drawn |
@@ -1312,69 +1106,22 @@ with the word or the line it names, and is not a refusal of the door (Ref 6).
   `--trial` with a request that cannot be tried (Tri 1), each exit 2. The value of `--actor-name` is
   its characters as the shell hands them over, not a text in quotation marks.
 
-- **Cli 22.** In a file, where a field takes an identity, a line may write `made:L:N`: the Nth thing
-  made by request L, both counted from 1 (decision 25). L must be an earlier request of the file;
-  one that is not stops the run at (2). As the grouped edit runs, the tool puts in the identity from
-  the answer to member L, whose made identities are in the order made (Req 5). If member L made
-  fewer than N things, the run abandons the grouped edit and exits 2; nothing is kept. The spelling
-  is not allowed in a request given as an argument.
-
-**Cli 23: the fixed lines.** A line is a name, a colon, one space and a value. The output is UTF-8,
-every line ends with one line feed on every system, and the lines come in the order of this table; a
-line with nothing to say is left out, and a line that lists is written once for each thing. A text
-is written as Cli 5 writes one, so no value holds a line break.
-
-| Line | Value | Printed |
-|---|---|---|
-| `answer` | `1`, the number of this layout of lines | Always, first |
-| `outcome` | `done`, `nothing-to-do`, `refused` or `not-asked` | Always |
-| `trial` | `yes` or `no` | Always |
-| `state` | A state, as Cli 9 writes it | When a save was opened |
-| `word-owed` | `yes` or `no` | When a save was opened |
-| `finding` | Record's fixed name, then what Record gives with it | For each finding |
-| `record` | The number of the record added | Done, for real |
-| `made` | An identity | Done; for each, in the order made |
-| `removed` | An identity | Done; for each |
-| `wrote` | An identity; for a list, a colon and its number after it | Done; for each |
-| `members-done` | A count | A file of requests |
-| `members-nothing` | A count | A file of requests |
-| `part` | `numbers`, `document`, `record` or `door` | Refused |
-| `name` | The fixed name of the refusal, or of the tool's cause | Refused; not asked |
-| `in-the-way` | A word and what it names, as below | Refused |
-| `member` | The request's number, a space, and its line | Refused, for a file |
-| `sentence` | The refusal's sentence, as a text | Refused |
-| `word` | The word or line that a tool's cause names, as a text | Not asked |
-| `thing` | One thing, as a group | `read thing` |
-| `thing-kind` | An identity, a space, and its kind | `read things`; for each |
-| `undo-step` | Its number, actor, time or `none`, and `in-force` or `not` | `read undo-steps` |
-| `actor` | An identity, a kind, and a name as a text | `read roll`; `new` |
-| `fingerprint` | 64 lower-case hexadecimal digits | `asset` |
-| `bytes` | A count | `asset` |
-| `left-out` | The writer's fixed name, a space, and an identity | `xhtml`; for each |
-| `not-listed` | A count | `xhtml` |
-
-  What is in the way is written `thing` and an identity, `record` and a number, `states` and the two
-  states, `grouped-edit` and its name, or `limit` and its name. One thing is written as a group of
-  four fields, `identity`, `kind`, `own` and `lists`, by the table of decision 28(b). A read that
-  answers has the outcome `done`.
-
 - **Cli 24.** An output file is written whole or not at all. It is written beside its target, under
   the target's name with `.verity-new` added, and is then given the target's name. A name that is
   taken is never written over (`output_exists`). A failure leaves the target absent, and may leave
-  the file beside it. The two copies are Record's to write, by the same steps, and a taken name
-  there is Record's refusal.
+  the file beside it. The two copies are Record's to write, and a taken name there is Record's
+  refusal.
 - **Cli 25.** The project map (M1, M7) is, at step 4, lines of text, one to a thing: its kind, its
   identity, and its name where it has one, set in by two spaces for each level of holding. The
   project comes first; then its dockets in order; under a docket its pages in the order of its run,
   then its parent pages, then its linked texts and tables, each followed on its line by the
   identities of the frames that show it, in order; under a page its objects from back to front; and
-  under an object what it holds. That list of frames is all that "text flow" can mean before step 9.
-  The map's form is not published at step 4.
+  under an object what it holds. The map's form is not published at step 4.
 - **Cli 26.** The tool reads the machine's clock once, as a run starts, and hands that time in with
-  every request of the run that adds a record; `--time` gives the time instead, and `--no-time`
-  gives none (decision 30). `new` and `clean-copy` hand in a project's identity of 32 bytes: the one
-  `--project` gives, or one drawn from the operating system's source of random bytes. The tool does
-  both because the door and Record may do neither (X5, X12).
+  every request of the run that adds a record (decision 30). `new` and `clean-copy` hand in the
+  project's identity of 32 bytes: the one `--project` gives, or one drawn from the operating
+  system's source of random bytes. The tool does both because the door and Record may do neither
+  (X5, X12).
 
 ### 4.12 The XHTML writer (E2, G3, D9 to D11)
 
@@ -1387,12 +1134,12 @@ closed lists (section 2). Every one has a row in Xht 11 or in Xht 16.
   machine and every run. Every order it writes in is a stored order (H4).
 - **Xht 3.** It takes meaning only from what is stored as meaning: the characters of a text; a
   paragraph's role and a run's; a cell's role; the order of a project's dockets, a docket's reading
-  order, and the order of paragraphs, rows, columns and items; a relation; an anchor; a description;
-  the project's facts; a docket's name; a table's rows, columns, cells and blocks; a text pointer,
-  with what it holds or shows; a value; and the language (Xht 12). An identity is written as a name
-  for links to use and carries no meaning of its own. It never reads a size, a weight, a font, a
-  style or its name, where a thing sits on a page, the order of objects on a page, a frame, or
-  extension data (G3, F6; L103).
+  order, and the order of paragraphs, rows, columns and items; a relation; an anchor; a
+  description; the project's facts; a docket's name; a table's rows, columns, cells and blocks; a
+  text pointer, with what it holds or shows; a value; a footnote's number, as Document answers it;
+  and the language (Xht 12). An identity is written as a name for links to use and carries no
+  meaning of its own. It never reads a size, a weight, a font, a style or its name, where a thing
+  sits on a page, the order of objects on a page, a frame, or extension data (G3, F6; L103).
 - **Xht 4.** Two documents alike in everything Xht 3 lists, and with the same identities, give the
   same bytes, however unlike they are in everything else. Two alike in everything Xht 3 lists and
   with other identities give the same bytes once every `v` number in each file is replaced by its
@@ -1485,7 +1232,7 @@ closed lists (section 2). Every one has a row in Xht 11 or in Xht 16.
   level up has no `li` yet, because a level was passed over, a `li` with no id is made up to hold
   the deeper list, so no level is made up or lost. A paragraph that is no list item closes every
   list. A change of kind at one level therefore ends that list and those inside it, and no outer one
-  (P8-440). No list carries a start number: numbering is not Document's yet (P11).
+  (P8-440). No list carries a start number: Document does not number list items (P11).
 - **Xht 14.** A paragraph with the role caption and a *caption of* relation to a thing that is
   written as a `figure` or a `table` is written inside that thing, wherever the paragraph sits, and
   not at its own place. It is a `p` in the figure's one `figcaption`, which comes last in the
@@ -1494,11 +1241,14 @@ closed lists (section 2). Every one has a row in Xht 11 or in Xht 16.
   caption only when it was the very next block (L103). Three cases are written at their own place,
   by their role, and reported: a caption with no such relation; a caption whose thing is not
   written; and a paragraph of another role that has such a relation.
-- **Xht 15.** A footnote's number is its count, from 1, among the footnote pointers in the order the
-  file writes them. The pointer's words are that number in decimal digits. A docket's footnotes are
-  written as `aside` after the last thing of its reading order, in the order of their numbers; the
-  footnote of a pointer that stands inside a footnote joins the end of that row. Document gives each
-  footnote exactly one pointer. This is the writer's own rule until Document gives one (P11).
+- **Xht 15.** A footnote's number is Document's answer, asked for each footnote (**ruled
+  2026-12-10**, decision 19d; Document's decision 44): counted through a docket in reading order,
+  from 1, never stored, with a footnote inside a footnote after those of the texts (its decision
+  44a, proposed). The writer counts nothing. The pointer's words are that number in decimal digits.
+  A docket's footnotes are written as `aside` after the last thing of its reading order, in the
+  order of their numbers. The page asks Document the same question from step 9, so the two cannot
+  count differently; and when one footnote's pointer is moved past another, both number the two
+  afresh while each footnote keeps its identity.
 
 **Xht 16: left out at step 4, and reported under these names where it is met.**
 
@@ -1527,15 +1277,16 @@ closed lists (section 2). Every one has a row in Xht 11 or in Xht 16.
   and formulas as script (C6, E6), since a formula's answer is written as a settled value. An empty
   author and an empty description are not reported: nothing is left out.
 
-- **Xht 17.** For a shown value, `value` holds the value as stored, or for a formula its answer, and
-  the words of `data` are what the pointer shows (the Document brief's Val 13). Each is written so:
-  a whole number as decimal digits, with `-` first when below zero; a ratio as its top, `/`, and its
-  bottom; a decimal as its digits with a point set before its last places, at least one digit before
-  the point, and no point when it has no places, followed, when its power of ten is not 0, by `e`
-  and the power; text as itself; a date as a year of four digits, a month of two and a day of two,
-  with hyphens between; true and false as `true` and `false`. A unit of measure follows the words,
-  after one space. So 20.695475, with the unit of measure "m", shown to two places, is `<data
-  id="v31" value="20.695475">20.70 m</data>`.
+- **Xht 17.** Use Document's scalar spelling and visible text (decision 47, ruled 2026-12-11).
+  Apply Xht 9 when writing them to XML. For a shown value, `value` holds the value as
+  stored, or for a formula its answer, and the words of `data` are what the pointer shows (the
+  Document brief's Val 13). Each is written so: a whole number as decimal digits, with `-` first
+  when below zero; a ratio as its top, `/`, and its bottom; a decimal as its digits with a point
+  set before its last places, at least one digit before the point, and no point when it has no
+  places, followed, when its power of ten is not 0, by `e` and the power; text as itself; a date as
+  a year of four digits, a month of two and a day of two, with hyphens between; true and false as
+  `true` and `false`. A unit of measure follows the words, after one space. So 20.695475, with the
+  unit of measure "m", shown to two places, is `<data id="v31" value="20.695475">20.70 m</data>`.
 - **Xht 18.** A `tr` carries its row's id, and a column has no element. A header cell's `scope` is
   `rowgroup` or `colgroup`, in place of `row` or `col`, when the cell covers more than one row or
   column. A *heads* relation from a cell to a row or a column gives every other written cell of that
@@ -1548,6 +1299,236 @@ closed lists (section 2). Every one has a row in Xht 11 or in Xht 16.
   A character written by number is `&#x`, its number in upper-case hexadecimal with no leading zero,
   and `;`.
 
+### 4.13 The written form and the fixed lines: the door's own (G2)
+
+- **Wfm 1. Where the line falls** (ruled, decision 2b; the detail is proposed).
+
+| In the door's crate, for every caller | In the tool's crate |
+|---|---|
+| The table of written forms, its reader, writer and pairs | The command and the options |
+| How each kind of value is written, a state's name among them (Cli 5) | Quoting for a shell |
+| The written reads (Wfm 3) and the requests of Wfm 5 | A file: its lines, its counts, its limits |
+| `made:L:N` as a spelling (Cli 22) | Putting the identity in for it |
+| The causes of a request that cannot be read (Wfm 2) | The causes of Cli 20; the exit results |
+| Every fixed line of an answer (Cli 23) | Its few own lines; words, help, colour, layout |
+
+  A script hands the host one written request and is handed back the door's fixed lines, the very
+  characters that the tool prints with `--lines` for the same answer. Neither way in makes a line of
+  the door's itself.
+
+- **Wfm 2.** Reading a written request gives its kind and named values, or one cause below, with the
+  word it names. A cause is not a refusal (Ref 6): no session was asked. The tool prints it as "Not
+  asked"; the script host ends the run by its own refusal and hands the cause on. Where two hold,
+  the first met in reading from left to right is named.
+
+| Fixed name | Cause |
+|---|---|
+| `request_too_long` | A written request past limit (a) of decision 21 |
+| `unknown_kind` | A first word that is no kind |
+| `unknown_field`, `field_missing` | A field the kind does not have; one it needs |
+| `field_twice` | A field given twice |
+| `field_out_of_order` | A field before one that the table puts first |
+| `value_not_read` | A value not written as Cli 5 says for its kind |
+| `made_not_earlier` | `made:L:N` where L is no earlier request, or outside a file |
+| `made_nothing_there` | `made:L:N` where request L made fewer than N things |
+
+- **Cli 3.** Every kind of change, and each request of Wfm 3 and Wfm 5, has exactly one written
+  form: the kind's name, then each of its fields as a name, an equals sign and a value, in the
+  table's order, each once, with one space between. The table is one list that a test can walk, and
+  may lie in several files, a file to a subject (H9). The name of a kind of change, and of each of
+  its fields, is the word Document's ruled plan uses for it, in lower case with hyphens between
+  words (decision 28a). A kind with no written form fails a test, and that test takes its list of
+  kinds from Document, not from the table (X8; L105).
+- **Cli 4.** Reading a written form and writing it out again gives the same characters, for every
+  kind; and writing a request and reading it back gives the same request. Each direction has its own
+  check (X9; L88, L104). The reader takes one spelling only: a field out of order, a second space, a
+  leading zero, or a character written by number that need not be, is not read.
+- **Cli 5.** How a value is written. The table of decision 28(a) gives each field one of these
+  kinds.
+
+| Kind of value | Written as |
+|---|---|
+| Nothing | `none` |
+| A whole number | Decimal digits; `-` first when below zero; no `+`, leading zero or `-0` |
+| An identity | A whole number; in a file also `made:L:N` (Cli 22) |
+| A ratio | Two whole numbers with `/` between: the top, then the bottom |
+| One of a closed list | The word the table gives it, in lower case with hyphens |
+| Text | Its characters between quotation marks, as below |
+| Bytes | `x`, then two lower-case hexadecimal digits for each byte |
+| A list | `[`, its values with one space between, `]` |
+| A group | `(`, its fields as a name, `=` and a value, with one space between, `)` |
+| A state's name | Its record's number, `:`, and that record's seal as 64 hexadecimal digits |
+
+  Between the quotation marks of a text, a quotation mark is written `\"` and a backslash `\\`. A
+  Unicode scalar value is written by number, as `\u{`, its number in upper-case hexadecimal with no
+  leading zero, and `}`, when it is one of U+0000 to U+001F, U+007F to U+009F, U+2028 or U+2029, and
+  only then; every other is written as itself. So no written request holds a line break. A length is
+  a whole number of units, or of child steps where Document says so. A decimal is written as whole
+  numbers, its digits and its places; nothing is written as a decimal fraction (G1). A state's name
+  has a third part in Record's Rec 10, a count of the typing changes done since the project was
+  opened; nothing types at step 4, so it is 0 and is not written. A working state is written as the
+  opening state's name, `+`, the grouped edit's name, `+` and the count of members done.
+
+- **Wfm 3. The written reads** (decision 2c; cross-read C17, N15). Each is worked on what a read
+  lends, a working state inside a grouped edit, so a script sees its own earlier members. "Counts"
+  says what it names as worked from (Wfm 4); "All read" is every thing Document read to work the
+  answer, in the list that Document hands back with it (its Gen 16). A script may ask all of these
+  but `read-undo-steps`, `read-roll` and `read-report` (the host brief's Rds 2). A later brief
+  says, of each read it adds, whether a script may ask it; for outer boxes and settled lines that
+  is the host brief's decision 17, which is his to answer.
+
+| Read | Fields | Gives | Counts |
+|---|---|---|---|
+| `read-state` | None | The state's name | Nothing |
+| `read-things` | `kind`: a word, or `none` for all | Each thing's identity and kind | Nothing |
+| `read-thing` | `thing` | One thing in full; 0 is the project's entry | The thing |
+| `read-anchor` | `anchor`: a text | The thing that has it, in full, or none | The thing |
+| `read-check` | None | Each broken state Document's check finds | Nothing |
+| `read-page-number` | `page` | Document's answer | All read |
+| `read-footnote-number` | `footnote` | Document's answer | All read |
+| `read-formula` | `value` | Its answer | All read |
+| `read-shown` | `pointer` | What the pointer shows | All read |
+| `read-format` | `paragraph`, `place`, `format` | The answer at that item | All read |
+| `read-lost-notes` | None | Each note whose target is gone | Nothing |
+| `read-empty-references` | None | Each reference that cites nothing | Nothing |
+| `read-undo-steps` | None | Rea 8 | Nothing |
+| `read-roll` | None | Rea 9 | Nothing |
+| `read-report` | None | What Record found at this opening | Nothing |
+
+  Things are given in order of identity. An identity that is not in use is Document's refusal,
+  whole; an anchor that nothing has is answered `found: none`, since asking is how a caller learns
+  it. Where Document refuses an answer (a formula that divides by zero, a footnote in a text that no
+  reading order lists), the read itself is done and gives `no-answer`, so a script can go on
+  (Document's decision 35 and Val 14).
+
+  To a script, `read-thing` and `read-anchor` give each piece's label and the count of its bytes,
+  and not the bytes (the host brief's Rds 3). For `read-shown`, Door returns the visible text
+  supplied by Document under decision 47. The script's written read uses Door's string encoding.
+
+- **Wfm 4.** Each answer to a written read carries the identities that the "Counts" column names.
+  For a docket link query, supply relationships at the requested revision and distinguish
+  complete coverage from a partial result. Linked placements can be in other dockets or cold.
+  The Document 26 and Record 8d proposal distinguishes browsing a list from using its
+  membership or count to decide a saved change. The encoding for that dependency is still open.
+  The script host adds them to its run's names worked from (its Rds 4), none twice; the door adds
+  none itself (Req 10). A listing carries none (decision 29; cross-read C26).
+- **Wfm 5.** The written requests that are not changes and not reads: `undo` with the field
+  `record`, a whole number; `redo` with `record`; `add-actor` with `kind`, a word, and `name`, a
+  text; `rename-actor` with `actor`, a whole number, and `name`; `go-on`, with no field; and the
+  making of a project, `new-project`, with the starting values of Document's decision 31. The kinds
+  of actor are Record's six: `person`, `script`, `plugin`, `ai`, `program` and `importer`. The tool
+  gives a state, a trial, an actor and a time as options of the run, never as fields. The requests
+  that open and close things, and those that move an asset's bytes or make a copy, have no written
+  form: a run of the tool does them.
+- **Cli 22.** In a file, where a field takes an identity, a line may write `made:L:N`: the Nth thing
+  made by request L, both counted from 1 (decision 25). L must be an earlier request of the file.
+  The reader takes the spelling only when its caller says the request is one of a file. As the
+  grouped edit runs, the tool puts in the identity from the answer to member L (Req 5), and then the
+  request is built. If member L made fewer than N things, the run abandons the grouped edit and
+  exits 2.
+
+**Cli 23: the fixed lines.** A line is a name, a colon, one space and a value, in UTF-8, ended by
+one line feed on every system. The lines come in the order of this table; one with nothing to say is
+left out, and one that lists is written once for each thing. A text is written as Cli 5 writes one.
+
+| Line | Value | When |
+|---|---|---|
+| `answer` | `1`, the number of this layout of lines | Always, first |
+| `outcome` | `done`, `nothing-to-do`, `refused` or `not-asked` | Always |
+| `trial` | `yes` or `no` | Always |
+| `state` | A state or a working state, as Cli 5 writes it | When a session is open |
+| `word-owed` | `yes` or `no` | After an opening |
+| `recovery-warning` | Record's account of the failure, recovery and any remaining uncertainty | Whenever Wri 6 or Opn 8 calls for warning, including a verified rebuild after a known failure |
+| `finding` | Record's fixed name, then what Record gives with it | After an opening; for each |
+| `finding-broken` | The position of the parent `finding` line (counting from 1), then the same fields as `broken` | For each Document finding attached during opening, including a refused opening |
+| `record` | The number of the record added | Done, for real |
+| `made`, `removed` | An identity | Done; for each, in the order made |
+| `wrote` | An identity; for a list, a colon and its number after it | Done; for each |
+| `members-done`, `members-nothing` | A count | A closing |
+| `part` | `numbers`, `document`, `record`, `door`, or a later part's name | Refused |
+| `name` | The fixed name of the refusal, or of the cause of Wfm 2 or Cli 20 | Refused; not asked |
+| `in-the-way` | A word and what it names, as below | As `sentence`; for each |
+| `member` | The member's number | Refused, in a grouped edit |
+| `sentence` | The refusal's sentence, as a text | Refused; with `no-answer` |
+| `word` | The word or line that the cause names, as a text | Not asked |
+| `found` | `none` | `read-anchor`, when nothing has it |
+| `thing` | One thing, as a group (decision 28b) | `read-thing`, `read-anchor` |
+| `thing-kind` | An identity, a space, and its kind | A read that lists; for each |
+| `broken` | Document's fixed name and the identities it names, in Document's table order | `read-check` and a refused operation carrying Document findings, one line per finding. Opening uses `finding-broken` for these details. |
+| `number`, `value`, `shown` | A whole number; a value; a text | The reads that work one out |
+| `lost` | What a rounding lost, as below | `read-formula`, `read-shown`; later, any answer that rounded; for each |
+| `no-answer` | The part, a space, and the fixed name | A read whose answer is refused |
+| `counts` | An identity (Wfm 4) | A written read; for each |
+| `undo-step` | Its number, actor, time or `none`, and `in-force` or `not` | `read-undo-steps` |
+| `actor` | An identity on the roll, a kind, and a name as a text | `read-roll`; `new` |
+| `fingerprint`, `bytes` | 64 lower-case hexadecimal digits; a count | `asset`, `asset-out` |
+
+  What is in the way is written as one of these words and what it names: `thing`, `actor`,
+  `record`, `fingerprint`, `states`, `found` and `wanted` (two whole numbers: the one met, and the
+  one known or asked for), `grouped-edit`, `limit`, `fault` (another part's fixed name) or `words`
+  (the operating system's, as a text). A program that meets a value of `part`, `name` or
+  `in-the-way` it does not know must treat the answer as refused all the same; the published
+  description says so (decision 26).
+
+  A line `lost` is written for each rounding that lost something, in the order the part that worked
+  the answer gives. It holds, with a space between: the identity of the thing whose number or
+  answer was rounded; the cause; the loss, as a ratio, or as the name of Numbers' mark; and what
+  one step is, which is `unit`, `child-step`, `nanodegree`, or `decimal` with the count of places
+  and the power of ten that the step stands at.
+
+  **The tool's own lines,** after those: `line`, the line of a file that a refused member or a cause
+  stands on; `left-out`, one for each entry of the writer's report, its fixed name and an identity;
+  and `not-listed`, a count (Xht 10).
+
+### 4.14 What the door takes in at later steps (decision 33)
+
+Nothing here is built at step 4. Each row names the brief that states it and is ruled with it; that
+brief gives the kind of request, its outcomes, its written form, its lines and its causes. A cause
+named here joins the door's table of 4.9 by that ruling.
+
+| Step | What the door gains | Stated by |
+|---|---|---|
+| 5 | A request to run a script, for real or as a trial, naming a state | Host brief |
+| 5 | A request to check a script, asked of the door itself, with no session | Host brief |
+| 5 | Accepting a preview (23); `preview_altered`, `preview_not_acceptable` | Host brief |
+| 5 | Items given, carried on the closing of any grouped edit, and read back | Host brief |
+| 5 | An actor named by kind and name, entered only if something is kept | Decision 9(e) |
+| 5, 8, 9 | The writer's row for the new pointer or way of showing (Xht 11, Xht 16) | Host, text seam and placement work briefs |
+| 6 | With no session: read and write a package file; open the save inside one, for reading; what is installed | Package brief |
+| 6 | A package's script run by name; `piece_not_yours` | Package brief |
+| 6 | The check for hand-changed work; `hand_changed` | Package brief |
+| 6 | A written read of the package names found on pieces | Package brief |
+| 7 | An outer box, in a holder the caller names: a read, never stored | Shape work brief |
+| 7 | Dissolving a group that is not plain; baking; the losses in the answer | Shape work brief |
+| 8 | The engine handed in (Beg 3); a letter's outline, for a baking | Text seam brief |
+| 9 | A page's placing and lines; the kept placings; a font's bytes | Placement work brief |
+| 9 | Moving an object between the two grids; its losses | Placement work brief |
+| 10 on | Several sessions, notices, bursts, outside changes | Steps 10, 15 and 17 |
+
+What is settled here for each, because the neighbours ask it of the door:
+
+- **Ltr 1. A package's script and its pieces** (cross-read C25). The request names the package and
+  the script, and the door itself asks the installer for the text. So the door knows, for the whole
+  run, whose script it is, and nothing further is handed in. A script that the project carries
+  belongs to no package and may read no piece's bytes.
+- **Ltr 2. Hand-changed work** (guide O7; cross-read N22). Declined at step 4, with room left. At
+  step 6 the door judges each write of a package's script by the latest record in force that wrote
+  the same thing or list, which Record gives (need 17 in section 2). It is a check on who may write
+  over whom, not on what a document may hold (Req 9).
+- **Ltr 3. A row of parts that is not a save** (cross-read N18). Declined at step 4. At step 6 the
+  door passes both requests to Record and adds nothing.
+- **Ltr 4. A dissolving and a baking.** Document cannot ask shape work, so the door asks shape work
+  for the joined sixes or the finished points, puts them into Document's change, and works that as
+  any change (Req 6). A refusal of shape work comes back whole under its own part, before Document
+  is asked. Where text is turned into outlines, the door asks the engine for them by the seam's own
+  question and hands them to shape work, which may not name an engine (cross-read N27). The answer
+  lists each loss, in lines `lost` (Cli 23).
+- **Ltr 5. Placings** (cross-read C38, C39, N37). The door asks placement work, and never a caller.
+  It hands in the state's name, or the working state's, and takes it back unread on the answer. It
+  holds the kept placings for as long as the session is open, hands them in again with the list of
+  what was written since, and drops them at the close or, for a working state, when the grouped edit
+  ends. They are never saved. A request for a placing is answered when it has settled; until step 16
+  no older answer is handed out in its place.
 
 ## 5. The four questions (A6), and one session (A7)
 
@@ -1558,98 +1539,85 @@ closed lists (section 2). Every one has a row in Xht 11 or in Xht 16.
    anything the tool printed, and anything the XHTML writer wrote. An asset's bytes and a copy are
    written by Record and are not records.
 2. **Where does it round?** Nowhere. No request carries a double and the door computes no number
-   (Req 7). Whatever rounding a change needs was a named rounding before the request was made (T4 at
-   the window, I5 in an importer) or is one of Document's two questions that round, a formula's
-   answer and what a pointer shows. The tool writes and reads whole numbers only (Cli 5). The writer
-   writes a shown value as Document rounded it (Xht 17) and rounds nothing itself.
-3. **What shows before it settles?** Nothing. An answer is whole when it comes: done, nothing to do,
-   or a refusal. Inside an open grouped edit its opener sees the working state, under a name no
-   state has (Rea 3); nobody else sees it. A quick answer is the window's own (P3, step 10).
-4. **What does its cache depend on?** There is none at step 4. A working state is not a cache: it is
-   thrown away or kept whole. The tool and the writer keep nothing between runs. A cache in a later
-   part depends on three things. The first is the things it read, by identity, at one named state;
-   each done answer lists what was written (Req 5), so its holder drops exactly those. The second is
-   whether it read a working state, whose name says so (Rea 3), so that nothing read in a trial is
-   shown for the real document. The third is whatever is fixed for the door's whole life and is in
-   no state's name: the engine handed in at the start (Beg 3, Beg 5), and with it the fonts and
-   settings an engine holds fixed. A later part's brief says whether its cache may lean on "fixed
-   for the door's life" or must name it. The older window kept its own copy and its own count of
-   states, and both fell behind; its key for a held page had three parts, of which a change's own
-   list of what it wrote steered one; and the newer engine compared a kept placing with its text and
-   frames and not with its fonts, settings or placer, which it held to be fixed for a session (L98,
-   L99; card 4 as corrected).
+   (Req 7). Whatever rounding a change needs was a named rounding before the request was made, or is
+   one of Document's two questions that round, a formula's answer and what a pointer shows. The
+   writer writes a shown value as Document rounded it (Xht 17).
+3. **What shows before it settles?** Nothing. An answer is whole when it comes. Inside an open
+   grouped edit its opener sees the working state, under a name no state has (Rea 3); nobody else
+   sees it. A quick answer is the window's own (P3, step 10).
+4. **What does its cache depend on?** There is none at step 4. A cache in a later part depends on
+   three things: the things it read, by identity, at one named state, which each done answer's list
+   of writes tells it to drop (Req 5); whether it read a working state, whose name says so (Rea 3);
+   and whatever is fixed for the door's whole life and is in no state's name, the engine and the
+   fonts and settings an engine holds fixed (Beg 3, Beg 5). Ltr 5 says who holds the kept placings.
+   The older window kept its own copy and its own count of states, and both fell behind (L98, L99).
 
-**A7.** The author meets these parts through the command-line tool. The commands and options below
-are those of 4.11. The spellings of changes (`set-fact`, `delete-style`) are examples only: the
-table of decision 28(a) fixes them. The sentences are examples too (Cli 12). A state is shown as its
-record's number alone; its written form adds the seal (Cli 9). Identities are in brackets and follow
-the Document brief: a new project holds the master docket [1] and the base style [2]. Each item
-gives what he types, what he sees, the exit result, and what the save file then holds.
+**A7.** The author meets these parts through the command-line tool. Each item is one run: `verity`,
+then what the second column gives. "..." stands for a written request too long to show. The
+spellings of changes (`set-fact`, `delete-style`) and the sentences are examples only (decision 28a,
+Cli 12). A state is shown as its record's number alone; its written form adds the seal (Cli 5).
+Identities are in brackets: a new project holds the starting docket [1] and the base style [2]. Below,
+H is `handout.verity` and W is `--at opened --actor 1`.
 
-1. **Makes a project.** `verity new handout.verity "..." --actor-kind person --actor-name "A.
-   Author"`, where the dots stand for the making's written request: the title "Draft", no author,
-   the language "en", a master docket named "Main", and the base style with its formats. Sees: "Made
-   handout.verity. You are actor 1. State 2." Exit 0. Holds: a header; record 1, which enters him on
-   the roll; and record 2, the first snapshot, of a project with [1] and [2].
-2. **Gives it a title.** `verity ask handout.verity 'set-fact name=title text="Lab handout 3"' --at
-   opened --actor 1`. Sees: "Done. Wrote the project's facts. State 3." Exit 0. Holds: record 3, a
-   change that names actor 1.
-3. **Tries a first page before making it.** He has a file `page1.txt` of eight written requests: (1)
-   an A4 page in docket 1, 30,240,000 by 42,768,000 units; (2) a frame on the page, which line 2
-   names as `made:1:1`; (3) a linked text in docket 1, whose one paragraph has the role title; (4)
-   the characters "Measuring g" typed into that paragraph, `made:3:2`; (5) a second paragraph in the
-   text, with the role body; (6) a sentence typed into it; (7) the frame put in the text's list of
-   frames; (8) the text listed in the docket's reading order. `verity run handout.verity --file
-   page1.txt --at opened --actor 1 --trial`. Sees: "Trial run at state 3. Would be done as one undo
-   step: 8 of 8 done. Would make 3, 4, 5, 6 and 7. Nothing was changed." Exit 0. Holds: every byte
-   as after item 2.
-4. **Makes it.** The same line without `--trial`. Sees: "Done as one undo step: 8 of 8 done. Made 3,
-   4, 5, 6 and 7. State 4." Exit 0. Holds: record 4, one record for the eight members: page [3],
-   frame [4], linked text [5], paragraphs [6] and [7]. They are the identities the trial named.
-5. **Asks for something Document refuses.** `verity ask handout.verity 'delete-style style=2' --at
-   opened --actor 1`. Sees, on standard error: "Refused: the base style is always kept. In the way:
-   thing 2. document always_kept. Nothing changed. State 4." Exit 1. Holds: as after item 4.
-6. **Asks from an old reading.** `verity ask handout.verity 'set-fact name=author text="A.
-   Author"' --at 3 --actor 1`. Sees: "Refused: the document has changed since this request was made.
-   In the way: states 3 and 4. door out_of_date. Nothing changed. State 4." Exit 1. He runs it again
-   with `--at 4`: "Done. State 5." Exit 0. Holds: record 5.
-7. **Sets the title to what it already is.** The line of item 2 again. Sees: "Nothing to do. State
-   5." Exit 0. Holds: no new record and no new undo step.
-8. **Takes the page back.** `verity ask handout.verity 'undo record=4' --at opened --actor 1`. Sees:
-   "Done. Took back record 4. State 6." Exit 0. Holds: record 6, an undo that names record 4. The
-   page, the frame and the text are gone, the author's name of item 6 stands (R4), and the next
-   thing made would still be [8].
-9. **Brings it back.** `verity ask handout.verity 'redo record=4' --at opened --actor 1`. Sees:
-   "Done. State 7." Exit 0. Holds: record 7, a redo that names record 4; [3] to [7] again, under
-   their old identities, in their old places, the text still listed.
-10. **Writes the XHTML.** `verity xhtml handout.verity --out handout.xhtml`. Sees: "Wrote
-    handout.xhtml from state 7. Left out: nothing. Not listed: 0." Exit 0. The file holds three
-    lines. The third is long, and is shown here broken into five; the file has no break there.
+| # | He types | He sees | Exit |
+|---|---|---|---|
+| 1 | `new H "..." --actor-kind person --actor-name "A. Author"` | "Made H. State 2." | 0 |
+| 2 | `ask H 'set-fact name=title text="Lab handout 3"' W` | "Done. State 3." | 0 |
+| 3 | `run H --file page1.txt W --trial` | "Trial at state 3. Would make 3 to 7. State 3." | 0 |
+| 4 | `run H --file page1.txt W` | "Done as one undo step: 8 of 8. Made 3 to 7. State 4." | 0 |
+| 5 | `ask H 'delete-style style=2' W` | The refusal below | 1 |
+| 6 | `ask H 'set-fact name=author text="A. Author"' --at 3 --actor 1` | The second below | 1 |
+| 7 | The same with `--at 4` | "Done. State 5." | 0 |
+| 8 | Item 2 again | "Nothing to do. State 5." | 0 |
+| 9 | `ask H 'undo record=4' W` | "Done. Took back record 4. State 6." | 0 |
+| 10 | `ask H 'redo record=4' W` | "Done. State 7." | 0 |
+| 11 | `read H 'read-thing thing=6'` | Paragraph [6] in full. "State 7." | 0 |
+| 12 | `xhtml H --out handout.xhtml` | "Wrote it from state 7. Left out: nothing." | 0 |
+| 13 | `ask H 'set-fact name=title' W` | "Not asked: field text is missing. field_missing." | 2 |
 
-    ```
-    <?xml version="1.0" encoding="UTF-8"?>
-    <!DOCTYPE html>
-    <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
-    <head><title>Lab handout 3</title><meta name="author" content="A. Author"/></head>
-    <body><section id="v1" aria-label="Main"><div id="v5">
-    <h1 id="v6">Measuring g</h1><p id="v7">A ball is dropped and timed.</p>
-    </div></section></body></html>
-    ```
+What the save file holds, and why, item by item:
 
-    Frame [4] is not written: a frame is a box, not meaning (Xht 3). The save file is as after item
-    9, with no new record.
-11. **Mistypes.** `verity ask handout.verity 'set-fact name=title' --at opened --actor 1`. Sees:
-    "Not asked: set-fact is missing its field text. field_missing." Exit 2. Holds: as before.
+- **1.** A header; record 1, which enters him on the roll; and record 2, the first snapshot. The
+  written request states the title "Draft", no author, the language "en", a starting docket named
+  "Main", and the base style with its formats.
+- **2.** Record 3, a change that names actor 1.
+- **3.** Every byte as before. `page1.txt` has eight requests: (1) an A4 page in docket 1,
+  30,240,000 by 42,768,000 units; (2) a frame on the page, `made:1:1`; (3) a linked text in docket
+  1, whose one paragraph has the role title; (4) "Measuring g" typed into that paragraph,
+  `made:3:2`; (5) a second paragraph, with the role body; (6) a sentence typed into it; (7) the
+  frame put in the text's list of frames; (8) the text listed in the docket's reading order.
+- **4.** Record 4, one record for the eight: page [3], frame [4], linked text [5], paragraphs [6]
+  and [7], the identities the trial named.
+- **5.** As before. On standard error: "Refused: the base style is always kept. In the way: thing 2.
+  document always_kept. Nothing changed. State 4."
+- **6.** As before: "Refused: the document has changed since this request was made. In the way:
+  states 3 and 4. door out_of_date. Nothing changed. State 4."
+- **7.** Record 5. **8.** No new record and no new undo step.
+- **9.** Record 6, an undo that names record 4. The page, the frame and the text are gone, the
+  author's name of item 7 stands (R4), and the next thing made would still be [8].
+- **10.** Record 7, a redo that names record 4; [3] to [7] again, in their old places, the text
+  still listed. **11, 12 and 13.** No new record.
 
-Item 4 is one grouped edit; every other change is one request and one record. A run with no
-`--actor` in items 2 to 9 would be refused (`no_actor`), and one with no `--at` would not be asked.
-From build step 10 the window makes the same requests, and the author sees the same sentence for
-each refusal (Ref 5).
+The file of item 12 holds three lines. The third is shown here broken into five; it has no break
+there. Frame [4] is not written: a frame is a box, not meaning (Xht 3).
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head><title>Lab handout 3</title><meta name="author" content="A. Author"/></head>
+<body><section id="v1" aria-label="Main"><div id="v5">
+<h1 id="v6">Measuring g</h1><p id="v7">A ball is dropped and timed.</p>
+</div></section></body></html>
+```
+
+A run with no `--actor` in items 2 to 10 would be refused (`no_actor`), and one with no `--at` would
+not be asked. From step 10 the window makes the same requests, and the author sees the same sentence
+for each refusal (Ref 5).
 
 ## 6. The look-backs, written in (A5)
 
-Each line gives the old facts used, the trap, and the test that should catch it here. Cards 3, 4 and
-5 are read as corrected on 2026-12-10.
+Each line gives the old facts used, the trap, and the test that should catch it here.
 
 - **1: L86.** Older: one shared way in, and five paths of their own: the replay on opening, a repair
   on opening that wrote requests no person sends, undo's private requests, a reader that built the
@@ -1708,8 +1676,8 @@ Each line gives the old facts used, the trap, and the test that should catch it 
   the window's key for a held page. Newer: the project was lent only to be read; every answer came
   from one value bound to one state; a kept placing was checked against its text and frames, and not
   against the fonts, the settings or the placer, which were held to be fixed for a session. Tests:
-  Rea 1 to Rea 4; Sta 3 for every kind of answer; a read of a working state never carries a state's
-  name (Rea 3).
+  Rea 1 to Rea 4; Sta 3 for every kind of answer that has a session; a read of a working state never
+  carries a state's name (Rea 3).
 - **4: L99.** Sixteen faults from a window's copy falling behind, fifteen ledger rows and one audit
   finding, and a seventeenth (P8-747, still open) that foretold the same in the native window and
   did not happen there; sixteen places that found a page by its place in a list (P8-241); a caret
@@ -1728,8 +1696,7 @@ Each line gives the old facts used, the trap, and the test that should catch it 
   before it asks. Test here: Req 9.
 - **5: L102.** Tests that passed on prepared data the real way in never gave: a group with a made-up
   field (P8-595), a page in a shape no answer had (P8-591), a link check that a dangling link passed
-  (P8-463). Here: every fixture is built by requests through the door, and X6 plants the dangling
-  link.
+  (P8-463). Here: every fixture is built by requests through the door.
 - **5: L103.** Older writer: heading levels from the stored kind, three levels only; a caption from
   a stored link, used only when next; reading order of texts worked out from sections and pages.
   Importers set kinds from a size 1.45 or 1.15 times the body's, or from a style named "heading".
@@ -1790,6 +1757,20 @@ types, one with a unit of measure and an uncertainty, and one whose answer is re
 pointer; an inline object; a bare text pointer with an anchor; an equation; a thing left out of the
 reading order; and text holding `<`, `&`, a quotation mark, a tab, U+2028 and U+FFFF.
 
+**A refusal read by its fields (decision 10a).** For every fixed name the door can be made to
+answer, the test finds the cause from the part, the name and what is in the way alone, never from
+the sentence. A fault planted in Numbers and one planted in Record both answer `working_fault`, one
+under `numbers` and one under `record`.
+
+**An asset's bytes, each way (decision 32; X9).** Bytes taken in are read out equal, of 0 bytes, 1
+byte and a picture's size; the fingerprint answered is checked against one worked separately; and a
+save with one bit of the asset changed answers with the refusal, names the fingerprint, and still
+opens, reads and changes.
+
+**Footnotes (decision 19d).** Two footnotes in one docket and one in another; then the second's
+pointer is moved before the first's. Before and after, the numbers in the file equal the list this
+brief's reader expects and Document's own answers, and each footnote keeps its `v` number.
+
 **The writer's six checks (decision 20).**
 
 1. A second document, made by the same requests and then changed in look only (sizes, fonts, styles'
@@ -1816,8 +1797,9 @@ What the six do not show: that the same bytes come out on a machine the gate doe
 **X8.** A "never" is checked against every item that can be listed: every kind of request, the
 changes from Document's own list (need 4); every outcome that the table of Req 2 gives a kind, and
 none it does not; each of Req 6's five places; every fixed name the door can be made to answer, its
-own six among them, the sixth by a planted fault; every row of Cli 16, Cli 19, Cli 20, Cli 21 and
-Cli 23; every row of Xht 11 and Xht 16; every role, relation and kind of text pointer.
+own six among them, the sixth by a planted fault; every row of Cli 16, Cli 19, Cli 20, Cli 21, Cli
+23, Wfm 2, Wfm 3 and Wfm 5; every row of Xht 11 and Xht 16; every role, relation and kind of text
+pointer.
 
 **X9.** Each direction alone: written form to request, and request to written form (Cli 4); a trial
 against the real request, and the real request against a trial made before it (Tri 4).
@@ -1831,7 +1813,8 @@ against the real request, and the real request against a trial made before it (T
 - R7: add a member's record to the journal before the closing; keep the members before a refused
   one; let a second grouped edit open; let an undo into an open one; take a member for a grouped
   edit that has ended as a change of its own.
-- R10: pass a Document refusal on under the door's part; change its sentence in the tool; refuse
+- R10: pass a Document refusal on under the door's part; answer Record's `working_fault` under
+  `door`; leave out what is in the way; change its sentence in the tool; refuse
   with the counter moved; print the name without the sentence; return a made-up answer from the
   branch of Ref 10.
 - Decision 3: take a change that names an older state; answer with the earlier state's name after an
@@ -1847,7 +1830,8 @@ against the real request, and the real request against a trial made before it (T
 - E2, G3, D9 to D11: take a heading from a font size or from a style's name; order two things by
   where they sit on the page; lose a caption whose figure moved to another page; write a link whose
   target is not written; leave `&` bare; give two elements one id; write a deeper list beside its
-  `li` and not inside it; leave a left-out thing off the report.
+  `li` and not inside it; leave a left-out thing off the
+  report; count footnotes through the file and not through each docket.
 
 **Worst-case inputs:** a grouped edit of 100,000 members with the last refused; a written request of
 exactly a small limit handed in, and of one byte more; a file of exactly a small limit of requests,
@@ -1861,364 +1845,155 @@ equals the one after the change. 1,000 trial runs, after which every byte of the
 before. 1,000 grouped edits opened and abandoned. The XHTML written 100 times from one state, the
 same bytes each time.
 
-**Not provable until a later part exists:** that a script's failure abandons its grouped edit (C9,
-step 5); that a grouped edit opened in a script's name is recorded as the script's (decision 9c; the
-door proves it at step 4 with an actor of the kind script, and step 5 with a script); that the
-package return trip passes (X14, step 6); that the window shows the same sentences (step 10); that
-an importer's group is whole (step 12); that the writer's output reads in order in a reading program
-(step 13); X13 (step 14); several sessions for change at once (steps 10 to 18).
+**Not provable until a later part exists:** that a script's failure abandons its grouped edit (guide
+C9, step 5), and that its first run enters it on the roll only when something is kept (decision 9e,
+step 5); that a script is handed the same lines the tool prints (step 5); that a grouped edit opened
+in a script's name is recorded as the script's (decision 9c; the door proves it at step 4 with an
+actor of the kind script, and step 5 with a script); that the package return trip passes (X14, step
+6); that the window shows the same sentences (step 10); that an importer's group is whole (step 12);
+that the writer's output reads in order in a reading program (step 13); X13 (step 14); several
+sessions for change at once (steps 10 to 18).
 
 ## 8. Left out on purpose
 
-- **A trial run of one change inside an open grouped edit.** An importer would use it to test an
-  item without ending its group (decision 6). What step 12 would ask for: a trial of one change
-  against the working state, which keeps nothing and, when it is refused, does not end the grouped
-  edit.
-- **A grouped edit that stays open from one run of the tool to the next.** A file of requests serves
-  (Cli 7).
+- **A trial of one change inside an open grouped edit.** What step 12 would ask for: a trial against
+  the working state, which keeps nothing and, when refused, does not end the grouped edit.
+- **A grouped edit that stays open from one run of the tool to the next.** A file serves (Cli 7).
 - **A trial of adding or renaming an actor, of the word to go on, of an asset's bytes and of a
-  copy.** C5 and V6 ask for none of them.
-- **An asset's bytes taken in while a grouped edit is open.** Step 12 asks for it if an importer
-  needs it; the bytes would then stay in the save whatever became of the grouped edit.
-- **What a maker was given** (the Record brief's decision 14). No request carries it at step 4; step
-  5's brief adds it with the request to run a script.
-- **The records that wrote one thing** (the Record brief's second list). Nothing at step 4 asks for
-  it; the window does (step 10).
-- **Document's questions as commands of the tool.** A caller asks them of Document (Rea 5). The tool
-  prints none at step 4 but in the XHTML; step 5's numbered caption or step 14's handout adds the
-  first that is needed.
-- **Lengths typed in millimetres or points.** The tool writes and reads units (Cli 5). Turning a
-  typed measure into units is a named rounding and belongs to the window (T4, step 10).
-- **Bursts of typing.** Inserting text is an ordinary change at step 4. What gathers keystrokes into
-  a burst is Record's and the window's (R5, open ruling 3, step 10).
-- **A pushed notice of a change, and more than one session for change on a document.** Step 10 at
-  the earliest (Rea 6, Ses 2).
-- **Running a script; a request about lines, outer boxes or baking.** Steps 5, 7, 8 and 9.
-- **Comments in a file of requests, and the XHTML or the map on standard output.** One form of each
-  is enough at step 4 (Cli 7, Cli 24).
-- **Refusal words in a second language.** The fixed names make it possible later; step 4 writes each
-  sentence once, in English.
+  copy.** Guide C5 and V6 ask for none of them.
+- **Taking in an asset's bytes while a grouped edit is open.** Step 12 asks for it if an importer
+  needs it. Reading them out is taken at any time (Rea 10).
+- **The records that wrote one thing** (Record's Lst 2). Nothing at step 4 asks; step 6's check for
+  hand-changed work does (Ltr 2), and the window does (step 10).
+- **Lengths typed in millimetres or points.** Turning one into units is a named rounding and belongs
+  to the window (T4, step 10).
+- **Bursts of typing.** Inserting text is an ordinary change at step 4 (R5, step 10).
+- **A pushed notice of a change, and more than one session for change.** Step 10 at the earliest.
+- **Scripts, packages, boxes, lines and placings.** Steps 5 to 9 (4.14).
+- **Comments in a file of requests, and the XHTML or the map on standard output.**
+- **Refusal words in a second language.** The fixed names make it possible later.
 - **A style sheet, pictures and page layout in the XHTML.** Step 13 (Xht 7, Xht 16).
-- **A mark in the XHTML naming the state it was written from.** E4 asks that of a PDF only, and it
-  would make two documents alike in meaning give different bytes (Xht 4).
+- **A mark in the XHTML naming the state it was written from.** It would make two documents alike in
+  meaning give different bytes (Xht 4).
 - **Timings.** No timing from the old machine is trusted (B3, P5).
 
 ## 9. Open points, and the step each holds up
 
-None of these is decided here. Each names who answers it. Draft 1's numbers are kept; those that
-another brief has since answered say so, and stay open only until that brief is ruled.
+None is decided here. Earlier numbers are kept; those not listed are closed.
 
 - **P1. G2 is not ruled** (decision 1). Holds up step 4.
-- **P2. Open rulings ahead of step 4.** Rulings 3, 5, 6, 11 and 14 (Record) and 7 (Document), as
-  section 2 says. Hold up step 4.
-- **P3. The form of a state's name** (Sta 1). Answered by the Record brief's draft 1 (its Rec 10);
-  not ruled. Holds up step 4's plan.
-- **P4. Which part holds the document while it is edited.** Now decision 27, ruled with the Record
-  brief.
-- **P5. What Record needs at a closing** (Ged 5, Ged 8). Answered by the Record brief's decision 2:
-  the members in order, and one record; not ruled. Holds up step 4.
-- **P6. What opening reports, and R9's one question** (Ses 6, Cli 15, exit 4). Answered by the
-  Record brief's decision 10, and here by decision 16; neither is ruled. Holds up the tool's
-  opening.
-- **P7. When a record reaches the disk.** Answered by the Record brief's decision 3; not ruled.
-  Section 2 says what returns here if he rules the other way.
-- **P8. An asset's bytes.** Who takes them is answered by the Record brief: Record does, and works
-  out the fingerprint, with code of its own (its decision 6). The kind is in Req 2. Still open: an
-  asset has no stated kind, which holds up pictures in XHTML (step 13).
-- **P9. Which undo steps an undo may name, and how far back** (Und 2). Answered by the Record
-  brief's decision 8; not ruled. Holds up step 4's undo cases.
-- **P10. The order of dockets in a project.** Closed: the Document brief's draft 3 stores it (its
-  Gen 10).
-- **P11. Numbers of footnotes, figures and list items, and the words of a reference** (Xht 13, Xht
-  15, Xht 16). Document leaves numbering to a later step. Holds up nothing at step 4; step 13 needs
-  it.
-- **P12. Several sessions for change on one document, and notices between them** (decision 31). Step
-  10 (the window and a script), step 15 (outside changes), step 17 (shared work), step 18 (the AI
-  connector).
-- **P13. The Document brief's lists.** Draft 3's roles, relations, cell roles and text pointers are
-  those of 4.12. If its ruled lists differ, section 2 and 4.12 are brought into line.
-- **P14. Look-backs not fully answered:** L88 and L97, and the smaller parts of L99 and L101
-  (section 6). Nothing here waits on them; the owner, the asker and a seer decide whether to ask
-  again (A3).
-- **P15. The actor's lasting identity.** Answered by the Record brief's decision 12, the roll, and
-  here by decision 9(b); neither is ruled.
-- **P16. What a rounding lost before the request was made.** A caller that works in doubles rounds
-  first (T4, T5, I5), and the door takes no double (Req 7). The form of a loss is ruled (the Numbers
-  brief's decision 4). Whether a request may carry the loss, and whether a record keeps it, is not
-  said. No caller rounds at step 4. Holds up step 7 (baking) and step 10 (a release).
-- **P17. Accepting what a trial showed** (decision 23), and O7's check. Hold up steps 5 and 15.
-- **P18. Renaming an actor to the name it has.** Whether that is nothing to do or a record is
-  Record's to say (Req 2). Holds up one row of the cases.
-- **P19. Three needs the Record brief's draft 1 does not meet** (section 2): a judgement that adds
-  nothing, for an adding and for an undo, and where a refusal's sentence is made. Without the first
-  two a trial run is separate code that foretells (decision 5). Hold up step 4.
-- **P20. A list of every kind of change, from Document** (need 4 in section 2). Holds up the X8
-  walks of Cli 3.
-- **P21. The counts of section 7 against the gate's budgets.** The measurer times them at the build
-  (B3). Holds up nothing before then.
-- **P22. The two tables of decision 28.** The door's planner writes them once Document's plan is
-  ruled, and the owner sees them before the build. Hold up step 4's build, not its plan.
+- **P2. Open rulings ahead of step 4.** 3, 5, 6, 11 and 14 (Record) and 7 (Document). Hold up step
+  4.
+- **P8. An asset has no stated kind.** Document's. Holds up pictures in XHTML (step 13).
+- **P11. Numbers of figures and list items, and the words of a reference** (Xht 13, Xht 16).
+  Figures come at step 5, with Document's figure-number pointer and the writer's row that the host
+  brief gives (its Gan 6); the rest at step 13.
+- **P12. Several sessions for change on one document, and notices between them** (decision 31).
+  Steps 10, 15, 17 and 18.
+- **P13. Document's closed lists.** If its ruled lists differ, 4.12 is brought into line. The host
+  brief's figure-number pointer, the seam's fixed break and placement work's page reference each
+  have their row, in those briefs (4.14).
+- **P14. Look-backs not fully answered:** L88 and L97, and parts of L99 and L101 (section 6).
+- **P16. What a baking lost.** Closed. The answer lists it (section 2, Ltr 4, Cli 23), and no
+  record keeps it, as the Record brief proposes (its decision 14c).
+- **P17. Accepting a preview, and O7's check.** Decision 23, Ltr 2. Hold up steps 5, 6 and 15. The
+  form of a preview is stated: the host brief's Prv 2 and Gan 2.
+- **P21. The counts of section 7 against the gate's budgets.** Measured at the build (B3).
+- **P22. The two tables of decision 28.** Hold up step 4's build, not its plan.
+- **P23. Needs 14 to 17 of Record.** Closed: its draft 3 takes all four (section 2).
 
 **The triage of steps 4 to 7** lists nine gaps for this brief. Where each is met: 1, Req 7 and P16;
 2, decisions 2, 13, 14 and 28; 3, decision 12; 4, Ses 2 and decision 31; 5, decision 12, which
-recommends the other choice and says why; 6, decision 23, likewise; 7, decision 17, which now takes
-the triage's own choice; 8, decisions 18 to 20; 9, Rea 5.
+recommends the other choice; 6, decision 23, likewise; 7, decision 17; 8, decisions 18 to 20; 9,
+Rea 5.
 
+## 10. Changes from draft 2
 
-## 10. Changes from draft 1
+The list of changes from draft 1 is dropped; it is in the repository's history.
 
-Draft 1 was read blind (`docs/reviews/DOOR_BRIEF_BLIND_READ.md`). Each finding has one line below,
-under the read's own numbers. The ten it ranked first are answered under the findings they name.
-Three other files were used: the check of the card corrections
-(`docs/reviews/CARD_CORRECTIONS_AGAINST_BRIEFS_2026-12-10.md`), the Record brief's draft 1, which
-did not exist when draft 1 was written, and the Document brief's draft 3.
+**Labels.** Kept with the same meaning unless named here. Moved to 4.13, labels kept: Cli 3, Cli 4,
+Cli 5, Cli 22, Cli 23. Statement changed: Req 1, Req 2, Req 4, Req 9, Sta 1, Rea 5, Ged 1, Ged 2,
+Ref 1, Ref 3, Ref 7, Ref 10, Beg 2 to Beg 4, Beg 6, Beg 7, Cli 6, Cli 11, Cli 12, Cli 17, Cli 19 to
+Cli 21, Xht 3, Xht 15. New: Rea 10, Wfm 1 to Wfm 5, Ltr 1 to Ltr 5, decisions 2(c), 9(e), 19(d), 32
+and 33. The cause `given_twice` is now `option_twice` in the tool and `field_twice` in the door.
 
-**Labels.** Kept with the same meaning: every label not named here. Kept, with the statement
-changed: Req 2, Req 5, Req 6, Ses 1 to Ses 7, Sta 3, Sta 4, Sta 5, Rea 2, Rea 3, Rea 5, Rea 8, Chg
-1, Chg 2, Chg 4, Tri 1, Tri 2, Tri 4, Tri 5, Ged 1 to Ged 7, Und 2, Ref 1 to Ref 7, Beg 2, Beg 4,
-Beg 6, Cli 1 to Cli 12, Cli 14 to Cli 17, and Xht 2 to Xht 16. Struck: Cli 13. New: Req 10, Req 11,
-Sta 8, Rea 9, Ged 12, Ged 13, Und 6, Ref 10, Cli 19 to Cli 26, Xht 17 to Xht 19, decisions 24 to 31,
-and P18 to P22. Decision 21's row for an actor's name and its row for sessions are gone, to Record
-and to decision 31.
+**The rulings.**
 
-**1. Statements two builders could read two ways**
+| Ruling | Where |
+|---|---|
+| Q3: the fingerprint is Record's operation | Section 2; decisions 23 and 32 |
+| Q5: `working_fault` in every part | 10(a), Ref 7, Ref 10 |
+| Q6: four things in a refusal, kept as fields | 10(a), Ref 1, Cli 23 |
+| Q7: the written form and the shared lines are the door's | 2(b), 4.13 |
+| Q10: a footnote's number is Document's answer | 19(d), Xht 15, section 7 |
+| Q1, Q2, Q4, Q8, Q9, Q11, Q12 | Nothing changes here; section 2 says why |
 
-- 1.1: "the counter" is defined under Words as Document's count of identities, and is used for
-  nothing else; Chg 4 and section 7 name the other counts.
-- 1.2: "state" keeps one sense; "broken states" is gone (Words, Ses 6).
-- 1.3: "part", "step" and "place" keep one sense each (Words); a piece of a written form is a field,
-  and a member has a number.
-- 1.4: there are three kinds of read, listed in Req 2; the tool's reads are Cli 11; Document's
-  questions are asked of Document (Rea 5, decision 24a).
-- 1.5: making, opening and closing are kinds in Req 2, each with its outcomes; Cli 19 says how the
-  tool reaches each.
-- 1.6: "on a copy" is gone; decision 27 says which part works what, and Tri 2 says what "the same"
-  is.
-- 1.7: Record judges at the closing only, and its refusal names no member (Req 6, Ged 4).
-- 1.8: Rea 2 is held by how the door is built: nothing is refused and nothing waits.
-- 1.9: what is in the way is nothing or one of five, and a member's number sits beside it (Ref 1).
-- 1.10: the parts are four and are named (Ref 1); a name is the only one of its kind within its part
-  (Ref 7).
-- 1.11: one table, one reader, one writer, and one hand-written pair to a kind; no macro and no
-  outside code (decision 2b).
-- 1.12: a member's answer names the working state (Sta 3, Ged 3, Rea 3).
-- 1.13: undos and redos are not undo steps and are not listed; a redo names the undo step it brings
-  back (Rea 8, Und 2).
-- 1.14: at step 4 the door's maker takes nothing; the starting parts are built from step 5, and
-  decision 12 gives that as its cost (Beg 2).
-- 1.15: X10 compares after the undo with before the change, and after the redo with after it
-  (section 7).
-- 1.16: where each thing is printed is said for both forms, a trial's refusal among them (Cli 14).
-- 1.17: there is no request to save; a session is bound to one file, and a copy names the new file
-  (Ses 1, decision 8).
-- 1.18: Sta 5 is reworded so that it holds for an undo out of turn.
-- 1.19: one door serves many documents, one session each (Req 11, decision 31).
+**The cross-read, item by item.**
 
-**2. Results not stated at a limit, when empty, on a loop, or against one state**
+| Item | Where it is answered |
+|---|---|
+| C3, T16 | 10(a), Ref 7, Ref 10 |
+| C8, T17, N1, N4 | 10(a), Ref 1, Ref 2 |
+| C10, T9 | Section 2, the sheet's question 3 |
+| C12(b) | Ref 7: told apart by the part |
+| C13 | Sta 1: "or before the first" is struck |
+| C14, N6, S7 | Cli 17 gains two names; Record marks all eight |
+| C15 | Decision 26, Ref 1, Cli 23: the lists grow by ruling |
+| C16, T22, N14 | 2(b), Wfm 1: ruled |
+| C17, N15 | 2(c), Wfm 3, Wfm 4 |
+| C18, T25, N36, N39 | 19(d), Xht 15: ruled |
+| C19, N26 | Section 2 and Ltr 4: the answer lists it; no record keeps it (Record's 14c, proposed) |
+| C21, T6, N16 | 9(e): entered only if the run keeps something |
+| C22, T19 | Decision 23: a kind of request from step 5; the door holds nothing |
+| C24 | Req 1, 4.14: asked of the door itself |
+| C25 | Ltr 1 |
+| C26, T8 | Decision 29, Wfm 4: a listing is not a reading |
+| C27, N19 | Beg 7 |
+| C28, N20 | Need 17 of Record, for step 6 |
+| C31 | Another brief's statement is cited with its name |
+| C35, N32 | Decision 32, Rea 10, `asset-out` |
+| C38 | Ltr 5 |
+| C39, N37 | Decision 33, 4.14, Ltr 5 |
+| C40(a), (b), (d) | Words: finding, broken state, identity; "test double" in decision 12 |
+| N2 | Need 4 of Document, offered by its Gen 15 |
+| N27 | Ltr 4: the door asks the engine for a letter's outline |
+| N3, S2 | Need 5 and 6 of Record: offered by its Gen 10 |
+| N5, S4 | Req 2: nothing to do, by Record's Rol 2 |
+| N17 | 4.14: given items, on any closing, from step 5 |
+| N18 | Ltr 3: declined at step 4, room left for step 6 |
+| N22 | Ltr 2: the same |
+| T2, T3, T4, T5, T7, T18, T29 | 6, 27, 13, 16(b), 30, 21, 13: agreed, citations renewed |
+| S1, S3, S5, S6, S8 | Head and section 2 rewritten against Record's current text |
+| Section 4, the door's 13 additions | 4.14, decisions 26, 32 and 33 |
+| Doc 35's two counts | Need 5 of Document |
 
-- 2.1: an empty file, blank lines and one request too many are each stated (Cli 7, Cli 20).
-- 2.2: a grouped edit has a name (Ged 1); one that is not open is `no_such_grouped_edit` (Ged 13);
-  abandoning one that is not open is nothing to do (Ged 7).
-- 2.3: a grouped edit whose members leave no write is nothing to do, as Record judges it (decision
-  4, Ged 6).
-- 2.4: an undo is never nothing to do (Und 6).
-- 2.5: every kind has its outcomes in the table of Req 2.
-- 2.6: an actor's name is Record's to judge and to refuse, under its own name; the door has no limit
-  for it (decision 21, Ses 3, Cli 17).
-- 2.7: a request past its limit is `request_too_long`, exit 2, and a file has a limit in bytes as
-  well (decision 21, Cli 20).
-- 2.8: a member carries no word about a trial, so the two cannot disagree (Req 3, Chg 1).
-- 2.9: an option where it has no meaning is `option_not_allowed`, exit 2 (Cli 21).
-- 2.10: no file is ever written over: a save by Record's refusal, an output by the tool's (Cli 17,
-  Cli 24).
-- 2.11: the order of Cli 2 decides between two failures.
-- 2.12: each empty thing has a stated result (Xht 11, Xht 16, Xht 19).
+**Not acted on, and why.**
 
-**3. Broken states a stated operation can leave behind**
+- **C23,** the command lines of the later walks: the host and package briefs rewrite their examples.
+- **C12(a), C20, C29, C36 and the rest of section 2 of the cross-read** name no statement here.
+- **C40(c), (e) and (f):** the word keeper's and the lead's.
+- **S9 to S19:** stale citations in other briefs.
+- **The commands `run-script`, `accept`, `check-script`, `make-package`, `inspect`, `install`,
+  `remove` and `packages`** join Cli 19 with the briefs that state them, not here.
 
-- 3.1: opening writes nothing, and the word to go on is a request of its own, so no read and no
-  trial writes to the save (decision 16, Sta 8).
-- 3.2: a state moves only with a record that a request added (Sta 4, Sta 8); section 2 lists what
-  that leans on.
-- 3.3: Record hands out no document that Document's check finds broken; what it found is printed,
-  and Cli 15 says what the run then does (Ses 6).
-- 3.4: gone under the Record brief's decision 3, where done means on the disk; section 2 says what
-  returns if he rules otherwise.
-- 3.5: Tri 4 is a promise for the same request, and Tri 5 says so.
-- 3.6: an output is written whole or not at all (Cli 24).
-- 3.7: the lock is listed in section 2 as something this brief leans on, with what a killed run
-  leaves.
-- 3.8: a member for a grouped edit that has ended is refused and never taken as a change of its own
-  (Ged 13).
+**After the second cross-read** (`docs/reviews/BRIEFS_SECOND_CROSS_READ.md`; F numbers are its
+failures). Document decision 47 settled F2 on 2026-12-11. F3 belongs to host decision 17.
 
-**4. Contradictions**
-
-- 4.1: decision 1 says what a caller can reach, not which part holds the document; that is
-  decision 27.
-- 4.2: the tool may use the outside items it runs, by a line for section 9 (decision 24c).
-- 4.3: no caller uses Record; five values are the door's own (decision 24b).
-- 4.4: "plain types" is given a meaning that covers Document's questions (decision 24a, Rea 5).
-- 4.5: a line names what an earlier line made as `made:L:N` (decision 25, Cli 22).
-- 4.6: the state is said in every run (decision 14c, Cli 9); Cli 6 and Cli 21 say which options have
-  a default.
-- 4.7: a grouped edit may name another actor, and the tool names any actor on the roll (decision 9c,
-  9d).
-- 4.8: Cli 19 says how each kind is reached; the three kinds for a grouped edit have no written
-  form, and a file holds changes only.
-- 4.9: Tri 4 names the fields that differ, and under decision 23 the real answer lists the members
-  too.
-- 4.10: decision 10(b) says what a way in may add, and Cli 14 fixes one order, which the walk
-  follows.
-- 4.11: Xht 4 is restated in three parts, with its one known exception.
-- 4.12: where two elements are written for one thing, the inner one carries the id (Xht 8).
-- 4.13: Beg 4 fixes only where the question lives; what it holds is step 5's.
-- 4.14: the opening says that this brief cannot be ruled, or step 4 planned, before the Document and
-  Record briefs.
-- 4.15: a request may say what it was worked from (decision 29, Req 10).
-- 4.16: (a) is decision 2(b); (b) is Beg 2; (c) the table may lie in several files (Cli 3).
-- 4.17a: the table of written forms is the tool's, and the walk of Cli 4 is what ties it to the
-  typed request (decision 2b). The gaps file's wording is the earlier text.
-- 4.17b: a trial may be of an undo or a redo, and the guide wording that would follow says so
-  (decision 22).
-- 4.17c: section 8 now says how step 12 would ask.
-- 4.17d: the hand-off's shape is fixed in words (Beg 2 to Beg 6), and nothing of it is built at
-  step 4.
-- 4.17e: a run has no saving step (Cli 2).
-- 4.17f: decisions 21 and 22 answer no gap: 21 is this brief's own and 22 is a pointer. The gaps
-  file's last point is P2, and is the other two briefs' to ask.
-- 4.18: the gate's map tool no longer runs the tool; the project map is made on request (decision
-  17).
-- 4.19: the crates are four, and the program owes one case (section 7).
-- 4.20: decision 1 says what "the same record" means, and the time is part of the request (decision
-  30).
-- 4.21: the walk takes its list of kinds from Document, not from the tool's table (Cli 3; need 4 of
-  Document).
-
-**5. The command-line tool**
-
-- 5.1: the commands, options, values, lines, causes and exits are fixed in 4.11; the names of
-  changes wait for the table of decision 28(a).
-- 5.2: Cli 19 lists every command, and says what no command, an unknown one, `help` and `version`
-  do.
-- 5.3: a request is one argument, the same characters as a line of a file (decision 14h).
-- 5.4: the state, the trial, the actor and the time are options of a run and never fields of a line
-  (Cli 21, Cli 6).
-- 5.5: the file's encoding, line endings, blank lines and comments are stated, and which characters
-  are written by number (Cli 7, Cli 5).
-- 5.6: the fixed lines are a table (Cli 23).
-- 5.7: the tool's own printing module makes the words, which are not published; the door's answer
-  carries no English but a refusal's sentence (Cli 12).
-- 5.8: the tool's own causes are a table of 21 names (Cli 20).
-- 5.9: a file is read and checked whole, by form alone, before the save is opened (Cli 2).
-- 5.10: a read prints; the XHTML and the map go to a file named by `--out` (Cli 11, Cli 19).
-- 5.11: the project map's form at step 4 is stated (Cli 25).
-- 5.12: `new` enters the first actor on the roll, as record 1 (decision 9b; item 1 of the walk).
-- 5.13: item 1 uses the fixed command and options.
-- 5.14: item 2 says which spellings are fixed and which are examples.
-- 5.15: the file has eight requests and uses `made:L:N`; the linked text is made by a request of its
-  own.
-- 5.16: item 5 follows Cli 14's order.
-- 5.17: Cli 9 gives a state's written form, and the walk says it shows the number alone.
-- 5.18: item 7 says which line it is.
-- 5.19: an undo and a redo name a record's number, which a done answer prints and `read undo-steps`
-  lists.
-- 5.20: the making states a language, so nothing is left out (the Document brief's decision 31).
-- 5.21: line 8 of the file lists the text, so nothing is left unlisted.
-- 5.22: item 10 shows the whole file.
-- 5.23: the command line is read first (Cli 2).
-
-**6. The XHTML writer**
-
-- 6.1: the first lines and the order in `head` are fixed (Xht 6).
-- 6.2: no white space is written between elements, and stored characters are written as stored (Xht
-  6, Xht 9).
-- 6.3: the order of attributes, the escapes and the empty forms are fixed (Xht 9, Xht 11, Xht 19).
-- 6.4: tab, line feed and U+2028 are stated; Document refuses the rest (Xht 9).
-- 6.5: a linked text is a `div`, a row is a `tr`, a column has no element, and the elements that
-  stand for no one thing are listed (Xht 8, Xht 11, Xht 18).
-- 6.6: each quotation and each code paragraph has its own pair of elements (Xht 11).
-- 6.7: lists are built by one stated rule (Xht 13).
-- 6.8: a cell holds its paragraphs; `scope`, `headers` and covered cells are stated (Xht 11, Xht
-  18).
-- 6.9: where `figcaption` and `caption` stand, what they hold, and several captions are stated (Xht
-  14).
-- 6.10: a reference's words, its address and its two empty cases are stated (Xht 8, Xht 11, Xht 16).
-- 6.11: a footnote's number, where it is written and the order of the `aside` elements are stated
-  (Xht 15).
-- 6.12: how each type of value is written is stated (Xht 17).
-- 6.13: runs are cut by language and role, with the `span` outside (Xht 12).
-- 6.14: the report's names, order and form are stated, with 0 for the project (Xht 5, Xht 16).
-- 6.15: every member of the Document brief's closed lists has a row (4.12, P13).
-- 6.16: Xht 3 lists the text itself, a docket's name and the stored orders.
-- 6.17: the proof is six checks; what they still do not show is said (decision 20a, section 7).
-- 6.18: the second check uses a pair whose identities differ.
-
-**7. The decisions list**
-
-- 7.1: decision 1 has another choice and a cost.
-- 7.2: decision 2 is in two parts; (b) is the one that was hidden.
-- 7.3: decision 3 points to 14(c), which no longer takes its choice (b).
-- 7.4: decision 4 covers a grouped edit that cancels out.
-- 7.5: decision 5's cost names the kept document and Record's judgement.
-- 7.6: nothing was asked of decision 6; its last sentence on step 12 now points to section 8.
-- 7.7: decisions 7 and 8 are marked as following from 1; their numbers are kept so that reviews can
-  still cite them.
-- 7.8: decision 9 is in four parts, and (c) carries the cost that was missing.
-- 7.9: decision 10(b) is the open point; (a)'s other choice stays as the old way.
-- 7.10: what a caller sees of Record is decision 24(b).
-- 7.11: decision 12 gives the cost of its recommended choice.
-- 7.12: decision 13 gives its cost, and says when the spellings freeze.
-- 7.13: decision 14 is in eight parts.
-- 7.14: decision 15 gives the limits an exit.
-- 7.15: decision 16 is in two parts and says in words what it takes from the Record brief.
-- 7.16: decision 17 gives a cost, and its recommended choice is changed.
-- 7.17: decision 18 points to 24(c).
-- 7.18: decision 19(b) and (c) have another choice and a cost.
-- 7.19: decision 20 is in two parts.
-- 7.20: decision 21 is lettered and worked; sessions are decision 31.
-- 7.21: decision 22 is marked a pointer, and its lists are filled.
-- 7.22: decision 23 is kept, shorter, and is marked as not holding up step 4. It is not moved: step
-  4 builds Tri 4 and Cli 7 for it, and the briefs of steps 5 and 15 are not written yet.
-- 7.23: decision 1 no longer says which part holds the document, so it stands beside decision 27.
-- 7.24: decision 14(c) assumes no state, so it stands beside decision 3.
-- 7.25: Tri 4 names the fields that differ, so decision 5 stands beside decision 23.
-- 7.26: decision 9(c) lets a script be recorded as a script, beside decision 14(a).
-- 7.27: decision 4 says what a grouped edit that cancels out does, beside decision 6.
-- 7.28: decision 12 and Beg 2 now say the same.
-- 7.29: decision 24 gives section 9 the wording that decisions 11 and 18 need.
-- 7.30: one request is one argument, so the one written form has one carrier (decision 14h).
-- 7.31: decision 21 says that a long request comes in a file.
-- 7.32: the tool's published face is decision 28.
-- 7.33: what a caller may use of the parts below is decision 24.
-- 7.34: naming what an earlier line made is decision 25.
-- 7.35: a grouped edit's own actor is decision 9(c).
-- 7.36: the door's causes and outcomes are decision 26.
-
-**8. Worked numbers and limits**
-
-- 8.1: the limit is now 67,108,864 bytes, worked from the Document brief's longest value, and
-  decision 21 says a long request comes in a file.
-- 8.2: 1,000,000 requests is still a choice; a limit in bytes is added, and section 7 says what
-  happens when a count does not fit a budget.
-- 8.3: 200 is Record's limit, not the door's (decision 21).
-- 8.4: nothing to change.
-- 8.5: each number's owner is named in section 7, with the rule for the budgets.
-- 8.6: the counts now are: six causes of the door's own, five places in Req 6, eight requests making
-  five identities in the walk, states 2 to 7, and 31 decisions.
-- 8.7: the list of acts now counts to seventeen (section 6).
-
-**From the check of the card corrections**
-
-- Its 2.1: a working state has a name of its own (decision 11c, Rea 3), and the answer to question 4
-  names the three things a later cache depends on.
-- Its 2.2: "seventeen rows" is now sixteen faults and a seventeenth that foretold the same and did
-  not happen (decision 11a, section 6). The count was checked against card 4: fifteen ledger rows
-  and one audit finding of the browser window, and P8-747.
-- Its 2.4, 2.8 and 2.9, which it marked as unaffected with a word to watch: the provisional layout
-  that no route reached is in L93's line; P8-594 is said to be still open (Chg 4); and the PDF
-  command that asked nothing is the trap in L100's line.
-
-**Not acted on, and why.** Finding 8.4 asked for nothing. Finding 7.22 asked that decision 23 be
-moved to the briefs of steps 5 and 15; it is kept, for the reason given there. The six differences
-from the gaps file (4.17a to 4.17f) are answered in this brief only, because this order allowed one
-file to be changed; the gaps file still carries the earlier wording.
+- F4: section 2, P16 and the row C19 cite Record's decision 14(c), proposed, and no longer call it
+  open.
+- F6: 4.14 has a line for the writer's three later rows; P11 and P13 say where each is.
+- F7: 4.14 names the read of what a run was given; the host brief states it.
+- F8: Wfm 3 counts all that Document read to work an answer; need 2 of Document asks for the list.
+- F9: Wfm 3 gives a script the label and the count of a piece's bytes, and not the bytes.
+- F10: Cli 23 has the line `lost`, from step 4. It also names the thing, which the reader's
+  sentence did not, since one answer may round the numbers of several things.
+- F11: Cli 23 has the words `found` and `wanted`.
+- F15: Cli 23, `broken` gives every identity that a broken state names.
+- F16: decision 9(e) and Sta 4 say which line names which of the two records.
+- F19: decision 23, an accepting carries the things read.
+- F20: 4.14 has the move between the grids. F21: Cli 19. F22: decision 9(e) cites Tri 3 as this
+  brief's own.
+- Found beside F3: Req 2 now lets a later step add a kind of read with a written read that spells
+  it, since an outer box and a placing are not questions asked of a lent document. 4.14, step 6,
+  names the opening of the save inside a package file, which need 17 asks and no row had.
+- Old words: Words (the counter); needs 14 to 17; Rea 10; Cli 17; P17; P23.

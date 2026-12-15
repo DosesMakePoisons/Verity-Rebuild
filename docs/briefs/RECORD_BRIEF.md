@@ -648,6 +648,7 @@ asset bytes under decision 11.
     | One item given | 0 to 16,777,216 bytes | A choice | `given_bytes` |
     | A label; an actor's name | 1 to 200 Unicode scalar values | The Document brief | `label` |
     | A time | 0 to 9,007,199,254,740,991 | N1's top (ruled) | `time` |
+    | Lists and groups, one inside another | 16 deep | A choice (ruled, 23i) | None: not sound |
 
     Cost of each, in order. A project can take no record after its last number; a clean copy starts
     again at 1. A grouped edit, a burst or a snapshot larger than one record is refused; what that
@@ -665,6 +666,12 @@ asset bytes under decision 11.
     refused rename or edit near the limit. The alternative, a snapshot spanning bounded parts,
     changes the file format and the crash proof. Judge change-record bytes independently. Extension
     payload limits leave labels, other state, and repeated earlier and new values to be counted.
+    **23i. How deep lists and groups may stand. Ruled 2026-12-12 ("Yes, rule it in").** In a
+    seal form, lists and groups stand one inside another at most 16 deep, the outermost counted
+    as the first. A part that goes deeper is not sound (Sea 2). The first build read no deeper,
+    and the brief did not say so until the review of slice 1a found the number unstated. Every
+    shape of form 1 lies within it. Cost: a later form that needs more is a new form. Other
+    choice: another number.
 24. **Guide wording that would follow.** The brief writer may not edit the guide. Each line below is
     ruled with the decision it names, and he may strike any line.
     - *Section 2, new terms:* those under "Words" above. *"Record"* as in decision 2. *"Actor":*
@@ -982,7 +989,8 @@ refusals and findings are published and are given here.
   (Rec 1), a thing name's second field (Rec 2), absent witnesses and repair descriptors (Dmg 2),
   an absent after-paragraph identity in a reading-order item, and those own values that need 6's table
   says may be nothing. A reader that finds another tag, another count, nothing where it may not
-  stand, or bytes left over, treats the part as not sound (Fil 4).
+  stand, lists and groups more than 16 deep (decision 23i), or bytes left over, treats the part
+  as not sound (Fil 4).
 - **Sea 3.** A length, a count of child steps, an angle, a skew, an identity, a place in a list and
   a count are each a whole. True and false are the wholes 1 and 0. A ratio is a group of two wholes,
   top then bottom; a decimal is a group of two wholes, digits then places. A value that Numbers

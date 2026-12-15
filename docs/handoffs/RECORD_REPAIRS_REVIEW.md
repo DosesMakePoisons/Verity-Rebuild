@@ -42,6 +42,10 @@ The repairs are the difference from `4776dfe` in these seventeen files and no ot
 To see them: `git diff 4776dfe -- crates xtask maps docs/TECH_DEBT.md`, and the three new
 files, which git does not track yet.
 
+One more file was added afterwards and is not under review:
+`docs/handoffs/RECORD_SLIMMING_PROPOSAL.md`, a proposal for later work, with its line in
+`maps/FILES.md`. Copy it with the others so the maps agree, and do not review it.
+
 To run anything, work in a worktree of your own (roster A8):
 
 1. `git worktree add --detach <your worktree> 4776dfe`

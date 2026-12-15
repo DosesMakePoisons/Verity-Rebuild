@@ -3,6 +3,11 @@
 **For a ChatGPT model, the strongest available, at high effort, working through Codex.
 Written 2026-12-10 by the lead, on the owner's word ("Yes, start it").**
 
+**Brought up to date later on 2026-12-10,** after the owner's rulings of that evening. What
+changed: the plan and the task list were amended for the refusal ruling (`working_fault`),
+two bounds in the plan's section 7 were corrected, and the owner froze what you build (see
+"Exactly what to build"). The worktree is at `main`'s commit `71f06f3`.
+
 ## Who is asking, and why
 
 The owner is rebuilding Verity, his desktop publishing program, part by part in a new
@@ -26,9 +31,10 @@ Your own worktree, and only there:
 write the main checkout, the worktrees `numbers-build` and `numbers-cases`, or any other
 Verity folder. Never read the old Verity repositories or look for them.
 
-The guards described in `docs/handoffs/GUARDS_FOR_CHATGPT.md` apply to you. If Codex asks
-you to trust the project's hooks, the owner does that through `/hooks`; nothing is called
-enforced on your side until it has been tried there.
+The guards described in `docs/handoffs/GUARDS_FOR_CHATGPT.md` apply to you, and their files
+are in this worktree under `.codex/`. The owner trusts them through `/hooks` before you start;
+until he has, they do nothing. Do not edit them. They do not stop you opening the other
+worktrees, so keeping out of those is yours to do.
 
 ## What to read first, in the worktree
 
@@ -40,6 +46,29 @@ enforced on your side until it has been tried there.
 - `docs/plans/NUMBERS_TASKS.md`: the ordered tasks (section 2) and the open points
   (section 3). Do not use section 4, the cases owed, as a source of tests to copy.
 - `docs/plans/NUMBERS_OPEN_POINTS.md`: the lead's answer to each open point. Follow it.
+
+## What you must not read
+
+These are in the worktree because they are on `main`, and each describes the first build or
+what its readers found in it. Reading one would make the two builds the same build:
+
+- `docs/reviews/`, every file in it;
+- `docs/proofs/NUMBERS_FAULTS.md`;
+- `docs/WORDS.md`;
+- `docs/handoffs/NUMBERS_REVIEW.md`.
+
+If you have already seen any of them, or reviewed the first build in this conversation, say
+so before you start and stop. The twin must be built by a conversation that has not.
+
+## Exactly what to build
+
+The ruled interface of step 1 and nothing else: plan section 2 as amended, with its 78
+functions and the eleven refusals, `working_fault` the last of them. The later briefs ask
+Numbers for more (seven causes, roundings from a double that take an origin, equal shares of
+a length, a double rounded to a ratio). The owner ruled on 2026-12-10 that none of it is built
+now, so that the two builds can be compared. Plan section 3.12 says where `working_fault` is
+returned: a step that no input can reach returns it, never a made-up value and never another
+cause's name, and the bound that shows why is written beside the step.
 
 ## What to build
 

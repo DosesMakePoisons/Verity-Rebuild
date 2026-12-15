@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crossing the Cut · Verity spread and docket study</title>
+<style>
+:root{color-scheme:light;--ink:#122f31;--paper:#fffdf7;--red:#a33e25;--sea:#20645f;--line:#c7d0c7;--chrome:#e9eee8;--sans:"Segoe UI",Arial,sans-serif;--serif:Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:#e4e9e3;color:var(--ink);font:15px/1.48 var(--sans)}header,main,footer{max-width:1670px;margin:auto;padding:0 clamp(12px,3vw,54px)}header{padding-top:22px}header p,header h1{margin:0}header h1{font:normal clamp(27px,3.4vw,49px)/1.1 var(--serif);letter-spacing:-.04em}header p{color:#415a55;margin:6px 0 16px}nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #8fa69b;padding-bottom:8px}
+button,select,summary{font:inherit}button,select{color:var(--ink);border:1px solid #9aaea1;border-radius:4px;padding:6px 10px;background:#fffdf7;cursor:pointer}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b74624;outline-offset:2px}nav button{background:transparent;border-color:transparent}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.work{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(340px,1fr);gap:clamp(15px,2.4vw,38px);align-items:start;margin-top:18px}.stage{min-width:0}.stagebar,.footnote{font-size:13px;color:#405950}.stagebar{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}.spread{width:100%;height:auto;display:block;box-shadow:0 8px 20px #20392a23}.caption{margin:12px 0;color:#3e554e;max-width:76ch}.inspector{background:var(--paper);border-top:4px solid var(--sea);padding:16px 18px 15px}.kicker,.figtag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--sea)}h2{font:normal 26px/1.16 var(--serif);margin:4px 0 6px}h3{font-size:15px;margin:14px 0 4px}p{margin:5px 0 9px}.notice{padding:8px 10px;background:#f6eee2;border-left:3px solid #b15c38;font-size:13px;margin:10px 0}.entry{border-top:1px solid var(--line);padding:8px 0}.entry strong,dt{color:var(--sea)}.mini{font-size:13px}.mono,code,pre{font:12px/1.45 Consolas,monospace;overflow-wrap:anywhere}.chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0}.chip{display:inline-block;background:#e8efea;color:#214841;padding:3px 6px;border-radius:3px;font-size:12px;font-weight:600}.hi{color:var(--red);font-weight:600}details{margin-top:8px}summary{cursor:pointer;color:var(--sea);font-weight:600}pre{padding:9px;background:#edf0e8;white-space:pre-wrap}.list{margin:6px 0; padding-left:21px}.list li{margin:4px 0}dl{margin:4px 0}dt{font-weight:600}dd{margin:1px 0 6px}.journal{display:grid;gap:3px;margin:8px 0}.journal button{text-align:left;font-size:13px}.journal button small{display:block}.muted{color:#455e56}.paneltools{margin:9px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.scope{max-width:100%}.live{font-size:13px;color:var(--sea)}footer{margin-top:16px;padding-bottom:20px;font-size:12px;color:#465b51}footer a{color:var(--sea)}
+svg text{fill:var(--ink)}.folio{font:20px var(--serif)}.tag{font:700 9px var(--sans);letter-spacing:1px}.bodyline{font:12px var(--serif)}.rule{stroke:#95a89b;stroke-width:1}.guide{fill:none;stroke:#a5482d;stroke-width:1.5;stroke-dasharray:4 3}.glow{fill:none;stroke:#b84929;stroke-width:3;stroke-dasharray:7 4;pointer-events:none}.sub{font:10px var(--sans)}.figdesc{font:italic 11px var(--serif)}
+@media(max-width:880px){.work{grid-template-columns:1fr}.inspector{max-width:none}.stagebar{flex-wrap:wrap}}@media(max-width:520px){header,main,footer{padding-left:9px;padding-right:9px}nav button{font-size:13px;padding:6px}.inspector{padding:12px}.stagebar{font-size:12px}}
+.page-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.page-previews button{display:grid;gap:4px;justify-items:center;font-size:13px}.page-previews svg{display:block;width:54px;height:auto;border:1px solid #a6b4a9}
+@media print{@page{size:landscape;margin:8mm}body{background:white}header,.inspector,footer,.stagebar,.caption,#labels,#focus{display:none}main{padding:0}.work{display:block;margin:0}.spread{box-shadow:none;width:auto;height:90vh;max-width:100%;margin:auto}}
+.work{grid-template-columns:minmax(300px,.88fr) minmax(0,1.62fr);grid-template-areas:"docket spread";position:relative}
+.inspector{grid-area:docket;min-width:0}.stage{grid-area:spread;position:sticky;top:10px;background:#e4e9e3;z-index:1}
+.stagebar{align-items:center}.stagebar button{font-size:12px}.spread{max-height:calc(100vh - 145px)}
+.file-section{border-top:1px solid var(--line);padding:17px 0 10px}.file-section h2{font-size:22px}
+.item{display:block;width:100%;text-align:left;margin:4px 0;border:0;border-left:2px solid var(--line);border-radius:0;background:transparent;padding:6px 9px}.item::after{content:"↗";float:right;color:var(--sea)}.item[aria-pressed=true]{border-color:var(--red);background:#f8eadd;color:var(--ink)}.item[aria-pressed=true]::after{content:"↗ ✓";color:var(--red)}
+.journal .item small{font-family:Consolas,monospace}.page-previews button[aria-pressed=true]{background:#f6e8dc;color:var(--ink);border-color:var(--red)}
+.scope-row{padding:5px 0}.scope-row .chip{border:0;margin:1px;cursor:pointer}.scope-row .item{font-weight:600}
+.pins{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 0;min-height:30px}.pins button{font-size:12px;padding:1px 5px}.pins:empty{display:none}
+#wires{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:hidden}
+.wire{fill:none;stroke:#a83c20;stroke-width:1.8;filter:drop-shadow(0 1px 1px #fffdf7)}
+.hit{fill:transparent;cursor:pointer}.hit:focus-visible{outline:none;stroke:var(--red);stroke-width:2;stroke-dasharray:4 3}
+.file-section pre{max-height:none}.caption{font-size:13px;margin:6px 0}
+@media(max-width:760px){.work{grid-template-columns:1fr;grid-template-areas:"spread" "docket";gap:8px}.stage{top:0;padding:4px 0;box-shadow:0 2px 6px #253a3220}.stage .spread{width:100%;height:min(30vh,265px)}.stagebar{margin:0}.stagebar span{font-size:10px}.caption{display:none}.pins{max-height:60px;overflow:auto}.file-section button{scroll-margin-top:47vh}}
+@media print{.stage{position:static;background:none}.stage .spread{max-height:none}#wires,#hits,.pins{display:none}}
+@media(min-width:761px){.work{grid-template-columns:minmax(350px,1fr) minmax(0,1.23fr);gap:clamp(14px,2vw,30px)}}
+.inspector{container-type:inline-size;--type:12px;font:var(--type)/1.45 Consolas,"Cascadia Mono",monospace;padding:12px 15px}.inspector[data-size="regular"]{--type:14px}
+.inspector .file-section{min-width:0;padding:10px 0 6px}.inspector h2{font:600 1.08em/1.35 Consolas,monospace;margin:0 0 5px}.inspector h2::before{content:"[";color:var(--sea)}.inspector h2::after{content:"]";color:var(--sea)}
+.inspector .mini,.inspector .mono,.inspector pre,.inspector .journal button,.inspector .notice,.inspector .page-previews button,.inspector .chip,.inspector select,.inspector .kicker{font-size:1em}.inspector .item{margin:2px 0;padding:2px 5px}.inspector p{margin:3px 0 6px}.inspector .notice{margin:6px 0 8px;padding:5px 7px}.inspector pre{margin:4px 0;padding:6px}.inspector select{padding:2px 4px}.inspector .page-previews{margin:4px 0;gap:4px}.inspector .page-previews svg{width:32px}.inspector .page-previews button{gap:1px;padding:3px}
+.filebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+.paired{display:grid;gap:0 12px}.paired>section{min-width:0}@container(min-width:430px){.paired{grid-template-columns:1fr 1fr}}.scope-row{padding:2px 0}
+.record{border-top:1px solid var(--line);padding:6px 0}.record .hashbutton{display:block;text-align:left;width:100%;background:transparent;border:0;padding:1px 3px}.hashbutton[aria-pressed=true]{background:#f8eadd;color:var(--ink)}.digest{display:block;overflow-wrap:anywhere;color:#104b45;font-weight:600;letter-spacing:.015em}.plain-command{display:block;color:#606765;font-size:.92em;font-weight:400;margin-top:1px}.record summary{font-weight:400}.chunk-grid{margin:4px 0;display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:8px}.chunk-grid span,.chunk-grid code{font:inherit;overflow-wrap:anywhere}.chunk-grid span:nth-child(3n+1){color:#696f69}.chunk-grid code{color:#244d46}.scope-picker{margin:4px 0}.checkpoint{margin:5px 0;color:var(--sea)}
+.chunk-ref{font:inherit;padding:0 1px;border:0;background:transparent;color:var(--sea);text-decoration:underline;text-decoration-style:dotted}
+#move-study{border-block:1px solid var(--line);padding:9px 0;margin:9px 0}#move-study .state{color:var(--sea);font-weight:600}#move-study button:disabled{opacity:.5;cursor:default}#move-study dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}#move-study dd{margin:0}#move-study .actions{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}#move-study .chip{margin:0 2px 2px 0}.reversed{text-decoration:line-through}.chip.reversed{color:#625f58}#live-commands code{display:block;font:inherit;white-space:normal;overflow-wrap:anywhere}
+</style></head><body>
+<header><h1>Crossing the Cut</h1><p>A worked two-page spread and its open docket · Verity design study</p>
+</header>
+<main><div class="work"><aside class="inspector" aria-label="Open docket and presentation overlay"><div class="filebar"><b>D7 / estuary-field-notes</b><label>Type <select id="typeSize"><option value="compact">Compact</option><option value="regular">Regular</option></select></label></div>
+<p>Saved at J105 · Click an entry or page object to toggle its arrows.</p>
+<section id="move-study" aria-label="Bridge move demonstration">
+<h2>Bridge placement · A51</h2>
+<p>Click the bridge on the spread to select it. Owner P31 · also visible on P32.</p>
+<p class="state" id="bridge-position" aria-live="polite"></p>
+<div class="actions"><button id="move-bridge" disabled>Move right 3 mm</button><button id="undo-bridge" disabled>Undo move</button></div>
+<div id="live-commands"></div><dl id="bridge-histories"></dl>
+<details><summary>Actual latest project record</summary><pre id="bridge-record"></pre></details>
+<small>Study scale · 2 drawing units per millimetre. Reload to reopen J105.</small>
+</section>
+<div class="notice"><strong>Presentation overlay only.</strong> The page previews, counts, project journal and Witness Diary appear here for the study. The project owns the journal. These annotations stay off the printed pages.</div><div id="panel"></div></aside>
+<section class="stage" aria-label="Facing pages"><div class="stagebar"><span>DOCUMENT CANVAS · D7 / ESTUARY FIELD NOTES</span><button id="guides" aria-pressed="true">Show study labels</button></div>
+<svg id="spread" class="spread" viewBox="0 0 720 531" role="group" aria-labelledby="artTitle artDesc">
+<title id="artTitle">Crossing the Cut, facing pages 12 and 13</title><desc id="artDesc">One bridge drawing crosses the spine. A story runs from the left column to the right. A pin detail and a section drawing sit on separate pages.</desc>
+<defs>
+ <pattern id="water" width="15" height="7" patternUnits="userSpaceOnUse"><path d="M0 3q4 -2 8 0t7 0" fill="none" stroke="#62978e" stroke-width=".7"/></pattern>
+ <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0v7" stroke="#71837b" stroke-width="1.4"/></pattern>
+ <linearGradient id="gutter"><stop stop-color="#283a31" stop-opacity="0"/><stop offset=".5" stop-color="#283a31" stop-opacity=".15"/><stop offset="1" stop-color="#283a31" stop-opacity="0"/></linearGradient>
+</defs>
+<g id="publication"><rect width="720" height="531" fill="#fffdf7"/><path d="M28 40H330 M390 40H692" class="rule"/>
+<text x="28" y="32" class="tag" data-copy="P31.running_head"></text><text x="692" y="32" class="tag" text-anchor="end" data-copy="P32.running_head"></text>
+<text x="26" y="88" font-family="Georgia, serif" font-size="39" letter-spacing="-2" data-copy="P31.title"></text>
+<text x="29" y="111" class="figdesc" data-copy="P31.subhead"></text>
+<text x="392" y="84" font-family="Georgia, serif" font-size="22" data-copy="P32.title"></text><text x="393" y="107" class="figdesc" data-copy="P32.subhead"></text>
+<g transform="translate(180 132)" id="bridge"><rect width="360" height="106" fill="#e1efea"/>
+<path d="M0 81q42 -4 72 3t83 1 75 0 72 -1 58 0v22H0z" fill="url(#water)"/>
+<path d="M0 72h30l30 22 18 12H0z M360 70h-27l-26 21-19 15h72z" fill="url(#hatch)"/>
+<path d="M28 66h304v6H28z" fill="#305b55"/><path d="M49 73v21h9V73m246 0v21h9V73" fill="#668079"/>
+<g fill="none" stroke="#234c48" stroke-linejoin="round"><path d="M35 64l36-39h218l36 39z" stroke-width="4"/>
+<path d="M35 65l36-39 36 39 37-39 36 39 36-39 37 39 36-39 36 39 M71 25v40m73-40v40m72-40v40m73-40v40" stroke-width="2.8"/></g>
+<path d="M29 62h302" stroke="#b05b36" stroke-width="2"/><g fill="#fbf9f0" stroke="#294d48" stroke-width="1.2">
+<circle cx="71" cy="26" r="3"/><circle cx="144" cy="26" r="3"/><circle cx="216" cy="26" r="3"/><circle cx="289" cy="26" r="3"/></g></g>
+<text x="28" y="165" class="tag" data-copy="P31.elevation_label"></text><text x="28" y="182" class="figdesc" data-copy="P31.elevation_caption"></text><path d="M29 195H148" class="rule"/>
+<text x="565" y="165" class="tag" data-copy="P32.elevation_label"></text><text x="565" y="182" class="figdesc" data-copy="P32.elevation_caption"></text>
+<path d="M28 247h304m56 0h304" class="rule"/>
+<g id="lines"></g>
+<g transform="translate(28 373)"><rect width="304" height="93" fill="#f0ede1"/><g transform="translate(15 7)"><circle cx="46" cy="39" r="34" fill="url(#hatch)" stroke="#3e5d52"/><path d="M14 29l66 8-9 17-60-9z" fill="#91a798" stroke="#384e44"/><circle cx="46" cy="40" r="14" fill="#e8e1cc" stroke="#684a30" stroke-width="3"/><circle cx="46" cy="40" r="5" fill="#ad623e"/><path d="M46 39l36-24h11" fill="none" stroke="#71472f"/></g>
+<text x="125" y="33" class="tag" data-copy="P31.pin_label"></text><text x="125" y="53" class="figdesc" data-copy="P31.pin_caption"></text><text x="125" y="69" class="figdesc" data-copy="P31.pin_detail"></text></g>
+<g transform="translate(388 373)"><rect width="304" height="93" fill="#eaf0e9"/><g transform="translate(16 15)"><path d="M0 4h83v8H0z M30 13h23v24H30z" fill="#53766a"/><path d="M13 39h58v7H13z" fill="#ad623e"/><path d="M4 46h76v17H4z" fill="url(#hatch)" stroke="#587066"/><path d="M-3 63h91" stroke="#60796d"/></g><text x="125" y="33" class="tag" data-copy="P32.bearing_label"></text><text x="125" y="53" class="figdesc" data-copy="P32.bearing_caption"></text><text x="125" y="69" class="figdesc" data-copy="P32.bearing_detail"></text></g>
+<path d="M28 482h304m56 0h304" class="rule"/><text x="28" y="509" id="folioL" class="folio"></text><text x="692" y="509" text-anchor="end" id="folioR" class="folio"></text>
+<rect x="353" y="0" width="14" height="531" fill="url(#gutter)"/><path d="M360 0v531" stroke="#a5ac9e"/></g>
+<g id="labels"></g><g id="focus" pointer-events="none"></g><g id="hits"></g></svg>
+<div class="pins" id="pins" aria-label="Active connections"></div>
+<p class="caption">One bridge drawing crosses the spine. Each folio and each text frame has its own connection to the docket.</p></section>
+</div></main>
+<svg id="wires" aria-hidden="true"><defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a83c20"/></marker></defs><g id="paths"></g></svg>
+<footer>Design fixture · local and self-contained · <a href="../BUILD_GUIDE.md">Build guide</a> · <a href="../briefs/DOCUMENT_BRIEF.md">Document</a> · <a href="../briefs/RECORD_BRIEF.md">Record</a> · <a href="../briefs/PLACEMENT_WORK_BRIEF.md">Placement work</a></footer>
+<script id="fixture" type="application/json">
+{"story":"At low tide the pin stands clear of the water. Look up and follow the diagonal to the deck. Each triangle carries load toward the bank. At the spine the same truss carries on. Across the cut, a second pier comes into view. Its bearing lets the deck move with the heat. Below it, the current leaves a pale tide mark. The collar’s edge stays visible at low water.","lastWords":["water.","deck.","bank.","on.","view.","heat.","mark.","water."],"commands":[[101,"Set the story’s first frame height","F41.height",60,80,["P31","P32"],[]],[102,"Change the elevation deck stripe","A51.stripe","umber","copper",["P31","P32"],["A51"]],[103,"Change the pin centre fill","A52.pin","graphite","copper",["P31"],["A52"]],[104,"Shift the bearing drawing right","A53.x",382,388,["P32"],["A53"]],[105,"Move the elevation across the spine","A51.x",174,180,["P31","P32"],["A51"]]],"pageOrder":["P31","P32"],"firstFolio":12,"pageText":[{"page":"P31","role":"running_head","text":"ESTUARY FIELD NOTES"},{"page":"P32","role":"running_head","text":"STRUCTURES / FIELD PLATE 04"},{"page":"P31","role":"title","text":"Crossing the Cut"},{"page":"P31","role":"subhead","text":"A field study of a bolted truss over tidal water."},{"page":"P32","role":"title","text":"The crossing in section"},{"page":"P32","role":"subhead","text":"Elevation, pin and bearing details"},{"page":"P31","role":"elevation_label","text":"FIG. 1"},{"page":"P31","role":"elevation_caption","text":"Truss elevation"},{"page":"P32","role":"elevation_label","text":"FIELD ELEVATION"},{"page":"P32","role":"elevation_caption","text":"Across the channel"},{"page":"P31","role":"pin_label","text":"FIG. 2 / PIN"},{"page":"P31","role":"pin_caption","text":"A collar retains the pin."},{"page":"P31","role":"pin_detail","text":"Axial view of one joint."},{"page":"P32","role":"bearing_label","text":"FIG. 3 / BEARING"},{"page":"P32","role":"bearing_caption","text":"Deck, shoe and abutment."},{"page":"P32","role":"bearing_detail","text":"Section through one end."}]}
+</script>
+<script id="evidence" type="application/json">{"scope":{"97/project":"1f37ddc261474d60fbe324a632196db5d38a25e2f0997be438e8189718e503ce","97/P31":"1182eae507576a90fb5ac5c81cc49003da64e72320b21349de65c13f86a02075","97/P32":"bec2398d1fb64dccedeaf422173b950370744f120896a5acd3b9b57cbb3dbdca","97/A51":"fdace869dfaa280dc81dca6ff7e042890609050f21cc543315cf361a02b06bfb","98/project":"2bb50f7394e1f622662b3724b54c89bc35129f2fdada320eff83edf4afe84a31","98/P31":"8cd79c916557812718315866c339f1d64810296ad38dd1ea43b1daa235b13226","98/A52":"d6901a8ed4eba81b5b9fea117e91c4b3ed944940584f70aeb2c8b13a2ed62b3b","99/project":"c620630ecc5d1289dca409acc3e10d600ce401ed9e7a4eec9c50fd1c87560080","99/P32":"54ec0ae25ad3d61352c9fe38fd0623fd7ef30ab8bc9631f7cd8a751c85d99f97","99/A53":"67eb762c47c53f667d224d5748a16172715d0ec8220510556cc657ab93d03bfd","101/project":"b43b6491df25fa5d3d31f86d179414c14f55c27f7440da2e50f2ec0baa93f996","101/P31":"b9f459ee69f25a1d171fa61a2e2a31f68a1f28448bb7464213e185b310c08a5c","101/P32":"27e3c87fc3fa8ffc75428ad51a58b0a6f976c7cdc6733f909d05b423f3d0adfe","102/project":"0a2af4e3bbb110fecb4749f2085ef6be0064113b2623c32be449b26c2280c5f2","102/P31":"16c72717a4513487783b27a4cf388175928bfab04d8d5bdf5b32165ee66a0ff7","102/P32":"dbf13b92967e700d60f3841b43dbe5b234fafc8402ad1454430e07e8c1e8c1a9","102/A51":"14a5bdb655aa78ca435c855f89f47f43b5165909430628ad8bdb7eda86bde680","103/project":"0243b7e209d73f2e330e965d0e4e830f29d4b1da61f0d106095704e4a076222b","103/P31":"3760a33275bdde5cb2a912f958687fda19fcf0a5b9cd39c301d3004bf377075e","103/A52":"af395f5f9ccd39e5702ccfaa04c24fde898bc09640d001cbf2c35692c2874172","104/project":"89a3a73afcb73328bdd94aad171c5818929949a60d5eb48f21a26ddd48f22bad","104/P32":"69026458a5baf7e986d84f11e6a004b8be888ab73191e5dcc7c2744b0f0a7e4a","104/A53":"5c405420ede045724d6713fb40f8a5ced152c104ac47eba02b2d002b8682fd30","105/project":"8bbdca764cd5b6c2774e1c9b37e28da3291c5896f9279b1fe748411d0e090ad9","105/P31":"d6e12f8f25c77df15037bb333f45c191922316140ec8633e5128353fef7a6879","105/P32":"5359577de5d0748d4aef217d7f779d280ae1da8ba301bb565138143910b2d80e","105/A51":"4121827ad765bb4c7a87eddedb0767e8004b701bf3c374e5edc646d3597bd941"},"sourceSHA":"59dca7e7b771ee2c7eb072d5fdb81fe72f3006121c0f11985a49f8e07e224ed1","docketSHA":"9a7fca14bc9f620845bbd50f6d953f9b4b1e209557d232123d643eed33f8b361","witness":{"id":"W1","project":"ESTUARY-7","record":"J105","revisionSHA":"5484fa90f69c4c26e02cf92db8f95ac0e163346dfca37f436a2dd67a0a708f16","sourceSHA":"59dca7e7b771ee2c7eb072d5fdb81fe72f3006121c0f11985a49f8e07e224ed1","coverage":["P31","P32"],"input":"Mock room model v1; page-local SVG user units, origin top left; roman Georgia or serif fallback; browser rasterization outside capture.","folio":[12,13],"story":"T40","cut":176,"frames":[{"id":"F41","page":"P31","bytes":[0,176],"observedLineEnds":[46,91,135,175]},{"id":"F42","page":"P32","bytes":[176,363],"observedLineEnds":[222,268,315,363]}],"placement":{"asset":"A51","owner":"P31","sourceBox":[0,0,360,106],"pageLocalCorners":{"P31":[[180,132],[540,132],[540,238],[180,238]],"P32":[[-180,132],[180,132],[180,238],[-180,238]]},"visiblePageBoxes":{"P31":[180,132,360,238],"P32":[0,132,180,238]}}},"witnessSHA":"5a49d51b7788381ad046c81a8c40807d4d608757b493e74fe4ae2f9eac2cac1c"}</script>
+<script>
+"use strict";
+// Unkeyed BLAKE3-256. Words and counters are little-endian. This in-memory fixture accepts byte arrays.
+const utf8 = new TextEncoder(), decoder = new TextDecoder();
+const hex = bytes => Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+function blake3(input) {
+  const bytes = typeof input==="string" ? utf8.encode(input) : input;
+  const iv=Uint32Array.of(0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19);
+  const perm=[2,6,3,10,7,0,4,13,1,11,12,5,9,14,15,8];
+  function compress(cv,block,counter,len,flags){
+    const v=Uint32Array.from([...cv,...iv.slice(0,4),counter>>>0,Math.floor(counter/4294967296),len,flags]);
+    const rot=(x,n)=>(x>>>n)|(x<<(32-n));
+    function mix(a,b,c,d,x,y){
+      v[a]+=v[b]+x;v[d]=rot(v[d]^v[a],16);v[c]+=v[d];v[b]=rot(v[b]^v[c],12);
+      v[a]+=v[b]+y;v[d]=rot(v[d]^v[a],8);v[c]+=v[d];v[b]=rot(v[b]^v[c],7);
+    }
+    let m=block;
+    for(let r=0;r<7;r++){
+      mix(0,4,8,12,m[0],m[1]);mix(1,5,9,13,m[2],m[3]);mix(2,6,10,14,m[4],m[5]);mix(3,7,11,15,m[6],m[7]);
+      mix(0,5,10,15,m[8],m[9]);mix(1,6,11,12,m[10],m[11]);mix(2,7,8,13,m[12],m[13]);mix(3,4,9,14,m[14],m[15]);
+      m=perm.map(i=>m[i]);
+    }
+    return v.slice(0,8).map((w,i)=>w^v[i+8]);
+  }
+  function chunk(index){
+    const start=index*1024,end=Math.min(bytes.length,start+1024);
+    let cv=iv;
+    for(let off=start;;off+=64){
+      const len=Math.min(64,end-off),block=new Uint32Array(16);
+      for(let j=0;j<len;j++)block[j>>>2]|=bytes[off+j]<<((j%4)*8);
+      const last=off+len===end,flags=(off===start?1:0)|(last?2:0);
+      const output=[cv,block,index,len,flags];
+      if(last)return output;
+      cv=compress(...output);
+    }
+  }
+  function tree(start,count){
+    if(count===1)return chunk(start);
+    const size=2**Math.floor(Math.log2(count-1));
+    return [iv,[...compress(...tree(start,size)),...compress(...tree(start+size,count-size))],0,64,4];
+  }
+  const output=tree(0,Math.max(1,Math.ceil(bytes.length/1024)));
+  output[4]|=8;
+  const words=compress(...output),out=new DataView(new ArrayBuffer(32));
+  words.forEach((word,i)=>out.setUint32(i*4,word,true));
+  return hex(new Uint8Array(out.buffer));
+}
+const get=id=>document.getElementById(id);
+const data=JSON.parse(get("fixture").textContent), proof=JSON.parse(get("evidence").textContent);
+const prior=[
+  [97,"Set the elevation’s starting position","A51.x",168,174,["P31","P32"],["A51"]],
+  [98,"Ink the centre of the pin","A52.pin","ash","graphite",["P31"],["A52"]],
+  [99,"Align the bearing to its guide","A53.x",376,382,["P32"],["A53"]]
+];
+const commands=[...prior,...data.commands];
+const bytes=new TextEncoder(), utf=new TextDecoder("utf-8",{fatal:true});
+const source='#set text(lang: "en")\n'+data.story;
+function docketInput(){return {id:"D7",pageText:data.pageText,pageOrder:data.pageOrder,firstFolio:data.firstFolio,story:{id:"T40",typst:source,frames:["F41","F42"]},rooms:[["F41","P31",80],["F42","P32",100]],placements:[["A51","P31",180,132],["A52","P31",28,373],["A53","P32",388,373]]}}
+const state={short:false,guides:true};
+const regions={A51:[180,132,360,106],A52:[28,373,304,93],A53:[388,373,304,93],F41:[27,256,306,97],F42:[387,256,306,97],P31:[2,2,356,527],P32:[362,2,356,527],numL:[20,487,36,27],numR:[663,487,38,27]};
+const ns="http://www.w3.org/2000/svg";
+function svg(tag,attrs,text=""){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);e.textContent=text;return e}
+const lineEnds=[];let cursor=0;
+for(const word of data.lastWords){const at=data.story.indexOf(word,cursor);if(at<cursor)throw Error("missing line ending");cursor=at+word.length;lineEnds.push(bytes.encode(data.story.slice(0,cursor)).length)}
+function splitAt(){return state.short?3:4}
+function pageNo(id){return data.firstFolio+data.pageOrder.indexOf(id)}
+function chip(s){return '<span class="chip">'+s+'</span>'}
+function hl(keys){const f=get("focus");f.replaceChildren();for(const k of keys){let [x,y,width,height]=regions[k];f.append(svg("rect",{x,y,width,height,class:"glow"}))}}
+function draw(){let at=0;const s=splitAt(),raw=bytes.encode(data.story),layer=get("lines");layer.replaceChildren();lineEnds.forEach((end,i)=>{const text=utf.decode(raw.slice(at,end)).trimStart();at=end;layer.append(svg("text",{x:i<s?28:388,y:277+(i<s?i:i-s)*16,class:"bodyline"},text))});
+get("folioL").textContent=pageNo("P31");get("folioR").textContent=pageNo("P32");
+const labels=get("labels");labels.replaceChildren();if(state.guides){for(const [x,id,order] of [[28,"F41",1],[388,"F42",2]]){labels.append(svg("text",{x,y:261,class:"tag",style:"fill:#9d4229"},order+" / "+id+" · T40"));}labels.append(svg("text",{x:360,y:122,class:"tag","text-anchor":"middle",style:"fill:#9d4229"},"SPINE · ONE PLACEMENT"));}}
+const mapping=new Map(), active=new Map();
+function link(key,label,targets,extra=""){
+  mapping.set(key,{label,targets});
+  return '<button class="item" data-link="'+key+'" aria-pressed="false">'+label+extra+'</button>';
+}
+function scopeOf(c){return [...c[5],...c[6]]}
+function escaped(s){return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")}
+function hashInput(command,scope){
+  const fields=[], parts=[];
+  let offset=0;
+  function append(value){parts.push(value);offset+=bytes.encode(value).length}
+  function field(label,value){
+    const encoded=JSON.stringify(value),start=offset;
+    append(encoded);fields.push({label,start,end:offset,encoded});
+  }
+  append("[");field("project","ESTUARY-7");append(",");field("history",scope);append(",[");
+  const labels=["record","action","write field","earlier","new","page refs","asset refs","undo of"];
+  command.forEach((v,i)=>{if(i)append(",");field(labels[i],v)});
+  append("]]");
+  return {fields,text:parts.join("")};
+}
+function showHash(record,command,scope){
+  const key=command[0]+"/"+scope;
+  const input=hashInput(command,scope);
+  const digest=proof.scope[key]??blake3(input.text);
+  record.querySelector(".digest").textContent=digest;
+  record.querySelector(".hash-label").textContent="J"+command[0]+" / "+scope+" / BLAKE3";
+  function reference(key,text){return '<button class="chunk-ref" data-link="'+key+'" aria-pressed="'+active.has(key)+'">'+escaped(text)+'</button>'}
+  function fieldValue(f){
+    if(f.label==="write field")return reference(command[2].split(".")[0],f.encoded);
+    if(f.label==="history"&&scope!=="project")return reference("history-"+scope,f.encoded);
+    if(f.label==="page refs"||f.label==="asset refs"){
+      return "["+JSON.parse(f.encoded).map(id=>reference("history-"+id,JSON.stringify(id))).join(",")+"]";
+    }
+    return escaped(f.encoded);
+  }
+  record.querySelector(".chunk-grid").innerHTML=input.fields.map(f=>
+    '<span>['+f.start+','+f.end+')</span><b>'+f.label+'</b><code>'+fieldValue(f)+'</code>').join("");
+  record.querySelector(".raw").textContent=input.text;
+  record.querySelector(".byte-size").textContent=bytes.encode(input.text).length+" UTF-8 bytes · commas and brackets included";
+}
+function commandRecord(c){
+  mapping.set("J"+c[0],{label:"J"+c[0]+" · "+c[1],targets:c[6].length?c[6]:["F41","F42"]});
+  const scopes=["project",...scopeOf(c)];
+  return '<article class="record" data-record="'+c[0]+'"><button class="hashbutton" data-link="J'+c[0]+'" aria-pressed="false"><b class="hash-label"></b><code class="digest"></code><span class="plain-command">'+escaped(c[1])+' · '+escaped(c[2])+' · '+escaped(c[3])+' → '+escaped(c[4])+'</span></button>'+
+    '<details'+(c[0]===105?' open':'')+'><summary>Hash input · '+scopeOf(c).join(' / ')+'</summary>'+
+    '<label class="scope-picker">Hash for <select aria-label="Hash scope for J'+c[0]+'">'+scopes.map(s=>'<option>'+s+'</option>').join("")+'</select></label>'+
+    '<div class="chunk-grid"></div><div class="mini byte-size"></div><details><summary>Exact serialized input</summary><pre class="raw"></pre></details></details></article>';
+}
+const scopeNames={P31:"P31 · left page",P32:"P32 · right page",A51:"A51 · spanning elevation",A52:"A52 · pin detail",A53:"A53 · bearing section"};
+function section(name,content){return '<section class="file-section"><h2>'+name+'</h2>'+content+'</section>'}
+function pageTextSection(){
+  function entry(field){
+    const key=field.page+"."+field.role;
+    return link(key,field.role+" = "+escaped(JSON.stringify(field.text)),[key]);
+  }
+  return section("Page text",'<div class="paired">'+data.pageOrder.map(page=>{
+    const rows=data.pageText.filter(field=>field.page===page);
+    const heading=field=>field.role==="title"||field.role==="subhead";
+    return '<div><b>'+page+' / folio '+pageNo(page)+'</b>'+rows.filter(heading).map(entry).join("")+
+      '<details><summary>Running head and captions</summary>'+rows.filter(field=>!heading(field)).map(entry).join("")+'</details></div>';
+  }).join("")+'</div>');
+}
+function placePageText(){
+  const spread=get("spread");
+  for(const field of data.pageText){
+    const key=field.page+"."+field.role,node=spread.querySelector('[data-copy="'+key+'"]');
+    node.textContent=field.text;
+    const box=node.getBBox(), local=spread.getScreenCTM().inverse().multiply(node.getScreenCTM());
+    const start=new DOMPoint(box.x,box.y).matrixTransform(local);
+    regions[key]=[start.x-2,start.y-1,box.width+4,box.height+2];
+  }
+}
+function renderFile(){
+  const pageButtons=data.pageOrder.map((id,i)=>{
+    const key="folio-"+id;
+    mapping.set(key,{label:id+" → folio "+pageNo(id),targets:[i?"numR":"numL"]});
+    return '<button data-link="'+key+'" aria-pressed="false"><svg aria-hidden="true" viewBox="'+i*360+' 0 360 531"><use href="#publication"/></svg><b>'+id+' · position '+(i+1)+'</b><span>12 + '+i+' → folio '+pageNo(id)+'</span></button>';
+  }).join("");
+  const pages=section("Pages and folios",'<p>first_folio = 12<br>page_order = [P31, P32]</p><div class="page-previews">'+pageButtons+'</div>');
+  const assets=section("Placed artwork",link("A51",scopeNames.A51,["A51"])+
+    '<p class="mini">owner = P31 · visible = [P31, P32]</p>'+
+    link("A52",scopeNames.A52,["A52"])+link("A53",scopeNames.A53,["A53"]));
+  const story=section("Story and frame chain",link("T40","T40 · one Typst input",["F41","F42"])+
+    '<pre id="source"></pre>'+link("F41","① F41 · first frame on P31",["F41"])+link("F42","② F42 · continuation on P32",["F42"]));
+  const flow=section("Warming and reflow",link("warm","Warm P32 for the open spread",["F42"])+
+    '<p class="mini">P31 hot → queue P32 room + font inputs.</p>'+
+    link("distribute","Distributor · T40 → F41 → F42",["F41","F42"])+
+    '<p class="mini">Engine returns line breaks and frame IDs. Placement puts the lines on each page.</p>'+
+    link("reflow","Reflow the linked frames",["F41","F42"])+
+    '<label for="room">First frame room </label><select id="room"><option value="normal">Saved · four lines</option><option value="short">Preview · three lines</option></select><p id="ranges" aria-live="polite"></p>'+
+    '<p class="mini muted">Fixed line endings and variable frame room illustrate the split. This fixture uses browser lettering.</p>');
+  const journal=commands.slice().reverse().map(c=>
+    (c[0]===99?'<div class="checkpoint">J100 / checkpoint · earlier commands below</div>':'')+commandRecord(c)).join("");
+  function histories(ids){return ids.map(id=>{
+    const cmds=commands.filter(c=>scopeOf(c).includes(id)).reverse();
+    return '<div class="scope-row" id="history-'+id+'">'+link("history-"+id,scopeNames[id],[id])+
+      cmds.map(c=>'<button class="chip" data-link="J'+c[0]+'" aria-pressed="false" aria-label="J'+c[0]+' in '+scopeNames[id]+' history">J'+c[0]+'</button>').join(" ")+'</div>';
+  }).join("")}
+  const history=section("Project command journal",'<p class="mini"><b>Presentation overlay · fixture encoding.</b> Newest first. Each digest covers the entire input. Byte ranges below it identify the target, change and affected histories. Click an underlined input to trace it. Select a scope to see its digest for the same command.</p><div class="journal">'+journal+'</div>')+
+    '<div class="paired">'+section("Page Undo journals",histories(data.pageOrder))+
+    section("Asset Undo journals",histories(["A51","A52","A53"]))+'</div>';
+  const witness=section("Witness Diary · W1",'<p class="mini"><b>Presentation overlay.</b> Captured at J105. D7 stores the inputs. W1 records the resulting layout under those inputs.</p>'+
+    link("W-frame","W1 · observed frame split",["F41","F42"])+
+    '<p>P31/F41 ended after “on.” P32/F42 began “Across the cut”.</p><p id="compare" aria-live="polite"></p>'+
+    link("W-pages","W1 · observed folios 12 and 13",["numL","numR"])+
+    link("W-bridge","W1 · visible portions of A51",["A51"])+
+    '<p class="mini">The visible horizontal span was [180, 360] on P31 and [0, 180] on P32, in page-local study units.</p><details open><summary>Byte checks for this fixture</summary><div id="checks" class="mini"></div></details><details><summary>Retained observation</summary><pre id="obs"></pre></details><p class="mini">These digests verify the named bytes. W1 records observations and references. It cannot recreate source artwork or prove save acknowledgement.</p>');
+  get("panel").innerHTML=pageTextSection()+'<div class="paired">'+pages+assets+'</div><div class="paired">'+story+flow+'</div>'+history+witness;
+  for(const c of commands){
+    const record=document.querySelector('[data-record="'+c[0]+'"]'),picker=record.querySelector("select");
+    showHash(record,c,picker.value);
+    picker.onchange=()=>{showHash(record,c,picker.value);scheduleArrows()};
+  }
+  get("typeSize").onchange=e=>{document.querySelector(".inspector").dataset.size=e.target.value;scheduleArrows()};
+  get("source").textContent=source;get("obs").textContent=JSON.stringify(proof.witness,null,2);
+  get("room").onchange=e=>{state.short=e.target.value==="short";refreshLayout()};
+}
+const savedBridgeX=commands.find(c=>c[0]===105)[4], unitsPerMm=2;
+let bridgeX=savedBridgeX, pendingMove=null;
+const reversed=new Set();
+function historyChip(c){
+  const b=document.createElement("button");b.className="chip";b.dataset.link="J"+c[0];
+  b.setAttribute("aria-pressed",active.has(b.dataset.link));
+  b.textContent="J"+c[0];
+  if(reversed.has(c[0])){b.classList.add("reversed");b.setAttribute("aria-label",b.textContent+" undone")}
+  return b;
+}
+function refreshBridge(){
+  const live=commands.filter(c=>c[0]>105);
+  const phase=pendingMove?"After move":live.length?"After Undo":"Before move";
+  get("bridge-position").textContent=phase+" · x = "+bridgeX/unitsPerMm+" mm";
+  get("move-bridge").disabled=!active.has("A51")||!!pendingMove;
+  get("undo-bridge").disabled=!pendingMove;
+  const log=get("live-commands");log.replaceChildren();
+  const recent=live.length?live.slice(-2):[commands.find(c=>c[0]===105)];
+  get("bridge-record").textContent=JSON.stringify(recent.at(-1));
+  for(const c of recent){
+    const line=document.createElement("code");
+    const kind=c[7]?"Undo J"+c[7]:c[0]===105?"saved move":"move";
+    line.textContent="J"+c[0]+"  "+kind+" · A51.x  "+c[3]/unitsPerMm+" → "+c[4]/unitsPerMm+" mm"+(reversed.has(c[0])?" · undone":"");
+    log.append(line);
+  }
+  const lists=get("bridge-histories");lists.replaceChildren();
+  for(const [id,title] of [["A51","Bridge A51"],["P31","Left page P31"],["P32","Right page P32"]]){
+    const name=document.createElement("dt"),refs=document.createElement("dd");name.textContent=title;
+    for(const c of commands.filter(c=>scopeOf(c).includes(id)).reverse())refs.append(historyChip(c));
+    lists.append(name,refs);
+  }
+}
+function applyBridgeMove(undo){
+  if(undo?!pendingMove:(!active.has("A51")||pendingMove))return;
+  const target=pendingMove;
+  if(undo&&bridgeX!==target[4])throw Error("Bridge differs from the position left by the move");
+  const next=undo?target[3]:bridgeX+3*unitsPerMm;
+  const c=[commands.at(-1)[0]+1,undo?"Undo the 3 mm bridge move":"Move bridge 3 mm right","A51.x",bridgeX,next,["P31","P32"],["A51"]];
+  if(undo){c.push(target[0]);reversed.add(target[0])}
+  commands.push(c);
+  pendingMove=undo?null:c;bridgeX=next;
+  get("bridge").setAttribute("transform","translate("+bridgeX+" 132)");
+  regions.A51[0]=bridgeX;
+  get("hits").querySelector('[data-link="A51"]').setAttribute("x",bridgeX);
+  const journal=document.querySelector(".journal");
+  journal.insertAdjacentHTML("afterbegin",commandRecord(c));
+  const record=journal.firstElementChild,scope=record.querySelector("select");
+  showHash(record,c,"project");
+  scope.onchange=()=>{showHash(record,c,scope.value);scheduleArrows()};
+  for(const id of scopeOf(c)){
+    const list=get("history-"+id);
+    list.querySelector(".item").after(historyChip(c));
+    if(undo)list.querySelector('[data-link="J'+target[0]+'"]').replaceWith(historyChip(target));
+  }
+  refreshBridge();hl([...new Set([...active.keys()].flatMap(k=>mapping.get(k).targets))]);
+  scheduleArrows();
+}
+function refreshLayout(){
+  draw();
+  const cut=lineEnds[splitAt()-1]+1;
+  get("ranges").textContent="Story bytes · F41 [0, "+cut+") → F42 ["+cut+", "+bytes.encode(data.story).length+"). Includes the separating space on the left.";
+  get("compare").textContent=cut===proof.witness.cut?"The current split matches W1 at byte "+cut+".":"The preview splits at byte "+cut+". The retained W1 split is still at byte "+proof.witness.cut+".";
+  scheduleArrows();
+}
+function addHotspots(){
+  const owners={P31:"history-P31",P32:"history-P32",A51:"A51",A52:"A52",A53:"A53",F41:"F41",F42:"F42",numL:"folio-P31",numR:"folio-P32"};
+  for(const field of data.pageText){const key=field.page+"."+field.role;owners[key]=key}
+  for(const [region,key] of Object.entries(owners)){
+    const [x,y,width,height]=regions[region];
+    const hit=svg("rect",{x,y,width,height,class:"hit",role:"button",tabindex:"0","data-link":key,"aria-label":"Toggle arrows for "+mapping.get(key).label,"aria-pressed":"false"});
+    hit.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();toggle(key,hit)}};
+    get("hits").append(hit);
+  }
+}
+function toggle(key,button){
+  if(button.closest("#hits")&&key.includes(".")&&!active.has(key)){
+    const entry=document.querySelector('.inspector [data-link="'+key+'"]');
+    const detail=entry.closest("details");
+    if(detail)detail.open=true;
+    entry.scrollIntoView({block:"nearest"});
+  }
+  if(active.has(key))active.delete(key);
+  else active.set(key,button.closest(".inspector")?button:null);
+  document.querySelectorAll("[data-link]").forEach(b=>b.setAttribute("aria-pressed",active.has(b.dataset.link)));
+  get("pins").replaceChildren();
+  for(const k of active.keys()){
+    const b=document.createElement("button");b.dataset.pin=k;b.textContent=mapping.get(k).label+" ×";
+    b.setAttribute("aria-label","Hide arrows for "+mapping.get(k).label);b.onclick=()=>toggle(k,b);get("pins").append(b);
+  }
+  hl([...new Set([...active.keys()].flatMap(k=>mapping.get(k).targets))]);
+  refreshBridge();
+  scheduleArrows();
+}
+let framePending=false;
+function scheduleArrows(){if(!framePending){framePending=true;requestAnimationFrame(()=>{framePending=false;drawArrows()})}}
+function drawArrows(){
+  const layer=get("paths");layer.replaceChildren();const matrix=get("spread").getScreenCTM();
+  if(!matrix)return;
+  const stacked=matchMedia("(max-width:760px)").matches;
+  const stage=document.querySelector(".stage").getBoundingClientRect();
+  function visible(r){return r.height>0&&r.bottom>(stacked?stage.bottom:0)&&r.top<innerHeight}
+  for(const [key,clicked] of active){
+    const candidates=[clicked,...document.querySelectorAll('.inspector [data-link="'+key+'"]')];
+    const origin=candidates.find(el=>el&&visible(el.getBoundingClientRect()))||document.querySelector('[data-pin="'+key+'"]');
+    if(!origin)continue;
+    const r=origin.getBoundingClientRect(),isPin=origin.hasAttribute("data-pin");
+    const start={x:stacked||isPin?r.left+r.width*.5:r.right-8,y:stacked||isPin?r.top:r.top+r.height*.5};
+    const targets=mapping.get(key).targets.map(k=>{
+      const [x,y,w,h]=regions[k];return new DOMPoint(x+(stacked?w*.5:Math.min(10,w*.2)),y+h*.5).matrixTransform(matrix);
+    });
+    // The same project command also appears in the scoped history rows.
+    if(/^J\d+$/.test(key)){
+      const c=commands.find(c=>"J"+c[0]===key);
+      for(const id of scopeOf(c)){
+        const chip=get("history-"+id).querySelector('[data-link="'+key+'"]');
+        const box=chip.getBoundingClientRect();
+        if(chip!==origin&&visible(box))targets.push({x:box.right,y:box.top+box.height*.5});
+      }
+    }
+    for(const end of targets){
+      const dx=Math.max(18,Math.abs(end.x-start.x)*.35);
+      const d=stacked||isPin?"M"+start.x+","+start.y+" Q"+start.x+","+end.y+" "+end.x+","+end.y:
+        "M"+start.x+","+start.y+" C"+(start.x+dx)+","+start.y+" "+(end.x-dx)+","+end.y+" "+end.x+","+end.y;
+      layer.append(svg("path",{d,class:"wire","data-wire":key,"marker-end":"url(#arrowhead)"}));
+    }
+  }
+}
+async function checkBytes(){const out=get("checks");try{const entries=[["Docket inputs",JSON.stringify(docketInput()),proof.docketSHA],["Typst source",source,proof.sourceSHA],["J100–J105 fixture revision",JSON.stringify(["ESTUARY-7",100,data.commands]),proof.witness.revisionSHA],["Witness W1",JSON.stringify(proof.witness),proof.witnessSHA]];
+const lines=[];for(const [label,text,expected] of entries){const raw=bytes.encode(text);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),v=>v.toString(16).padStart(2,"0")).join("");lines.push('<p><strong>'+label+'</strong> · '+raw.length+' bytes · '+(hash===expected?"matches retained digest":"digest mismatch")+'<br><span class="mono">'+hash+'</span></p>')}out.innerHTML=lines.join("")}catch{out.textContent="Digest verification is unavailable in this browser context."}}
+renderFile();placePageText();addHotspots();refreshLayout();refreshBridge();checkBytes();
+get("move-bridge").onclick=()=>applyBridgeMove(false);
+get("undo-bridge").onclick=()=>applyBridgeMove(true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-link]");if(b)toggle(b.dataset.link,b)});
+get("guides").onclick=()=>{state.guides=!state.guides;get("guides").setAttribute("aria-pressed",state.guides);draw()};
+document.addEventListener("scroll",scheduleArrows,{capture:true,passive:true});
+window.addEventListener("resize",scheduleArrows);
+new ResizeObserver(scheduleArrows).observe(document.querySelector(".work"));
+</script></body></html>
