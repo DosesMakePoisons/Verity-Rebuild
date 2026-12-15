@@ -125,3 +125,8 @@ decimal (`docs/handoffs/NUMBERS_DECIMAL_CASES.md`). His words are quoted.
 asked for three alternatives to be compared and reviewed first ("Do not implement a
 representation change until the alternatives have been compared and reviewed"). The
 comparison is `docs/reviews/DECIMAL_REPRESENTATION_COMPARISON.md`.
+
+The comparison was given a second opinion by Codex the same day:
+`docs/reviews/CODEX_NUMBERS_JOB_2_REPRESENTATION.md`. It ends with five questions for the
+owner, each with a recommended default. None is answered. What is parked and what would bring
+it back is in `docs/HANDOFF_2026-12-14.md`, "Parked".

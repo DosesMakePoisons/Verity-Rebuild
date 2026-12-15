@@ -210,3 +210,9 @@ that the review can still be read against them.
   places", beside the present `multiply_to_places` and `divide`, before any new public type
   is introduced. It would answer Example 3 by an explicit, reported step with no wide type.
   It needs the reviewer's report before it can be compared.
+
+**Later the same day, the reviewer's full report arrived:**
+`docs/reviews/CODEX_NUMBERS_JOB_2_REPRESENTATION.md`. It gives the exact limits for
+alternative 3 (its section 2), the fourth route in full, and five questions for the owner.
+The lead has read it but not yet set it against sections 1 to 8 point by point; do that
+before any of the alternatives is built.

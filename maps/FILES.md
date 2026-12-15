@@ -183,7 +183,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/CODE_STANDARD.md | 225 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
-| docs/HANDOFF_2026-12-14.md | 105 |
+| docs/HANDOFF_2026-12-14.md | 111 |
 | docs/TECH_DEBT.md | 173 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
@@ -197,7 +197,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/NUMBERS_BRIEF.md | 1152 |
 | docs/briefs/NUMBERS_GUIDE_CHANGES.md | 156 |
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
-| docs/briefs/NUMBERS_RULING_SHEET.md | 127 |
+| docs/briefs/NUMBERS_RULING_SHEET.md | 132 |
 | docs/briefs/PACKAGE_BRIEF.md | 673 |
 | docs/briefs/PLACEMENT_WORK_BRIEF.md | 800 |
 | docs/briefs/PLACEMENT_WORK_LOOKBACKS.md | 330 |
@@ -213,6 +213,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/TEXT_SEAM_BRIEF.md | 832 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
+| docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
 | docs/handoffs/NUMBERS_DECIMAL_CASES.md | 174 |
 | docs/handoffs/NUMBERS_DECIMAL_CASES_REVIEW.md | 177 |
@@ -285,7 +286,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/proofs/RECORD_FAULTS.md | 56 |
 | docs/proofs/XTASK_FAULTS.md | 63 |
 | docs/reviews/CARD_CORRECTIONS_AGAINST_BRIEFS_2026-12-10.md | 333 |
-| docs/reviews/DECIMAL_REPRESENTATION_COMPARISON.md | 212 |
+| docs/reviews/CODEX_NUMBERS_04_INDEPENDENT_REVIEW.md | 48 |
+| docs/reviews/CODEX_NUMBERS_JOB_1_CASES.md | 46 |
+| docs/reviews/CODEX_NUMBERS_JOB_2_REPRESENTATION.md | 92 |
+| docs/reviews/CODEX_NUMBERS_PART_D_REVIEW.md | 92 |
+| docs/reviews/DECIMAL_REPRESENTATION_COMPARISON.md | 218 |
 | docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md | 249 |
 | docs/reviews/DOCUMENT_BRIEF_DRAFT_2_BLIND_READ.md | 553 |
 | docs/reviews/DOOR_BRIEF_BLIND_READ.md | 566 |
