@@ -22,7 +22,7 @@ pub enum ReadSource {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Member {
     command: Change,
-    pub(super) writes: Evidence,
+    writes: Evidence,
     reads: Vec<ReadSource>,
 }
 
@@ -38,6 +38,23 @@ impl Member {
     /// Used by: callers inspecting effects.
     pub fn writes(&self) -> &[Write] {
         self.writes.slice()
+    }
+
+    /// Compare raw effects without retaining the expanded project strings.
+    /// Used by: title and group trials.
+    pub(super) fn matches_writes(&self, writes: &[Write]) -> bool {
+        self.writes.matches(writes)
+    }
+
+    /// Newly allocated identities in result order.
+    /// Used by: proposal selection.
+    pub(super) fn creations(&self) -> impl Iterator<Item = Identity> + '_ {
+        self.writes.creations()
+    }
+
+    #[cfg(test)]
+    pub(super) fn has_expanded_write(&self) -> bool {
+        self.writes.has_expanded_write()
     }
 
     /// Examine this command's effects without retaining expanded project text.

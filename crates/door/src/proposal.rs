@@ -242,8 +242,8 @@ fn replay(
         cause: e.cause,
     })?;
     let actual = group.members().last().ok_or(ReviewError::Inconsistent)?;
-    let mut results = actual.writes.creations();
-    for before in offered.writes.creations() {
+    let mut results = actual.creations();
+    for before in offered.creations() {
         let after = results.next().ok_or(ReviewError::Inconsistent)?;
         ids.insert(before, after);
     }

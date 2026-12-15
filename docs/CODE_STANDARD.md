@@ -3,8 +3,8 @@
 **Draft 3, 2026-12-03.** The first draft was written blind. The second took in the two videos
 the owner named (Kantan Coding: "3 More Laws of Writing Readable Code" and "Linus's Laws of
 Writing Readable Code") and their comments. Rules changed or added because of them are
-marked **(video)** or **(comments)**. It expands section 19 of the build guide. Nothing here
-is ruled. Draft 3 applies six changes from an outside review (section 12).
+marked **(video)** or **(comments)**. It expands section 19 of the build guide. The original
+draft is unruled. Subsequent owner rulings are marked below. Draft 3 applies six changes from an outside review (section 12).
 
 The aim: a person who knows Rust but not Verity can open any file, read it top to bottom
 once, and say what it does and why.
@@ -97,6 +97,10 @@ that throws away extension data it does not understand while the artwork still l
   the type is written out as a struct literal.
 - No `Default` on a type where a default would be a silent decision.
 - No interior mutability (`Cell`, `RefCell`, `Mutex`) in the core without a ruling.
+  - **Owner ruling, 2026-12-15.** Door may use a per-member `OnceLock` for a borrowed
+    project write derived entirely from immutable earlier and new values. Its presence
+    must not affect equality, admission, replay or saved bytes. No other use of
+    interior mutability is covered by this exception.
 - No global state.
 - Derive `Debug` on everything; derive `Clone`, `Eq`, `Ord` only where they mean something.
 

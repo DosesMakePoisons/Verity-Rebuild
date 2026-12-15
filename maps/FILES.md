@@ -64,8 +64,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/decision.rs | 167 |
 | crates/door/src/discovery.rs | 74 |
 | crates/door/src/draft.rs | 342 |
-| crates/door/src/evidence.rs | 186 |
-| crates/door/src/group.rs | 240 |
+| crates/door/src/evidence.rs | 191 |
+| crates/door/src/group.rs | 257 |
 | crates/door/src/lib.rs | 295 |
 | crates/door/src/lines.rs | 299 |
 | crates/door/src/proposal.rs | 308 |
@@ -231,7 +231,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | deny.toml | 24 |
 | docs/AGENT_ROSTER.md | 208 |
 | docs/BUILD_GUIDE.md | 906 |
-| docs/CODE_STANDARD.md | 225 |
+| docs/CODE_STANDARD.md | 229 |
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |

@@ -131,6 +131,11 @@ fn project_pair(writes: &[Write]) -> Option<(&ProjectFacts, &ProjectFacts)> {
 }
 
 impl Evidence {
+    #[cfg(test)]
+    pub(super) fn has_expanded_write(&self) -> bool {
+        matches!(self,Self::Project(pair) if pair.expanded.get().is_some())
+    }
+
     /// Compare the original ordered effects without expanding any stored text.
     /// Used by: title and group trials.
     pub(super) fn matches(&self, writes: &[Write]) -> bool {

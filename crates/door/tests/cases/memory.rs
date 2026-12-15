@@ -92,7 +92,7 @@ fn expanded(preview: &crate::Preview) -> usize {
     preview
         .members()
         .iter()
-        .filter(|m| matches!(&m.writes,Evidence::Project(p) if p.expanded.get().is_some()))
+        .filter(|m| m.has_expanded_write())
         .count()
 }
 
