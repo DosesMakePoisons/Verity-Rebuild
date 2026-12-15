@@ -81,8 +81,15 @@ pub(super) fn verify(
     let prior = next
         .replay(&decoded, Direction::Backward)
         .map_err(|_| WORKING)?;
-    let restored = prior.snapshot();
-    if restored.rows != start.rows || restored.counter != after.snapshot().counter {
+    // Derive the spent ceiling from the actual allocations, even if a made
+    // row disappears again. This avoids copying the entire edited snapshot.
+    let mut expected = start;
+    for write in writes {
+        if let Write::Made(row) = write {
+            expected.counter = expected.counter.max(row.id.value());
+        }
+    }
+    if prior.snapshot() != expected {
         return Err(WORKING);
     }
     if prior

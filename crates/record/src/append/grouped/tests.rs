@@ -197,3 +197,68 @@ fn a_single_title_has_exactly_the_existing_wire_form() -> Result<(), String> {
     assert_eq!(body, title);
     Ok(())
 }
+
+struct Cut(usize);
+
+impl crate::disk::Disk for Cut {
+    fn write(&mut self, file: &mut std::fs::File, bytes: &[u8]) -> std::io::Result<usize> {
+        use std::io::Write as _;
+        if self.0 == 0 {
+            return Err(std::io::Error::other("forced short write"));
+        }
+        let count = file.write(bytes.get(..self.0).unwrap_or(bytes))?;
+        self.0 = self.0.saturating_sub(count);
+        Ok(count)
+    }
+}
+
+#[test]
+fn interrupted_group_preserves_the_entire_original_before_retry() -> Result<(), String> {
+    use super::super::{Request, append_checked, split};
+    use crate::{AppendOutcome, EditBasis, GroupEdit};
+    let folder = crate::cases::Folder::new("grouped-cut");
+    let path = folder.path();
+    let original = include_bytes!("../../../tests/fixtures/atlas.bin");
+    ok(std::fs::write(&path, original))?;
+    let (_, state) = split(ok(open_file(&path))?);
+    let basis = EditBasis {
+        project: state.project,
+        report: &state.report,
+    };
+    let edit = GroupEdit {
+        expected: state.report.state_at.ok_or("base")?,
+        actor: 1,
+        time: None,
+        commands: vec![add(), Change::SetTitle("Menu".into())],
+        worked_from: vec![],
+    };
+    let AppendOutcome::Accepted { byte_len, .. } = ok(basis.append_group(&path, edit.clone()))?
+    else {
+        return Err("append".into());
+    };
+    let saved = ok(std::fs::read(&path))?;
+    let added = ok(usize::try_from(byte_len))?
+        .checked_sub(original.len())
+        .ok_or("length")?;
+    ok(std::fs::write(&path, original))?;
+    for limit in [0, 1, 8, 21, added / 2, added.saturating_sub(1)] {
+        let failure = append_checked(
+            &mut Cut(limit),
+            &path,
+            Request::Group(edit.clone()),
+            Some(basis),
+        )
+        .err()
+        .ok_or("expected failure")?;
+        assert_eq!(failure.refusal.name, "disk_refused");
+        assert!(failure.attempted.is_none());
+        assert_eq!(ok(std::fs::read(&path))?, original);
+        assert_eq!(ok(open_file(&path))?.report, state.report);
+    }
+    assert!(matches!(
+        basis.append_group(&path, edit),
+        Ok(AppendOutcome::Accepted { .. })
+    ));
+    assert_eq!(ok(std::fs::read(&path))?, saved);
+    Ok(())
+}
