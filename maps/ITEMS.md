@@ -120,12 +120,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Revision`
 - `pub enum Replay`
 - `pub enum ReadError`
+- `pub const fn part`
+- `pub const fn name`
 - `pub struct Capture`
 - `pub fn open`
 - `pub fn revision`
 - `pub fn report`
 - `pub fn unsupported`
 - `pub fn coverage`
+- `pub fn replay_complete`
 - `pub fn ask<'a>`
 - `pub struct Answer<'a>`
 - `pub fn capture`

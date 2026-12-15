@@ -1,10 +1,13 @@
-//! Native, whole-project reads through the public Door boundary.
+//! Native project and docket reads through the public Door boundary.
 //! Used by: cargo test.
 
 use std::path::{Path, PathBuf};
 use verity_document::{Identity, PageLinks, PagePlace, PageSource, Refusal};
 use verity_door::{Capture, Facts, Question, ReadError, Replay, Revision};
 use verity_record::{Coverage, Position, open_file};
+
+#[path = "cases/scope.rs"]
+mod scope;
 
 type Check = Result<(), String>;
 
@@ -245,5 +248,46 @@ fn an_unreadable_file_retains_the_record_diagnostic() -> Check {
     let error = Capture::open(&path).err().ok_or("expected Door refusal")?;
     assert_eq!(error.refusal, original.refusal);
     assert_eq!(error.report, original.report);
+    Ok(())
+}
+
+#[test]
+fn read_diagnostics_preserve_the_origin_and_fixed_name() -> Check {
+    let (partial, revision) = open(&fixture("later"))?;
+    let (current, newer) = open(&fixture("missing"))?;
+    assert!(!partial.replay_complete());
+    assert!(current.replay_complete());
+    let ids = [Identity::PROJECT];
+    let absent = [id(80)?];
+    for (file, base, question, part, name) in [
+        (&partial, newer, Question::Title, "door", "out_of_date"),
+        (
+            &partial,
+            revision,
+            Question::Title,
+            "door",
+            "incomplete_replay",
+        ),
+        (
+            &current,
+            newer,
+            Question::Locate(&ids),
+            "document",
+            "wrong_kind",
+        ),
+        (
+            &current,
+            newer,
+            Question::Locate(&absent),
+            "document",
+            "no_such_thing",
+        ),
+    ] {
+        let error = file
+            .ask(base, Replay::Complete, question)
+            .err()
+            .ok_or("expected a refusal")?;
+        assert_eq!((error.part(), error.name()), (part, name));
+    }
     Ok(())
 }

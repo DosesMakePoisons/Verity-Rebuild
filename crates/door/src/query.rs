@@ -53,22 +53,40 @@ pub(super) fn resolve<'a>(question: Question<'_>, doc: &'a Document) -> Result<F
             locate(doc, &pages).map(Facts::Places)
         }
         Question::FormatUsers(ids) => {
-            let formats = selected(doc, ids, |own| matches!(own, Own::Format { .. }))?;
-            matching(doc, &formats, |page| {
-                Ok(doc
-                    .page_format(page)?
-                    .map(|format| (format, (page, format))))
-            })
-            .map(Facts::Users)
+            let formats = working_formats(doc, ids)?;
+            format_users(doc, doc.pages(), &formats).map(Facts::Users)
         }
         Question::AssetSources(ids) => {
             let assets = selected(doc, ids, |own| matches!(own, Own::Asset { .. }))?;
-            matching(doc, &assets, |page| {
+            matching(doc.pages(), &assets, |page| {
                 Ok(doc.page_source(page)?.map(|path| (path.asset, path)))
             })
             .map(Facts::Sources)
         }
     }
+}
+
+/// Validate subjects while the host still has whole-project access.
+/// Used by: project queries and docket grants.
+pub(super) fn working_formats(
+    doc: &Document,
+    ids: &[Identity],
+) -> Result<BTreeSet<Identity>, Refusal> {
+    selected(doc, ids, |own| matches!(own, Own::Format { .. }))
+}
+
+/// Walk only the pages supplied by the caller's scope.
+/// Used by: project and docket format queries.
+pub(super) fn format_users(
+    doc: &Document,
+    pages: impl Iterator<Item = Identity>,
+    formats: &BTreeSet<Identity>,
+) -> Result<Vec<(Identity, Identity)>, Refusal> {
+    matching(pages, formats, |page| {
+        Ok(doc
+            .page_format(page)?
+            .map(|format| (format, (page, format))))
+    })
 }
 
 /// A missing identity outranks a wrong kind. The lowest identity breaks ties.
@@ -122,7 +140,7 @@ fn locate(
 /// Follow Document's forward links once per page and keep only requested matches.
 /// Used by: working-format and asset questions.
 fn matching<T>(
-    doc: &Document,
+    pages: impl Iterator<Item = Identity>,
     wanted: &BTreeSet<Identity>,
     follow: impl Fn(Identity) -> Result<Option<(Identity, T)>, Refusal>,
 ) -> Result<Vec<T>, Refusal> {
@@ -130,7 +148,7 @@ fn matching<T>(
     if wanted.is_empty() {
         return Ok(result);
     }
-    for page in doc.pages() {
+    for page in pages {
         if let Some((id, fact)) = follow(page)?
             && wanted.contains(&id)
         {

@@ -53,6 +53,27 @@ pub enum ReadError {
     Document(Refusal),
 }
 
+impl ReadError {
+    /// Origin of the refusal, including delegated subject checks.
+    /// Used by: callers presenting diagnostics.
+    pub const fn part(&self) -> &'static str {
+        match self {
+            Self::DifferentRevision | Self::IncompleteReplay => "door",
+            Self::Document(reason) => reason.part(),
+        }
+    }
+
+    /// Fixed name independent of wording.
+    /// Used by: callers distinguishing refusal causes.
+    pub const fn name(&self) -> &'static str {
+        match self {
+            Self::DifferentRevision => "out_of_date",
+            Self::IncompleteReplay => "incomplete_replay",
+            Self::Document(reason) => reason.name(),
+        }
+    }
+}
+
 /// Immutable metadata from one open. No file handle or asset bytes are retained.
 /// Used by: whole-project inspection.
 pub struct Capture {
@@ -107,6 +128,25 @@ impl Capture {
         self.coverage
     }
 
+    /// Whether Record applied history through the captured end.
+    /// Missing assets and later changes to the path are separate questions.
+    /// Used by: callers without a direct Record dependency.
+    pub fn replay_complete(&self) -> bool {
+        self.coverage == Coverage::Current
+    }
+
+    /// Check the read against the same captured evidence.
+    /// Used by: `Capture::ask`.
+    fn check_read(&self, expected: Revision, replay: Replay) -> Result<(), ReadError> {
+        if self.revision() != Some(expected) {
+            return Err(ReadError::DifferentRevision);
+        }
+        if replay == Replay::Complete && !self.replay_complete() {
+            return Err(ReadError::IncompleteReplay);
+        }
+        Ok(())
+    }
+
     /// Check the base and coverage before looking up any subject.
     ///
     /// # Errors
@@ -118,12 +158,7 @@ impl Capture {
         replay: Replay,
         question: Question<'a>,
     ) -> Result<Answer<'a>, ReadError> {
-        if self.revision() != Some(expected) {
-            return Err(ReadError::DifferentRevision);
-        }
-        if replay == Replay::Complete && self.coverage != Coverage::Current {
-            return Err(ReadError::IncompleteReplay);
-        }
+        self.check_read(expected, replay)?;
         let facts = query::resolve(question, &self.document).map_err(ReadError::Document)?;
         Ok(Answer {
             capture: self,

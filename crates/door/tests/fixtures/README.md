@@ -13,3 +13,13 @@ Each file begins with the 1,337 bytes of `crates/record/tests/fixtures/atlas.bin
 | missing.bin | Asset row 3 refers to the fingerprint of ASCII bytes other file, with no payload | Current | 3 | 3 | 1689 / 1689 | none | asset_bytes_missing | false |
 
 The supplied.bin and actor.bin unsupported markers carry the complete joined head and begin at byte 1337. The first unapplied position names record 3 there. The returned document is still Atlas and the roll still contains only Ada. Both applied.bin and after-edit.bin display New. In later.bin the title edit remains unapplied after the roll boundary at byte 1337. In after-edit.bin the applied title survives and only Ada is visible. Its first unapplied position is record 4 at byte 1708. Both Current files have no first unapplied position. The missing asset finding is at byte 1689 with length zero after record 3. Repeated lookups preserve that finding and the document. Only damaged.bin issues a warning. Its first unapplied position has no record number and its finding spans 371 bytes from offset 1337 after record 2.
+
+## Shared formats in a clean copy
+
+The shared.bin fixture starts from the checked Document in Record's copy-retained.bin.
+The author ordered docket 9 before docket 1. Pages 19 and 18 in docket 9 use working
+formats 23 and 8. Pages 12, 20 and 4 in docket 1 use 8, 23 and 8. Format 8 comes from
+original 7 and asset 6. Format 23 comes from hidden original 22 and asset 21. Local
+format 24 is unused. The clean copy contains no asset payloads, so both sources have
+missing-byte findings while journal replay completes. No Record changes are needed
+to read it. SHA-256 is 3bbfb475ab91b249af86c1212e0cfa8f86f95811a6c4c884f5beb1de4b5ba834.
