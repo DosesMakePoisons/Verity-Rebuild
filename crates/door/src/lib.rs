@@ -1,10 +1,12 @@
-//! Native read proof for callers already trusted to inspect an entire project.
+//! A trusted host opens a capture. Hand a restricted caller only a docket view.
+//! File access and process isolation remain the host's responsibility.
 //! A captured revision says nothing about later changes to a path or permission to edit.
 //!
 //! Used by: the Door integration cases.
 #![forbid(unsafe_code)]
 
 mod query;
+mod scope;
 
 use std::path::Path;
 use verity_document::{Document, Refusal};
@@ -13,6 +15,9 @@ use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedReco
 /// The three relationship reads and title inspection.
 /// Used by: native read callers.
 pub use query::{Facts, Question};
+/// Docket-scoped format reads for restricted callers.
+/// Used by: hosts granting metadata access.
+pub use scope::{DocketGrant, DocketUsers, DocketView, Scope};
 
 /// Project and applied seal. The same revision can have different recovery evidence.
 /// Used by: callers retaining an exact base across reads.
@@ -48,6 +53,9 @@ pub enum ReadError {
     /// Only a prefix could be applied. The capture carries the reason.
     /// Used by: complete replay callers.
     IncompleteReplay,
+    /// The request exceeds the host's grant. No subject details are disclosed.
+    /// Used by: restricted readers.
+    OutsideGrant,
     /// Document rejected a subject or found a broken invariant.
     /// Used by: native diagnostics.
     Document(Refusal),
@@ -58,7 +66,7 @@ impl ReadError {
     /// Used by: callers presenting diagnostics.
     pub const fn part(&self) -> &'static str {
         match self {
-            Self::DifferentRevision | Self::IncompleteReplay => "door",
+            Self::DifferentRevision | Self::IncompleteReplay | Self::OutsideGrant => "door",
             Self::Document(reason) => reason.part(),
         }
     }
@@ -69,6 +77,7 @@ impl ReadError {
         match self {
             Self::DifferentRevision => "out_of_date",
             Self::IncompleteReplay => "incomplete_replay",
+            Self::OutsideGrant => "outside_grant",
             Self::Document(reason) => reason.name(),
         }
     }
@@ -135,8 +144,8 @@ impl Capture {
         self.coverage == Coverage::Current
     }
 
-    /// Check the read against the same captured evidence.
-    /// Used by: `Capture::ask`.
+    /// Check both read paths against the same captured evidence.
+    /// Used by: `Capture::ask` and `Capture::docket_view`.
     fn check_read(&self, expected: Revision, replay: Replay) -> Result<(), ReadError> {
         if self.revision() != Some(expected) {
             return Err(ReadError::DifferentRevision);

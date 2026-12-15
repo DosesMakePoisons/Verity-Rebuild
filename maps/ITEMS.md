@@ -117,6 +117,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/door/src/lib.rs
 
 - `pub use query::{Facts, Question}`
+- `pub use scope::{DocketGrant, DocketUsers, DocketView, Scope}`
 - `pub struct Revision`
 - `pub enum Replay`
 - `pub enum ReadError`
@@ -139,6 +140,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub enum Question<'a>`
 - `pub enum Facts<'a>`
+
+## crates/door/src/scope.rs
+
+- `pub enum Scope`
+- `pub struct DocketGrant<'a>`
+- `pub struct DocketView<'a>`
+- `pub struct DocketUsers<'a>`
+- `pub fn docket_view`
+- `pub fn format_users<'a>`
+- `pub fn complete_in`
+- `pub fn replay_complete`
+- `pub fn subjects`
+- `pub fn users`
 
 ## crates/numbers/src/angle.rs
 

@@ -54,9 +54,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases/stored.rs | 374 |
 | crates/document/tests/cases.rs | 119 |
 | crates/door/Cargo.toml | 12 |
-| crates/door/src/lib.rs | 197 |
+| crates/door/src/lib.rs | 206 |
 | crates/door/src/query.rs | 159 |
-| crates/door/tests/cases/scope.rs | 79 |
+| crates/door/src/scope.rs | 131 |
+| crates/door/tests/cases/scope.rs | 271 |
 | crates/door/tests/cases.rs | 293 |
 | crates/door/tests/fixtures/README.md | 25 |
 | crates/numbers/Cargo.toml | 8 |
