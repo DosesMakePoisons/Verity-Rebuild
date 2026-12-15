@@ -972,7 +972,15 @@ answer, the reason, what the cards say, and the other choice with its cost.
       broken state in it, each by its fixed name with the things it names (4.13). Only a
       stored state that passes becomes a document.
     - (d) *Applying the writes.* Check each write against its earlier value in the working
-      state. Check the whole state after the last write and before exposing the document.
+      state. **Ruled 2026-12-15:** After the last write and before exposing the document,
+      establish that the whole final state is sound. A loaded snapshot is always checked whole.
+      When writes are applied to a document that is already sound, Document may instead prove
+      that these writes leave every rule true, including rules about things they did not touch.
+      If it cannot prove this, it checks the whole state and returns every finding in the stated
+      order. The shortcut may only accept: it never refuses or reports. No caller can ask for it.
+      A new kind, field, link, list or rule uses the whole check until its proof is reviewed.
+      Record's replay of saved changes may use it. Acceptance does not mean a request is current,
+      permitted or saved.
       In Record's Sea 8 example, the page holds [4, 5]. The first write removes 4 from the
       page's list. The second inserts 4 after 5. Checking ownership halfway would reject a
       valid move. If only the first write is supplied, the final check reports `in_no_list`
@@ -991,9 +999,8 @@ answer, the reason, what the cards say, and the other choice with its cost.
     asks that a checked value have its own type (its section 4), and a stored state is that
     type's unchecked twin, so the check is not a check "for something the type already rules
     out". The case writer builds its broken fixtures this way. Cost: the check walks the whole
-    document, so an undo put in as writes costs one walk; a check of only what the writes
-    touched can be added later if it gives the same complete findings. Record can use them
-    when trying an earlier snapshot.
+    document, so an undo put in as writes costs one walk unless (d) lets Document prove the
+    result sound without it. Record can use the findings when trying an earlier snapshot.
 40. **New: a formula's answers are kept while one is being worked (C4).** When an answer is
     asked for, each value the working meets is worked once, and its answer or its refusal is
     kept until that one asking ends. Nothing is kept after it. An answer hands back the losses

@@ -102,3 +102,9 @@ mod stored;
 
 #[path = "cases/order.rs"]
 mod order;
+
+#[path = "cases/local_check.rs"]
+mod local_check;
+
+#[path = "cases/groups.rs"]
+mod groups;

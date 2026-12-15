@@ -2,6 +2,7 @@
 //!
 //! Used by: author commands and Record.
 
+use crate::validation::holds_locally;
 use crate::{Document, Finding, Identity, LiveRow, Own, Refusal, Row};
 use std::collections::BTreeMap;
 
@@ -98,6 +99,9 @@ impl Document {
             Direction::Backward => writes.iter().rev().try_for_each(put),
         }
         .map_err(ReplayError::Refused)?;
+        if holds_locally(&trial, writes) {
+            return Ok(trial);
+        }
         let findings = trial.findings();
         if findings.is_empty() {
             Ok(trial)

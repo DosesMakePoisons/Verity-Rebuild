@@ -2,7 +2,10 @@
 //!
 //! Used by: `Document::open` and `Document::replay`.
 
-use crate::{Broken, Finding, Identity, IdentityCounter, LiveRow, Own};
+use crate::{
+    BaseStyle, Broken, DocketFacts, Document, Finding, Identity, IdentityCounter, LiveRow, Own,
+    PageFacts, PageFormat, PageSize, ProjectFacts, Row, Write,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 type Findings = BTreeSet<Finding>;
@@ -25,8 +28,7 @@ pub(crate) fn check(counter: u64, rows: &[&LiveRow]) -> Vec<Finding> {
     let mut found = Findings::new();
     let mut index = BTreeMap::new();
     let mut competing = BTreeMap::new();
-    let mut names = BTreeMap::<(u8, &str), Vec<Identity>>::new();
-    let mut assets = BTreeMap::<[u8; 32], Vec<Identity>>::new();
+    let mut keys = BTreeMap::<Key<'_>, Vec<Identity>>::new();
     for &row in rows {
         let kinds = index.entry(row.id).or_insert(0);
         if *kinds != 0 {
@@ -35,21 +37,16 @@ pub(crate) fn check(counter: u64, rows: &[&LiveRow]) -> Vec<Finding> {
         }
         *kinds |= kind(&row.own);
         check_row(counter, row, &mut found);
-        match &row.own {
-            Own::Docket(docket) => names
-                .entry((DOCKET, &docket.name))
-                .or_default()
-                .push(row.id),
-            Own::Style(style) => names.entry((STYLE, &style.name)).or_default().push(row.id),
-            Own::Asset { fingerprint, .. } => assets.entry(*fingerprint).or_default().push(row.id),
-            Own::Project(_) | Own::Page(_) | Own::Original { .. } | Own::Format { .. } => {}
+        if let Some(key) = facts(&row.own).key {
+            keys.entry(key).or_default().push(row.id);
         }
     }
-    for ids in names.values_mut() {
-        duplicate_values(ids, Broken::NameTwice, &mut found);
-    }
-    for ids in assets.values_mut() {
-        duplicate_values(ids, Broken::BytesAlreadyHeld, &mut found);
+    for (key, mut ids) in keys {
+        let kind = match key {
+            Key::Name(..) => Broken::NameTwice,
+            Key::Bytes(_) => Broken::BytesAlreadyHeld,
+        };
+        duplicate_values(&mut ids, kind, &mut found);
     }
     if IdentityCounter::from_saved(counter).is_none() || !index.contains_key(&Identity::PROJECT) {
         add(&mut found, Broken::IdentityOutOfRange, &[Identity::PROJECT]);
@@ -122,6 +119,61 @@ fn kind(own: &Own) -> u8 {
     }
 }
 
+/// A value that no other row may share.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Key<'row> {
+    Name(u8, &'row str),
+    Bytes([u8; 32]),
+}
+
+/// What the rest of the document must satisfy for one row.
+struct Facts<'row> {
+    key: Option<Key<'row>>,
+    link: Option<(Identity, u8)>,
+}
+
+// Whether a link may name this kind. `check_format_link` finds a link to any other kind broken,
+// and `holds_locally` never removes a kind named here, since it does not visit what names it.
+fn is_linkable(kind: u8) -> bool {
+    matches!(kind, ASSET | ORIGINAL | FORMAT)
+}
+
+// Every field the shortcut can accept is named, nested ones too, so a new one does not compile
+// until its author says whether other rows bear on it. A style has a name no other style may
+// share, so it always takes the complete check. `Own::problems` checks values that stand alone.
+fn facts(own: &Own) -> Facts<'_> {
+    let (key, link) = match own {
+        Own::Project(ProjectFacts {
+            title: _,
+            author: _,
+            language: _,
+        }) => (None, None),
+        Own::Docket(DocketFacts {
+            name,
+            facing: _,
+            first_number: _,
+        }) => (Some(Key::Name(DOCKET, name)), None),
+        Own::Style(BaseStyle { name, formats: _ }) => (Some(Key::Name(STYLE, name)), None),
+        Own::Page(PageFacts {
+            size: PageSize {
+                width: _,
+                height: _,
+            },
+            working,
+        }) => (None, working.map(|id| (id, FORMAT))),
+        Own::Asset {
+            fingerprint,
+            label: _,
+        } => (Some(Key::Bytes(*fingerprint)), None),
+        Own::Original { asset, hidden: _ } => (None, Some((*asset, ASSET))),
+        Own::Format {
+            original,
+            definition: PageFormat { border_width: _ },
+        } => (None, original.map(|id| (id, ORIGINAL))),
+    };
+    Facts { key, link }
+}
+
 #[derive(Clone, Copy)]
 enum Membership {
     Impossible,
@@ -190,15 +242,11 @@ impl Edges<'_> {
     }
 
     fn check_format_link(&mut self, owner: &LiveRow) {
-        let link = match &owner.own {
-            Own::Page(page) => page.working.map(|id| (id, FORMAT)),
-            Own::Original { asset, .. } => Some((*asset, ASSET)),
-            Own::Format { original, .. } => original.map(|id| (id, ORIGINAL)),
-            Own::Project(_) | Own::Docket(_) | Own::Style(_) | Own::Asset { .. } => None,
+        let Some((target, required)) = facts(&owner.own).link else {
+            return;
         };
-        if let Some((target, required)) = link {
-            check_target((owner.id, target), required, self.index, self.found);
-        }
+        let allowed = if is_linkable(required) { required } else { 0 };
+        check_target((owner.id, target), allowed, self.index, self.found);
     }
 }
 
@@ -260,4 +308,74 @@ fn intersect_counts(minimum: &mut Option<Counts>, alternative: Counts) {
         }
         false
     });
+}
+
+/// Whether the writes alone show that `trial` is still valid. Every write must already fit, in
+/// either direction, a trial begun from a valid document. `false` proves nothing: the complete
+/// check then decides and names every finding.
+pub(crate) fn holds_locally(trial: &Document, writes: &[Write]) -> bool {
+    // A valid document lists each page exactly once. It still does when the items gained by
+    // docket lists, less those lost, are exactly the pages made, less those removed. Each side
+    // below holds one gain and the other side's loss, so going backward only swaps the two.
+    let mut listed = Vec::new();
+    let mut owed = Vec::new();
+    let mut written = BTreeSet::new();
+    for write in writes {
+        match write {
+            Write::Own {
+                id,
+                earlier: _,
+                new: _,
+            } => {
+                written.insert(*id);
+            }
+            // Only list one holds pages. Any other list goes to the complete check.
+            Write::List {
+                id,
+                list: 1,
+                place: _,
+                earlier,
+                new,
+            } if trial.row(*id).is_some_and(|row| kind(&row.own) == DOCKET) => {
+                listed.extend_from_slice(new);
+                owed.extend_from_slice(earlier);
+            }
+            Write::Made(row) if is_removable_page(row) => {
+                written.insert(row.id);
+                owed.push(row.id);
+            }
+            Write::Removed(row) if is_removable_page(row) => {
+                written.insert(row.id);
+                listed.push(row.id);
+            }
+            Write::List { .. } | Write::Made(_) | Write::Removed(_) => return false,
+        }
+    }
+    listed.sort_unstable();
+    owed.sort_unstable();
+    // Judging each final row once keeps a long run of edits to one row cheap. A written row
+    // that is gone was a page, because nothing else may be removed here.
+    listed == owed
+        && written
+            .into_iter()
+            .filter_map(|id| trial.row(id))
+            .all(|row| is_sound_alone(trial, row))
+}
+
+// A page may come and go locally only while no link names pages and it holds nothing itself.
+fn is_removable_page(row: &Row) -> bool {
+    kind(&row.own) == PAGE && !is_linkable(PAGE) && row.order.is_empty()
+}
+
+// Finds a live row right on its own, its link right, and no value that another row could share.
+fn is_sound_alone(trial: &Document, row: &LiveRow) -> bool {
+    let mut found = Findings::new();
+    check_row(trial.counter.value(), row, &mut found);
+    let Facts { key, link } = facts(&row.own);
+    let is_linked = link.is_none_or(|(target, required)| {
+        trial
+            .row(target)
+            .is_some_and(|held| kind(&held.own) == required)
+    });
+    found.is_empty() && key.is_none() && is_linked
 }

@@ -30,6 +30,8 @@ mod manifest_cases;
 mod quote_cases;
 #[path = "cases/shell_cases.rs"]
 mod shell_cases;
+#[path = "cases/shortcut_review_cases.rs"]
+mod shortcut_review_cases;
 #[path = "cases/test_use_cases.rs"]
 mod test_use_cases;
 #[path = "cases/tree_cases.rs"]
