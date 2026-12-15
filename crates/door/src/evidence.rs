@@ -155,6 +155,18 @@ impl Evidence {
         })
     }
 
+    /// Lend a project replacement for this call only. Never populate the cache.
+    /// Used by: member and preview visitors.
+    pub(super) fn visit(&self, mut visit: impl FnMut(&Write)) {
+        match self {
+            Self::Direct(items) => items.iter().for_each(visit),
+            Self::Project(pair) => match pair.expanded.get() {
+                Some(write) => visit(write),
+                None => visit(&pair.expand()),
+            },
+        }
+    }
+
     /// Keep the borrowed API stable, including across threads.
     /// Used by: `Member::writes`.
     pub(super) fn slice(&self) -> &[Write] {

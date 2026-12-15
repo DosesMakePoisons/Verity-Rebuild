@@ -40,6 +40,12 @@ impl Member {
         self.writes.slice()
     }
 
+    /// Examine this command's effects without retaining expanded project text.
+    /// Used by: reviewers walking one member at a time.
+    pub fn visit_writes(&self, visit: impl FnMut(&Write)) {
+        self.writes.visit(visit);
+    }
+
     /// Document's explicit non-written source rows, in reported order.
     /// Used by: callers distinguishing these from user decision inputs.
     pub fn reads(&self) -> &[ReadSource] {
@@ -215,7 +221,18 @@ impl Preview {
         &self.members
     }
 
+    /// Visit every effect in execution order, including those that later cancel.
+    /// Only the current project write needs to be expanded for the visitor.
+    /// Used by: hosts inspecting large previews without keeping each borrow.
+    pub fn visit_writes(&self, mut visit: impl FnMut(&Write)) {
+        for member in &self.members {
+            member.visit_writes(&mut visit);
+        }
+    }
+
     /// Joined effects in execution order, before any Record normalization.
+    /// Each project write borrowed here remains expanded for this preview.
+    /// For one pass over a large group use the visitor.
     /// Used by: hosts displaying creations, removals and modifications.
     pub fn writes(&self) -> impl Iterator<Item = &Write> {
         self.members.iter().flat_map(Member::writes)

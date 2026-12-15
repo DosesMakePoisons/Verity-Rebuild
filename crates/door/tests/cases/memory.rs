@@ -87,3 +87,64 @@ fn memory_comparison_checks_all_fields_without_expanding_either_side() -> Result
     assert!(pair.expanded.get().is_none());
     Ok(())
 }
+
+fn expanded(preview: &crate::Preview) -> usize {
+    preview
+        .members()
+        .iter()
+        .filter(|m| matches!(&m.writes,Evidence::Project(p) if p.expanded.get().is_some()))
+        .count()
+}
+
+#[test]
+fn memory_visitors_leave_the_cache_cold_and_preserve_cancellation() -> Result<(), String> {
+    use crate::{Capture, Choice, DraftChange as Edit};
+    let path = std::path::Path::new("../record/tests/fixtures/atlas.bin");
+    let book = Capture::open(path).map_err(|e| format!("{e:?}"))?;
+    let decision = book
+        .decision(book.revision().ok_or("seal")?)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut group = book.group(decision).map_err(|e| format!("{e:?}"))?;
+    let docket = group
+        .draft()
+        .original(Identity::STARTING_DOCKET)
+        .map_err(|e| format!("{e:?}"))?;
+    for edit in [
+        Edit::SetTitle("Atlas".into()),
+        Edit::SetTitle("Menu".into()),
+        Edit::RenameDocket(&docket, "Tea".into()),
+        Edit::SetTitle("Atlas".into()),
+    ] {
+        group = group.apply(edit).map_err(|e| format!("{e:?}"))?;
+    }
+    let proposal = group
+        .finish()
+        .propose(vec![Choice {
+            label: "Menu".into(),
+            through: 4,
+            requires: vec![],
+        }])
+        .map_err(|e| format!("{e:?}"))?;
+    let preview = proposal
+        .select(Some(&book), &[], &[true])
+        .map_err(|e| format!("{e:?}"))?
+        .finish();
+    preview
+        .trial_group(path, 1, None)
+        .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(expanded(proposal.preview()), 0);
+    assert_eq!(expanded(&preview), 0);
+    let mut seen = Vec::new();
+    preview.visit_writes(|w| seen.push(w.clone()));
+    assert_eq!(seen.len(), 3);
+    assert_eq!(expanded(&preview), 0);
+    assert_eq!(preview.writes().cloned().collect::<Vec<_>>(), seen);
+    assert_eq!(expanded(&preview), 2);
+    let mut again = Vec::new();
+    for member in preview.members() {
+        member.visit_writes(|w| again.push(w.clone()));
+    }
+    assert_eq!(again, seen);
+    assert_eq!(preview.members(), proposal.preview().members());
+    Ok(())
+}

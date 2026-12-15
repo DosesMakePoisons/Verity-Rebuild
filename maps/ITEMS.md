@@ -165,6 +165,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Member`
 - `pub fn command`
 - `pub fn writes`
+- `pub fn visit_writes`
 - `pub fn reads`
 - `pub struct Group`
 - `pub struct Preview`
@@ -180,6 +181,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn report`
 - `pub fn inputs`
 - `pub fn members`
+- `pub fn visit_writes`
 - `pub fn writes`
 
 ## crates/door/src/lib.rs

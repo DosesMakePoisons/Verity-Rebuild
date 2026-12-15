@@ -64,8 +64,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/decision.rs | 167 |
 | crates/door/src/discovery.rs | 74 |
 | crates/door/src/draft.rs | 342 |
-| crates/door/src/evidence.rs | 174 |
-| crates/door/src/group.rs | 223 |
+| crates/door/src/evidence.rs | 186 |
+| crates/door/src/group.rs | 240 |
 | crates/door/src/lib.rs | 295 |
 | crates/door/src/lines.rs | 299 |
 | crates/door/src/proposal.rs | 308 |
@@ -80,7 +80,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/discovery.rs | 212 |
 | crates/door/tests/cases/draft.rs | 287 |
 | crates/door/tests/cases/group.rs | 164 |
-| crates/door/tests/cases/memory.rs | 89 |
+| crates/door/tests/cases/memory.rs | 150 |
 | crates/door/tests/cases/program.rs | 59 |
 | crates/door/tests/cases/proposal.rs | 399 |
 | crates/door/tests/cases/scope.rs | 274 |
