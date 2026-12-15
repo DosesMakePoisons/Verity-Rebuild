@@ -255,6 +255,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_2A.md | 149 |
 | docs/handoffs/DOOR_2B.md | 43 |
 | docs/handoffs/DOOR_2C.md | 119 |
+| docs/handoffs/DOOR_3A.md | 110 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |
@@ -375,6 +376,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/document-review/CHECK_D7.md | 83 |
 | docs/reviews/document-review/CHECK_S1_S3.md | 106 |
 | docs/reviews/document-review/REVIEWER_FINDINGS.md | 291 |
+| experiments/door-3a/compare.rs | 118 |
+| experiments/door-3a/record_probe.rs | 102 |
 | rust-toolchain.toml | 3 |
 | rustfmt.toml | 3 |
 | xtask/Cargo.toml | 8 |
