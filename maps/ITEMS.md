@@ -2,6 +2,10 @@
 
 Made by `cargo xtask maps`. Do not edit by hand.
 
+## crates/cli/src/lib.rs
+
+- `pub fn run`
+
 ## crates/document/src/change.rs
 
 - `pub enum Change`

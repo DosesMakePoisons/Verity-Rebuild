@@ -25,6 +25,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | README.md | 39 |
 | _typos.toml | 27 |
 | clippy.toml | 8 |
+| crates/cli/Cargo.toml | 15 |
+| crates/cli/src/lib.rs | 161 |
+| crates/cli/src/main.rs | 11 |
+| crates/cli/src/output.rs | 193 |
 | crates/document/Cargo.toml | 10 |
 | crates/document/src/change.rs | 335 |
 | crates/document/src/document.rs | 122 |

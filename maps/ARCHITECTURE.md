@@ -23,6 +23,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 | Crate | Uses | Tests also use |
 |---|---|---|
+| verity-out-cli | verity-door | nothing |
 | verity-document | verity-numbers | nothing |
 | verity-door | verity-document, verity-record | nothing |
 | verity-numbers | nothing | nothing |
