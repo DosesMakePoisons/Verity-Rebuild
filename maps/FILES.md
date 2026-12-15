@@ -134,7 +134,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/snapshot.rs | 172 |
 | crates/record/src/types.rs | 394 |
 | crates/record/src/wire.rs | 393 |
-| crates/record/src/write/staging.rs | 352 |
+| crates/record/src/write/staging.rs | 377 |
 | crates/record/src/write.rs | 350 |
 | crates/record/tests/cases/append_io.rs | 244 |
 | crates/record/tests/cases/append_limits.rs | 131 |
@@ -149,6 +149,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/journal_admission.rs | 350 |
 | crates/record/tests/cases/journal_read.rs | 348 |
 | crates/record/tests/cases/manifest.rs | 36 |
+| crates/record/tests/cases/moved_folder.rs | 50 |
 | crates/record/tests/cases/open_scan.rs | 398 |
 | crates/record/tests/cases/owner_fit.rs | 52 |
 | crates/record/tests/cases/physical.rs | 313 |
@@ -164,7 +165,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/table.rs | 50 |
 | crates/record/tests/cases/title_append.rs | 396 |
 | crates/record/tests/cases/title_vectors.rs | 79 |
-| crates/record/tests/cases.rs | 395 |
+| crates/record/tests/cases.rs | 398 |
 | crates/record/tests/deep_cases/mod.rs | 368 |
 | crates/record/tests/deep_cases/publication_and_fields.rs | 214 |
 | crates/record/tests/foundation/examples.rs | 291 |
@@ -184,7 +185,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFFS.md | 16 |
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 173 |
+| docs/TECH_DEBT.md | 184 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3042 |

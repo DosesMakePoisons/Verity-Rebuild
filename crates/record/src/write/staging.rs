@@ -49,13 +49,37 @@ impl Temporary {
 }
 
 /// A replacement observed after close must survive even if it arrived before confirmation.
+/// Windows denies access to a name whose deletion waits for another program's handle. The name
+/// may then remain, which says nothing against the save. The caller still verifies the target.
+/// Only a missing file proves the name gone. A missing folder means the save may have moved too.
 /// Used by: `Cleanup::confirm`.
 #[cfg(windows)]
-fn confirm_absence(name: std::path::PathBuf) -> io::Result<Option<std::path::PathBuf>> {
-    match std::fs::symlink_metadata(&name) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+fn find_leftover(
+    name: std::path::PathBuf,
+    lookup: io::Result<std::fs::Metadata>,
+) -> io::Result<Option<std::path::PathBuf>> {
+    const ERROR_FILE_NOT_FOUND: i32 = 2;
+    match lookup {
+        Err(error) if error.raw_os_error() == Some(ERROR_FILE_NOT_FOUND) => Ok(None),
+        Err(error) if error.kind() == io::ErrorKind::PermissionDenied => Ok(Some(name)),
         Err(error) => Err(error),
         Ok(_) => Ok(Some(name)),
+    }
+}
+
+/// Wri 4. A name being deleted may remain (5). A missing file is gone (2). A missing folder or
+/// drive (3, 15) and any other failed lookup stay failures.
+#[cfg(all(windows, test))]
+#[test]
+fn a_denied_lookup_reports_a_possible_leftover() {
+    let find = |code| {
+        let lookup = Err(io::Error::from_raw_os_error(code));
+        find_leftover("held.tmp".into(), lookup)
+    };
+    assert!(matches!(find(5), Ok(Some(_))));
+    assert!(matches!(find(2), Ok(None)));
+    for code in [3, 15, 1117] {
+        assert!(find(code).is_err(), "error {code}");
     }
 }
 
@@ -142,7 +166,8 @@ impl Cleanup {
     pub(crate) fn confirm(self) -> io::Result<Option<std::path::PathBuf>> {
         #[cfg(windows)]
         {
-            confirm_absence(self.name)
+            let lookup = std::fs::symlink_metadata(&self.name);
+            find_leftover(self.name, lookup)
         }
         #[cfg(target_os = "linux")]
         {

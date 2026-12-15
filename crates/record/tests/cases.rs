@@ -372,6 +372,9 @@ mod foundation;
 mod header_gap;
 #[path = "cases/journal_read.rs"]
 mod journal_read;
+#[cfg(windows)]
+#[path = "cases/moved_folder.rs"]
+mod moved_folder;
 mod native_file;
 #[path = "cases/open_scan.rs"]
 mod open_scan;

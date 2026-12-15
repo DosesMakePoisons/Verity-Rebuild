@@ -171,3 +171,14 @@ Decide whether to attempt the flush or amend Wri 3 for Windows. If attempted, te
 it follows the link and precedes success. Inject failure through the disk interface and
 retain the failed step and fresh inspection under Wri 6. A readable target cannot prove
 durability. Keep a lingering temporary name separate from a failed folder flush.
+
+## Record temporary name still being deleted
+
+**Open. Reexamine before Door saves on Windows.** Owner decision on December 15, 2026.
+
+Another program holding the temporary file could make a verified save report `write_outcome_unknown`.
+"Access denied" on that name now means the name may remain. The target is still verified in full before
+success. A missing folder no longer counts as proof that the name is gone, because the save may have moved
+with it. Reexamine with the simulated scanner, with the machine's real virus scanner running, and
+together with the folder flush (Wri 3 step 5). Expect no uncertain report for a verified save. A second,
+rarer race can refuse a save before anything is written. It is true but unhelpful, and is not fixed.
