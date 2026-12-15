@@ -5,8 +5,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/document/src/change.rs
 
 - `pub enum Change`
-- `pub enum Outcome`
+- `pub enum Outcome<Revision`
+- `pub struct PagePlace`
 - `pub fn apply`
+- `pub fn apply_at`
+- `pub fn page_place`
 
 ## crates/document/src/document.rs
 
@@ -47,14 +50,30 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/document/src/lib.rs
 
-- `pub use change::{Change, Outcome}`
+- `pub use change::{Change, Outcome, PagePlace}`
 - `pub use document::Document`
 - `pub use findings::{Broken, Finding}`
 - `pub use identity::{Identity, IdentityCounter}`
+- `pub use links::{PageLinks, PageSource}`
 - `pub use model::{`
 - `pub use refusal::Refusal`
 - `pub use replay::{Direction, ReplayError, Write}`
 - `pub use rows::LiveRow`
+
+## crates/document/src/links.rs
+
+- `pub struct PageSource`
+- `pub struct PageLinks`
+- `pub fn page_source`
+- `pub fn new`
+- `pub fn document`
+- `pub fn into_document`
+- `pub fn page_place`
+- `pub fn format_users`
+- `pub fn format_users_in`
+- `pub fn asset_sources`
+- `pub fn apply`
+- `pub fn replay`
 
 ## crates/document/src/model.rs
 

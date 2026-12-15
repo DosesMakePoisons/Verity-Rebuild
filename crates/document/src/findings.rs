@@ -26,13 +26,13 @@ pub enum Broken {
     /// An identity occurs more than once in an ownership role.
     /// Used by: stored-state validation and Record recovery reporting.
     InTwoLists,
-    /// Two docket rows or two style rows have the same name, even at the same identity.
+    /// Docket rows or style rows share one name within their kind, even at the same identity.
     /// Used by: stored-state validation and Record recovery reporting.
     NameTwice,
     /// A name or label has a forbidden character or end character.
     /// Used by: stored-state validation and Record recovery reporting.
     NameNotAllowed,
-    /// Two asset rows bind the same fingerprint.
+    /// Distinct assets share one fingerprint.
     /// Used by: stored-state validation and Record recovery reporting.
     BytesAlreadyHeld,
     /// Plain text contains a forbidden character.
@@ -58,7 +58,8 @@ pub enum Broken {
     DataNotOfType,
 }
 
-/// A distinct broken relationship or stored fact, with the identities it concerns.
+/// A broken relationship or stored fact, with the identities it concerns.
+/// Separate repeated values can give equal findings when their holders coincide.
 /// Used by: `Document::open`, `ReplayError::Broken`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
@@ -68,7 +69,8 @@ pub struct Finding {
     /// Stable kind of finding.
     /// Used by: Record recovery reporting and the Document cases.
     pub kind: Broken,
-    /// Things in the order named by the rule.
+    /// Things in the order named by the rule. Each repeated name lists all row occurrences
+    /// within its kind. Each repeated fingerprint lists distinct asset identities. Both sort low first.
     /// Used by: Record recovery reporting and the Document cases.
     pub things: Vec<Identity>,
 }
@@ -111,7 +113,7 @@ impl Broken {
             Self::InTwoLists => {
                 "A thing has more than one holder, or belongs to the same exclusive list role twice."
             }
-            Self::NameTwice => "Two things have one name.",
+            Self::NameTwice => "More than one entry has this name.",
             Self::NameNotAllowed => {
                 "A name cannot begin or end with a space, or hold a control character."
             }

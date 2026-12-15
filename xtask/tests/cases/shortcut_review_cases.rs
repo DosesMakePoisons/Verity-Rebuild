@@ -22,7 +22,7 @@ const REVIEWED: [(&str, &str, u64); 5] = [
     (
         "validation.rs",
         include_str!("../../../crates/document/src/validation.rs"),
-        0x0813_58c2_4199_d1c7,
+        0x47ad_18de_66d0_88ca,
     ),
     (
         "document.rs",

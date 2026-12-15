@@ -43,6 +43,11 @@ fn checked_size_and_height(order: &Order) -> (usize, usize) {
 fn check_order(order: &Order, items: &[Identity]) {
     assert_eq!(checked_size_and_height(order).0, items.len());
     assert!(order.iter().eq(items.iter().copied()));
+    for (position, &item) in items.iter().enumerate() {
+        assert_eq!(order.at(position), Some(item));
+    }
+    assert_eq!(order.at(items.len()), None);
+    assert_eq!(order.at(usize::MAX), None);
     assert_eq!(*order, Order::from_slice(items));
 }
 

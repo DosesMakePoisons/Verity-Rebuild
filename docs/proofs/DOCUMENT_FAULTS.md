@@ -84,3 +84,24 @@ All 78 deliberate behavioral faults triggered their named assertions. All 254 co
 | F1 author refusal | Return an incorrect FormatOutOfRange command refusal or payload. | `author_refusals_project_all_five_causes_with_identity_or_named_limit` |
 
 Restoration matched all 24 candidate files and 87 compilation-support files.
+
+## Duplicate groups and replay cost, 2026-12-15
+
+| Rule | Planted fault | Test that caught it |
+|---|---|---|
+| Brk 7, 4.13 | Reverse the two-holder threshold in `duplicate_group`. | `replay_groups_all_holders_in_both_directions_and_keeps_the_input` |
+| 39(d), P5 | Turn off local checks for docket list writes. | `replaying_one_page_edit_stays_cheap_as_the_docket_grows` |
+| 39(d), P5 | Turn off local checks for made pages. | `replaying_one_page_edit_stays_cheap_as_the_docket_grows` |
+| 39(d), P5 | Turn off local checks for removed pages. | `replaying_one_page_edit_stays_cheap_as_the_docket_grows` |
+| 39(d), P5 | Invert the page link condition in `is_removable_page`. | `replaying_one_page_edit_stays_cheap_as_the_docket_grows` |
+
+## Optional page lookups, 2026-12-15
+
+| Rule | Planted fault | Test that caught it |
+|---|---|---|
+| Selected location | Accept a different page at the supplied position. | `selected_places_never_change_the_command` |
+| Membership | Ignore list writes when refreshing dockets. | `membership_moves_between_dockets_and_size_only_edits_keep_the_right_lists` |
+| Working links | Ignore a removed and remade page at the same place. | `a_replaced_page_can_change_its_link_without_changing_its_position` |
+| Import history | Drop a hidden original or reverse paths within a docket. | `equal_variations_separate_live_users_from_import_history` |
+| Structural sharing | Refresh every docket on a relink. | `equal_variations_separate_live_users_from_import_history` |
+| Revision binding | Return the prior view after replay. | `imported_source_is_resolved_on_the_current_revision` |

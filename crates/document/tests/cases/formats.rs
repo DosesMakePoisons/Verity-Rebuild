@@ -6,13 +6,13 @@ use verity_document::{
     Row, Write,
 };
 
-fn border(value: i64) -> Result<PageFormat, String> {
+pub(super) fn border(value: i64) -> Result<PageFormat, String> {
     Ok(PageFormat {
         border_width: length(value)?,
     })
 }
 
-fn imported() -> Result<Document, String> {
+pub(super) fn imported() -> Result<Document, String> {
     let (mut document, _) = done(&start()?, Change::AddDocket(docket("Notes"), 1))?;
     for (owner, place) in [(1, 0), (1, 1), (3, 0), (3, 1)] {
         document = done(&document, Change::AddPage(id(owner)?, place, page()?))?.0;

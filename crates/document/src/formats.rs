@@ -34,7 +34,7 @@ impl Document {
         Ok(page)
     }
 
-    fn working(&self, id: Identity) -> Result<(Option<Identity>, PageFormat), Refusal> {
+    pub(crate) fn working(&self, id: Identity) -> Result<(Option<Identity>, PageFormat), Refusal> {
         let row = self.row(id).ok_or(Refusal::NoSuchThing(id))?;
         let Own::Format {
             original,

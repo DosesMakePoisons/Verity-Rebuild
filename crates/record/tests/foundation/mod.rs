@@ -311,27 +311,37 @@ fn diagnostics_survive_permutation_and_keep_every_duplicate() {
         panic!("bad example style")
     };
     style_fields[0] = Whole(12);
-    let asset = |i| {
+    let asset = |i, bytes| {
         row(
             i,
             5,
-            vec![
-                Bytes(PRINT.to_vec()),
-                text("Image"),
-                Nothing,
-                text(""),
-                list(),
-            ],
+            vec![Bytes(bytes), text("Image"), Nothing, text(""), list()],
             vec![],
         )
     };
     input.counter = 12;
-    input.rows.extend([docket, style, asset(11), asset(6)]);
+    input.rows.extend([
+        docket.clone(),
+        docket,
+        style,
+        // Distinct fingerprints with identical holders must survive as two equal findings.
+        asset(11, vec![7; 32]),
+        asset(8, vec![7; 32]),
+        asset(6, vec![7; 32]),
+        asset(11, PRINT.to_vec()),
+        asset(6, PRINT.to_vec()),
+        asset(8, PRINT.to_vec()),
+        asset(6, PRINT.to_vec()),
+    ]);
     let expected = vec![
         ("identity_twice", vec![1]),
-        ("name_twice", vec![1, 1]),
+        ("identity_twice", vec![6]),
+        ("identity_twice", vec![8]),
+        ("identity_twice", vec![11]),
+        ("name_twice", vec![1, 1, 1]),
         ("name_twice", vec![2, 12]),
-        ("bytes_already_held", vec![6, 11]),
+        ("bytes_already_held", vec![6, 8, 11]),
+        ("bytes_already_held", vec![6, 8, 11]),
         ("basis_not_allowed", vec![12]),
     ];
     assert_eq!(diagnoses(input.clone()), expected);

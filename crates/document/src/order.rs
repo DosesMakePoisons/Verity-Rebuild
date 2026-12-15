@@ -54,6 +54,17 @@ impl Order {
         self.0.as_ref().map_or(0, |node| node.height)
     }
 
+    pub(crate) fn at(&self, place: usize) -> Option<Identity> {
+        let node = self.0.as_deref()?;
+        match place.cmp(&node.left.len()) {
+            Ordering::Less => node.left.at(place),
+            Ordering::Equal => Some(node.item),
+            Ordering::Greater => node
+                .right
+                .at(place.checked_sub(node.left.len())?.checked_sub(1)?),
+        }
+    }
+
     pub(crate) fn iter(&self) -> impl Iterator<Item = Identity> + '_ {
         let mut traversal = Traversal {
             pending: Vec::new(),

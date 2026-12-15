@@ -69,13 +69,25 @@ pub enum Change {
 /// Successful checked change, including everything Record needs for Undo.
 /// Used by: `Document::apply` and callers recording the resulting writes.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Outcome {
+pub enum Outcome<Revision = Document> {
     /// A valid request changes no stored value.
     /// Used by: author command callers and the Document cases.
     NothingToDo,
     /// A new revision, ordered writes and non-written things read for stored values.
     /// Used by: author command callers and the Document cases.
-    Done(Document, Vec<Write>, Vec<Identity>),
+    Done(Revision, Vec<Write>, Vec<Identity>),
+}
+
+/// A zero-based position within one docket. Recheck it before editing a page.
+/// Used by: page selection, location queries and checked page edits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PagePlace {
+    /// Docket containing the selected page.
+    /// Used by: page edits and location readers.
+    pub docket: Identity,
+    /// Position in this docket's author order.
+    /// Used by: page edits and location readers.
+    pub position: usize,
 }
 
 impl Document {
@@ -87,6 +99,17 @@ impl Document {
     /// `NothingToDo`. An internal inconsistency during publication gives `WorkingFault`.
     /// Used by: author command callers and the Document cases.
     pub fn apply(&self, change: Change) -> Result<Outcome, Refusal> {
+        self.apply_at(change, None)
+    }
+
+    /// Applies the change to this revision. A move or deletion may reuse a selection's
+    /// location if it still names the requested page. All other hints are ignored.
+    /// A hint never selects the revision or grants access to it.
+    ///
+    /// # Errors
+    /// Returns the same refusals as [`Self::apply`].
+    /// Used by: selection commands and `PageLinks`.
+    pub fn apply_at(&self, change: Change, hint: Option<PagePlace>) -> Result<Outcome, Refusal> {
         let mut reads = Vec::new();
         let writes = match change {
             Change::SetTitle(value) => self.edit_project(|project| project.title = value)?,
@@ -116,14 +139,18 @@ impl Document {
             Change::RenameDocket(id, new) => self.rename(id, new)?,
             Change::MoveDocket(id, place) => {
                 self.docket(id)?;
-                move_in(self.project()?, id, place)?
+                let project = self.project()?;
+                move_in(project, id, position(project, id)?, place)?
             }
-            Change::MovePage(id, place) => move_in(self.page_owner(id)?, id, place)?,
+            Change::MovePage(id, place) => {
+                let (owner, old) = self.locate(id, hint)?;
+                move_in(owner, id, old, place)?
+            }
             Change::DeleteDocket(id) => self.delete_docket(id)?,
-            Change::DeletePage(id) => remove_from(
-                self.page_owner(id)?,
-                self.row(id).ok_or(Refusal::NoSuchThing(id))?,
-            )?,
+            Change::DeletePage(id) => {
+                let (owner, old) = self.locate(id, hint)?;
+                remove_from(owner, self.row(id).ok_or(Refusal::WorkingFault)?, old)
+            }
         };
         if writes.is_empty() {
             return Ok(Outcome::NothingToDo);
@@ -156,7 +183,7 @@ impl Document {
         if docket.members.len() != 0 {
             return Err(Refusal::DocketNotEmpty(id));
         }
-        remove_from(project, docket)
+        Ok(remove_from(project, docket, position(project, id)?))
     }
 
     fn project(&self) -> Result<&LiveRow, Refusal> {
@@ -172,14 +199,35 @@ impl Document {
         }
     }
 
-    fn page_owner(&self, id: Identity) -> Result<&LiveRow, Refusal> {
-        let row = self.row(id).ok_or(Refusal::NoSuchThing(id))?;
-        if !matches!(row.own, Own::Page(_)) {
-            return Err(Refusal::WrongKind(id));
+    /// Finds a page in the author's docket and page orders in one walk.
+    ///
+    /// # Errors
+    /// Refuses a missing identity or a thing other than a page.
+    /// Used by: occasional location reads without building inverse lists.
+    pub fn page_place(&self, page: Identity) -> Result<PagePlace, Refusal> {
+        let (owner, position) = self.locate(page, None)?;
+        Ok(PagePlace {
+            docket: owner.id,
+            position,
+        })
+    }
+
+    fn locate(&self, id: Identity, hint: Option<PagePlace>) -> Result<(&LiveRow, usize), Refusal> {
+        self.page_format(id)?;
+        if let Some(place) = hint
+            && let Ok(owner) = self.docket(place.docket)
+            && owner.members.at(place.position) == Some(id)
+        {
+            return Ok((owner, place.position));
         }
         self.dockets()
             .filter_map(|owner| self.row(owner))
-            .find(|owner| owner.order().any(|member| member == id))
+            .find_map(|owner| {
+                owner
+                    .order()
+                    .position(|item| item == id)
+                    .map(|spot| (owner, spot))
+            })
             .ok_or(Refusal::WorkingFault)
     }
 
@@ -248,24 +296,23 @@ fn position(owner: &LiveRow, id: Identity) -> Result<usize, Refusal> {
         .ok_or(Refusal::WorkingFault)
 }
 
-fn remove_from(owner: &LiveRow, row: &LiveRow) -> Result<Vec<Write>, Refusal> {
-    Ok(vec![
+fn remove_from(owner: &LiveRow, row: &LiveRow, place: usize) -> Vec<Write> {
+    vec![
         Write::List {
             id: owner.id,
             list: 1,
-            place: position(owner, row.id)?,
+            place,
             earlier: vec![row.id],
             new: vec![],
         },
         Write::Removed(row.to_row()),
-    ])
+    ]
 }
 
-fn move_in(owner: &LiveRow, id: Identity, new: usize) -> Result<Vec<Write>, Refusal> {
+fn move_in(owner: &LiveRow, id: Identity, old: usize, new: usize) -> Result<Vec<Write>, Refusal> {
     if new >= owner.members.len() {
         return Err(Refusal::PlaceOutOfRange(owner.id));
     }
-    let old = position(owner, id)?;
     if old == new {
         return Ok(Vec::new());
     }

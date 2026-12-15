@@ -1587,9 +1587,10 @@ a group of 10 fields  06 000000000000000a
   After the last write of each record, check the document. If it fails, report `state_broken`
   with all the Document findings in 4.13 order. In both cases keep the last valid record's
   document. Later records cannot repair a rejected record during this replay.
-  **Duplicate asset identities, ruled 2026-12-11.** A rejected snapshot containing two asset
-  rows with the same fingerprint carries Document's `bytes_already_held` finding with both
-  asset identities, lower first. Keep the last valid document and its verified links. When
+  **Shared fingerprints, grouping ruled 2026-12-15.** For each fingerprint claimed by
+  multiple distinct assets, carry one `bytes_already_held` finding with all distinct asset
+  identities, lowest first. Preserve Document's ordered groups, even if two groups have the
+  same identities. Keep the last valid document and its verified links. When
   no valid state is available, return the findings without exposing the candidate for editing.
   Before exposing any change behind a snapshot as undoable, verify its reachable prefix from a
   checked base: compare intervening due snapshots with replay, apply runtime Undo and Redo checks,

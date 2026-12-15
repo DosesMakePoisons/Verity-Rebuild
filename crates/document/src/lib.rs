@@ -9,6 +9,7 @@ mod document;
 mod findings;
 mod formats;
 mod identity;
+mod links;
 mod model;
 mod order;
 mod refusal;
@@ -19,7 +20,7 @@ mod values;
 
 /// Author changes and successful outcomes for command callers.
 /// Used by: consumers of the crate-root foundation interface.
-pub use change::{Change, Outcome};
+pub use change::{Change, Outcome, PagePlace};
 /// The checked revision used by editing and recovery callers.
 /// Used by: consumers of the crate-root foundation interface.
 pub use document::Document;
@@ -29,6 +30,9 @@ pub use findings::{Broken, Finding};
 /// Checked identities and spent counters for authoring and recovery.
 /// Used by: consumers of the crate-root foundation interface.
 pub use identity::{Identity, IdentityCounter};
+/// Optional reverse reads and the full path to an imported page format.
+/// Used by: page consumers and the Document cases.
+pub use links::{PageLinks, PageSource};
 /// Transport rows and explicit input facts for project creation and Record.
 /// Used by: consumers of the crate-root foundation interface.
 pub use model::{

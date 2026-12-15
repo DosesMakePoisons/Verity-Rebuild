@@ -108,3 +108,12 @@ mod local_check;
 
 #[path = "cases/groups.rs"]
 mod groups;
+
+#[path = "cases/replay_cost.rs"]
+mod replay_cost;
+
+#[path = "cases/duplicates.rs"]
+mod duplicates;
+
+#[path = "cases/links.rs"]
+mod links;

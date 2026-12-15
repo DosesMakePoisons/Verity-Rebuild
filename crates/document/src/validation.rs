@@ -41,13 +41,6 @@ pub(crate) fn check(counter: u64, rows: &[&LiveRow]) -> Vec<Finding> {
             keys.entry(key).or_default().push(row.id);
         }
     }
-    for (key, mut ids) in keys {
-        let kind = match key {
-            Key::Name(..) => Broken::NameTwice,
-            Key::Bytes(_) => Broken::BytesAlreadyHeld,
-        };
-        duplicate_values(&mut ids, kind, &mut found);
-    }
     if IdentityCounter::from_saved(counter).is_none() || !index.contains_key(&Identity::PROJECT) {
         add(&mut found, Broken::IdentityOutOfRange, &[Identity::PROJECT]);
     }
@@ -58,25 +51,33 @@ pub(crate) fn check(counter: u64, rows: &[&LiveRow]) -> Vec<Finding> {
         add(&mut found, Broken::NoBaseStyle, &[Identity::PROJECT]);
     }
     check_edges(rows, &index, competing, &mut found);
-    found.into_iter().collect()
+    let mut findings: Vec<_> = found.into_iter().collect();
+    // Different repeated values can have identical holders in a damaged snapshot.
+    // Keep one finding per key even when their published identity lists coincide.
+    for (key, ids) in keys {
+        if let Some(group) = duplicate_group(&key, ids) {
+            findings.push(group);
+        }
+    }
+    findings.sort_unstable();
+    findings
 }
 
-fn duplicate_values(ids: &mut Vec<Identity>, kind: Broken, found: &mut Findings) {
+fn duplicate_group(key: &Key<'_>, mut ids: Vec<Identity>) -> Option<Finding> {
     ids.sort_unstable();
-    // Equal names compare row occurrences. Shared fingerprints compare distinct assets.
-    for occurrences in ids.chunk_by(|left, right| left == right) {
-        if let [id, _, ..] = occurrences
-            && kind == Broken::NameTwice
-        {
-            add(found, kind, &[*id, *id]);
+    let kind = match key {
+        Key::Name(..) => Broken::NameTwice,
+        Key::Bytes(_) => {
+            // A repeated row alone does not establish that two assets share bytes.
+            ids.dedup();
+            Broken::BytesAlreadyHeld
         }
-    }
-    ids.dedup();
-    for (place, id) in ids.iter().enumerate() {
-        for other in ids.iter().take(place) {
-            add(found, kind, &[*other, *id]);
-        }
-    }
+    };
+    (ids.len() >= 2).then_some(Finding {
+        part: "document",
+        kind,
+        things: ids,
+    })
 }
 
 fn check_row(counter: u64, row: &LiveRow, found: &mut Findings) {

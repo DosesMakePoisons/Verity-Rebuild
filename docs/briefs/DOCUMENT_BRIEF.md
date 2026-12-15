@@ -28,9 +28,9 @@ project-wide allocation at the four-page alpha using the November comparison.
 1. Validate every input row before constructing an editable document. Report
    `identity_twice` for each repeated identity. Compare docket names with
    other docket names (Str 2), and style names with other style names (Fmt 2).
-   Compare every pair of row occurrences within each kind, including rows
-   with the same identity. Equal names give `name_twice` with the lower
-   identity first, or with the same identity twice. A docket and a style
+   Under the 2026-12-15 grouping decision, give one `name_twice` finding
+   per repeated name within each kind. List every occurrence in ascending
+   identity order, including repeated identities. A docket and a style
    may share a name. Check each row's own facts. For a link, a missing
    identity gives `points_to_nothing`. If every candidate at the target
    identity is the wrong kind, report `points_to_wrong_kind`. If candidates
@@ -42,8 +42,8 @@ project-wide allocation at the four-page alpha using the November comparison.
    identity gives `identity_out_of_range` on that row. Its links still undergo
    target checks, and its list contributes no docket memberships. Apply the same certainty rule
    when checking the existence of a base style or a living docket in the
-   project list. Open and final replay validation report every distinct
-   (name, identity tuple) in §4.13 order, the same for every input permutation.
+   project list. Open and final replay validation return all findings
+   in section 4.13 order, the same for every input permutation.
    A non-base style without a basis gives Brk 11 `basis_not_allowed`.
 2. The first replay write that fails in the requested direction gives
    `does_not_fit` and the identity it makes, removes or changes. A list
@@ -88,6 +88,21 @@ project-wide allocation at the four-page alpha using the November comparison.
    for that field, writes entry 0's own values once and preserves the other
    two facts. Setting the same valid value gives nothing to do. Backwards
    replay restores the earlier value and leaves the spent ceiling intact.
+
+**Pre-Door page lookups, 2026-12-15.** A caller may supply a docket and a
+zero-based position with a page move or deletion. Document checks the identity
+in the current order. On mismatch it locates the intended page afresh. The
+command still targets the revision supplied by the caller.
+
+For repeated queries, an optional `PageLinks` view owns one validated revision
+and derived lists for each docket. Its edits and replay take the same checked
+path. A changed docket can replace its lists while earlier revisions keep
+theirs. Page membership and working links determine these lists. Read the
+project's current docket order and resolve imported originals against the
+paired revision, including hidden originals. A retained import path describes
+origin. It makes no claim about available bytes, layout or recalculation.
+Nothing in these lists is journaled, rounded, or shown before validation.
+Door remains responsible for scope, permissions and the applied revision.
 
 **Owner's recovery rulings for this foundation.**
 
@@ -985,7 +1000,7 @@ answer, the reason, what the cards say, and the other choice with its cost.
       page's list. The second inserts 4 after 5. Checking ownership halfway would reject a
       valid move. If only the first write is supplied, the final check reports `in_no_list`
       for object 4. If an earlier value differs, stop at that write and return `does_not_fit`.
-      If every write fits but the final state fails, return every distinct finding from 4.13
+      If every write fits but the final state fails, return every finding from 4.13
       in its stated order. On either failure discard the entire candidate, including tentative
       allocations, and retain the previously checked document and its counter. When opening a
       file with no checked state yet, a failed candidate supplies findings and no editable document.
@@ -2201,10 +2216,18 @@ No change may leave one behind (Gen 3). One check walks a stored state, every ki
 and hands back either a document or every broken state it finds (decision 39; X2; E, L40). Each
 row below is one state with one fixed name (decision 35). The owner approved publication of
 `bytes_already_held` for saved states on 2026-12-11. The other entries retain their existing status. A finding
-carries the part, its name, the things the last column says, and the one sentence of 4.15; where a
-state touches several things of one sort, each is a finding of its own. Report distinct findings
-in printed table-row order, then lexicographically by their named identities (lowest first where
-either order is allowed). Each finding with the same name and tuple occurs once.
+carries the part, its name, the identities in the last column and the sentence in 4.15.
+Report findings in table order, then lexicographically by the listed identities.
+Ordinarily each name and identity tuple occurs once.
+
+**Repeated values, ruled 2026-12-15.** Give one finding per repeated value. Group names by
+kind and exact name. Sort all row occurrences by identity, keeping repetitions. For a
+fingerprint, sort distinct asset identities and report only groups with at least two.
+Rows 4, 4 and 9 give [4, 4, 9] for a shared name and [4, 9] for a shared fingerprint.
+Report `identity_twice` independently. If different values in a broken state produce the
+same holder list, keep each group's finding even when the published tuples are equal.
+Consumers must accept variable-length lists and preserve equal findings from separate
+groups. No stored fields change.
 
 | Row | Name | The state | A finding names |
 |---|---|---|---|
@@ -2218,10 +2241,10 @@ either order is allowed). Each finding with the same name and tuple occurs once.
 | Brk 4 | `reaches_itself` | A loop of holding, parents, bases, formulas or containing | One on it |
 | Brk 5 | `in_two_lists` | More than one owner edge, a repeated membership in one order, or two memberships in the same exclusive role | The thing |
 | Brk 6 | `other_docket` | Two things tied across dockets where Str 4 or Txt 7 forbids | Both |
-| Brk 7 | `name_twice` | Two names that must differ and do not | Both things |
+| Brk 7 | `name_twice` | A name repeats within its kind | All row occurrences, lowest first |
 | Brk 7 | `name_not_allowed` | A name or label with a character forbidden anywhere or at that end under Obj 6 or Obj 12 | The thing |
 | Brk 7 | `label_twice` | Two pieces of extension data with one label on one thing | The thing |
-| Brk 7 | `bytes_already_held` | Two distinct asset identities have the same fingerprint (Fig 1, ruled 2026-12-11) | Both asset identities, lower first |
+| Brk 7 | `bytes_already_held` | Distinct assets share a fingerprint (Fig 1) | All distinct asset identities, lowest first |
 | Brk 8 | `no_paragraph` | A text with no paragraph | Its keeper |
 | Brk 8 | `character_not_allowed` | A character that text may not hold | The thing |
 | Brk 8 | `mark_not_allowed` | Two marks of one kind on an item; one Fmt 3 refuses | The paragraph |
@@ -2271,10 +2294,9 @@ either order is allowed). Each finding with the same name and tuple occurs once.
 - *Which of two things comes first.* Where the last column says "both" and gives no order, the
   thing with the lower identity is named first.
 - *Shared asset bytes (ruled 2026-12-11).* Multiple imported references, sources or working
-  formats may use one asset. If two distinct asset rows claim the same fingerprint, reject
-  the candidate and retain the last valid document under decision 39. Report each distinct
-  pair in the ordinary findings order. The Fig 1 refusal on insertion names the existing
-  asset. The saved-state finding carries both identities.
+  formats may use one asset. If distinct asset identities claim the same fingerprint, reject
+  the candidate and retain the last valid document under decision 39. Report one group as
+  specified above. The Fig 1 refusal on insertion still names the existing asset.
 - **What cannot be stored, and so has no row.** A text pointer that holds two objects: a
   pointer names one. A frame whose own note of what it shows disagrees with a list: it keeps
   no such note (Txt 7). Marks out of normal form: there is none (Gen 12).
@@ -2410,7 +2432,7 @@ every name has one sentence, that none is empty, and that no two are alike.
 | `points_to_nothing` | Something names a thing that is not there. |
 | `points_to_wrong_kind` | Something names a thing of the wrong kind. |
 | `in_two_lists` | A thing has more than one holder, or belongs to the same exclusive list role twice. |
-| `name_twice` | Two things have one name. |
+| `name_twice` | More than one entry has this name. |
 | `label_twice` | One thing has two pieces of package data with the same label. |
 | `no_paragraph` | A text has no paragraph. |
 | `mark_not_allowed` | A run of text has a format mark it cannot have. |

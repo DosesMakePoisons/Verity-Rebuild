@@ -57,10 +57,8 @@ fn equal_names_compare_row_occurrences_within_their_kind() -> Result<(), String>
     let repeated = vec![
         finding(Broken::IdentityTwice, &[id(3)?]),
         finding(Broken::IdentityTwice, &[id(4)?]),
-        finding(Broken::NameTwice, &[id(1)?, id(4)?]),
-        finding(Broken::NameTwice, &[id(2)?, id(3)?]),
-        finding(Broken::NameTwice, &[id(3)?, id(3)?]),
-        finding(Broken::NameTwice, &[id(4)?, id(4)?]),
+        finding(Broken::NameTwice, &[id(1)?, id(4)?, id(4)?]),
+        finding(Broken::NameTwice, &[id(2)?, id(3)?, id(3)?, id(3)?]),
         finding(Broken::BasisNotAllowed, &[id(3)?]),
     ];
     for _ in 0..saved.rows.len() {
