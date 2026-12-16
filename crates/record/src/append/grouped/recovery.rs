@@ -247,3 +247,45 @@ pub(super) fn check_no_room(path: &Path) -> Result<(), String> {
     assert_eq!(ok(fs::read(path))?, bytes);
     Ok(())
 }
+
+/// A failed rollback can leave the prior length with different opening evidence.
+struct ChangedHeader;
+
+impl Disk for ChangedHeader {
+    fn finish(&mut self, _: &fs::File) -> io::Result<()> {
+        Err(io::Error::other("interrupted sync"))
+    }
+
+    fn truncate(&mut self, mut file: &fs::File, start: u64) -> io::Result<()> {
+        use io::Seek as _;
+        file.set_len(start)?;
+        file.rewind()?;
+        file.write_all(&[0])
+    }
+}
+
+#[test]
+fn same_length_and_prior_seal_do_not_hide_a_changed_report() -> Result<(), String> {
+    let folder = Folder::new("recovery-warning");
+    let path = folder.path();
+    let prior = first_save(&path)?;
+    let project = ok(open_file(&path))?.project;
+    let (report, edit) = review(&path, "Tea")?;
+    let basis = EditBasis {
+        project,
+        report: &report,
+    };
+    let failure = append_checked(&mut ChangedHeader, &path, Request::Group(edit), Some(basis))
+        .err()
+        .ok_or("expected uncertainty")?;
+    assert_eq!(failure.refusal.name, "write_outcome_unknown");
+    assert!(matches!(
+        failure.recovery.as_deref(),
+        Some(Recovery::UnverifiedTail)
+    ));
+    let fresh = ok(open_file(&path))?;
+    assert_eq!(fresh.report.captured_len, report.captured_len);
+    assert_eq!(fresh.report.state_at, Some(prior));
+    assert!(fresh.report.word_needed());
+    Ok(())
+}

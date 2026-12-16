@@ -60,3 +60,10 @@ proposed change fits and passes replay. Cancellation, invalid commands
 and checkpoint refusals skip that serialization. Verify the exact
 ordered sources of the second change, including a page created by
 the first group.
+
+## S6 | Recheck the prior report
+
+A failed rollback restores the original length but damages the header
+in this test. The applied seal still agrees. Recovery must report an
+unverified tail and preserve the new warning. Matching a length and
+a seal alone cannot establish a clean prior opening.
