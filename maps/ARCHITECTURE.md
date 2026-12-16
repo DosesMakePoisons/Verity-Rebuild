@@ -32,4 +32,5 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | verity-shapes | verity-numbers | nothing |
 | verity-stand-in | verity-numbers, verity-document, verity-text-seam | nothing |
 | verity-text-seam | verity-numbers, verity-document | nothing |
+| verity-window | verity-door | verity-stand-in |
 | xtask | nothing | nothing |

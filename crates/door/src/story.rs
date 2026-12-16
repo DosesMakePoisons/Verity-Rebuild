@@ -6,13 +6,16 @@ pub use selection::{Placement, Selection, Span};
 
 use crate::{Capture, ReadError, Replay, Revision};
 use std::{num::NonZeroU8, sync::Arc};
+use verity_document::BaseStyle;
+/// Native page and docket names for story hosts.
+/// Used by: drawing callers.
+pub use verity_document::Identity;
 /// The same commands and facts used by Document. No conversion through a wire format.
 /// Used by: native and headless story clients.
 pub use verity_document::story::{
     Action, Attachment, Error as TextError, Overrides, Paragraph, Position, Role,
 };
 use verity_document::story::{Draft, Session};
-use verity_document::{BaseStyle, Identity};
 
 /// Failed evidence checks or a typed Document refusal.
 /// Used by: story clients.

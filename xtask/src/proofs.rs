@@ -1,4 +1,4 @@
-//! The Deep gate's repetition cases (X10) and strict-double cases (X11).
+//! The Deep gate's repetition cases (X10) and strict-double cases (X11), plus processor drawing (F8).
 //! Each package and profile runs separately so one cannot cover for an empty run.
 //!
 //! Used by: `gate.rs` and the gate cases.
@@ -36,6 +36,11 @@ pub const PROOFS: &[Proof] = &[
     Proof {
         package: "verity-placement",
         prefix: X10,
+        profile: &[],
+    },
+    Proof {
+        package: "verity-window",
+        prefix: "long_proof_f8_",
         profile: &[],
     },
     Proof {

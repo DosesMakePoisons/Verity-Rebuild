@@ -46,6 +46,7 @@ fn slot(
         match available(flow, source, request, byte)? {
             Some(band) => {
                 return Ok(Some(Slot {
+                    top: request.top,
                     room: cursor.room,
                     baseline,
                     band,

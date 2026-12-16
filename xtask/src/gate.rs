@@ -181,7 +181,7 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
         let step = faults::plant_faults(root);
         say_step(&step);
         results.push(step);
-        report::say("deep: X13, X14, X15 and F8 are pending");
+        report::say("deep: X13, X14 and X15 are pending. F8 covers stand-in drawing only");
     }
     failures.extend(step_failures(&results));
     let seconds = started.elapsed().as_secs();

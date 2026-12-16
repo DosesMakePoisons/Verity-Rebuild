@@ -158,6 +158,7 @@ fn deep_proof_commands() {
         "verity-door long_proof_x10_",
         "verity-shapes long_proof_x10_",
         "verity-placement long_proof_x10_",
+        "verity-window long_proof_f8_",
         "verity-stand-in long_proof_x10_",
         "verity-shapes long_proof_x11_",
         "verity-shapes --release long_proof_x11_",
@@ -181,7 +182,9 @@ fn deep_proof_results() {
     let mut failures = Vec::new();
     for proof in xtask::proofs::PROOFS {
         let args = proof.args();
-        let prefix = if args.contains(&"long_proof_x10_") {
+        let prefix = if args.contains(&"long_proof_f8_") {
+            "long_proof_f8_"
+        } else if args.contains(&"long_proof_x10_") {
             "long_proof_x10_"
         } else {
             "long_proof_x11_"

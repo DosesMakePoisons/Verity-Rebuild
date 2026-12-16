@@ -92,6 +92,8 @@ pub struct Run {
 /// Used by: downstream placement and proof cases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slot {
+    /// Top of the checked strip in room coordinates.
+    pub top: Length,
     /// Index of this occurrence in the supplied room list.
     pub room: usize,
     /// Baseline from the top of the room.

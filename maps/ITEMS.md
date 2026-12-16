@@ -351,6 +351,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/door/src/story.rs
 
 - `pub use selection::{Placement, Selection, Span}`
+- `pub use verity_document::Identity`
 - `pub use verity_document::story::{`
 - `pub enum Error`
 - `pub struct Stamp`
@@ -859,6 +860,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Line`
 - `pub struct Gap`
 - `pub fn gap`
+
+## crates/window/src/lib.rs
+
+- `pub use raster::Image`
+- `pub struct Camera`
+- `pub struct Marks`
+- `pub enum Error`
+- `pub fn draw`
+
+## crates/window/src/raster.rs
+
+- `pub struct Image`
+- `pub fn rows`
 
 ## xtask/src/budget.rs
 
