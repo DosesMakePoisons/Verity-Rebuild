@@ -106,7 +106,7 @@ fn pass_through_record_refusals_without_losing_the_current_report() -> Check {
 }
 
 #[test]
-fn unsupported_shapes_and_repeat_appends_remain_preview_only() -> Check {
+fn unsupported_shapes_and_repeat_title_appends_remain_preview_only() -> Check {
     let path = fixture("applied");
     let empty = title_group(1)?.finish();
     assert!(matches!(
@@ -179,7 +179,7 @@ fn grouped_cancellation_and_unsupported_openings_do_not_publish() -> Check {
         assert!(error.attempted.is_none());
     }
     assert_eq!(ok(std::fs::read(&path))?, bytes);
-    let next = fixture("applied");
+    let next = fixture("shared");
     let (book, base) = open(&next)?;
     let group = ok(book.group(ok(book.decision(base))?))?;
     let preview = ok(group.apply(Edit::SetTitle("Third".into())))?.finish();

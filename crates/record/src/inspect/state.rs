@@ -72,6 +72,19 @@ impl Replay {
         let Some(next) = self.journal.apply(entry, first, document)? else {
             return Ok(Outcome::Unsupported);
         };
+        // Only successful changes reach here. Reconstruct record 2 once, while
+        // the original rows are still available. Never bridge intervening parts.
+        let interval = if entry.head.number == 3 {
+            crate::write::ordinary_start(document, entry.record.project, self.time, first)
+                .filter(|(start, _)| Some(start.head) == self.journal.starting_snapshot)
+                .map(|(start, size)| (start.byte_len, crate::append::interval(size)))
+        } else {
+            self.journal.interval
+        };
+        let (offset, len) = entry.extent;
+        self.journal.interval = interval
+            .filter(|(end, _)| *end == offset)
+            .map(|(_, left)| (offset.saturating_add(len), left.saturating_sub(len)));
         self.document = Some(next);
         Ok(Outcome::Applied)
     }

@@ -16,7 +16,7 @@ use crate::{
 use crate::{PublicationCheck, RecordRefusal, Recovery};
 use staging::Temporary;
 use std::{io, path::Path};
-use verity_document::{Document, ProjectStart};
+use verity_document::{Document, Identity, Own, ProjectStart};
 
 /// Published initial save.
 /// Used by: `write::create_on`, `write::recovery`.
@@ -347,4 +347,34 @@ pub(crate) fn initial_evidence(
         .checked_sub(start)?
         .checked_sub(to_count(crate::wire::PART_OVERHEAD))?;
     Some((created, size))
+}
+
+/// Reconstruct the original before any changes can replace its rows.
+/// Used by: first admission and replay of the first change.
+pub(crate) fn ordinary_start(
+    document: &Document,
+    project_id: crate::types::ProjectId,
+    time: Option<i64>,
+    first: &crate::Actor,
+) -> Option<(crate::Created, u64)> {
+    let row = |id| document.row(id).map(|row| &row.own);
+    let (Some(Own::Project(project)), Some(Own::Docket(docket)), Some(Own::Style(style))) = (
+        row(Identity::PROJECT),
+        row(Identity::STARTING_DOCKET),
+        row(Identity::BASE_STYLE),
+    ) else {
+        return None;
+    };
+
+    let created = Document::new(ProjectStart {
+        project: project.clone(),
+        docket: docket.clone(),
+        style: style.clone(),
+    })
+    .ok()?;
+    // Three successful lookups alone cannot rule out extra rows or a spent identity.
+    if &created != document {
+        return None;
+    }
+    crate::write::initial_evidence(project_id, time, first, &created)
 }

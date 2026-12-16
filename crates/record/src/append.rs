@@ -1,4 +1,4 @@
-//! Admission for one locked append from an ordinary first save.
+//! Admission for a locked append to a checked ordinary history.
 //! Used by: `append_title` callers in `tests/cases/title_append.rs`.
 mod grouped;
 pub(crate) mod trial;
@@ -12,12 +12,19 @@ use crate::{
     SourceName, TitleEdit, append_io, append_wire,
 };
 use std::{collections::BTreeSet, fs::File, path::Path};
-use verity_document::{Change, Direction, Document, Identity, Outcome, Own, ProjectStart, Write};
+use verity_document::{Change, Direction, Document, Identity, Outcome, Write};
 
 const MAX_RECORD_BYTES: u64 = 1_073_741_824;
 // Rec 8 reserves a target whole and a possible time for undo or redo.
 const UNDO_RESERVE: u64 = 17;
 const MIN_SNAPSHOT_INTERVAL_BYTES: u64 = 65_536;
+
+/// Snp 4 counts the complete snapshot part, including its frame.
+/// Used by: grouped admission and replay.
+pub(crate) fn interval(size: u64) -> u64 {
+    let part = size.saturating_add(crate::wire::to_count(crate::wire::PART_OVERHEAD));
+    MIN_SNAPSHOT_INTERVAL_BYTES.max(part.saturating_mul(2))
+}
 
 /// Keep the open handle with the writer and move the checked revision and its evidence into a
 /// state that can outlive the lock.
@@ -41,29 +48,11 @@ pub(crate) fn split(inspection: Inspection) -> (File, Box<CheckedState>) {
 /// The reconstructed seal and extent authenticate both starting records and exclude extra parts.
 /// Used by: `find_unsupported_start`.
 fn ordinary_snapshot_bytes(state: &CheckedState) -> Option<u64> {
-    let row = |id| state.document.row(id).map(|row| &row.own);
-    let (Some(Own::Project(project)), Some(Own::Docket(docket)), Some(Own::Style(style))) = (
-        row(Identity::PROJECT),
-        row(Identity::STARTING_DOCKET),
-        row(Identity::BASE_STYLE),
-    ) else {
-        return None;
-    };
     let [first] = state.roll.as_slice() else {
         return None;
     };
-    let created = Document::new(ProjectStart {
-        project: project.clone(),
-        docket: docket.clone(),
-        style: style.clone(),
-    })
-    .ok()?;
-    // Three successful lookups alone cannot rule out extra rows or a spent identity.
-    if created != state.document {
-        return None;
-    }
     let (expected, size) =
-        crate::write::initial_evidence(state.project, state.snapshot_time, first, &created)?;
+        crate::write::ordinary_start(&state.document, state.project, state.snapshot_time, first)?;
     (state.report.last_joined == Some(expected.head)
         && expected.head == state.starting_snapshot
         && state.report.verified_end == expected.byte_len
@@ -213,7 +202,7 @@ impl Request {
 /// also binds the project and opening evidence. The writer still holds its lock.
 /// Used by: both the read-only trial and the actual append.
 fn admit(
-    state: &CheckedState,
+    (state, remaining): (&CheckedState, Option<u64>),
     edit: Request,
     basis: Option<trial::EditBasis<'_>>,
     observe: impl FnMut(&[Write], &[Identity]),
@@ -225,7 +214,7 @@ fn admit(
     }
     match edit {
         Request::Title(edit) => judge(state, edit),
-        Request::Group(edit) => grouped::judge(state, edit, observe),
+        Request::Group(edit) => grouped::judge(state, edit, remaining, observe),
     }
 }
 
@@ -349,9 +338,11 @@ fn locked<'a>(
     basis: Option<trial::EditBasis<'_>>,
 ) -> Result<Locked<'a>, RecordError> {
     let file = disk.lock(path)?;
-    let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
+    let view = crate::inspect::inspect_handle(disk, file)?;
+    let remaining = view.remaining;
+    let (file, state) = split(view);
     let head = edit.expected();
-    let judgment = match admit(&state, edit, basis, |_, _| {}) {
+    let judgment = match admit((&state, remaining), edit, basis, |_, _| {}) {
         Ok(decision) => decision,
         Err((name, cause)) => return Err(RecordError::checked(name, cause, state)),
     };

@@ -126,8 +126,10 @@ impl EditBasis<'_> {
         edit: Request,
         observe: impl FnMut(&[Write], &[Identity]),
     ) -> Result<EditTrial, RecordError> {
-        let (_, state) = split(open_file(path)?);
-        let outcome = match admit(&state, edit, Some(self), observe) {
+        let view = open_file(path)?;
+        let remaining = view.remaining;
+        let (_, state) = split(view);
+        let outcome = match admit((&state, remaining), edit, Some(self), observe) {
             Ok(Judgment::Nothing) => TrialOutcome::NothingToAdd,
             Ok(Judgment::Inspect(reason)) => TrialOutcome::InspectionOnly(reason),
             Ok(Judgment::Append { writes, .. }) => TrialOutcome::Ready(writes),

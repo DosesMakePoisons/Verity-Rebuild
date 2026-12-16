@@ -57,29 +57,39 @@ pub(crate) fn change(
         .into_iter()
         .map(|(label, bytes)| Group(vec![Text(label), Bytes(bytes)]))
         .collect();
-    Some(body(state, (actor, time), (given, names), vec![saved]))
+    body(state, (actor, time), (given, names), vec![saved])
 }
 
-/// Frame the first change at the authenticated starting snapshot.
+/// Use the same checked number in the encoded record and the returned seal.
+/// Used by: body and `append_io::commit`.
+pub(crate) fn next_number(state: &CheckedState) -> Option<u64> {
+    let number = state.report.state_at?.number.checked_add(1)?;
+    i64::try_from(number)
+        .ok()
+        .filter(|n| *n <= crate::types::MAX_NUMBER)?;
+    Some(number)
+}
+
+/// Frame the change against the last applied seal.
 /// Used by: title and grouped admission.
 pub(crate) fn body(
     state: &CheckedState,
     (actor, time): (u64, Option<i64>),
     (given, names): (Vec<FieldValue>, Vec<SourceName>),
     saved: Vec<FieldValue>,
-) -> FieldValue {
-    Group(vec![
+) -> Option<FieldValue> {
+    Some(Group(vec![
         Whole(1),
         Bytes(state.project.to_vec()),
-        Whole(3),
-        Bytes(state.starting_snapshot.seal.to_vec()),
+        whole(next_number(state)?),
+        Bytes(state.report.state_at?.seal.to_vec()),
         Whole(i64::from(RecordKind::Change.saved_number())),
         whole(actor),
         time.map_or(Nothing, Whole),
         List(given),
         List(names.into_iter().map(encode_source).collect()),
         Group(vec![List(saved)]),
-    ])
+    ]))
 }
 
 /// The length of the very same field tree fed to `wire::encode`. Checked to avoid overflow on a large tree.

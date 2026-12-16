@@ -49,6 +49,7 @@ pub struct Inspection {
     /// First joined record outside replay coverage.
     /// Used by: `append::split`.
     pub unsupported: Option<crate::UnsupportedRecord>,
+    pub(crate) remaining: Option<u64>,
     pub(crate) file: File,
     assets: BTreeMap<Fingerprint, Vec<Part>>,
     asset_neighbors: assets::Neighbors,
@@ -102,7 +103,9 @@ fn finish(
     } else {
         Coverage::Prefix
     };
+    let remaining = journal.remaining(&evidence.report);
     let mut view = Inspection {
+        remaining,
         starting_snapshot: journal.starting_snapshot.ok_or_else(|| {
             RecordError::record(RecordRefusal::WorkingFault, InTheWay::None)
                 .reported(&evidence.report)

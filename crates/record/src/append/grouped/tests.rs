@@ -164,7 +164,7 @@ fn saved_forms_round_trip_all_four_shapes_and_reject_an_inconsistent_plan() -> R
     .ok_or("plan")?;
     let names = vec![SourceName::Thing(Identity::PROJECT)];
     let (body, writes) = ok(super::encoding::prepare(
-        &state,
+        (&state, 65_536),
         (1, Some(123)),
         names,
         group.writes,
@@ -192,7 +192,7 @@ fn a_single_title_has_exactly_the_existing_wire_form() -> Result<(), String> {
     .ok_or("title")?;
     let names = vec![SourceName::Thing(Identity::PROJECT)];
     let (body, writes) = ok(super::encoding::prepare(
-        &state,
+        (&state, 65_536),
         (1, None),
         names.clone(),
         group.writes,

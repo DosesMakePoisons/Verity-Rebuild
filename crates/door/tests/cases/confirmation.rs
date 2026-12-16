@@ -36,7 +36,7 @@ fn confirmation_only_offers_ready_edits() -> Check {
         ok(same.review_group(&path, 0, None))?,
         GroupReview::NothingToAdd
     ));
-    let other = fixture("applied");
+    let other = fixture("missing");
     let (book, base) = open(&other)?;
     let group = ok(book.group(ok(book.decision(base))?))?;
     let preview = ok(group.apply(Edit::SetTitle("Next".into())))?.finish();
@@ -155,5 +155,43 @@ fn confirmation_rechecks_the_report_even_when_the_seal_is_unchanged() -> Check {
     assert_ne!(Some(report), preview.report());
     assert!(error.attempted.is_none());
     assert_eq!(ok(std::fs::read(&copy.0))?, bytes);
+    Ok(())
+}
+
+#[test]
+fn repeated_reviews_bind_each_reopened_revision() -> Check {
+    use verity_record::{AppendOutcome, open_file};
+    let copy = CopyOfAtlas::new("repeat")?;
+    for (number, title) in [(3, "Lunch"), (4, "Dinner"), (5, "Dessert")] {
+        let (book, base) = open(&copy.0)?;
+        let group = ok(book.group(ok(book.decision(base))?))?;
+        let preview = ok(group.apply(Edit::SetTitle(title.into())))?.finish();
+        let review = || preview.review_group(&copy.0, 1, Some(712));
+        let GroupReview::Ready(first) = ok(review())? else {
+            return Err("first review".into());
+        };
+        let GroupReview::Ready(stale) = ok(review())? else {
+            return Err("second review".into());
+        };
+        let AppendOutcome::Accepted {
+            change, byte_len, ..
+        } = ok(first.confirm())?
+        else {
+            return Err("save".into());
+        };
+        assert_eq!(change.number, number);
+        let saved = ok(std::fs::read(&copy.0))?;
+        let view = ok(open_file(&copy.0))?;
+        assert_eq!(view.report.state_at, Some(change));
+        assert_eq!(view.report.verified_end, byte_len);
+        let last = view.last_change.ok_or("title")?;
+        assert_eq!((last.head, last.actor, last.time), (change, 1, Some(712)));
+        let Err(GroupTrialError::Record(error)) = stale.confirm() else {
+            return Err("accepted stale review".into());
+        };
+        assert_eq!(error.refusal.name, "changed_elsewhere");
+        assert!(error.attempted.is_none());
+        assert_eq!(ok(std::fs::read(&copy.0))?, saved);
+    }
     Ok(())
 }

@@ -80,13 +80,7 @@ fn one_group_one_record_reopens_and_reverses_with_spent_numbers() -> Result<(), 
         report: &opening.report,
     };
     let commands = menu();
-    let mut expected = opening.document.clone();
-    for command in commands.iter().cloned() {
-        let Outcome::Done(next, _, _) = expected.apply(command).expect("document") else {
-            return Err("expected change".into());
-        };
-        expected = next;
-    }
+    let expected = apply_commands(opening.document.clone(), &commands)?;
     let edit = request(commands);
     let trial = basis.trial_group(&path, edit.clone()).expect("trial");
     assert_eq!(fs::read(&path).expect("still original"), ATLAS);
@@ -273,10 +267,7 @@ fn reopened_group_in_another_process() {
         report: &view.report,
     };
     let trial = basis.trial_group(path, edit).expect("trial");
-    assert_eq!(
-        trial.outcome,
-        TrialOutcome::InspectionOnly(NotYetBuilt::StartingFileRequired)
-    );
+    assert!(matches!(trial.outcome, TrialOutcome::Ready(_)));
 }
 
 #[test]
@@ -308,4 +299,82 @@ fn menu_save_survives_process_boundary() {
         "{child:?}"
     );
     assert_eq!(fs::read(path).expect("no writes"), before);
+}
+
+/// Rec 4. Decode the stored metadata independently of the append reply.
+#[test]
+fn second_group_keeps_the_menu_and_uses_the_next_identity() -> Result<(), String> {
+    use crate::{grammar, snapshot, wire};
+    let folder = Folder::new("second-menu");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("base");
+    let mut offset = wire::to_count(ATLAS.len());
+    for (number, commands) in [
+        (3, menu()),
+        (4, vec![page(1, 0), Change::SetTitle("Tea".into())]),
+    ] {
+        let before = open_file(&path).expect("prior");
+        let prior = before.report.state_at.expect("head");
+        let expected = apply_commands(before.document.clone(), &commands)?;
+        let mut edit = request(commands);
+        edit.expected = prior;
+        edit.time = Some(number);
+        let basis = EditBasis {
+            project: before.project,
+            report: &before.report,
+        };
+        let AppendOutcome::Accepted {
+            change, byte_len, ..
+        } = basis.append_group(&path, edit).expect("append")
+        else {
+            return Err("expected append".into());
+        };
+        let after = open_file(&path).expect("again");
+        assert_eq!(after.document, expected);
+        assert_eq!(after.report.state_at, Some(change));
+        assert_eq!(after.report.last_joined, Some(change));
+        assert_eq!(after.report.verified_end, byte_len);
+        assert_eq!(after.report.captured_len, byte_len);
+        assert!(after.report.findings.is_empty());
+        let mut file = fs::File::open(&path).expect("read bytes");
+        let part = wire::part_at(&mut file, offset, byte_len)
+            .expect("frame")
+            .expect("part");
+        assert_eq!(part.end, byte_len);
+        assert_eq!(part.seal, change.seal);
+        let bytes = wire::read_body(&mut file, part).expect("body");
+        let fields = wire::decode(&bytes).expect("fields").expect("complete");
+        let record = snapshot::parse_record(&fields, grammar::has_write_shapes).expect("record");
+        assert_eq!(record.number, change.number);
+        assert_eq!(record.number, u64::try_from(number).expect("number"));
+        assert_eq!(record.previous, prior.seal);
+        assert_eq!(record.maker, 1);
+        assert_eq!(record.time, Some(number));
+        let names: Vec<_> = record
+            .worked
+            .iter()
+            .map(grammar::parse_source_name)
+            .collect();
+        assert!(names.contains(&Some((0, None))));
+        if number == 4 {
+            assert_eq!(after.document.snapshot().counter, 10);
+            assert_eq!(after.document.pages().next(), Some(id(10)));
+            assert!(after.document.row(id(6)).is_none());
+        }
+        offset = byte_len;
+    }
+    Ok(())
+}
+
+fn apply_commands(
+    mut document: verity_document::Document,
+    commands: &[Change],
+) -> Result<verity_document::Document, String> {
+    for command in commands.iter().cloned() {
+        let Outcome::Done(next, _, _) = document.apply(command).expect("command") else {
+            return Err("expected a change".into());
+        };
+        document = next;
+    }
+    Ok(document)
 }

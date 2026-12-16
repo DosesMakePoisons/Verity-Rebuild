@@ -47,13 +47,14 @@ fn encode(write: &Write) -> Result<FieldValue, Issue> {
 /// limit keep counting one entry at a time for the larger record limit.
 /// Used by: grouped admission.
 pub(super) fn prepare(
-    state: &CheckedState,
+    (state, remaining): (&CheckedState, u64),
     author: (u64, Option<i64>),
     names: Vec<SourceName>,
     steps: Vec<super::normal::Step>,
 ) -> Result<Option<(FieldValue, Vec<Write>)>, Issue> {
-    use super::super::{MIN_SNAPSHOT_INTERVAL_BYTES, change_size};
-    let frame = append_wire::body(state, author, (Vec::new(), names.clone()), Vec::new());
+    use super::super::change_size;
+    let frame =
+        append_wire::body(state, author, (Vec::new(), names.clone()), Vec::new()).ok_or(WORKING)?;
     let mut bytes = append_wire::encoded_size(&frame);
     let overhead = crate::wire::to_count(crate::wire::PART_OVERHEAD);
     let mut kept = Some((Vec::new(), Vec::new()));
@@ -61,24 +62,21 @@ pub(super) fn prepare(
         let write = step.expand();
         let item = encode(&write)?;
         bytes = bytes.and_then(|n| n.checked_add(append_wire::encoded_size(&item)?));
-        if change_size(bytes)?.checked_add(overhead).ok_or(WORKING)? >= MIN_SNAPSHOT_INTERVAL_BYTES
-        {
+        if change_size(bytes)?.checked_add(overhead).ok_or(WORKING)? >= remaining {
             kept = None;
         } else if let Some((writes, saved)) = &mut kept {
             writes.push(write);
             saved.push(item);
         }
     }
-    Ok(kept.map(|(writes, saved)| {
-        (
-            append_wire::body(state, author, (Vec::new(), names), saved),
-            writes,
-        )
-    }))
+    let Some((writes, saved)) = kept else {
+        return Ok(None);
+    };
+    let body = append_wire::body(state, author, (Vec::new(), names), saved).ok_or(WORKING)?;
+    Ok(Some((body, writes)))
 }
 
-/// Use the reader's checks before publication. At this entry point the original
-/// is the ordinary first save. Undo must restore its rows but retain spent IDs.
+/// Use the reader's checks before publication. Undo must restore its rows but retain spent IDs.
 /// Used by: grouped admission.
 pub(super) fn verify(
     before: &Document,

@@ -30,7 +30,7 @@ pub struct TitleEdit {
     /// Used by: `append::judge`.
     pub given: Vec<(String, Vec<u8>)>,
 }
-/// Trusted commands resolved in execution order, on one reviewed first save.
+/// Trusted commands resolved in execution order, on one reviewed revision.
 /// Used by: native callers preparing a grouped trial or append.
 #[derive(Clone, Debug)]
 pub struct GroupEdit {
@@ -66,7 +66,7 @@ pub enum SourceName {
 pub enum NotYetBuilt {
     /// Registering assets requires separate verified payload handling.
     AssetRegistration,
-    /// Only the unmodified initial save is writable.
+    /// The writer could not prove an ordinary start and supported history.
     /// Used by: `append::find_unsupported_start`.
     StartingFileRequired,
     /// Replay stopped at a physically joined operation.

@@ -51,6 +51,8 @@ pub struct UnsupportedRecord {
 #[derive(Default)]
 pub(crate) struct Progress {
     pub(crate) starting_snapshot: Option<SealedRecord>,
+    // End of contiguous changes and bytes remaining before a checkpoint.
+    pub(crate) interval: Option<(u64, u64)>,
     pub(crate) can_replay: bool,
     pub(crate) changes: History,
     pub(crate) last_change: Option<AppliedTitle>,
@@ -167,6 +169,19 @@ pub(crate) fn replay_issue(error: ReplayError) -> Issue {
 }
 
 impl Progress {
+    /// Exclude physical gaps, partial replay, warnings and any asset history.
+    /// Used by: inspection before handing the opening to grouped admission.
+    pub(crate) fn remaining(&self, report: &crate::Report) -> Option<u64> {
+        let (end, left) = self.interval?;
+        (end == report.captured_len
+            && end == report.verified_end
+            && report.last_joined == report.state_at
+            && report.first_unapplied.is_none()
+            && report.findings.is_empty()
+            && self.changes.asset_ids().next().is_none())
+        .then_some(left)
+    }
+
     /// Check the maker when replay is enabled. Return the new revision on success or retain the
     /// first unsupported record and return no revision. A rejected change carries its reason
     /// instead.

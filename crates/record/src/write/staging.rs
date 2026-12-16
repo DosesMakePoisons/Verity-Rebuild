@@ -85,7 +85,7 @@ fn a_denied_lookup_reports_a_possible_leftover() {
 
 #[cfg(target_os = "linux")]
 impl Temporary {
-    /// O_TMPFILE gives the attempt an inode with no name another writer can replace.
+    /// `O_TMPFILE` gives the attempt an inode with no name another writer can replace.
     /// Used by: `Disk::stage`.
     pub(crate) fn new(target: &Path) -> io::Result<Self> {
         use rustix::fs::{Mode, OFlags, openat};

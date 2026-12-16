@@ -13,3 +13,20 @@ A physically joined unsupported operation still stops replay. Damage
 can leave a usable prefix but requires the author's decision. A complete
 opening alone cannot prove an ordinary starting file or rule out extra
 parts between changes.
+
+## S2 | Repeat through the existing grouped operation
+
+On the first successfully replayed change, reconstruct the initial
+seal and length while the original rows are available. Each applied
+change must start at the previous end. Retain two counts, the end and
+the bytes left until a checkpoint. A final gap, an unsupported record,
+an incomplete replay, any finding or any asset history rules out this
+route. The ordinary initial check remains in force for new files.
+The narrower title-only operation still requires the starting file.
+
+Both the read-only trial and the locked writer derive their evidence
+from a fresh opening. The next change names the actual predecessor.
+Each reachable boundary is checked for a timed snapshot. The on-disk
+form and public interface are unchanged. Reading a changed file pays
+one additional reconstruction of its original three rows. Admission
+also sizes the current snapshot. No earlier document copies are kept.

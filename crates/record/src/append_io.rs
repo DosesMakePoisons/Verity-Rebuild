@@ -312,7 +312,7 @@ fn report_uncertain_append(
     failure
 }
 
-/// Recheck the locked file's length before appending record 3. Return its head only after the
+/// Recheck the locked file's length before appending the next record. Return its head only after the
 /// write finishes. On failure, try to undo just this attempt and report fresh evidence if
 /// rollback fails.
 /// Used by: `append::append_on`.
@@ -329,8 +329,11 @@ pub(crate) fn commit(
     storage: &mut impl Disk,
 ) -> Result<AppendOutcome, RecordError> {
     let mut bytes = Vec::new();
+    let Some(number) = crate::append_wire::next_number(&state) else {
+        return Err(RecordError::checked(WORKING.0, WORKING.1, state));
+    };
     let head = SealedRecord {
-        number: 3,
+        number,
         seal: crate::wire::append_part(&mut bytes, crate::wire::PartKind::Record, body),
     };
     let start = state.report.captured_len;

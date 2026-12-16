@@ -60,17 +60,30 @@ fn plan(
     }))
 }
 
-/// Admit a first grouped change only when its exact effects pass the existing reader.
+/// Admit a grouped change only when its exact effects pass the existing reader.
 /// Used by: locked append and read-only trial.
 pub(super) fn judge(
     state: &crate::CheckedState,
     edit: crate::GroupEdit,
+    remaining: Option<u64>,
     observe: impl FnMut(&[Write], &[Identity]),
 ) -> Result<super::Judgment, Issue> {
     use super::{Judgment, NotYetBuilt, append_wire};
-    let original = match super::find_unsupported_start(state) {
-        Ok(size) => size,
-        Err(limit) => return Ok(Judgment::Inspect(limit)),
+    let original = if remaining.is_some() {
+        let actor = state.roll.first().ok_or(super::WORKING)?;
+        let (_, size) = crate::write::initial_evidence(
+            state.project,
+            state.snapshot_time,
+            actor,
+            &state.document,
+        )
+        .ok_or(super::WORKING)?;
+        Some(size)
+    } else {
+        match super::find_unsupported_start(state) {
+            Ok(size) => size,
+            Err(limit) => return Ok(Judgment::Inspect(limit)),
+        }
     };
     let Some(Plan {
         next,
@@ -89,13 +102,20 @@ pub(super) fn judge(
     {
         return Ok(Judgment::Inspect(NotYetBuilt::AssetRegistration));
     }
-    let Some((body, writes)) = encoding::prepare(state, (edit.actor, edit.time), names, writes)?
+    let Some((body, writes)) = encoding::prepare(
+        (
+            state,
+            remaining.unwrap_or_else(|| super::interval(original)),
+        ),
+        (edit.actor, edit.time),
+        names,
+        writes,
+    )?
     else {
         return Ok(Judgment::Inspect(NotYetBuilt::CheckpointOutsidePilot));
     };
     encoding::verify(&state.document, &next, &writes, &body)?;
-    // The pilot starts at the ordinary three-row snapshot. Count a time even
-    // when the actual change is untimed, as for the previous reachable state.
+    // Count a time on both reachable snapshots, including untimed changes.
     let actor = state.roll.first().ok_or(super::WORKING)?;
     let size =
         crate::write::initial_evidence(state.project, Some(0), actor, &next).map(|(_, size)| size);
