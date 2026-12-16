@@ -124,6 +124,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum GroupReview<'a>`
 - `pub struct ReviewedGroup<'a>`
 - `pub fn review_group`
+- `pub fn confirm`
 - `pub fn preview`
 - `pub fn destination`
 - `pub fn attribution`

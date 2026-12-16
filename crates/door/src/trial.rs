@@ -108,6 +108,8 @@ pub enum GroupTrialError {
     Record(Box<RecordError>),
     /// First one-based difference in raw member writes or reads.
     DifferentMember(usize),
+    /// The locked judgment no longer matches the effects presented for approval.
+    DifferentEffects,
 }
 
 impl Preview {
@@ -126,6 +128,25 @@ impl Preview {
         time: Option<i64>,
     ) -> Result<EditTrial, GroupTrialError> {
         use GroupTrialError as Error;
+        let (basis, edit) = self.group_request(actor, time)?;
+        let mut check = Comparison::default();
+        let trial = basis
+            .trial_group_with(path, edit, |writes, reads| {
+                check.observe(self.members(), writes, reads);
+            })
+            .map_err(|error| Error::Record(Box::new(error)))?;
+        check.finish(self.members(), &trial.outcome)?;
+        Ok(trial)
+    }
+
+    /// Derive the same request from the immutable preview at both checks.
+    /// Used by: group trial and confirmation.
+    pub(super) fn group_request(
+        &self,
+        actor: u64,
+        time: Option<i64>,
+    ) -> Result<(EditBasis<'_>, GroupEdit), GroupTrialError> {
+        use GroupTrialError as Error;
         let Opening::Saved(decision, report) = &self.opening else {
             return Err(Error::Unsaved);
         };
@@ -141,14 +162,7 @@ impl Preview {
             worked_from: project_sources(self.inputs()).map_err(Error::UnsupportedInput)?,
             commands: self.members().iter().map(|m| m.command().clone()).collect(),
         };
-        let mut check = Comparison::default();
-        let trial = basis
-            .trial_group_with(path, edit, |writes, reads| {
-                check.observe(self.members(), writes, reads);
-            })
-            .map_err(|error| Error::Record(Box::new(error)))?;
-        check.finish(self.members(), &trial.outcome)?;
-        Ok(trial)
+        Ok((basis, edit))
     }
 }
 

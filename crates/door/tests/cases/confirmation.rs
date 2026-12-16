@@ -52,3 +52,86 @@ fn confirmation_only_offers_ready_edits() -> Check {
     ));
     Ok(())
 }
+
+struct CopyOfAtlas(std::path::PathBuf);
+
+impl CopyOfAtlas {
+    fn new(label: &str) -> Result<Self, String> {
+        use std::io::Write;
+        let path =
+            std::env::temp_dir().join(format!("verity-door-{}-{label}.bin", std::process::id()));
+        let bytes = ok(std::fs::read(files("atlas")))?;
+        let mut file = ok(std::fs::File::create_new(&path))?;
+        let copy = Self(path);
+        ok(file.write_all(&bytes))?;
+        Ok(copy)
+    }
+}
+
+impl Drop for CopyOfAtlas {
+    fn drop(&mut self) {
+        drop(std::fs::remove_file(&self.0));
+    }
+}
+
+#[test]
+fn confirmation_matches_direct_record_bytes_and_refuses_a_second_review() -> Check {
+    use verity_document::{Change, Identity};
+    use verity_record::{AppendOutcome, EditBasis, GroupEdit, SourceName, open_file};
+    let copy = CopyOfAtlas::new("saved")?;
+    let direct = CopyOfAtlas::new("direct")?;
+    let group = ok(title_group(1)?.apply(Edit::SetTitle("One".into())))?;
+    let group = ok(group.apply(Edit::SetTitle("Menu".into())))?;
+    let preview = ok(group.apply(Edit::SetAuthor("Grace".into())))?.finish();
+    let review = || match ok(preview.review_group(&copy.0, 1, Some(712)))? {
+        GroupReview::Ready(edit) => Ok(edit),
+        GroupReview::NothingToAdd | GroupReview::InspectionOnly(_) => {
+            Err(String::from("expected ready"))
+        }
+    };
+    let first = review()?;
+    let second = review()?;
+    let expected = first.writes().to_vec();
+    let AppendOutcome::Accepted {
+        writes,
+        change,
+        byte_len,
+        ..
+    } = ok(first.confirm())?
+    else {
+        return Err("expected save".into());
+    };
+    assert_eq!(writes, expected);
+    assert_eq!(change.number, 3);
+    let saved = ok(std::fs::read(&copy.0))?;
+    assert_eq!(byte_len, ok(u64::try_from(saved.len()))?);
+    assert_eq!(ok(open_file(&copy.0))?.report.state_at, Some(change));
+    let before = ok(open_file(&direct.0))?;
+    let basis = EditBasis {
+        project: before.project,
+        report: &before.report,
+    };
+    let edit = GroupEdit {
+        expected: before.report.state_at.ok_or("base")?,
+        actor: 1,
+        time: Some(712),
+        worked_from: vec![SourceName::Thing(Identity::PROJECT)],
+        commands: vec![
+            Change::SetTitle("One".into()),
+            Change::SetTitle("Menu".into()),
+            Change::SetAuthor("Grace".into()),
+        ],
+    };
+    assert!(matches!(
+        ok(basis.append_group(&direct.0, edit))?,
+        AppendOutcome::Accepted { .. }
+    ));
+    assert_eq!(saved, ok(std::fs::read(&direct.0))?);
+    let Err(GroupTrialError::Record(error)) = second.confirm() else {
+        return Err("stale review".into());
+    };
+    assert_eq!(error.refusal.name, "changed_elsewhere");
+    assert!(error.attempted.is_none());
+    assert_eq!(saved, ok(std::fs::read(&copy.0))?);
+    Ok(())
+}

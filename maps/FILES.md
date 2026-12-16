@@ -61,7 +61,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/Cargo.toml | 17 |
 | crates/door/examples/most_used/choose.rs | 57 |
 | crates/door/examples/most_used/main.rs | 71 |
-| crates/door/src/confirmation.rs | 83 |
+| crates/door/src/confirmation.rs | 99 |
 | crates/door/src/decision.rs | 167 |
 | crates/door/src/discovery.rs | 74 |
 | crates/door/src/draft.rs | 342 |
@@ -72,12 +72,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/proposal.rs | 308 |
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 213 |
-| crates/door/src/trial.rs | 199 |
+| crates/door/src/trial.rs | 213 |
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/builder.rs | 73 |
 | crates/door/tests/cases/comparison.rs | 68 |
-| crates/door/tests/cases/confirmation.rs | 54 |
+| crates/door/tests/cases/confirmation.rs | 137 |
 | crates/door/tests/cases/decision.rs | 228 |
 | crates/door/tests/cases/discovery.rs | 212 |
 | crates/door/tests/cases/draft.rs | 287 |

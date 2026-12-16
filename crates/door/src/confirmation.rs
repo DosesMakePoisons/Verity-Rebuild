@@ -60,6 +60,22 @@ impl Preview {
 }
 
 impl ReviewedGroup<'_> {
+    /// Consume this review for one save attempt after explicit approval.
+    /// The trusted host checks permission and consent. Record checks the
+    /// opening and the ordered effects again under its writer lock.
+    ///
+    /// # Errors
+    /// Preserve Record's evidence, including uncertain publication. Inspect
+    /// that evidence before considering a fresh review or another attempt.
+    /// Used by: trusted native hosts after approval.
+    pub fn confirm(self) -> Result<verity_record::AppendOutcome, GroupTrialError> {
+        let (basis, edit) = self.preview.group_request(self.actor, self.time)?;
+        basis
+            .append_matching_group(&self.destination, edit, &self.writes)
+            .map_err(|error| GroupTrialError::Record(Box::new(error)))?
+            .ok_or(GroupTrialError::DifferentEffects)
+    }
+
     /// Exact selected members, opening report and decision inputs.
     /// Used by: confirmation displays.
     pub fn preview(&self) -> &Preview {
