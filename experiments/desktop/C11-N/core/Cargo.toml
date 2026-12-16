@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = ["xtask", "crates/numbers", "crates/document", "crates/record", "crates/door", "crates/cli", "crates/shapes", "crates/text-seam", "crates/stand-in", "crates/placement", "crates/window"]
+
+[workspace.package]
+edition = "2024"
+version = "0.0.0"
+publish = false
+
+# One lint list for the whole workspace (code standard, section 2).
+# Every member takes it with `[lints] workspace = true`; the gate fails one that does not.
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+unreachable_pub = "deny"
+unused = { level = "deny", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+# Written exceptions to the pedantic group.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# No hidden failure.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+# A result is used or returned, never dropped with `let _ =` (standard section 6).
+let_underscore_must_use = "deny"
+# No leftovers.
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+# Number safety.
+as_conversions = "deny"
+arithmetic_side_effects = "deny"
+# Shape, matches and imports.
+excessive_nesting = "deny"
+wildcard_enum_match_arm = "deny"
+wildcard_imports = "deny"

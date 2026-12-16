@@ -1,0 +1,543 @@
+crates/numbers/src/bits.rs:131:13: delete field is_below_zero from struct Measured expression in Measured::without_whole_turns
+
+*** mutation diff:
+--- crates/numbers/src/bits.rs
++++ delete field is_below_zero from struct Measured expression in Measured::without_whole_turns
+@@ -123,17 +123,17 @@
+         let turn = i128::from(angle::WHOLE_TURN);
+         let turn = self.bottom.checked_mul(turn).ok_or(fault)?;
+         let mut top = self.top.checked_rem(turn).ok_or(fault)?;
+         for _ in 0..self.power {
+             let doubled = top.checked_mul(2).ok_or(fault)?;
+             top = doubled.checked_rem(turn).ok_or(fault)?;
+         }
+         Ok(Measured {
+-            is_below_zero: self.is_below_zero && top != 0,
++             /* ~ changed by cargo-mutants ~ */
+             top,
+             power: 0,
+             ..self
+         })
+     }
+ 
+     /// Rounds the count to a whole number of steps, once, and says what was lost: the
+     /// exact fraction, or a mark where that fraction cannot be stated. `None` is a real
+
+===
+crates/numbers/src/bits.rs:162:30: replace < with <= in Measured::worth
+
+*** mutation diff:
+--- crates/numbers/src/bits.rs
++++ replace < with <= in Measured::worth
+@@ -154,17 +154,17 @@
+     }
+ 
+     /// Applies the power of two: on the top from 2^0 up, and on the bottom below that. The
+     /// top may then be too large, or the bottom too fine; neither is a failure. It gives
+     /// `working_fault` for no input, as the two functions it calls say.
+     fn worth(self) -> Result<Worth, Refusal> {
+         if self.top == 0 {
+             Ok(Worth::Fraction(Division { top: 0, bottom: 1 }))
+-        } else if self.power < 0 {
++        } else if self.power <= /* ~ changed by cargo-mutants ~ */ 0 {
+             self.with_power_on_bottom()
+         } else {
+             self.with_power_on_top()
+         }
+     }
+ 
+     /// Multiplies the top by the power of two, for a power from 2^0 up. It gives
+     /// `working_fault` for no input: `worth` sends it no power below 2^0, and the top is
+
+===
+crates/numbers/src/fraction.rs:72:57: replace > with >= in Fraction::plus
+
+*** mutation diff:
+--- crates/numbers/src/fraction.rs
++++ replace > with >= in Fraction::plus
+@@ -64,17 +64,17 @@
+         let floor = self.top.checked_div_euclid(self.bottom).ok_or(fault)?;
+         let above_floor = self.top.checked_rem_euclid(self.bottom).ok_or(fault)?;
+         // A whole part that passes 128 bits with the count is a sum past the limit.
+         let whole = floor.checked_add(i128::from(count)).ok_or(past_limit)?;
+         // The remainder is never below zero. Where the whole part is below zero, it gives
+         // one whole step to the remainder, so both have the sign of the sum. The two sizes
+         // below then add up to the size of the new top, and a product or a sum of them that
+         // fails is a top that truly is past the limit.
+-        let (whole, rest) = if whole < 0 && above_floor > 0 {
++        let (whole, rest) = if whole < 0 && above_floor >= /* ~ changed by cargo-mutants ~ */ 0 {
+             let moved = above_floor.checked_sub(self.bottom).ok_or(fault)?;
+             (whole.checked_add(1).ok_or(fault)?, moved)
+         } else {
+             (whole, above_floor)
+         };
+         // A whole part of -2^127 has no size in 128 bits: it too is past the limit.
+         let whole_size = whole.checked_abs().ok_or(past_limit)?;
+         let rest_size = rest.checked_abs().ok_or(fault)?;
+
+===
+crates/numbers/src/fraction.rs:106:26: replace || with && in Fraction::scale
+
+*** mutation diff:
+--- crates/numbers/src/fraction.rs
++++ replace || with && in Fraction::scale
+@@ -98,17 +98,17 @@
+     /// past 2^127 - 1 in size, and for nothing else. It gives `working_fault` for no input:
+     /// a fraction's top is at least -(2^127 - 1), so it has a size; every factor of the
+     /// bottom is above zero, so the cancelling cannot fail; and the product of sizes is from
+     /// zero up, so it takes its sign back.
+     ///
+     /// Used by: `UnroundedLength::scale`, `UnroundedLength::scale_to_child_steps`,
+     /// `UnroundedChildSteps::scale`, `UnroundedChildSteps::scale_to_length`.
+     pub(crate) fn scale(self, ratio: Ratio, change: GridChange) -> Result<Fraction, Refusal> {
+-        if self.top == 0 || ratio.top() == 0 {
++        if self.top == 0 && /* ~ changed by cargo-mutants ~ */ ratio.top() == 0 {
+             return Ok(Fraction { top: 0, bottom: 1 });
+         }
+         let is_below_zero = (self.top < 0) != (ratio.top() < 0);
+         let grid = change.factor();
+         // The top is at least -(2^127 - 1), so it has a size.
+         let top_size = self.top.checked_abs().ok_or(Refusal::WorkingFault)?;
+         let ratio_top_size = i128::from(ratio.top().unsigned_abs());
+         let mut tops = [top_size, ratio_top_size, grid.top];
+
+===
+crates/numbers/src/fraction.rs:109:39: replace < with <= in Fraction::scale
+
+*** mutation diff:
+--- crates/numbers/src/fraction.rs
++++ replace < with <= in Fraction::scale
+@@ -101,17 +101,17 @@
+     /// zero up, so it takes its sign back.
+     ///
+     /// Used by: `UnroundedLength::scale`, `UnroundedLength::scale_to_child_steps`,
+     /// `UnroundedChildSteps::scale`, `UnroundedChildSteps::scale_to_length`.
+     pub(crate) fn scale(self, ratio: Ratio, change: GridChange) -> Result<Fraction, Refusal> {
+         if self.top == 0 || ratio.top() == 0 {
+             return Ok(Fraction { top: 0, bottom: 1 });
+         }
+-        let is_below_zero = (self.top < 0) != (ratio.top() < 0);
++        let is_below_zero = (self.top <= /* ~ changed by cargo-mutants ~ */ 0) != (ratio.top() < 0);
+         let grid = change.factor();
+         // The top is at least -(2^127 - 1), so it has a size.
+         let top_size = self.top.checked_abs().ok_or(Refusal::WorkingFault)?;
+         let ratio_top_size = i128::from(ratio.top().unsigned_abs());
+         let mut tops = [top_size, ratio_top_size, grid.top];
+         let mut bottoms = [self.bottom, i128::from(ratio.bottom()), grid.bottom];
+         for top in &mut tops {
+             *top = bottoms.iter_mut().try_fold(*top, cancel)?;
+
+===
+crates/numbers/src/fraction.rs:109:60: replace < with <= in Fraction::scale
+
+*** mutation diff:
+--- crates/numbers/src/fraction.rs
++++ replace < with <= in Fraction::scale
+@@ -101,17 +101,17 @@
+     /// zero up, so it takes its sign back.
+     ///
+     /// Used by: `UnroundedLength::scale`, `UnroundedLength::scale_to_child_steps`,
+     /// `UnroundedChildSteps::scale`, `UnroundedChildSteps::scale_to_length`.
+     pub(crate) fn scale(self, ratio: Ratio, change: GridChange) -> Result<Fraction, Refusal> {
+         if self.top == 0 || ratio.top() == 0 {
+             return Ok(Fraction { top: 0, bottom: 1 });
+         }
+-        let is_below_zero = (self.top < 0) != (ratio.top() < 0);
++        let is_below_zero = (self.top < 0) != (ratio.top() <= /* ~ changed by cargo-mutants ~ */ 0);
+         let grid = change.factor();
+         // The top is at least -(2^127 - 1), so it has a size.
+         let top_size = self.top.checked_abs().ok_or(Refusal::WorkingFault)?;
+         let ratio_top_size = i128::from(ratio.top().unsigned_abs());
+         let mut tops = [top_size, ratio_top_size, grid.top];
+         let mut bottoms = [self.bottom, i128::from(ratio.bottom()), grid.bottom];
+         for top in &mut tops {
+             *top = bottoms.iter_mut().try_fold(*top, cancel)?;
+
+===
+crates/numbers/src/working.rs:97:45: replace > with >= in Division::round
+
+*** mutation diff:
+--- crates/numbers/src/working.rs
++++ replace > with >= in Division::round
+@@ -89,17 +89,17 @@
+         let goes_up = match direction {
+             Direction::Down => false,
+             Direction::Up => above_floor > 0,
+             Direction::Nearest => match above_floor.cmp(&below_ceiling) {
+                 Ordering::Less => false,
+                 Ordering::Greater => true,
+                 // An exact half goes away from zero (decision 6), which keeps a mirror
+                 // exact: a value and its negative round to a number and its negative.
+-                Ordering::Equal => self.top > 0,
++                Ordering::Equal => self.top >= /* ~ changed by cargo-mutants ~ */ 0,
+             },
+         };
+         let (whole, lost_top) = if goes_up {
+             (floor.checked_add(1).ok_or(fault)?, below_ceiling)
+         } else {
+             (floor, above_floor.checked_neg().ok_or(fault)?)
+         };
+         let lost = Division {
+
+===
+crates/numbers/src/double.rs:104:19: replace | with ^ in measured
+
+*** mutation diff:
+--- crates/numbers/src/double.rs
++++ replace | with ^ in measured
+@@ -96,17 +96,17 @@
+     let field = i32::try_from((bits >> 52) & 0x7ff).map_err(|_| Refusal::WorkingFault)?;
+     if field == 2047 {
+         return Err(Refusal::NotFinite);
+     }
+     let fraction = bits & 0x000f_ffff_ffff_ffff;
+     let (significand, exponent) = if field == 0 {
+         (fraction, -1074)
+     } else {
+-        (fraction | (1_u64 << 52), field.wrapping_sub(1075))
++        (fraction ^ /* ~ changed by cargo-mutants ~ */ (1_u64 << 52), field.wrapping_sub(1075))
+     };
+     // Up to 53 significand bits times 63 measure bits fit in a signed working number.
+     let product = i128::from(significand).wrapping_mul(i128::from(measure.top()));
+     if product == 0 {
+         return round(0, 1, rounding);
+     }
+     let signed = if bits >> 63 == 0 {
+         product
+
+===
+crates/numbers/src/double.rs:120:17: replace < with <= in measured
+
+*** mutation diff:
+--- crates/numbers/src/double.rs
++++ replace < with <= in measured
+@@ -112,17 +112,17 @@
+         product
+     } else {
+         product.wrapping_neg()
+     };
+     let bottom = i128::from(measure.bottom());
+     let factor = common_factor(signed, bottom)?;
+     let top = quotient(signed, factor)?;
+     let bottom = quotient(bottom, factor)?;
+-    if exponent < 0 {
++    if exponent <= /* ~ changed by cargo-mutants ~ */ 0 {
+         return negative_power(top, bottom, exponent.unsigned_abs(), rounding);
+     }
+     // The field is finite and this arm has exponents 0 through 971.
+     let power = u32::try_from(exponent).map_err(|_| Refusal::WorkingFault)?;
+     let scaled = positive_power(top, bottom, power, destination)?;
+     round(scaled, bottom, rounding)
+ }
+ 
+
+===
+crates/numbers/src/double.rs:140:60: replace > with >= in positive_power
+
+*** mutation diff:
+--- crates/numbers/src/double.rs
++++ replace > with >= in positive_power
+@@ -132,17 +132,17 @@
+     power: u32,
+     destination: Destination,
+ ) -> Result<i128, Refusal> {
+     match destination {
+         Destination::Bounded(reason) => {
+             // If the shifted magnitude exceeds 127 bits, division by a 63-bit bottom
+             // still leaves more than any bounded destination can hold.
+             let limit = i128::MAX.checked_shr(power);
+-            if limit.is_none_or(|limit| top.wrapping_abs() > limit) {
++            if limit.is_none_or(|limit| top.wrapping_abs() >= /* ~ changed by cargo-mutants ~ */ limit) {
+                 return Err(reason);
+             }
+             Ok(top.wrapping_shl(power))
+         }
+         Destination::Angle => {
+             // Keep a signed remainder: removing whole turns cannot change the direction of a half tie.
+             // A turn times a 63-bit bottom fits 102 bits; doubling the remainder fits 103.
+             let period = i128::from(TURN).wrapping_mul(bottom);
+
+===
+crates/numbers/src/double.rs:182:37: replace > with >= in tiny
+
+*** mutation diff:
+--- crates/numbers/src/double.rs
++++ replace > with >= in tiny
+@@ -174,16 +174,16 @@
+     {
+         // Top < 2^116 and bottom >= 2^127: magnitude is strictly below 1/2048.
+         return Ok(tiny(reduced, rounding));
+     }
+     round(reduced, bottom.wrapping_shl(left), rounding)
+ }
+ 
+ fn tiny(top: i128, rounding: Rounding) -> Rounded<i128> {
+-    let (result, mark) = match (top > 0, rounding.direction) {
++    let (result, mark) = match (top >= /* ~ changed by cargo-mutants ~ */ 0, rounding.direction) {
+         (true, Direction::Up) => (1, Mark::AlmostStepAbove),
+         (true, Direction::Down | Direction::Nearest) => (0, Mark::JustBelow),
+         (false, Direction::Down) => (-1, Mark::AlmostStepBelow),
+         (false, Direction::Up | Direction::Nearest) => (0, Mark::JustAbove),
+     };
+     Rounded::from_parts(result, Loss::Mark(mark), rounding.cause)
+ }
+
+===
+crates/numbers/src/fraction.rs:33:38: replace < with <= in round
+
+*** mutation diff:
+--- crates/numbers/src/fraction.rs
++++ replace < with <= in round
+@@ -25,17 +25,17 @@
+ pub(crate) fn round(top: i128, bottom: i128, rounding: Rounding) -> Result<Rounded<i128>, Refusal> {
+     let whole = quotient(top, bottom)?;
+     // Positive bottom; the remainder has the sign of the original numerator.
+     let remainder = top.checked_rem(bottom).ok_or(Refusal::WorkingFault)?;
+     let distance = remainder.wrapping_abs();
+     let complement = bottom.wrapping_sub(distance);
+     let away = match rounding.direction {
+         Direction::Nearest => distance >= complement,
+-        Direction::Down => remainder < 0,
++        Direction::Down => remainder <= /* ~ changed by cargo-mutants ~ */ 0,
+         Direction::Up => remainder > 0,
+     };
+     // A nonzero remainder implies bottom >= 2 and leaves room for a whole step.
+     let (result, lost) = if away {
+         (
+             whole.wrapping_add(remainder.signum()),
+             complement.wrapping_mul(remainder.signum()),
+         )
+
+===
+crates/numbers/src/fraction.rs:34:36: replace > with >= in round
+
+*** mutation diff:
+--- crates/numbers/src/fraction.rs
++++ replace > with >= in round
+@@ -26,17 +26,17 @@
+     let whole = quotient(top, bottom)?;
+     // Positive bottom; the remainder has the sign of the original numerator.
+     let remainder = top.checked_rem(bottom).ok_or(Refusal::WorkingFault)?;
+     let distance = remainder.wrapping_abs();
+     let complement = bottom.wrapping_sub(distance);
+     let away = match rounding.direction {
+         Direction::Nearest => distance >= complement,
+         Direction::Down => remainder < 0,
+-        Direction::Up => remainder > 0,
++        Direction::Up => remainder >= /* ~ changed by cargo-mutants ~ */ 0,
+     };
+     // A nonzero remainder implies bottom >= 2 and leaves room for a whole step.
+     let (result, lost) = if away {
+         (
+             whole.wrapping_add(remainder.signum()),
+             complement.wrapping_mul(remainder.signum()),
+         )
+     } else {
+
+===
+crates/numbers/src/ratio.rs:61:30: replace < with <= in Ratio::turn_over
+
+*** mutation diff:
+--- crates/numbers/src/ratio.rs
++++ replace < with <= in Ratio::turn_over
+@@ -53,17 +53,17 @@
+     /// # Errors
+     /// Returns `divide_by_zero` for zero.
+     pub fn turn_over(self) -> Result<Ratio, Refusal> {
+         if self.top == 0 {
+             return Err(Refusal::DivideByZero);
+         }
+         // Both magnitudes fit i64::MAX, even when the sign changes.
+         Ok(Self {
+-            top: if self.top < 0 {
++            top: if self.top <= /* ~ changed by cargo-mutants ~ */ 0 {
+                 self.bottom.wrapping_neg()
+             } else {
+                 self.bottom
+             },
+             bottom: self.top.wrapping_abs(),
+         })
+     }
+ 
+
+===
+crates/numbers/src/ratio.rs:124:39: replace < with <= in Ratio::reduced
+
+*** mutation diff:
+--- crates/numbers/src/ratio.rs
++++ replace < with <= in Ratio::reduced
+@@ -116,17 +116,17 @@
+     /// Returns `ratio_range` for an oversized reduced difference. No input causes `working_fault`.
+     pub fn minus(self, other: Ratio) -> Result<Ratio, Refusal> {
+         self.plus(other.negate())
+     }
+ 
+     fn reduced(top: i128, bottom: i128) -> Result<Self, Refusal> {
+         // The nonzero bottom gives a positive factor. Even a least i64 fits after widening.
+         let factor = common_factor(top, bottom)?;
+-        let signed_factor = if bottom < 0 {
++        let signed_factor = if bottom <= /* ~ changed by cargo-mutants ~ */ 0 {
+             factor.wrapping_neg()
+         } else {
+             factor
+         };
+         let top = i64::try_from(quotient(top, signed_factor)?).map_err(|_| Refusal::RatioRange)?;
+         if top == i64::MIN {
+             return Err(Refusal::RatioRange);
+         }
+
+===
+crates/numbers/src/unrounded.rs:203:16: replace > with >= in Position::plus
+
+*** mutation diff:
+--- crates/numbers/src/unrounded.rs
++++ replace > with >= in Position::plus
+@@ -195,17 +195,17 @@
+         let mut remainder = self
+             .top
+             .checked_rem(self.bottom)
+             .ok_or(Refusal::WorkingFault)?;
+         let mut sum = whole
+             .checked_add(i128::from(count))
+             .ok_or(Refusal::UnroundedRange)?;
+         // Move one whole step so reconstruction never overflows through cancellation.
+-        if sum > 0 && remainder < 0 {
++        if sum >= /* ~ changed by cargo-mutants ~ */ 0 && remainder < 0 {
+             sum = sum.wrapping_sub(1);
+             remainder = remainder.wrapping_add(self.bottom);
+         } else if sum < 0 && remainder > 0 {
+             sum = sum.wrapping_add(1);
+             remainder = remainder.wrapping_sub(self.bottom);
+         }
+         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
+         let top = sum
+
+===
+crates/numbers/src/unrounded.rs:203:33: replace < with <= in Position::plus
+
+*** mutation diff:
+--- crates/numbers/src/unrounded.rs
++++ replace < with <= in Position::plus
+@@ -195,17 +195,17 @@
+         let mut remainder = self
+             .top
+             .checked_rem(self.bottom)
+             .ok_or(Refusal::WorkingFault)?;
+         let mut sum = whole
+             .checked_add(i128::from(count))
+             .ok_or(Refusal::UnroundedRange)?;
+         // Move one whole step so reconstruction never overflows through cancellation.
+-        if sum > 0 && remainder < 0 {
++        if sum > 0 && remainder <= /* ~ changed by cargo-mutants ~ */ 0 {
+             sum = sum.wrapping_sub(1);
+             remainder = remainder.wrapping_add(self.bottom);
+         } else if sum < 0 && remainder > 0 {
+             sum = sum.wrapping_add(1);
+             remainder = remainder.wrapping_sub(self.bottom);
+         }
+         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
+         let top = sum
+
+===
+crates/numbers/src/unrounded.rs:206:23: replace < with <= in Position::plus
+
+*** mutation diff:
+--- crates/numbers/src/unrounded.rs
++++ replace < with <= in Position::plus
+@@ -198,17 +198,17 @@
+             .ok_or(Refusal::WorkingFault)?;
+         let mut sum = whole
+             .checked_add(i128::from(count))
+             .ok_or(Refusal::UnroundedRange)?;
+         // Move one whole step so reconstruction never overflows through cancellation.
+         if sum > 0 && remainder < 0 {
+             sum = sum.wrapping_sub(1);
+             remainder = remainder.wrapping_add(self.bottom);
+-        } else if sum < 0 && remainder > 0 {
++        } else if sum <= /* ~ changed by cargo-mutants ~ */ 0 && remainder > 0 {
+             sum = sum.wrapping_add(1);
+             remainder = remainder.wrapping_sub(self.bottom);
+         }
+         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
+         let top = sum
+             .checked_mul(self.bottom)
+             .and_then(|value| value.checked_add(remainder))
+             .ok_or(Refusal::UnroundedRange)?;
+
+===
+crates/numbers/src/unrounded.rs:206:40: replace > with >= in Position::plus
+
+*** mutation diff:
+--- crates/numbers/src/unrounded.rs
++++ replace > with >= in Position::plus
+@@ -198,17 +198,17 @@
+             .ok_or(Refusal::WorkingFault)?;
+         let mut sum = whole
+             .checked_add(i128::from(count))
+             .ok_or(Refusal::UnroundedRange)?;
+         // Move one whole step so reconstruction never overflows through cancellation.
+         if sum > 0 && remainder < 0 {
+             sum = sum.wrapping_sub(1);
+             remainder = remainder.wrapping_add(self.bottom);
+-        } else if sum < 0 && remainder > 0 {
++        } else if sum < 0 && remainder >= /* ~ changed by cargo-mutants ~ */ 0 {
+             sum = sum.wrapping_add(1);
+             remainder = remainder.wrapping_sub(self.bottom);
+         }
+         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
+         let top = sum
+             .checked_mul(self.bottom)
+             .and_then(|value| value.checked_add(remainder))
+             .ok_or(Refusal::UnroundedRange)?;
+
+===
+crates/numbers/src/unrounded.rs:239:32: replace < with <= in Position::scale
+
+*** mutation diff:
+--- crates/numbers/src/unrounded.rs
++++ replace < with <= in Position::scale
+@@ -231,17 +231,17 @@
+         let mut bottoms = [
+             self.bottom,
+             i128::from(ratio.bottom()),
+             i128::from(bottom_grid),
+         ];
+         cancel_across(&mut tops, &mut bottoms)?;
+         let magnitude = product(tops)?;
+         let bottom = product(bottoms)?;
+-        let top = if (self.top < 0) == (ratio.top() < 0) {
++        let top = if (self.top <= /* ~ changed by cargo-mutants ~ */ 0) == (ratio.top() < 0) {
+             magnitude
+         } else {
+             magnitude.wrapping_neg()
+         };
+         Ok(Self { top, bottom })
+     }
+ }
+ 
+
+===
+crates/numbers/src/unrounded.rs:239:53: replace < with <= in Position::scale
+
+*** mutation diff:
+--- crates/numbers/src/unrounded.rs
++++ replace < with <= in Position::scale
+@@ -231,17 +231,17 @@
+         let mut bottoms = [
+             self.bottom,
+             i128::from(ratio.bottom()),
+             i128::from(bottom_grid),
+         ];
+         cancel_across(&mut tops, &mut bottoms)?;
+         let magnitude = product(tops)?;
+         let bottom = product(bottoms)?;
+-        let top = if (self.top < 0) == (ratio.top() < 0) {
++        let top = if (self.top < 0) == (ratio.top() <= /* ~ changed by cargo-mutants ~ */ 0) {
+             magnitude
+         } else {
+             magnitude.wrapping_neg()
+         };
+         Ok(Self { top, bottom })
+     }
+ }
+ 
