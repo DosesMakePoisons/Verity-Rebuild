@@ -590,6 +590,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn nearest`
 - `pub struct Candidate`
 - `pub fn candidates`
+- `pub fn strip_candidates`
 - `pub use view::{Highlight, LineView, Move}`
 
 ## crates/record/src/append/trial.rs
@@ -861,6 +862,40 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Gap`
 - `pub fn gap`
 
+## crates/window/src/camera.rs
+
+- `pub fn locate`
+- `pub fn pan`
+- `pub fn zoom`
+
+## crates/window/src/input/edit.rs
+
+- `pub enum Command<'a>`
+- `pub enum Overflow`
+- `pub struct Review<'doc>`
+- `pub fn remainder`
+- `pub fn insertion`
+- `pub fn proposed`
+- `pub fn finish`
+- `pub fn review`
+- `pub fn review_with<T>`
+
+## crates/window/src/input.rs
+
+- `pub use edit::{Command, Overflow, Review}`
+- `pub enum InputError`
+- `pub enum Key`
+- `pub struct Interaction<'s, 'doc, E>`
+- `pub fn new`
+- `pub fn layout`
+- `pub fn focus`
+- `pub fn span`
+- `pub fn draw`
+- `pub fn targets`
+- `pub fn point`
+- `pub fn press`
+- `pub fn fragments`
+
 ## crates/window/src/lib.rs
 
 - `pub use raster::Image`
@@ -868,6 +903,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Marks`
 - `pub enum Error`
 - `pub fn draw`
+- `pub use input::{Command, InputError, Interaction, Key, Overflow, Review}`
 
 ## crates/window/src/raster.rs
 

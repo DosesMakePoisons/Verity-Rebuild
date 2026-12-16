@@ -170,12 +170,40 @@ impl Placed<'_> {
     /// # Errors
     /// Rejects coordinate arithmetic failures.
     pub fn candidates(&self, page: Identity, at: Point<Page>) -> Result<Vec<Candidate>, Error> {
-        let mut result = Vec::new();
-        for (index, frame) in self.page(page) {
-            push_candidate(self, (index, frame), at, &mut result)?;
-        }
-        Ok(result)
+        pick(self, page, at, Self::closest)
     }
+
+    /// Prefer the line whose checked strip contains the point. In spacing gaps
+    /// use the nearest baseline. Preserve every frame, including empty ones.
+    /// # Errors
+    /// Rejects coordinate arithmetic failures.
+    pub fn strip_candidates(
+        &self,
+        page: Identity,
+        at: Point<Page>,
+    ) -> Result<Vec<Candidate>, Error> {
+        pick(self, page, at, Self::in_strip)
+    }
+
+    fn in_strip(
+        &self,
+        index: usize,
+        frame: &Frame<'_>,
+        at: Point<Page>,
+    ) -> Result<Option<Caret>, Error> {
+        let y = at.y.minus(frame.origin.y).map_err(|_| Error::Range)?;
+        let range = self.bounds(index);
+        let start = range.start;
+        let rows = self.rows.get(range).ok_or(Error::Missing)?;
+        let i = rows.partition_point(|row| row.slot.baseline <= y);
+        if rows.get(i).is_some_and(|row| row.slot.top <= y) {
+            return self
+                .nearest(start.checked_add(i).ok_or(Error::Range)?, at.x)
+                .map(Some);
+        }
+        self.closest(index, frame, at)
+    }
+
     fn closest(
         &self,
         index: usize,
@@ -211,20 +239,23 @@ fn contains(frame: &Frame<'_>, at: Point<Page>) -> Result<bool, Error> {
     Ok((frame.origin.x..end.x).contains(&at.x) && (frame.origin.y..end.y).contains(&at.y))
 }
 
-fn push_candidate(
-    placed: &Placed<'_>,
-    (index, frame): (usize, &Frame<'_>),
+fn pick<'a>(
+    placed: &Placed<'a>,
+    page: Identity,
     at: Point<Page>,
-    out: &mut Vec<Candidate>,
-) -> Result<(), Error> {
-    if contains(frame, at)? {
-        let caret = placed.closest(index, frame, at)?;
-        out.push(Candidate {
+    choose: impl Fn(&Placed<'a>, usize, &Frame<'_>, Point<Page>) -> Result<Option<Caret>, Error>,
+) -> Result<Vec<Candidate>, Error> {
+    let mut result = Vec::new();
+    for (index, frame) in placed.page(page) {
+        if !contains(frame, at)? {
+            continue;
+        }
+        result.push(Candidate {
             frame: frame.key,
-            caret,
+            caret: choose(placed, index, frame, at)?,
         });
     }
-    Ok(())
+    Ok(result)
 }
 
 mod view;

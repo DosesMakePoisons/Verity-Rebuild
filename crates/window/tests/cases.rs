@@ -39,6 +39,12 @@ fn sample(
     let cap = ok(Capture::open(Path::new(
         "../door/tests/fixtures/shared.bin",
     )))?;
+    let story = prepared(&cap, text)?;
+    let plan = frames(18)?;
+    let placed = ok(story.place(&story.stamp(), &plan, engine))?;
+    check(&placed, id(4)?)
+}
+fn prepared<'a>(cap: &'a Capture, text: &str) -> Result<verity_door::story::Story<'a>, String> {
     let split = text.find('|');
     let text = text.replace('|', "");
     let mut story = ok(cap.story(cap.revision().ok_or("revision")?, id(1)?, &text))?;
@@ -57,18 +63,21 @@ fn sample(
     }
     let edit = ok(story.preview(&story.stamp(), actions))?;
     assert!(ok(story.accept(edit))?);
+    Ok(story)
+}
+fn frames(height: i64) -> Result<Plan<'static>, String> {
     let frame = Frame {
         key: NonZeroU64::MIN,
         page: id(4)?,
         origin: camera().origin,
-        size: ok(Size::new(len(12)?, len(18)?))?,
+        size: ok(Size::new(len(12)?, len(height)?))?,
         obstacles: &[],
     };
     let plan = ok(Plan::new(vec![frame], Direction::LeftToRight))?;
-    let placed = ok(story.place(&story.stamp(), &plan, engine))?;
-    check(&placed, frame.page)
+    Ok(plan)
 }
-
+#[path = "cases/input.rs"]
+mod input;
 fn chart(img: &Image) -> String {
     img.rows()
         .map(|row| {

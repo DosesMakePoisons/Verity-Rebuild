@@ -57,7 +57,7 @@ fn frames(page: Identity) -> Result<Plan<'static>, String> {
     ok(Plan::new(vec![title, left, right], Direction::LeftToRight))
 }
 
-fn draw() -> Result<Image, String> {
+fn draw(edited: bool) -> Result<Image, String> {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../door/tests/fixtures/shared.bin");
     let cap = ok(Capture::open(&fixture))?;
     let page = Identity::new(4).ok_or("page")?;
@@ -101,12 +101,52 @@ fn draw() -> Result<Image, String> {
     if ok(camera.draw(&current, page, marks))? != image {
         return Err("preview changed".into());
     }
+    if edited {
+        return change(&mut story, &plan, page, &camera);
+    }
     Ok(image)
+}
+
+fn change(
+    story: &mut verity_door::story::Story<'_>,
+    plan: &Plan<'_>,
+    page: Identity,
+    camera: &Camera,
+) -> Result<Image, String> {
+    use verity_window::{Command, InputError, Interaction, Overflow};
+    let mut ui = ok(Interaction::new(story, plan, &StandIn))?;
+    for (pixel, extend) in [((294, 229), false), ((318, 258), true)] {
+        let choices = ok(ui.targets(camera, page, pixel))?;
+        let [hit] = choices.as_slice() else {
+            return Err("ambiguous frame".into());
+        };
+        ok(ui.point(hit.caret.ok_or("empty")?, extend))?;
+    }
+    if ok(ui.fragments())? != [["a light move across the water"]] {
+        return Err("unexpected range".into());
+    }
+    let (review, preview) = ok(ui.review_with(
+        Command::Text("a lantern drift toward the pier"),
+        |trial| {
+            camera
+                .draw(trial, page, Marks::default())
+                .map_err(InputError::View)
+        },
+    ))?
+    .ok_or("unchanged")?;
+    let edit = ok(review.finish(Overflow::RequireFit))?;
+    ok(story.accept(edit))?;
+    let after = ok(story.place(&story.stamp(), plan, &StandIn))?;
+    if ok(camera.draw(&after, page, Marks::default()))? != preview {
+        return Err("edit mismatch".into());
+    }
+    Ok(preview)
 }
 
 fn main() -> Result<(), String> {
     let path = std::env::args_os().nth(1).ok_or("provide a new BMP path")?;
-    let image = draw()?;
+    let image =
+        draw(std::env::args_os().nth(2).as_deref() == Some(std::ffi::OsStr::new("--edited")))?;
     let mut out = BufWriter::new(ok(File::create_new(path))?);
     ok(bitmap(&image, &mut out))?;
     ok(out.flush())

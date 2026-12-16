@@ -158,3 +158,37 @@ fn walk(
     assert_eq!(previous, Some(line.last));
     Ok(())
 }
+
+#[test]
+fn strip_hits_keep_overlapping_and_empty_frames_and_respect_gaps() -> Check {
+    let doc = ok(Document::new(fixture()?))?;
+    let draft = ok(Draft::new(&doc, Identity::STARTING_DOCKET, "abcd"))?;
+    let draft = ok(draft.edit(draft.paragraphs().first().ok_or("p")?, Edit::Split(2)))?;
+    let body = frame(4, 11, 60)?;
+    let blank = Frame {
+        key: key(5)?,
+        ..body
+    };
+    let plan = ok(Plan::new(vec![body, blank], L))?;
+    let placed = ok(plan.place(&draft, &StandIn))?;
+    for (y, line) in [
+        (10, 0),
+        (29, 0),
+        (30, 0),
+        (36, 0),
+        (37, 1),
+        (38, 1),
+        (57, 1),
+        (69, 1),
+    ] {
+        let at = verity_placement::Point::new(length(0)?, length(y)?);
+        let hits = ok(placed.strip_candidates(body.page, at))?;
+        assert_eq!(
+            hits.iter()
+                .map(|h| (h.frame, h.caret.map(|c| c.line)))
+                .collect::<Vec<_>>(),
+            [(body.key, Some(line)), (blank.key, None)]
+        );
+    }
+    Ok(())
+}
