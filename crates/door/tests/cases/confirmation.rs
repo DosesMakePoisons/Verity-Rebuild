@@ -53,10 +53,10 @@ fn confirmation_only_offers_ready_edits() -> Check {
     Ok(())
 }
 
-struct CopyOfAtlas(std::path::PathBuf);
+pub(super) struct CopyOfAtlas(pub(super) std::path::PathBuf);
 
 impl CopyOfAtlas {
-    fn new(label: &str) -> Result<Self, String> {
+    pub(super) fn new(label: &str) -> Result<Self, String> {
         use std::io::Write;
         let path =
             std::env::temp_dir().join(format!("verity-door-{}-{label}.bin", std::process::id()));
@@ -133,5 +133,27 @@ fn confirmation_matches_direct_record_bytes_and_refuses_a_second_review() -> Che
     assert_eq!(error.refusal.name, "changed_elsewhere");
     assert!(error.attempted.is_none());
     assert_eq!(saved, ok(std::fs::read(&copy.0))?);
+    Ok(())
+}
+
+#[test]
+fn confirmation_rechecks_the_report_even_when_the_seal_is_unchanged() -> Check {
+    let copy = CopyOfAtlas::new("warning")?;
+    let preview = ok(title_group(1)?.apply(Edit::SetTitle("Menu".into())))?.finish();
+    let GroupReview::Ready(review) = ok(preview.review_group(&copy.0, 1, None))? else {
+        return Err("expected ready".into());
+    };
+    let mut bytes = ok(std::fs::read(&copy.0))?;
+    *bytes.first_mut().ok_or("header")? = 0;
+    ok(std::fs::write(&copy.0, &bytes))?;
+    let Err(GroupTrialError::Record(error)) = review.confirm() else {
+        return Err("expected refusal".into());
+    };
+    assert_eq!(error.refusal.name, "changed_elsewhere");
+    let report = error.report.as_deref().ok_or("missing report")?;
+    assert_eq!(report.state_at, preview.report().ok_or("base")?.state_at);
+    assert_ne!(Some(report), preview.report());
+    assert!(error.attempted.is_none());
+    assert_eq!(ok(std::fs::read(&copy.0))?, bytes);
     Ok(())
 }

@@ -23,7 +23,7 @@ use std::path::Path;
 use verity_document::{PageLinks, Refusal};
 use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedRecord, open_file};
 
-/// Read-only review of a selected group at one destination.
+/// Review and explicit confirmation of a selected group at one destination.
 /// Used by: trusted native hosts.
 pub use confirmation::{GroupReview, ReviewedGroup};
 /// Explicit evidence kept by a trusted caller considering an edit.

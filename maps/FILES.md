@@ -77,7 +77,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/batch.rs | 265 |
 | crates/door/tests/cases/builder.rs | 73 |
 | crates/door/tests/cases/comparison.rs | 68 |
-| crates/door/tests/cases/confirmation.rs | 137 |
+| crates/door/tests/cases/confirmation.rs | 159 |
 | crates/door/tests/cases/decision.rs | 228 |
 | crates/door/tests/cases/discovery.rs | 212 |
 | crates/door/tests/cases/draft.rs | 287 |
@@ -86,7 +86,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/program.rs | 59 |
 | crates/door/tests/cases/proposal.rs | 399 |
 | crates/door/tests/cases/scope.rs | 274 |
-| crates/door/tests/cases/selected.rs | 153 |
+| crates/door/tests/cases/selected.rs | 190 |
 | crates/door/tests/cases/trial.rs | 251 |
 | crates/door/tests/cases/written.rs | 320 |
 | crates/door/tests/cases.rs | 317 |
@@ -277,6 +277,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_2C.md | 119 |
 | docs/handoffs/DOOR_3A.md | 110 |
 | docs/handoffs/DOOR_3BC.md | 84 |
+| docs/handoffs/DOOR_CONFIRMATION.md | 50 |
 | docs/handoffs/DOOR_MEMORY.md | 64 |
 | docs/handoffs/DOOR_R1.md | 74 |
 | docs/handoffs/DOOR_R2.md | 52 |

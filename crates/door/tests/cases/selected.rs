@@ -151,3 +151,40 @@ fn selected_effects(
     }
     Ok((expected, raw))
 }
+
+#[test]
+fn confirmation_publishes_only_the_rebound_menu_and_reopens_its_relationship() -> Check {
+    use super::super::confirmation::CopyOfAtlas;
+    use super::id;
+    use verity_door::{Facts, GroupReview};
+    use verity_record::{AppendOutcome, open_file};
+    let copy = CopyOfAtlas::new("selected")?;
+    let path = &copy.0;
+    let (book, base) = open(path)?;
+    let proposal = menu_on(ok(book.group(ok(book.decision(base))?))?)?;
+    let picks = [false, true, true, true, true];
+    let preview = ok(proposal.select(Some(&book), &[], &picks))?.finish();
+    let before = ok(open_file(path))?;
+    let expected = apply_members(before.document, preview.members())?;
+    let GroupReview::Ready(review) = ok(preview.review_group(path, 1, None))? else {
+        return Err("expected menu review".into());
+    };
+    let effects = review.writes().to_vec();
+    let AppendOutcome::Accepted { change, writes, .. } = ok(review.confirm())? else {
+        return Err("expected menu save".into());
+    };
+    assert_eq!(writes, effects);
+    assert_eq!(change.number, 3);
+    assert_eq!(ok(open_file(path))?.document, expected);
+    let (saved, head) = open(path)?;
+    assert_eq!(head.applied, change);
+    assert_eq!(
+        ok(saved.ask(head, Replay::Complete, Question::Title))?.facts(),
+        &Facts::Title("Soup menu")
+    );
+    assert_eq!(
+        ok(saved.ask(head, Replay::Complete, Question::FormatUsers(&[id(5)?])))?.facts(),
+        &Facts::Users(vec![(id(4)?, id(5)?)])
+    );
+    Ok(())
+}
