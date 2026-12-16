@@ -195,7 +195,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/eof_regression.rs | 103 |
 | crates/record/tests/cases/folder.rs | 50 |
 | crates/record/tests/cases/grammar_edges.rs | 373 |
-| crates/record/tests/cases/grouped.rs | 252 |
+| crates/record/tests/cases/grouped.rs | 311 |
 | crates/record/tests/cases/header_gap.rs | 87 |
 | crates/record/tests/cases/journal_admission.rs | 350 |
 | crates/record/tests/cases/journal_read.rs | 348 |
@@ -282,6 +282,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_R1.md | 74 |
 | docs/handoffs/DOOR_R2.md | 52 |
 | docs/handoffs/DOOR_R2_TRIAL.md | 67 |
+| docs/handoffs/DOOR_REPEAT.md | 15 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |

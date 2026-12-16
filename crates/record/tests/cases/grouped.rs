@@ -250,3 +250,62 @@ fn confirmation_requires_every_write_in_order_under_lock() -> Result<(), String>
     assert_eq!(fs::read(&path).expect("read"), saved);
     Ok(())
 }
+
+/// S1. Open the real writer's output in a process with no retained preview or file.
+#[test]
+fn reopened_group_in_another_process() {
+    let Some(path) = std::env::var_os("VERITY_GROUP_REOPEN") else {
+        return;
+    };
+    let path = std::path::Path::new(&path);
+    let view = open_file(path).expect("reopen");
+    let head = view.report.state_at.expect("change");
+    assert_eq!(head.number, 3);
+    assert_eq!(view.coverage, Coverage::Current);
+    assert_eq!(view.report.last_joined, Some(head));
+    assert_eq!(view.report.verified_end, view.report.captured_len);
+    assert!(view.report.findings.is_empty());
+    assert_eq!(view.document.snapshot().counter, 9);
+    let mut edit = request(vec![page(1, 0)]);
+    edit.expected = head;
+    let basis = EditBasis {
+        project: view.project,
+        report: &view.report,
+    };
+    let trial = basis.trial_group(path, edit).expect("trial");
+    assert_eq!(
+        trial.outcome,
+        TrialOutcome::InspectionOnly(NotYetBuilt::StartingFileRequired)
+    );
+}
+
+#[test]
+fn menu_save_survives_process_boundary() {
+    let folder = Folder::new("group-reopen");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("base");
+    let view = open_file(&path).expect("open");
+    let basis = EditBasis {
+        project: view.project,
+        report: &view.report,
+    };
+    assert!(matches!(
+        basis.append_group(&path, request(menu())),
+        Ok(AppendOutcome::Accepted { .. })
+    ));
+    drop(view);
+    let before = fs::read(&path).expect("saved");
+    let child = std::process::Command::new(std::env::current_exe().expect("binary"))
+        .args([
+            "--exact",
+            "cases::grouped::reopened_group_in_another_process",
+        ])
+        .env("VERITY_GROUP_REOPEN", &path)
+        .output()
+        .expect("child");
+    assert!(
+        child.status.success() && String::from_utf8_lossy(&child.stdout).contains("1 passed"),
+        "{child:?}"
+    );
+    assert_eq!(fs::read(path).expect("no writes"), before);
+}
