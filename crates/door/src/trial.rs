@@ -98,6 +98,8 @@ fn project_sources(inputs: &[Input]) -> Result<Vec<SourceName>, usize> {
 /// Used by: trusted proposal review hosts.
 #[derive(Debug)]
 pub enum GroupTrialError {
+    /// Could not bind the destination to an absolute path for later confirmation.
+    Destination(std::io::Error),
     /// The private draft has no saved opening.
     Unsaved,
     /// One-based decision input with no faithful representation yet.

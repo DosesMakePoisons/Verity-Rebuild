@@ -27,6 +27,9 @@ mod program;
 #[path = "cases/draft.rs"]
 mod draft;
 
+#[path = "cases/confirmation.rs"]
+mod confirmation;
+
 #[path = "cases/trial.rs"]
 mod trial;
 

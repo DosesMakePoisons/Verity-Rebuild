@@ -119,6 +119,16 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn order`
 - `pub fn to_row`
 
+## crates/door/src/confirmation.rs
+
+- `pub enum GroupReview<'a>`
+- `pub struct ReviewedGroup<'a>`
+- `pub fn review_group`
+- `pub fn preview`
+- `pub fn destination`
+- `pub fn attribution`
+- `pub fn writes`
+
 ## crates/door/src/decision.rs
 
 - `pub enum Input`
@@ -186,6 +196,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/door/src/lib.rs
 
+- `pub use confirmation::{GroupReview, ReviewedGroup}`
 - `pub use decision::{Decision, Input}`
 - `pub use discovery::{DISCOVERY_VERSION, Operation, Projection}`
 - `pub use draft::{Draft, DraftChange, DraftError, DraftItem, FailedMember, WorkingState}`

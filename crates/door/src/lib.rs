@@ -5,6 +5,7 @@
 //! Used by: the Door integration cases.
 #![forbid(unsafe_code)]
 
+mod confirmation;
 mod decision;
 mod discovery;
 mod draft;
@@ -22,6 +23,9 @@ use std::path::Path;
 use verity_document::{PageLinks, Refusal};
 use verity_record::{Coverage, RecordError, Report, SealedRecord, UnsupportedRecord, open_file};
 
+/// Read-only review of a selected group at one destination.
+/// Used by: trusted native hosts.
+pub use confirmation::{GroupReview, ReviewedGroup};
 /// Explicit evidence kept by a trusted caller considering an edit.
 /// Used by: native proposal hosts.
 pub use decision::{Decision, Input};

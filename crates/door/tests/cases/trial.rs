@@ -8,7 +8,7 @@ fn ok<T, E: std::fmt::Debug>(value: Result<T, E>) -> Result<T, String> {
     value.map_err(|e| format!("{e:?}"))
 }
 
-fn title_group(used: usize) -> Result<Group, String> {
+pub(super) fn title_group(used: usize) -> Result<Group, String> {
     let (book, base) = open(&files("atlas"))?;
     let title = ok(book.ask(base, Replay::Complete, Question::Title))?;
     let mut decision = ok(book.decision(base))?;
