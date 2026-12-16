@@ -172,7 +172,7 @@ fn reconcile(
 
 #[test]
 fn a_verified_unrelated_part_does_not_extend_the_writable_chain() -> Result<(), String> {
-    use crate::{Coverage, NotYetBuilt, TrialOutcome, wire};
+    use crate::wire;
     let folder = Folder::new("group-extra-part");
     let path = folder.path();
     first_save(&path)?;
@@ -188,35 +188,49 @@ fn a_verified_unrelated_part_does_not_extend_the_writable_chain() -> Result<(), 
         return Err("second".into());
     };
     let saved = ok(fs::read(&path))?;
+    let mut asset = Vec::new();
     wire::append_part(
-        &mut bytes,
+        &mut asset,
         wire::PartKind::Asset,
         &crate::FieldValue::Nothing,
     );
+    // A gap before record 4 breaks adjacency during replay.
+    bytes.extend_from_slice(&asset);
     bytes.extend_from_slice(saved.get(start..).ok_or("second part")?);
-    ok(fs::write(&path, &bytes))?;
-    let view = ok(open_file(&path))?;
+    check_extra_part(&path, &bytes, change)?;
+    // After record 4, replay is contiguous but the applied chain ends
+    // before the verified file does. Both save routes must still refuse.
+    let mut trailing = saved;
+    trailing.extend_from_slice(&asset);
+    check_extra_part(&path, &trailing, change)
+}
+
+fn check_extra_part(path: &Path, bytes: &[u8], change: crate::SealedRecord) -> Result<(), String> {
+    use crate::{Coverage, NotYetBuilt, TrialOutcome};
+    ok(fs::write(path, bytes))?;
+    let view = ok(open_file(path))?;
+    let project = view.project;
     assert_eq!(view.coverage, Coverage::Current);
     assert_eq!(view.report.state_at, Some(change));
     assert_eq!(view.report.verified_end, view.report.captured_len);
     assert!(view.report.findings.is_empty());
-    let (report, third) = review(&path, "Coffee")?;
+    let (report, third) = review(path, "Coffee")?;
     let fresh = EditBasis {
         project,
         report: &report,
     };
     assert_eq!(
-        ok(fresh.trial_group(&path, third.clone()))?.outcome,
+        ok(fresh.trial_group(path, third.clone()))?.outcome,
         TrialOutcome::InspectionOnly(NotYetBuilt::StartingFileRequired)
     );
     assert!(matches!(
-        ok(fresh.append_group(&path, third))?,
+        ok(fresh.append_group(path, third))?,
         AppendOutcome::InspectionOnly {
             reason: NotYetBuilt::StartingFileRequired,
             ..
         }
     ));
-    assert_eq!(ok(fs::read(&path))?, bytes);
+    assert_eq!(ok(fs::read(path))?, bytes);
     Ok(())
 }
 

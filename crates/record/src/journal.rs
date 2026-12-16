@@ -235,3 +235,42 @@ impl Progress {
         Ok(Some(next))
     }
 }
+
+/// Each report field must independently agree with the contiguous replay.
+#[test]
+fn repeated_group_requires_each_opening_fact() {
+    let progress = Progress {
+        interval: Some((1708, 65_165)),
+        ..Progress::default()
+    };
+    let head = SealedRecord {
+        number: 3,
+        seal: [7; 32],
+    };
+    let clean = crate::Report {
+        captured_len: 1708,
+        verified_end: 1708,
+        last_joined: Some(head),
+        state_at: Some(head),
+        ..crate::Report::default()
+    };
+    assert_eq!(progress.remaining(&clean), Some(65_165));
+    let mut changed = clean.clone();
+    changed.captured_len = 1709;
+    assert_eq!(progress.remaining(&changed), None);
+    let mut changed = clean.clone();
+    changed.verified_end = 1337;
+    assert_eq!(progress.remaining(&changed), None);
+    let mut changed = clean.clone();
+    changed.last_joined = Some(SealedRecord {
+        number: 4,
+        seal: [8; 32],
+    });
+    assert_eq!(progress.remaining(&changed), None);
+    let mut changed = clean;
+    changed.first_unapplied = Some(crate::Position {
+        offset: 1337,
+        number: Some(3),
+    });
+    assert_eq!(progress.remaining(&changed), None);
+}

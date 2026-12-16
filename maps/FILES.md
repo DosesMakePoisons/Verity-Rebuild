@@ -152,7 +152,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append/grouped/encoding.rs | 124 |
 | crates/record/src/append/grouped/normal/tests.rs | 135 |
 | crates/record/src/append/grouped/normal.rs | 177 |
-| crates/record/src/append/grouped/recovery.rs | 291 |
+| crates/record/src/append/grouped/recovery.rs | 305 |
 | crates/record/src/append/grouped/tests.rs | 391 |
 | crates/record/src/append/grouped.rs | 122 |
 | crates/record/src/append/tests.rs | 127 |
@@ -176,7 +176,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/state.rs | 97 |
 | crates/record/src/inspect/versions.rs | 111 |
 | crates/record/src/inspect.rs | 254 |
-| crates/record/src/journal.rs | 237 |
+| crates/record/src/journal.rs | 276 |
 | crates/record/src/lib.rs | 51 |
 | crates/record/src/project/kind.rs | 106 |
 | crates/record/src/project/values.rs | 78 |
