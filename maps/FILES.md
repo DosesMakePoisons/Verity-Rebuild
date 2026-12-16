@@ -152,10 +152,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append/grouped/encoding.rs | 124 |
 | crates/record/src/append/grouped/normal/tests.rs | 135 |
 | crates/record/src/append/grouped/normal.rs | 177 |
-| crates/record/src/append/grouped/recovery.rs | 171 |
-| crates/record/src/append/grouped/tests.rs | 360 |
+| crates/record/src/append/grouped/recovery.rs | 249 |
+| crates/record/src/append/grouped/tests.rs | 391 |
 | crates/record/src/append/grouped.rs | 128 |
-| crates/record/src/append/tests.rs | 120 |
+| crates/record/src/append/tests.rs | 127 |
 | crates/record/src/append/trial.rs | 155 |
 | crates/record/src/append.rs | 379 |
 | crates/record/src/append_io.rs | 385 |
@@ -283,7 +283,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_R1.md | 74 |
 | docs/handoffs/DOOR_R2.md | 52 |
 | docs/handoffs/DOOR_R2_TRIAL.md | 67 |
-| docs/handoffs/DOOR_REPEAT.md | 32 |
+| docs/handoffs/DOOR_REPEAT.md | 54 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |

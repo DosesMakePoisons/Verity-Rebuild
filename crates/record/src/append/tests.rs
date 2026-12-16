@@ -118,3 +118,10 @@ fn the_first_save_proof_binds_both_extents_and_seals() -> Result<(), String> {
     assert_eq!(super::ordinary_snapshot_bytes(&state), None);
     Ok(())
 }
+
+#[test]
+fn checkpoint_interval_counts_both_complete_snapshot_frames() {
+    assert_eq!(super::interval(32_714), 65_536);
+    assert_eq!(super::interval(32_715), 65_536);
+    assert_eq!(super::interval(32_716), 65_538);
+}

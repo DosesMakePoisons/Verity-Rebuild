@@ -283,12 +283,38 @@ fn check_cuts(path: &Path, commands: Vec<Change>) -> Result<(), String> {
 
 #[test]
 fn grouped_checkpoint_counts_each_text_byte_and_the_complete_envelope() -> Result<(), String> {
-    use crate::{AppendOutcome, EditBasis, GroupEdit, NotYetBuilt, TrialOutcome, cases::Folder};
-    let folder = Folder::new("grouped-limit");
+    let folder = crate::cases::Folder::new("grouped-limit");
     let path = folder.path();
     let original = include_bytes!("../../../tests/fixtures/atlas.bin");
     ok(std::fs::write(&path, original))?;
-    let state = ok(open_file(&path))?;
+    check_boundary(&path, 1408, "XXXX")?;
+    ok(std::fs::write(&path, original))?;
+    let view = ok(open_file(&path))?;
+    let basis = crate::EditBasis {
+        project: view.project,
+        report: &view.report,
+    };
+    let first = crate::GroupEdit {
+        expected: view.report.state_at.ok_or("base")?,
+        actor: 1,
+        time: None,
+        worked_from: vec![SourceName::Thing(Identity::PROJECT)],
+        commands: vec![Change::SetTitle("Lunch".into())],
+    };
+    let crate::AppendOutcome::Accepted { byte_len, .. } = ok(basis.append_group(&path, first))?
+    else {
+        return Err("first".into());
+    };
+    // The first change adds 373 bytes. Remove 32 four-byte characters
+    // from three saved author values and add 11 bytes to the docket.
+    assert_eq!(byte_len, 1337 + 373);
+    check_boundary(&path, 1376, "XXXXXXXXXXXXXXX")
+}
+
+fn check_boundary(path: &Path, count: usize, name: &str) -> Result<(), String> {
+    use crate::{AppendOutcome, EditBasis, GroupEdit, NotYetBuilt, TrialOutcome};
+    let original = ok(std::fs::read(path))?;
+    let state = ok(open_file(path))?;
     let basis = EditBasis {
         project: state.project,
         report: &state.report,
@@ -301,26 +327,31 @@ fn grouped_checkpoint_counts_each_text_byte_and_the_complete_envelope() -> Resul
         worked_from: vec![SourceName::WholeDocument],
         commands: vec![
             Change::SetTitle("\u{1f35c}".repeat(4000)),
-            Change::SetAuthor("\u{1f35c}".repeat(1408)),
-            Change::RenameDocket(Identity::STARTING_DOCKET, format!("XXXX{suffix}")),
+            Change::SetAuthor("\u{1f35c}".repeat(count)),
+            Change::RenameDocket(Identity::STARTING_DOCKET, format!("{name}{suffix}")),
             Change::SetLanguage("de".into()),
         ],
     };
-    let above = ok(basis.trial_group(&path, edit("x")))?;
-    let AppendOutcome::Accepted { byte_len, .. } = ok(basis.append_group(&path, edit("")))? else {
+    for suffix in ["x", "xx"] {
+        assert_eq!(
+            ok(basis.trial_group(path, edit(suffix)))?.outcome,
+            TrialOutcome::InspectionOnly(NotYetBuilt::CheckpointOutsidePilot)
+        );
+        assert!(matches!(
+            ok(basis.append_group(path, edit(suffix)))?,
+            AppendOutcome::InspectionOnly {
+                reason: NotYetBuilt::CheckpointOutsidePilot,
+                ..
+            }
+        ));
+        assert_eq!(ok(std::fs::read(path))?, original);
+    }
+    let AppendOutcome::Accepted { byte_len, .. } = ok(basis.append_group(path, edit("")))? else {
         return Err("save".into());
     };
-    assert_eq!(
-        byte_len
-            .checked_sub(ok(u64::try_from(original.len()))?)
-            .ok_or("size")?,
-        65_535
-    );
-    assert_eq!(
-        above.outcome,
-        TrialOutcome::InspectionOnly(NotYetBuilt::CheckpointOutsidePilot)
-    );
-    assert_eq!(ok(open_file(&path))?.report.verified_end, byte_len);
+    assert_eq!(byte_len, 1337 + 65_535);
+    super::recovery::check_no_room(path)?;
+    assert_eq!(ok(open_file(path))?.report.verified_end, byte_len);
     Ok(())
 }
 

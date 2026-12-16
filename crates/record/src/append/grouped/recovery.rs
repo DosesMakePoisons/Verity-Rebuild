@@ -169,3 +169,81 @@ fn reconcile(
     }
     Ok(())
 }
+
+#[test]
+fn a_verified_unrelated_part_does_not_extend_the_writable_chain() -> Result<(), String> {
+    use crate::{Coverage, NotYetBuilt, TrialOutcome, wire};
+    let folder = Folder::new("group-extra-part");
+    let path = folder.path();
+    first_save(&path)?;
+    let mut bytes = ok(fs::read(&path))?;
+    let start = bytes.len();
+    let project = ok(open_file(&path))?.project;
+    let (report, edit) = review(&path, "Tea")?;
+    let basis = EditBasis {
+        project,
+        report: &report,
+    };
+    let AppendOutcome::Accepted { change, .. } = ok(basis.append_group(&path, edit))? else {
+        return Err("second".into());
+    };
+    let saved = ok(fs::read(&path))?;
+    wire::append_part(
+        &mut bytes,
+        wire::PartKind::Asset,
+        &crate::FieldValue::Nothing,
+    );
+    bytes.extend_from_slice(saved.get(start..).ok_or("second part")?);
+    ok(fs::write(&path, &bytes))?;
+    let view = ok(open_file(&path))?;
+    assert_eq!(view.coverage, Coverage::Current);
+    assert_eq!(view.report.state_at, Some(change));
+    assert_eq!(view.report.verified_end, view.report.captured_len);
+    assert!(view.report.findings.is_empty());
+    let (report, third) = review(&path, "Coffee")?;
+    let fresh = EditBasis {
+        project,
+        report: &report,
+    };
+    assert_eq!(
+        ok(fresh.trial_group(&path, third.clone()))?.outcome,
+        TrialOutcome::InspectionOnly(NotYetBuilt::StartingFileRequired)
+    );
+    assert!(matches!(
+        ok(fresh.append_group(&path, third))?,
+        AppendOutcome::InspectionOnly {
+            reason: NotYetBuilt::StartingFileRequired,
+            ..
+        }
+    ));
+    assert_eq!(ok(fs::read(&path))?, bytes);
+    Ok(())
+}
+
+pub(super) fn check_no_room(path: &Path) -> Result<(), String> {
+    use crate::{NotYetBuilt, TrialOutcome};
+    let bytes = ok(fs::read(path))?;
+    let project = ok(open_file(path))?.project;
+    let (report, mut edit) = review(path, "Tea")?;
+    edit.commands = vec![Change::RenameDocket(
+        verity_document::Identity::STARTING_DOCKET,
+        "Water".into(),
+    )];
+    let basis = EditBasis {
+        project,
+        report: &report,
+    };
+    assert_eq!(
+        ok(basis.trial_group(path, edit.clone()))?.outcome,
+        TrialOutcome::InspectionOnly(NotYetBuilt::CheckpointOutsidePilot)
+    );
+    assert!(matches!(
+        ok(basis.append_group(path, edit))?,
+        AppendOutcome::InspectionOnly {
+            reason: NotYetBuilt::CheckpointOutsidePilot,
+            ..
+        }
+    ));
+    assert_eq!(ok(fs::read(path))?, bytes);
+    Ok(())
+}

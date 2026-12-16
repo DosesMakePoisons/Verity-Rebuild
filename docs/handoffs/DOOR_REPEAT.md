@@ -39,3 +39,16 @@ report. Reopen before considering another action. The tests retry only
 after observing the original clean history, stop at a partial tail,
 and reject a stale duplicate when the intended change is visible.
 Visibility does not prove durability. No automatic retry was added.
+
+## S4 | Checkpoint boundary only
+
+Check 65,535, 65,536 and 65,537 cumulative bytes with one and two
+changes. The first fits. The other two leave the file untouched.
+Reopening with one byte left still refuses a small rename. Snp 4 uses
+the larger of 65,536 and twice the framed snapshot size. Rec 8 still
+checks the independent hard record limit. A valid extra asset part
+between changes keeps the file readable but outside this writer.
+
+Checkpoint publication, checkpoint replay and persistent Undo and Redo
+remain open. The first two must preserve journal continuity before
+any save at the threshold can be offered.
