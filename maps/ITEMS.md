@@ -560,6 +560,98 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Created`
 - `pub fn create_new`
 
+## crates/shapes/src/bounds.rs
+
+- `pub struct Bounds`
+- `pub fn bounds`
+- `pub fn packed_bounds`
+
+## crates/shapes/src/compact.rs
+
+- `pub struct Packed`
+- `pub fn from_path`
+- `pub fn start`
+- `pub fn is_closed`
+- `pub fn counts`
+- `pub fn pieces`
+
+## crates/shapes/src/grids.rs
+
+- `pub enum Coordinates`
+- `pub struct GridLevel`
+- `pub struct GridPlacement`
+- `pub fn place_across`
+
+## crates/shapes/src/lib.rs
+
+- `pub use path::{Path, Piece}`
+- `pub use point::{Local, Page, Point, Size}`
+- `pub enum Refusal`
+- `pub struct Rectangle`
+- `pub fn new`
+- `pub fn size`
+- `pub fn radius`
+- `pub enum Shape<'a>`
+- `pub use bounds::Bounds`
+- `pub use compact::Packed`
+- `pub use transform::{Chain, Failure, Level, Placement, Step}`
+- `pub use strip::{Coverage, Fill, QueryError, Region, Relation, Run, Strip}`
+- `pub use grids::{Coordinates, GridLevel, GridPlacement, place_across}`
+- `pub use obstacle::{Obstacle, WrapError}`
+
+## crates/shapes/src/obstacle.rs
+
+- `pub enum WrapError`
+- `pub struct Obstacle`
+- `pub fn new`
+- `pub fn around`
+
+## crates/shapes/src/path.rs
+
+- `pub enum Piece`
+- `pub struct Path<'a>`
+- `pub const MAX_POINTS: usize`
+- `pub fn new`
+- `pub fn start`
+- `pub fn pieces`
+- `pub fn is_closed`
+
+## crates/shapes/src/point.rs
+
+- `pub enum Local`
+- `pub enum Page`
+- `pub struct Point<Space`
+- `pub fn new`
+- `pub fn shifted`
+- `pub fn turned`
+- `pub struct Size`
+- `pub fn new`
+- `pub fn width`
+- `pub fn height`
+
+## crates/shapes/src/strip.rs
+
+- `pub enum Fill`
+- `pub enum Region`
+- `pub enum QueryError`
+- `pub enum Relation`
+- `pub struct Run`
+- `pub struct Strip`
+- `pub struct Coverage`
+- `pub fn available`
+- `pub fn classify`
+
+## crates/shapes/src/transform.rs
+
+- `pub struct Level`
+- `pub enum Failure`
+- `pub struct Step`
+- `pub struct Placement`
+- `pub struct Chain<'a>`
+- `pub fn new`
+- `pub fn place`
+- `pub fn inverse_candidate`
+
 ## xtask/src/budget.rs
 
 - `pub fn budget`

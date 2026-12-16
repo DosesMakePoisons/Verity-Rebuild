@@ -1,0 +1,192 @@
+//! Check the origin, exact walk, mixed path streams and analytic extrema.
+//! Used by: cargo test.
+
+use verity_numbers::{
+    angle::Angle, length::Length, ratio::Ratio, refusal::Refusal, rounding::Cause, skew::Skew,
+};
+use verity_shapes::{
+    Bounds, Chain, Failure, Level, Packed, Page, Path, Piece, Point, Rectangle, Shape, Size,
+};
+
+fn point(x: i64, y: i64) -> Result<Point, Failure> {
+    Ok(Point::new(Length::new(x)?, Length::new(y)?))
+}
+fn page(x: i64, y: i64) -> Result<Point<Page>, Failure> {
+    Ok(Point::new(Length::new(x)?, Length::new(y)?))
+}
+fn level(angle: i64) -> Result<Level, Failure> {
+    Ok(Level {
+        x: Ratio::new(1, 1)?,
+        y: Ratio::new(1, 1)?,
+        angle: Angle::new(angle)?,
+        skew: Skew::new(0)?,
+        offset: (Length::ZERO, Length::ZERO),
+    })
+}
+fn size(x: i64, y: i64) -> Result<Size, Failure> {
+    Size::new(Length::new(x)?, Length::new(y)?).map_err(|_| Failure::Range)
+}
+fn edges(a: i64, b: i64, c: i64, d: i64) -> Result<Bounds, Failure> {
+    Ok(Bounds {
+        low: page(a, b)?,
+        high: page(c, d)?,
+    })
+}
+
+#[test]
+fn intermediate_fractions_and_top_origin() -> Result<(), Failure> {
+    let mut half = level(0)?;
+    half.x = Ratio::new(1, 2)?;
+    half.offset = (Length::new(10)?, Length::new(4)?);
+    let start = point(-1, 3)?;
+    assert_eq!(Chain::new(&[half])?.place(start)?.point, page(9, 7)?);
+    let mut outer = level(90_000_000_000)?;
+    outer.x = Ratio::new(2, 1)?;
+    outer.y = Ratio::new(-3, 1)?;
+    outer.offset = (Length::new(100)?, Length::new(-9)?);
+    let placed = Chain::new(&[half, outer])?.place(start)?;
+    assert_eq!(placed.point, page(121, 10)?);
+    assert!(placed.steps.is_empty());
+    assert_eq!(
+        placed.exact_walk.map(|p| p.0.cause()),
+        Some(Cause::ParentGrid)
+    );
+    Ok(())
+}
+
+#[test]
+fn overflow_and_near_singular_skew() -> Result<(), Failure> {
+    let mut large = level(0)?;
+    large.x = Ratio::new(2, 1)?;
+    let limit = 9_007_199_254_740_991;
+    let p = point(limit, 0)?;
+    let answer = Chain::new(&[large])?.place(p);
+    assert!(matches!(answer, Err(Failure::Number(Refusal::LengthRange))));
+    large.offset.0 = Length::new(-limit)?;
+    assert_eq!(Chain::new(&[large])?.place(p)?.point, page(limit, 0)?);
+    let mut near = level(0)?;
+    near.skew = Skew::new(89_999_999_999)?;
+    assert_eq!(
+        Chain::new(&[near])?.place(point(0, 1)?)?.point,
+        page(57_295_779_513, 1)?
+    );
+    assert!(matches!(
+        Chain::new(&[level(30_000_000_000)?])?.place(point(1, 0)?),
+        Err(Failure::Uncertain)
+    ));
+    Ok(())
+}
+
+#[test]
+fn fallback_before_a_reflection() -> Result<(), Failure> {
+    let mut tiny = level(0)?;
+    tiny.x = Ratio::new(7_968_000_000_000_000_001, 8_000_000_000_000_000_001)?;
+    let mut flip = level(90_000_000_000)?;
+    flip.x = Ratio::new(-1, 1)?;
+    let levels = [tiny, tiny, tiny, flip];
+    let chain = Chain::new(&levels)?;
+    let start = point(17, 7)?;
+    let result = chain.place(start)?;
+    assert_eq!(result.point, page(-7, -17)?);
+    assert_eq!(result.steps.len(), 2);
+    let step = result.steps.first().ok_or(Failure::Range)?;
+    assert_eq!(step.level, 1);
+    assert!(!step.vertical);
+    assert_eq!(step.rounding.cause(), Cause::WorkingLimit);
+    let pieces = [Piece::Line(start)];
+    let run = Path::new(start, &pieces, true).map_err(|_| Failure::Range)?;
+    let b = chain.bounds(Shape::Path(run))?;
+    assert_eq!(b, edges(-7, -17, -7, -14)?);
+    Ok(())
+}
+
+#[test]
+fn skew_order_and_elliptical_extents() -> Result<(), Failure> {
+    let turn = level(30_000_000_000)?;
+    let mut skew = turn;
+    skew.x = Ratio::new(3, 2)?;
+    skew.y = Ratio::new(2, 3)?;
+    skew.skew = Skew::new(10_000_000_000)?;
+    skew.offset = (Length::new(100)?, Length::new(-200)?);
+    let result = Chain::new(&[skew])?.place(point(1000, 1000)?)?;
+    assert_eq!(result.point, page(1168, 1186)?);
+    assert!(result.exact_walk.is_none());
+    let wide = size(200, 100)?;
+    let levels = [turn];
+    let chain = Chain::new(&levels)?;
+    assert_eq!(chain.bounds(Shape::Ellipse(wide)), edges(-29, 27, 152, 160));
+    let rect = Rectangle::new(wide, Length::new(30)?).map_err(|_| Failure::Range)?;
+    assert_eq!(
+        chain.bounds(Shape::Rectangle(rect)),
+        edges(-40, 10, 163, 176)
+    );
+    let huge = Rectangle::new(size(101, 101)?, Length::new(300)?).map_err(|_| Failure::Range)?;
+    assert_eq!(
+        chain.bounds(Shape::Rectangle(huge)),
+        chain.bounds(Shape::Ellipse(huge.size()))
+    );
+    assert_eq!(huge.radius().count(), 300);
+    Ok(())
+}
+
+#[test]
+fn cubic_and_quadratic_extrema() -> Result<(), Failure> {
+    let a = point(0, 0)?;
+    let pieces = [
+        Piece::Quadratic(point(5, 20)?, point(10, 0)?),
+        Piece::Cubic(point(10, -40)?, point(20, -40)?, point(20, 0)?),
+    ];
+    let p = Path::new(a, &pieces, false).map_err(|_| Failure::Range)?;
+    let result = Chain::new(&[])?.bounds(Shape::Path(p))?;
+    assert_eq!(result, edges(0, -30, 20, 10)?);
+    Ok(())
+}
+
+#[test]
+fn compound_sequence_survives_packing() -> Result<(), Failure> {
+    let start = point(9, -6)?;
+    let first = point(-12, 44)?;
+    let second = point(54, 98)?;
+    let pieces = [
+        Piece::Line(first),
+        Piece::Cubic(start, second, start),
+        Piece::Quadratic(first, first),
+        Piece::Line(start),
+    ];
+    let levels = [level(27_000_000_000)?, level(-84_000_000_000)?];
+    let chain = Chain::new(&levels)?;
+    for closed in [true, false] {
+        let run = Path::new(start, &pieces, closed).map_err(|_| Failure::Range)?;
+        let compact = Packed::from_path(run);
+        assert_eq!(compact.start(), start);
+        assert_eq!(compact.counts(), (4, 7));
+        assert_eq!(compact.is_closed(), closed);
+        assert!(compact.pieces().eq(pieces));
+        assert_eq!(
+            chain.packed_bounds(&compact)?,
+            chain.bounds(Shape::Path(run))?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn identity_ellipse_and_repeated_reflections() -> Result<(), Failure> {
+    assert_eq!(
+        Chain::new(&[])?.bounds(Shape::Ellipse(size(9, 13)?))?,
+        edges(0, 0, 9, 13)?
+    );
+    let mut tiny = level(0)?;
+    tiny.x = Ratio::new(7_968_000_000_000_000_001, 8_000_000_000_000_000_001)?;
+    let mut flip = level(-90_000_000_000)?;
+    flip.x = Ratio::new(-1, 1)?;
+    let start = point(17, 7)?;
+    let pieces = [Piece::Line(start)];
+    let run = Path::new(start, &pieces, true).map_err(|_| Failure::Range)?;
+    let levels = [tiny, tiny, tiny, flip];
+    assert_eq!(
+        Chain::new(&levels)?.bounds(Shape::Path(run))?,
+        edges(7, 14, 7, 17)?
+    );
+    Ok(())
+}
