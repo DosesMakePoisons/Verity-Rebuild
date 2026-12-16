@@ -351,3 +351,6 @@ fn only_the_selected_view_supplies_flow_source_and_resolved_style() -> Check {
     assert!(proposed.question(1).is_err());
     Ok(())
 }
+
+#[path = "story/placement.rs"]
+mod placement;

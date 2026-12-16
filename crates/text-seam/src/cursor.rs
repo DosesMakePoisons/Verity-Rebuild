@@ -10,6 +10,7 @@ struct Cursor {
     room: usize,
     last: Option<Length>,
     after: Option<Length>,
+    skipped: u32,
 }
 
 impl Cursor {
@@ -29,19 +30,29 @@ fn slot(
     byte: usize,
 ) -> Result<Option<Slot>, Failure> {
     while let Some(room) = flow.rooms.get(cursor.room) {
-        if let Some(baseline) = cursor.next(source).filter(|&y| y <= room.height) {
-            let band = source
-                .band(room.width, flow.direction, byte)
-                .map_err(Failure::Band)?;
-            return Ok(Some(Slot {
-                room: cursor.room,
-                baseline,
-                band,
-            }));
+        let Some(baseline) = cursor.next(source).filter(|&y| y <= room.height) else {
+            cursor.room = cursor.room.checked_add(1).ok_or(Failure::Rooms)?;
+            cursor.last = None;
+            cursor.after = None;
+            continue;
+        };
+        let request = crate::StripRequest {
+            room: cursor.room,
+            top: baseline.minus(source.formats().leading)?,
+            bottom: baseline,
+            direction: flow.direction,
+            width: room.width,
+        };
+        match available(flow, source, request, byte)? {
+            Some(band) => {
+                return Ok(Some(Slot {
+                    room: cursor.room,
+                    baseline,
+                    band,
+                }));
+            }
+            None => cursor.skip(baseline)?,
         }
-        cursor.room = cursor.room.checked_add(1).ok_or(Failure::Rooms)?;
-        cursor.last = None;
-        cursor.after = None;
     }
     Ok(None)
 }
@@ -87,6 +98,7 @@ impl Flow<'_> {
             let source = self.question(i)?;
             verify_slot(row, current, slot(&mut cursor, self, &source, byte)?)?;
             let end = validate(&source, byte, row.slot, &row.run)?;
+            verify_alignment(&source, row, self.direction)?;
             cursor.advance(&source, row.slot, row.run.end);
             current = match row.run.end {
                 End::Paragraph => Position(i.checked_add(1).ok_or(Failure::Invalid("index"))?, 0),
@@ -125,7 +137,13 @@ fn fill(
         byte = validate(source, byte, slot, &run)?;
         cursor.advance(source, slot, run.end);
         let end = run.end;
-        layout.rows.push(Row { start, slot, run });
+        let offset = alignment(source, slot, &run, layout.source.direction)?;
+        layout.rows.push(Row {
+            start,
+            slot,
+            offset,
+            run,
+        });
         if end == End::Paragraph {
             return Ok(None);
         }
@@ -189,6 +207,97 @@ fn ordered(text: &str, a: &Stop, b: &Stop) -> Result<(), Failure> {
 fn verify_slot(row: &Row, current: Position, expected: Option<Slot>) -> Result<(), Failure> {
     if row.start != current || expected != Some(row.slot) {
         return Err(Failure::Invalid("slot"));
+    }
+    Ok(())
+}
+
+impl Cursor {
+    fn skip(&mut self, baseline: Length) -> Result<(), Failure> {
+        if self.skipped >= 65_536 {
+            return Err(Failure::SearchLimit);
+        }
+        self.skipped = self.skipped.checked_add(1).ok_or(Failure::SearchLimit)?;
+        self.last = Some(baseline);
+        self.after = None;
+        Ok(())
+    }
+}
+
+fn available(
+    flow: &Flow<'_>,
+    source: &Question<'_>,
+    request: crate::StripRequest,
+    byte: usize,
+) -> Result<Option<crate::Band>, Failure> {
+    let full = source
+        .band(request.width, request.direction, byte)
+        .map_err(Failure::Band)?;
+    let Some(provider) = flow.clearance else {
+        return Ok(Some(full));
+    };
+    let Some(span) = provider.clear(request)? else {
+        return Ok(None);
+    };
+    if span.left < Length::ZERO || span.right > request.width || span.left >= span.right {
+        return Err(Failure::Clearance);
+    }
+    let width = span.right.minus(span.left)?;
+    let insets = full.left.plus(request.width.minus(full.right)?)?;
+    if width <= insets {
+        return Ok(None);
+    }
+    Ok(Some(crate::Band {
+        left: span.left.plus(full.left)?,
+        right: span.right.minus(request.width.minus(full.right)?)?,
+    }))
+}
+
+use crate::Direction;
+use verity_document::Alignment;
+use verity_numbers::{
+    ratio::Ratio,
+    rounding::{Direction as Round, Rounded, Rounding},
+};
+
+fn alignment(
+    source: &Question<'_>,
+    slot: Slot,
+    run: &Run,
+    direction: Direction,
+) -> Result<Rounded<Length>, Failure> {
+    let used = run
+        .stops
+        .last()
+        .ok_or(Failure::Invalid("empty stops"))?
+        .advance
+        .result();
+    let free = slot
+        .band
+        .right
+        .minus(slot.band.left)?
+        .minus(used)?
+        .max(Length::ZERO);
+    let ratio = match (source.formats().alignment, direction) {
+        (Alignment::Centre, _) => Ratio::new(1, 2)?,
+        (Alignment::Start, Direction::RightToLeft) | (Alignment::End, Direction::LeftToRight) => {
+            Ratio::new(1, 1)?
+        }
+        (Alignment::Start, Direction::LeftToRight)
+        | (Alignment::End, Direction::RightToLeft)
+        | (Alignment::Justified, _) => Ratio::new(0, 1)?,
+    };
+    Ok(free.scale(
+        ratio,
+        Rounding {
+            direction: Round::Down,
+            cause: Cause::LinePlace,
+        },
+    )?)
+}
+
+fn verify_alignment(source: &Question<'_>, row: &Row, direction: Direction) -> Result<(), Failure> {
+    if row.offset != alignment(source, row.slot, &row.run, direction)? {
+        return Err(Failure::Invalid("alignment"));
     }
     Ok(())
 }

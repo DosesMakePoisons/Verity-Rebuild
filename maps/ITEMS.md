@@ -371,6 +371,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn measure`
 - `pub fn spacing`
 - `pub fn flow`
+- `pub use verity_placement as placement`
+- `pub enum PlaceError`
+- `pub fn place<'a>`
 
 ## crates/door/src/trial.rs
 
@@ -544,6 +547,35 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn scale`
 - `pub fn scale_to_length`
 - `pub fn round`
+
+## crates/placement/src/columns.rs
+
+- `pub fn columns`
+
+## crates/placement/src/lib.rs
+
+- `pub use verity_shapes::{Obstacle, Page, Point, Size}`
+- `pub struct Frame<'a>`
+- `pub enum Error`
+- `pub struct Plan<'a>`
+- `pub fn new`
+- `pub fn frames`
+- `pub fn place<'b>`
+- `pub use placed::{Candidate, Caret, Placed}`
+
+## crates/placement/src/placed.rs
+
+- `pub struct Caret`
+- `pub struct Placed<'a>`
+- `pub fn engine`
+- `pub fn rows`
+- `pub fn remainder`
+- `pub fn frame`
+- `pub fn page`
+- `pub fn carets`
+- `pub fn nearest`
+- `pub struct Candidate`
+- `pub fn candidates`
 
 ## crates/record/src/append/trial.rs
 
@@ -781,8 +813,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub trait Engine`
 - `pub struct Layout<'a>`
 - `pub fn new`
+- `pub fn with_clearance`
 - `pub fn rooms`
 - `pub fn question`
+- `pub struct StripRequest`
+- `pub trait Clearance: std::fmt::Debug`
 
 ## crates/text-seam/src/lib.rs
 
@@ -797,7 +832,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn band`
 - `pub use spacing::{Boundary, Gap, Ink, Line, Spacing, SpacingError, spacing}`
 - `pub use breaks::{BreakError, Breaks, Reach, Retarget}`
-- `pub use flow::{End, Engine, Failure, Flow, Layout, Room, Row, Run, Slot, Stop}`
+- `pub use flow::{`
 
 ## crates/text-seam/src/spacing.rs
 

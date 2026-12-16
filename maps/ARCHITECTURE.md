@@ -25,8 +25,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 |---|---|---|
 | verity-out-cli | verity-door | nothing |
 | verity-document | verity-numbers | nothing |
-| verity-door | verity-text-seam, verity-document, verity-record | verity-numbers |
+| verity-door | verity-placement, verity-text-seam, verity-document, verity-record | verity-stand-in, verity-numbers |
 | verity-numbers | nothing | nothing |
+| verity-placement | verity-document, verity-text-seam, verity-shapes | verity-stand-in |
 | verity-record | verity-document, verity-numbers, rustix | nothing |
 | verity-shapes | verity-numbers | nothing |
 | verity-stand-in | verity-numbers, verity-document, verity-text-seam | nothing |

@@ -206,7 +206,7 @@ fn unsupported_sources_refuse_even_outside_the_last_room() -> Check {
         Some(Failure::Unsupported("attachments"))
     );
     let mut f = fixture()?;
-    f.style.formats.alignment = Alignment::End;
+    f.style.formats.alignment = Alignment::Justified;
     let other = ok(Document::new(f))?;
     assert!(
         flow(&draft(&other, "a")?, &rooms)?

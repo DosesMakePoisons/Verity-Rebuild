@@ -157,6 +157,7 @@ fn deep_proof_commands() {
     let scopes = [
         "verity-door long_proof_x10_",
         "verity-shapes long_proof_x10_",
+        "verity-placement long_proof_x10_",
         "verity-stand-in long_proof_x10_",
         "verity-shapes long_proof_x11_",
         "verity-shapes --release long_proof_x11_",

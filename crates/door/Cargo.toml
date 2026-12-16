@@ -10,9 +10,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+verity-placement = { path = "../placement", version = "=0.0.0" }
 verity-text-seam = { path = "../text-seam", version = "=0.0.0" }
 verity-document = { path = "../document", version = "=0.0.0" }
 verity-record = { path = "../record", version = "=0.0.0" }
 
 [dev-dependencies]
+verity-stand-in = { path = "../stand-in", version = "=0.0.0" }
 verity-numbers = { path = "../numbers", version = "=0.0.0" }

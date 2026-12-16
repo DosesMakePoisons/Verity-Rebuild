@@ -18,7 +18,7 @@ pub struct Proof {
 const X10: &str = "long_proof_x10_";
 const X11: &str = "long_proof_x11_";
 
-/// Repetition in Door, Shapes and Stand-in, then the same saved bits checked by
+/// Repetition in Door, Shapes, Placement and Stand-in, then the same saved bits checked by
 /// Shapes in both the default test build and the optimised build.
 ///
 /// Used by: `gate::run_gate` and the gate cases.
@@ -30,6 +30,11 @@ pub const PROOFS: &[Proof] = &[
     },
     Proof {
         package: "verity-shapes",
+        prefix: X10,
+        profile: &[],
+    },
+    Proof {
+        package: "verity-placement",
         prefix: X10,
         profile: &[],
     },

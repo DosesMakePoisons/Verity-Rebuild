@@ -21,6 +21,7 @@ pub struct Flow<'a> {
     pub(crate) draft: &'a Draft<'a>,
     pub(crate) rooms: &'a [Room],
     pub(crate) direction: Direction,
+    pub(crate) clearance: Option<&'a dyn Clearance>,
 }
 
 /// A failure to compose or check an answer.
@@ -29,6 +30,10 @@ pub struct Flow<'a> {
 pub enum Failure {
     /// An invalid dimension or too many rooms.
     Rooms,
+    /// The provider could not certify the complete strip.
+    Clearance,
+    /// The bounded search for a clear strip was exhausted.
+    SearchLimit,
     /// Document cannot resolve this paragraph.
     Source(verity_document::story::Error),
     /// No usable band under the current indent policy.
@@ -62,7 +67,7 @@ pub enum End {
 }
 
 /// A legal source boundary and the accumulated advance rounded once.
-/// Used by: caret inspection. Add the band's left edge to obtain the physical position.
+/// Used by: caret inspection. Add the band's left edge and row offset to obtain the physical position.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Stop {
     /// UTF-8 byte offset in this paragraph.
@@ -71,7 +76,7 @@ pub struct Stop {
     pub advance: Rounded<Length>,
 }
 
-/// Source coverage for a start-aligned line in the provisional horizontal model.
+/// Source coverage for a line in the provisional horizontal model.
 /// Used by: placement consumers and answer checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Run {
@@ -103,6 +108,8 @@ pub struct Row {
     pub start: Position,
     /// Derived position.
     pub slot: Slot,
+    /// Start offset from the physical band left. Centering rounds down once.
+    pub offset: Rounded<Length>,
     /// Source boundaries and measured advances.
     pub run: Run,
 }
@@ -156,7 +163,14 @@ impl<'a> Flow<'a> {
             draft,
             rooms,
             direction,
+            clearance: None,
         })
+    }
+    /// Resolve every strip through one deterministic source for both layout and replay.
+    #[must_use]
+    pub fn with_clearance(mut self, clearance: &'a dyn Clearance) -> Self {
+        self.clearance = Some(clearance);
+        self
     }
     /// Ordered columns used to interpret the local positions.
     pub fn rooms(&self) -> &[Room] {
@@ -168,4 +182,29 @@ impl<'a> Flow<'a> {
     pub fn question(&self, index: usize) -> Result<Question<'a>, Failure> {
         Question::new(self.draft, index).map_err(Failure::Source)
     }
+}
+
+/// A whole line strip in room-local coordinates.
+/// Used by: clearance providers preparing page-space queries.
+#[derive(Debug, Clone, Copy)]
+pub struct StripRequest {
+    /// Ordered room index.
+    pub room: usize,
+    /// Distance from the top to the start of the strip.
+    pub top: Length,
+    /// Baseline at the end of the strip.
+    pub bottom: Length,
+    /// Unindented room width.
+    pub width: Length,
+    /// Logical start used to break ties.
+    pub direction: Direction,
+}
+
+/// A deterministic geometry source for one layout and its replay.
+/// Used by: placement without a dependency on any shape representation.
+pub trait Clearance: std::fmt::Debug {
+    /// Return a clear horizontal interval before indentation, or none to skip this strip.
+    /// # Errors
+    /// Refuse uncertified geometry rather than assuming a clear line.
+    fn clear(&self, request: StripRequest) -> Result<Option<Band>, Failure>;
 }

@@ -56,7 +56,9 @@ version = "0.0.0"
 dependencies = [
  "verity-document",
  "verity-numbers",
+ "verity-placement",
  "verity-record",
+ "verity-stand-in",
  "verity-text-seam",
 ]
 
@@ -69,6 +71,16 @@ name = "verity-out-cli"
 version = "0.0.0"
 dependencies = [
  "verity-door",
+]
+
+[[package]]
+name = "verity-placement"
+version = "0.0.0"
+dependencies = [
+ "verity-document",
+ "verity-shapes",
+ "verity-stand-in",
+ "verity-text-seam",
 ]
 
 [[package]]

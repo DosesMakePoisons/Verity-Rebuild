@@ -53,6 +53,7 @@ impl Stamp {
 /// One trusted editing handle. It has no write path to the captured file.
 /// Used by: hosts which supply the initial unsaved text.
 pub struct Story<'a> {
+    pages: &'a crate::Pages,
     family: Arc<()>,
     stamp: Stamp,
     session: Session<'a>,
@@ -80,6 +81,7 @@ impl Capture {
             .map_err(Error::Base)?;
         let draft = Draft::new(self.pages.document(), owner, text).map_err(Error::Text)?;
         Ok(Story {
+            pages: &self.pages,
             family: Arc::new(()),
             stamp: Stamp {
                 base: expected,
@@ -185,5 +187,49 @@ impl<'a> View<'a> {
         direction: measure::Direction,
     ) -> Result<measure::Flow<'a>, measure::Failure> {
         measure::Flow::new(self.draft, rooms, direction)
+    }
+}
+
+/// Provisional page placement types for trusted hosts.
+/// Used by: keyboard and offscreen placement reads.
+pub use verity_placement as placement;
+
+/// A placement request can fail before the engine sees any content.
+/// Used by: host adapters.
+#[derive(Debug, PartialEq, Eq)]
+pub enum PlaceError {
+    /// Revoked by a change to the story.
+    Stale,
+    /// Missing page, wrong kind or outside the selected docket.
+    Page,
+    /// Measurement or placement failure.
+    Layout(placement::Error),
+}
+
+impl Story<'_> {
+    /// Place a current story only into ordinary pages of its own docket.
+    /// # Errors
+    /// Check freshness and all page identities before invoking the engine.
+    pub fn place<'a>(
+        &'a self,
+        expected: &Stamp,
+        plan: &'a placement::Plan<'_>,
+        engine: &impl measure::Engine,
+    ) -> Result<placement::Placed<'a>, PlaceError> {
+        self.check(expected).map_err(|_| PlaceError::Stale)?;
+        let ids = plan.frames().iter().map(|f| f.page).collect::<Vec<_>>();
+        let facts = crate::query::resolve(crate::Question::Locate(&ids), self.pages)
+            .map_err(|_| PlaceError::Page)?;
+        let crate::Facts::Places(places) = facts else {
+            return Err(PlaceError::Page);
+        };
+        if places
+            .iter()
+            .any(|(_, place)| place.docket != expected.owner())
+        {
+            return Err(PlaceError::Page);
+        }
+        plan.place(self.session.current(), engine)
+            .map_err(PlaceError::Layout)
     }
 }

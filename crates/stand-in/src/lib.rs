@@ -1,4 +1,4 @@
-//! A deterministic synthetic line breaker for start-aligned Latin text.
+//! A deterministic synthetic line breaker for left-to-right Latin text.
 //! Used by: composition trials and drift proofs. No font data is read.
 #![forbid(unsafe_code)]
 
@@ -19,7 +19,7 @@ impl Engine for StandIn {
     }
 
     fn supports(&self, q: &Question<'_>, direction: Direction) -> Result<(), Failure> {
-        if direction != Direction::LeftToRight || q.formats().alignment != Alignment::Start {
+        if direction != Direction::LeftToRight || q.formats().alignment == Alignment::Justified {
             return Err(Failure::Unsupported("direction or alignment"));
         }
         let p = q.paragraph();

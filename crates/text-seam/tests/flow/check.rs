@@ -226,3 +226,103 @@ fn a_reported_overrun_cannot_hide_a_second_group() -> Check {
     ok(q.check(&a.rows, None))?;
     Ok(())
 }
+
+#[derive(Debug)]
+struct Fixed(Option<verity_text_seam::Band>);
+impl verity_text_seam::Clearance for Fixed {
+    fn clear(
+        &self,
+        _: verity_text_seam::StripRequest,
+    ) -> Result<Option<verity_text_seam::Band>, Failure> {
+        Ok(self.0)
+    }
+}
+#[test]
+fn only_valid_clear_bands_can_place_or_replay_a_line() -> Check {
+    use verity_text_seam::Band;
+    let doc = ok(Document::new(fixture()?))?;
+    let d = source("ab", &doc)?;
+    let rooms = [room(1_219_200)?];
+    let ordinary = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?;
+    let raw = ok(ordinary.compose(&One))?;
+    for (a, b) in [(-1, 80), (1, 101), (1, 1), (5, 4)] {
+        let bad = Fixed(Some(Band {
+            left: length(a)?,
+            right: length(b)?,
+        }));
+        let q = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?.with_clearance(&bad);
+        assert_eq!(q.compose(&One).err(), Some(Failure::Clearance));
+    }
+    let allowed = Fixed(Some(Band {
+        left: length(10)?,
+        right: length(90)?,
+    }));
+    let q = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?.with_clearance(&allowed);
+    let result = ok(q.compose(&One))?;
+    let bands = result
+        .rows
+        .iter()
+        .map(|r| (r.slot.band.left.count(), r.slot.band.right.count()))
+        .collect::<Vec<_>>();
+    assert_eq!(bands, [(15, 84), (22, 84)]);
+    assert!(q.check(&raw.rows, None).is_err());
+    ok(q.check(&result.rows, None))?;
+    for width in [10, 11, 12] {
+        let narrow = Fixed(Some(Band {
+            left: Length::ZERO,
+            right: length(width)?,
+        }));
+        let q = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?.with_clearance(&narrow);
+        assert_eq!(ok(q.compose(&One))?.rows.len(), usize::from(width == 12));
+    }
+    let all = Fixed(Some(Band {
+        left: Length::ZERO,
+        right: length(100)?,
+    }));
+    let clear = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?.with_clearance(&all);
+    assert_eq!(ok(clear.compose(&One))?.rows, raw.rows);
+    Ok(())
+}
+#[test]
+fn fully_blocked_strips_have_a_finite_budget() -> Check {
+    let mut f = fixture()?;
+    f.style.formats.leading = length(1)?;
+    let doc = ok(Document::new(f))?;
+    let d = source("x", &doc)?;
+    let blocked = Fixed(None);
+    let rooms = [room(65_536)?];
+    let q = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?.with_clearance(&blocked);
+    assert_eq!(ok(q.compose(&One))?.remainder, Some(Position(0, 0)));
+    let rooms = [room(65_537)?];
+    let q = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?.with_clearance(&blocked);
+    assert_eq!(q.compose(&One).err(), Some(Failure::SearchLimit));
+    Ok(())
+}
+
+#[test]
+fn alignment_offsets_are_checked_in_both_directions() -> Check {
+    use verity_document::Alignment;
+    let rooms = [room(609_600)?];
+    for (mode, dir, want) in [
+        (Alignment::Start, Direction::LeftToRight, 0),
+        (Alignment::Start, Direction::RightToLeft, 88),
+        (Alignment::Centre, Direction::LeftToRight, 44),
+        (Alignment::End, Direction::RightToLeft, 0),
+        (Alignment::End, Direction::LeftToRight, 88),
+    ] {
+        let mut setup = fixture()?;
+        setup.style.formats.alignment = mode;
+        let doc = ok(Document::new(setup))?;
+        let d = source("a", &doc)?;
+        let q = ok(Flow::new(&d, &rooms, dir))?;
+        let result = ok(q.compose(&One))?;
+        assert_eq!(
+            result.rows.first().ok_or("first")?.offset.result().count(),
+            want
+        );
+        ok(q.check(&result.rows, None))?;
+        let wrong = ok(stop(1, 3))?.advance;
+        corrupt(&q, &result.rows, |row| row.offset = wrong)?;
+    }
+    Ok(())
+}

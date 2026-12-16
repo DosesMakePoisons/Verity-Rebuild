@@ -64,7 +64,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases/story_batch.rs | 328 |
 | crates/document/tests/cases/story_sequences.rs | 80 |
 | crates/document/tests/cases.rs | 122 |
-| crates/door/Cargo.toml | 18 |
+| crates/door/Cargo.toml | 20 |
 | crates/door/examples/most_used/choose.rs | 57 |
 | crates/door/examples/most_used/main.rs | 71 |
 | crates/door/src/confirmation.rs | 99 |
@@ -81,7 +81,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/story/editing.rs | 114 |
 | crates/door/src/story/observed.rs | 94 |
 | crates/door/src/story/selection.rs | 146 |
-| crates/door/src/story.rs | 189 |
+| crates/door/src/story.rs | 235 |
 | crates/door/src/trial.rs | 213 |
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
@@ -99,7 +99,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/selected.rs | 190 |
 | crates/door/tests/cases/story/bulk.rs | 210 |
 | crates/door/tests/cases/story/drift.rs | 183 |
-| crates/door/tests/cases/story.rs | 353 |
+| crates/door/tests/cases/story/placement.rs | 62 |
+| crates/door/tests/cases/story.rs | 356 |
 | crates/door/tests/cases/trial.rs | 251 |
 | crates/door/tests/cases/written.rs | 320 |
 | crates/door/tests/cases.rs | 320 |
@@ -161,6 +162,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/numbers/tests/cases/turn_cases.rs | 152 |
 | crates/numbers/tests/cases/walk_cases.rs | 271 |
 | crates/numbers/tests/cases.rs | 123 |
+| crates/placement/Cargo.toml | 15 |
+| crates/placement/src/columns.rs | 87 |
+| crates/placement/src/lib.rs | 163 |
+| crates/placement/src/placed.rs | 217 |
+| crates/placement/tests/cases.rs | 392 |
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/grouped/encoding.rs | 124 |
 | crates/record/src/append/grouped/normal/tests.rs | 135 |
@@ -274,12 +280,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/stand-in/tests/cases.rs | 285 |
 | crates/text-seam/Cargo.toml | 11 |
 | crates/text-seam/src/breaks.rs | 110 |
-| crates/text-seam/src/cursor.rs | 194 |
-| crates/text-seam/src/flow.rs | 171 |
-| crates/text-seam/src/lib.rs | 119 |
+| crates/text-seam/src/cursor.rs | 303 |
+| crates/text-seam/src/flow.rs | 210 |
+| crates/text-seam/src/lib.rs | 121 |
 | crates/text-seam/src/spacing.rs | 136 |
 | crates/text-seam/tests/cases.rs | 306 |
-| crates/text-seam/tests/flow/check.rs | 228 |
+| crates/text-seam/tests/flow/check.rs | 328 |
 | deny.toml | 24 |
 | docs/AGENT_ROSTER.md | 208 |
 | docs/BUILD_GUIDE.md | 906 |
@@ -472,7 +478,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/manifest.rs | 303 |
 | xtask/src/maps.rs | 193 |
 | xtask/src/parts.rs | 234 |
-| xtask/src/proofs.rs | 100 |
+| xtask/src/proofs.rs | 105 |
 | xtask/src/report.rs | 25 |
 | xtask/src/steps.rs | 73 |
 | xtask/src/walk.rs | 77 |
@@ -480,7 +486,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/tests/cases/exemption_cases.rs | 100 |
 | xtask/tests/cases/faults_cases.rs | 302 |
 | xtask/tests/cases/fixture.rs | 99 |
-| xtask/tests/cases/gate_cases.rs | 392 |
+| xtask/tests/cases/gate_cases.rs | 393 |
 | xtask/tests/cases/hook_cases.rs | 331 |
 | xtask/tests/cases/item_cases.rs | 185 |
 | xtask/tests/cases/lead_cases.rs | 364 |
