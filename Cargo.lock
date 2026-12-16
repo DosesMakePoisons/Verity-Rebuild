@@ -57,6 +57,7 @@ dependencies = [
  "verity-document",
  "verity-numbers",
  "verity-record",
+ "verity-text-seam",
 ]
 
 [[package]]
@@ -83,6 +84,14 @@ dependencies = [
 name = "verity-shapes"
 version = "0.0.0"
 dependencies = [
+ "verity-numbers",
+]
+
+[[package]]
+name = "verity-text-seam"
+version = "0.0.0"
+dependencies = [
+ "verity-document",
  "verity-numbers",
 ]
 

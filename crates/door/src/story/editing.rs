@@ -79,3 +79,36 @@ impl<'a> Story<'a> {
         changed
     }
 }
+
+impl<'a> Story<'a> {
+    /// Assign one semantic role to the selected paragraphs without changing local formatting.
+    /// # Errors
+    /// Refuses selections from another story or revision.
+    pub fn role_selected(
+        &self,
+        selection: &Selection,
+        role: super::Role,
+    ) -> Result<Plan<'a>, Error> {
+        self.preview(
+            &selection.stamp,
+            selection.paragraph_indices().map(|i| Action::Role(i, role)),
+        )
+    }
+
+    /// Transform each selected paragraph's own exceptions once in reading order.
+    /// Supply a pure function. Dropping a review cannot undo caller side effects.
+    /// # Errors
+    /// Checks the selection before calling the function. Any invalid format rejects the group.
+    pub fn format_selected(
+        &self,
+        selection: &Selection,
+        mut change: impl FnMut(super::Overrides) -> super::Overrides,
+    ) -> Result<Plan<'a>, Error> {
+        let view = self.read(&selection.stamp)?;
+        let mut actions = Vec::new();
+        for i in selection.paragraph_indices() {
+            actions.push(Action::Format(i, change(view.paragraph(i)?.local())));
+        }
+        self.preview(&selection.stamp, actions)
+    }
+}

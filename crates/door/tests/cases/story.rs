@@ -314,3 +314,5 @@ fn local_edit_preserves_every_unaffected_paragraph() -> Check {
     }
     Ok(())
 }
+#[path = "story/bulk.rs"]
+mod bulk;

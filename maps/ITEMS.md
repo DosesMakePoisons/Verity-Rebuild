@@ -327,6 +327,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn accept`
 - `pub fn undo`
 - `pub fn redo`
+- `pub fn role_selected`
+- `pub fn format_selected`
 
 ## crates/door/src/story/observed.rs
 
@@ -344,6 +346,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn select`
 - `pub fn fragments`
 - `pub fn placements`
+- `pub fn paragraph_indices`
 
 ## crates/door/src/story.rs
 
@@ -364,6 +367,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn resolved`
 - `pub use editing::Plan`
 - `pub use observed::{Dependency, Observation}`
+- `pub use verity_text_seam as measure`
+- `pub fn measure`
+- `pub fn spacing`
 
 ## crates/door/src/trial.rs
 
@@ -741,6 +747,42 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn new`
 - `pub fn place`
 - `pub fn inverse_candidate`
+
+## crates/text-seam/src/breaks.rs
+
+- `pub enum BreakError`
+- `pub struct Breaks<'a>`
+- `pub enum Reach`
+- `pub enum Retarget`
+- `pub fn breaks<'b>`
+- `pub fn affected`
+- `pub fn compare`
+
+## crates/text-seam/src/lib.rs
+
+- `pub use verity_numbers::length::Length`
+- `pub enum Error`
+- `pub enum Direction`
+- `pub struct Band`
+- `pub struct Question<'a>`
+- `pub fn new`
+- `pub fn paragraph`
+- `pub fn formats`
+- `pub fn band`
+- `pub use spacing::{Boundary, Gap, Ink, Line, Spacing, SpacingError, spacing}`
+- `pub use breaks::{BreakError, Breaks, Reach, Retarget}`
+
+## crates/text-seam/src/spacing.rs
+
+- `pub enum Boundary`
+- `pub struct Spacing`
+- `pub fn spacing`
+- `pub enum SpacingError`
+- `pub struct Ink`
+- `pub fn new`
+- `pub struct Line`
+- `pub struct Gap`
+- `pub fn gap`
 
 ## xtask/src/budget.rs
 

@@ -71,21 +71,15 @@ impl Draft<'_> {
     pub(super) fn step(&mut self, action: Action<'_>) -> Result<(), Error> {
         match action {
             Action::Replace(a, b, text) => self.replace(a.min(b), a.max(b), text)?,
-            Action::Split(Position(i, at)) => *self = self.edit(self.get(i)?, Edit::Split(at))?,
+            Action::Split(Position(i, at)) => self.edit_at(i, Edit::Split(at))?,
             Action::Note(Position(i, at), text) => {
-                *self = self.edit(
-                    self.get(i)?,
-                    Edit::Attach(at, super::Attachment::Note(text.into())),
-                )?;
+                self.edit_at(i, Edit::Attach(at, super::Attachment::Note(text.into())))?;
             }
             Action::Image(Position(i, at), asset) => {
-                *self = self.edit(
-                    self.get(i)?,
-                    Edit::Attach(at, super::Attachment::Image(asset)),
-                )?;
+                self.edit_at(i, Edit::Attach(at, super::Attachment::Image(asset)))?;
             }
-            Action::Role(i, role) => *self = self.edit(self.get(i)?, Edit::Role(role))?,
-            Action::Format(i, local) => *self = self.edit(self.get(i)?, Edit::Format(local))?,
+            Action::Role(i, role) => self.edit_at(i, Edit::Role(role))?,
+            Action::Format(i, local) => self.edit_at(i, Edit::Format(local))?,
             Action::Move(from, to) => {
                 self.get(from)?;
                 self.get(to)?;

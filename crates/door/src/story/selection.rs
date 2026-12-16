@@ -123,3 +123,24 @@ impl<'a> View<'a> {
 fn edge(i: usize, limit: usize, boundary: usize, fallback: usize) -> usize {
     if i == limit { boundary } else { fallback }
 }
+
+impl Selection {
+    /// Each touched paragraph once, in reading order. A caret selects its paragraph.
+    /// A nonempty range ending at byte zero excludes the following paragraph.
+    pub fn paragraph_indices(&self) -> impl Iterator<Item = usize> + '_ {
+        let mut last = None;
+        self.ranges
+            .iter()
+            .flat_map(touched)
+            .filter(move |&i| last.replace(i) != Some(i))
+    }
+}
+
+fn touched(&Span(Position(a, _), Position(b, end)): &Span) -> std::ops::RangeInclusive<usize> {
+    let limit = if a != b && end == 0 {
+        b.saturating_sub(1)
+    } else {
+        b
+    };
+    a..=limit
+}

@@ -43,9 +43,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/src/refusal.rs | 168 |
 | crates/document/src/replay.rs | 229 |
 | crates/document/src/rows.rs | 91 |
-| crates/document/src/story/actions.rs | 192 |
+| crates/document/src/story/actions.rs | 186 |
 | crates/document/src/story/session.rs | 118 |
-| crates/document/src/story.rs | 338 |
+| crates/document/src/story.rs | 349 |
 | crates/document/src/validation.rs | 382 |
 | crates/document/src/values.rs | 168 |
 | crates/document/tests/cases/duplicates.rs | 94 |
@@ -64,7 +64,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases/story_batch.rs | 328 |
 | crates/document/tests/cases/story_sequences.rs | 80 |
 | crates/document/tests/cases.rs | 122 |
-| crates/door/Cargo.toml | 17 |
+| crates/door/Cargo.toml | 18 |
 | crates/door/examples/most_used/choose.rs | 57 |
 | crates/door/examples/most_used/main.rs | 71 |
 | crates/door/src/confirmation.rs | 99 |
@@ -78,10 +78,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/proposal.rs | 308 |
 | crates/door/src/query.rs | 269 |
 | crates/door/src/scope.rs | 213 |
-| crates/door/src/story/editing.rs | 81 |
+| crates/door/src/story/editing.rs | 114 |
 | crates/door/src/story/observed.rs | 94 |
-| crates/door/src/story/selection.rs | 125 |
-| crates/door/src/story.rs | 150 |
+| crates/door/src/story/selection.rs | 146 |
+| crates/door/src/story.rs | 176 |
 | crates/door/src/trial.rs | 213 |
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
@@ -97,7 +97,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/proposal.rs | 399 |
 | crates/door/tests/cases/scope.rs | 274 |
 | crates/door/tests/cases/selected.rs | 190 |
-| crates/door/tests/cases/story.rs | 316 |
+| crates/door/tests/cases/story/bulk.rs | 210 |
+| crates/door/tests/cases/story.rs | 318 |
 | crates/door/tests/cases/trial.rs | 251 |
 | crates/door/tests/cases/written.rs | 320 |
 | crates/door/tests/cases.rs | 320 |
@@ -266,6 +267,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/shapes/tests/internal/disjoint.rs | 18 |
 | crates/shapes/tests/internal/interval.rs | 92 |
 | crates/shapes/tests/internal/winding.rs | 21 |
+| crates/text-seam/Cargo.toml | 11 |
+| crates/text-seam/src/breaks.rs | 110 |
+| crates/text-seam/src/lib.rs | 115 |
+| crates/text-seam/src/spacing.rs | 136 |
+| crates/text-seam/tests/cases.rs | 304 |
 | deny.toml | 24 |
 | docs/AGENT_ROSTER.md | 208 |
 | docs/BUILD_GUIDE.md | 906 |

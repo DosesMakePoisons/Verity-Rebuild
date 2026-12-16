@@ -209,25 +209,36 @@ impl<'a> Draft<'a> {
     /// Rejects stale targets, invalid boundaries, missing assets and lossy joins.
     pub fn edit(&self, target: &Paragraph, edit: Edit<'_>) -> Result<Self, Error> {
         let i = self.position(target)?;
+        let mut next = self.clone();
+        next.edit_at(i, edit)?;
+        Ok(next)
+    }
+
+    // Only the private draft changes. An error discards the entire preview.
+    fn edit_at(&mut self, i: usize, edit: Edit<'_>) -> Result<(), Error> {
+        let target = self
+            .paragraphs
+            .get(i)
+            .ok_or(Error::MissingParagraph)?
+            .as_ref();
         if matches!(edit, Edit::Format(local) if local == target.local)
             || matches!(edit,Edit::Role(role) if role == target.role)
         {
-            return Ok(self.clone());
+            return Ok(());
         }
-        let mut next = self.clone();
         let mut left = target.clone();
         match edit {
             Edit::Role(role) => left.role = role,
             Edit::Split(at) => {
                 let right = split(&mut left, at)?;
-                next.paragraphs
+                self.paragraphs
                     .insert(i.checked_add(1).ok_or(Error::Boundary)?, Arc::new(right));
             }
             Edit::Join(right) => {
                 let j = self.position(right)?;
                 adjacent(i, j)?;
                 join(&mut left, right)?;
-                next.paragraphs.remove(j);
+                self.paragraphs.remove(j);
             }
             Edit::Format(local) => {
                 check_local(self.base, local)?;
@@ -235,8 +246,8 @@ impl<'a> Draft<'a> {
             }
             Edit::Attach(at, item) => attach(self.base, &mut left, at, item)?,
         }
-        *next.paragraphs.get_mut(i).ok_or(Error::Stale)? = Arc::new(left);
-        Ok(next)
+        *self.paragraphs.get_mut(i).ok_or(Error::Stale)? = Arc::new(left);
+        Ok(())
     }
 
     fn position(&self, target: &Paragraph) -> Result<usize, Error> {

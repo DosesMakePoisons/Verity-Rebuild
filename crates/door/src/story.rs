@@ -148,3 +148,29 @@ mod editing;
 pub use editing::Plan;
 mod observed;
 pub use observed::{Dependency, Observation};
+
+/// Provisional measurement vocabulary shared with the text seam.
+/// Used by: read-only story inspectors.
+pub use verity_text_seam as measure;
+
+impl<'a> View<'a> {
+    /// Measure one resolved paragraph, including those outside the window.
+    /// # Errors
+    /// Returns the same missing paragraph and formatting errors as a direct read.
+    pub fn measure(self, index: usize) -> Result<measure::Question<'a>, Error> {
+        measure::Question::new(self.draft, index).map_err(Error::Text)
+    }
+}
+
+impl View<'_> {
+    /// Inspect extra spacing before a paragraph in this view.
+    /// # Errors
+    /// Refuses missing paragraphs or unrepresentable sums.
+    pub fn spacing(
+        self,
+        index: usize,
+        boundary: measure::Boundary,
+    ) -> Result<measure::Spacing, measure::SpacingError> {
+        measure::spacing(self.draft, index, boundary)
+    }
+}
