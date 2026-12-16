@@ -370,6 +370,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use verity_text_seam as measure`
 - `pub fn measure`
 - `pub fn spacing`
+- `pub fn flow`
 
 ## crates/door/src/trial.rs
 
@@ -748,6 +749,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn place`
 - `pub fn inverse_candidate`
 
+## crates/stand-in/src/lib.rs
+
+- `pub struct StandIn`
+
 ## crates/text-seam/src/breaks.rs
 
 - `pub enum BreakError`
@@ -757,6 +762,27 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn breaks<'b>`
 - `pub fn affected`
 - `pub fn compare`
+
+## crates/text-seam/src/cursor.rs
+
+- `pub fn compose`
+- `pub fn check`
+
+## crates/text-seam/src/flow.rs
+
+- `pub struct Room`
+- `pub struct Flow<'a>`
+- `pub enum Failure`
+- `pub enum End`
+- `pub struct Stop`
+- `pub struct Run`
+- `pub struct Slot`
+- `pub struct Row`
+- `pub trait Engine`
+- `pub struct Layout<'a>`
+- `pub fn new`
+- `pub fn rooms`
+- `pub fn question`
 
 ## crates/text-seam/src/lib.rs
 
@@ -771,6 +797,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn band`
 - `pub use spacing::{Boundary, Gap, Ink, Line, Spacing, SpacingError, spacing}`
 - `pub use breaks::{BreakError, Breaks, Reach, Retarget}`
+- `pub use flow::{End, Engine, Failure, Flow, Layout, Room, Row, Run, Slot, Stop}`
 
 ## crates/text-seam/src/spacing.rs
 
@@ -848,6 +875,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub mod manifest`
 - `pub mod maps`
 - `pub mod parts`
+- `pub mod proofs`
 - `pub mod report`
 - `pub mod steps`
 - `pub mod walk`
@@ -875,6 +903,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Violation`
 - `pub fn allowed_for`
 - `pub fn check`
+
+## xtask/src/proofs.rs
+
+- `pub struct Proof`
+- `pub const PROOFS: &[Proof]`
+- `pub fn args`
+- `pub fn require_result`
 
 ## xtask/src/report.rs
 

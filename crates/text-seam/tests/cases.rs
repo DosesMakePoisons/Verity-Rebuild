@@ -302,3 +302,5 @@ fn first_line_can_start_exactly_at_the_edge_or_be_indented_more() -> Check {
     }
     Ok(())
 }
+#[path = "flow/check.rs"]
+mod flow;

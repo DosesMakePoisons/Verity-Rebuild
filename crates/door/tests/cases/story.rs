@@ -316,3 +316,38 @@ fn local_edit_preserves_every_unaffected_paragraph() -> Check {
 }
 #[path = "story/bulk.rs"]
 mod bulk;
+#[path = "story/drift.rs"]
+mod drift;
+
+#[test]
+fn only_the_selected_view_supplies_flow_source_and_resolved_style() -> Check {
+    use verity_door::story::measure::{Direction, Room};
+    let (capture, base) = open(&fixture("shared"))?;
+    let s = ok(capture.story(base, id(1)?, "before"))?;
+    let stamp = s.stamp();
+    let size = ok(Length::new(820_000))?;
+    let plan = ok(s.preview(
+        &stamp,
+        [
+            A::Replace(Pos(0, 0), Pos(0, 6), "after"),
+            A::Role(0, Role::Heading(NonZeroU8::MIN)),
+            A::HeadingSize(NonZeroU8::MIN, Some(size)),
+        ],
+    ))?;
+    let rooms = [Room {
+        width: size,
+        height: size,
+    }];
+    let current = ok(s.read(&stamp))?;
+    let old = ok(current.flow(&rooms, Direction::LeftToRight))?;
+    let proposed = ok(plan.proposed().flow(&rooms, Direction::LeftToRight))?;
+    assert_eq!(ok(old.question(0))?.paragraph().text(), "before");
+    assert_eq!(ok(proposed.question(0))?.paragraph().text(), "after");
+    assert_eq!(ok(proposed.question(0))?.formats().size, size);
+    assert!(std::ptr::eq(
+        ok(old.question(0))?.paragraph(),
+        ok(current.paragraph(0))?
+    ));
+    assert!(proposed.question(1).is_err());
+    Ok(())
+}

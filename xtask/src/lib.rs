@@ -17,6 +17,7 @@ pub mod hygiene;
 pub mod manifest;
 pub mod maps;
 pub mod parts;
+pub mod proofs;
 pub mod report;
 pub mod steps;
 pub mod walk;

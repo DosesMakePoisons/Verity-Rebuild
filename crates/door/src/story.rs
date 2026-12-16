@@ -174,3 +174,16 @@ impl View<'_> {
         measure::spacing(self.draft, index, boundary)
     }
 }
+
+impl<'a> View<'a> {
+    /// Borrow this immutable version for horizontal text composition.
+    /// # Errors
+    /// Rejects invalid room dimensions or excessive room counts.
+    pub fn flow(
+        self,
+        rooms: &'a [measure::Room],
+        direction: measure::Direction,
+    ) -> Result<measure::Flow<'a>, measure::Failure> {
+        measure::Flow::new(self.draft, rooms, direction)
+    }
+}

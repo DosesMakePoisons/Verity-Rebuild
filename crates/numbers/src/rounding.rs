@@ -40,6 +40,8 @@ pub enum Cause {
     /// The middle rounding of a walk whose working did not fit, and nothing else. Under
     /// down or up it also says that the walk's result is a bound.
     WorkingLimit,
+    /// A text engine placing a glyph or a caret on the line grid.
+    LinePlace,
 }
 
 impl Cause {
@@ -52,6 +54,7 @@ impl Cause {
             Self::Scale => "scale",
             Self::ParentGrid => "parent_grid",
             Self::WorkingLimit => "working_limit",
+            Self::LinePlace => "line_place",
         }
     }
 }

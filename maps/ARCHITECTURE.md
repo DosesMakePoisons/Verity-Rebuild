@@ -29,5 +29,6 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | verity-numbers | nothing | nothing |
 | verity-record | verity-document, verity-numbers, rustix | nothing |
 | verity-shapes | verity-numbers | nothing |
+| verity-stand-in | verity-numbers, verity-document, verity-text-seam | nothing |
 | verity-text-seam | verity-numbers, verity-document | nothing |
 | xtask | nothing | nothing |

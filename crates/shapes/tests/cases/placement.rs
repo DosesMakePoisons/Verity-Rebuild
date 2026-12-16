@@ -190,3 +190,145 @@ fn identity_ellipse_and_repeated_reflections() -> Result<(), Failure> {
     );
     Ok(())
 }
+
+// X10, Wlk 2. Each prefix turns the same authored box another quarter turn.
+#[test]
+fn long_proof_x10_quarter_turns() -> Result<(), Failure> {
+    let rect = Rectangle::new(size(9, 13)?, Length::ZERO).map_err(|_| Failure::Range)?;
+    let shape = Shape::Rectangle(rect);
+    let start = edges(0, 0, 9, 13)?;
+    let quadrants = [
+        edges(-13, 0, 0, 9)?,
+        edges(-9, -13, 0, 0)?,
+        edges(0, -9, 13, 0)?,
+        start,
+    ];
+    let turn = level(90_000_000_000)?;
+    let mut levels = Vec::new();
+    for expected in quadrants.into_iter().cycle().take(400) {
+        levels.push(turn);
+        assert_eq!(
+            Chain::new(&levels)?.bounds(shape)?,
+            expected,
+            "turn {}",
+            levels.len()
+        );
+    }
+    assert_eq!(Chain::new(&[])?.bounds(shape)?, start);
+    Ok(())
+}
+
+// X10, X9. Carry the inverse edit into the next move. Both axes stay on the
+// scale's exact lattice throughout, so any change of a single unit is a failure.
+#[test]
+fn long_proof_x10_moves_and_zoom() -> Result<(), Failure> {
+    let zoom = Level {
+        x: Ratio::new(3, 2)?,
+        y: Ratio::new(3, 2)?,
+        offset: (Length::new(-7)?, Length::new(5)?),
+        ..level(0)?
+    };
+    let levels = [zoom];
+    let chain = Chain::new(&levels)?;
+    let start = point(10, -12)?;
+    let mut current = start;
+    // At zoom 3/2 the start is (8, -13) and every move adds (6, -9).
+    let outward = (1_i64..=400).map(|n| (4, -6, n));
+    let returning = (0_i64..400).rev().map(|n| (-4, 6, n));
+    for (dx, dy, n) in outward.chain(returning) {
+        current = current.shifted(Length::new(dx)?, Length::new(dy)?)?;
+        let x = n
+            .checked_mul(6)
+            .and_then(|v| v.checked_add(8))
+            .ok_or(Failure::Range)?;
+        let y = n
+            .checked_mul(-9)
+            .and_then(|v| v.checked_sub(13))
+            .ok_or(Failure::Range)?;
+        let placed = chain.place(current)?;
+        assert_eq!(placed.point, page(x, y)?, "move {dx}, {n}");
+        assert!(placed.steps.is_empty());
+        let recovered = chain.inverse_candidate(placed.point)?;
+        assert_eq!(recovered, current, "inverse {dx}, {n}");
+        current = recovered;
+    }
+    assert_eq!(current, start);
+    Ok(())
+}
+
+// X10, Chi 12. Rounding at the parent would erase the seven child steps.
+#[test]
+fn long_proof_x10_grid_nesting() -> Result<(), Failure> {
+    use verity_numbers::{child_steps::ChildSteps, rounding::Loss};
+    use verity_shapes::{Coordinates, GridLevel, place_across};
+
+    let seven = ChildSteps::new(7)?;
+    let start = Coordinates::Child(seven, seven.negate());
+    let five = Length::new(5)?;
+    let offset = ChildSteps::new(-15_000)?;
+    let third = Ratio::new(1, 3)?;
+    let triple = Ratio::new(3, 1)?;
+    let parent = GridLevel {
+        scale: (third, third),
+        angle: Angle::new(0)?,
+        skew: Skew::new(0)?,
+        offset: Coordinates::Units(five, five.negate()),
+    };
+    let child = GridLevel {
+        scale: (triple, triple),
+        offset: Coordinates::Child(offset, offset.negate()),
+        ..parent
+    };
+    let mut levels = Vec::new();
+    let mut children = Vec::new();
+    for depth in 1..=300 {
+        let (position, top, bottom) = if depth % 2 == 1 {
+            levels.push(parent);
+            (parent.offset, -7, 3000)
+        } else {
+            children.push(levels.len());
+            levels.push(child);
+            (start, 0, 1)
+        };
+        let result = place_across(start, &levels)?;
+        assert_eq!(result.position, position, "level {depth}");
+        assert_eq!(result.child_levels, children, "level {depth}");
+        assert!(result.earlier.is_empty(), "level {depth}");
+        let Some((Loss::Exact(x), Loss::Exact(y))) = result.losses else {
+            return Err(Failure::Uncertain);
+        };
+        assert_eq!((x.top(), x.bottom()), (top, bottom), "level {depth}");
+        assert_eq!((y.top(), y.bottom()), (-top, bottom), "level {depth}");
+    }
+    Ok(())
+}
+
+// X10, X12. Unique widths distinguish the sources even if two heights coincide.
+// Reuse each rectangle after all the others have passed through the same chain.
+#[test]
+fn long_proof_x10_interleaved_boxes() -> Result<(), Failure> {
+    let levels = [level(90_000_000_000)?];
+    let chain = Chain::new(&levels)?;
+    let mut seed = 0x8b71_3cd9_u32;
+    let mut first = Vec::new();
+    for width in 1..=1000 {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        let height = i64::from(seed >> 16) + 1;
+        let rectangle =
+            Rectangle::new(size(width, height)?, Length::ZERO).map_err(|_| Failure::Range)?;
+        let bounds = chain.bounds(Shape::Rectangle(rectangle))?;
+        assert_eq!(bounds, edges(-height, 0, 0, width)?, "width {width}");
+        first.push((rectangle, bounds, width, height));
+    }
+    let identity = Chain::new(&[])?;
+    for (rectangle, bounds, width, height) in first {
+        let shape = Shape::Rectangle(rectangle);
+        assert_eq!(chain.bounds(shape)?, bounds, "repeated width {width}");
+        assert_eq!(
+            identity.bounds(shape)?,
+            edges(0, 0, width, height)?,
+            "source width {width}"
+        );
+    }
+    Ok(())
+}

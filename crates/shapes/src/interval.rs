@@ -304,6 +304,10 @@ fn remainder() -> Band {
 #[path = "../tests/internal/interval.rs"]
 mod checks;
 
+#[cfg(test)]
+#[path = "strict_bits.rs"]
+mod strict_bits;
+
 // Reverse each authored level rather than decomposing a rounded product matrix.
 pub(crate) fn reverse(
     levels: &[Level],

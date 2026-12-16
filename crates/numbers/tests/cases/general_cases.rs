@@ -23,11 +23,12 @@ use super::{expect, finish};
 const DIRECTIONS: [Direction; 3] = [Direction::Nearest, Direction::Down, Direction::Up];
 
 /// Every cause, under the same guard.
-const CAUSES: [Cause; 4] = [
+const CAUSES: [Cause; 5] = [
     Cause::Typed,
     Cause::Scale,
     Cause::ParentGrid,
     Cause::WorkingLimit,
+    Cause::LinePlace,
 ];
 
 /// Where each direction stands in `DIRECTIONS`; a new direction will not build here.
@@ -46,6 +47,7 @@ fn cause_place(cause: Cause) -> usize {
         Cause::Scale => 1,
         Cause::ParentGrid => 2,
         Cause::WorkingLimit => 3,
+        Cause::LinePlace => 4,
     }
 }
 
@@ -246,6 +248,7 @@ fn published_name_of(cause: Cause) -> &'static str {
         Cause::Scale => "scale",
         Cause::ParentGrid => "parent_grid",
         Cause::WorkingLimit => "working_limit",
+        Cause::LinePlace => "line_place",
     }
 }
 

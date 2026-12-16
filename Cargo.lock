@@ -88,6 +88,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "verity-stand-in"
+version = "0.0.0"
+dependencies = [
+ "verity-document",
+ "verity-numbers",
+ "verity-text-seam",
+]
+
+[[package]]
 name = "verity-text-seam"
 version = "0.0.0"
 dependencies = [

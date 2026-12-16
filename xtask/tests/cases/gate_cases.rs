@@ -148,6 +148,94 @@ fn step(name: &str, passed: bool) -> StepResult {
 }
 
 #[test]
+fn deep_proof_commands() {
+    let mut failures = Vec::new();
+    let commands: Vec<_> = xtask::proofs::PROOFS
+        .iter()
+        .map(|proof| proof.args().join(" "))
+        .collect();
+    let scopes = [
+        "verity-door long_proof_x10_",
+        "verity-shapes long_proof_x10_",
+        "verity-stand-in long_proof_x10_",
+        "verity-shapes long_proof_x11_",
+        "verity-shapes --release long_proof_x11_",
+    ];
+    let options = "--include-ignored --format pretty --color never";
+    let wanted: Vec<_> = scopes
+        .iter()
+        .map(|scope| format!("test --locked --all-features -p {scope} -- {options}"))
+        .collect();
+    expect(
+        &mut failures,
+        "B2 X10 X11 each package and build has its own run",
+        &commands,
+        &wanted,
+    );
+    finish(&failures);
+}
+
+#[test]
+fn deep_proof_results() {
+    let mut failures = Vec::new();
+    for proof in xtask::proofs::PROOFS {
+        let args = proof.args();
+        let prefix = if args.contains(&"long_proof_x10_") {
+            "long_proof_x10_"
+        } else {
+            "long_proof_x11_"
+        };
+        let passed = format!("test cases::{prefix}drift ... ok");
+        for (case, output, success, want) in [
+            ("missing output", String::new(), true, false),
+            (
+                "empty run",
+                "test result: ok. 0 passed".to_owned(),
+                true,
+                false,
+            ),
+            (
+                "ignored",
+                format!("test {prefix}drift ... ignored"),
+                true,
+                false,
+            ),
+            (
+                "module only",
+                format!("test {prefix}cases::drift ... ok"),
+                true,
+                false,
+            ),
+            (
+                "substring only",
+                format!("test other_{prefix}drift ... ok"),
+                true,
+                false,
+            ),
+            ("failed command", passed.clone(), false, false),
+            (
+                "top level",
+                format!("test {prefix}drift ... ok"),
+                true,
+                true,
+            ),
+            ("nested", passed, true, true),
+        ] {
+            let mut result = step("proof", success);
+            result.output = output;
+            proof.require_result(&mut result);
+            expect(
+                &mut failures,
+                &format!("X10 X11 {case} {args:?}"),
+                &result.passed,
+                &want,
+            );
+        }
+    }
+    finish(&failures);
+}
+
+#[test]
 fn step_failure_cases() {
     let steps = [
         step("format", true),

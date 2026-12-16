@@ -2,8 +2,8 @@
 //!
 //! Quick checks layout, lints, spelling, hygiene, the parts table and the maps. Full adds the
 //! default and all-feature test runs and checks on outside code. Deep checks for known
-//! flaws over the network and plants faults in code changed since `main` (`faults.rs`);
-//! it will add the checks of rules X6, X10, X11, X13, X14, X15 and F8 as each is built.
+//! flaws over the network, runs the X10 and X11 cases in `proofs.rs` and plants faults
+//! in code changed since `main` (`faults.rs`).
 //!
 //! Used by: `main.rs`, `budget.rs` (for `Level`).
 
@@ -15,7 +15,7 @@ use crate::error::GateError;
 use crate::maps::{self, SourceFile};
 use crate::parts::{self, Manifest, Violation};
 use crate::steps::StepResult;
-use crate::{budget, faults, hook, hygiene, manifest, report, steps, walk};
+use crate::{budget, faults, hook, hygiene, manifest, proofs, report, steps, walk};
 
 /// Which gate to run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -173,10 +173,15 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
         results.push(step);
     }
     if level == Level::Deep {
+        for proof in proofs::PROOFS {
+            let step = proof.run();
+            say_step(&step);
+            results.push(step);
+        }
         let step = faults::plant_faults(root);
         say_step(&step);
         results.push(step);
-        report::say("deep: the long proofs are not built yet; only the tool checks ran");
+        report::say("deep: X13, X14, X15 and F8 are pending");
     }
     failures.extend(step_failures(&results));
     let seconds = started.elapsed().as_secs();
