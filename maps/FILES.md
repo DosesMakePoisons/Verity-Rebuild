@@ -81,7 +81,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/story/editing.rs | 114 |
 | crates/door/src/story/observed.rs | 94 |
 | crates/door/src/story/selection.rs | 146 |
-| crates/door/src/story.rs | 235 |
+| crates/door/src/story.rs | 277 |
 | crates/door/src/trial.rs | 213 |
 | crates/door/src/written.rs | 248 |
 | crates/door/tests/cases/batch.rs | 265 |
@@ -99,7 +99,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/tests/cases/selected.rs | 190 |
 | crates/door/tests/cases/story/bulk.rs | 210 |
 | crates/door/tests/cases/story/drift.rs | 183 |
-| crates/door/tests/cases/story/placement.rs | 62 |
+| crates/door/tests/cases/story/placement.rs | 163 |
 | crates/door/tests/cases/story.rs | 356 |
 | crates/door/tests/cases/trial.rs | 251 |
 | crates/door/tests/cases/written.rs | 320 |
@@ -165,8 +165,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/placement/Cargo.toml | 15 |
 | crates/placement/src/columns.rs | 87 |
 | crates/placement/src/lib.rs | 163 |
-| crates/placement/src/placed.rs | 217 |
-| crates/placement/tests/cases.rs | 392 |
+| crates/placement/src/placed/view.rs | 188 |
+| crates/placement/src/placed.rs | 231 |
+| crates/placement/tests/cases/view.rs | 160 |
+| crates/placement/tests/cases.rs | 395 |
 | crates/record/Cargo.toml | 17 |
 | crates/record/src/append/grouped/encoding.rs | 124 |
 | crates/record/src/append/grouped/normal/tests.rs | 135 |

@@ -60,3 +60,104 @@ fn placement_checks_stamp_and_docket_even_for_unused_frames() -> Check {
     );
     Ok(())
 }
+
+#[test]
+fn trial_and_grouped_selections_are_bound_to_one_story_revision() -> Check {
+    use verity_door::story::{
+        PlaceError,
+        measure::Direction,
+        placement::{Frame, Plan},
+    };
+    use verity_stand_in::StandIn;
+    let (capture, base) = open(&fixture("shared"))?;
+    let frame = sample()?;
+    let make = |frames| ok(Plan::new(frames, Direction::LeftToRight));
+    let plan = make(vec![frame])?;
+    let mut story = ok(capture.story(base, id(1)?, "alpha"))?;
+    let other = ok(capture.story(base, id(1)?, "alpha"))?;
+    let stamp = story.stamp();
+    let sel = ok(story.select(&stamp, &[super::range(5, 4), super::range(0, 1)]))?;
+    check_groups(&story, &sel, &plan)?;
+    let edit = ok(story.replace(&sel, "ZZ"))?;
+    let stale = ok(story.replace(&sel, ""))?;
+    assert_eq!(
+        other.trial_place(&edit, &plan, &StandIn).err(),
+        Some(PlaceError::Stale)
+    );
+    let bad = make(vec![Frame {
+        page: id(18)?,
+        ..frame
+    }])?;
+    assert_eq!(
+        story.trial_place(&edit, &bad, &StandIn).err(),
+        Some(PlaceError::Page)
+    );
+    let trial = ok(story.trial_place(&edit, &plan, &StandIn))?;
+    assert_eq!(ok(trial.line(0))?.text, "ZZlphZZ");
+    let rows = trial.rows().to_vec();
+    assert_eq!(
+        ok(ok(story.place(&stamp, &plan, &StandIn))?.line(0))?.text,
+        "alpha"
+    );
+    assert!(ok(story.accept(edit))?);
+    assert_eq!(
+        ok(story.place(&story.stamp(), &plan, &StandIn))?.rows(),
+        rows
+    );
+    assert_eq!(
+        story.highlights(&sel, &plan, &StandIn),
+        Err(PlaceError::Stale)
+    );
+    assert!(ok(story.undo(&story.stamp()))?);
+    assert_eq!(
+        story.trial_place(&stale, &plan, &StandIn).err(),
+        Some(PlaceError::Stale)
+    );
+    assert!(ok(story.redo(&story.stamp()))?);
+    assert_eq!(
+        ok(story.place(&story.stamp(), &plan, &StandIn))?.rows(),
+        rows
+    );
+    Ok(())
+}
+
+fn sample() -> Result<verity_door::story::placement::Frame<'static>, String> {
+    use std::num::NonZeroU64;
+    use verity_door::story::placement::{Frame, Point, Size};
+    let side = ok(Length::new(20_000_000))?;
+    let frame = Frame {
+        key: NonZeroU64::MIN,
+        page: id(4)?,
+        origin: Point::new(Length::ZERO, Length::ZERO),
+        size: ok(Size::new(side, side))?,
+        obstacles: &[],
+    };
+    Ok(frame)
+}
+fn check_groups(
+    story: &verity_door::story::Story<'_>,
+    sel: &verity_door::story::Selection,
+    plan: &verity_door::story::placement::Plan<'_>,
+) -> Check {
+    use verity_door::story::{
+        PlaceError,
+        measure::Direction,
+        placement::{Error, Plan},
+    };
+    use verity_stand_in::StandIn;
+    let make = |frames| ok(Plan::new(frames, Direction::LeftToRight));
+    let groups = ok(story.highlights(sel, plan, &StandIn))?;
+    assert_eq!(
+        groups
+            .iter()
+            .flatten()
+            .map(|h| (h.from.source, h.to.source))
+            .collect::<Vec<_>>(),
+        [(Pos(0, 0), Pos(0, 1)), (Pos(0, 4), Pos(0, 5))]
+    );
+    assert_eq!(
+        story.highlights(sel, &make(vec![])?, &StandIn),
+        Err(PlaceError::Layout(Error::Missing))
+    );
+    Ok(())
+}

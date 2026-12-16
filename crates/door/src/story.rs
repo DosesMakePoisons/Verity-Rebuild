@@ -216,6 +216,30 @@ impl Story<'_> {
         plan: &'a placement::Plan<'_>,
         engine: &impl measure::Engine,
     ) -> Result<placement::Placed<'a>, PlaceError> {
+        self.validate_plan(expected, plan)?;
+        plan.place(self.session.current(), engine)
+            .map_err(PlaceError::Layout)
+    }
+
+    /// Place a proposed edit without accepting it or changing history.
+    /// # Errors
+    /// Refuses an expired or foreign proposal, wrong pages or failed composition.
+    pub fn trial_place<'a>(
+        &'a self,
+        edit: &'a Plan<'_>,
+        plan: &'a placement::Plan<'_>,
+        engine: &impl measure::Engine,
+    ) -> Result<placement::Placed<'a>, PlaceError> {
+        self.validate_plan(&edit.expected, plan)?;
+        plan.place(edit.proposed().draft, engine)
+            .map_err(PlaceError::Layout)
+    }
+
+    fn validate_plan(
+        &self,
+        expected: &Stamp,
+        plan: &placement::Plan<'_>,
+    ) -> Result<(), PlaceError> {
         self.check(expected).map_err(|_| PlaceError::Stale)?;
         let ids = plan.frames().iter().map(|f| f.page).collect::<Vec<_>>();
         let facts = crate::query::resolve(crate::Question::Locate(&ids), self.pages)
@@ -229,7 +253,25 @@ impl Story<'_> {
         {
             return Err(PlaceError::Page);
         }
-        plan.place(self.session.current(), engine)
-            .map_err(PlaceError::Layout)
+        Ok(())
+    }
+}
+
+impl Story<'_> {
+    /// Compose once for all selected ranges, preserving group boundaries.
+    /// # Errors
+    /// Rejects the whole request on stale selections, bad pages or invisible endpoints.
+    pub fn highlights(
+        &self,
+        selection: &Selection,
+        plan: &placement::Plan<'_>,
+        engine: &impl measure::Engine,
+    ) -> Result<Vec<Vec<placement::Highlight>>, PlaceError> {
+        let placed = self.place(&selection.stamp, plan, engine)?;
+        selection
+            .ranges()
+            .iter()
+            .map(|&Span(a, b)| placed.highlights(a, b).map_err(PlaceError::Layout))
+            .collect()
     }
 }

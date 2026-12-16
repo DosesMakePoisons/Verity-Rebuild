@@ -374,6 +374,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use verity_placement as placement`
 - `pub enum PlaceError`
 - `pub fn place<'a>`
+- `pub fn trial_place<'a>`
+- `pub fn highlights`
 
 ## crates/door/src/trial.rs
 
@@ -561,7 +563,18 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn new`
 - `pub fn frames`
 - `pub fn place<'b>`
-- `pub use placed::{Candidate, Caret, Placed}`
+- `pub use placed::{Candidate, Caret, Highlight, LineView, Move, Placed}`
+
+## crates/placement/src/placed/view.rs
+
+- `pub struct LineView<'a>`
+- `pub enum Move`
+- `pub struct Highlight`
+- `pub fn line`
+- `pub fn page_lines`
+- `pub fn navigate`
+- `pub fn highlights`
+- `pub fn baseline_gap`
 
 ## crates/placement/src/placed.rs
 
@@ -576,6 +589,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn nearest`
 - `pub struct Candidate`
 - `pub fn candidates`
+- `pub use view::{Highlight, LineView, Move}`
 
 ## crates/record/src/append/trial.rs
 

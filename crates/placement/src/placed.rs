@@ -24,6 +24,7 @@ pub struct Caret {
 /// Used by: frame, page and source queries.
 #[derive(Debug)]
 pub struct Placed<'a> {
+    draft: &'a verity_document::story::Draft<'a>,
     plan: &'a Plan<'a>,
     rows: Vec<Row>,
     remainder: Option<Position>,
@@ -31,11 +32,16 @@ pub struct Placed<'a> {
 }
 
 impl<'a> Placed<'a> {
-    pub(super) fn collect(plan: &'a Plan<'a>, answer: Layout<'_>) -> Result<Self, Error> {
+    pub(super) fn collect(
+        plan: &'a Plan<'a>,
+        draft: &'a verity_document::story::Draft<'a>,
+        answer: Layout<'_>,
+    ) -> Result<Self, Error> {
         if let Some(i) = answer.rows.iter().position(|row| row.run.overrun.is_some()) {
             return Err(Error::Overrun(i));
         }
         Ok(Self {
+            draft,
             plan,
             rows: answer.rows,
             remainder: answer.remainder,
@@ -59,9 +65,13 @@ impl<'a> Placed<'a> {
     /// Distinguishes an unknown room from an empty frame.
     pub fn frame(&self, index: usize) -> Result<&[Row], Error> {
         self.plan.frames.get(index).ok_or(Error::Missing)?;
+        self.rows.get(self.bounds(index)).ok_or(Error::Missing)
+    }
+
+    fn bounds(&self, index: usize) -> std::ops::Range<usize> {
         let a = self.rows.partition_point(|r| r.slot.room < index);
         let b = self.rows.partition_point(|r| r.slot.room <= index);
-        self.rows.get(a..b).ok_or(Error::Missing)
+        a..b
     }
     /// All frames placed on one page in flow order, including unused ones.
     pub fn page(&self, page: Identity) -> impl Iterator<Item = (usize, &Frame<'a>)> {
@@ -173,8 +183,9 @@ impl Placed<'_> {
         at: Point<Page>,
     ) -> Result<Option<Caret>, Error> {
         let y = at.y.minus(frame.origin.y).map_err(|_| Error::Range)?;
-        let start = self.rows.partition_point(|r| r.slot.room < index);
-        let rows = self.frame(index)?;
+        let bounds = self.bounds(index);
+        let start = bounds.start;
+        let rows = self.rows.get(bounds).ok_or(Error::Missing)?;
         let stop = |i| self.nearest(start.checked_add(i).ok_or(Error::Range)?, at.x);
         let split = match rows.binary_search_by_key(&y, |r| r.slot.baseline) {
             Ok(i) => return stop(i).map(Some),
@@ -215,3 +226,6 @@ fn push_candidate(
     }
     Ok(())
 }
+
+mod view;
+pub use view::{Highlight, LineView, Move};

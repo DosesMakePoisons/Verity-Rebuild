@@ -6,7 +6,7 @@ use verity_document::story::Review;
 /// A one-use proposal. Drop it to cancel.
 /// Used by: callers inspecting a group before acceptance.
 pub struct Plan<'a> {
-    expected: Stamp,
+    pub(super) expected: Stamp,
     review: Review<'a>,
 }
 

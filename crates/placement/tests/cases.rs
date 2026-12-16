@@ -390,3 +390,6 @@ fn a_wider_left_opening_wins_even_in_reverse_order() -> Check {
     assert_eq!((clear.left.count(), clear.right.count()), (0, 15));
     Ok(())
 }
+
+#[path = "cases/view.rs"]
+mod view;

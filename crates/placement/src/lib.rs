@@ -101,7 +101,7 @@ impl<'a> Plan<'a> {
         let answer = flow.compose(engine).map_err(Error::Flow)?;
         flow.check(&answer.rows, answer.remainder)
             .map_err(Error::Flow)?;
-        Placed::collect(self, answer)
+        Placed::collect(self, draft, answer)
     }
 }
 
@@ -159,5 +159,5 @@ fn widest(runs: &[Run], direction: Direction) -> Result<Option<Run>, Failure> {
 }
 
 mod placed;
-pub use placed::{Candidate, Caret, Placed};
+pub use placed::{Candidate, Caret, Highlight, LineView, Move, Placed};
 mod columns;
