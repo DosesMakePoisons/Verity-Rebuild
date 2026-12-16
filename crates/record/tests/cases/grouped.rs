@@ -304,7 +304,7 @@ fn menu_save_survives_process_boundary() {
 /// Rec 4. Decode the stored metadata independently of the append reply.
 #[test]
 fn second_group_keeps_the_menu_and_uses_the_next_identity() -> Result<(), String> {
-    use crate::{grammar, snapshot, wire};
+    use crate::wire;
     let folder = Folder::new("second-menu");
     let path = folder.path();
     fs::write(&path, ATLAS).expect("base");
@@ -319,6 +319,10 @@ fn second_group_keeps_the_menu_and_uses_the_next_identity() -> Result<(), String
         let mut edit = request(commands);
         edit.expected = prior;
         edit.time = Some(number);
+        if number == 4 {
+            edit.worked_from
+                .extend([SourceName::Thing(id(7)), SourceName::Thing(id(1))]);
+        }
         let basis = EditBasis {
             project: before.project,
             report: &before.report,
@@ -336,26 +340,7 @@ fn second_group_keeps_the_menu_and_uses_the_next_identity() -> Result<(), String
         assert_eq!(after.report.verified_end, byte_len);
         assert_eq!(after.report.captured_len, byte_len);
         assert!(after.report.findings.is_empty());
-        let mut file = fs::File::open(&path).expect("read bytes");
-        let part = wire::part_at(&mut file, offset, byte_len)
-            .expect("frame")
-            .expect("part");
-        assert_eq!(part.end, byte_len);
-        assert_eq!(part.seal, change.seal);
-        let bytes = wire::read_body(&mut file, part).expect("body");
-        let fields = wire::decode(&bytes).expect("fields").expect("complete");
-        let record = snapshot::parse_record(&fields, grammar::has_write_shapes).expect("record");
-        assert_eq!(record.number, change.number);
-        assert_eq!(record.number, u64::try_from(number).expect("number"));
-        assert_eq!(record.previous, prior.seal);
-        assert_eq!(record.maker, 1);
-        assert_eq!(record.time, Some(number));
-        let names: Vec<_> = record
-            .worked
-            .iter()
-            .map(grammar::parse_source_name)
-            .collect();
-        assert!(names.contains(&Some((0, None))));
+        check_saved_change(&path, (offset, byte_len), (prior, change), number);
         if number == 4 {
             assert_eq!(after.document.snapshot().counter, 10);
             assert_eq!(after.document.pages().next(), Some(id(10)));
@@ -377,4 +362,36 @@ fn apply_commands(
         document = next;
     }
     Ok(document)
+}
+
+fn check_saved_change(
+    path: &std::path::Path,
+    (offset, byte_len): (u64, u64),
+    (prior, change): (crate::SealedRecord, crate::SealedRecord),
+    number: i64,
+) {
+    use crate::{grammar, snapshot, wire};
+    let mut file = fs::File::open(path).expect("read bytes");
+    let part = wire::part_at(&mut file, offset, byte_len)
+        .expect("frame")
+        .expect("part");
+    assert_eq!(part.end, byte_len);
+    assert_eq!(part.seal, change.seal);
+    let bytes = wire::read_body(&mut file, part).expect("body");
+    let fields = wire::decode(&bytes).expect("fields").expect("complete");
+    let record = snapshot::parse_record(&fields, grammar::has_write_shapes).expect("record");
+    assert_eq!(record.number, change.number);
+    assert_eq!(record.number, u64::try_from(number).expect("number"));
+    assert_eq!(record.previous, prior.seal);
+    assert_eq!(record.maker, 1);
+    assert_eq!(record.time, Some(number));
+    let names: Vec<_> = record
+        .worked
+        .iter()
+        .map(grammar::parse_source_name)
+        .collect();
+    assert!(names.contains(&Some((0, None))));
+    if number == 4 {
+        assert_eq!(names, [Some((0, None)), Some((1, None)), Some((7, None))]);
+    }
 }

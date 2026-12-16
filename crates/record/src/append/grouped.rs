@@ -69,16 +69,9 @@ pub(super) fn judge(
     observe: impl FnMut(&[Write], &[Identity]),
 ) -> Result<super::Judgment, Issue> {
     use super::{Judgment, NotYetBuilt, append_wire};
-    let original = if remaining.is_some() {
-        let actor = state.roll.first().ok_or(super::WORKING)?;
-        let (_, size) = crate::write::initial_evidence(
-            state.project,
-            state.snapshot_time,
-            actor,
-            &state.document,
-        )
-        .ok_or(super::WORKING)?;
-        Some(size)
+    // A repeated opening already proved the initial file during replay.
+    let initial = if remaining.is_some() {
+        None
     } else {
         match super::find_unsupported_start(state) {
             Ok(size) => size,
@@ -93,7 +86,9 @@ pub(super) fn judge(
     else {
         return Ok(Judgment::Nothing);
     };
-    let original = original.ok_or((RecordRefusal::WordNeeded, InTheWay::None))?;
+    let remaining = remaining
+        .or_else(|| initial.map(super::interval))
+        .ok_or((RecordRefusal::WordNeeded, InTheWay::None))?;
     super::check_author(state, edit.actor, edit.time)?;
     let names = super::collect_source_names(&state.document, &next, edit.worked_from, reads)?;
     if writes
@@ -102,25 +97,24 @@ pub(super) fn judge(
     {
         return Ok(Judgment::Inspect(NotYetBuilt::AssetRegistration));
     }
-    let Some((body, writes)) = encoding::prepare(
-        (
-            state,
-            remaining.unwrap_or_else(|| super::interval(original)),
-        ),
-        (edit.actor, edit.time),
-        names,
-        writes,
-    )?
+    let Some((body, writes)) =
+        encoding::prepare((state, remaining), (edit.actor, edit.time), names, writes)?
     else {
         return Ok(Judgment::Inspect(NotYetBuilt::CheckpointOutsidePilot));
     };
     encoding::verify(&state.document, &next, &writes, &body)?;
     // Count a time on both reachable snapshots, including untimed changes.
     let actor = state.roll.first().ok_or(super::WORKING)?;
-    let size =
-        crate::write::initial_evidence(state.project, Some(0), actor, &next).map(|(_, size)| size);
-    super::check_snapshot(size)?;
-    super::check_snapshot(append_wire::timed_size(original, state.snapshot_time))?;
+    let timed_size = |document: &Document| {
+        crate::write::initial_evidence(state.project, Some(0), actor, document)
+            .map(|(_, size)| size)
+    };
+    super::check_snapshot(timed_size(&next))?;
+    let previous = match initial {
+        Some(size) => append_wire::timed_size(size, state.snapshot_time),
+        None => timed_size(&state.document),
+    };
+    super::check_snapshot(previous)?;
     Ok(Judgment::Append { body, writes })
 }
 

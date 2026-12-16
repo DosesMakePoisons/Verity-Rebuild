@@ -154,7 +154,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append/grouped/normal.rs | 177 |
 | crates/record/src/append/grouped/recovery.rs | 249 |
 | crates/record/src/append/grouped/tests.rs | 391 |
-| crates/record/src/append/grouped.rs | 128 |
+| crates/record/src/append/grouped.rs | 122 |
 | crates/record/src/append/tests.rs | 127 |
 | crates/record/src/append/trial.rs | 155 |
 | crates/record/src/append.rs | 379 |
@@ -196,7 +196,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/eof_regression.rs | 103 |
 | crates/record/tests/cases/folder.rs | 50 |
 | crates/record/tests/cases/grammar_edges.rs | 373 |
-| crates/record/tests/cases/grouped.rs | 380 |
+| crates/record/tests/cases/grouped.rs | 397 |
 | crates/record/tests/cases/header_gap.rs | 87 |
 | crates/record/tests/cases/journal_admission.rs | 350 |
 | crates/record/tests/cases/journal_read.rs | 348 |
@@ -283,7 +283,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/DOOR_R1.md | 74 |
 | docs/handoffs/DOOR_R2.md | 52 |
 | docs/handoffs/DOOR_R2_TRIAL.md | 67 |
-| docs/handoffs/DOOR_REPEAT.md | 54 |
+| docs/handoffs/DOOR_REPEAT.md | 62 |
 | docs/handoffs/GUARDS_FOR_CHATGPT.md | 85 |
 | docs/handoffs/NUMBERS_BASELINE_2026-12-14.md | 73 |
 | docs/handoffs/NUMBERS_BRIEF_SECOND_OPINION.md | 68 |

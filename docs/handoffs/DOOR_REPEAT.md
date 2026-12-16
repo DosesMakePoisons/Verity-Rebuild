@@ -52,3 +52,11 @@ between changes keeps the file readable but outside this writer.
 Checkpoint publication, checkpoint replay and persistent Undo and Redo
 remain open. The first two must preserve journal continuity before
 any save at the threshold can be offered.
+
+## S5 | Avoid work on declined groups
+
+Defer sizing the current document on the repeated route until the
+proposed change fits and passes replay. Cancellation, invalid commands
+and checkpoint refusals skip that serialization. Verify the exact
+ordered sources of the second change, including a page created by
+the first group.
