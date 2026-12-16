@@ -123,3 +123,6 @@ pub(super) fn judge(
     super::check_snapshot(append_wire::timed_size(original, state.snapshot_time))?;
     Ok(Judgment::Append { body, writes })
 }
+
+#[cfg(test)]
+mod recovery;

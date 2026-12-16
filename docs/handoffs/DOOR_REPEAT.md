@@ -30,3 +30,12 @@ Each reachable boundary is checked for a timed snapshot. The on-disk
 form and public interface are unchanged. Reading a changed file pays
 one additional reconstruction of its original three rows. Admission
 also sizes the current snapshot. No earlier document copies are kept.
+
+## S3 | Reconcile an interrupted second save
+
+Six short-write positions now run on each of two successive saves.
+After a failed rollback the prior state must match the entire original
+report. Reopen before considering another action. The tests retry only
+after observing the original clean history, stop at a partial tail,
+and reject a stale duplicate when the intended change is visible.
+Visibility does not prove durability. No automatic retry was added.

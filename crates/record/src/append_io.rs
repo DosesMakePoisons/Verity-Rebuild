@@ -268,12 +268,11 @@ fn report_uncertain_append(
     let mut errors = Vec::from(failures.map(store_error));
     let (evidence, observation) = match recovery {
         Ok(recovered) => {
+            let prior = recovered.report == state.report;
             state = recovered;
             if state.report.state_at == Some(attempt.head) {
                 (Recovery::AttemptVisible, "The attempted change is visible.")
-            } else if state.report.captured_len == attempt.start
-                && state.report.state_at == Some(state.starting_snapshot)
-            {
+            } else if prior && state.report.captured_len == attempt.start {
                 (
                     Recovery::PriorVisible,
                     "The prior state is visible and no attempted tail was found.",

@@ -152,12 +152,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append/grouped/encoding.rs | 124 |
 | crates/record/src/append/grouped/normal/tests.rs | 135 |
 | crates/record/src/append/grouped/normal.rs | 177 |
-| crates/record/src/append/grouped/tests.rs | 348 |
-| crates/record/src/append/grouped.rs | 125 |
+| crates/record/src/append/grouped/recovery.rs | 171 |
+| crates/record/src/append/grouped/tests.rs | 360 |
+| crates/record/src/append/grouped.rs | 128 |
 | crates/record/src/append/tests.rs | 120 |
 | crates/record/src/append/trial.rs | 155 |
 | crates/record/src/append.rs | 379 |
-| crates/record/src/append_io.rs | 386 |
+| crates/record/src/append_io.rs | 385 |
 | crates/record/src/append_types.rs | 271 |
 | crates/record/src/append_wire.rs | 136 |
 | crates/record/src/asset_stream.rs | 55 |

@@ -220,13 +220,25 @@ impl crate::disk::Disk for Cut {
 
 #[test]
 fn interrupted_group_preserves_the_entire_original_before_retry() -> Result<(), String> {
-    use super::super::{Request, append_checked, split};
-    use crate::{AppendOutcome, EditBasis, GroupEdit};
     let folder = crate::cases::Folder::new("grouped-cut");
     let path = folder.path();
     let original = include_bytes!("../../../tests/fixtures/atlas.bin");
     ok(std::fs::write(&path, original))?;
-    let (_, state) = split(ok(open_file(&path))?);
+    check_cuts(&path, vec![add(), Change::SetTitle("Menu".into())])?;
+    check_cuts(
+        &path,
+        vec![
+            Change::SetTitle("Tea".into()),
+            Change::SetAuthor("Ada Lovelace".into()),
+        ],
+    )
+}
+
+fn check_cuts(path: &Path, commands: Vec<Change>) -> Result<(), String> {
+    use super::super::{Request, append_checked, split};
+    use crate::{AppendOutcome, EditBasis, GroupEdit};
+    let original = ok(std::fs::read(path))?;
+    let (_, state) = split(ok(open_file(path))?);
     let basis = EditBasis {
         project: state.project,
         report: &state.report,
@@ -235,22 +247,22 @@ fn interrupted_group_preserves_the_entire_original_before_retry() -> Result<(), 
         expected: state.report.state_at.ok_or("base")?,
         actor: 1,
         time: None,
-        commands: vec![add(), Change::SetTitle("Menu".into())],
+        commands,
         worked_from: vec![],
     };
-    let AppendOutcome::Accepted { byte_len, .. } = ok(basis.append_group(&path, edit.clone()))?
+    let AppendOutcome::Accepted { byte_len, .. } = ok(basis.append_group(path, edit.clone()))?
     else {
         return Err("append".into());
     };
-    let saved = ok(std::fs::read(&path))?;
+    let saved = ok(std::fs::read(path))?;
     let added = ok(usize::try_from(byte_len))?
         .checked_sub(original.len())
         .ok_or("length")?;
-    ok(std::fs::write(&path, original))?;
+    ok(std::fs::write(path, &original))?;
     for limit in [0, 1, 8, 21, added / 2, added.saturating_sub(1)] {
         let failure = append_checked(
             &mut Cut(limit),
-            &path,
+            path,
             Request::Group(edit.clone()),
             Some(basis),
         )
@@ -258,14 +270,14 @@ fn interrupted_group_preserves_the_entire_original_before_retry() -> Result<(), 
         .ok_or("expected failure")?;
         assert_eq!(failure.refusal.name, "disk_refused");
         assert!(failure.attempted.is_none());
-        assert_eq!(ok(std::fs::read(&path))?, original);
-        assert_eq!(ok(open_file(&path))?.report, state.report);
+        assert_eq!(ok(std::fs::read(path))?, original);
+        assert_eq!(ok(open_file(path))?.report, state.report);
     }
     assert!(matches!(
-        basis.append_group(&path, edit),
+        basis.append_group(path, edit),
         Ok(AppendOutcome::Accepted { .. })
     ));
-    assert_eq!(ok(std::fs::read(&path))?, saved);
+    assert_eq!(ok(std::fs::read(path))?, saved);
     Ok(())
 }
 
