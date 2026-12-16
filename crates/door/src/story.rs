@@ -1,0 +1,150 @@
+//! One volatile story on a complete capture. Only the host holds Story.
+//! Used by: text callers. A format grant does not confer text access.
+
+mod selection;
+pub use selection::{Placement, Selection, Span};
+
+use crate::{Capture, ReadError, Replay, Revision};
+use std::{num::NonZeroU8, sync::Arc};
+/// The same commands and facts used by Document. No conversion through a wire format.
+/// Used by: native and headless story clients.
+pub use verity_document::story::{
+    Action, Attachment, Error as TextError, Overrides, Paragraph, Position, Role,
+};
+use verity_document::story::{Draft, Session};
+use verity_document::{BaseStyle, Identity};
+
+/// Failed evidence checks or a typed Document refusal.
+/// Used by: story clients.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Error {
+    /// A different project or an incomplete replay.
+    Base(ReadError),
+    /// Invalid owner or editing request.
+    Text(TextError),
+    /// A draft handle expired or came from another story.
+    Stale,
+    /// Editing requires at least one explicit target.
+    EmptySelection,
+    /// Two requests overlap or share an ambiguous insertion point.
+    Overlap,
+}
+
+/// Opaque in-process evidence for one version of a particular draft.
+/// Used by: clients retaining requests between reads.
+#[derive(Clone, Debug)]
+pub struct Stamp {
+    base: Revision,
+    owner: Identity,
+    epoch: Arc<()>,
+}
+
+impl Stamp {
+    /// The captured native revision. It does not advance during draft edits.
+    pub fn base(&self) -> Revision {
+        self.base
+    }
+    /// Docket to which the host attached the draft.
+    pub fn owner(&self) -> Identity {
+        self.owner
+    }
+}
+
+/// One trusted editing handle. It has no write path to the captured file.
+/// Used by: hosts which supply the initial unsaved text.
+pub struct Story<'a> {
+    family: Arc<()>,
+    stamp: Stamp,
+    session: Session<'a>,
+}
+
+/// Borrowed text and computed answers. No capture, document or edit access.
+/// Used by: inspectors and preview panes.
+#[derive(Clone, Copy)]
+pub struct View<'a> {
+    draft: &'a Draft<'a>,
+}
+
+impl Capture {
+    /// Begin an unsaved story at a checked docket with host-supplied text.
+    /// This does not imply that any referenced asset bytes are available.
+    /// # Errors
+    /// Requires complete replay before checking owner and paragraph text.
+    pub fn story(
+        &self,
+        expected: Revision,
+        owner: Identity,
+        text: &str,
+    ) -> Result<Story<'_>, Error> {
+        self.check_read(expected, Replay::Complete)
+            .map_err(Error::Base)?;
+        let draft = Draft::new(self.pages.document(), owner, text).map_err(Error::Text)?;
+        Ok(Story {
+            family: Arc::new(()),
+            stamp: Stamp {
+                base: expected,
+                owner,
+                epoch: Arc::new(()),
+            },
+            session: Session::new(draft),
+        })
+    }
+}
+
+impl Story<'_> {
+    /// Retain evidence before preparing requests.
+    pub fn stamp(&self) -> Stamp {
+        self.stamp.clone()
+    }
+
+    fn check(&self, expected: &Stamp) -> Result<(), Error> {
+        if Arc::ptr_eq(&self.stamp.epoch, &expected.epoch) {
+            Ok(())
+        } else {
+            Err(Error::Stale)
+        }
+    }
+
+    /// Lend a read-only view of this story at the specified epoch.
+    /// # Errors
+    /// Rejects another story or an expired epoch, including after Undo.
+    pub fn read(&self, expected: &Stamp) -> Result<View<'_>, Error> {
+        self.check(expected)?;
+        Ok(View {
+            draft: self.session.current(),
+        })
+    }
+}
+
+impl<'a> View<'a> {
+    /// All paragraphs in authored order, including empty and offscreen ones.
+    pub fn paragraphs(self) -> &'a [Arc<Paragraph>] {
+        self.draft.paragraphs()
+    }
+
+    /// Borrow a paragraph without copying its text.
+    /// # Errors
+    /// The zero-based position must exist.
+    pub fn paragraph(self, index: usize) -> Result<&'a Paragraph, Error> {
+        self.paragraphs()
+            .get(index)
+            .map(Arc::as_ref)
+            .ok_or(Error::Text(TextError::MissingParagraph))
+    }
+
+    /// Semantic headings in authored order, independent of typography.
+    pub fn headings(self) -> impl Iterator<Item = (NonZeroU8, &'a Paragraph)> {
+        self.draft.headings()
+    }
+
+    /// Effective formatting, including level defaults and local exceptions.
+    /// # Errors
+    /// Refuses a missing paragraph or an invalid style.
+    pub fn resolved(self, index: usize) -> Result<BaseStyle, Error> {
+        self.draft.resolved(index).map_err(Error::Text)
+    }
+}
+mod editing;
+pub use editing::Plan;
+mod observed;
+pub use observed::{Dependency, Observation};

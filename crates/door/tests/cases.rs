@@ -315,3 +315,6 @@ fn read_diagnostics_preserve_the_origin_and_fixed_name() -> Check {
     }
     Ok(())
 }
+
+#[path = "cases/story.rs"]
+mod story;

@@ -15,6 +15,9 @@ mod lines;
 mod proposal;
 mod query;
 mod scope;
+/// Revision-bound story trials for trusted hosts and read-only consumers.
+/// Used by: text callers without a window.
+pub mod story;
 mod trial;
 mod written;
 

@@ -239,6 +239,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/door/src/lib.rs
 
+- `pub mod story`
 - `pub use confirmation::{GroupReview, ReviewedGroup}`
 - `pub use decision::{Decision, Input}`
 - `pub use discovery::{DISCOVERY_VERSION, Operation, Projection}`
@@ -316,6 +317,53 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn subjects`
 - `pub fn count`
 - `pub fn users`
+
+## crates/door/src/story/editing.rs
+
+- `pub struct Plan<'a>`
+- `pub fn proposed`
+- `pub fn preview<'b>`
+- `pub fn replace`
+- `pub fn accept`
+- `pub fn undo`
+- `pub fn redo`
+
+## crates/door/src/story/observed.rs
+
+- `pub enum Dependency`
+- `pub struct Observation`
+- `pub fn observe`
+- `pub fn reusable`
+
+## crates/door/src/story/selection.rs
+
+- `pub struct Span`
+- `pub struct Selection`
+- `pub fn ranges`
+- `pub struct Placement`
+- `pub fn select`
+- `pub fn fragments`
+- `pub fn placements`
+
+## crates/door/src/story.rs
+
+- `pub use selection::{Placement, Selection, Span}`
+- `pub use verity_document::story::{`
+- `pub enum Error`
+- `pub struct Stamp`
+- `pub fn base`
+- `pub fn owner`
+- `pub struct Story<'a>`
+- `pub struct View<'a>`
+- `pub fn story`
+- `pub fn stamp`
+- `pub fn read`
+- `pub fn paragraphs`
+- `pub fn paragraph`
+- `pub fn headings`
+- `pub fn resolved`
+- `pub use editing::Plan`
+- `pub use observed::{Dependency, Observation}`
 
 ## crates/door/src/trial.rs
 
