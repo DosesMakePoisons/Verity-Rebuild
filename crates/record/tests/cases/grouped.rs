@@ -194,3 +194,59 @@ fn asset_registration_and_due_checkpoints_remain_inspection_only() {
         assert_eq!(fs::read(&path).expect("unchanged"), ATLAS);
     }
 }
+
+// Tri 4. A differing ordered effect list stops before the first byte.
+#[test]
+fn confirmation_requires_every_write_in_order_under_lock() -> Result<(), String> {
+    let folder = Folder::new("confirmation-order");
+    let path = folder.path();
+    fs::write(&path, ATLAS).expect("base");
+    let state = open_file(&path).expect("open");
+    let basis = EditBasis {
+        project: state.project,
+        report: &state.report,
+    };
+    let edit = request(menu());
+    let TrialOutcome::Ready(writes) = basis
+        .trial_group(&path, edit.clone())
+        .expect("trial")
+        .outcome
+    else {
+        return Err("expected ready".into());
+    };
+    let mut wrong = writes.clone();
+    wrong.reverse();
+    for offered in [wrong, Vec::new()] {
+        assert!(
+            basis
+                .append_matching_group(&path, edit.clone(), &offered)
+                .expect("compare")
+                .is_none()
+        );
+        assert_eq!(fs::read(&path).expect("read"), ATLAS);
+    }
+    for changes in [
+        vec![],
+        vec![Change::AddAsset([2; 32], "Photo".into())],
+        vec![Change::SetTitle("Different".into())],
+    ] {
+        assert!(
+            basis
+                .append_matching_group(&path, request(changes), &writes)
+                .expect("mismatch")
+                .is_none()
+        );
+        assert_eq!(fs::read(&path).expect("read"), ATLAS);
+    }
+    let accepted = basis
+        .append_matching_group(&path, edit.clone(), &writes)
+        .expect("save");
+    assert!(matches!(accepted,Some(AppendOutcome::Accepted{writes:actual,..}) if actual==writes));
+    let saved = fs::read(&path).expect("saved");
+    let error = basis
+        .append_matching_group(&path, edit, &writes)
+        .expect_err("stale");
+    assert_eq!(error.refusal.name, "changed_elsewhere");
+    assert_eq!(fs::read(&path).expect("read"), saved);
+    Ok(())
+}

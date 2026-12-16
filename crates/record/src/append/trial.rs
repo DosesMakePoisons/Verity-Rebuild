@@ -96,6 +96,28 @@ impl EditBasis<'_> {
         )
     }
 
+    /// Recompute a group under the writer lock and require the exact ordered
+    /// writes shown at review. None means the reviewed effects did not match
+    /// a fresh append decision. Nothing has been written in that case.
+    /// The trusted caller must bind the commands, actor, time and sources.
+    ///
+    /// # Errors
+    /// Preserves opening, admission and storage failures including uncertainty.
+    /// Used by: Door when confirming a ready group.
+    pub fn append_matching_group(
+        self,
+        path: &Path,
+        edit: crate::GroupEdit,
+        expected: &[Write],
+    ) -> Result<Option<crate::AppendOutcome>, RecordError> {
+        let mut disk = crate::disk::LocalDisk;
+        let current = super::locked(&mut disk, path, Request::Group(edit), Some(self))?;
+        if matches!(&current.judgment,Judgment::Append{writes,..} if writes==expected) {
+            return current.finish(&mut disk).map(Some);
+        }
+        Ok(None)
+    }
+
     /// Open a fresh read handle without taking a writer lock.
     /// Used by: both trial forms.
     fn inspect(

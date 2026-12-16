@@ -153,8 +153,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/append/grouped/tests.rs | 348 |
 | crates/record/src/append/grouped.rs | 105 |
 | crates/record/src/append/tests.rs | 120 |
-| crates/record/src/append/trial.rs | 131 |
-| crates/record/src/append.rs | 347 |
+| crates/record/src/append/trial.rs | 153 |
+| crates/record/src/append.rs | 388 |
 | crates/record/src/append_io.rs | 383 |
 | crates/record/src/append_types.rs | 271 |
 | crates/record/src/append_wire.rs | 126 |
@@ -193,7 +193,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/cases/eof_regression.rs | 103 |
 | crates/record/tests/cases/folder.rs | 50 |
 | crates/record/tests/cases/grammar_edges.rs | 373 |
-| crates/record/tests/cases/grouped.rs | 196 |
+| crates/record/tests/cases/grouped.rs | 252 |
 | crates/record/tests/cases/header_gap.rs | 87 |
 | crates/record/tests/cases/journal_admission.rs | 350 |
 | crates/record/tests/cases/journal_read.rs | 348 |

@@ -445,6 +445,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn trial_group`
 - `pub fn trial_group_with`
 - `pub fn append_group`
+- `pub fn append_matching_group`
 - `pub fn append`
 
 ## crates/record/src/append.rs

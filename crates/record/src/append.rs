@@ -327,18 +327,59 @@ fn append_checked(
     edit: Request,
     basis: Option<trial::EditBasis<'_>>,
 ) -> Result<AppendOutcome, RecordError> {
+    locked(disk, path, edit, basis)?.finish(disk)
+}
+
+/// Keep the opening, decision and original handle together until the last check.
+/// Used by: the ordinary and reviewed append paths.
+struct Locked<'a> {
+    path: &'a Path,
+    file: File,
+    state: Box<CheckedState>,
+    head: crate::SealedRecord,
+    judgment: Judgment,
+}
+
+/// Admission always uses the current locked file. No caller code runs here.
+/// Used by: the ordinary and reviewed append paths.
+fn locked<'a>(
+    disk: &mut impl crate::disk::Disk,
+    path: &'a Path,
+    edit: Request,
+    basis: Option<trial::EditBasis<'_>>,
+) -> Result<Locked<'a>, RecordError> {
     let file = disk.lock(path)?;
     let (file, state) = split(crate::inspect::inspect_handle(disk, file)?);
-    let edit_head = edit.expected();
-    match admit(&state, edit, basis, |_, _| {}) {
-        Err((name, cause)) => Err(RecordError::checked(name, cause, state)),
-        Ok(Judgment::Nothing) => Ok(AppendOutcome::NothingToAdd {
-            head: edit_head,
+    let head = edit.expected();
+    let judgment = match admit(&state, edit, basis, |_, _| {}) {
+        Ok(decision) => decision,
+        Err((name, cause)) => return Err(RecordError::checked(name, cause, state)),
+    };
+    Ok(Locked {
+        path,
+        file,
+        state,
+        head,
+        judgment,
+    })
+}
+
+impl Locked<'_> {
+    /// Used by: the ordinary and reviewed append paths.
+    fn finish(self, disk: &mut impl crate::disk::Disk) -> Result<AppendOutcome, RecordError> {
+        let Self {
+            path,
+            file,
             state,
-        }),
-        Ok(Judgment::Inspect(reason)) => Ok(AppendOutcome::InspectionOnly { reason, state }),
-        Ok(Judgment::Append { body, writes }) => {
-            append_io::commit(path, file, state, &body, writes, disk)
+            head,
+            judgment,
+        } = self;
+        match judgment {
+            Judgment::Nothing => Ok(AppendOutcome::NothingToAdd { head, state }),
+            Judgment::Inspect(reason) => Ok(AppendOutcome::InspectionOnly { reason, state }),
+            Judgment::Append { body, writes } => {
+                append_io::commit(path, file, state, &body, writes, disk)
+            }
         }
     }
 }
