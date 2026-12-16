@@ -14,10 +14,12 @@ const REVIEWED: [(&str, &str, u64); 5] = [
         include_str!("../../../crates/document/src/model.rs"),
         0x83fc_bb53_721f_5482,
     ),
+    // C2 A-C: check_style calls the existing style rules for a detached draft.
+    // No stored facts, incoming references or replay checks changed.
     (
         "values.rs",
         include_str!("../../../crates/document/src/values.rs"),
-        0x66a7_5d34_927b_8c16,
+        0x8a65_6b85_ee00_f944,
     ),
     (
         "validation.rs",

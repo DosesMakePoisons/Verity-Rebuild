@@ -54,6 +54,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/document/src/lib.rs
 
+- `pub mod story`
 - `pub use change::{Change, Outcome, PagePlace}`
 - `pub use document::Document`
 - `pub use findings::{Broken, Finding}`
@@ -118,6 +119,47 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct LiveRow`
 - `pub fn order`
 - `pub fn to_row`
+
+## crates/document/src/story/actions.rs
+
+- `pub struct Position`
+- `pub enum Action<'a>`
+- `pub fn headings`
+- `pub fn resolved`
+
+## crates/document/src/story/session.rs
+
+- `pub struct Review<'a>`
+- `pub fn proposed`
+- `pub struct Session<'a>`
+- `pub fn new`
+- `pub fn current`
+- `pub fn preview<'b>`
+- `pub fn accept`
+- `pub fn undo`
+- `pub fn redo`
+
+## crates/document/src/story.rs
+
+- `pub use actions::{Action, Position}`
+- `pub use session::{Review, Session}`
+- `pub enum Role`
+- `pub struct Overrides`
+- `pub fn resolve`
+- `pub enum Attachment`
+- `pub struct Paragraph`
+- `pub fn role`
+- `pub fn same_paragraph`
+- `pub fn text`
+- `pub fn local`
+- `pub fn attachments`
+- `pub enum Edit<'a>`
+- `pub enum Error`
+- `pub struct Draft<'a>`
+- `pub fn new`
+- `pub fn owner`
+- `pub fn paragraphs`
+- `pub fn edit`
 
 ## crates/door/src/confirmation.rs
 

@@ -126,6 +126,14 @@ fn docket_problems(facts: &DocketFacts) -> Vec<ValueProblem> {
     errors
 }
 
+pub(crate) fn check_style(style: &BaseStyle) -> Result<(), Refusal> {
+    style_problems(style)
+        .into_iter()
+        .map(|problem| problem.refusal(None))
+        .min_by_key(|r| r.priority())
+        .map_or(Ok(()), Err)
+}
+
 fn style_problems(style: &BaseStyle) -> Vec<ValueProblem> {
     let mut errors = name_problems(&style.name, "name");
     let formats = &style.formats;

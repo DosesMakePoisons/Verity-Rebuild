@@ -15,6 +15,9 @@ mod order;
 mod refusal;
 mod replay;
 mod rows;
+/// In-memory text editing trials bound to one checked revision.
+/// Used by: composition and editing callers before native publication.
+pub mod story;
 mod validation;
 mod values;
 

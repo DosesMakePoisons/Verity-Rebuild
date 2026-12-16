@@ -117,3 +117,6 @@ mod duplicates;
 
 #[path = "cases/links.rs"]
 mod links;
+
+#[path = "cases/story.rs"]
+mod story;
