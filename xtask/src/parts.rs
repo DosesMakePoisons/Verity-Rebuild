@@ -88,6 +88,10 @@ pub const PARTS: &[PartRule] = &[
         may_use: &[NUMBERS, DOCUMENT, DOOR],
     },
     PartRule {
+        name: "verity-studio",
+        may_use: &[],
+    },
+    PartRule {
         name: WINDOW,
         may_use: &[NUMBERS, DOCUMENT, DOOR],
     },

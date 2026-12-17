@@ -24,7 +24,7 @@ impl Pick {
 pub(super) struct BoxDrag {
     start: Pt,
     end: Pt,
-    prior: Vec<Target>,
+    prior: Selection,
     add: bool,
     hit: Option<Target>,
 }
@@ -59,26 +59,20 @@ impl BoxDrag {
             v.rect(out, rect, 0x00786d);
         }
     }
-    fn selection(&self, v: View, items: &[Item]) -> Vec<Target> {
-        let mut ids = if self.add { self.prior.clone() } else { vec![] };
+    fn selection(&self, v: View, items: &[Item]) -> Selection {
+        let mut ids = if self.add {
+            self.prior.clone()
+        } else {
+            Selection::new()
+        };
         if !self.moved() {
             toggle(&mut ids, self.hit.as_ref());
             return ids;
         }
         for item in items.iter().filter(|it| overlaps(v, self.rect(), it)) {
-            include(&mut ids, &item.key);
+            ids.insert(item.key.clone());
         }
         ids
-    }
-}
-fn toggle(ids: &mut Vec<Target>, hit: Option<&Target>) {
-    let Some(id) = hit else {
-        return;
-    };
-    if ids.contains(id) {
-        ids.retain(|s| s != id);
-    } else {
-        ids.push(id.clone());
     }
 }
 // Separating axes of the marquee and the oriented item. Full-page art is click-only.
@@ -123,7 +117,7 @@ impl Book<'_> {
         if let Some(hit) = target
             && (prior.is_empty() || !self.transform.ids.contains(&hit.key))
         {
-            self.transform.ids = vec![hit.key];
+            self.transform.ids = Selection::from([hit.key]);
         }
         let items = self.picked();
         if !items.is_empty() {
@@ -196,11 +190,6 @@ impl App<'_> {
 fn tint(row: &mut [u32]) {
     for p in row {
         *p = ((*p & 0xfefefe) >> 1) + 0x557785;
-    }
-}
-fn include(ids: &mut Vec<Target>, id: &Target) {
-    if !ids.contains(id) {
-        ids.push(id.clone());
     }
 }
 impl App<'_> {

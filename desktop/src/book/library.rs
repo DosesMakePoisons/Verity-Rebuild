@@ -403,7 +403,8 @@ impl App<'_> {
         match cmd {
             Source(i) => return self.go_source(i),
             Create(style) => b.create_shared(style)?,
-            Rename => b.rename_shared()?,
+            Rename if !b.rename_shared()? => return Ok(()),
+            Rename => {}
             Detach => b.detach_shared()?,
             Bind(i) => b.bind_shared(i)?,
             Place(i) => b.place_shared(i)?,
@@ -441,14 +442,7 @@ impl App<'_> {
 }
 
 fn short_name(s: &str) -> String {
-    let value = s
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .chars()
-        .filter(|c| !c.is_control())
-        .take(15)
-        .collect::<String>();
+    let value = verity_studio::field_text(s, 15);
     if value.is_empty() {
         "Untitled".into()
     } else {
@@ -456,27 +450,22 @@ fn short_name(s: &str) -> String {
     }
 }
 impl Book<'_> {
-    fn rename_shared(&mut self) -> R<()> {
-        use std::os::windows::process::CommandExt;
+    fn rename_shared(&mut self) -> R<bool> {
         let key = self.chosen()?;
         let l = self.doc.pages[self.page]
             .shared
             .get(&key)
             .ok_or("Select a linked frame")?;
-        let output=ok(std::process::Command::new("powershell.exe").creation_flags(0x08000000)
-.env("VERITY_NAME",&l.name)
-.args(["-NoProfile","-STA","-Command",r#"
-$ErrorActionPreference='Stop'
-[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
-Add-Type -AssemblyName Microsoft.VisualBasic
-[Console]::Write([Microsoft.VisualBasic.Interaction]::InputBox('Library name (15 characters)','Verity Studio',$env:VERITY_NAME))
-"#]).output())?;
-        if !output.status.success() {
-            return Err("Could not open library name dialog".into());
-        }
-        let name = ok(String::from_utf8(output.stdout))?;
-        if name.trim().is_empty() {
-            return Ok(());
+        let Some([name]) = form::edit(
+            "Rename in library",
+            [("Library name (15 characters)", l.name.as_str())],
+            15,
+        )?
+        else {
+            return Ok(false);
+        };
+        if name.is_empty() {
+            return Ok(false);
         }
         let source = l.source.clone();
         for link in self
@@ -486,9 +475,9 @@ Add-Type -AssemblyName Microsoft.VisualBasic
             .flat_map(|p| p.shared.values_mut())
             .filter(|v| v.source == source)
         {
-            link.name = short_name(&name)
+            link.name.clone_from(&name);
         }
-        Ok(())
+        Ok(true)
     }
     pub(crate) fn content_copy(&self) -> bool {
         self.selected().is_none() && self.shared_link(self.active).is_some_and(|v| !v.style)

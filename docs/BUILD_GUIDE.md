@@ -441,6 +441,7 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 | Placement work | Distributor, frames, child pages, synthetic dockets, the scheduling of background work | Whole | Numbers, Document, Shape work, Text seam |
 | The door | Reading, changing, grouped edits, trial runs | None of its own | All the parts above except the two engines |
 | Script host | Running scripts | Sealed off | The door |
+| Studio | Selection, command availability and single-line field rules | Whole | None |
 | Drawing and window | Drawing, quick answers, snapping, panels | Free doubles | The door |
 | Outside items | The importers, exporters, reader's view, command-line tool, package installer and AI connector that come with Verity | Strict doubles | The door, Shape work |
 | The program | Starting everything; no logic of its own | None | Everything |

@@ -3719,6 +3719,7 @@ dependencies = [
  "verity-door",
  "verity-numbers",
  "verity-record",
+ "verity-studio",
  "verity-window",
  "winit",
 ]
@@ -3768,6 +3769,10 @@ version = "0.0.0"
 dependencies = [
  "verity-numbers",
 ]
+
+[[package]]
+name = "verity-studio"
+version = "0.0.0"
 
 [[package]]
 name = "verity-text-seam"

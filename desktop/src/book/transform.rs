@@ -1,5 +1,6 @@
 //! Page-local transformations. Candidate plans must all fit before installing any.
 use super::*;
+use verity_studio::{Selection, Target, single, toggle};
 pub(super) mod context;
 mod marquee;
 mod render;
@@ -22,7 +23,7 @@ pub(super) struct Session {
     marquee: Option<marquee::BoxDrag>,
     dialog: bool,
     menu: Option<context::Menu>,
-    ids: Vec<Target>,
+    ids: Selection,
     field: Option<(usize, String, bool)>,
     pub(super) drag: Option<Drag>,
 }
@@ -40,25 +41,17 @@ struct Item {
     rect: Rect,
     angle: i32,
 }
-#[derive(Clone, PartialEq, Eq)]
-enum Target {
-    Object(String),
-    Frame(String),
+fn angle_key(target: &Target) -> String {
+    match target {
+        Target::Object(id) => key(id, false),
+        Target::Frame(id) => key(id, true),
+    }
 }
-impl Target {
-    fn text(&self) -> bool {
-        matches!(self, Self::Frame(_))
-    }
-    fn angle_key(&self) -> String {
-        match self {
-            Self::Object(id) => key(id, false),
-            Self::Frame(id) => key(id, true),
-        }
-    }
-    fn object_index(&self, page: &Page) -> Option<usize> {
-        let Self::Object(id) = self else { return None };
-        page.objects.iter().position(|o| o.id == *id)
-    }
+fn object_index(page: &Page, target: &Target) -> Option<usize> {
+    let Target::Object(id) = target else {
+        return None;
+    };
+    page.objects.iter().position(|o| o.id == *id)
 }
 pub(super) fn key(id: &str, text: bool) -> String {
     format!("{}{}", if text { "t/" } else { "a/" }, id)
@@ -268,16 +261,14 @@ impl Book<'_> {
         self.transform.field = None;
     }
     pub(super) fn single_art(&self) -> Option<usize> {
-        let [target] = self.transform.ids.as_slice() else {
-            return None;
-        };
-        target.object_index(&self.doc.pages[self.page])
+        let target = single(&self.transform.ids)?;
+        object_index(&self.doc.pages[self.page], target)
     }
     pub(super) fn single_text(&self) -> Option<usize> {
         if !self.transform.enabled {
             return self.selected().is_none().then_some(self.active);
         }
-        let [Target::Frame(frame)] = self.transform.ids.as_slice() else {
+        let Target::Frame(frame) = single(&self.transform.ids)? else {
             return None;
         };
         self.doc.stories.iter().position(|t| {
@@ -399,9 +390,9 @@ fn updated_page(old: &Page, items: &[Item]) -> R<Page> {
     for it in items.iter() {
         valid_item(it.rect, it.key.text(), it.angle)?;
         if it.angle == 0 {
-            page.angles.remove(&it.key.angle_key());
+            page.angles.remove(&angle_key(&it.key));
         } else {
-            page.angles.insert(it.key.angle_key(), it.angle);
+            page.angles.insert(angle_key(&it.key), it.angle);
         }
     }
     for o in &mut page.objects {

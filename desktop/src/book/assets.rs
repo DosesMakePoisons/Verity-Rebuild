@@ -234,87 +234,40 @@ impl App<'_> {
         if matches!(cmd, Action::Replace) {
             return self.object_action(ObjectAction::Replace);
         }
-        b.leave_select();
-        b.select_art(Some(i));
         let obj = &mut b.doc.pages[b.page].objects[i];
         match cmd {
             Action::Fit(fit) => obj.fit = fit,
             Action::Caption(c) => obj.photo.caption = c,
-            Action::Metadata => edit_metadata(&mut obj.photo)?,
+            Action::Metadata if !edit_metadata(&mut obj.photo)? => return Ok(()),
+            Action::Metadata => {}
             _ => return Ok(()),
         }
+        b.leave_select();
+        b.select_art(Some(i));
         b.publish(&self.editor)?;
         self.bar.report = "Image updated   /   Ctrl+Z to undo".into();
         Ok(())
     }
 }
 
-fn edit_metadata(photo: &mut Photo) -> R<()> {
-    use std::os::windows::process::CommandExt;
-    let script = r#"
-$ErrorActionPreference='Stop'
-[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
-Add-Type -AssemblyName System.Windows.Forms
-$f=[Windows.Forms.Form]::new()
-$f.Text='Verity Studio    /    Image metadata'
-$f.ClientSize=[Drawing.Size]::new(440,206)
-$f.StartPosition='CenterScreen'
-$f.TopMost=$true
-$f.FormBorderStyle='FixedDialog'
-function New-Field($label,$value,$y){
-$l=[Windows.Forms.Label]::new()
-$l.Text=$label
-$l.SetBounds(18,$y,392,20)
-$f.Controls.Add($l)
-$t=[Windows.Forms.TextBox]::new()
-$t.SetBounds(18,($y+22),400,27)
-$t.MaxLength=180
-$t.Text=$value
-$f.Controls.Add($t)
-return $t
-}
-$title=New-Field 'Title (blank uses filename)' $env:VERITY_TITLE 16
-$credit=New-Field 'Credit' $env:VERITY_CREDIT 84
-$save=[Windows.Forms.Button]::new()
-$save.SetBounds(318,154,100,32)
-$save.Text='Apply'
-$save.DialogResult='OK'
-$f.Controls.Add($save)
-$f.AcceptButton=$save
-$cancel=[Windows.Forms.Button]::new()
-$cancel.SetBounds(210,154,100,32)
-$cancel.Text='Cancel'
-$cancel.DialogResult='Cancel'
-$f.Controls.Add($cancel)
-$f.CancelButton=$cancel
-if($f.ShowDialog() -eq 'OK'){ConvertTo-Json -Compress -InputObject @($title.Text,$credit.Text)}
-$f.Dispose()
-"#;
-    let result = ok(std::process::Command::new("powershell.exe")
-        .creation_flags(0x08000000)
-        .env("VERITY_TITLE", &photo.title)
-        .env("VERITY_CREDIT", &photo.credit)
-        .args(["-NoProfile", "-STA", "-Command", script])
-        .output())?;
-    if !result.status.success() {
-        return Err(String::from_utf8_lossy(&result.stderr).into_owned());
-    }
-    if !result.stdout.is_empty() {
-        let [title, credit]: [String; 2] = ok(serde_json::from_slice(&result.stdout))?;
-        photo.title = clean(&title);
-        photo.credit = clean(&credit);
-    }
-    Ok(())
+fn edit_metadata(photo: &mut Photo) -> R<bool> {
+    let Some([title, credit]) = form::edit(
+        "Image metadata",
+        [
+            ("Title (blank uses filename)", photo.title.as_str()),
+            ("Credit", photo.credit.as_str()),
+        ],
+        180,
+    )?
+    else {
+        return Ok(false);
+    };
+    (photo.title, photo.credit) = (title, credit);
+    Ok(true)
 }
 
 fn clean(s: &str) -> String {
-    s.split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .chars()
-        .filter(|c| !c.is_control())
-        .take(180)
-        .collect()
+    verity_studio::field_text(s, 180)
 }
 
 #[cfg(test)]

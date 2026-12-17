@@ -207,7 +207,7 @@ impl App<'_> {
                 .iter()
                 .find(|f| f.page == b.page)
         {
-            ids.push(Target::Frame(f.id.clone()));
+            ids.insert(Target::Frame(f.id.clone()));
         }
         b.transform = Session {
             enabled: true,

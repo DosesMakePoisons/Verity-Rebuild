@@ -139,7 +139,7 @@ fn choices(b: &Book, hit: Option<&Item>, section: u8) -> Vec<(&'static str, Choi
     if section != 0 {
         return list;
     }
-    if !group && let Some(i) = hit.and_then(|h| h.key.object_index(&b.doc.pages[b.page])) {
+    if !group && let Some(i) = hit.and_then(|h| object_index(&b.doc.pages[b.page], &h.key)) {
         list.extend(b.object_actions(i).map(|a| (a.label(), ObjectCommand(a))));
         if b.doc.pages[b.page].objects[i].picture() {
             list.push(("Image assets...", Assets));
@@ -292,7 +292,7 @@ impl App<'_> {
             ObjectCommand(_) | Library | Assets => {
                 self.pick_tool(Pick::Select);
                 let b = self.book.as_mut().unwrap();
-                b.transform.ids = vec![target.ok_or("Select a frame")?];
+                b.transform.ids = Selection::from([target.ok_or("Select a frame")?]);
                 self.execute(match cmd {
                     ObjectCommand(a) => workspace::Do::Object(a),
                     Assets => workspace::Do::Show(docks::Panel::Assets),
@@ -318,7 +318,7 @@ impl App<'_> {
         if let Some(hit) = target
             && !b.transform.ids.contains(&hit)
         {
-            b.transform.ids = vec![hit];
+            b.transform.ids = Selection::from([hit]);
         }
         self.perform_transform(cmd)
     }

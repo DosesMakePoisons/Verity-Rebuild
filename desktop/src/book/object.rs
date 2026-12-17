@@ -1,63 +1,35 @@
 //! Shared object eligibility for the ribbon, search, menus and dispatch.
 use super::*;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum ObjectAction {
-    EditInsert,
-    Replace,
-    ToggleFit,
-    Fill,
-    Remove,
-}
-
-impl ObjectAction {
-    pub(super) const ALL: [Self; 5] = [
-        Self::EditInsert,
-        Self::Replace,
-        Self::ToggleFit,
-        Self::Fill,
-        Self::Remove,
-    ];
-    pub(super) fn label(self) -> &'static str {
-        match self {
-            Self::EditInsert => "Edit insert    F2",
-            Self::Replace => "Replace image",
-            Self::ToggleFit => "Toggle Fit / Fill",
-            Self::Fill => "Fill colour",
-            Self::Remove => "Remove object",
+impl Object {
+    pub(super) fn kind(&self) -> ObjectKind {
+        if self.insert.is_some() {
+            ObjectKind::Insert
+        } else if self.asset.is_some() {
+            ObjectKind::Picture
+        } else {
+            ObjectKind::Shape
         }
     }
+    pub(super) fn picture(&self) -> bool {
+        self.kind() == ObjectKind::Picture
+    }
 }
-
 impl Book<'_> {
-    pub(super) fn check_object(&self, i: usize, action: ObjectAction) -> R<()> {
+    fn object_info(&self, i: usize) -> Option<(ObjectKind, bool)> {
         let page = &self.doc.pages[self.page];
-        let o = page.objects.get(i).ok_or("Object is no longer available")?;
-        match action {
-            ObjectAction::EditInsert if o.insert.is_none() => {
-                Err("Select a technical insert".into())
-            }
-            ObjectAction::ToggleFit if !o.picture() => Err("Select a picture".into()),
-            ObjectAction::Replace if o.insert.is_some() => {
-                Err("Use Edit for a technical insert".into())
-            }
-            ObjectAction::Replace if !o.picture() && page.shared.contains_key(&o.id) => {
-                Err("Detach this shape first".into())
-            }
-            ObjectAction::Fill if o.asset.is_some() => Err("Select a shape".into()),
-            ObjectAction::Remove if page.shared.contains_key(&o.id) => {
-                Err("Detach in Assets / Library first".into())
-            }
-            _ => Ok(()),
-        }
+        let o = page.objects.get(i)?;
+        Some((o.kind(), page.shared.contains_key(&o.id)))
     }
-
-    pub(super) fn object_actions(&self, index: usize) -> impl Iterator<Item = ObjectAction> {
-        ObjectAction::ALL
+    pub(super) fn check_object(&self, i: usize, action: ObjectAction) -> R<()> {
+        let (kind, linked) = self.object_info(i).ok_or("Object is no longer available")?;
+        Ok(kind.check(linked, action)?)
+    }
+    pub(super) fn object_actions(&self, i: usize) -> impl Iterator<Item = ObjectAction> {
+        self.object_info(i)
             .into_iter()
-            .filter(move |&a| self.check_object(index, a).is_ok())
+            .flat_map(|(kind, linked)| kind.actions(linked))
     }
-
     pub(super) fn object_target(&self, action: ObjectAction) -> R<usize> {
         let i = self.single_art().ok_or("Select one object")?;
         self.check_object(i, action)?;

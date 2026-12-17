@@ -126,11 +126,6 @@ impl Part {
         self.index = 0;
     }
 }
-impl Object {
-    pub(super) fn picture(&self) -> bool {
-        self.insert.is_none() && self.asset.is_some()
-    }
-}
 impl<'a> Book<'a> {
     pub(super) fn insert_parts(&self, group: &str) -> Vec<(usize, usize)> {
         let mut parts = self

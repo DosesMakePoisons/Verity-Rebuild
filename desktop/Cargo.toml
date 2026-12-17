@@ -10,6 +10,7 @@ typst-layout = "=0.15.1"
 typst-render = "=0.15.1"
 typst-kit = {version="=0.15.1",default-features=false,features=["embedded-fonts"]}
 rust_decimal = {version="=1.43.0", default-features=false,features=["std"]}
+verity-studio = {path="../crates/studio",version="=0.0.0"}
 verity-document = {path="../crates/document"}
 verity-record = {path="../crates/record"}
 serde = {version="1",features=["derive"]}

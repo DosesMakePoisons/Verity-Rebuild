@@ -54,6 +54,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/document/src/lib.rs
 
+- `pub mod publication`
 - `pub mod story`
 - `pub use change::{Change, Outcome, PagePlace}`
 - `pub use document::Document`
@@ -98,6 +99,18 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Row`
 - `pub struct Snapshot`
 
+## crates/document/src/publication.rs
+
+- `pub enum RgbSpace`
+- `pub enum ColorSpec`
+- `pub fn valid`
+- `pub struct FormatSpan`
+- `pub struct ProvenanceSpan`
+- `pub struct Story`
+- `pub struct Paragraph`
+- `pub struct Frame`
+- `pub fn valid`
+
 ## crates/document/src/refusal.rs
 
 - `pub enum Refusal`
@@ -138,16 +151,28 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn accept`
 - `pub fn undo`
 - `pub fn redo`
+- `pub fn fragment_floor`
+- `pub fn reserve_fragments`
+- `pub fn history`
+- `pub fn install_history`
 
 ## crates/document/src/story.rs
 
 - `pub use actions::{Action, Position}`
 - `pub use session::{Review, Session}`
 - `pub enum Role`
+- `pub enum Composition`
 - `pub struct Overrides`
 - `pub fn resolve`
 - `pub enum Attachment`
+- `pub struct Ink`
 - `pub struct Paragraph`
+- `pub fn serial`
+- `pub fn provenance`
+- `pub fn height_at`
+- `pub fn guide_height`
+- `pub fn advance_at`
+- `pub fn ink`
 - `pub fn role`
 - `pub fn same_paragraph`
 - `pub fn text`
@@ -158,6 +183,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Draft<'a>`
 - `pub fn new`
 - `pub fn owner`
+- `pub fn same_styles`
 - `pub fn paragraphs`
 - `pub fn edit`
 
@@ -257,6 +283,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub const fn part`
 - `pub const fn name`
 - `pub struct Capture`
+- `pub fn publication_base`
 - `pub fn open`
 - `pub fn with_page_links`
 - `pub fn without_page_links`
@@ -329,6 +356,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn redo`
 - `pub fn role_selected`
 - `pub fn format_selected`
+- `pub fn fragment_floor`
+- `pub fn reserve_fragments`
+- `pub fn history`
+- `pub fn install_history`
 
 ## crates/door/src/story/observed.rs
 
@@ -351,8 +382,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/door/src/story.rs
 
 - `pub use selection::{Placement, Selection, Span}`
-- `pub use verity_document::Identity`
 - `pub use verity_document::story::{`
+- `pub use verity_document::{Alignment, Identity}`
 - `pub enum Error`
 - `pub struct Stamp`
 - `pub fn base`
@@ -562,8 +593,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Error`
 - `pub struct Plan<'a>`
 - `pub fn new`
+- `pub fn dedicated_first`
 - `pub fn frames`
 - `pub fn place<'b>`
+- `pub use verity_text_seam::Cache`
 - `pub use placed::{Candidate, Caret, Highlight, LineView, Move, Placed}`
 
 ## crates/placement/src/placed/view.rs
@@ -592,6 +625,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn candidates`
 - `pub fn strip_candidates`
 - `pub use view::{Highlight, LineView, Move}`
+- `pub fn place_cached<'a, 'doc>`
 
 ## crates/record/src/append/trial.rs
 
@@ -664,6 +698,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use append::trial::{EditBasis as TitleBasis, EditTrial as TitleTrial}`
 - `pub use append::trial::{EditBasis, EditTrial, TrialOutcome}`
 - `pub use append_types::{`
+- `pub mod publication`
 - `pub use digest::fingerprint`
 - `pub use export::document_fields`
 - `pub use fields::{DocumentFields, FieldGroup, FieldValue}`
@@ -671,6 +706,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use journal::{AppliedTitle, UnsupportedRecord}`
 - `pub use project::open_document`
 - `pub use refusal::RecordRefusal`
+- `pub use session::{RecordSession, magazine}`
 - `pub use types::{`
 - `pub use write::{Created, create_new}`
 
@@ -678,11 +714,38 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub fn open_document`
 
+## crates/record/src/publication.rs
+
+- `pub fn encode`
+- `pub fn decode`
+
+## crates/record/src/publication_session.rs
+
+- `pub const MAGIC: &[u8]`
+- `pub type Parts`
+- `pub struct Tip`
+- `pub fn read`
+- `pub fn base`
+- `pub fn open_magazine`
+- `pub fn verified_bytes`
+- `pub fn save_magazine`
+
 ## crates/record/src/refusal.rs
 
 - `pub enum RecordRefusal`
 - `pub const fn name`
 - `pub const fn sentence`
+
+## crates/record/src/session.rs
+
+- `pub struct RecordSession<T`
+- `pub fn open`
+- `pub fn document`
+- `pub fn state`
+- `pub fn head`
+- `pub fn byte_len`
+- `pub fn append_group`
+- `pub mod magazine`
 
 ## crates/record/src/types.rs
 
@@ -801,6 +864,21 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct StandIn`
 
+## crates/studio/src/lib.rs
+
+- `pub enum Target`
+- `pub fn text`
+- `pub type Selection`
+- `pub fn single`
+- `pub fn toggle`
+- `pub enum ObjectAction`
+- `pub const ALL: [Self`
+- `pub fn label`
+- `pub enum ObjectKind`
+- `pub fn check`
+- `pub fn actions`
+- `pub fn field_text`
+
 ## crates/text-seam/src/breaks.rs
 
 - `pub enum BreakError`
@@ -810,6 +888,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn breaks<'b>`
 - `pub fn affected`
 - `pub fn compare`
+
+## crates/text-seam/src/cache.rs
+
+- `pub struct Checked`
+- `pub struct Cache<'doc>`
+- `pub struct CompositionPlan<'a>`
+- `pub fn compose`
 
 ## crates/text-seam/src/cursor.rs
 
@@ -830,6 +915,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Layout<'a>`
 - `pub fn new`
 - `pub fn with_clearance`
+- `pub fn dedicated_first`
 - `pub fn rooms`
 - `pub fn question`
 - `pub struct StripRequest`
@@ -849,6 +935,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use spacing::{Boundary, Gap, Ink, Line, Spacing, SpacingError, spacing}`
 - `pub use breaks::{BreakError, Breaks, Reach, Retarget}`
 - `pub use flow::{`
+- `pub use cache::{Cache, Checked, CompositionPlan}`
 
 ## crates/text-seam/src/spacing.rs
 
@@ -909,6 +996,174 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct Image`
 - `pub fn rows`
+
+## desktop/src/bar.rs
+
+- `pub const HEIGHT: u32`
+- `pub const STRIP: u32`
+- `pub const FOOT: u32`
+- `pub const MAGAZINE_HEIGHT: u32`
+- `pub fn footer`
+- `pub fn header_height`
+- `pub struct Bar`
+- `pub enum Menu`
+- `pub enum Action`
+- `pub fn click`
+- `pub fn paint`
+- `pub fn mode_name`
+- `pub fn tool_hint`
+
+## desktop/src/book/art.rs
+
+- `pub fn object_history`
+
+## desktop/src/book/verification.rs
+
+- `pub fn check_issue`
+
+## desktop/src/book.rs
+
+- `pub struct ParagraphData`
+- `pub struct Room`
+- `pub struct Text`
+- `pub struct Book<'a>`
+- `pub fn load`
+- `pub fn proxy`
+- `pub fn paint`
+- `pub fn title`
+- `pub fn close`
+- `pub fn on_page`
+- `pub fn object_input`
+- `pub fn follow`
+- `pub fn history`
+- `pub fn peers`
+
+## desktop/src/display.rs
+
+- `pub struct DisplayList`
+- `pub enum Command`
+- `pub const SUBUNITS: i64`
+- `pub fn srgb`
+- `pub fn screen_color`
+- `pub fn fill`
+- `pub fn glyph`
+- `pub mod swatch`
+- `pub fn serialize<S: Serializer>`
+- `pub fn deserialize<'de, D: Deserializer<'de>>`
+
+## desktop/src/editor/editing.rs
+
+- `pub fn visible_selection`
+- `pub fn at_continuation`
+- `pub fn publication_tab`
+- `pub fn tab`
+- `pub fn edit`
+
+## desktop/src/editor/formatting.rs
+
+- `pub fn paragraph_count`
+- `pub fn breaks_by_paragraph`
+- `pub fn state`
+- `pub fn mixed`
+- `pub fn cycle_story`
+- `pub fn select_all`
+- `pub fn format`
+
+## desktop/src/editor/history.rs
+
+- `pub fn history`
+
+## desktop/src/editor/publication.rs
+
+- `pub fn restore`
+- `pub fn show_slot`
+- `pub fn slot_index`
+- `pub fn snapshot`
+- `pub fn rectangles`
+- `pub fn translate`
+
+## desktop/src/editor/resize.rs
+
+- `pub fn drag_target`
+- `pub fn active_frame`
+- `pub fn hover_frame`
+- `pub fn grip_cursor`
+- `pub fn can_scale`
+- `pub fn start_resize`
+- `pub fn preview_resize`
+- `pub fn gesture_origin`
+- `pub fn finish_resize`
+
+## desktop/src/editor/tools.rs
+
+- `pub enum Mode`
+- `pub struct Tools`
+- `pub fn spacing`
+- `pub fn adjusting`
+- `pub fn enabled`
+- `pub fn snap`
+- `pub fn edge_at`
+- `pub fn mode`
+- `pub fn tool_cursor`
+- `pub fn start_tool`
+- `pub fn drag_gap`
+- `pub fn finish_gap`
+
+## desktop/src/editor/typography.rs
+
+- `pub fn justify_story`
+- `pub fn is_title`
+- `pub fn title_size`
+- `pub fn check_edges`
+
+## desktop/src/editor.rs
+
+- `pub use tools::{Mode, Tools}`
+- `pub fn sample`
+- `pub struct Editor<'a>`
+- `pub fn is_magazine`
+- `pub fn frame_at`
+- `pub fn guides`
+- `pub fn collapsed`
+- `pub fn paint`
+- `pub fn image`
+- `pub fn point`
+- `pub fn click`
+- `pub fn key`
+- `pub enum Format`
+- `pub struct Mixed`
+- `pub fn place_test_caret`
+- `pub fn trace`
+- `pub fn check_geometry`
+- `pub fn compare_layout`
+- `pub fn check_cache`
+
+## desktop/src/font.rs
+
+- `pub struct Face`
+- `pub const FAMILIES: &[`
+- `pub const COLORS: [u32`
+- `pub struct Fonts`
+- `pub fn load`
+- `pub fn width`
+- `pub fn label`
+- `pub fn draw`
+- `pub fn title_metrics`
+
+## desktop/src/view.rs
+
+- `pub struct View`
+- `pub fn fit`
+- `pub fn portrait`
+- `pub fn pixel`
+- `pub fn zoom`
+- `pub fn center_sheet`
+- `pub fn sheet_height`
+- `pub fn pan`
+- `pub fn resize`
+- `pub fn paper`
+- `pub fn rect`
+- `pub fn screen`
 
 ## xtask/src/budget.rs
 
