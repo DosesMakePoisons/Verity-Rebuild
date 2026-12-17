@@ -93,7 +93,7 @@ pub(super) fn judge(
     let names = super::collect_source_names(&state.document, &next, edit.worked_from, reads)?;
     if writes
         .iter()
-        .any(|step| matches!(step, normal::Step::Other(Write::Made(row)) if matches!(row.own, verity_document::Own::Asset { .. })))
+        .any(|step| matches!(step, normal::Step::Other(write) if matches!(write.as_ref(),Write::Made(row) if matches!(row.own, verity_document::Own::Asset { .. }))))
     {
         return Ok(Judgment::Inspect(NotYetBuilt::AssetRegistration));
     }

@@ -23,10 +23,25 @@ pub enum Role {
 
 use verity_numbers::length::Length;
 
+/// Line-breaking choice retained with the paragraph in this isolated trial.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Composition {
+    /// Longest fitting prefix.
+    #[default]
+    Greedy,
+    /// Minimize uneven line lengths.
+    Balanced,
+    /// Minimize adjustment demerits across successive lines.
+    KnuthPlass,
+}
 /// Local exceptions. An absent value continues to inherit even after a style change.
 /// Used by: paragraph editing and composition.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Overrides {
+    /// Paragraph-wide optimized break selection.
+    pub composition: Composition,
+    /// Local paragraph alignment. None inherits the base style.
+    pub alignment: Option<crate::Alignment>,
     /// Local type size.
     pub size: Option<Length>,
     /// Local baseline advance.
@@ -51,6 +66,7 @@ impl Overrides {
     pub fn resolve(self, base: &BaseStyle) -> Result<BaseStyle, Refusal> {
         let mut result = base.clone();
         let f = &mut result.formats;
+        f.alignment = self.alignment.unwrap_or(f.alignment);
         f.size = self.size.unwrap_or(f.size);
         f.leading = self.leading.unwrap_or(f.leading);
         f.start_indent = self.start.unwrap_or(f.start_indent);
@@ -73,6 +89,20 @@ pub enum Attachment {
     Image(Identity),
 }
 
+/// Local character attributes for the volatile formatting trial.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Ink {
+    /// Typeface index.
+    pub family: u8,
+    /// Local size, with zero inheriting the paragraph.
+    pub size: u8,
+    /// Bold, italic, underline, strike and highlight.
+    pub flags: u8,
+    /// Palette index.
+    pub color: u8,
+    /// Additional advance in tenths.
+    pub tracking: i8,
+}
 /// Immutable paragraph version. Each edit returns a fresh version for changed paragraphs.
 /// Used by: callers retaining reviewed targets.
 #[derive(Clone, Debug)]
@@ -80,11 +110,63 @@ pub struct Paragraph {
     key: Arc<()>,
     role: Role,
     text: Arc<str>,
+    serial: u64,
+    origins: Vec<(u64, usize)>,
+    ink: Vec<Ink>,
+    heights: Vec<u8>,
+    advances: Vec<u8>,
     local: Overrides,
     attachments: Vec<(usize, Attachment)>,
 }
 
 impl Paragraph {
+    /// Local paragraph key carried across edits and a serialized story.
+    pub fn serial(&self) -> u64 {
+        self.serial
+    }
+    /// Compact original byte locations into ordered spans.
+    pub fn provenance(&self) -> Vec<crate::publication::ProvenanceSpan> {
+        compact_origins(&self.origins)
+    }
+}
+fn compact_origins(origins: &[(u64, usize)]) -> Vec<crate::publication::ProvenanceSpan> {
+    let mut spans = Vec::new();
+    let mut start = 0;
+    while let Some(&(origin, offset)) = origins.get(start) {
+        let mut end = start.strict_add(1);
+        while origins.get(end).is_some_and(|&(id, at)| {
+            id == origin && at.checked_sub(offset) == Some(end.strict_sub(start))
+        }) {
+            end = end.strict_add(1);
+        }
+        spans.push(crate::publication::ProvenanceSpan {
+            end,
+            origin,
+            offset,
+        });
+        start = end;
+    }
+    spans
+}
+impl Paragraph {
+    /// Vertical glyph scale in percent at a line start, independent of width.
+    pub fn height_at(&self, byte: usize) -> u8 {
+        self.heights.get(byte).copied().unwrap_or(100)
+    }
+    /// Distance from the top guide to the baseline in page units.
+    pub fn guide_height(size: i64, percent: u8) -> i64 {
+        size.saturating_mul(i64::from(percent).saturating_mul(4))
+            .saturating_add(250)
+            / 500
+    }
+    /// Optional line advance anchored at the first source byte of a line.
+    pub fn advance_at(&self, byte: usize) -> Option<u8> {
+        self.advances.get(byte).copied().filter(|n| *n != 0)
+    }
+    /// One entry per UTF-8 byte, constant within each scalar.
+    pub fn ink(&self) -> &[Ink] {
+        &self.ink
+    }
     /// Authored role, unaffected by restyling.
     pub fn role(&self) -> Role {
         self.role
@@ -165,6 +247,7 @@ fn plain(text: &str) -> Result<(), Error> {
 pub struct Draft<'a> {
     base: &'a Document,
     owner: Identity,
+    next_fragment: u64,
     paragraphs: Vec<Arc<Paragraph>>,
     sizes: BTreeMap<NonZeroU8, Length>,
 }
@@ -185,11 +268,17 @@ impl<'a> Draft<'a> {
         Ok(Self {
             base,
             owner,
+            next_fragment: 2,
             sizes: BTreeMap::new(),
             paragraphs: vec![Arc::new(Paragraph {
                 key: Arc::new(()),
+                serial: 1,
+                origins: (0..text.len()).map(|i| (1, i)).collect(),
                 role: Role::Body,
                 text: text.into(),
+                ink: vec![Ink::default(); text.len()],
+                heights: vec![100; text.len()],
+                advances: vec![0; text.len()],
                 local: Overrides::default(),
                 attachments: vec![],
             })],
@@ -198,6 +287,12 @@ impl<'a> Draft<'a> {
     /// Docket in the borrowed document.
     pub fn owner(&self) -> Identity {
         self.owner
+    }
+    /// Same source, story and style definitions for incremental composition.
+    pub fn same_styles(&self, other: &Self) -> bool {
+        std::ptr::eq(self.base, other.base)
+            && self.owner == other.owner
+            && self.sizes == other.sizes
     }
     /// Paragraphs in authored order, independent of allocation order.
     pub fn paragraphs(&self) -> &[Arc<Paragraph>] {
@@ -230,7 +325,9 @@ impl<'a> Draft<'a> {
         match edit {
             Edit::Role(role) => left.role = role,
             Edit::Split(at) => {
-                let right = split(&mut left, at)?;
+                let mut right = split(&mut left, at)?;
+                right.serial = self.next_fragment;
+                self.next_fragment = self.next_fragment.checked_add(1).ok_or(Error::Boundary)?;
                 self.paragraphs
                     .insert(i.checked_add(1).ok_or(Error::Boundary)?, Arc::new(right));
             }
@@ -283,6 +380,11 @@ fn split(left: &mut Paragraph, at: usize) -> Result<Paragraph, Error> {
         key: Arc::new(()),
         role: left.role,
         text: b.into(),
+        serial: 0,
+        origins: left.origins.split_off(at),
+        ink: left.ink.split_off(at),
+        heights: left.heights.split_off(at),
+        advances: left.advances.split_off(at),
         local: left.local,
         attachments,
     };
@@ -318,6 +420,10 @@ fn join(left: &mut Paragraph, right: &Paragraph) -> Result<(), Error> {
             item.clone(),
         ));
     }
+    left.heights.extend_from_slice(&right.heights);
+    left.advances.extend_from_slice(&right.advances);
+    left.origins.extend_from_slice(&right.origins);
+    left.ink.extend_from_slice(&right.ink);
     left.text = format!("{}{}", left.text, right.text).into();
 
     Ok(())

@@ -80,9 +80,10 @@ impl<'a> Session<'a> {
 
     /// Restore the previous accepted draft, if any.
     pub fn undo(&mut self) -> bool {
-        let Some(previous) = self.past.pop() else {
+        let Some(mut previous) = self.past.pop() else {
             return false;
         };
+        previous.next_fragment = previous.next_fragment.max(self.current.next_fragment);
         self.future
             .push(std::mem::replace(&mut self.current, previous));
         self.revision = Arc::new(());
@@ -91,9 +92,10 @@ impl<'a> Session<'a> {
 
     /// Reapply the next undone draft, if any.
     pub fn redo(&mut self) -> bool {
-        let Some(next) = self.future.pop() else {
+        let Some(mut next) = self.future.pop() else {
             return false;
         };
+        next.next_fragment = next.next_fragment.max(self.current.next_fragment);
         self.past.push(std::mem::replace(&mut self.current, next));
         self.revision = Arc::new(());
         true
@@ -111,8 +113,49 @@ fn unchanged(a: &Draft<'_>, b: &Draft<'_>) -> bool {
 
 fn same(a: &Paragraph, b: &Paragraph) -> bool {
     a.same_paragraph(b)
+        && a.serial == b.serial
+        && a.origins == b.origins
         && a.role == b.role
         && a.local == b.local
         && a.text == b.text
+        && a.ink == b.ink
+        && a.heights == b.heights
+        && a.advances == b.advances
         && a.attachments == b.attachments
+}
+
+impl<'a> Session<'a> {
+    /// First unused paragraph or provenance identity across all branches.
+    pub fn fragment_floor(&self) -> u64 {
+        self.current.next_fragment
+    }
+    /// Restore spent identities even if the branch which allocated them was discarded.
+    pub fn reserve_fragments(&mut self, floor: u64) {
+        if floor > self.current.next_fragment {
+            self.current.next_fragment = floor;
+            self.revision = Arc::new(());
+        }
+    }
+    /// Nearest reversible version first. Geometry-only commands live in the host.
+    pub fn history(&self, redo: bool) -> impl Iterator<Item = &Draft<'a>> {
+        if redo { &self.future } else { &self.past }.iter().rev()
+    }
+    /// Restore validated versions in stack order and expire outstanding reviews.
+    /// # Errors
+    /// Reject mismatched source documents and owners.
+    pub fn install_history(&mut self, past: Vec<Self>, future: Vec<Self>) -> Result<(), Error> {
+        if past.iter().chain(&future).any(|s| {
+            !std::ptr::eq(s.current.base, self.current.base)
+                || s.current.owner != self.current.owner
+        }) {
+            return Err(Error::Stale);
+        }
+        if let Some(floor) = past.iter().chain(&future).map(Self::fragment_floor).max() {
+            self.reserve_fragments(floor);
+        }
+        self.past = past.into_iter().map(|s| s.current).collect();
+        self.future = future.into_iter().map(|s| s.current).collect();
+        self.revision = Arc::new(());
+        Ok(())
+    }
 }

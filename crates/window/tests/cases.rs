@@ -49,6 +49,8 @@ fn prepared<'a>(cap: &'a Capture, text: &str) -> Result<verity_door::story::Stor
     let text = text.replace('|', "");
     let mut story = ok(cap.story(cap.revision().ok_or("revision")?, id(1)?, &text))?;
     let format = Overrides {
+        composition: verity_door::story::Composition::default(),
+        alignment: None,
         size: Some(len(12)?),
         leading: Some(len(9)?),
         start: Some(Length::ZERO),

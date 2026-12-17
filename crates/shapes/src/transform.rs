@@ -124,6 +124,26 @@ impl<'a> Chain<'a> {
             exact::walk(self.levels, p, Direction::Nearest)
         }
     }
+
+    /// Place a point with a guaranteed conservative outward integer half-width for obstacle envelopes.
+    /// Unlike `place`, this never fails with `Failure::Uncertain` when an interval straddles a midpoint.
+    pub(crate) fn place_enclosed(&self, p: Point) -> Result<(Point<Page>, i128, bool), Failure> {
+        if let Some(matrix) = self.matrix {
+            let (x, y) = matrix.map(Band::length(p.x), Band::length(p.y))?;
+            let (ox, oy) = self.origin();
+            let (px, mx) = enclose_axis(x, ox)?;
+            let (py, my) = enclose_axis(y, oy)?;
+            Ok((Point::new(px, py), mx.max(my), false))
+        } else {
+            let q = exact::walk(self.levels, p, Direction::Nearest)?;
+
+            let margin = i128::from(
+                q.exact_walk
+                    .is_none_or(|(rx, ry)| !exact_axis(rx) || !exact_axis(ry)),
+            );
+            Ok((q.point, margin, !q.steps.is_empty()))
+        }
+    }
 }
 
 impl Chain<'_> {
@@ -139,4 +159,20 @@ impl Chain<'_> {
         }
         Ok(point)
     }
+}
+
+fn enclose_axis(band: Band, origin: Length) -> Result<(Length, i128), Failure> {
+    if let Ok(pt) = band.nearest(origin) {
+        return Ok((pt, 1));
+    }
+    let (lo, hi) = band.outward(origin)?;
+    let lo_i = i128::from(lo.count());
+    let hi_i = i128::from(hi.count());
+    let mid_i = (lo_i.strict_add(hi_i)).div_euclid(2);
+    let margin = (hi_i.strict_sub(mid_i)).max(mid_i.strict_sub(lo_i));
+    let mid = Length::new(i64::try_from(mid_i).map_err(|_| Failure::Range)?)?;
+    Ok((mid, margin))
+}
+fn exact_axis(r: Rounded<Length>) -> bool {
+    matches!(r.lost(), verity_numbers::rounding::Loss::Exact(v) if v.top()==0)
 }

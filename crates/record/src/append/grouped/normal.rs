@@ -11,7 +11,7 @@ type Fields = [Rc<str>; 3];
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Step {
     Project(Fields, Fields),
-    Other(Write),
+    Other(Box<Write>),
 }
 
 /// Reuse the last value of each unchanged field across intervening edits.
@@ -40,7 +40,7 @@ impl Step {
             new: Own::Project(after),
         } = write
         else {
-            return Self::Other(write);
+            return Self::Other(Box::new(write));
         };
         let prior = last.take().unwrap_or_else(|| share(None, before));
         let next = share(Some(&prior), after);
@@ -72,7 +72,7 @@ impl Step {
                 earlier: project(before),
                 new: project(after),
             },
-            Self::Other(write) => write,
+            Self::Other(write) => *write,
         }
     }
 }
@@ -96,7 +96,7 @@ pub(super) fn push(kept: &mut Vec<Step>, mut next: Step) {
 fn redundant(step: &Step) -> bool {
     let write = match step {
         Step::Project(old, new) => return old == new,
-        Step::Other(w) => w,
+        Step::Other(w) => w.as_ref(),
     };
     match write {
         Write::Own { earlier, new, .. } => earlier == new,

@@ -19,10 +19,13 @@ pub(crate) enum ThingKind {
     Asset,
     Original,
     Format,
+    Story,
+    Paragraph,
+    Frame,
 }
 
 impl ThingKind {
-    pub(super) const ALL: [Self; 7] = [
+    pub(super) const ALL: [Self; 10] = [
         Self::Project,
         Self::Docket,
         Self::Style,
@@ -30,6 +33,9 @@ impl ThingKind {
         Self::Asset,
         Self::Original,
         Self::Format,
+        Self::Story,
+        Self::Paragraph,
+        Self::Frame,
     ];
 
     /// Export, replay and projection use the same saved kind number (Sea 3).
@@ -43,6 +49,9 @@ impl ThingKind {
             Self::Asset => 5,
             Self::Original => 6,
             Self::Format => 7,
+            Self::Story => 32,
+            Self::Paragraph => 33,
+            Self::Frame => 34,
         }
     }
 
@@ -50,7 +59,7 @@ impl ThingKind {
     /// Used by: `InputRow::check_own`.
     pub(super) fn own_count(self) -> usize {
         match self {
-            Self::Project => 4,
+            Self::Project | Self::Story | Self::Paragraph | Self::Frame => 4,
             Self::Docket | Self::Style => 6,
             Self::Page => 8,
             Self::Asset | Self::Original | Self::Format => 5,
@@ -65,7 +74,13 @@ impl ThingKind {
             Self::Project => &[Order],
             Self::Docket => &[Order, Reserved(Fixed::Reading)],
             Self::Page => &[Reserved(Fixed::Identities)],
-            Self::Style | Self::Asset | Self::Original | Self::Format => &[],
+            Self::Story
+            | Self::Paragraph
+            | Self::Frame
+            | Self::Style
+            | Self::Asset
+            | Self::Original
+            | Self::Format => &[],
         }
     }
 
@@ -94,6 +109,9 @@ impl ThingKind {
     /// Used by: `export::row_fields`, `History::remember`.
     pub(crate) fn of(own: &Own) -> Self {
         match own {
+            Own::Story(_) => Self::Story,
+            Own::Paragraph(_) => Self::Paragraph,
+            Own::Frame(_) => Self::Frame,
             Own::Project(_) => Self::Project,
             Own::Docket(_) => Self::Docket,
             Own::Style(_) => Self::Style,

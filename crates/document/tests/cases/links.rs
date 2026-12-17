@@ -37,6 +37,9 @@ fn check(view: &PageLinks) -> Result<(), String> {
             | Own::Project(_)
             | Own::Page(_)
             | Own::Original { .. }
+            | Own::Story(_)
+            | Own::Paragraph(_)
+            | Own::Frame(_)
             | Own::Style(_) => {}
         }
     }

@@ -16,17 +16,24 @@ def prepare(dest):
         raise SystemExit("Choose a new directory outside the repository.")
     dest.mkdir(parents=True, exist_ok=False)
     archive = subprocess.check_output(
-        ["git", "archive", "--format=zip", BASE, ".cargo", "Cargo.toml",
+        ["git", "-c", "core.autocrlf=false", "archive", "--format=zip", BASE, ".cargo", "Cargo.toml",
          "Cargo.lock", "crates", "xtask"], cwd=REPO
     )
     for root in (Path("."), Path("negative")):
         core = dest / root / "core"
         with zipfile.ZipFile(io.BytesIO(archive)) as files:
             files.extractall(core)
-        subprocess.run(["git", "apply", "--whitespace=nowarn",
+        subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn",
                         SOURCE / root / "core.diff"], cwd=core, check=True)
-    for folder in ("app", "negative/check"):
-        shutil.copytree(SOURCE / folder, dest / folder)
+    # Historical reproduction only. Never build the current desktop here.
+    legacy = subprocess.check_output(
+        ["git", "-c", "core.autocrlf=false", "archive", "--format=zip", "635e3fb300e707d377d1034a08e95186794b7040:experiments/c11-incremental", "app"], cwd=REPO
+    )
+    with zipfile.ZipFile(io.BytesIO(legacy)) as files:
+        files.extractall(dest)
+    subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "-p3",
+                    SOURCE / "editor.diff"], cwd=dest, check=True)
+    shutil.copytree(SOURCE / "negative/check", dest / "negative/check")
     for name in ("Recheck.ps1", "RESULTS.md"):
         shutil.copy2(SOURCE / name, dest / name)
     print(dest)

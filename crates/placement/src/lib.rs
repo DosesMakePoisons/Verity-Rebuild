@@ -48,8 +48,10 @@ pub enum Error {
 /// A checked set of occurrences, in caller-supplied reading order.
 /// Used by: repeated composition against current and proposed drafts.
 pub struct Plan<'a> {
+    epoch: std::sync::Arc<()>,
     frames: Vec<Frame<'a>>,
     rooms: Vec<Room>,
+    pub(crate) dedicated_first: bool,
     direction: Direction,
 }
 
@@ -78,10 +80,18 @@ impl<'a> Plan<'a> {
         Ok(Self {
             frames,
             rooms,
+            dedicated_first: false,
+            epoch: std::sync::Arc::new(()),
             direction,
         })
     }
 
+    /// Reserve the first room exclusively for paragraph zero in this prototype.
+    #[must_use]
+    pub fn dedicated_first(mut self, enabled: bool) -> Self {
+        self.dedicated_first = enabled;
+        self
+    }
     /// Ordered occurrences including empty frames.
     pub fn frames(&self) -> &[Frame<'a>] {
         &self.frames
@@ -97,7 +107,8 @@ impl<'a> Plan<'a> {
     ) -> Result<Placed<'b>, Error> {
         let flow = Flow::new(draft, &self.rooms, self.direction)
             .map_err(Error::Flow)?
-            .with_clearance(self);
+            .with_clearance(self)
+            .dedicated_first(self.dedicated_first);
         let answer = flow.compose(engine).map_err(Error::Flow)?;
         flow.check(&answer.rows, answer.remainder)
             .map_err(Error::Flow)?;
@@ -120,6 +131,12 @@ fn checked(f: &Frame<'_>, seen: &mut BTreeSet<NonZeroU64>) -> Result<Room, Error
 }
 
 impl Clearance for Plan<'_> {
+    fn unobstructed(&self) -> bool {
+        self.frames.iter().all(|f| f.obstacles.is_empty())
+    }
+    fn geometry_token(&self) -> Option<std::sync::Arc<()>> {
+        Some(self.epoch.clone())
+    }
     fn clear(&self, r: StripRequest) -> Result<Option<Band>, Failure> {
         let f = self.frames.get(r.room).ok_or(Failure::Rooms)?;
         let x = f.origin.x;
@@ -158,6 +175,7 @@ fn widest(runs: &[Run], direction: Direction) -> Result<Option<Run>, Failure> {
     Ok(result)
 }
 
+pub use verity_text_seam::Cache;
 mod placed;
 pub use placed::{Candidate, Caret, Highlight, LineView, Move, Placed};
 mod columns;

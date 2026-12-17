@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 mod change;
+mod counts;
 mod document;
 mod findings;
 mod formats;
@@ -12,6 +13,7 @@ mod identity;
 mod links;
 mod model;
 mod order;
+pub mod publication;
 mod refusal;
 mod replay;
 mod rows;

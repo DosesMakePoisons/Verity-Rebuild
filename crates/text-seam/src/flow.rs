@@ -20,6 +20,7 @@ pub struct Room {
 pub struct Flow<'a> {
     pub(crate) draft: &'a Draft<'a>,
     pub(crate) rooms: &'a [Room],
+    pub(crate) dedicated_first: bool,
     pub(crate) direction: Direction,
     pub(crate) clearance: Option<&'a dyn Clearance>,
 }
@@ -113,12 +114,16 @@ pub struct Row {
     /// Start offset from the physical band left. Centering rounds down once.
     pub offset: Rounded<Length>,
     /// Source boundaries and measured advances.
-    pub run: Run,
+    pub run: std::sync::Arc<Run>,
 }
 
 /// Engine-specific decisions stay behind this interface.
 /// Used by: stand-in and alternate line breakers.
 pub trait Engine {
+    /// Opt in only with a stable token unique to immutable font and engine inputs.
+    fn cache_token(&self) -> Option<std::sync::Arc<()>> {
+        None
+    }
     /// Fixed name and rules version.
     fn identity(&self) -> (&'static str, u32);
     /// Validate the entire paragraph, including content beyond the available rooms.
@@ -164,6 +169,7 @@ impl<'a> Flow<'a> {
         Ok(Self {
             draft,
             rooms,
+            dedicated_first: false,
             direction,
             clearance: None,
         })
@@ -172,6 +178,12 @@ impl<'a> Flow<'a> {
     #[must_use]
     pub fn with_clearance(mut self, clearance: &'a dyn Clearance) -> Self {
         self.clearance = Some(clearance);
+        self
+    }
+    /// Reserve the first room exclusively for paragraph zero in this prototype.
+    #[must_use]
+    pub fn dedicated_first(mut self, enabled: bool) -> Self {
+        self.dedicated_first = enabled;
         self
     }
     /// Ordered columns used to interpret the local positions.
@@ -205,6 +217,14 @@ pub struct StripRequest {
 /// A deterministic geometry source for one layout and its replay.
 /// Used by: placement without a dependency on any shape representation.
 pub trait Clearance: std::fmt::Debug {
+    /// True only if every strip is the full room width, independent of its origin.
+    fn unobstructed(&self) -> bool {
+        false
+    }
+    /// Reuse is safe only while the entire geometry is unchanged.
+    fn geometry_token(&self) -> Option<std::sync::Arc<()>> {
+        None
+    }
     /// Return a clear horizontal interval before indentation, or none to skip this strip.
     /// # Errors
     /// Refuse uncertified geometry rather than assuming a clear line.

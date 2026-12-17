@@ -4,7 +4,6 @@
 
 use crate::order::Order;
 use crate::{Identity, Own, Row};
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 /// A live thing whose ordered members share storage with earlier revisions.
@@ -50,42 +49,170 @@ impl LiveRow {
     }
 }
 
-/// Changing one row copies at most eight maps of at most 256 branches.
+/// Canonical prefix-compressed 16-way persistent radix tree (`#![forbid(unsafe_code)]`, CF-05).
+/// For 16,000 sequential identities, lookup depth is at most 4 direct array hops instead of 8 ordered maps.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Rows {
-    children: BTreeMap<u8, Arc<Self>>,
-    row: Option<Arc<LiveRow>>,
+    root: Option<Arc<Node>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Node {
+    Leaf {
+        key: u64,
+        row: Arc<LiveRow>,
+    },
+    Branch {
+        /// Canonical prefix bits strictly above `shift + 4` (lower bits always zero).
+        prefix: u64,
+        /// Nibble shift (`0, 4, 8, ..., 60`).
+        shift: u8,
+        children: [Option<Arc<Node>>; 16],
+    },
+}
+
+const fn prefix_mask(shift: u8) -> u64 {
+    if shift >= 60 {
+        0
+    } else {
+        !0_u64 << (shift.saturating_add(4))
+    }
+}
+
+fn nibble(key: u64, shift: u8) -> usize {
+    usize::from((key >> shift).to_le_bytes()[0] & 15)
+}
+
+const fn diverge_shift(a: u64, b: u64) -> u8 {
+    let diff = a ^ b;
+    let highest_bit = 63_u32.saturating_sub(diff.leading_zeros());
+    let bit = highest_bit.to_le_bytes()[0];
+    (bit / 4).saturating_mul(4)
+}
+
+impl Node {
+    fn key_sample(&self) -> u64 {
+        match self {
+            Self::Leaf { key, .. } => *key,
+            Self::Branch { prefix, .. } => *prefix,
+        }
+    }
+
+    fn get(&self, target: u64) -> Option<&LiveRow> {
+        match self {
+            Self::Leaf { key, row } => (*key == target).then_some(row.as_ref()),
+            Self::Branch {
+                prefix,
+                shift,
+                children,
+            } if target & prefix_mask(*shift) == *prefix => children
+                .get(nibble(target, *shift))?
+                .as_deref()?
+                .get(target),
+            Self::Branch { .. } => None,
+        }
+    }
+
+    fn insert(slot: &mut Option<Arc<Self>>, key: u64, row: Arc<LiveRow>) {
+        let Some(existing) = slot.as_mut() else {
+            *slot = Some(Arc::new(Self::Leaf { key, row }));
+            return;
+        };
+        if matches!(existing.as_ref(), Self::Leaf{key:old,..} if *old==key) {
+            *existing = Arc::new(Self::Leaf { key, row });
+            return;
+        }
+        if let Self::Branch { prefix, shift, .. } = existing.as_ref()
+            && key & prefix_mask(*shift) == *prefix
+        {
+            let index = nibble(key, *shift);
+            Self::insert_child(existing, index, key, row);
+            return;
+        }
+        // Both a distinct leaf and a divergent prefix need the same new branch.
+        let old = existing.key_sample();
+        let shift = diverge_shift(old, key);
+        let prefix = key & prefix_mask(shift);
+        let mut children: [Option<Arc<Self>>; 16] = Default::default();
+        if let Some(cell) = children.get_mut(nibble(old, shift)) {
+            *cell = Some(existing.clone());
+        }
+        if let Some(cell) = children.get_mut(nibble(key, shift)) {
+            *cell = Some(Arc::new(Self::Leaf { key, row }));
+        }
+        *existing = Arc::new(Self::Branch {
+            prefix,
+            shift,
+            children,
+        });
+    }
+
+    fn insert_child(existing: &mut Arc<Self>, index: usize, key: u64, row: Arc<LiveRow>) {
+        let Self::Branch { children, .. } = Arc::make_mut(existing) else {
+            return;
+        };
+        let Some(child) = children.get_mut(index) else {
+            return;
+        };
+        Self::insert(child, key, row);
+    }
+    fn remove(slot: &mut Option<Arc<Self>>, target: u64) {
+        let Some(existing) = slot.as_mut() else {
+            return;
+        };
+        if matches!(existing.as_ref(), Self::Leaf{key,..} if *key==target) {
+            *slot = None;
+            return;
+        }
+        let Self::Branch { prefix, shift, .. } = existing.as_ref() else {
+            return;
+        };
+        if target & prefix_mask(*shift) != *prefix {
+            return;
+        }
+        let idx = nibble(target, *shift);
+        let Self::Branch { children, .. } = Arc::make_mut(existing) else {
+            return;
+        };
+        let Some(child) = children.get_mut(idx) else {
+            return;
+        };
+        Self::remove(child, target);
+        let mut remaining = children.iter().flatten();
+        let first = remaining.next();
+        if remaining.next().is_none() {
+            *slot = first.cloned();
+        }
+    }
+
+    fn ordered<'rows>(&'rows self, ordered: &mut Vec<&'rows LiveRow>) {
+        match self {
+            Self::Leaf { row, .. } => ordered.push(row.as_ref()),
+            Self::Branch { children, .. } => {
+                children
+                    .iter()
+                    .flatten()
+                    .for_each(|child| child.ordered(ordered));
+            }
+        }
+    }
 }
 
 impl Rows {
     pub(crate) fn get(&self, id: Identity) -> Option<&LiveRow> {
-        let mut node = self;
-        for byte in id.value().to_be_bytes() {
-            node = node.children.get(&byte)?;
-        }
-        node.row.as_deref()
+        self.root.as_deref()?.get(id.value())
     }
 
     pub(crate) fn set(&mut self, id: Identity, row: Option<LiveRow>) {
-        self.replace(&id.value().to_be_bytes(), row.map(Arc::new));
-    }
-
-    fn replace(&mut self, bytes: &[u8], row: Option<Arc<LiveRow>>) {
-        let Some((first, rest)) = bytes.split_first() else {
-            self.row = row;
-            return;
-        };
-        let child = Arc::make_mut(self.children.entry(*first).or_default());
-        child.replace(rest, row);
-        if child.children.is_empty() && child.row.is_none() {
-            self.children.remove(first);
+        match row {
+            Some(live) => Node::insert(&mut self.root, id.value(), Arc::new(live)),
+            None => Node::remove(&mut self.root, id.value()),
         }
     }
 
     pub(crate) fn ordered<'rows>(&'rows self, ordered: &mut Vec<&'rows LiveRow>) {
-        ordered.extend(self.row.as_deref());
-        for child in self.children.values() {
-            child.ordered(ordered);
+        if let Some(root) = self.root.as_deref() {
+            root.ordered(ordered);
         }
     }
 }

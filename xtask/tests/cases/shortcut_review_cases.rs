@@ -8,33 +8,54 @@
 /// Each file the proof rests on, and the mark of its code when the proof was last reviewed.
 /// `model` holds the stored shapes, `values` what one thing may hold, `validation` the rules
 /// and the shortcut, `document` who calls the whole check, and `replay` how writes fit.
-const REVIEWED: [(&str, &str, u64); 5] = [
+// Production review 2026-12-17. Membership conservation is checked independently
+// for pages and dockets, with counted incoming edges and uniqueness keys.
+// Authored graph changes take full validation. Only same-kind frame/paragraph
+// replacements can use the local proof in documents containing those rows.
+// See docs/plans/PRODUCTION_INTEGRATION_2026-12-17.md.
+// Follow-up review in docs/plans/PUBLICATION_REVIEW_2026-12-17.md.
+// The shortcut checks both content kinds and keeps the two membership
+// balances separate. Radix compression and AVL rotations preserve row keys.
+const REVIEWED: [(&str, &str, u64); 8] = [
     (
         "model.rs",
         include_str!("../../../crates/document/src/model.rs"),
-        0x83fc_bb53_721f_5482,
+        0x5d4d_426c_e598_08a4,
     ),
-    // C2 A-C: check_style calls the existing style rules for a detached draft.
-    // No stored facts, incoming references or replay checks changed.
     (
         "values.rs",
         include_str!("../../../crates/document/src/values.rs"),
-        0x8a65_6b85_ee00_f944,
+        0x3f29_9ba8_2e67_be1a,
     ),
     (
         "validation.rs",
         include_str!("../../../crates/document/src/validation.rs"),
-        0x47ad_18de_66d0_88ca,
+        0x92ad_edcd_3dcb_581e,
     ),
     (
         "document.rs",
         include_str!("../../../crates/document/src/document.rs"),
-        0xab20_ec10_5efa_5cb7,
+        0xc373_0f11_caac_b862,
     ),
     (
         "replay.rs",
         include_str!("../../../crates/document/src/replay.rs"),
-        0x3683_f41e_be74_dc7a,
+        0x8ae5_d5c3_c200_a7b0,
+    ),
+    (
+        "publication.rs",
+        include_str!("../../../crates/document/src/publication.rs"),
+        0x12f2_c417_6a50_32f6,
+    ),
+    (
+        "counts.rs",
+        include_str!("../../../crates/document/src/counts.rs"),
+        0x1a5c_7f27_a9c4_c3ce,
+    ),
+    (
+        "rows.rs",
+        include_str!("../../../crates/document/src/rows.rs"),
+        0x914f_f7cd_0fb2_9be1,
     ),
 ];
 

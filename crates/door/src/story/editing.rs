@@ -10,7 +10,10 @@ pub struct Plan<'a> {
     review: Review<'a>,
 }
 
-impl Plan<'_> {
+impl<'a> Plan<'a> {
+    pub(super) fn draft(&self) -> &verity_document::story::Draft<'a> {
+        self.review.proposed()
+    }
     /// Inspect the exact proposed draft without write access.
     pub fn proposed(&self) -> View<'_> {
         View {
@@ -110,5 +113,36 @@ impl<'a> Story<'a> {
             actions.push(Action::Format(i, change(view.paragraph(i)?.local())));
         }
         self.preview(&selection.stamp, actions)
+    }
+}
+
+impl Story<'_> {
+    /// First unused paragraph or provenance identity for durable sessions.
+    pub fn fragment_floor(&self) -> u64 {
+        self.session.fragment_floor()
+    }
+    /// Retain the allocation ceiling of an earlier branch during restoration.
+    pub fn reserve_fragments(&mut self, floor: u64) {
+        if floor > self.fragment_floor() {
+            self.session.reserve_fragments(floor);
+            self.advance(true);
+        }
+    }
+    /// Borrow previous or undone versions, nearest first.
+    pub fn history(&self, redo: bool) -> impl Iterator<Item = View<'_>> {
+        self.session.history(redo).map(|draft| View { draft })
+    }
+    /// Import history from other checked versions on the same capture.
+    /// # Errors
+    /// Rejects a different source or docket and invalidates prior plans.
+    pub fn install_history(&mut self, past: Vec<Self>, future: Vec<Self>) -> Result<(), Error> {
+        self.session
+            .install_history(
+                past.into_iter().map(|s| s.session).collect(),
+                future.into_iter().map(|s| s.session).collect(),
+            )
+            .map_err(Error::Text)?;
+        self.advance(true);
+        Ok(())
     }
 }

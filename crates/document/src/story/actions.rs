@@ -16,6 +16,14 @@ pub struct Position(pub usize, pub usize);
 /// Used by: a session planning one reviewed change.
 #[derive(Clone, Copy, Debug)]
 pub enum Action<'a> {
+    /// Restore the paragraph and source coordinates of a checked publication row.
+    Origins(usize, u64, &'a [crate::publication::ProvenanceSpan]),
+    /// Set a baseline advance at a source boundary. Zero restores inheritance.
+    LineAdvance(Position, u8),
+    /// Vertical glyph scale at a source boundary. 100 restores normal height.
+    LineHeight(Position, u8),
+    /// Set character formatting at scalar boundaries.
+    Ink(usize, usize, usize, super::Ink),
     /// Replace a half-open selection in either direction. Equal endpoints insert.
     Replace(Position, Position, &'a str),
     /// Split at a scalar boundary.
@@ -68,8 +76,50 @@ impl Draft<'_> {
             .ok_or(Error::MissingParagraph)
     }
 
+    fn origins(
+        &mut self,
+        i: usize,
+        serial: u64,
+        spans: &[crate::publication::ProvenanceSpan],
+    ) -> Result<(), Error> {
+        if serial == 0 {
+            return Err(Error::Boundary);
+        }
+        let p = Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
+        let highest = restore_origins(p, serial, spans)?;
+        self.next_fragment = self
+            .next_fragment
+            .max(highest.checked_add(1).ok_or(Error::Boundary)?);
+        Ok(())
+    }
+    fn line_height(&mut self, i: usize, byte: usize, n: u8) -> Result<(), Error> {
+        let p = Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
+        if !p.text.is_char_boundary(byte) || !(25..=250).contains(&n) {
+            return Err(Error::Boundary);
+        }
+        *p.heights.get_mut(byte).ok_or(Error::Boundary)? = n;
+        Ok(())
+    }
+    fn line_advance(&mut self, i: usize, byte: usize, n: u8) -> Result<(), Error> {
+        let p = Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
+        if !p.text.is_char_boundary(byte) || !(n == 0 || (8..=96).contains(&n)) {
+            return Err(Error::Boundary);
+        }
+        *p.advances.get_mut(byte).ok_or(Error::Boundary)? = n;
+        Ok(())
+    }
     pub(super) fn step(&mut self, action: Action<'_>) -> Result<(), Error> {
         match action {
+            Action::Origins(i, serial, spans) => {
+                self.origins(i, serial, spans)?;
+            }
+            Action::LineHeight(Position(i, byte), n) => self.line_height(i, byte, n)?,
+            Action::LineAdvance(Position(i, byte), n) => self.line_advance(i, byte, n)?,
+            Action::Ink(i, a, b, ink) => {
+                let p = Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
+                p.text.get(a..b).ok_or(Error::Boundary)?;
+                p.ink.get_mut(a..b).ok_or(Error::Boundary)?.fill(ink);
+            }
             Action::Replace(a, b, text) => self.replace(a.min(b), a.max(b), text)?,
             Action::Split(Position(i, at)) => self.edit_at(i, Edit::Split(at))?,
             Action::Note(Position(i, at), text) => {
@@ -100,6 +150,9 @@ impl Draft<'_> {
             return Err(Error::MissingParagraph);
         }
         p.key = Arc::new(());
+        p.serial = self.next_fragment;
+        self.next_fragment = self.next_fragment.checked_add(1).ok_or(Error::Boundary)?;
+        p.origins = (0..p.text.len()).map(|n| (p.serial, n)).collect();
         self.paragraphs.insert(to, Arc::new(p));
         Ok(())
     }
@@ -150,7 +203,37 @@ impl Draft<'_> {
                 item.clone(),
             ));
         }
+        let style = left
+            .ink
+            .get(start.saturating_sub(1))
+            .copied()
+            .unwrap_or_default();
+        result.heights.truncate(start);
+        result.heights.resize(origin, 100);
+        result
+            .heights
+            .extend_from_slice(right.heights.get(end..).ok_or(Error::Boundary)?);
+        result.advances.truncate(start);
+        result.advances.resize(origin, 0);
+        result
+            .advances
+            .extend_from_slice(right.advances.get(end..).ok_or(Error::Boundary)?);
+        result.origins.truncate(start);
+        result
+            .origins
+            .extend((0..text.len()).map(|n| (self.next_fragment, n)));
+        result
+            .origins
+            .extend_from_slice(right.origins.get(end..).ok_or(Error::Boundary)?);
+        result.ink.truncate(start);
+        result.ink.resize(origin, style);
+        result
+            .ink
+            .extend_from_slice(right.ink.get(end..).ok_or(Error::Boundary)?);
         result.text = format!("{prefix}{text}{suffix}").into();
+        if !text.is_empty() {
+            self.next_fragment = self.next_fragment.checked_add(1).ok_or(Error::Boundary)?;
+        }
         self.paragraphs.splice(i..=j, [Arc::new(result)]);
         Ok(())
     }
@@ -183,4 +266,37 @@ fn check_selection(
         return Err(Error::AttachedContent);
     }
     Ok(())
+}
+
+fn restore_origins(
+    p: &mut Paragraph,
+    serial: u64,
+    spans: &[crate::publication::ProvenanceSpan],
+) -> Result<u64, Error> {
+    let mut start = 0;
+    let mut highest = serial;
+    for span in spans {
+        if span.end <= start || span.origin == 0 || !p.text.is_char_boundary(span.end) {
+            return Err(Error::Boundary);
+        }
+        highest = highest.max(span.origin);
+        for (n, byte) in p
+            .origins
+            .get_mut(start..span.end)
+            .ok_or(Error::Boundary)?
+            .iter_mut()
+            .enumerate()
+        {
+            *byte = (
+                span.origin,
+                span.offset.checked_add(n).ok_or(Error::Boundary)?,
+            );
+        }
+        start = span.end;
+    }
+    if start != p.text.len() {
+        return Err(Error::Boundary);
+    }
+    p.serial = serial;
+    Ok(highest)
 }

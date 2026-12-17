@@ -84,7 +84,7 @@ fn bridge_retries_the_previous_run_and_respects_separate_lists() {
     push(&mut kept, list(2, &[], &[b]));
     assert_eq!(kept.len(), 2);
     push(&mut kept, list(1, &[x], &[]));
-    assert_eq!(kept, [Step::Other(list(0, &[x], &[a, b]))]);
+    assert_eq!(kept, [Step::Other(Box::new(list(0, &[x], &[a, b])))]);
     push(&mut kept, list(0, &[a, b], &[x]));
     assert!(kept.is_empty());
     let mut other = list(1, &[], &[b]);

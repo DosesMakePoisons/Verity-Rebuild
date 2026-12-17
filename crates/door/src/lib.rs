@@ -137,6 +137,10 @@ pub struct Capture {
 }
 
 impl Capture {
+    /// A detached, validated base for a desktop publication.
+    pub fn publication_base(&self) -> verity_document::Document {
+        self.pages.document().clone()
+    }
     /// Inspect the file once, retaining the checked state and evidence together.
     ///
     /// # Errors

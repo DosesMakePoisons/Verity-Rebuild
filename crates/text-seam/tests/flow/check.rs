@@ -164,9 +164,15 @@ fn reject_forged_coverage_stops_and_geometry() -> Check {
     let rows = &a.rows;
     corrupt(&q, rows, |r| r.start = Position(1, 0))?;
     corrupt(&q, rows, |r| r.slot.baseline = Length::ZERO)?;
-    corrupt(&q, rows, |r| r.run.end = End::Paragraph)?;
-    corrupt(&q, rows, |r| r.run.end = End::Space)?;
-    corrupt(&q, rows, |r| r.run.overrun = Some(Length::ZERO))?;
+    corrupt(&q, rows, |r| {
+        std::sync::Arc::make_mut(&mut r.run).end = End::Paragraph;
+    })?;
+    corrupt(&q, rows, |r| {
+        std::sync::Arc::make_mut(&mut r.run).end = End::Space;
+    })?;
+    corrupt(&q, rows, |r| {
+        std::sync::Arc::make_mut(&mut r.run).overrun = Some(Length::ZERO);
+    })?;
     let mut wrong = ok(stop(1, 1))?;
     wrong.advance = ok(length(1)?.scale(
         ok(Ratio::new(1, 1))?,
@@ -188,19 +194,23 @@ fn reject_forged_coverage_stops_and_geometry() -> Check {
         vec![zero, ok(stop(1, -1))?],
         vec![zero, ok(stop(1, 90))?],
     ] {
-        corrupt(&q, rows, |r| r.run.stops = bad)?;
+        corrupt(&q, rows, |r| {
+            std::sync::Arc::make_mut(&mut r.run).stops = bad;
+        })?;
     }
     let mut changed = rows.clone();
     let first = changed.first_mut().ok_or("missing")?;
-    first.run.stops = vec![zero, ok(stop(1, 89))?];
+    std::sync::Arc::make_mut(&mut first.run).stops = vec![zero, ok(stop(1, 89))?];
     ok(q.check(&changed, None))?;
     let first = changed.first_mut().ok_or("missing")?;
-    first.run.stops = vec![zero, ok(stop(1, 90))?];
-    first.run.overrun = Some(length(1)?);
+    let first_run = std::sync::Arc::make_mut(&mut first.run);
+    first_run.stops = vec![zero, ok(stop(1, 90))?];
+    first_run.overrun = Some(length(1)?);
     ok(q.check(&changed, None))?;
     let first = changed.first_mut().ok_or("missing")?;
-    first.run.stops = vec![zero, ok(stop(1, 0))?];
-    first.run.overrun = None;
+    let first_run = std::sync::Arc::make_mut(&mut first.run);
+    first_run.stops = vec![zero, ok(stop(1, 0))?];
+    first_run.overrun = None;
     ok(q.check(&changed, None))?;
     Ok(())
 }
@@ -213,16 +223,18 @@ fn a_reported_overrun_cannot_hide_a_second_group() -> Check {
     let q = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?;
     let mut a = ok(q.compose(&One))?;
     let row = a.rows.first_mut().ok_or("line")?;
-    row.run.end = End::Paragraph;
-    row.run.stops.push(ok(stop(2, 90))?);
-    row.run.overrun = Some(length(1)?);
+    let run = std::sync::Arc::make_mut(&mut row.run);
+    run.end = End::Paragraph;
+    run.stops.push(ok(stop(2, 90))?);
+    run.overrun = Some(length(1)?);
     assert_eq!(
         q.check(&a.rows, None),
         Err(Failure::Invalid("multiple groups overrun"))
     );
     let row = a.rows.first_mut().ok_or("line")?;
-    row.run.overrun = None;
-    *row.run.stops.last_mut().ok_or("stop")? = ok(stop(2, 2))?;
+    let run = std::sync::Arc::make_mut(&mut row.run);
+    run.overrun = None;
+    *run.stops.last_mut().ok_or("stop")? = ok(stop(2, 2))?;
     ok(q.check(&a.rows, None))?;
     Ok(())
 }

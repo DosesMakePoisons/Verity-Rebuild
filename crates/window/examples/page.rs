@@ -32,6 +32,8 @@ fn len(n: i64) -> Result<Length, String> {
 }
 fn format(size: i64, leading: i64) -> Result<Overrides, String> {
     Ok(Overrides {
+        composition: verity_door::story::Composition::default(),
+        alignment: None,
         size: Some(len(size)?),
         leading: Some(len(leading)?),
         start: Some(Length::ZERO),

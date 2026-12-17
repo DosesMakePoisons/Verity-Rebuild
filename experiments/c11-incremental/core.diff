@@ -659,7 +659,7 @@ index 33dc1d5..ec9a0f8 100644
      pub fn proposed(&self) -> View<'_> {
          View {
 diff --git a/crates/placement/src/lib.rs b/crates/placement/src/lib.rs
-index 6f2442f..6b3fee7 100644
+index 6f2442f..3a43a4a 100644
 --- a/crates/placement/src/lib.rs
 +++ b/crates/placement/src/lib.rs
 @@ -48,8 +48,10 @@ pub enum Error {
@@ -702,17 +702,20 @@ index 6f2442f..6b3fee7 100644
          let answer = flow.compose(engine).map_err(Error::Flow)?;
          flow.check(&answer.rows, answer.remainder)
              .map_err(Error::Flow)?;
-@@ -120,6 +131,9 @@ fn checked(f: &Frame<'_>, seen: &mut BTreeSet<NonZeroU64>) -> Result<Room, Error
+@@ -120,6 +131,12 @@ fn checked(f: &Frame<'_>, seen: &mut BTreeSet<NonZeroU64>) -> Result<Room, Error
  }
  
  impl Clearance for Plan<'_> {
++    fn unobstructed(&self) -> bool {
++        self.frames.iter().all(|f| f.obstacles.is_empty())
++    }
 +    fn geometry_token(&self) -> Option<std::sync::Arc<()>> {
 +        Some(self.epoch.clone())
 +    }
      fn clear(&self, r: StripRequest) -> Result<Option<Band>, Failure> {
          let f = self.frames.get(r.room).ok_or(Failure::Rooms)?;
          let x = f.origin.x;
-@@ -158,6 +172,7 @@ fn widest(runs: &[Run], direction: Direction) -> Result<Option<Run>, Failure> {
+@@ -158,6 +175,7 @@ fn widest(runs: &[Run], direction: Direction) -> Result<Option<Run>, Failure> {
      Ok(result)
  }
  
@@ -780,10 +783,10 @@ index 86ec6a7..5f0ff86 100644
 +}
 diff --git a/crates/text-seam/src/cache.rs b/crates/text-seam/src/cache.rs
 new file mode 100644
-index 0000000..c9c1f9b
+index 0000000..3be7704
 --- /dev/null
 +++ b/crates/text-seam/src/cache.rs
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,107 @@
 +//! One checked answer per editing session. No caller-supplied previous rows.
 +use crate::{Clearance, Direction, Engine, Failure, Flow, Room, Row};
 +use std::sync::{Arc, Mutex};
@@ -806,6 +809,7 @@ index 0000000..c9c1f9b
 +    direction: Direction,
 +    dedicated: bool,
 +    geometry: Arc<()>,
++    plain: bool,
 +    fonts: Arc<()>,
 +    answer: Checked,
 +}
@@ -838,22 +842,30 @@ index 0000000..c9c1f9b
 +            .unwrap_or_else(std::sync::PoisonError::into_inner)
 +            .clone();
 +        let compatible = previous.filter(|p| {
-+            tokens
-+                .as_ref()
-+                .is_some_and(|(g, f)| Arc::ptr_eq(g, &p.geometry) && Arc::ptr_eq(f, &p.fonts))
-+                && p.answer.engine == engine.identity()
++            tokens.as_ref().is_some_and(|(g, f)| {
++                (Arc::ptr_eq(g, &p.geometry) || (p.plain && clearance.unobstructed()))
++                    && Arc::ptr_eq(f, &p.fonts)
++            }) && p.answer.engine == engine.identity()
 +                && p.direction == direction
 +                && p.dedicated == dedicated
-+                && p.rooms == rooms
++                && p.rooms.len() == rooms.len()
 +                && draft.same_styles(&p.draft)
 +        });
 +        let layout = if let Some(p) = compatible {
 +            let old = p.draft.paragraphs();
 +            let new = draft.paragraphs();
-+            if old.len() == new.len() && old.iter().zip(new).all(|(a, b)| Arc::ptr_eq(a, b)) {
-+                return Ok(p.answer.clone());
++            let same_text =
++                old.len() == new.len() && old.iter().zip(new).all(|(a, b)| Arc::ptr_eq(a, b));
++            if p.rooms == rooms {
++                if same_text {
++                    return Ok(p.answer.clone());
++                }
++                flow.compose_incremental(engine, &p.draft, &p.answer.rows, p.answer.remainder)?
++            } else if same_text && p.plain && clearance.unobstructed() {
++                flow.resize(engine, &p.rooms, &p.answer)?
++            } else {
++                flow.compose(engine)?
 +            }
-+            flow.compose_incremental(engine, &p.draft, &p.answer.rows, p.answer.remainder)?
 +        } else {
 +            flow.compose(engine)?
 +        };
@@ -870,6 +882,7 @@ index 0000000..c9c1f9b
 +                direction,
 +                dedicated,
 +                geometry,
++                plain: clearance.unobstructed(),
 +                fonts,
 +                answer: answer.clone(),
 +            };
@@ -882,7 +895,7 @@ index 0000000..c9c1f9b
 +    }
 +}
 diff --git a/crates/text-seam/src/cursor.rs b/crates/text-seam/src/cursor.rs
-index cc66450..e34bc22 100644
+index cc66450..2c01abf 100644
 --- a/crates/text-seam/src/cursor.rs
 +++ b/crates/text-seam/src/cursor.rs
 @@ -5,7 +5,7 @@ use verity_document::story::Position;
@@ -945,7 +958,7 @@ index cc66450..e34bc22 100644
              bottom: baseline,
              direction: flow.direction,
              width: room.width,
-@@ -87,6 +104,117 @@ impl Flow<'_> {
+@@ -87,6 +104,179 @@ impl Flow<'_> {
          Ok(layout)
      }
  
@@ -1007,16 +1020,7 @@ index cc66450..e34bc22 100644
 +            return Ok(layout);
 +        }
 +
-+        let mut cursor = Cursor::default();
-+        if let Some(last_row) = layout.rows.last() {
-+            cursor.room = last_row.slot.room;
-+            cursor.last = Some(last_row.slot.baseline);
-+            if last_row.run.end == End::Paragraph {
-+                let prev_source = self.question(last_row.start.0)?;
-+                cursor.after = Some(prev_source.formats().space_after);
-+            }
-+        }
-+
++        let mut cursor = self.resume(&layout.rows)?;
 +        for i in first_diff..new_len {
 +            if i >= new_tail_start {
 +                if layout.remainder.is_some() {
@@ -1060,10 +1064,81 @@ index cc66450..e34bc22 100644
 +        Ok(layout)
 +    }
 +
++    fn resume(&self, prefix: &[Row]) -> Result<Cursor, Failure> {
++        let mut cursor = Cursor::default();
++        if let Some(last_row) = prefix.last() {
++            cursor.room = last_row.slot.room;
++            cursor.last = Some(last_row.slot.baseline);
++            if last_row.run.end == End::Paragraph {
++                let prev_source = self.question(last_row.start.0)?;
++                cursor.after = Some(prev_source.formats().space_after);
++            }
++        }
++
++        Ok(cursor)
++    }
++
++    // With identical text and no exclusions each row depends only on the
++    // source position, incoming cursor and its own room. A previous frame
++    // can end mid-paragraph. Resume at that byte, never at paragraph zero.
++    pub(crate) fn resize(
++        &self,
++        engine: &impl Engine,
++        rooms: &[crate::Room],
++        prior: &crate::Checked,
++    ) -> Result<Layout<'_>, Failure> {
++        let mut changes = rooms
++            .iter()
++            .zip(self.rooms)
++            .enumerate()
++            .filter(|(_, (a, b))| a != b)
++            .map(|(i, _)| i);
++        let first = changes.next().ok_or(Failure::Rooms)?;
++        let last = changes.next_back().unwrap_or(first);
++        let rows = &prior.rows;
++        let keep = rows.partition_point(|r| r.slot.room < first);
++        let mut layout = Layout {
++            source: self,
++            engine: engine.identity(),
++            rows: Vec::with_capacity(rows.len()),
++            remainder: None,
++        };
++        layout.rows.extend_from_slice(&rows[..keep]);
++        let Some(mut pos) = rows.get(keep).map(|r| r.start).or(prior.remainder) else {
++            return Ok(layout);
++        };
++        let mut cursor = self.resume(&layout.rows)?;
++        // Old and new answers advance in source order. Rejoin only beyond
++        // the last changed room, with identical slot AND source byte.
++        let mut tail = rows.partition_point(|r| r.slot.room <= last);
++        while pos.0 < self.draft.paragraphs().len() {
++            let source = self.question(pos.0)?;
++            let Some(strip) = slot(&mut cursor, self, &source, pos)? else {
++                layout.remainder = Some(pos);
++                break;
++            };
++            if strip.room > last {
++                while rows.get(tail).is_some_and(|r| r.start < pos) {
++                    tail += 1;
++                }
++                if rows
++                    .get(tail)
++                    .is_some_and(|r| r.start == pos && r.slot == strip)
++                {
++                    layout.rows.extend_from_slice(&rows[tail..]);
++                    layout.remainder = prior.remainder;
++                    break;
++                }
++            }
++            pos = compose_row(&mut cursor, &mut layout, engine, &source, pos, strip)?;
++        }
++        Ok(layout)
++    }
++
      /// Check source order, progress, spacing, bands, carets and exact remainder without
      /// asking the engine to compose again. This cannot certify the engine's font metrics.
      /// # Errors
-@@ -97,7 +225,7 @@ impl Flow<'_> {
+@@ -97,7 +287,7 @@ impl Flow<'_> {
          for row in rows {
              let Position(i, byte) = current;
              let source = self.question(i)?;
@@ -1072,7 +1147,7 @@ index cc66450..e34bc22 100644
              let end = validate(&source, byte, row.slot, &row.run)?;
              verify_alignment(&source, row, self.direction)?;
              cursor.advance(&source, row.slot, row.run.end);
-@@ -110,7 +238,7 @@ impl Flow<'_> {
+@@ -110,7 +300,7 @@ impl Flow<'_> {
              return equal_remainder(None, remainder);
          }
          let source = self.question(current.0)?;
@@ -1081,26 +1156,73 @@ index cc66450..e34bc22 100644
              return Err(Failure::Invalid("missing line"));
          }
          equal_remainder(Some(current), remainder)
-@@ -131,7 +259,7 @@ fn fill(
+@@ -131,27 +321,49 @@ fn fill(
      (i, source): (usize, &Question<'_>),
  ) -> Result<Option<Position>, Failure> {
      let mut byte = 0;
 -    while let Some(slot) = slot(cursor, layout.source, source, byte)? {
-+    while let Some(slot) = slot(cursor, layout.source, source, Position(i, byte))? {
-         let width = slot.band.right.minus(slot.band.left)?;
-         let run = engine.line(source, byte, width)?;
-         let start = Position(i, byte);
-@@ -143,7 +271,7 @@ fn fill(
-             start,
-             slot,
-             offset,
+-        let width = slot.band.right.minus(slot.band.left)?;
+-        let run = engine.line(source, byte, width)?;
+-        let start = Position(i, byte);
+-        byte = validate(source, byte, slot, &run)?;
+-        cursor.advance(source, slot, run.end);
+-        let end = run.end;
+-        let offset = alignment(source, slot, &run, layout.source.direction)?;
+-        layout.rows.push(Row {
+-            start,
+-            slot,
+-            offset,
 -            run,
-+            run: std::sync::Arc::new(run),
-         });
-         if end == End::Paragraph {
+-        });
+-        if end == End::Paragraph {
++    while let Some(slot) = slot(cursor, layout.source, source, Position(i, byte))? {
++        let next = compose_row(cursor, layout, engine, source, Position(i, byte), slot)?;
++        byte = next.1;
++        if next.0 != i {
              return Ok(None);
+         }
+     }
+     Ok(Some(Position(i, byte)))
+ }
+ 
++fn compose_row(
++    cursor: &mut Cursor,
++    layout: &mut Layout<'_>,
++    engine: &impl Engine,
++    source: &Question<'_>,
++    start: Position,
++    slot: Slot,
++) -> Result<Position, Failure> {
++    let Position(i, byte) = start;
++    let width = slot.band.right.minus(slot.band.left)?;
++    let run = engine.line(source, byte, width)?;
++
++    let next = validate(source, byte, slot, &run)?;
++    cursor.advance(source, slot, run.end);
++    let end = run.end;
++    let offset = alignment(source, slot, &run, layout.source.direction)?;
++    layout.rows.push(Row {
++        start,
++        slot,
++        offset,
++        run: std::sync::Arc::new(run),
++    });
++
++    if end == End::Paragraph {
++        Ok(Position(
++            i.checked_add(1).ok_or(Failure::Invalid("index"))?,
++            0,
++        ))
++    } else {
++        Ok(Position(i, next))
++    }
++}
++
+ fn validate(source: &Question<'_>, byte: usize, slot: Slot, run: &Run) -> Result<usize, Failure> {
+     let text = source.paragraph().text();
+     let (first, rest) = run
 diff --git a/crates/text-seam/src/flow.rs b/crates/text-seam/src/flow.rs
-index be1deed..fc4dc7c 100644
+index be1deed..70109b2 100644
 --- a/crates/text-seam/src/flow.rs
 +++ b/crates/text-seam/src/flow.rs
 @@ -20,6 +20,7 @@ pub struct Room {
@@ -1150,10 +1272,14 @@ index be1deed..fc4dc7c 100644
      /// Ordered columns used to interpret the local positions.
      pub fn rooms(&self) -> &[Room] {
          self.rooms
-@@ -205,6 +217,10 @@ pub struct StripRequest {
+@@ -205,6 +217,14 @@ pub struct StripRequest {
  /// A deterministic geometry source for one layout and its replay.
  /// Used by: placement without a dependency on any shape representation.
  pub trait Clearance: std::fmt::Debug {
++    /// True only if every strip is the full room width, independent of its origin.
++    fn unobstructed(&self) -> bool {
++        false
++    }
 +    /// Reuse is safe only while the entire geometry is unchanged.
 +    fn geometry_token(&self) -> Option<std::sync::Arc<()>> {
 +        None

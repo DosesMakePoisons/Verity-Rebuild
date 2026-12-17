@@ -71,6 +71,9 @@ pub(crate) fn row_values(value: Own, order: Vec<Identity>) -> (FieldValue, Field
     let members = || List(order.into_iter().map(identity).collect());
     let kind = ThingKind::of(&value);
     let (mut own, lists) = match value {
+        Own::Story(v) => (vec![crate::publication::story(v)], vec![]),
+        Own::Paragraph(v) => (vec![crate::publication::paragraph(v)], vec![]),
+        Own::Frame(v) => (vec![crate::publication::frame(v)], vec![]),
         Own::Project(value) => (project_values(value), vec![members()]),
         Own::Docket(value) => {
             let facing = match value.facing {

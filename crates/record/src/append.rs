@@ -375,5 +375,43 @@ impl Locked<'_> {
     }
 }
 
+pub(crate) fn initial_remaining(state: &CheckedState) -> Option<u64> {
+    ordinary_snapshot_bytes(state).map(interval)
+}
+
+pub(crate) enum SessionAdmission {
+    Nothing,
+    Inspect(NotYetBuilt),
+    Append {
+        body: crate::FieldValue,
+        writes: Vec<Write>,
+        next_document: Document,
+    },
+}
+
+/// Admit a grouped edit against an already-locked in-memory `RecordSession` without re-opening.
+pub(crate) fn admit_group_for_session(
+    state: &CheckedState,
+    remaining: Option<u64>,
+    edit: crate::GroupEdit,
+) -> Result<SessionAdmission, Issue> {
+    let judgment = admit((state, remaining), Request::Group(edit), None, |_, _| {})?;
+    match judgment {
+        Judgment::Nothing => Ok(SessionAdmission::Nothing),
+        Judgment::Inspect(reason) => Ok(SessionAdmission::Inspect(reason)),
+        Judgment::Append { body, writes } => {
+            let next_document = state
+                .document
+                .replay(&writes, Direction::Forward)
+                .map_err(|_| WORKING)?;
+            Ok(SessionAdmission::Append {
+                body,
+                writes,
+                next_document,
+            })
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests;

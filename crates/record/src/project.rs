@@ -182,7 +182,13 @@ impl InputRow<'_> {
                 self.fixed(FieldGroup::Own, 3, Fixed::Link)?;
                 self.fixed(FieldGroup::Own, 5, Fixed::Identities)?;
             }
-            Docket | Asset | Original | Format => {}
+            Docket
+            | Asset
+            | Original
+            | Format
+            | ThingKind::Story
+            | ThingKind::Paragraph
+            | ThingKind::Frame => {}
         }
         for (slot, shape) in (own_count.saturating_sub(2)..).zip([
             Fixed::Anchor,
@@ -217,6 +223,11 @@ impl InputRow<'_> {
     /// Used by: `row`, `saved_own`, `has_own_pair`.
     fn own(&self) -> Option<Own> {
         Some(match (self.kind, self.own) {
+            (ThingKind::Story, [v, ..]) => Own::Story(crate::publication::read_story(v)?),
+            (ThingKind::Frame, [v, ..]) => Own::Frame(crate::publication::read_frame(v)?),
+            (ThingKind::Paragraph, [v, ..]) => {
+                Own::Paragraph(crate::publication::read_paragraph(v)?)
+            }
             (ThingKind::Project, fields) => Own::Project(project_facts(fields)?),
             (ThingKind::Docket, [name, facing, first, ..]) => Own::Docket(DocketFacts {
                 name: name.text()?.to_owned(),

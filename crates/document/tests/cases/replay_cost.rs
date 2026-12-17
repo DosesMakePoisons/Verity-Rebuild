@@ -64,3 +64,33 @@ fn replaying_one_page_edit_stays_cheap_as_the_docket_grows() -> Result<(), Strin
     );
     Ok(())
 }
+
+#[test]
+fn indexed_replay_matches_full_reopen_for_add_remove_and_reverse() -> Result<(), String> {
+    let mut current = with_pages(64)?;
+    for step in 0..128 {
+        let at = step * 31 % 64;
+        let change = if step % 2 == 0 {
+            Change::AddPage(Identity::STARTING_DOCKET, at, page()?)
+        } else {
+            Change::DeletePage(current.pages().nth(at).ok_or("missing page")?)
+        };
+        let (expected, writes) = done(&current, change)?;
+        let next = current
+            .replay(&writes, Direction::Forward)
+            .map_err(|e| format!("{e:?}"))?;
+        let fresh = Document::open(next.snapshot()).map_err(|e| format!("{e:?}"))?;
+        assert_eq!(fresh, expected);
+        assert_eq!(next, fresh);
+        let previous = next
+            .replay(&writes, Direction::Backward)
+            .map_err(|e| format!("{e:?}"))?;
+        assert_eq!(previous.snapshot().rows, current.snapshot().rows);
+        assert_eq!(
+            Document::open(previous.snapshot()).map_err(|e| format!("{e:?}"))?,
+            previous
+        );
+        current = next;
+    }
+    Ok(())
+}

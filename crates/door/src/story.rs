@@ -7,15 +7,15 @@ pub use selection::{Placement, Selection, Span};
 use crate::{Capture, ReadError, Replay, Revision};
 use std::{num::NonZeroU8, sync::Arc};
 use verity_document::BaseStyle;
-/// Native page and docket names for story hosts.
-/// Used by: drawing callers.
-pub use verity_document::Identity;
 /// The same commands and facts used by Document. No conversion through a wire format.
 /// Used by: native and headless story clients.
 pub use verity_document::story::{
-    Action, Attachment, Error as TextError, Overrides, Paragraph, Position, Role,
+    Action, Attachment, Composition, Error as TextError, Ink, Overrides, Paragraph, Position, Role,
 };
 use verity_document::story::{Draft, Session};
+/// Native page and docket names for story hosts.
+/// Used by: drawing callers.
+pub use verity_document::{Alignment, Identity};
 
 /// Failed evidence checks or a typed Document refusal.
 /// Used by: story clients.
@@ -59,6 +59,7 @@ pub struct Story<'a> {
     pages: &'a crate::Pages,
     family: Arc<()>,
     stamp: Stamp,
+    cache: placement::Cache<'a>,
     session: Session<'a>,
 }
 
@@ -91,6 +92,7 @@ impl Capture {
                 owner,
                 epoch: Arc::new(()),
             },
+            cache: placement::Cache::default(),
             session: Session::new(draft),
         })
     }
@@ -209,7 +211,7 @@ pub enum PlaceError {
     Layout(placement::Error),
 }
 
-impl Story<'_> {
+impl<'doc> Story<'doc> {
     /// Place a current story only into ordinary pages of its own docket.
     /// # Errors
     /// Check freshness and all page identities before invoking the engine.
@@ -220,7 +222,7 @@ impl Story<'_> {
         engine: &impl measure::Engine,
     ) -> Result<placement::Placed<'a>, PlaceError> {
         self.validate_plan(expected, plan)?;
-        plan.place(self.session.current(), engine)
+        plan.place_cached(self.session.current(), engine, &self.cache)
             .map_err(PlaceError::Layout)
     }
 
@@ -229,12 +231,12 @@ impl Story<'_> {
     /// Refuses an expired or foreign proposal, wrong pages or failed composition.
     pub fn trial_place<'a>(
         &'a self,
-        edit: &'a Plan<'_>,
+        edit: &'a Plan<'doc>,
         plan: &'a placement::Plan<'_>,
         engine: &impl measure::Engine,
     ) -> Result<placement::Placed<'a>, PlaceError> {
         self.validate_plan(&edit.expected, plan)?;
-        plan.place(edit.proposed().draft, engine)
+        plan.place_cached(edit.draft(), engine, &self.cache)
             .map_err(PlaceError::Layout)
     }
 

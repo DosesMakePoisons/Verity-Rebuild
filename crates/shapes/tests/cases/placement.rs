@@ -332,3 +332,34 @@ fn long_proof_x10_interleaved_boxes() -> Result<(), Failure> {
     }
     Ok(())
 }
+
+#[test]
+fn wide_grid_crossing_rounds_only_at_destination() -> Result<(), Failure> {
+    use verity_numbers::child_steps::ChildSteps;
+    use verity_shapes::{Coordinates, GridLevel, place_across};
+    let n = 1_i64 << 60;
+    let r = Ratio::new(n, n + 1)?;
+    let units =
+        |a, b| -> Result<_, Failure> { Ok(Coordinates::Units(Length::new(a)?, Length::new(b)?)) };
+    let child = |a, b| -> Result<_, Failure> {
+        Ok(Coordinates::Child(ChildSteps::new(a)?, ChildSteps::new(b)?))
+    };
+    for (from, offset, expected) in [
+        (units(1, -1)?, child(7, -7)?, child(1007, -1007)?),
+        (child(1000, -1000)?, units(7, -7)?, units(8, -8)?),
+    ] {
+        let result = place_across(
+            from,
+            &[GridLevel {
+                angle: Angle::new(0)?,
+                skew: Skew::new(0)?,
+                scale: (r, r),
+                offset,
+            }],
+        )?;
+        assert_eq!(result.position, expected);
+        assert!(result.earlier.is_empty());
+        assert!(result.losses.is_some());
+    }
+    Ok(())
+}

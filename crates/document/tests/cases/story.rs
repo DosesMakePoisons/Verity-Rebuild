@@ -105,6 +105,8 @@ fn sparse_formats_follow_the_base_until_explicitly_overridden() -> Result<(), St
     let draft = story(&document, "ab")?;
     let mut base = fixture()?.style;
     let local = Overrides {
+        composition: verity_document::story::Composition::default(),
+        alignment: None,
         size: Some(base.formats.size),
         first: Some(length(-21)?),
         start: Some(length(11)?),
@@ -145,6 +147,7 @@ fn sparse_formats_follow_the_base_until_explicitly_overridden() -> Result<(), St
         Some(Error::DifferentFormats)
     );
     let invalid = Overrides {
+        composition: verity_document::story::Composition::default(),
         leading: Some(length(0)?),
         ..local
     };

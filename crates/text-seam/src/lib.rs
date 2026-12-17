@@ -118,4 +118,6 @@ mod flow;
 pub use flow::{
     Clearance, End, Engine, Failure, Flow, Layout, Room, Row, Run, Slot, Stop, StripRequest,
 };
+mod cache;
 mod cursor;
+pub use cache::{Cache, Checked, CompositionPlan};

@@ -102,9 +102,13 @@ impl Own {
             Self::Format { definition, .. } if definition.border_width.count() < 0 => {
                 vec![ValueProblem::FormatOutOfRange]
             }
-            Self::Page(_) | Self::Asset { .. } | Self::Original { .. } | Self::Format { .. } => {
-                Vec::new()
-            }
+            Self::Frame(_)
+            | Self::Paragraph(_)
+            | Self::Story(_)
+            | Self::Page(_)
+            | Self::Asset { .. }
+            | Self::Original { .. }
+            | Self::Format { .. } => Vec::new(),
         }
     }
 }

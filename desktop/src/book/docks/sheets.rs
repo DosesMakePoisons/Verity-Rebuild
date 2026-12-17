@@ -1,0 +1,173 @@
+use super::*;
+use pages::Action;
+pub(in crate::book) struct SheetDrag {
+    from: usize,
+    start: Pt,
+    target: Option<(usize, bool)>,
+}
+fn buttons(a: Area) -> [(Area, &'static str, Action); 3] {
+    let x = a.x + (a.w - 152) / 2;
+    let mut i = 0;
+    pages::COMMANDS.map(|(name, cmd)| {
+        let (left, w) = [(0, 36), (39, 63), (105, 47)][i];
+        i += 1;
+        (
+            Area {
+                x: x + left,
+                y: a.y + 46,
+                w,
+                h: 26,
+            },
+            name,
+            cmd,
+        )
+    })
+}
+pub(super) fn paint(
+    b: &Book,
+    e: &Editor,
+    (v, out): (View, &mut [u32]),
+    (g, (l, t), source): (&Stack, Pt, View),
+) {
+    if g.open != Some(Pages) {
+        return;
+    }
+    let a = g.area(v);
+    if let Some((n, after)) = b.docks.sheet.as_ref().and_then(|s| s.target) {
+        let (x, y, w, h) = studio::tile(b.rank(n), source, b.facing, b.total());
+        let left = l + x + if after { w + 2 } else { -4 };
+        v.rect(
+            out,
+            [
+                left,
+                (t + y - 3).max(a.y + 76),
+                left + 3,
+                (t + y + h + 4).min(a.y + a.h),
+            ],
+            0x008579,
+        );
+    }
+    v.rect(out, [a.x, a.y + 40, a.x + a.w, a.y + 78], 0xf8fafb);
+    for (area, name, cmd) in buttons(a) {
+        let color = match cmd {
+            Action::Delete => 0xf8e5df,
+            Action::Add => 0xb6efe4,
+            _ => 0xe0eaed,
+        };
+        v.rect(out, area.rect(), color);
+        studio::label(e, (v, out), (name, (area.x + 5, area.y + 17)), (11, true));
+    }
+}
+fn hit(b: &Book, v: View, p: Pt) -> Option<(usize, bool)> {
+    let g = b.docks.hit(v, p)?;
+    if g.open != Some(Pages) || p.1 < g.area(v).y + 78 {
+        return None;
+    }
+    let (l, t) = g.origin(v, b.docks.scroll[Pages as usize], b.total());
+    let local = (p.0 - l, p.1 - t);
+    let source = g.source(v, b.total());
+    let i = (0..b.total()).find(|&n| studio::tile_hit(n, local, source, (b.facing, b.total())))?;
+    let (x, _, w, _) = studio::tile(i, source, b.facing, b.total());
+    Some((b.order[i], local.0 >= x + w / 2))
+}
+impl App<'_> {
+    pub(super) fn sheet_press(&mut self, p: Pt) -> R<bool> {
+        let b = self.book.as_mut().unwrap();
+        let a = b.docks.hit(self.view, p).unwrap().area(self.view);
+        if let Some((_, _, cmd)) = buttons(a).into_iter().find(|(a, _, _)| a.contains(p)) {
+            self.execute(Do::Page(cmd))?;
+        } else if let Some((from, _)) = hit(b, self.view, p) {
+            b.docks.sheet = Some(SheetDrag {
+                from,
+                start: p,
+                target: None,
+            });
+        }
+        Ok(true)
+    }
+    pub(super) fn sheet_event(&mut self, event: &Event) -> R<bool> {
+        let b = self.book.as_mut().unwrap();
+        let mut drag = b.docks.sheet.take().unwrap();
+        match event {
+            Event::CursorMoved { position, .. } => {
+                let p = (
+                    position.x as i64,
+                    position.y as i64 - i64::from(bar::MAGAZINE_HEIGHT),
+                );
+                self.pointer = Some(p);
+                drag.target = hit(b, self.view, p);
+                b.docks.sheet = Some(drag);
+            }
+            Event::MouseWheel { .. } => {
+                self.dock_wheel(event);
+                let b = self.book.as_mut().unwrap();
+                drag.target = self.pointer.and_then(|p| hit(b, self.view, p));
+                b.docks.sheet = Some(drag);
+            }
+            Event::MouseInput {
+                button: MouseButton::Left,
+                state,
+                ..
+            } if !state.is_pressed() => self.sheet_drop(drag)?,
+            Event::Focused(false) | Event::Resized(_) | Event::CursorLeft { .. } => {
+                return Ok(false);
+            }
+            Event::KeyboardInput { event, .. } if event.logical_key == K::Named(N::Escape) => {}
+            Event::KeyboardInput { .. } => {
+                b.docks.sheet = Some(drag);
+                return Ok(true);
+            }
+            Event::MouseInput {
+                button: MouseButton::Right,
+                ..
+            } => {}
+            Event::ModifiersChanged(_) => {
+                b.docks.sheet = Some(drag);
+                return Ok(false);
+            }
+            _ => {
+                b.docks.sheet = Some(drag);
+                return Ok(false);
+            }
+        }
+        self.redraw();
+        Ok(true)
+    }
+    fn sheet_drop(&mut self, d: SheetDrag) -> R<()> {
+        let Some(p) = self.pointer else { return Ok(()) };
+        if d.start.0.abs_diff(p.0).max(d.start.1.abs_diff(p.1)) < 5 {
+            return self.visit(d.from);
+        }
+        if let Some((to, after)) = d.target
+            && to != d.from
+        {
+            self.execute(Do::Page(Action::Move(d.from, to, after)))?;
+        }
+        Ok(())
+    }
+}
+
+impl Book<'_> {
+    pub(in crate::book) fn reveal_thumbnail(&mut self, v: View) {
+        let Some(g) = self
+            .docks
+            .layout()
+            .groups
+            .iter()
+            .find(|g| g.open == Some(Pages))
+        else {
+            return;
+        };
+        let a = g.area(v);
+        let (_, t) = g.origin(v, self.docks.scroll[Pages as usize], self.total());
+        let (_, y, _, h) = studio::tile(
+            self.rank(self.visible_page()),
+            g.source(v, self.total()),
+            self.facing,
+            self.total(),
+        );
+        let max = (g.content_height(v, self.total()) - a.h).max(0);
+        let delta = (t + y + h + 22 - a.y - a.h).max(0) + (t + y - a.y - 84).min(0);
+        self.docks.scroll[Pages as usize] = (a.y - t + delta).clamp(0, max);
+    }
+}

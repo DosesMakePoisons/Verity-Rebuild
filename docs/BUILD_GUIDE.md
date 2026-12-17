@@ -458,6 +458,11 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 
 ## 10. Build order
 
+**Current integration plan · 17 December 2026.** Follow
+[Foundation consolidation and first publication](plans/FOUNDATION_AND_FIRST_PUBLICATION_2026-12-17.md)
+for the next production candidate. The numbered steps below retain their original
+references and long-term obligations. The plan changes the order of integration work.
+
 Two proofs are built as early as their pieces exist, because they test the whole idea: the
 package return trip (X14) and the acceptance document (X13). A part is begun at its own
 step and extended by any later step that names something it holds. **(proposed)**

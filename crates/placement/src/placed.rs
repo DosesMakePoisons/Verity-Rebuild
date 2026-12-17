@@ -26,7 +26,7 @@ pub struct Caret {
 pub struct Placed<'a> {
     draft: &'a verity_document::story::Draft<'a>,
     plan: &'a Plan<'a>,
-    rows: Vec<Row>,
+    rows: std::sync::Arc<[Row]>,
     remainder: Option<Position>,
     engine: (&'static str, u32),
 }
@@ -43,7 +43,7 @@ impl<'a> Placed<'a> {
         Ok(Self {
             draft,
             plan,
-            rows: answer.rows,
+            rows: answer.rows.into(),
             remainder: answer.remainder,
             engine: answer.engine,
         })
@@ -260,3 +260,37 @@ fn pick<'a>(
 
 mod view;
 pub use view::{Highlight, LineView, Move};
+impl Plan<'_> {
+    /// Bind checked composition to this exact plan and requested draft.
+    /// # Errors
+    /// Rejects invalid flow and overwide groups.
+    pub fn place_cached<'a, 'doc>(
+        &'a self,
+        draft: &'a verity_document::story::Draft<'doc>,
+        engine: &impl verity_text_seam::Engine,
+        cache: &super::Cache<'doc>,
+    ) -> Result<Placed<'a>, Error> {
+        let answer = cache
+            .compose(
+                draft,
+                verity_text_seam::CompositionPlan {
+                    rooms: &self.rooms,
+                    direction: self.direction,
+                    dedicated: self.dedicated_first,
+                    clearance: self,
+                },
+                engine,
+            )
+            .map_err(Error::Flow)?;
+        if let Some(i) = answer.rows.iter().position(|row| row.run.overrun.is_some()) {
+            return Err(Error::Overrun(i));
+        }
+        Ok(Placed {
+            draft,
+            plan: self,
+            rows: answer.rows,
+            remainder: answer.remainder,
+            engine: answer.engine,
+        })
+    }
+}

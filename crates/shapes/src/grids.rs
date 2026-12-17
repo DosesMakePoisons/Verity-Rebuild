@@ -1,9 +1,11 @@
-//! Typed grid boundaries. Convert scale ratios once per crossing, never round coordinates
-//! during normalization. A ratio outside Numbers' range is a refusal.
+//! Upright crossings scale in the typed unrounded grid. General rotations
+//! still require a representable normalized ratio.
 //! Used by: child page placement.
 
 use super::{Chain, Failure, Level, Point};
-use verity_numbers::rounding::Loss;
+use verity_numbers::refusal::Refusal;
+use verity_numbers::rounding::{Cause, Direction, Loss, Rounding};
+use verity_numbers::unrounded::{UnroundedChildSteps, UnroundedLength};
 use verity_numbers::{
     angle::Angle, child_steps::ChildSteps, length::Length, ratio::Ratio, skew::Skew,
 };
@@ -51,19 +53,135 @@ pub struct GridPlacement {
     pub child_levels: Vec<usize>,
 }
 
+#[derive(Clone, Copy)]
+enum GridVal {
+    Units(UnroundedLength),
+    Child(UnroundedChildSteps),
+}
+
+impl GridVal {
+    fn from_coords(c: Coordinates) -> (Self, Self) {
+        match c {
+            Coordinates::Units(x, y) => (
+                Self::Units(UnroundedLength::new(x)),
+                Self::Units(UnroundedLength::new(y)),
+            ),
+            Coordinates::Child(x, y) => (
+                Self::Child(UnroundedChildSteps::new(x)),
+                Self::Child(UnroundedChildSteps::new(y)),
+            ),
+        }
+    }
+
+    fn plus_origin(self, origin: Coordinates, vertical: bool) -> Result<Self, Refusal> {
+        match (self, origin) {
+            (Self::Units(v), Coordinates::Units(ox, oy)) => {
+                Ok(Self::Units(v.plus(axis(vertical, ox, oy))?))
+            }
+            (Self::Child(v), Coordinates::Child(ox, oy)) => {
+                Ok(Self::Child(v.plus(axis(vertical, ox, oy))?))
+            }
+            _ => Err(Refusal::WorkingFault),
+        }
+    }
+
+    fn scale_into(self, ratio: Ratio, to_child: bool) -> Result<Self, Refusal> {
+        match (self, to_child) {
+            (Self::Units(v), false) => Ok(Self::Units(v.scale(ratio)?)),
+            (Self::Units(v), true) => Ok(Self::Child(v.scale_to_child_steps(ratio)?)),
+            (Self::Child(v), false) => Ok(Self::Units(v.scale_to_length(ratio)?)),
+            (Self::Child(v), true) => Ok(Self::Child(v.scale(ratio)?)),
+        }
+    }
+
+    fn round_working(self, origin: Coordinates, vertical: bool) -> Result<(Self, Loss), Refusal> {
+        let how = Rounding {
+            direction: Direction::Nearest,
+            cause: Cause::WorkingLimit,
+        };
+        match (self, origin) {
+            (Self::Units(v), Coordinates::Units(ox, oy)) => {
+                let r = v.round(axis(vertical, ox, oy), how)?;
+                Ok((Self::Units(UnroundedLength::new(r.result())), r.lost()))
+            }
+            (Self::Child(v), Coordinates::Child(ox, oy)) => {
+                let r = v.round(axis(vertical, ox, oy), how)?;
+                Ok((Self::Child(UnroundedChildSteps::new(r.result())), r.lost()))
+            }
+            _ => Err(Refusal::WorkingFault),
+        }
+    }
+}
+
+fn place_across_upright(
+    start: Coordinates,
+    levels: &[GridLevel],
+    child_levels: Vec<usize>,
+) -> Result<GridPlacement, Failure> {
+    let (mut x, mut y) = GridVal::from_coords(start);
+    let mut origin = match start {
+        Coordinates::Units(..) => Coordinates::Units(Length::ZERO, Length::ZERO),
+        Coordinates::Child(..) => Coordinates::Child(ChildSteps::ZERO, ChildSteps::ZERO),
+    };
+    let mut earlier = Vec::new();
+    for (index, level) in levels.iter().enumerate() {
+        let mut step_axis = |v, ratio, vertical| {
+            let step = AxisStep {
+                origin,
+                vertical,
+                ratio,
+                to_child: level.offset.child(),
+            };
+            let (val, loss) = step.apply(v)?;
+            earlier.extend(loss.map(|loss| (index, vertical, loss)));
+            Ok::<_, Failure>(val)
+        };
+        let first = step_axis(x, level.scale.0, false)?;
+        let second = step_axis(y, level.scale.1, true)?;
+        let turn = level.angle.quarter_turns().ok_or(Failure::Range)?;
+        (x, y) = match (first, second) {
+            (GridVal::Units(ux), GridVal::Units(uy)) => {
+                let (rx, ry) = turn.turn_unrounded_lengths(ux, uy);
+                (GridVal::Units(rx), GridVal::Units(ry))
+            }
+            (GridVal::Child(cx), GridVal::Child(cy)) => {
+                let (rx, ry) = turn.turn_unrounded_child_steps(cx, cy);
+                (GridVal::Child(rx), GridVal::Child(ry))
+            }
+            _ => return Err(Failure::Range),
+        };
+        origin = level.offset;
+    }
+    let (position, losses) = rounded_position(x, y, origin)?;
+    Ok(GridPlacement {
+        position,
+        losses,
+        earlier,
+        child_levels,
+    })
+}
+
 /// Apply mixed-grid transforms using the same exact and general walks as ordinary placement.
 /// # Errors
 /// Refuses a ratio that cannot be represented after conversion, uncertain or out-of-range results.
 pub fn place_across(start: Coordinates, levels: &[GridLevel]) -> Result<GridPlacement, Failure> {
-    let factor_count = Length::new(1)?.to_child_steps()?.count();
-    let mut child = start.child();
     let mut child_levels = Vec::new();
-    let mut plan = Vec::with_capacity(levels.len());
     for (index, level) in levels.iter().enumerate() {
-        let next = level.offset.child();
-        if next {
+        if level.offset.child() {
             child_levels.push(index);
         }
+    }
+    if levels
+        .iter()
+        .all(|l| l.skew.count() == 0 && l.angle.quarter_turns().is_some())
+    {
+        return place_across_upright(start, levels, child_levels);
+    }
+    let factor_count = Length::new(1)?.to_child_steps()?.count();
+    let mut child = start.child();
+    let mut plan = Vec::with_capacity(levels.len());
+    for level in levels {
+        let next = level.offset.child();
         let factor = match (child, next) {
             (false, true) => Ratio::new(factor_count, 1)?,
             (true, false) => Ratio::new(1, factor_count)?,
@@ -98,4 +216,66 @@ pub fn place_across(start: Coordinates, levels: &[GridLevel]) -> Result<GridPlac
             .collect(),
         child_levels,
     })
+}
+
+fn axis<T>(vertical: bool, x: T, y: T) -> T {
+    if vertical { y } else { x }
+}
+struct AxisStep {
+    origin: Coordinates,
+    vertical: bool,
+    ratio: Ratio,
+    to_child: bool,
+}
+impl AxisStep {
+    fn apply(self, v: GridVal) -> Result<(GridVal, Option<Loss>), Failure> {
+        let Self {
+            origin,
+            vertical,
+            ratio,
+            to_child,
+        } = self;
+        match v
+            .plus_origin(origin, vertical)
+            .and_then(|n| n.scale_into(ratio, to_child))
+        {
+            Ok(n) => Ok((n, None)),
+            Err(Refusal::UnroundedRange) => {
+                let (rounded, loss) = v.round_working(origin, vertical)?;
+                Ok((rounded.scale_into(ratio, to_child)?, Some(loss)))
+            }
+            Err(e) => Err(e.into()),
+        }
+    }
+}
+
+fn rounded_position(
+    x: GridVal,
+    y: GridVal,
+    origin: Coordinates,
+) -> Result<(Coordinates, Option<(Loss, Loss)>), Failure> {
+    let how = Rounding {
+        direction: Direction::Nearest,
+        cause: Cause::ParentGrid,
+    };
+    let (position, losses) = match (x, y, origin) {
+        (GridVal::Units(ux), GridVal::Units(uy), Coordinates::Units(ox, oy)) => {
+            let rx = ux.round(ox, how)?;
+            let ry = uy.round(oy, how)?;
+            (
+                Coordinates::Units(rx.result(), ry.result()),
+                Some((rx.lost(), ry.lost())),
+            )
+        }
+        (GridVal::Child(cx), GridVal::Child(cy), Coordinates::Child(ox, oy)) => {
+            let rx = cx.round(ox, how)?;
+            let ry = cy.round(oy, how)?;
+            (
+                Coordinates::Child(rx.result(), ry.result()),
+                Some((rx.lost(), ry.lost())),
+            )
+        }
+        _ => return Err(Failure::Range),
+    };
+    Ok((position, losses))
 }

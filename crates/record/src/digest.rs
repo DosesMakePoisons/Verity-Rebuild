@@ -282,3 +282,32 @@ fn finish(mut state: [u32; 8], tail: &[u8], length: u64) -> Fingerprint {
     }
     digest
 }
+
+/// Reuse compressed SHA-256 blocks for append-only magazine writes.
+pub(crate) struct Prefix {
+    state: [u32; 8],
+    tail: Vec<u8>,
+    length: u64,
+}
+impl Prefix {
+    pub(crate) fn new() -> Self {
+        Self {
+            state: INITIAL,
+            tail: Vec::new(),
+            length: 0,
+        }
+    }
+    pub(crate) fn extend(&mut self, bytes: &[u8]) {
+        self.length = self.length.wrapping_add(crate::wire::to_count(bytes.len()));
+        let mut input = std::mem::take(&mut self.tail);
+        input.extend_from_slice(bytes);
+        let (blocks, tail) = input.as_chunks::<64>();
+        for block in blocks {
+            compress(&mut self.state, block);
+        }
+        self.tail = tail.to_vec();
+    }
+    pub(crate) fn seal(&self) -> Fingerprint {
+        finish(self.state, &self.tail, self.length)
+    }
+}

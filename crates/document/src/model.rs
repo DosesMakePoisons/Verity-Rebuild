@@ -189,6 +189,12 @@ pub struct PageFormat {
 /// Used by: `Row::own`, `LiveRow::own`, `Write::Own`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Own {
+    /// An ordered text thread.
+    Story(crate::publication::Story),
+    /// Text and exact character coverage.
+    Paragraph(crate::publication::Paragraph),
+    /// A positioned text occurrence.
+    Frame(crate::publication::Frame),
     /// Project facts, with the docket order in list 1.
     /// Used by: `Document::new`, project fact changes.
     Project(ProjectFacts),

@@ -83,9 +83,13 @@ fn stored_name_or_label(own: &mut Own) -> Result<&mut String, String> {
         Own::Style(style) => Ok(&mut style.name),
         Own::Docket(docket) => Ok(&mut docket.name),
         Own::Asset { label, .. } => Ok(label),
-        Own::Project(_) | Own::Page(_) | Own::Format { .. } | Own::Original { .. } => {
-            Err("expected a named row or an asset".into())
-        }
+        Own::Story(_)
+        | Own::Paragraph(_)
+        | Own::Frame(_)
+        | Own::Project(_)
+        | Own::Page(_)
+        | Own::Format { .. }
+        | Own::Original { .. } => Err("expected a named row or an asset".into()),
     }
 }
 

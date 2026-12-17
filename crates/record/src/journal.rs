@@ -35,7 +35,7 @@ pub struct AppliedTitle {
 
 /// An authenticated record at the read-only application boundary.
 /// Used by: `Progress::apply`, `Inspection::unsupported`.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UnsupportedRecord {
     /// Verified number and seal.
     /// Used by: `append::find_unsupported_start`.
