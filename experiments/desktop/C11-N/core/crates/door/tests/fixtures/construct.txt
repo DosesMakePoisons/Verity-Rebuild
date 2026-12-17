@@ -1,8 +1,0 @@
-add-docket Drinks 1
-add-page first 0
-add-page first 1
-add-page made:1:1 0
-add-page made:1:1 1
-make-format
-link-format made:6:1 made:2:1 made:3:1 made:5:1
-move-page made:3:1 0
