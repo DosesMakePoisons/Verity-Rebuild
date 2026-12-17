@@ -1,0 +1,1273 @@
+diff --git a/.cargo/approved-survivors.txt b/.cargo/approved-survivors.txt
+index 93f319e..0ee1d51 100644
+--- a/.cargo/approved-survivors.txt
++++ b/.cargo/approved-survivors.txt
+@@ -178,3 +178,366 @@ crates/numbers/src/working.rs:97:45: replace > with >= in Division::round
+              (floor, above_floor.checked_neg().ok_or(fault)?)
+          };
+          let lost = Division {
++
++===
++crates/numbers/src/double.rs:104:19: replace | with ^ in measured
++
++*** mutation diff:
++--- crates/numbers/src/double.rs
+++++ replace | with ^ in measured
++@@ -96,17 +96,17 @@
++     let field = i32::try_from((bits >> 52) & 0x7ff).map_err(|_| Refusal::WorkingFault)?;
++     if field == 2047 {
++         return Err(Refusal::NotFinite);
++     }
++     let fraction = bits & 0x000f_ffff_ffff_ffff;
++     let (significand, exponent) = if field == 0 {
++         (fraction, -1074)
++     } else {
++-        (fraction | (1_u64 << 52), field.wrapping_sub(1075))
+++        (fraction ^ /* ~ changed by cargo-mutants ~ */ (1_u64 << 52), field.wrapping_sub(1075))
++     };
++     // Up to 53 significand bits times 63 measure bits fit in a signed working number.
++     let product = i128::from(significand).wrapping_mul(i128::from(measure.top()));
++     if product == 0 {
++         return round(0, 1, rounding);
++     }
++     let signed = if bits >> 63 == 0 {
++         product
++
++===
++crates/numbers/src/double.rs:120:17: replace < with <= in measured
++
++*** mutation diff:
++--- crates/numbers/src/double.rs
+++++ replace < with <= in measured
++@@ -112,17 +112,17 @@
++         product
++     } else {
++         product.wrapping_neg()
++     };
++     let bottom = i128::from(measure.bottom());
++     let factor = common_factor(signed, bottom)?;
++     let top = quotient(signed, factor)?;
++     let bottom = quotient(bottom, factor)?;
++-    if exponent < 0 {
+++    if exponent <= /* ~ changed by cargo-mutants ~ */ 0 {
++         return negative_power(top, bottom, exponent.unsigned_abs(), rounding);
++     }
++     // The field is finite and this arm has exponents 0 through 971.
++     let power = u32::try_from(exponent).map_err(|_| Refusal::WorkingFault)?;
++     let scaled = positive_power(top, bottom, power, destination)?;
++     round(scaled, bottom, rounding)
++ }
++ 
++
++===
++crates/numbers/src/double.rs:140:60: replace > with >= in positive_power
++
++*** mutation diff:
++--- crates/numbers/src/double.rs
+++++ replace > with >= in positive_power
++@@ -132,17 +132,17 @@
++     power: u32,
++     destination: Destination,
++ ) -> Result<i128, Refusal> {
++     match destination {
++         Destination::Bounded(reason) => {
++             // If the shifted magnitude exceeds 127 bits, division by a 63-bit bottom
++             // still leaves more than any bounded destination can hold.
++             let limit = i128::MAX.checked_shr(power);
++-            if limit.is_none_or(|limit| top.wrapping_abs() > limit) {
+++            if limit.is_none_or(|limit| top.wrapping_abs() >= /* ~ changed by cargo-mutants ~ */ limit) {
++                 return Err(reason);
++             }
++             Ok(top.wrapping_shl(power))
++         }
++         Destination::Angle => {
++             // Keep a signed remainder: removing whole turns cannot change the direction of a half tie.
++             // A turn times a 63-bit bottom fits 102 bits; doubling the remainder fits 103.
++             let period = i128::from(TURN).wrapping_mul(bottom);
++
++===
++crates/numbers/src/double.rs:182:37: replace > with >= in tiny
++
++*** mutation diff:
++--- crates/numbers/src/double.rs
+++++ replace > with >= in tiny
++@@ -174,16 +174,16 @@
++     {
++         // Top < 2^116 and bottom >= 2^127: magnitude is strictly below 1/2048.
++         return Ok(tiny(reduced, rounding));
++     }
++     round(reduced, bottom.wrapping_shl(left), rounding)
++ }
++ 
++ fn tiny(top: i128, rounding: Rounding) -> Rounded<i128> {
++-    let (result, mark) = match (top > 0, rounding.direction) {
+++    let (result, mark) = match (top >= /* ~ changed by cargo-mutants ~ */ 0, rounding.direction) {
++         (true, Direction::Up) => (1, Mark::AlmostStepAbove),
++         (true, Direction::Down | Direction::Nearest) => (0, Mark::JustBelow),
++         (false, Direction::Down) => (-1, Mark::AlmostStepBelow),
++         (false, Direction::Up | Direction::Nearest) => (0, Mark::JustAbove),
++     };
++     Rounded::from_parts(result, Loss::Mark(mark), rounding.cause)
++ }
++
++===
++crates/numbers/src/fraction.rs:33:38: replace < with <= in round
++
++*** mutation diff:
++--- crates/numbers/src/fraction.rs
+++++ replace < with <= in round
++@@ -25,17 +25,17 @@
++ pub(crate) fn round(top: i128, bottom: i128, rounding: Rounding) -> Result<Rounded<i128>, Refusal> {
++     let whole = quotient(top, bottom)?;
++     // Positive bottom; the remainder has the sign of the original numerator.
++     let remainder = top.checked_rem(bottom).ok_or(Refusal::WorkingFault)?;
++     let distance = remainder.wrapping_abs();
++     let complement = bottom.wrapping_sub(distance);
++     let away = match rounding.direction {
++         Direction::Nearest => distance >= complement,
++-        Direction::Down => remainder < 0,
+++        Direction::Down => remainder <= /* ~ changed by cargo-mutants ~ */ 0,
++         Direction::Up => remainder > 0,
++     };
++     // A nonzero remainder implies bottom >= 2 and leaves room for a whole step.
++     let (result, lost) = if away {
++         (
++             whole.wrapping_add(remainder.signum()),
++             complement.wrapping_mul(remainder.signum()),
++         )
++
++===
++crates/numbers/src/fraction.rs:34:36: replace > with >= in round
++
++*** mutation diff:
++--- crates/numbers/src/fraction.rs
+++++ replace > with >= in round
++@@ -26,17 +26,17 @@
++     let whole = quotient(top, bottom)?;
++     // Positive bottom; the remainder has the sign of the original numerator.
++     let remainder = top.checked_rem(bottom).ok_or(Refusal::WorkingFault)?;
++     let distance = remainder.wrapping_abs();
++     let complement = bottom.wrapping_sub(distance);
++     let away = match rounding.direction {
++         Direction::Nearest => distance >= complement,
++         Direction::Down => remainder < 0,
++-        Direction::Up => remainder > 0,
+++        Direction::Up => remainder >= /* ~ changed by cargo-mutants ~ */ 0,
++     };
++     // A nonzero remainder implies bottom >= 2 and leaves room for a whole step.
++     let (result, lost) = if away {
++         (
++             whole.wrapping_add(remainder.signum()),
++             complement.wrapping_mul(remainder.signum()),
++         )
++     } else {
++
++===
++crates/numbers/src/ratio.rs:61:30: replace < with <= in Ratio::turn_over
++
++*** mutation diff:
++--- crates/numbers/src/ratio.rs
+++++ replace < with <= in Ratio::turn_over
++@@ -53,17 +53,17 @@
++     /// # Errors
++     /// Returns `divide_by_zero` for zero.
++     pub fn turn_over(self) -> Result<Ratio, Refusal> {
++         if self.top == 0 {
++             return Err(Refusal::DivideByZero);
++         }
++         // Both magnitudes fit i64::MAX, even when the sign changes.
++         Ok(Self {
++-            top: if self.top < 0 {
+++            top: if self.top <= /* ~ changed by cargo-mutants ~ */ 0 {
++                 self.bottom.wrapping_neg()
++             } else {
++                 self.bottom
++             },
++             bottom: self.top.wrapping_abs(),
++         })
++     }
++ 
++
++===
++crates/numbers/src/ratio.rs:124:39: replace < with <= in Ratio::reduced
++
++*** mutation diff:
++--- crates/numbers/src/ratio.rs
+++++ replace < with <= in Ratio::reduced
++@@ -116,17 +116,17 @@
++     /// Returns `ratio_range` for an oversized reduced difference. No input causes `working_fault`.
++     pub fn minus(self, other: Ratio) -> Result<Ratio, Refusal> {
++         self.plus(other.negate())
++     }
++ 
++     fn reduced(top: i128, bottom: i128) -> Result<Self, Refusal> {
++         // The nonzero bottom gives a positive factor. Even a least i64 fits after widening.
++         let factor = common_factor(top, bottom)?;
++-        let signed_factor = if bottom < 0 {
+++        let signed_factor = if bottom <= /* ~ changed by cargo-mutants ~ */ 0 {
++             factor.wrapping_neg()
++         } else {
++             factor
++         };
++         let top = i64::try_from(quotient(top, signed_factor)?).map_err(|_| Refusal::RatioRange)?;
++         if top == i64::MIN {
++             return Err(Refusal::RatioRange);
++         }
++
++===
++crates/numbers/src/unrounded.rs:203:16: replace > with >= in Position::plus
++
++*** mutation diff:
++--- crates/numbers/src/unrounded.rs
+++++ replace > with >= in Position::plus
++@@ -195,17 +195,17 @@
++         let mut remainder = self
++             .top
++             .checked_rem(self.bottom)
++             .ok_or(Refusal::WorkingFault)?;
++         let mut sum = whole
++             .checked_add(i128::from(count))
++             .ok_or(Refusal::UnroundedRange)?;
++         // Move one whole step so reconstruction never overflows through cancellation.
++-        if sum > 0 && remainder < 0 {
+++        if sum >= /* ~ changed by cargo-mutants ~ */ 0 && remainder < 0 {
++             sum = sum.wrapping_sub(1);
++             remainder = remainder.wrapping_add(self.bottom);
++         } else if sum < 0 && remainder > 0 {
++             sum = sum.wrapping_add(1);
++             remainder = remainder.wrapping_sub(self.bottom);
++         }
++         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
++         let top = sum
++
++===
++crates/numbers/src/unrounded.rs:203:33: replace < with <= in Position::plus
++
++*** mutation diff:
++--- crates/numbers/src/unrounded.rs
+++++ replace < with <= in Position::plus
++@@ -195,17 +195,17 @@
++         let mut remainder = self
++             .top
++             .checked_rem(self.bottom)
++             .ok_or(Refusal::WorkingFault)?;
++         let mut sum = whole
++             .checked_add(i128::from(count))
++             .ok_or(Refusal::UnroundedRange)?;
++         // Move one whole step so reconstruction never overflows through cancellation.
++-        if sum > 0 && remainder < 0 {
+++        if sum > 0 && remainder <= /* ~ changed by cargo-mutants ~ */ 0 {
++             sum = sum.wrapping_sub(1);
++             remainder = remainder.wrapping_add(self.bottom);
++         } else if sum < 0 && remainder > 0 {
++             sum = sum.wrapping_add(1);
++             remainder = remainder.wrapping_sub(self.bottom);
++         }
++         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
++         let top = sum
++
++===
++crates/numbers/src/unrounded.rs:206:23: replace < with <= in Position::plus
++
++*** mutation diff:
++--- crates/numbers/src/unrounded.rs
+++++ replace < with <= in Position::plus
++@@ -198,17 +198,17 @@
++             .ok_or(Refusal::WorkingFault)?;
++         let mut sum = whole
++             .checked_add(i128::from(count))
++             .ok_or(Refusal::UnroundedRange)?;
++         // Move one whole step so reconstruction never overflows through cancellation.
++         if sum > 0 && remainder < 0 {
++             sum = sum.wrapping_sub(1);
++             remainder = remainder.wrapping_add(self.bottom);
++-        } else if sum < 0 && remainder > 0 {
+++        } else if sum <= /* ~ changed by cargo-mutants ~ */ 0 && remainder > 0 {
++             sum = sum.wrapping_add(1);
++             remainder = remainder.wrapping_sub(self.bottom);
++         }
++         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
++         let top = sum
++             .checked_mul(self.bottom)
++             .and_then(|value| value.checked_add(remainder))
++             .ok_or(Refusal::UnroundedRange)?;
++
++===
++crates/numbers/src/unrounded.rs:206:40: replace > with >= in Position::plus
++
++*** mutation diff:
++--- crates/numbers/src/unrounded.rs
+++++ replace > with >= in Position::plus
++@@ -198,17 +198,17 @@
++             .ok_or(Refusal::WorkingFault)?;
++         let mut sum = whole
++             .checked_add(i128::from(count))
++             .ok_or(Refusal::UnroundedRange)?;
++         // Move one whole step so reconstruction never overflows through cancellation.
++         if sum > 0 && remainder < 0 {
++             sum = sum.wrapping_sub(1);
++             remainder = remainder.wrapping_add(self.bottom);
++-        } else if sum < 0 && remainder > 0 {
+++        } else if sum < 0 && remainder >= /* ~ changed by cargo-mutants ~ */ 0 {
++             sum = sum.wrapping_add(1);
++             remainder = remainder.wrapping_sub(self.bottom);
++         }
++         // Adding a whole count preserves lowest terms. Both pieces now have the same sign.
++         let top = sum
++             .checked_mul(self.bottom)
++             .and_then(|value| value.checked_add(remainder))
++             .ok_or(Refusal::UnroundedRange)?;
++
++===
++crates/numbers/src/unrounded.rs:239:32: replace < with <= in Position::scale
++
++*** mutation diff:
++--- crates/numbers/src/unrounded.rs
+++++ replace < with <= in Position::scale
++@@ -231,17 +231,17 @@
++         let mut bottoms = [
++             self.bottom,
++             i128::from(ratio.bottom()),
++             i128::from(bottom_grid),
++         ];
++         cancel_across(&mut tops, &mut bottoms)?;
++         let magnitude = product(tops)?;
++         let bottom = product(bottoms)?;
++-        let top = if (self.top < 0) == (ratio.top() < 0) {
+++        let top = if (self.top <= /* ~ changed by cargo-mutants ~ */ 0) == (ratio.top() < 0) {
++             magnitude
++         } else {
++             magnitude.wrapping_neg()
++         };
++         Ok(Self { top, bottom })
++     }
++ }
++ 
++
++===
++crates/numbers/src/unrounded.rs:239:53: replace < with <= in Position::scale
++
++*** mutation diff:
++--- crates/numbers/src/unrounded.rs
+++++ replace < with <= in Position::scale
++@@ -231,17 +231,17 @@
++         let mut bottoms = [
++             self.bottom,
++             i128::from(ratio.bottom()),
++             i128::from(bottom_grid),
++         ];
++         cancel_across(&mut tops, &mut bottoms)?;
++         let magnitude = product(tops)?;
++         let bottom = product(bottoms)?;
++-        let top = if (self.top < 0) == (ratio.top() < 0) {
+++        let top = if (self.top < 0) == (ratio.top() <= /* ~ changed by cargo-mutants ~ */ 0) {
++             magnitude
++         } else {
++             magnitude.wrapping_neg()
++         };
++         Ok(Self { top, bottom })
++     }
++ }
++ 
+diff --git a/crates/document/src/story.rs b/crates/document/src/story.rs
+index 98f07c0..bdedf06 100644
+--- a/crates/document/src/story.rs
++++ b/crates/document/src/story.rs
+@@ -23,10 +23,25 @@ pub enum Role {
+ 
+ use verity_numbers::length::Length;
+ 
++/// Line-breaking choice retained with the paragraph in this isolated trial.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum Composition {
++    /// Longest fitting prefix.
++    #[default]
++    Greedy,
++    /// Minimize uneven line lengths.
++    Balanced,
++    /// Minimize adjustment demerits across successive lines.
++    KnuthPlass,
++}
+ /// Local exceptions. An absent value continues to inherit even after a style change.
+ /// Used by: paragraph editing and composition.
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+ pub struct Overrides {
++    /// Paragraph-wide optimized break selection.
++    pub composition: Composition,
++    /// Local paragraph alignment. None inherits the base style.
++    pub alignment: Option<crate::Alignment>,
+     /// Local type size.
+     pub size: Option<Length>,
+     /// Local baseline advance.
+@@ -51,6 +66,7 @@ impl Overrides {
+     pub fn resolve(self, base: &BaseStyle) -> Result<BaseStyle, Refusal> {
+         let mut result = base.clone();
+         let f = &mut result.formats;
++        f.alignment = self.alignment.unwrap_or(f.alignment);
+         f.size = self.size.unwrap_or(f.size);
+         f.leading = self.leading.unwrap_or(f.leading);
+         f.start_indent = self.start.unwrap_or(f.start_indent);
+@@ -73,6 +89,20 @@ pub enum Attachment {
+     Image(Identity),
+ }
+ 
++/// Local character attributes for the volatile formatting trial.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
++pub struct Ink {
++    /// Typeface index.
++    pub family: u8,
++    /// Local size, with zero inheriting the paragraph.
++    pub size: u8,
++    /// Bold, italic, underline, strike and highlight.
++    pub flags: u8,
++    /// Palette index.
++    pub color: u8,
++    /// Additional advance in tenths.
++    pub tracking: i8,
++}
+ /// Immutable paragraph version. Each edit returns a fresh version for changed paragraphs.
+ /// Used by: callers retaining reviewed targets.
+ #[derive(Clone, Debug)]
+@@ -80,11 +110,21 @@ pub struct Paragraph {
+     key: Arc<()>,
+     role: Role,
+     text: Arc<str>,
++    ink: Vec<Ink>,
++    advances: Vec<u8>,
+     local: Overrides,
+     attachments: Vec<(usize, Attachment)>,
+ }
+ 
+ impl Paragraph {
++    /// Optional line advance anchored at the first source byte of a line.
++    pub fn advance_at(&self, byte: usize) -> Option<u8> {
++        self.advances.get(byte).copied().filter(|n| *n != 0)
++    }
++    /// One entry per UTF-8 byte, constant within each scalar.
++    pub fn ink(&self) -> &[Ink] {
++        &self.ink
++    }
+     /// Authored role, unaffected by restyling.
+     pub fn role(&self) -> Role {
+         self.role
+@@ -190,6 +230,8 @@ impl<'a> Draft<'a> {
+                 key: Arc::new(()),
+                 role: Role::Body,
+                 text: text.into(),
++                ink: vec![Ink::default(); text.len()],
++                advances: vec![0; text.len()],
+                 local: Overrides::default(),
+                 attachments: vec![],
+             })],
+@@ -199,6 +241,12 @@ impl<'a> Draft<'a> {
+     pub fn owner(&self) -> Identity {
+         self.owner
+     }
++    /// Same source, story and style definitions for incremental composition.
++    pub fn same_styles(&self, other: &Self) -> bool {
++        std::ptr::eq(self.base, other.base)
++            && self.owner == other.owner
++            && self.sizes == other.sizes
++    }
+     /// Paragraphs in authored order, independent of allocation order.
+     pub fn paragraphs(&self) -> &[Arc<Paragraph>] {
+         &self.paragraphs
+@@ -283,6 +331,8 @@ fn split(left: &mut Paragraph, at: usize) -> Result<Paragraph, Error> {
+         key: Arc::new(()),
+         role: left.role,
+         text: b.into(),
++        ink: left.ink.split_off(at),
++        advances: left.advances.split_off(at),
+         local: left.local,
+         attachments,
+     };
+@@ -318,6 +368,8 @@ fn join(left: &mut Paragraph, right: &Paragraph) -> Result<(), Error> {
+             item.clone(),
+         ));
+     }
++    left.advances.extend_from_slice(&right.advances);
++    left.ink.extend_from_slice(&right.ink);
+     left.text = format!("{}{}", left.text, right.text).into();
+ 
+     Ok(())
+diff --git a/crates/document/src/story/actions.rs b/crates/document/src/story/actions.rs
+index a9eec03..1c990d9 100644
+--- a/crates/document/src/story/actions.rs
++++ b/crates/document/src/story/actions.rs
+@@ -16,6 +16,10 @@ pub struct Position(pub usize, pub usize);
+ /// Used by: a session planning one reviewed change.
+ #[derive(Clone, Copy, Debug)]
+ pub enum Action<'a> {
++    /// Set a baseline advance at a source boundary. Zero restores inheritance.
++    LineAdvance(Position,u8),
++    /// Set character formatting at scalar boundaries.
++    Ink(usize,usize,usize,super::Ink),
+     /// Replace a half-open selection in either direction. Equal endpoints insert.
+     Replace(Position, Position, &'a str),
+     /// Split at a scalar boundary.
+@@ -70,6 +74,16 @@ impl Draft<'_> {
+ 
+     pub(super) fn step(&mut self, action: Action<'_>) -> Result<(), Error> {
+         match action {
++            Action::LineAdvance(Position(i,byte),n)=>{
++                let p=Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
++                if !p.text.is_char_boundary(byte) || !(n==0 || (8..=96).contains(&n)) {return Err(Error::Boundary);}
++                *p.advances.get_mut(byte).ok_or(Error::Boundary)?=n;
++            }
++            Action::Ink(i,a,b,ink)=>{
++                let p=Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
++                p.text.get(a..b).ok_or(Error::Boundary)?;
++                p.ink.get_mut(a..b).ok_or(Error::Boundary)?.fill(ink);
++            }
+             Action::Replace(a, b, text) => self.replace(a.min(b), a.max(b), text)?,
+             Action::Split(Position(i, at)) => self.edit_at(i, Edit::Split(at))?,
+             Action::Note(Position(i, at), text) => {
+@@ -150,6 +164,13 @@ impl Draft<'_> {
+                 item.clone(),
+             ));
+         }
++        let style=left.ink.get(start.saturating_sub(1)).copied().unwrap_or_default();
++        result.advances.truncate(start);
++        result.advances.resize(origin,0);
++        result.advances.extend_from_slice(right.advances.get(end..).ok_or(Error::Boundary)?);
++        result.ink.truncate(start);
++        result.ink.resize(origin,style);
++        result.ink.extend_from_slice(right.ink.get(end..).ok_or(Error::Boundary)?);
+         result.text = format!("{prefix}{text}{suffix}").into();
+         self.paragraphs.splice(i..=j, [Arc::new(result)]);
+         Ok(())
+diff --git a/crates/document/src/story/session.rs b/crates/document/src/story/session.rs
+index 3d6b77f..f14549c 100644
+--- a/crates/document/src/story/session.rs
++++ b/crates/document/src/story/session.rs
+@@ -113,6 +113,6 @@ fn same(a: &Paragraph, b: &Paragraph) -> bool {
+     a.same_paragraph(b)
+         && a.role == b.role
+         && a.local == b.local
+-        && a.text == b.text
++        && a.text == b.text && a.ink==b.ink && a.advances==b.advances
+         && a.attachments == b.attachments
+ }
+diff --git a/crates/document/tests/cases/story.rs b/crates/document/tests/cases/story.rs
+index 6d98314..9d9676a 100644
+--- a/crates/document/tests/cases/story.rs
++++ b/crates/document/tests/cases/story.rs
+@@ -105,6 +105,8 @@ fn sparse_formats_follow_the_base_until_explicitly_overridden() -> Result<(), St
+     let draft = story(&document, "ab")?;
+     let mut base = fixture()?.style;
+     let local = Overrides {
++        composition:Default::default(),
++        alignment: None,
+         size: Some(base.formats.size),
+         first: Some(length(-21)?),
+         start: Some(length(11)?),
+@@ -145,6 +147,7 @@ fn sparse_formats_follow_the_base_until_explicitly_overridden() -> Result<(), St
+         Some(Error::DifferentFormats)
+     );
+     let invalid = Overrides {
++        composition:Default::default(),
+         leading: Some(length(0)?),
+         ..local
+     };
+diff --git a/crates/door/src/story.rs b/crates/door/src/story.rs
+index 2dd0f8c..8634175 100644
+--- a/crates/door/src/story.rs
++++ b/crates/door/src/story.rs
+@@ -7,15 +7,15 @@ pub use selection::{Placement, Selection, Span};
+ use crate::{Capture, ReadError, Replay, Revision};
+ use std::{num::NonZeroU8, sync::Arc};
+ use verity_document::BaseStyle;
+-/// Native page and docket names for story hosts.
+-/// Used by: drawing callers.
+-pub use verity_document::Identity;
+ /// The same commands and facts used by Document. No conversion through a wire format.
+ /// Used by: native and headless story clients.
+ pub use verity_document::story::{
+-    Action, Attachment, Error as TextError, Overrides, Paragraph, Position, Role,
++    Action, Attachment, Composition, Error as TextError, Ink, Overrides, Paragraph, Position, Role,
+ };
+ use verity_document::story::{Draft, Session};
++/// Native page and docket names for story hosts.
++/// Used by: drawing callers.
++pub use verity_document::{Alignment, Identity};
+ 
+ /// Failed evidence checks or a typed Document refusal.
+ /// Used by: story clients.
+@@ -59,6 +59,7 @@ pub struct Story<'a> {
+     pages: &'a crate::Pages,
+     family: Arc<()>,
+     stamp: Stamp,
++    cache: placement::Cache<'a>,
+     session: Session<'a>,
+ }
+ 
+@@ -91,6 +92,7 @@ impl Capture {
+                 owner,
+                 epoch: Arc::new(()),
+             },
++            cache: Default::default(),
+             session: Session::new(draft),
+         })
+     }
+@@ -209,7 +211,7 @@ pub enum PlaceError {
+     Layout(placement::Error),
+ }
+ 
+-impl Story<'_> {
++impl<'doc> Story<'doc> {
+     /// Place a current story only into ordinary pages of its own docket.
+     /// # Errors
+     /// Check freshness and all page identities before invoking the engine.
+@@ -220,7 +222,7 @@ impl Story<'_> {
+         engine: &impl measure::Engine,
+     ) -> Result<placement::Placed<'a>, PlaceError> {
+         self.validate_plan(expected, plan)?;
+-        plan.place(self.session.current(), engine)
++        plan.place_cached(self.session.current(), engine, &self.cache)
+             .map_err(PlaceError::Layout)
+     }
+ 
+@@ -229,12 +231,12 @@ impl Story<'_> {
+     /// Refuses an expired or foreign proposal, wrong pages or failed composition.
+     pub fn trial_place<'a>(
+         &'a self,
+-        edit: &'a Plan<'_>,
++        edit: &'a Plan<'doc>,
+         plan: &'a placement::Plan<'_>,
+         engine: &impl measure::Engine,
+     ) -> Result<placement::Placed<'a>, PlaceError> {
+         self.validate_plan(&edit.expected, plan)?;
+-        plan.place(edit.proposed().draft, engine)
++        plan.place_cached(edit.draft(), engine, &self.cache)
+             .map_err(PlaceError::Layout)
+     }
+ 
+diff --git a/crates/door/src/story/editing.rs b/crates/door/src/story/editing.rs
+index 33dc1d5..ec9a0f8 100644
+--- a/crates/door/src/story/editing.rs
++++ b/crates/door/src/story/editing.rs
+@@ -10,7 +10,10 @@ pub struct Plan<'a> {
+     review: Review<'a>,
+ }
+ 
+-impl Plan<'_> {
++impl<'a> Plan<'a> {
++    pub(super) fn draft(&self) -> &verity_document::story::Draft<'a> {
++        self.review.proposed()
++    }
+     /// Inspect the exact proposed draft without write access.
+     pub fn proposed(&self) -> View<'_> {
+         View {
+diff --git a/crates/placement/src/lib.rs b/crates/placement/src/lib.rs
+index 6f2442f..6b3fee7 100644
+--- a/crates/placement/src/lib.rs
++++ b/crates/placement/src/lib.rs
+@@ -48,8 +48,10 @@ pub enum Error {
+ /// A checked set of occurrences, in caller-supplied reading order.
+ /// Used by: repeated composition against current and proposed drafts.
+ pub struct Plan<'a> {
++    epoch: std::sync::Arc<()>,
+     frames: Vec<Frame<'a>>,
+     rooms: Vec<Room>,
++    pub(crate) dedicated_first: bool,
+     direction: Direction,
+ }
+ 
+@@ -78,10 +80,18 @@ impl<'a> Plan<'a> {
+         Ok(Self {
+             frames,
+             rooms,
++            dedicated_first: false,
++            epoch: std::sync::Arc::new(()),
+             direction,
+         })
+     }
+ 
++    /// Reserve the first room exclusively for paragraph zero in this prototype.
++    #[must_use]
++    pub fn dedicated_first(mut self, enabled: bool) -> Self {
++        self.dedicated_first = enabled;
++        self
++    }
+     /// Ordered occurrences including empty frames.
+     pub fn frames(&self) -> &[Frame<'a>] {
+         &self.frames
+@@ -97,7 +107,8 @@ impl<'a> Plan<'a> {
+     ) -> Result<Placed<'b>, Error> {
+         let flow = Flow::new(draft, &self.rooms, self.direction)
+             .map_err(Error::Flow)?
+-            .with_clearance(self);
++            .with_clearance(self)
++            .dedicated_first(self.dedicated_first);
+         let answer = flow.compose(engine).map_err(Error::Flow)?;
+         flow.check(&answer.rows, answer.remainder)
+             .map_err(Error::Flow)?;
+@@ -120,6 +131,9 @@ fn checked(f: &Frame<'_>, seen: &mut BTreeSet<NonZeroU64>) -> Result<Room, Error
+ }
+ 
+ impl Clearance for Plan<'_> {
++    fn geometry_token(&self) -> Option<std::sync::Arc<()>> {
++        Some(self.epoch.clone())
++    }
+     fn clear(&self, r: StripRequest) -> Result<Option<Band>, Failure> {
+         let f = self.frames.get(r.room).ok_or(Failure::Rooms)?;
+         let x = f.origin.x;
+@@ -158,6 +172,7 @@ fn widest(runs: &[Run], direction: Direction) -> Result<Option<Run>, Failure> {
+     Ok(result)
+ }
+ 
++pub use verity_text_seam::Cache;
+ mod placed;
+ pub use placed::{Candidate, Caret, Highlight, LineView, Move, Placed};
+ mod columns;
+diff --git a/crates/placement/src/placed.rs b/crates/placement/src/placed.rs
+index 86ec6a7..5f0ff86 100644
+--- a/crates/placement/src/placed.rs
++++ b/crates/placement/src/placed.rs
+@@ -26,7 +26,7 @@ pub struct Caret {
+ pub struct Placed<'a> {
+     draft: &'a verity_document::story::Draft<'a>,
+     plan: &'a Plan<'a>,
+-    rows: Vec<Row>,
++    rows: std::sync::Arc<[Row]>,
+     remainder: Option<Position>,
+     engine: (&'static str, u32),
+ }
+@@ -43,7 +43,7 @@ impl<'a> Placed<'a> {
+         Ok(Self {
+             draft,
+             plan,
+-            rows: answer.rows,
++            rows: answer.rows.into(),
+             remainder: answer.remainder,
+             engine: answer.engine,
+         })
+@@ -260,3 +260,35 @@ fn pick<'a>(
+ 
+ mod view;
+ pub use view::{Highlight, LineView, Move};
++impl Plan<'_> {
++    /// Bind checked composition to this exact plan and requested draft.
++    /// # Errors
++    /// Rejects invalid flow and overwide groups.
++    pub fn place_cached<'a, 'doc>(
++        &'a self,
++        draft: &'a verity_document::story::Draft<'doc>,
++        engine: &impl verity_text_seam::Engine,
++        cache: &super::Cache<'doc>,
++    ) -> Result<Placed<'a>, Error> {
++        let answer = cache
++            .compose(
++                draft,
++                &self.rooms,
++                self.direction,
++                self.dedicated_first,
++                self,
++                engine,
++            )
++            .map_err(Error::Flow)?;
++        if let Some(i) = answer.rows.iter().position(|row| row.run.overrun.is_some()) {
++            return Err(Error::Overrun(i));
++        }
++        Ok(Placed {
++            draft,
++            plan: self,
++            rows: answer.rows,
++            remainder: answer.remainder,
++            engine: answer.engine,
++        })
++    }
++}
+diff --git a/crates/text-seam/src/cache.rs b/crates/text-seam/src/cache.rs
+new file mode 100644
+index 0000000..c9c1f9b
+--- /dev/null
++++ b/crates/text-seam/src/cache.rs
+@@ -0,0 +1,97 @@
++//! One checked answer per editing session. No caller-supplied previous rows.
++use crate::{Clearance, Direction, Engine, Failure, Flow, Room, Row};
++use std::sync::{Arc, Mutex};
++use verity_document::story::{Draft, Position};
++
++/// Shared immutable lines after structural replay.
++#[derive(Clone)]
++pub struct Checked {
++    /// Rows in reading order.
++    pub rows: Arc<[Row]>,
++    /// First position that did not fit.
++    pub remainder: Option<Position>,
++    /// Engine name and version.
++    pub engine: (&'static str, u32),
++}
++
++struct Snapshot<'doc> {
++    draft: Draft<'doc>,
++    rooms: Vec<Room>,
++    direction: Direction,
++    dedicated: bool,
++    geometry: Arc<()>,
++    fonts: Arc<()>,
++    answer: Checked,
++}
++
++/// A bounded composition cache. Dropping a proposal requires no invalidation.
++#[derive(Default)]
++pub struct Cache<'doc>(Mutex<Option<Arc<Snapshot<'doc>>>>);
++
++impl<'doc> Cache<'doc> {
++    /// Compose against the requested source, reusing only compatible immutable inputs.
++    /// # Errors
++    /// Returns the same composition and structural errors as full replay.
++    pub fn compose(
++        &self,
++        draft: &Draft<'doc>,
++        rooms: &[Room],
++        direction: Direction,
++        dedicated: bool,
++        clearance: &dyn Clearance,
++        engine: &impl Engine,
++    ) -> Result<Checked, Failure> {
++        let flow = Flow::new(draft, rooms, direction)?
++            .with_clearance(clearance)
++            .dedicated_first(dedicated);
++        let tokens = clearance.geometry_token().zip(engine.cache_token());
++        // Never hold the lock during shaping or geometry callbacks.
++        let previous = self
++            .0
++            .lock()
++            .unwrap_or_else(std::sync::PoisonError::into_inner)
++            .clone();
++        let compatible = previous.filter(|p| {
++            tokens
++                .as_ref()
++                .is_some_and(|(g, f)| Arc::ptr_eq(g, &p.geometry) && Arc::ptr_eq(f, &p.fonts))
++                && p.answer.engine == engine.identity()
++                && p.direction == direction
++                && p.dedicated == dedicated
++                && p.rooms == rooms
++                && draft.same_styles(&p.draft)
++        });
++        let layout = if let Some(p) = compatible {
++            let old = p.draft.paragraphs();
++            let new = draft.paragraphs();
++            if old.len() == new.len() && old.iter().zip(new).all(|(a, b)| Arc::ptr_eq(a, b)) {
++                return Ok(p.answer.clone());
++            }
++            flow.compose_incremental(engine, &p.draft, &p.answer.rows, p.answer.remainder)?
++        } else {
++            flow.compose(engine)?
++        };
++        flow.check(&layout.rows, layout.remainder)?;
++        let answer = Checked {
++            rows: layout.rows.into(),
++            remainder: layout.remainder,
++            engine: layout.engine,
++        };
++        if let Some((geometry, fonts)) = tokens {
++            let next = Snapshot {
++                draft: draft.clone(),
++                rooms: rooms.to_vec(),
++                direction,
++                dedicated,
++                geometry,
++                fonts,
++                answer: answer.clone(),
++            };
++            *self
++                .0
++                .lock()
++                .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::new(next));
++        }
++        Ok(answer)
++    }
++}
+diff --git a/crates/text-seam/src/cursor.rs b/crates/text-seam/src/cursor.rs
+index cc66450..e34bc22 100644
+--- a/crates/text-seam/src/cursor.rs
++++ b/crates/text-seam/src/cursor.rs
+@@ -5,7 +5,7 @@ use verity_document::story::Position;
+ use verity_numbers::rounding::Cause;
+ 
+ /// The next unfilled strip. A missing previous baseline means room start.
+-#[derive(Default)]
++#[derive(Clone, Copy, Default)]
+ struct Cursor {
+     room: usize,
+     last: Option<Length>,
+@@ -14,9 +14,9 @@ struct Cursor {
+ }
+ 
+ impl Cursor {
+-    fn next(&self, source: &Question<'_>) -> Option<Length> {
++    fn next(&self, source: &Question<'_>, leading: Length) -> Option<Length> {
+         let f = source.formats();
+-        let mut baseline = self.last.unwrap_or(Length::ZERO).plus(f.leading).ok()?;
++        let mut baseline = self.last.unwrap_or(Length::ZERO).plus(leading).ok()?;
+         if let Some(after) = self.after {
+             baseline = baseline.plus(after).ok()?.plus(f.space_before).ok()?;
+         }
+@@ -27,10 +27,27 @@ fn slot(
+     cursor: &mut Cursor,
+     flow: &Flow<'_>,
+     source: &Question<'_>,
+-    byte: usize,
++    pos: Position,
+ ) -> Result<Option<Slot>, Failure> {
++    let Position(index, byte) = pos;
++    if flow.dedicated_first && index > 0 && cursor.room == 0 {
++        cursor.room = 1;
++        cursor.last = None;
++        cursor.after = None;
++    }
+     while let Some(room) = flow.rooms.get(cursor.room) {
+-        let Some(baseline) = cursor.next(source).filter(|&y| y <= room.height) else {
++        if flow.dedicated_first && index == 0 && cursor.room > 0 {
++            return Ok(None);
++        }
++        let leading = if byte > 0
++            && cursor.last.is_some()
++            && let Some(n) = source.paragraph().advance_at(byte)
++        {
++            Length::new(i64::from(n))?
++        } else {
++            source.formats().leading
++        };
++        let Some(baseline) = cursor.next(source, leading).filter(|&y| y <= room.height) else {
+             cursor.room = cursor.room.checked_add(1).ok_or(Failure::Rooms)?;
+             cursor.last = None;
+             cursor.after = None;
+@@ -38,7 +55,7 @@ fn slot(
+         };
+         let request = crate::StripRequest {
+             room: cursor.room,
+-            top: baseline.minus(source.formats().leading)?,
++            top: baseline.minus(leading)?,
+             bottom: baseline,
+             direction: flow.direction,
+             width: room.width,
+@@ -87,6 +104,117 @@ impl Flow<'_> {
+         Ok(layout)
+     }
+ 
++    /// Called only after Cache has established identical geometry, fonts and styles.
++    pub(crate) fn compose_incremental(
++        &self,
++        engine: &impl Engine,
++        prev_draft: &verity_document::story::Draft<'_>,
++        prev_rows: &[Row],
++        prev_remainder: Option<Position>,
++    ) -> Result<Layout<'_>, Failure> {
++        let prev_paras = prev_draft.paragraphs();
++        let new_paras = self.draft.paragraphs();
++        let prev_len = prev_paras.len();
++        let new_len = new_paras.len();
++
++        let mut first_diff = 0_usize;
++        while first_diff < prev_len
++            && first_diff < new_len
++            && std::sync::Arc::ptr_eq(&prev_paras[first_diff], &new_paras[first_diff])
++        {
++            first_diff = first_diff.saturating_add(1);
++        }
++        let mut tail_match = 0_usize;
++        let max_tail = prev_len
++            .saturating_sub(first_diff)
++            .min(new_len.saturating_sub(first_diff));
++        while tail_match < max_tail
++            && std::sync::Arc::ptr_eq(
++                &prev_paras[prev_len - 1 - tail_match],
++                &new_paras[new_len - 1 - tail_match],
++            )
++        {
++            tail_match = tail_match.saturating_add(1);
++        }
++        let new_tail_start = new_len.saturating_sub(tail_match);
++        let prev_tail_start = prev_len.saturating_sub(tail_match);
++
++        // Reuse all placed rows strictly before `first_diff`.
++        let prefix_end = prev_rows.partition_point(|r| r.start.0 < first_diff);
++        let mut layout = Layout {
++            source: self,
++            engine: engine.identity(),
++            rows: Vec::with_capacity(prev_rows.len().saturating_add(4)),
++            remainder: None,
++        };
++        layout.rows.extend_from_slice(&prev_rows[..prefix_end]);
++
++        // If the previous layout already ran out of room strictly before `first_diff`,
++        // only validate `supports` on the newly edited paragraphs in the overset tail.
++        if let Some(rem) = prev_remainder
++            && rem.0 < first_diff
++        {
++            layout.remainder = Some(rem);
++            for i in first_diff..new_tail_start {
++                let source = self.question(i)?;
++                engine.supports(&source, self.direction)?;
++            }
++            return Ok(layout);
++        }
++
++        let mut cursor = Cursor::default();
++        if let Some(last_row) = layout.rows.last() {
++            cursor.room = last_row.slot.room;
++            cursor.last = Some(last_row.slot.baseline);
++            if last_row.run.end == End::Paragraph {
++                let prev_source = self.question(last_row.start.0)?;
++                cursor.after = Some(prev_source.formats().space_after);
++            }
++        }
++
++        for i in first_diff..new_len {
++            if i >= new_tail_start {
++                if layout.remainder.is_some() {
++                    // Remaining unchanged tail paragraphs were already validated in `prev_draft`.
++                    break;
++                }
++                let old_i = prev_tail_start.saturating_add(i.saturating_sub(new_tail_start));
++                let old_row_idx = prev_rows.partition_point(|r| r.start.0 < old_i);
++                if let Some(old_first) = prev_rows.get(old_row_idx)
++                    && old_first.start == Position(old_i, 0)
++                {
++                    let source = self.question(i)?;
++                    let mut probe = cursor;
++                    if slot(&mut probe, self, &source, Position(i, 0))? == Some(old_first.slot) {
++                        // Exact early-cutoff: every trailing row and remainder matches identically.
++                        if new_tail_start == prev_tail_start {
++                            layout.rows.extend_from_slice(&prev_rows[old_row_idx..]);
++                            layout.remainder = prev_remainder;
++                        } else {
++                            let shift = |old_p: usize| -> usize {
++                                new_tail_start.saturating_add(old_p.saturating_sub(prev_tail_start))
++                            };
++                            layout.rows.extend(prev_rows[old_row_idx..].iter().map(|r| {
++                                let mut cloned = r.clone();
++                                cloned.start.0 = shift(cloned.start.0);
++                                cloned
++                            }));
++                            layout.remainder = prev_remainder.map(|p| Position(shift(p.0), p.1));
++                        }
++                        break;
++                    }
++                }
++            }
++            let source = self.question(i)?;
++            engine.supports(&source, self.direction)?;
++            layout.remainder = match layout.remainder {
++                Some(p) => Some(p),
++                None => fill(&mut cursor, &mut layout, engine, (i, &source))?,
++            };
++        }
++        Ok(layout)
++    }
++
+     /// Check source order, progress, spacing, bands, carets and exact remainder without
+     /// asking the engine to compose again. This cannot certify the engine's font metrics.
+     /// # Errors
+@@ -97,7 +225,7 @@ impl Flow<'_> {
+         for row in rows {
+             let Position(i, byte) = current;
+             let source = self.question(i)?;
+-            verify_slot(row, current, slot(&mut cursor, self, &source, byte)?)?;
++            verify_slot(row, current, slot(&mut cursor, self, &source, current)?)?;
+             let end = validate(&source, byte, row.slot, &row.run)?;
+             verify_alignment(&source, row, self.direction)?;
+             cursor.advance(&source, row.slot, row.run.end);
+@@ -110,7 +238,7 @@ impl Flow<'_> {
+             return equal_remainder(None, remainder);
+         }
+         let source = self.question(current.0)?;
+-        if slot(&mut cursor, self, &source, current.1)?.is_some() {
++        if slot(&mut cursor, self, &source, current)?.is_some() {
+             return Err(Failure::Invalid("missing line"));
+         }
+         equal_remainder(Some(current), remainder)
+@@ -131,7 +259,7 @@ fn fill(
+     (i, source): (usize, &Question<'_>),
+ ) -> Result<Option<Position>, Failure> {
+     let mut byte = 0;
+-    while let Some(slot) = slot(cursor, layout.source, source, byte)? {
++    while let Some(slot) = slot(cursor, layout.source, source, Position(i, byte))? {
+         let width = slot.band.right.minus(slot.band.left)?;
+         let run = engine.line(source, byte, width)?;
+         let start = Position(i, byte);
+@@ -143,7 +271,7 @@ fn fill(
+             start,
+             slot,
+             offset,
+-            run,
++            run: std::sync::Arc::new(run),
+         });
+         if end == End::Paragraph {
+             return Ok(None);
+diff --git a/crates/text-seam/src/flow.rs b/crates/text-seam/src/flow.rs
+index be1deed..fc4dc7c 100644
+--- a/crates/text-seam/src/flow.rs
++++ b/crates/text-seam/src/flow.rs
+@@ -20,6 +20,7 @@ pub struct Room {
+ pub struct Flow<'a> {
+     pub(crate) draft: &'a Draft<'a>,
+     pub(crate) rooms: &'a [Room],
++    pub(crate) dedicated_first: bool,
+     pub(crate) direction: Direction,
+     pub(crate) clearance: Option<&'a dyn Clearance>,
+ }
+@@ -113,12 +114,16 @@ pub struct Row {
+     /// Start offset from the physical band left. Centering rounds down once.
+     pub offset: Rounded<Length>,
+     /// Source boundaries and measured advances.
+-    pub run: Run,
++    pub run: std::sync::Arc<Run>,
+ }
+ 
+ /// Engine-specific decisions stay behind this interface.
+ /// Used by: stand-in and alternate line breakers.
+ pub trait Engine {
++    /// Opt in only with a stable token unique to immutable font and engine inputs.
++    fn cache_token(&self) -> Option<std::sync::Arc<()>> {
++        None
++    }
+     /// Fixed name and rules version.
+     fn identity(&self) -> (&'static str, u32);
+     /// Validate the entire paragraph, including content beyond the available rooms.
+@@ -164,6 +169,7 @@ impl<'a> Flow<'a> {
+         Ok(Self {
+             draft,
+             rooms,
++            dedicated_first: false,
+             direction,
+             clearance: None,
+         })
+@@ -174,6 +180,12 @@ impl<'a> Flow<'a> {
+         self.clearance = Some(clearance);
+         self
+     }
++    /// Reserve the first room exclusively for paragraph zero in this prototype.
++    #[must_use]
++    pub fn dedicated_first(mut self, enabled: bool) -> Self {
++        self.dedicated_first = enabled;
++        self
++    }
+     /// Ordered columns used to interpret the local positions.
+     pub fn rooms(&self) -> &[Room] {
+         self.rooms
+@@ -205,6 +217,10 @@ pub struct StripRequest {
+ /// A deterministic geometry source for one layout and its replay.
+ /// Used by: placement without a dependency on any shape representation.
+ pub trait Clearance: std::fmt::Debug {
++    /// Reuse is safe only while the entire geometry is unchanged.
++    fn geometry_token(&self) -> Option<std::sync::Arc<()>> {
++        None
++    }
+     /// Return a clear horizontal interval before indentation, or none to skip this strip.
+     /// # Errors
+     /// Refuse uncertified geometry rather than assuming a clear line.
+diff --git a/crates/text-seam/src/lib.rs b/crates/text-seam/src/lib.rs
+index d68e2bc..1dc0eab 100644
+--- a/crates/text-seam/src/lib.rs
++++ b/crates/text-seam/src/lib.rs
+@@ -119,3 +119,5 @@ pub use flow::{
+     Clearance, End, Engine, Failure, Flow, Layout, Room, Row, Run, Slot, Stop, StripRequest,
+ };
+ mod cursor;
++mod cache;
++pub use cache::{Cache,Checked};
+diff --git a/crates/text-seam/tests/flow/check.rs b/crates/text-seam/tests/flow/check.rs
+index 1a137c4..7aa1451 100644
+--- a/crates/text-seam/tests/flow/check.rs
++++ b/crates/text-seam/tests/flow/check.rs
+@@ -164,9 +164,9 @@ fn reject_forged_coverage_stops_and_geometry() -> Check {
+     let rows = &a.rows;
+     corrupt(&q, rows, |r| r.start = Position(1, 0))?;
+     corrupt(&q, rows, |r| r.slot.baseline = Length::ZERO)?;
+-    corrupt(&q, rows, |r| r.run.end = End::Paragraph)?;
+-    corrupt(&q, rows, |r| r.run.end = End::Space)?;
+-    corrupt(&q, rows, |r| r.run.overrun = Some(Length::ZERO))?;
++    corrupt(&q, rows, |r| std::sync::Arc::make_mut(&mut r.run).end = End::Paragraph)?;
++    corrupt(&q, rows, |r| std::sync::Arc::make_mut(&mut r.run).end = End::Space)?;
++    corrupt(&q, rows, |r| std::sync::Arc::make_mut(&mut r.run).overrun = Some(Length::ZERO))?;
+     let mut wrong = ok(stop(1, 1))?;
+     wrong.advance = ok(length(1)?.scale(
+         ok(Ratio::new(1, 1))?,
+@@ -188,19 +188,21 @@ fn reject_forged_coverage_stops_and_geometry() -> Check {
+         vec![zero, ok(stop(1, -1))?],
+         vec![zero, ok(stop(1, 90))?],
+     ] {
+-        corrupt(&q, rows, |r| r.run.stops = bad)?;
++        corrupt(&q, rows, |r| std::sync::Arc::make_mut(&mut r.run).stops = bad)?;
+     }
+     let mut changed = rows.clone();
+     let first = changed.first_mut().ok_or("missing")?;
+-    first.run.stops = vec![zero, ok(stop(1, 89))?];
++    std::sync::Arc::make_mut(&mut first.run).stops = vec![zero, ok(stop(1, 89))?];
+     ok(q.check(&changed, None))?;
+     let first = changed.first_mut().ok_or("missing")?;
+-    first.run.stops = vec![zero, ok(stop(1, 90))?];
+-    first.run.overrun = Some(length(1)?);
++    let first_run = std::sync::Arc::make_mut(&mut first.run);
++    first_run.stops = vec![zero, ok(stop(1, 90))?];
++    first_run.overrun = Some(length(1)?);
+     ok(q.check(&changed, None))?;
+     let first = changed.first_mut().ok_or("missing")?;
+-    first.run.stops = vec![zero, ok(stop(1, 0))?];
+-    first.run.overrun = None;
++    let first_run = std::sync::Arc::make_mut(&mut first.run);
++    first_run.stops = vec![zero, ok(stop(1, 0))?];
++    first_run.overrun = None;
+     ok(q.check(&changed, None))?;
+     Ok(())
+ }
+@@ -213,16 +215,18 @@ fn a_reported_overrun_cannot_hide_a_second_group() -> Check {
+     let q = ok(Flow::new(&d, &rooms, Direction::LeftToRight))?;
+     let mut a = ok(q.compose(&One))?;
+     let row = a.rows.first_mut().ok_or("line")?;
+-    row.run.end = End::Paragraph;
+-    row.run.stops.push(ok(stop(2, 90))?);
+-    row.run.overrun = Some(length(1)?);
++    let run = std::sync::Arc::make_mut(&mut row.run);
++    run.end = End::Paragraph;
++    run.stops.push(ok(stop(2, 90))?);
++    run.overrun = Some(length(1)?);
+     assert_eq!(
+         q.check(&a.rows, None),
+         Err(Failure::Invalid("multiple groups overrun"))
+     );
+     let row = a.rows.first_mut().ok_or("line")?;
+-    row.run.overrun = None;
+-    *row.run.stops.last_mut().ok_or("stop")? = ok(stop(2, 2))?;
++    let run = std::sync::Arc::make_mut(&mut row.run);
++    run.overrun = None;
++    *run.stops.last_mut().ok_or("stop")? = ok(stop(2, 2))?;
+     ok(q.check(&a.rows, None))?;
+     Ok(())
+ }
+diff --git a/crates/window/examples/page.rs b/crates/window/examples/page.rs
+index 983415e..6f34bf8 100644
+--- a/crates/window/examples/page.rs
++++ b/crates/window/examples/page.rs
+@@ -32,6 +32,8 @@ fn len(n: i64) -> Result<Length, String> {
+ }
+ fn format(size: i64, leading: i64) -> Result<Overrides, String> {
+     Ok(Overrides {
++        composition:Default::default(),
++        alignment: None,
+         size: Some(len(size)?),
+         leading: Some(len(leading)?),
+         start: Some(Length::ZERO),
+@@ -182,3 +184,4 @@ fn bitmap(image: &Image, out: &mut impl Write) -> std::io::Result<()> {
+     }
+     Ok(())
+ }
++
+diff --git a/crates/window/tests/cases.rs b/crates/window/tests/cases.rs
+index 21556ba..86ab949 100644
+--- a/crates/window/tests/cases.rs
++++ b/crates/window/tests/cases.rs
+@@ -49,6 +49,8 @@ fn prepared<'a>(cap: &'a Capture, text: &str) -> Result<verity_door::story::Stor
+     let text = text.replace('|', "");
+     let mut story = ok(cap.story(cap.revision().ok_or("revision")?, id(1)?, &text))?;
+     let format = Overrides {
++        composition:Default::default(),
++        alignment: None,
+         size: Some(len(12)?),
+         leading: Some(len(9)?),
+         start: Some(Length::ZERO),

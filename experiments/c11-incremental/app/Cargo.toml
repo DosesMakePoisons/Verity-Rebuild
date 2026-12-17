@@ -1,0 +1,22 @@
+[package]
+name = "verity-c11"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+verity-record = {path="../core/crates/record"}
+serde = {version="1",features=["derive"]}
+serde_json="1"
+image={version="0.25",default-features=false,features=["png","jpeg","bmp"]}
+base64="0.22"
+winit = {version="=0.30.13", default-features=false, features=["rwh_06"]}
+softbuffer = {version="=0.4.8", default-features=false}
+verity-door = {path="../core/crates/door"}
+verity-window = {path="../core/crates/window"}
+verity-numbers = {path="../core/crates/numbers"}
+rustybuzz = "=0.20.1"
+ab_glyph = "=0.2.32"
+
+[profile.dev]
+debug = 0

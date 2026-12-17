@@ -1,0 +1,227 @@
+//! Magazine rendering, continuity and round trip checks.
+use super::*;
+#[test]
+fn load_issue() -> R<()> {
+    let cap = capture()?;
+    let (mut b, mut e) = Book::load(&cap, None)?;
+    for i in 0..8 {
+        let mut out = vec![0; 640 * 840];
+
+        b.go(&mut e, i)?;
+        {
+            b.paint(
+                &e,
+                View {
+                    paper_size: (640, 840),
+                    size: (640, 840),
+                    offset: (0, 0),
+                    scale: 100,
+                },
+                &mut out,
+                false,
+                false,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn measured_type() -> R<()> {
+    let cap = capture()?;
+    let (mut b, mut e) = Book::load(&cap, None)?;
+    let target = b
+        .doc
+        .stories
+        .iter()
+        .position(|s| s.frames.len() == 2)
+        .unwrap();
+    b.focus(&mut e, 2, target)?;
+    e.select_all()?;
+    e.format(Format::First(48))?;
+    let view = View {
+        scale: 134,
+        size: (858, 1126),
+        offset: (0, 0),
+        paper_size: (640, 840),
+    };
+    for (mode, name) in [
+        (verity_door::story::Alignment::Start, "ragged"),
+        (verity_door::story::Alignment::Justified, "filled"),
+    ] {
+        if name == "ragged" {
+            e.format(Format::Align(mode))?
+        } else {
+            e.justify_story()?
+        }
+        let mut buf = vec![0; 858 * 1126];
+        b.paint(&e, view, &mut buf, false, false)?;
+        let crop: Vec<u8> = buf
+            .chunks(858)
+            .skip(713)
+            .take(311)
+            .flat_map(|row| {
+                row[59..796]
+                    .iter()
+                    .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])
+            })
+            .collect();
+        if let Ok(dir) = std::env::var("TYPE_PROOF") {
+            ok(image::save_buffer(
+                Path::new(&dir).join(format!("{name}.png")),
+                &crop,
+                737,
+                311,
+                image::ColorType::Rgb8,
+            ))?;
+        }
+        e.check_edges(name == "filled")?;
+    }
+    let temp = std::env::temp_dir().join(format!("type-{}.v11", uid()));
+    let mast = b
+        .doc
+        .stories
+        .iter()
+        .position(|t| t.paragraphs[0].text == "Tideline")
+        .unwrap();
+    b.focus(&mut e, 0, mast)?;
+    e.format(Format::Size(148))?;
+    assert_eq!(e.state()?.1.size.unwrap().count(), 148);
+    e.history(false)?;
+    assert_eq!(e.state()?.1.size.unwrap().count(), 149);
+    let n = e.title_size(None)?;
+    println!("Masthead fit {n}");
+    assert!(n >= 149);
+    assert!(e.title_size(Some(n + 1)).is_err());
+    e.history(false)?;
+    assert_eq!(e.state()?.1.size.unwrap().count(), 149);
+    e.history(true)?;
+    assert_eq!(e.state()?.1.size.unwrap().count(), n);
+    b.write(&e, &temp)?;
+    let (mut other, ed) = Book::load(&cap, Some(temp.clone()))?;
+    assert_eq!(b.serialize(&e)?, other.serialize(&ed)?);
+    ok(fs::remove_file(temp))?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod boundary {
+    use super::*;
+    #[test]
+    fn trace() -> R<()> {
+        let cap = capture()?;
+        for cmd in [Command::Backspace, Command::Delete] {
+            let (mut b, mut e) = Book::load(&cap, None)?;
+            let target = b
+                .doc
+                .stories
+                .iter()
+                .position(|s| s.frames.len() == 2)
+                .unwrap();
+            b.focus(&mut e, 2, target)?;
+            for i in 0..2 {
+                e.place_test_caret(i, 0)?;
+                e.tab(false)?;
+            }
+            b.focus(&mut e, 3, target)?;
+            e.trace()?;
+            e.tab(false)?;
+            b.follow(&mut e)?;
+            e.trace()?;
+            e.edit(cmd)?;
+            b.follow(&mut e)?;
+            e.trace()?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn page_four_keys() -> R<()> {
+    let cap = capture()?;
+    let (mut b, mut e) = Book::load(&cap, None)?;
+    let target = b
+        .doc
+        .stories
+        .iter()
+        .position(|s| s.frames.len() == 2)
+        .unwrap();
+    b.focus(&mut e, 2, target)?;
+    let mut a = App {
+        book: Some(b),
+        editor: e,
+        display: None,
+        view: View::portrait((1280, 740)),
+        bar: Bar::default(),
+        mods: ModifiersState::empty(),
+        pointer: None,
+        minimized: false,
+        drag: false,
+        feedback: Feedback::default(),
+        error: None,
+        original: None,
+        smoke: None,
+    };
+    let snapshot = |app: &mut App| app.book.as_mut().unwrap().serialize(&app.editor);
+    let key = |app: &mut App, k| app.press(K::Named(k), None);
+    let on_four = |app: &App| {
+        assert_eq!(app.book.as_ref().unwrap().page, 3);
+        assert_eq!(app.editor.slot_index(), 1);
+    };
+    for i in 0..2 {
+        a.editor.place_test_caret(i, 0)?;
+        key(&mut a, N::Tab)?;
+        assert_eq!(a.editor.state()?.1.first.unwrap().count(), 48);
+    }
+    a.book.as_mut().unwrap().focus(&mut a.editor, 3, target)?;
+    on_four(&a);
+    assert!(a.editor.at_continuation()?);
+    let baseline = snapshot(&mut a)?;
+    let shot = |app: &App, name: &str| -> R<()> {
+        if let Ok(dir) = std::env::var("TYPE_PROOF") {
+            app.preview_screen(&Path::new(&dir).join(name))?;
+        }
+        Ok(())
+    };
+    shot(&a, "initial.png")?;
+    for mods in [ModifiersState::empty(), ModifiersState::SHIFT] {
+        a.mods = mods;
+        key(&mut a, N::Tab)?;
+        on_four(&a);
+        assert_eq!(snapshot(&mut a)?, baseline);
+    }
+    shot(&a, "tab.png")?;
+    for forward in [false, true] {
+        a.mods = ModifiersState::CONTROL;
+        key(&mut a, N::Tab)?;
+        a.mods = ModifiersState::empty();
+        on_four(&a);
+        assert_ne!(snapshot(&mut a)?, baseline);
+        if forward {
+            key(&mut a, N::ArrowLeft)?;
+            key(&mut a, N::Delete)?
+        } else {
+            key(&mut a, N::Backspace)?
+        }
+        on_four(&a);
+        assert!(a.editor.at_continuation()?);
+        assert_eq!(snapshot(&mut a)?, baseline);
+        a.history(false)?;
+        on_four(&a);
+        a.history(true)?;
+        on_four(&a);
+        assert_eq!(snapshot(&mut a)?, baseline);
+    }
+    shot(&a, "restored.png")?;
+    key(&mut a, N::Delete)?;
+    a.editor.trace()?;
+    on_four(&a);
+    a.history(false)?;
+    assert_eq!(snapshot(&mut a)?, baseline);
+    key(&mut a, N::ArrowLeft)?;
+    assert_eq!(a.book.as_ref().unwrap().page, 2);
+    key(&mut a, N::ArrowRight)?;
+    on_four(&a);
+    Ok(())
+}
