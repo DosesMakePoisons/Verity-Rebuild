@@ -6,6 +6,8 @@ mod fields;
 mod insert;
 mod library;
 mod native;
+mod object;
+use object::ObjectAction;
 mod navigation;
 mod overflow;
 mod pages;
@@ -124,7 +126,6 @@ pub struct Book<'a> {
     saved_pages: Vec<Page>,
     disk_hash: [u8; 32],
     file: Option<PathBuf>,
-    pub selected: Option<usize>,
     gesture: Option<((i64, i64), [i64; 4], bool)>,
     art: art::History,
     transform: transform::Session,
@@ -227,7 +228,6 @@ impl<'a> Book<'a> {
             page: first,
             disk_hash: fingerprint(body),
             file,
-            selected: None,
             gesture: None,
             art,
             transform: Default::default(),
@@ -349,7 +349,6 @@ impl<'a> Book<'a> {
         self.transform = Default::default();
         self.browse = None;
         self.page = page;
-        self.selected = None;
         e.mode(mode);
         e.tools.disabled = disabled;
         e.tools.edge = None;
@@ -405,25 +404,19 @@ impl<'a> Book<'a> {
         self.import_photo(data, assets::Photo::new(name))
     }
     fn import_photo(&mut self, data: &[u8], photo: assets::Photo) -> R<()> {
-        let p = &self.doc.pages[self.page];
-        if self.insert_selected() {
-            return Err("Use Edit for a technical insert".into());
-        }
-        if let Some(i) = self.selected
-            && p.objects[i].asset.is_none()
-            && p.shared.contains_key(&p.objects[i].id)
-        {
-            return Err("Detach this shape first".into());
+        let target = self.selected();
+        if let Some(i) = target {
+            self.check_object(i, ObjectAction::Replace)?;
         }
         let (image, info) = decode(data)?;
         let key = uid();
         let objects = &mut self.doc.pages[self.page].objects;
-        if let Some(i) = self.selected {
+        if let Some(i) = target {
             objects[i].photo = photo.replacing(&objects[i].photo);
             objects[i].kind = "Image".into();
             objects[i].asset = Some(key.clone());
         } else {
-            self.selected = Some(objects.len());
+            let i = objects.len();
             objects.push(Object {
                 insert: None,
                 photo,
@@ -434,6 +427,7 @@ impl<'a> Book<'a> {
                 fit: true,
                 color: 0,
             });
+            self.select_art(Some(i));
         }
         self.history_dirty |= self.art.capture(&mut self.doc.pages, self.page);
         self.metadata.insert(key.clone(), info);
@@ -561,7 +555,7 @@ fn dialog(mode: &str) -> R<String> {
         "image" => include_str!("book/assets/read.ps1"),
         "export" => "if($d.ShowDialog($owner) -eq 'OK'){$d.SelectedPath}",
         "remove" => {
-            r#"[Windows.Forms.MessageBox]::Show($owner,'Remove this frame? Text frame removal cannot be undone.','Verity','YesNo','Question','Button2').ToString()"#
+            r#"[Windows.Forms.MessageBox]::Show($owner,'Remove this object?','Verity','YesNo','Question','Button2').ToString()"#
         }
         "close" => {
             r#"[Windows.Forms.MessageBox]::Show($owner,'Save changes to this magazine?','Verity','YesNoCancel','Question').ToString()"#
@@ -659,11 +653,11 @@ impl<'a> Book<'a> {
         }
         let page = &self.doc.pages[self.page];
         let objects = &page.objects;
-        self.selected = objects.iter().rposition(|o| {
+        let picked = objects.iter().rposition(|o| {
             transform::contains(o.rect, transform::angle(page, &o.id, false), point)
         });
         let (x, y) = point;
-        if let Some(i) = self.selected {
+        if let Some(i) = picked {
             let rect = objects[i].rect;
             let [l, t, w, h] = rect;
             self.gesture = Some((
@@ -673,12 +667,12 @@ impl<'a> Book<'a> {
                     && x >= l + w - 16
                     && y >= t + h - 16,
             ));
-            return Ok(true);
         }
-        Ok(false)
+        self.select_art(picked);
+        Ok(picked.is_some())
     }
     fn flat_hit(&mut self, e: &mut Editor<'a>, v: View, pos: (i64, i64)) -> R<bool> {
-        if self.selected.is_none()
+        if self.selected().is_none()
             && (e.hover_frame(v, pos, true).is_some() || e.edge_at(v, pos).is_some())
         {
             return Ok(true);
@@ -696,13 +690,13 @@ impl<'a> Book<'a> {
             return Ok(true);
         }
         if e.frame_at(v, pos, false).is_some() {
-            self.selected = None;
+            self.select_art(None);
             return Ok(true);
         }
         Ok(false)
     }
     pub fn object_input(&mut self, e: &mut Editor, v: View, event: &Event) -> R<bool> {
-        let (Some(i), Some((start, orig, resize))) = (self.selected, self.gesture) else {
+        let (Some(i), Some((start, orig, resize))) = (self.selected(), self.gesture) else {
             return Ok(false);
         };
         let page = &self.doc.pages[self.page];
@@ -760,63 +754,9 @@ impl<'a> Book<'a> {
     }
 }
 impl<'a> App<'a> {
-    pub fn command(&mut self, n: usize) -> R<()> {
-        if matches!(n, 3..=5) {
-            self.activate_center()?;
-        }
-        if matches!(n, 6 | 7 | 16 | 17) {
-            self.reveal_editor();
-        }
-        let Some(b) = &mut self.book else {
-            return Ok(());
-        };
-        let e = &mut self.editor;
-        if matches!(n, 3..=7 | 16 | 17) {
-            b.leave_select();
-        }
-        match n {
-            0 => open_dialog(b, e, &mut self.view)?,
-            1 | 2 => save_dialog(b, e, n == 2, &mut self.bar)?,
-            18 => export_dialog(b, e, &mut self.bar)?,
-            3 => b.add_text(e)?,
-            4 => import_dialog(b)?,
-            5 => color_dialog(b)?,
-            6 => fit_selection(b, &mut self.view),
-            7 => remove_dialog(b, e)?,
-            8..=15 => {
-                b.go(e, n - 8)?;
-                b.center(&mut self.view);
-            }
-            16 | 17 if b.selected.is_some() => return Err("Select text first".into()),
-            16 => {
-                let previous = e.slot_index();
-                e.justify_story()?;
-                self.sync_page(previous)?;
-                self.bar.report = "Knuth-Plass · Justified story".into();
-            }
-            17 => {
-                let size = e.title_size(None)?;
-                self.bar.report = format!("Title fitted at {size}");
-            }
-            _ => {}
-        }
-        if let Some(b) = &mut self.book {
-            b.publish(&self.editor)?;
-        }
-        self.feedback.click = None;
-        self.drag = false;
-        self.refresh("Ctrl+S saves   |   Page Up / Down");
-        Ok(())
-    }
     pub fn history(&mut self, redo: bool) -> R<()> {
-        if self.transforming() {
-            let b = self.book.as_mut().unwrap();
-            b.object_history(&mut self.editor, redo)?;
-            b.selected = None;
-            return Ok(());
-        }
         if let Some(b) = &mut self.book
-            && b.selected.is_some()
+            && (b.transform.enabled || b.single_art().is_some())
         {
             b.object_history(&mut self.editor, redo)
         } else {
@@ -950,6 +890,7 @@ fn paint_page(
 ) -> R<()> {
     v.paper(out)?;
     let page = &book.doc.pages[number];
+    let selected = book.selected();
     use crate::display::{Command, DisplayList, screen_color, srgb};
     let mut list = DisplayList(Vec::new());
     list.fill([0, 0, 640, 840], page.paper);
@@ -985,7 +926,7 @@ fn paint_page(
                 (v, out),
                 &book.images,
                 (
-                    interaction.is_some() && book.selected == index.checked_sub(1),
+                    interaction.is_some() && selected == index.checked_sub(1),
                     transform::angle(page, &page.objects[index - 1].id, false),
                 ),
             )?;
@@ -1034,11 +975,9 @@ fn paint_page(
             interaction,
         ) {
             (Some(item), Some((active, caret))) if live => {
-                item.paint((v, out), active && book.selected.is_none(), caret)
+                item.paint((v, out), active && selected.is_none(), caret)
             }
-            (None, Some((active, caret))) => {
-                e.paint((v, out), active && book.selected.is_none(), caret)
-            }
+            (None, Some((active, caret))) => e.paint((v, out), active && selected.is_none(), caret),
             (Some(item), _) => item.paint_slot(v, out, slot),
             (None, None) => e.paint_slot(v, out, slot),
         };
@@ -1122,76 +1061,22 @@ fn export_dialog(b: &Book, e: &Editor, bar: &mut Bar) -> R<()> {
     }
     Ok(())
 }
-fn import_dialog(b: &mut Book) -> R<()> {
+fn import_dialog(b: &mut Book, target: Option<usize>) -> R<()> {
     let reply = dialog("image")?;
     if !reply.is_empty() {
-        b.import_reply(&reply)?;
+        let old = std::mem::take(&mut b.transform);
+        b.select_art(target);
+        if let Err(error) = b.import_reply(&reply) {
+            b.transform = old;
+            return Err(error);
+        }
     }
     Ok(())
 }
-fn color_dialog(b: &mut Book) -> R<()> {
+fn choose_color(target: &mut u32) -> R<()> {
     let s = dialog("color")?;
-    if s.is_empty() {
-        return Ok(());
-    }
-    let color = ok(s.parse())?;
-    let page = &mut b.doc.pages[b.page];
-    if let Some(i) = b.selected {
-        let obj = &mut page.objects[i];
-        if obj.asset.is_some() {
-            return Err("Use Replace for pictures".into());
-        }
-        obj.color = color
-    } else {
-        page.paper = color
-    }
-    Ok(())
-}
-fn fit_selection(b: &mut Book, view: &mut View) {
-    if let Some(i) = b.selected {
-        let obj = &mut b.doc.pages[b.page].objects[i];
-        obj.fit = !obj.fit;
-    } else {
-        *view = b.fitted(view.size)
-    }
-}
-fn remove_dialog<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
-    let key = b
-        .selected
-        .map(|i| &b.doc.pages[b.page].objects[i].id)
-        .unwrap_or(&b.doc.stories[b.active].id);
-    if b.doc.pages[b.page].shared.contains_key(key) {
-        return Err("Detach in Assets / Library first".into());
-    }
-    if dialog("remove")? != "Yes" {
-        return Ok(());
-    }
-    if let Some(i) = b.selected.take() {
-        let id = b.doc.pages[b.page].objects.remove(i).id;
-        b.doc.pages[b.page]
-            .angles
-            .remove(&transform::key(&id, false));
-        b.live.invalidate();
-        detach(b, &id);
-    } else {
-        let available = b
-            .doc
-            .stories
-            .iter()
-            .enumerate()
-            .find(|(i, s)| *i != b.active && s.frames.iter().any(|f| f.page == b.page))
-            .map(|(i, _)| i)
-            .ok_or("Keep one story on each page")?;
-        if b.doc.stories[b.active].frames.len() != 1 {
-            return Err("Linked story is protected".into());
-        }
-        let old = b.active;
-        b.focus(e, b.page, available)?;
-        b.editors.remove(old);
-        b.doc.stories.remove(old);
-        if old < b.active {
-            b.active -= 1;
-        }
+    if !s.is_empty() {
+        *target = ok(s.parse())?;
     }
     Ok(())
 }

@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName Microsoft.VisualBasic
+
 [Windows.Forms.Application]::EnableVisualStyles()
 $m=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd()))|ConvertFrom-Json
 $f=[Windows.Forms.Form]::new()
@@ -53,11 +53,13 @@ $save=Add-Button 751 493 110 'Apply' {$f.DialogResult='OK'}
 $save.BackColor=[Drawing.Color]::FromArgb(0,111,104)
 $save.ForeColor=[Drawing.Color]::White
 $gridMode=$m.kind -in 'Table','Graph'
+$minWidth=[int]$env:VERITY_MIN_WIDTH
+$maxWidth=[int]$env:VERITY_MAX_WIDTH
 function Set-GridSize($h,$w){
  if($h -gt 500 -or $w -gt 26){throw 'Maximum size is 500 rows by 26 columns'}
  $g.ColumnCount=$w
  $g.RowCount=$h
- for($j=0;$j -lt $w;$j++){$g.Columns[$j].HeaderText=[string][char](65+$j)}
+ for($j=0;$j -lt $w;$j++){$g.Columns[$j].MinimumWidth=$minWidth;$g.Columns[$j].HeaderText=[string][char](65+$j)}
  for($j=0;$j -lt $h;$j++){$g.Rows[$j].HeaderCell.Value=[string]($j+1)}
 }
 function Resize-Grid {
@@ -67,35 +69,58 @@ function Resize-Grid {
  }
  Set-GridSize ([int]$rows.Value) ([int]$cols.Value)
 }
-function Read-GridText($text){
- $reader=[Microsoft.VisualBasic.FileIO.TextFieldParser]::new([IO.StringReader]::new($text))
- $delim=if($text.Contains([char]9)){[string][char]9}else{','}
- $reader.SetDelimiters($delim)
- $reader.HasFieldsEnclosedInQuotes=$true
- $reader.TrimWhiteSpace=$false
+function Read-GridText([string]$text,[string]$delimiter=','){
+ if(!$text.Length){return}
+ # Match one complete field at the current offset, including its separator.
+ # A blank record is data. A final newline terminates the preceding record.
+ $d=[regex]::Escape($delimiter)
+ $field=[regex]::new(('\G(?:"((?:[^"]|"")*)"|([^{0}\r\n]*))({0}|\r\n|\r|\n|\z)' -f $d))
  $lines=[Collections.ArrayList]::new()
+ $line=[Collections.ArrayList]::new()
  $max=0
- while(!$reader.EndOfData){
-  $line=$reader.ReadFields()
+ $pos=0
+ while($true){
+  $match=$field.Match($text,$pos)
+  if(!$match.Success -or (!$match.Groups[1].Success -and $match.Groups[2].Value.StartsWith('"'))){
+   throw ('Malformed quoted field in row '+($lines.Count+1))
+  }
+  $value=if($match.Groups[1].Success){$match.Groups[1].Value.Replace('""','"')}else{$match.Groups[2].Value}
+  if([Text.Encoding]::UTF8.GetByteCount($value) -gt 4096){throw 'Cell exceeds 4096 UTF-8 bytes'}
+  [void]$line.Add($value)
+  if($line.Count -gt 26){throw 'Maximum size is 26 columns'}
+  $pos+=$match.Length
+  if($match.Groups[3].Value -eq $delimiter){continue}
   [void]$lines.Add($line)
-  $max=[Math]::Max($max,$line.Length)
-  if($lines.Count -gt 500 -or $max -gt 26){throw 'Maximum size is 500 rows by 26 columns'}
+  $max=[Math]::Max($max,$line.Count)
+  if($lines.Count -gt 500){throw 'Maximum size is 500 rows'}
+  if($pos -ge $text.Length){break}
+  $line=[Collections.ArrayList]::new()
  }
- $reader.Close()
- if(!$max){return}
- $start=$g.CurrentCell
- $r=$start.RowIndex
- $c=$start.ColumnIndex
+ $r=$g.CurrentCell.RowIndex
+ $c=$g.CurrentCell.ColumnIndex
  Set-GridSize ([Math]::Max($g.RowCount,($r+$lines.Count))) ([Math]::Max($g.ColumnCount,($c+$max)))
  foreach($line in $lines){
-  for($j=0;$j -lt $line.Length;$j++){$g.Rows[$r].Cells[$c+$j].Value=$line[$j]}
+  for($j=0;$j -lt $max;$j++){
+   $g.Rows[$r].Cells[$c+$j].Value=if($j -lt $line.Count){$line[$j]}else{''}
+  }
   $r++
  }
  $rows.Value=$g.RowCount
  $cols.Value=$g.ColumnCount
 }
+function Select-Delimiter([string]$text,[bool]$spreadsheet){
+ if($text.Contains([char]9) -or !$text.Contains(',') -or $spreadsheet){return [string][char]9}
+ $sample=$text.Substring(0,[Math]::Min(100,$text.Length))
+ $choice=[Windows.Forms.MessageBox]::Show($f,("Split at commas? Yes uses CSV. No keeps one column."+[Environment]::NewLine+$sample),'Paste','YesNoCancel','Question','Button2')
+ if($choice -eq 'Yes'){return ','}
+ if($choice -eq 'No'){return [string][char]9}
+}
 function Paste-Cells {
- try{Read-GridText ([Windows.Forms.Clipboard]::GetText())}catch{$status.Text=$_.Exception.Message}
+ try{
+  $text=[Windows.Forms.Clipboard]::GetText()
+  $delimiter=Select-Delimiter $text ([Windows.Forms.Clipboard]::ContainsData('Biff8'))
+  if($delimiter){Read-GridText $text $delimiter}
+ }catch{$status.Text=$_.Exception.Message}
 }
 function Mark-Merges {
  foreach($row in $g.Rows){foreach($cell in $row.Cells){$cell.Style.BackColor=[Drawing.Color]::White}}
@@ -130,14 +155,17 @@ if($gridMode){
   $csv=[Windows.Forms.OpenFileDialog]::new()
   $csv.Filter='Delimited files|*.csv;*.tsv;*.txt'
   if($csv.ShowDialog() -eq 'OK'){
-   try{Read-GridText ([IO.File]::ReadAllText($csv.FileName))}catch{$status.Text=$_.Exception.Message}
+   try{
+    $delimiter=if([IO.Path]::GetExtension($csv.FileName) -eq '.csv'){','}else{[string][char]9}
+    Read-GridText ([IO.File]::ReadAllText($csv.FileName)) $delimiter
+   }catch{$status.Text=$_.Exception.Message}
   }
   $csv.Dispose()
  }
  $null=Add-Button 466 493 120 'Fill down' {
   [void]$g.EndEdit()
   $start=$g.CurrentCell
-  $formula=[string]$start.Value
+  $formula=([string]$start.Value).Trim()
   if(!$formula.StartsWith('=')){$status.Text='Select a formula to fill the column below.';return}
   for($j=$start.RowIndex+1;$j -lt $g.RowCount;$j++){
    $gap=$j-$start.RowIndex
@@ -203,6 +231,7 @@ if($gridMode){
  $null=Add-Button 661 58 85 'Merge' {Merge-Cells}
  $null=Add-Button 753 58 108 'Split all' {$m.merges=@();Mark-Merges}
  $g=Add-Element DataGridView 18 105 844 330 ''
+ $g.Add_ColumnWidthChanged({if($_.Column.Width -gt $maxWidth){$_.Column.Width=$maxWidth}})
  $g.AllowUserToAddRows=$false
  $g.AllowUserToDeleteRows=$false
  $g.BackgroundColor=[Drawing.Color]::White

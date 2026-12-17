@@ -117,7 +117,9 @@ impl Book<'_> {
             self.transform_panel(e, (v, out), x);
             return Ok(());
         }
-        let object = self.selected.map(|i| &self.doc.pages[self.page].objects[i]);
+        let object = self
+            .selected()
+            .map(|i| &self.doc.pages[self.page].objects[i]);
         let t = &self.doc.stories[self.active];
         let f = t
             .frames
@@ -125,13 +127,11 @@ impl Book<'_> {
             .find(|r| r.page == self.page)
             .ok_or("No frame on page")?;
         let [l, top, w, h] = object.map_or(f.rect, |o| o.rect);
-        let image = object.is_some_and(|o| o.asset.is_some());
-        let heading = if image {
-            "Image"
-        } else if object.is_some() {
-            "Shape"
-        } else {
-            "Text frame"
+        let heading = match object {
+            Some(o) if o.picture() => "Image",
+            Some(o) if o.insert.is_some() => o.kind.as_str(),
+            Some(_) => "Shape",
+            None => "Text frame",
         };
         label(e, (v, out), (heading, (x + 20, 33)), (19, true));
         v.rect(out, [x + 18, 47, width - 18, 48], 0xdbe3e6);
@@ -148,10 +148,15 @@ impl Book<'_> {
         let details = description(self, object, t);
         label(e, (v, out), (&details, (x + 20, 155)), (14, false));
         v.rect(out, [x + 18, 178, width - 18, 179], 0xdbe3e6);
-        if image {
-            image_controls(e, (v, out), x, object.is_some_and(|o| o.fit));
-        } else {
-            colour_controls(e, (v, out), x, object)?;
+        match object {
+            Some(o) if o.picture() => image_controls(e, (v, out), x, o.fit),
+            Some(o) if o.insert.is_some() => label(
+                e,
+                (v, out),
+                (ObjectAction::EditInsert.label(), (x + 20, 212)),
+                (16, true),
+            ),
+            _ => colour_controls(e, (v, out), x, object)?,
         }
         if height < 440 {
             return Ok(());
@@ -219,17 +224,15 @@ impl App<'_> {
             return Ok(true);
         }
         if inside(p, (x + 20, 462), 204, 40) {
-            self.execute(workspace::Do::Command(18))?;
+            self.execute(workspace::Do::Export)?;
             return Ok(true);
         }
         if inside(p, (x + 20, 400), 204, 40) {
-            set_paper(b)?;
-        } else if let Some(i) = b.selected
-            && b.doc.pages[b.page].objects[i].asset.is_some()
+            self.execute(workspace::Do::PageColor)?;
+        } else if b.selected_picture().is_some()
             && let Some(n) = (0..2).find(|n| inside(p, (x + 20 + n * 104, 236), 98, 34))
-            && b.doc.pages[b.page].objects[i].fit != (n == 0)
         {
-            self.execute(workspace::Do::Command(6))?;
+            self.execute(workspace::Do::Asset(assets::Action::Fit(n == 0)))?;
             return Ok(true);
         } else if let Some(n) = (0..COLORS.len()).find(|i| inside(p, chip(x, *i), 44, 26)) {
             self.apply_swatch(n)?;
@@ -407,23 +410,16 @@ fn draw_tile(
         (12, on),
     );
 }
-fn set_paper(b: &mut Book) -> R<()> {
-    let s = dialog("color")?;
-    if !s.is_empty() {
-        b.doc.pages[b.page].paper = ok(s.parse())?;
-    }
-    Ok(())
-}
 impl App<'_> {
     fn apply_swatch(&mut self, n: usize) -> R<()> {
         let Some(b) = &mut self.book else {
             return Ok(());
         };
-        if let Some(i) = b.selected
-            && b.doc.pages[b.page].objects[i].asset.is_none()
+        if let Some(i) = b.selected()
+            && b.check_object(i, ObjectAction::Fill).is_ok()
         {
             b.doc.pages[b.page].objects[i].color = COLORS[n];
-        } else if b.selected.is_none() {
+        } else if b.selected().is_none() {
             self.tool(Tool::Set(Format::Color(n as u8)))?;
         }
         Ok(())
@@ -516,12 +512,8 @@ fn icon(v: View, out: &mut [u32], y: i64, m: Mode) {
 }
 impl App<'_> {
     fn rail_click(&mut self, y: i64) -> R<bool> {
-        if let Some((_, cmd)) = insert::TOOLS.get((y - 515).div_euclid(36) as usize) {
+        if let Some((_, cmd)) = insert::TOOLS.get((y - 443).div_euclid(36) as usize) {
             self.execute(*cmd)?;
-            return Ok(true);
-        }
-        if let Some((_, cmd)) = INSERT.get((y - 443).div_euclid(36) as usize) {
-            self.execute(workspace::Do::Command(*cmd))?;
             return Ok(true);
         }
         if let Some(tool) = rail_pick(y) {
@@ -556,14 +548,9 @@ fn rail_pick(y: i64) -> Option<transform::Pick> {
     let i = (y - 321).div_euclid(36) as usize;
     SELECT_TOOLS.get(i).map(|t| t.0)
 }
-const INSERT: [(&str, usize); 2] = [("+ Text", 3), ("+ Image", 4)];
+
 fn selection_tools(e: &Editor, (v, out): (View, &mut [u32]), mode: Option<transform::Pick>) {
-    for (i, name) in INSERT
-        .iter()
-        .map(|(s, _)| s)
-        .chain(insert::TOOLS.iter().map(|(s, _)| s))
-        .enumerate()
-    {
+    for (i, (name, _)) in insert::TOOLS.iter().enumerate() {
         let y = 443 + 36 * i as i64;
         v.rect(out, [4, y, 58, y + 33], 0xc8eee6);
         label(e, (v, out), (name, (8, y + 21)), (12, true));

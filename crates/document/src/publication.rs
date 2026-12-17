@@ -120,7 +120,20 @@ impl Paragraph {
         valid_paragraph(self)
     }
 }
+// Sparse records omit inherited advances and normal glyph heights.
+// Editing also accepts 0 and 100 respectively to clear an override.
+pub(crate) fn valid_advance(text: &str, at: usize, n: u8) -> bool {
+    at < text.len() && text.is_char_boundary(at) && (n == 0 || (8..=96).contains(&n))
+}
+pub(crate) fn valid_height(text: &str, at: usize, n: u8) -> bool {
+    at < text.len() && text.is_char_boundary(at) && (25..=250).contains(&n)
+}
+
 fn valid_paragraph(p: &Paragraph) -> bool {
+    let [composer, alignment, ..] = p.style;
+    if !(0..=2).contains(&composer) || !(-1..=3).contains(&alignment) {
+        return false;
+    }
     let mut start = 0;
     for run in &p.formats {
         if run.end <= start || !p.text.is_char_boundary(run.end) || !run.color.valid() {
@@ -148,10 +161,10 @@ fn valid_paragraph(p: &Paragraph) -> bool {
     start == p.text.len()
         && p.advances
             .iter()
-            .all(|&(at, n)| p.text.is_char_boundary(at) && n != 0)
-        && p.heights.iter().all(|&(at, n)| {
-            at < p.text.len() && p.text.is_char_boundary(at) && (25..=250).contains(&n) && n != 100
-        })
+            .all(|&(at, n)| valid_advance(&p.text, at, n) && n != 0)
+        && p.heights
+            .iter()
+            .all(|&(at, n)| valid_height(&p.text, at, n) && n != 100)
         && p.heights.is_sorted_by(|a, b| a.0 < b.0)
         && p.advances.is_sorted_by(|a, b| a.0 < b.0)
         && !p.text.chars().any(|c| c.is_control() && c != '\t')

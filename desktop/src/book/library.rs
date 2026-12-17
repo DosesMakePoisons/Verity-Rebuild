@@ -292,8 +292,9 @@ impl<'a> Book<'a> {
             p.angles.insert(transform::key(&o.id, false), rotation);
         }
         p.shared.insert(o.id.clone(), l);
-        self.selected = Some(p.objects.len());
+        let i = p.objects.len();
         p.objects.push(o);
+        self.select_art(Some(i));
         Ok(())
     }
 }
@@ -490,7 +491,7 @@ Add-Type -AssemblyName Microsoft.VisualBasic
         Ok(())
     }
     pub(crate) fn content_copy(&self) -> bool {
-        self.selected.is_none() && self.shared_link(self.active).is_some_and(|v| !v.style)
+        self.selected().is_none() && self.shared_link(self.active).is_some_and(|v| !v.style)
     }
     pub(super) fn check_local_text(&self) -> R<()> {
         let t = &self.doc.stories[self.active];

@@ -21,8 +21,11 @@ pub(super) fn resolve(data: &[Vec<String>]) -> R<Vec<Vec<String>>> {
     }
     Ok(out)
 }
+fn expression(raw: &str) -> Option<&str> {
+    raw.trim().strip_prefix('=')
+}
 fn resolve_cell(sheet: &mut Sheet, (i, j): Cell, s: &mut String) -> R<()> {
-    if s.starts_with('=') {
+    if expression(s).is_some() {
         *s = sheet
             .cell((i, j))
             .map_err(|msg| format!("{}{} / {msg}", (b'A' + j as u8) as char, i + 1))?
@@ -46,7 +49,7 @@ impl Sheet<'_> {
             .ok_or("Cell outside table")?
             .trim();
         self.visiting.push(id);
-        let result = if let Some(s) = raw.strip_prefix('=') {
+        let result = if let Some(s) = expression(raw) {
             evaluate(self, s)?
         } else if raw.is_empty() {
             D::ZERO

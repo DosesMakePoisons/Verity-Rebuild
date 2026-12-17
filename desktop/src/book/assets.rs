@@ -204,11 +204,11 @@ impl App<'_> {
         if let Action::Jump(n, i) = cmd {
             self.visit(n)?;
             let b = self.book.as_mut().unwrap();
-            b.selected = Some(i);
+            b.select_art(Some(i));
             b.docks.top_assets();
             return Ok(());
         }
-        if matches!(cmd, Action::Reuse(..)) {
+        if matches!(cmd, Action::Reuse(..) | Action::Place) {
             self.activate_center()?;
         } else {
             self.reveal_editor();
@@ -220,22 +220,24 @@ impl App<'_> {
             copy.rect = [110, 260, 420, 320];
             b.leave_select();
             let objects = &mut b.doc.pages[b.page].objects;
-            b.selected = Some(objects.len());
+            let i = objects.len();
             objects.push(copy);
+            b.select_art(Some(i));
             b.docks.top_assets();
             return b.publish(&self.editor);
         }
         if matches!(cmd, Action::Place) {
-            b.leave_select();
-            b.selected = None;
-            return self.command(4);
+            import_dialog(b, None)?;
+            return b.publish(&self.editor);
         }
         let i = b.selected_picture().ok_or("Select one image in Assets")?;
+        if matches!(cmd, Action::Replace) {
+            return self.object_action(ObjectAction::Replace);
+        }
         b.leave_select();
-        b.selected = Some(i);
+        b.select_art(Some(i));
         let obj = &mut b.doc.pages[b.page].objects[i];
         match cmd {
-            Action::Replace => return self.command(4),
             Action::Fit(fit) => obj.fit = fit,
             Action::Caption(c) => obj.photo.caption = c,
             Action::Metadata => edit_metadata(&mut obj.photo)?,

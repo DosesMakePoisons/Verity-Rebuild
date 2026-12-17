@@ -94,7 +94,7 @@ impl Draft<'_> {
     }
     fn line_height(&mut self, i: usize, byte: usize, n: u8) -> Result<(), Error> {
         let p = Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
-        if !p.text.is_char_boundary(byte) || !(25..=250).contains(&n) {
+        if !crate::publication::valid_height(&p.text, byte, n) {
             return Err(Error::Boundary);
         }
         *p.heights.get_mut(byte).ok_or(Error::Boundary)? = n;
@@ -102,7 +102,7 @@ impl Draft<'_> {
     }
     fn line_advance(&mut self, i: usize, byte: usize, n: u8) -> Result<(), Error> {
         let p = Arc::make_mut(self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?);
-        if !p.text.is_char_boundary(byte) || !(n == 0 || (8..=96).contains(&n)) {
+        if !crate::publication::valid_advance(&p.text, byte, n) {
             return Err(Error::Boundary);
         }
         *p.advances.get_mut(byte).ok_or(Error::Boundary)? = n;

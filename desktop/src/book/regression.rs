@@ -685,7 +685,7 @@ fn publishing_panels_route_clicks_and_keep_selection() -> R<()> {
         .iter()
         .position(|o| o.asset.is_some())
         .ok_or("Cover photo")?;
-    b.selected = Some(i);
+    b.select_art(Some(i));
     let fit = b.doc.pages[0].objects[i].fit;
     click(&mut a, if fit { 1180 } else { 1070 }, 250)?;
     assert_ne!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit, fit);
@@ -832,7 +832,7 @@ fn durable_artwork_and_bounded_reads() -> R<()> {
     let replaced = b.doc.pages[0].clone();
     b.write(&e, &file)?;
     let previous = ok(fs::read(&file))?;
-    let i = b.selected.unwrap();
+    let i = b.selected().unwrap();
     b.doc.pages[0].objects[i].fit = false;
     b.write(&e, &file)?;
     let fitted = b.doc.pages[0].clone();
@@ -1028,14 +1028,14 @@ fn studio_compact_navigation_and_zoom() -> R<()> {
 fn studio_picture_controls_return_to_text() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
-    a.command(8)?;
+    a.visit(0)?;
     let book = a.book.as_mut().unwrap();
     let i = book.doc.pages[0]
         .objects
         .iter()
         .position(|o| o.asset.is_some())
         .ok_or("Cover photo")?;
-    book.selected = Some(i);
+    book.select_art(Some(i));
     let old = book.doc.pages[0].objects[i].fit;
     workspace_pixels(&a)?;
     studio_press(&mut a, 405, 112)?;
@@ -1045,7 +1045,7 @@ fn studio_picture_controls_return_to_text() -> R<()> {
     studio_press(&mut a, 178, 112)?;
     assert!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit != old);
     studio_press(&mut a, 634, 112)?;
-    assert!(a.book.as_ref().unwrap().selected.is_none());
+    assert!(a.book.as_ref().unwrap().selected().is_none());
     Ok(())
 }
 
@@ -1302,7 +1302,7 @@ fn studio_transform_inspector_tab_and_multi_refusal() -> R<()> {
 fn studio_transform_quarter_turn_image_at_left_edge() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
-    a.command(11)?;
+    a.visit(3)?;
     a.enter_select();
     pick(&mut a, 200, 560, false)?;
     number(&mut a, 1, "300")?;
@@ -1393,7 +1393,7 @@ fn studio_fix_marquee_menu_and_rotate() -> R<()> {
 fn studio_fix_cover_background_cancel_and_reverse_drag() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
-    a.command(8)?;
+    a.visit(0)?;
     studio_press(&mut a, 30, 494)?;
     start_box(&mut a, (610, 832), (36, 666))?;
     hold(&mut a, false)?;
@@ -1742,7 +1742,7 @@ fn continuous_scroll_extremes_and_zoom() -> R<()> {
 fn continuous_scroll_sweep() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
-    a.command(8)?;
+    a.visit(0)?;
     move_pointer(&mut a, (640, 360))?;
     let pitch = a.view.sheet_height() + 36;
     let first = workspace_pixels(&a)?;
@@ -2025,7 +2025,7 @@ fn facing_spreads_zoom_pan_resize_and_docks() -> R<()> {
     a.canvas_resize((1090, 432));
     assert!(workspace_pixels(&a)?.len() > 1000);
     a.canvas_resize((1280, 740));
-    a.command(9)?;
+    a.visit(1)?;
     assert_eq!(a.view.screen(640, 0).0, 640);
     let before = full_page(&a, 1)?;
     let p = a.view.screen(110, 115);
@@ -2146,7 +2146,7 @@ fn author_fields_roundtrip() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let dir = transform_dir()?;
-    a.command(13)?;
+    a.visit(5)?;
     a.jump_heading(37)?;
     studio_press(&mut a, 602, 882)?;
     a.capture_screen(&dir.join("fields.png"), a.view)?;
@@ -2156,8 +2156,8 @@ fn author_fields_roundtrip() -> R<()> {
     shortcut(&mut a, "z")?;
     assert!(a.book.as_ref().unwrap().doc.pages[5].fields.is_empty());
     shortcut(&mut a, "y")?;
-    a.command(15)?;
-    a.command(3)?;
+    a.visit(7)?;
+    a.execute(workspace::Do::AddText)?;
     a.tool(Tool::Set(Format::Color(11)))?;
     let toc = a.book.as_ref().unwrap().active;
     field_menu(&mut a, "contents")?;
@@ -2320,8 +2320,8 @@ fn threads_contents_continues_and_refills() -> R<()> {
     a.jump_heading(10)?;
     field_menu(&mut a, "start flowing")?;
     assert_eq!(a.book.as_ref().unwrap().total(), 9);
-    a.command(11)?;
-    a.command(3)?;
+    a.visit(3)?;
+    a.execute(workspace::Do::AddText)?;
     let next = a.book.as_ref().unwrap().active;
     field_menu(&mut a, "continue contents")?;
     assert_eq!(a.book.as_ref().unwrap().total(), 8);
@@ -2426,8 +2426,8 @@ fn threads_compact_workspace_and_blank_continuation() -> R<()> {
     a.capture_screen(&dir.join("compact.png"), a.view)?;
     a.jump_heading(23)?;
     a.assign(fields::Action::Start(3))?;
-    a.command(11)?;
-    a.command(3)?;
+    a.visit(3)?;
+    a.execute(workspace::Do::AddText)?;
     let next = a.book.as_ref().unwrap().active;
     a.assign(fields::Action::Continue(23))?;
     let b = a.book.as_ref().unwrap();
@@ -2545,7 +2545,7 @@ fn overflow_multiple_generated_frames_preserve_order() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     for i in 0..36 {
-        a.command(3)?;
+        a.execute(workspace::Do::AddText)?;
         type_in(&mut a, &format!("Section {i:02}"))?;
         a.assign(fields::Action::Heading(2))?;
     }
@@ -2631,19 +2631,19 @@ fn front_two_digit_links() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     a.visit(7)?;
-    a.command(3)?;
+    a.execute(workspace::Do::AddText)?;
     type_in(&mut a, "Final section")?;
     let d = Dest(a.book.as_ref().unwrap().active, None);
     a.assign(fields::Action::Heading(2))?;
     a.visit(2)?;
-    a.command(3)?;
+    a.execute(workspace::Do::AddText)?;
     type_in(&mut a, "Read ")?;
     a.insert_link(d)?;
     type_in(&mut a, " then ")?;
     a.insert_link(d)?;
     let i = a.book.as_ref().unwrap().active;
     for j in 0..36 {
-        a.command(3)?;
+        a.execute(workspace::Do::AddText)?;
         type_in(&mut a, &format!("Section {j}"))?;
         a.assign(fields::Action::Heading(2))?;
     }
@@ -2949,7 +2949,7 @@ fn assets_dock_jump_reuse_fit_caption() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.placements().len(), 7);
     assert_eq!(b.page, 2);
-    assert_eq!(b.selected, Some(1));
+    assert_eq!(b.selected(), Some(1));
     let orig = b.doc.pages[2].clone();
     let before = workspace_pixels(&a)?;
     dock_drag(&mut a, (133, 301), (133, 301))?;
@@ -2962,7 +2962,7 @@ fn assets_dock_jump_reuse_fit_caption() -> R<()> {
     dock_drag(&mut a, (253, 383), (253, 383))?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.placements().len(), 8);
-    let new = &b.doc.pages[2].objects[b.selected.unwrap()];
+    let new = &b.doc.pages[2].objects[b.selected().unwrap()];
     assert_eq!(new.asset, b.doc.pages[0].objects[0].asset);
     assert_ne!(new.id, b.doc.pages[0].objects[0].id);
     shortcut(&mut a, "z")?;
@@ -3151,11 +3151,11 @@ fn library_type_and_style() -> R<()> {
     for style in [false, true] {
         let mut a = issue(&cap)?;
         let path = transform_dir()?.join("type.v11");
-        a.command(3)?;
+        a.execute(workspace::Do::AddText)?;
         type_in(&mut a, "Source")?;
         a.library_action(Create(style))?;
         a.visit(4)?;
-        a.command(3)?;
+        a.execute(workspace::Do::AddText)?;
         type_in(&mut a, "Local")?;
         let i = a.book.as_ref().unwrap().active;
         a.library_action(Bind(0))?;
@@ -3263,6 +3263,16 @@ fn insert_table_pages_and_history() -> R<()> {
     assert_eq!(b.total(), original + count - 1);
     let old = b.doc.pages[n].clone();
     b.write(&a.editor, &path)?;
+    let assets = b.doc.assets.len();
+    let start = std::time::Instant::now();
+    b.install(&a.editor, m.clone(), id.clone())?;
+    println!(
+        "unchanged apply {:?}, added assets {}",
+        start.elapsed(),
+        b.doc.assets.len() - assets
+    );
+    assert_eq!(b.doc.assets.len(), assets);
+    assert!(!b.dirty);
     a.enter_select();
     a.capture_screen(&dir.join("table.png"), a.view)?;
     let b = a.book.as_mut().unwrap();
@@ -3289,7 +3299,7 @@ fn insert_table_pages_and_history() -> R<()> {
 fn insert_slash_and_literal() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
-    a.command(3)?;
+    a.execute(workspace::Do::AddText)?;
     type_in(&mut a, "1/2 https://verity.test ")?;
     type_in(&mut a, "/")?;
     assert!(a.book.as_ref().unwrap().docks.palette.is_some());
@@ -3319,13 +3329,13 @@ fn insert_shortcuts_and_print() -> R<()> {
         ("b", "Callout"),
     ] {
         assert!(
-            matches!(a.insert_key_action(&K::Character(k.into()),None),Some(Do::Insert(name)) if name==kind)
+            matches!(a.insert_key_action(&K::Character(k.into()),None),Some(Do::Insert(name)) if name.name()==kind)
         )
     }
     a.mods = ModifiersState::ALT;
     assert!(matches!(
         a.insert_key_action(&K::Character("m".into()), None),
-        Some(Do::Insert("Equation"))
+        Some(Do::Insert(insert::Kind::Equation))
     ));
     a.mods = ModifiersState::empty();
     let path = transform_dir()?.join("print.v11");
@@ -3345,3 +3355,5 @@ fn insert_shortcuts_and_print() -> R<()> {
     assert!(asset_render(&b, &e)? == after);
     Ok(())
 }
+
+mod object_actions;

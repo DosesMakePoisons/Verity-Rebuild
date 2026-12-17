@@ -402,7 +402,6 @@ impl<'a> App<'a> {
     fn set_mode(&mut self, m: Mode) {
         if let Some(b) = &mut self.book {
             b.leave_select();
-            b.selected = None;
         }
         self.editor.mode(m);
         if m != Mode::Text {
@@ -468,7 +467,7 @@ impl<'a> App<'a> {
             return Ok(());
         }
         if let Some(b) = &mut self.book
-            && b.selected.is_none()
+            && b.selected().is_none()
             && self.editor.active_frame().is_none()
         {
             let previous_page = b.page;
@@ -483,11 +482,8 @@ impl<'a> App<'a> {
         }
         self.bar.menu = None;
         if let Some(book) = self.book.as_ref() {
-            let selected = self.book.as_ref().is_some_and(|b| b.selected.is_some());
-            let save = 1 + usize::from(self.mods.shift_key());
+            let selected = book.selected().is_some();
             match key.as_ref() {
-                K::Character("s" | "S") if self.mods.control_key() => return self.command(save),
-                K::Character("o" | "O") if self.mods.control_key() => return self.command(0),
                 K::Named(N::PageUp) => return self.visit(book.step_page(false)),
                 K::Named(N::PageDown) => return self.visit(book.step_page(true)),
                 K::Named(N::Escape) => self.set_mode(Mode::Text),
@@ -1307,7 +1303,7 @@ impl App<'_> {
         );
         let tool = self.bar.click(&self.editor, self.view, raw)?;
         if let Some(b) = &mut self.book
-            && b.selected.is_some()
+            && b.selected().is_some()
             && matches!(tool, Tool::Set(_) | Tool::Input(_))
         {
             return Err("Select a text frame first".into());

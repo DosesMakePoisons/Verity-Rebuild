@@ -200,20 +200,18 @@ impl App<'_> {
         let Some(b) = self.book.as_mut() else {
             return;
         };
-        let id = b
-            .selected
-            .take()
-            .map(|i| key(&b.doc.pages[b.page].objects[i].id, false))
-            .or_else(|| {
-                b.doc.stories[b.active]
-                    .frames
-                    .iter()
-                    .find(|f| f.page == b.page)
-                    .map(|f| key(&f.id, true))
-            });
+        let mut ids = std::mem::take(&mut b.transform.ids);
+        if ids.is_empty()
+            && let Some(f) = b.doc.stories[b.active]
+                .frames
+                .iter()
+                .find(|f| f.page == b.page)
+        {
+            ids.push(Target::Frame(f.id.clone()));
+        }
         b.transform = Session {
             enabled: true,
-            ids: id.into_iter().collect(),
+            ids,
             ..Session::default()
         };
         self.editor.mode(Mode::Text);
@@ -417,7 +415,7 @@ impl Book<'_> {
         );
         label(e, (v, out), ("Selection", x + 18, 177), true);
         for (i, it) in items.iter().take(7).enumerate() {
-            let kind = ["Art", "Text"][usize::from(it.text)];
+            let kind = ["Art", "Text"][usize::from(it.key.text())];
             let s = format!(
                 "{}    {} x {}    {:.1} deg",
                 kind,

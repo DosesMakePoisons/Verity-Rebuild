@@ -113,11 +113,14 @@ impl<'a> Book<'a> {
             move_anchors(self, e, from, to)?;
         }
         restore_links(self, &step, redo);
-        self.selected = to
+        let changed = to
             .objects
             .iter()
             .position(|obj| !from.objects.contains(obj));
         self.doc.pages[page].clone_from(to);
+        if !select {
+            self.select_art(changed);
+        }
         self.art.observed[page].clone_from(to);
         for (slot, target) in peers {
             self.doc.pages[slot].clone_from(target);

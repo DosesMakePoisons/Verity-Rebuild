@@ -57,7 +57,7 @@ impl App<'_> {
             assert_eq!(after.serialize(&other)?, b.serialize(e)?);
             assert!(Book::load(b.cap, Some(folder.join("issue.v11.bak"))).is_ok());
         }
-        self.command(8)?;
+        self.visit(0)?;
         self.preview_screen(&folder.join("window.png"))?;
         if std::env::args().any(|s| s == "--exercise") {
             self.exercise(folder)?;
@@ -154,7 +154,7 @@ impl App<'_> {
         assert_eq!(scaled, self.book.as_mut().unwrap().serialize(&self.editor)?);
         self.preview_screen(&dir.join("scaled.png"))?;
         self.mods = ModifiersState::empty();
-        self.command(10)?;
+        self.visit(2)?;
         let target = self
             .book
             .as_ref()
@@ -217,14 +217,14 @@ impl App<'_> {
         self.editor.history(true)?;
         self.editor.mode(Mode::Text);
         self.preview_screen(&dir.join("editing.png"))?;
-        self.command(11)?;
+        self.visit(3)?;
         drag(self, 404, 482, 404, 482)?;
         assert_eq!(self.book.as_ref().unwrap().active, target);
         assert_eq!(self.editor.slot_index(), 1);
         self.editor.format(Format::Flag(2))?;
         self.editor.edit(Command::Text("new "))?;
-        self.command(9)?;
-        self.command(3)?;
+        self.visit(1)?;
+        self.execute(workspace::Do::AddText)?;
         self.press(K::Character("M".into()), Some("Magazine test"))?;
         self.editor.select_all()?;
         self.editor.format(Format::Color(14))?;
@@ -237,7 +237,7 @@ impl App<'_> {
         assert_ne!(shifted, snapshot(self)?);
         self.history(true)?;
         assert_eq!(shifted, snapshot(self)?);
-        self.command(10)?;
+        self.visit(2)?;
         let caption = |a: &App| -> i64 {
             let b = a.book.as_ref().unwrap();
             let i = b

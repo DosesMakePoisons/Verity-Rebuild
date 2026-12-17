@@ -22,7 +22,7 @@ pub(super) struct Session {
     marquee: Option<marquee::BoxDrag>,
     dialog: bool,
     menu: Option<context::Menu>,
-    ids: Vec<String>,
+    ids: Vec<Target>,
     field: Option<(usize, String, bool)>,
     pub(super) drag: Option<Drag>,
 }
@@ -36,10 +36,29 @@ pub(super) struct Drag {
 }
 #[derive(Clone, PartialEq)]
 struct Item {
-    key: String,
+    key: Target,
     rect: Rect,
     angle: i32,
-    text: bool,
+}
+#[derive(Clone, PartialEq, Eq)]
+enum Target {
+    Object(String),
+    Frame(String),
+}
+impl Target {
+    fn text(&self) -> bool {
+        matches!(self, Self::Frame(_))
+    }
+    fn angle_key(&self) -> String {
+        match self {
+            Self::Object(id) => key(id, false),
+            Self::Frame(id) => key(id, true),
+        }
+    }
+    fn object_index(&self, page: &Page) -> Option<usize> {
+        let Self::Object(id) = self else { return None };
+        page.objects.iter().position(|o| o.id == *id)
+    }
 }
 pub(super) fn key(id: &str, text: bool) -> String {
     format!("{}{}", if text { "t/" } else { "a/" }, id)
@@ -162,7 +181,7 @@ fn candidate(input: &[Item], op: Edit) -> R<Vec<Item>> {
     };
     for it in &mut next {
         transform(it, group, op, input.len() == 1);
-        valid_item(it.rect, it.text, it.angle)?;
+        valid_item(it.rect, it.key.text(), it.angle)?;
     }
     Ok(next)
 }
@@ -201,12 +220,11 @@ fn transform(it: &mut Item, g: Rect, op: Edit, single: bool) {
 impl Book<'_> {
     fn items(&self) -> Vec<Item> {
         let p = &self.doc.pages[self.page];
-        let pictures = p.objects.iter().map(|o| Item {
-            key: key(&o.id, false),
+        let artwork = |o: &Object| Item {
+            key: Target::Object(o.id.clone()),
             angle: angle(p, &o.id, false),
             rect: o.rect,
-            text: false,
-        });
+        };
         let frames = self
             .doc
             .stories
@@ -214,49 +232,58 @@ impl Book<'_> {
             .flat_map(|t| &t.frames)
             .filter(|f| f.page == self.page)
             .map(|f| Item {
-                key: key(&f.id, true),
+                key: Target::Frame(f.id.clone()),
                 angle: angle(p, &f.id, true),
                 rect: f.rect,
-                text: true,
             });
-        let mut items: Vec<_> = pictures.chain(frames).collect();
-        let inserts = p
-            .objects
+        // Match paint order. Inserts are drawn over the text.
+        p.objects
             .iter()
-            .filter(|o| o.insert.is_some())
-            .map(|o| key(&o.id, false))
-            .collect::<Vec<_>>();
-        if !inserts.is_empty() {
-            items.sort_by_key(|it| inserts.contains(&it.key))
+            .filter(|o| o.insert.is_none())
+            .map(artwork)
+            .chain(frames)
+            .chain(p.objects.iter().filter(|o| o.insert.is_some()).map(artwork))
+            .collect()
+    }
+    // Direct manipulation draws its own handles. Select mode uses the overlay.
+    pub(crate) fn selected(&self) -> Option<usize> {
+        if self.transform.enabled {
+            None
+        } else {
+            self.single_art()
         }
-        items
+    }
+    pub(super) fn select_art(&mut self, index: Option<usize>) {
+        self.transform.ids = index
+            .map(|i| Target::Object(self.doc.pages[self.page].objects[i].id.clone()))
+            .into_iter()
+            .collect();
     }
     pub(super) fn selected_picture(&self) -> Option<usize> {
         self.single_art()
             .filter(|&i| self.doc.pages[self.page].objects[i].picture())
     }
+    pub(super) fn clear_object_selection(&mut self) {
+        self.transform.ids.clear();
+        self.transform.field = None;
+    }
     pub(super) fn single_art(&self) -> Option<usize> {
-        let objects = &self.doc.pages[self.page].objects;
-        if !self.transform.enabled {
-            return self.selected;
-        }
-        let [id] = self.transform.ids.as_slice() else {
+        let [target] = self.transform.ids.as_slice() else {
             return None;
         };
-        objects.iter().position(|o| key(&o.id, false) == *id)
+        target.object_index(&self.doc.pages[self.page])
     }
     pub(super) fn single_text(&self) -> Option<usize> {
         if !self.transform.enabled {
-            return self.selected.is_none().then_some(self.active);
+            return self.selected().is_none().then_some(self.active);
         }
-        let [id] = self.transform.ids.as_slice() else {
+        let [Target::Frame(frame)] = self.transform.ids.as_slice() else {
             return None;
         };
-        let frame = id.strip_prefix("t/")?;
         self.doc.stories.iter().position(|t| {
             t.frames
                 .iter()
-                .any(|f| f.id == frame && f.page == self.page)
+                .any(|f| &f.id == frame && f.page == self.page)
         })
     }
     fn picked(&self) -> Vec<Item> {
@@ -310,7 +337,7 @@ fn frame_changes(book: &Book, items: &[Item], page: &Page) -> R<Vec<Change>> {
     {
         let rect = items
             .iter()
-            .find(|it| it.key == key(&f.id, true))
+            .find(|it| matches!(&it.key,Target::Frame(id) if id==&f.id))
             .map_or_else(
                 || anchored(f, &book.doc.pages[book.page], page),
                 |it| it.rect,
@@ -370,15 +397,18 @@ fn prepare(
 fn updated_page(old: &Page, items: &[Item]) -> R<Page> {
     let mut page = old.clone();
     for it in items.iter() {
-        valid_item(it.rect, it.text, it.angle)?;
+        valid_item(it.rect, it.key.text(), it.angle)?;
         if it.angle == 0 {
-            page.angles.remove(&it.key);
+            page.angles.remove(&it.key.angle_key());
         } else {
-            page.angles.insert(it.key.clone(), it.angle);
+            page.angles.insert(it.key.angle_key(), it.angle);
         }
     }
     for o in &mut page.objects {
-        if let Some(it) = items.iter().find(|it| it.key == key(&o.id, false)) {
+        if let Some(it) = items
+            .iter()
+            .find(|it| matches!(&it.key,Target::Object(id) if id==&o.id))
+        {
             o.rect = it.rect;
         }
     }
@@ -403,7 +433,7 @@ impl Book<'_> {
             .iter()
             .find(|f| f.page == self.page)?;
         let a = angle(&self.doc.pages[self.page], &f.id, true);
-        (a != 0 && self.selected.is_none()).then_some((f.rect, a))
+        (a != 0 && self.selected().is_none()).then_some((f.rect, a))
     }
     pub(crate) fn guide_point(&self, v: View, p: Pt, inverse: bool) -> Pt {
         let Some(([x, y, w, h], a)) = self.rotated_frame() else {
@@ -423,10 +453,9 @@ impl Book<'_> {
 #[test]
 fn studio_transform_six_alignment_targets_and_rotated_edges() -> R<()> {
     let sample = |rect, angle| Item {
-        key: String::new(),
+        key: Target::Object(String::new()),
         rect,
         angle,
-        text: false,
     };
     let pair = [
         sample([75, 180, 130, 90], 900),

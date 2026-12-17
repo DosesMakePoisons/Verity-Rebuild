@@ -1,8 +1,13 @@
 //! Editable, publication-local technical blocks with retained print previews.
 use super::*;
+mod commands;
+mod dialog;
 mod formula;
 mod typeset;
-use workspace::Do;
+const MIN_WIDTH: u32 = 20;
+const MAX_WIDTH: u32 = 2000;
+
+pub(super) use commands::{Kind, TOOLS, commands, shortcut};
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub(super) struct Part {
     group: String,
@@ -85,7 +90,6 @@ impl Model {
         let h = self.rows.len();
         if !(1..=26).contains(&w)
             || !(1..=500).contains(&h)
-            || self.widths.iter().any(|v| !(20..=2000).contains(v))
             || self
                 .rows
                 .iter()
@@ -93,6 +97,16 @@ impl Model {
             || self.code.len() > 16384
         {
             return Err("Use 1–26 columns and 1–500 rows".into());
+        }
+        if let Some(i) = self
+            .widths
+            .iter()
+            .position(|w| !(MIN_WIDTH..=MAX_WIDTH).contains(w))
+        {
+            let column = char::from(b'A' + i as u8);
+            return Err(format!(
+                "Column {column} width must be {MIN_WIDTH}–{MAX_WIDTH}"
+            ));
         }
         if self.color.len() != 6
             || !self.color.bytes().all(|b| b.is_ascii_hexdigit())
@@ -135,6 +149,17 @@ impl<'a> Book<'a> {
         parts
     }
     pub(super) fn install(&mut self, e: &Editor<'a>, model: Model, group: String) -> R<()> {
+        // Apply on an existing group is an edit, not an implicit reflow.
+        let mut members = self
+            .order
+            .iter()
+            .flat_map(|&n| &self.doc.pages[n].objects)
+            .filter_map(|o| o.insert.as_deref())
+            .filter(|part| part.group == group)
+            .peekable();
+        if members.peek().is_some() && members.all(|part| part.model == model) {
+            return Ok(());
+        }
         let prints = typeset::compose(&model)?;
         let pictures = prints
             .into_iter()
@@ -151,7 +176,7 @@ impl<'a> Book<'a> {
             remove_part(&mut self.doc.pages[n], &group)
         }
         self.leave_select();
-        self.selected = None;
+        let mut selected = None;
         for (index, ((image, info), p)) in pictures.into_iter().enumerate() {
             let n = parts[index].1;
             let key = uid();
@@ -164,8 +189,9 @@ impl<'a> Book<'a> {
                 model: model.clone(),
             };
             let i = upsert(&mut self.doc.pages[n], part, key, p.h);
-            self.selected = (n == self.page).then_some(i).or(self.selected);
+            selected = (n == self.page).then_some(i).or(selected);
         }
+        self.select_art(selected);
         self.previews.borrow_mut().fill(None);
         self.publish(e)
     }
@@ -191,8 +217,7 @@ impl<'a> Book<'a> {
         self.reset_order()
     }
     pub(super) fn insert_selected(&self) -> bool {
-        self.single_art()
-            .is_some_and(|i| self.doc.pages[self.page].objects[i].insert.is_some())
+        self.object_target(ObjectAction::EditInsert).is_ok()
     }
 }
 fn upsert(page: &mut Page, part: Part, key: String, h: i64) -> usize {
@@ -267,6 +292,7 @@ pub(super) fn foreground(
 ) -> R<()> {
     let (v, out) = target;
     let page = &b.doc.pages[n];
+    let selected = b.selected();
     for (i, o) in page
         .objects
         .iter()
@@ -285,70 +311,33 @@ pub(super) fn foreground(
             (v, out),
             &scaled,
             (
-                interactive && b.selected == Some(i),
+                interactive && selected == Some(i),
                 transform::angle(page, &o.id, false),
             ),
         )?;
     }
     Ok(())
 }
-pub(super) const TOOLS: [(&str, Do); 5] = [
-    ("Table", Do::Insert("Table")),
-    ("Math", Do::Insert("Equation")),
-    ("Graph", Do::Insert("Graph")),
-    ("Edit", Do::Insert("Edit")),
-    ("Insert /", Do::Inserts),
-];
-pub(super) fn commands(b: &Book) -> Vec<(String, Do)> {
-    let mut rows = vec![];
-    if b.insert_selected() {
-        rows.push((
-            "/edit   Edit selected insert   F2".into(),
-            Do::Insert("Edit"),
-        ))
-    }
-    for (s, a) in [
-        ("/table      Table     Ctrl+Alt+T", Do::Insert("Table")),
-        ("/math     Equation     Alt+M", Do::Insert("Equation")),
-        (
-            "/eq          Display equation     Ctrl+Shift+M",
-            Do::Insert("Equation"),
-        ),
-        ("/graph    Data chart     Ctrl+Alt+G", Do::Insert("Graph")),
-        ("/plot       Function plot", Do::Insert("Plot")),
-        (
-            "/ref          Cross-reference     Ctrl+Alt+R",
-            Do::References,
-        ),
-        ("/callout   Callout     Ctrl+Alt+B", Do::Insert("Callout")),
-        ("/code      Code block     Ctrl+Alt+C", Do::Insert("Code")),
-        ("/text        Text frame", Do::Command(3)),
-        ("/image    Place image", Do::Command(4)),
-        ("/page      Add page", Do::Page(pages::Action::Add)),
-        ("/fields     Page numbers and contents", Do::Fields),
-        ("/library   Components", Do::Library(library::Action::Open)),
-    ] {
-        rows.push((s.into(), a))
-    }
-    rows
-}
 impl App<'_> {
-    pub(super) fn technical(&mut self, kind: &str) -> R<()> {
-        self.activate_center()?;
+    pub(super) fn technical(&mut self, kind: Option<Kind>) -> R<()> {
+        if kind.is_some() {
+            self.activate_center()?;
+        }
         let b = self.book.as_mut().unwrap();
-        let (mut model, group) = if kind == "Edit" {
+        let (mut model, group) = if let Some(kind) = kind {
+            (Model::new(kind.name()), uid())
+        } else {
             let i = b.single_art().ok_or("Select a table or technical insert")?;
             let p = b.doc.pages[b.page].objects[i]
                 .insert
                 .as_ref()
                 .ok_or("Select a technical insert")?;
             (p.model.clone(), p.group.clone())
-        } else {
-            (Model::new(kind), uid())
         };
         let mut reason = String::new();
         loop {
-            model = match dialog(&model, &reason)? {
+            model = match dialog::dialog(&model, &reason)? {
+                Some(m) if kind.is_none() && reason.is_empty() && m == model => return Ok(()),
                 Some(m) => m,
                 None => return Ok(()),
             };
@@ -363,35 +352,6 @@ impl App<'_> {
         Ok(())
     }
 }
-fn dialog(m: &Model, message: &str) -> R<Option<Model>> {
-    run_dialog(m, message, include_str!("insert/editor.ps1"))
-}
-fn run_dialog(m: &Model, message: &str, script: &str) -> R<Option<Model>> {
-    use std::os::windows::process::CommandExt;
-    use std::process::{Command, Stdio};
-    let mut child = ok(Command::new("powershell.exe")
-        .creation_flags(0x08000000)
-        .args(["-NoProfile", "-STA", "-Command", script])
-        .env("VERITY_HINT", message)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn())?;
-    ok(child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(STANDARD.encode(ok(serde_json::to_vec(m))?).as_bytes()))?;
-    let result = ok(child.wait_with_output())?;
-    if !result.status.success() {
-        return Err(String::from_utf8_lossy(&result.stderr).into_owned());
-    }
-    if result.stdout.is_empty() {
-        return Ok(None);
-    }
-    ok(serde_json::from_slice(&result.stdout)).map(Some)
-}
-
 fn validate_merges(m: &Model, h: usize, w: usize) -> R<()> {
     let mut seen = std::collections::BTreeSet::new();
     for &[r, c, y, x] in &m.merges {
@@ -417,70 +377,4 @@ fn remove_part(p: &mut Page, group: &str) {
     });
 }
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn insert_math_and_charts() -> R<()> {
-        for kind in ["Equation", "Callout", "Table", "Graph", "Code"] {
-            let mut m = Model::new(kind);
-            m.code = "x^2".into();
-            assert_eq!(typeset::compose(&m)?.len(), 1);
-        }
-        typeset::compose(&plot())?;
-        let mut m = Model::new("Graph");
-        m.show_data = true;
-        m.chart = "Line".into();
-        typeset::compose(&m)?;
-        let mut m = Model::new("Table");
-        m.merges.push([1, 0, 1, 2]);
-        m.rows[2][0] = "$sqrt(2)$".into();
-        typeset::compose(&m)?;
-        Ok(())
-    }
-    #[test]
-    fn insert_formulas() -> R<()> {
-        let mut m = Model::new("Table");
-        assert_eq!(formula::resolve(&m.rows)?[3][3], "340");
-        m.rows[3][3] = "=1- (1 - 1/10)^2".into();
-        assert_eq!(formula::resolve(&m.rows)?[3][3], "0.19");
-        for s in ["=1/0", "=D4", "=D9", "=D3+Z5"] {
-            m.rows[3][3] = s.into();
-            assert!(formula::resolve(&m.rows).is_err())
-        }
-        Ok(())
-    }
-    #[test]
-    fn insert_native_editor_roundtrip() -> R<()> {
-        for kind in ["Table", "Equation", "Graph", "Code", "Callout"] {
-            let mut m = Model::new(kind);
-            m.rows[0][0] = "Café".into();
-            let test = include_str!("insert/editor.ps1").replace("$f.ShowDialog()", "'OK'");
-            let out = run_dialog(&m, "", &test)?.unwrap();
-            assert!(out == m, "{kind}");
-        }
-        Ok(())
-    }
-
-    #[test]
-    fn insert_csv_and_widths() -> R<()> {
-        let m = Model::new("Table");
-        let script = include_str!("insert/editor.ps1").replace(
-            "if($f.ShowDialog() -eq 'OK')",
-            r#"
-$g.CurrentCell=$g.Rows[1].Cells[0]
-Read-GridText ('"Café, Nord",4,7,=B2*C2'+[Environment]::NewLine+'West,3,4,=B3*C3')
-$g.Columns[0].Width=222
-$g.ClearSelection()
-$g.Rows[3].Cells[0].Selected=$true
-$g.Rows[3].Cells[1].Selected=$true
-Merge-Cells
-if($true)"#,
-        );
-        let out = run_dialog(&m, "", &script)?.unwrap();
-        assert_eq!(out.widths[0], 222);
-        assert_eq!(out.rows[1][0], "Café, Nord");
-        assert_eq!(out.merges, vec![[3, 0, 1, 2]]);
-        assert_eq!(formula::resolve(&out.rows)?[3][3], "40");
-        Ok(())
-    }
-}
+mod tests;

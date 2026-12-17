@@ -1,31 +1,29 @@
 use super::*;
 type Entry = (String, Do);
 const LIMIT: usize = 9;
-#[derive(Default)]
 pub(in crate::book) struct Palette {
-    inserts: bool,
-    slash: bool,
-    file: bool,
-    fields: bool,
-    references: bool,
+    kind: Picker,
     query: String,
     index: usize,
-    items: Vec<Entry>,
+    entries: Vec<Entry>,
+    items: Vec<usize>,
+}
+fn file_commands() -> Vec<Entry> {
+    [
+        ("Open publication    Ctrl+O", Do::Open),
+        ("Save    Ctrl+S", Do::Save),
+        ("Save as    Ctrl+Shift+S", Do::SaveAs),
+        ("Add text frame", Do::AddText),
+        ("Place image", Do::Asset(assets::Action::Place)),
+        ("Page colour", Do::PageColor),
+        ("Fit page", Do::Tool(Tool::Zoom(0))),
+        ("Export PNG", Do::Export),
+    ]
+    .map(|(s, a)| (s.into(), a))
+    .into()
 }
 fn catalog(b: &Book) -> Vec<Entry> {
-    let mut rows = vec![];
-    for (n, label) in [
-        (0, "Open publication    Ctrl+O"),
-        (1, "Save    Ctrl+S"),
-        (2, "Save as    Ctrl+Shift+S"),
-        (3, "Add text frame"),
-        (4, "Place or replace image"),
-        (5, "Page or object colour"),
-        (6, "Fit selection"),
-        (18, "Export PNG"),
-    ] {
-        rows.push((label.into(), Do::Command(n)));
-    }
+    let mut rows = file_commands();
     rows.push((
         "Components and shared styles".into(),
         Do::Library(library::Action::Open),
@@ -36,13 +34,12 @@ fn catalog(b: &Book) -> Vec<Entry> {
             .filter_map(|(s, c)| Some((format!("Library   /   {s}"), c?))),
     );
     rows.extend(insert::commands(b));
-    rows.push(("Insert menu".into(), Do::Inserts));
+    rows.push(("Insert menu".into(), Do::Palette(Picker::Inserts)));
     rows.extend(pages::COMMANDS.map(|(label, cmd)| (format!("{label} page"), Do::Page(cmd))));
     if b.selected_picture().is_some() {
         use assets::{Action, Caption};
         rows.extend(
             [
-                ("Replace selected image", Action::Replace),
                 ("Image metadata", Action::Metadata),
                 ("Automatic caption", Action::Caption(Caption::Title)),
                 ("Remove automatic caption", Action::Caption(Caption::Off)),
@@ -50,8 +47,12 @@ fn catalog(b: &Book) -> Vec<Entry> {
             .map(|(s, c)| (s.into(), Do::Asset(c))),
         );
     }
-    if b.selected.is_some() {
-        rows.push(("Remove object".into(), Do::Command(7)));
+    if let Some(i) = b.single_art() {
+        rows.extend(
+            b.object_actions(i)
+                .filter(|&a| a != ObjectAction::EditInsert)
+                .map(|a| (a.label().into(), Do::Object(a))),
+        );
     }
     rows.extend([
         ("Undo    Ctrl+Z".into(), Do::Tool(Tool::Undo)),
@@ -59,7 +60,6 @@ fn catalog(b: &Book) -> Vec<Entry> {
         ("Facing pages / Spreads".into(), Do::Spreads),
         ("Show or hide panels".into(), Do::Panels),
         ("Preview publication".into(), Do::Preview),
-        ("Fit page".into(), Do::Tool(Tool::Zoom(0))),
         ("Zoom in".into(), Do::Tool(Tool::Zoom(1))),
         ("Zoom out".into(), Do::Tool(Tool::Zoom(-1))),
         ("Save workspace to Custom".into(), Do::SaveLayout),
@@ -85,7 +85,10 @@ fn catalog(b: &Book) -> Vec<Entry> {
     for id in docks::ALL {
         rows.push((format!("Show panel   /   {}", id.name()), Do::Show(id)));
     }
-    rows.push(("Fields   /   Configure text frame".into(), Do::Fields));
+    rows.push((
+        "Fields   /   Configure text frame".into(),
+        Do::Palette(Picker::Fields),
+    ));
     rows.extend(b.outline());
     rows.extend(b.field_commands());
     for i in 0..b.total() {
@@ -95,7 +98,7 @@ fn catalog(b: &Book) -> Vec<Entry> {
         ));
     }
     let mut commands = docks::paint::arrange_rows();
-    if b.selected.is_none() && !b.transform.enabled {
+    if b.selected().is_none() && !b.transform.enabled {
         commands.extend(docks::paint::type_rows());
         for (i, name) in ["Bold", "Italic", "Underline", "Strike", "Highlight"]
             .iter()
@@ -117,40 +120,57 @@ impl Palette {
         self.click(v, (x, y + i64::from(bar::MAGAZINE_HEIGHT)))
     }
 
-    fn filter(&mut self, b: &Book) {
+    // A modal picker owns its input until dismissal. Resolve destinations once per opening.
+    fn new(kind: Picker, b: &Book) -> R<Self> {
+        let entries = match kind {
+            Picker::Inserts | Picker::Slash => insert::commands(b),
+            Picker::File => file_commands(),
+            Picker::Commands(_) => catalog(b),
+            Picker::Fields | Picker::References => field_entries(kind, b)?,
+        };
+        let query = match kind {
+            Picker::Commands(q) => q.into(),
+            _ => String::new(),
+        };
+        let mut p = Self {
+            kind,
+            entries,
+            query,
+            index: 0,
+            items: Vec::new(),
+        };
+        p.filter();
+        Ok(p)
+    }
+    fn expand_file(&mut self, b: &Book) {
+        if matches!(self.kind, Picker::File) {
+            self.kind = Picker::Commands("");
+            self.entries = catalog(b);
+        }
+    }
+    fn slash(&self) -> bool {
+        matches!(self.kind, Picker::Slash)
+    }
+    fn filter(&mut self) {
         let q = self.query.to_lowercase();
-        self.file = false;
-        self.items = (if self.inserts {
-            insert::commands(b)
-        } else if self.references {
-            b.field_commands()
-                .into_iter()
-                .filter(is_reference)
-                .collect()
-        } else if self.fields && q.is_empty() {
-            let mut items = b.field_commands();
-            items.insert(
-                7.min(items.len()),
-                (
-                    "Cross-reference   /   Choose heading…".into(),
-                    Do::References,
-                ),
-            );
-            items
-        } else if self.fields {
-            b.field_commands()
-        } else {
-            catalog(b)
-        })
-        .into_iter()
-        .filter(|(name, _)| {
-            self.slash && name.starts_with(&format!("/{q}"))
-                || !self.slash
-                    && q.split_whitespace()
-                        .all(|word| name.to_lowercase().contains(word))
-        })
-        .collect();
+        let prefix = format!("/{q}");
+        let visible = |(name, action): &Entry| match self.kind {
+            _ if q.is_empty() => true,
+            Picker::Slash => name.starts_with(&prefix),
+            Picker::Fields if matches!(action, Do::Palette(Picker::References)) => false,
+            _ => matches_words(name, &q),
+        };
+        self.items.clear();
+        self.items.extend(
+            self.entries
+                .iter()
+                .enumerate()
+                .filter_map(|(i, entry)| visible(entry).then_some(i)),
+        );
         self.index = 0;
+    }
+    fn entry(&self, index: usize) -> Option<&Entry> {
+        self.entries.get(*self.items.get(index)?)
     }
     fn first(&self) -> usize {
         self.index.saturating_sub(LIMIT - 1)
@@ -161,28 +181,24 @@ impl Palette {
         if !(l..l + 460).contains(&x) || !(0..LIMIT as i64).contains(&row) {
             return None;
         }
-        self.items.get(self.first() + row as usize).map(|r| r.1)
+        self.entry(self.first() + row as usize).map(|r| r.1)
     }
     fn draw(&self, e: &Editor, (v, out): (View, &mut [u32])) {
         let x = i64::from(v.size.0) / 2 - 230;
         v.rect(out, [x - 2, 62, x + 462, 482], NIGHT);
         v.rect(out, [x, 64, x + 460, 480], 0xf8fafb);
         v.rect(out, [x + 10, 74, x + 450, 116], 0xe1efef);
-        let title = if self.inserts {
-            format!("Insert    /{}|", self.query)
-        } else if self.references && self.query.is_empty() {
-            "Link to heading    /    Type to filter".into()
-        } else if self.fields && self.query.is_empty() {
-            "Text frame fields    /    Type to filter".into()
-        } else if self.file && self.query.is_empty() {
-            "File    /    Publication actions".into()
-        } else if self.query.is_empty() {
-            "Find a command or panel".into()
-        } else {
-            format!("{}|", self.query)
+        let title = match self.kind {
+            Picker::Inserts | Picker::Slash => format!("Insert    /{}|", self.query),
+            _ if !self.query.is_empty() => format!("{}|", self.query),
+            Picker::References => "Link to heading    /    Type to filter".into(),
+            Picker::Fields => "Text frame fields    /    Type to filter".into(),
+            Picker::File => "File    /    Publication actions".into(),
+            Picker::Commands(_) => "Find a command or panel".into(),
         };
         studio::label(e, (v, out), (&title, (x + 22, 101)), (17, true));
-        for (i, (name, _)) in self.items.iter().enumerate().skip(self.first()).take(LIMIT) {
+        for (i, &j) in self.items.iter().enumerate().skip(self.first()).take(LIMIT) {
+            let name = &self.entries[j].0;
             let y = 124 + 35 * (i - self.first()) as i64;
             let bg = [0xffffff, MINT][usize::from(i == self.index)];
             v.rect(out, [x + 10, y, x + 450, y + 34], bg);
@@ -209,54 +225,12 @@ impl Book<'_> {
     }
 }
 impl App<'_> {
-    pub(super) fn open_inserts(&mut self, slash: bool) {
-        let b = self.book.as_mut().unwrap();
-        let mut p = Palette {
-            inserts: true,
-            slash,
-            ..Default::default()
-        };
-        p.filter(b);
-        b.docks.palette = Some(p);
-        self.redraw()
-    }
-    pub(super) fn open_fields(&mut self, references: bool) -> R<()> {
-        let b = self.book.as_mut().unwrap();
-        b.single_text().ok_or("Select one text frame")?;
-        let mut p = Palette {
-            fields: true,
-            references,
-            ..Default::default()
-        };
-        p.filter(b);
-        if p.items.is_empty() {
-            return Err("Mark a different frame as a heading first".into());
-        }
-        b.docks.palette = Some(p);
+    pub(super) fn open_palette(&mut self, kind: Picker) -> R<()> {
+        let b = self.book.as_mut().ok_or("Open a publication")?;
+        self.bar.menu = None;
+        b.docks.palette = Some(Palette::new(kind, b)?);
         self.redraw();
         Ok(())
-    }
-    pub(super) fn find_commands(&mut self, q: &str) {
-        let b = self.book.as_mut().unwrap();
-        let mut p = Palette {
-            query: q.into(),
-            ..Default::default()
-        };
-        p.filter(b);
-        b.docks.palette = Some(p);
-        self.redraw();
-    }
-    pub(super) fn open_palette(&mut self, file: bool) {
-        let b = self.book.as_mut().unwrap();
-        self.bar.menu = None;
-        let mut p = Palette::default();
-        p.filter(b);
-        if file {
-            p.file = true;
-            p.items.truncate(8);
-        }
-        b.docks.palette = Some(p);
-        self.redraw();
     }
     pub(crate) fn studio_key(&mut self, key: &K, text: Option<&str>) -> R<bool> {
         let Some(b) = &self.book else {
@@ -272,8 +246,9 @@ impl App<'_> {
             return Ok(true);
         }
         let action = match key.as_ref() {
-            K::Character("s" | "S") if ctrl => Do::Command(1 + usize::from(self.mods.shift_key())),
-            K::Character("o" | "O") if ctrl => Do::Command(0),
+            K::Character("s" | "S") if ctrl && self.mods.shift_key() => Do::SaveAs,
+            K::Character("s" | "S") if ctrl => Do::Save,
+            K::Character("o" | "O") if ctrl => Do::Open,
             K::Character("z" | "Z") if ctrl && !b.field_active() && self.bar.field.is_none() => {
                 Do::Tool([Tool::Undo, Tool::Redo][usize::from(self.mods.shift_key())])
             }
@@ -281,8 +256,8 @@ impl App<'_> {
                 Do::Tool(Tool::Redo)
             }
             K::Character("k" | "K") if ctrl && self.mods.shift_key() => Do::Cycle,
-            K::Character("k" | "K") if ctrl => Do::Search,
-            K::Named(N::F3) => Do::Search,
+            K::Character("k" | "K") if ctrl => Do::Palette(Picker::Commands("")),
+            K::Named(N::F3) => Do::Palette(Picker::Commands("")),
             K::Named(N::Tab) if b.transform.enabled && !b.field_active() => Do::Panels,
             K::Character("w" | "W") if !ctrl && b.transform.enabled && !b.field_active() => {
                 Do::Preview
@@ -301,29 +276,32 @@ impl App<'_> {
         let mut p = b.docks.palette.take().unwrap();
         let end = p.items.len().saturating_sub(1);
         match key.as_ref() {
-            K::Named(N::Space) if p.slash => return self.literal_slash(&format!("{} ", p.query)),
-            K::Named(N::Escape) if p.slash => return self.literal_slash(&p.query),
-            K::Named(N::Backspace) if p.slash && p.query.is_empty() => return Ok(()),
+            K::Named(N::Space) if p.slash() => return self.literal_slash(&format!("{} ", p.query)),
+            K::Named(N::Escape) if p.slash() => return self.literal_slash(&p.query),
+            K::Named(N::Backspace) if p.slash() && p.query.is_empty() => return Ok(()),
             K::Named(N::Escape) => return Ok(()),
-            K::Named(N::Enter) if !p.items.is_empty() => return self.execute(p.items[p.index].1),
+            K::Named(N::Enter) if let Some((_, action)) = p.entry(p.index) => {
+                return self.execute(*action);
+            }
             K::Named(N::ArrowUp) => p.index = p.index.checked_sub(1).unwrap_or(end),
             K::Named(N::ArrowDown) => p.index = (p.index + 1) % p.items.len().max(1),
             K::Named(N::Backspace) => {
                 p.query.pop();
-                p.filter(b);
+                p.filter();
             }
             K::Character(_) => {
+                p.expand_file(b);
                 p.query.extend(
                     text.unwrap_or_default()
                         .chars()
                         .filter(|c| !c.is_control())
                         .take(24usize.saturating_sub(p.query.chars().count())),
                 );
-                p.filter(b);
+                p.filter();
             }
             _ => {}
         }
-        if p.slash && (p.items.is_empty() || p.query.contains(char::is_whitespace)) {
+        if p.slash() && (p.items.is_empty() || p.query.contains(char::is_whitespace)) {
             return self.literal_slash(&p.query);
         }
         b.docks.palette = Some(p);
@@ -349,7 +327,7 @@ impl App<'_> {
                 ..
             } if state.is_pressed() => {
                 let cmd = p.chosen(self.view, self.pointer);
-                let literal = (cmd.is_none() && p.slash).then(|| p.query.clone());
+                let literal = (cmd.is_none() && p.slash()).then(|| p.query.clone());
                 b.docks.palette = None;
                 self.run_found(cmd, literal)?;
             }
@@ -386,6 +364,30 @@ impl App<'_> {
     }
 }
 
+fn matches_words(name: &str, q: &str) -> bool {
+    let name = name.to_lowercase();
+    q.split_whitespace().all(|word| name.contains(word))
+}
+
+fn field_entries(kind: Picker, b: &Book) -> R<Vec<Entry>> {
+    b.single_text().ok_or("Select one text frame")?;
+    let mut items = b.field_commands();
+    if matches!(kind, Picker::References) {
+        items.retain(is_reference);
+        if items.is_empty() {
+            return Err("Mark a different frame as a heading first".into());
+        }
+    } else {
+        items.insert(
+            7.min(items.len()),
+            (
+                "Cross-reference   /   Choose heading…".into(),
+                Do::Palette(Picker::References),
+            ),
+        );
+    }
+    Ok(items)
+}
 fn is_reference((_, a): &Entry) -> bool {
     matches!(
         a,
@@ -405,31 +407,18 @@ impl App<'_> {
         if b.field_active() || self.bar.field.is_some() {
             return None;
         }
-        let ctrl = self.mods.control_key();
-        let alt = self.mods.alt_key();
-        if alt && ctrl {
-            return match key.as_ref() {
-                K::Character("T" | "t") => Some(Do::Insert("Table")),
-                K::Character("G" | "g") => Some(Do::Insert("Graph")),
-                K::Character("B" | "b") => Some(Do::Insert("Callout")),
-                K::Character("C" | "c") => Some(Do::Insert("Code")),
-                K::Character("R" | "r") => Some(Do::References),
-                _ => None,
-            };
+        if !self.mods.control_key()
+            && !self.mods.alt_key()
+            && text == Some("/")
+            && self.slash_start(b)
+        {
+            return Some(Do::Palette(Picker::Slash));
         }
-        match key.as_ref() {
-            K::Named(N::F2) if b.insert_selected() => Some(Do::Insert("Edit")),
-            K::Character("m" | "M") if alt || ctrl && self.mods.shift_key() => {
-                Some(Do::Insert("Equation"))
-            }
-            K::Character("/") if ctrl => Some(Do::Inserts),
-            _ if !ctrl && !alt && text == Some("/") && self.slash_start(b) => Some(Do::Slash),
-            _ => None,
-        }
+        insert::shortcut(b, key, self.mods)
     }
     fn slash_start(&self, b: &Book) -> bool {
         if b.transform.enabled
-            || b.selected.is_some()
+            || b.selected().is_some()
             || !self.editor.collapsed()
             || b.content_copy()
             || self.editor.tools.mode != Mode::Text

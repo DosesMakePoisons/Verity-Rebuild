@@ -24,9 +24,9 @@ impl Pick {
 pub(super) struct BoxDrag {
     start: Pt,
     end: Pt,
-    prior: Vec<String>,
+    prior: Vec<Target>,
     add: bool,
-    hit: Option<String>,
+    hit: Option<Target>,
 }
 impl BoxDrag {
     fn rect(&self) -> Rect {
@@ -59,7 +59,7 @@ impl BoxDrag {
             v.rect(out, rect, 0x00786d);
         }
     }
-    fn selection(&self, v: View, items: &[Item]) -> Vec<String> {
+    fn selection(&self, v: View, items: &[Item]) -> Vec<Target> {
         let mut ids = if self.add { self.prior.clone() } else { vec![] };
         if !self.moved() {
             toggle(&mut ids, self.hit.as_ref());
@@ -71,7 +71,7 @@ impl BoxDrag {
         ids
     }
 }
-fn toggle(ids: &mut Vec<String>, hit: Option<&String>) {
+fn toggle(ids: &mut Vec<Target>, hit: Option<&Target>) {
     let Some(id) = hit else {
         return;
     };
@@ -83,7 +83,7 @@ fn toggle(ids: &mut Vec<String>, hit: Option<&String>) {
 }
 // Separating axes of the marquee and the oriented item. Full-page art is click-only.
 fn overlaps(v: View, [l, t, r, b]: Rect, it: &Item) -> bool {
-    if !it.text && it.rect == [0, 0, 640, 840] {
+    if !it.key.text() && it.rect == [0, 0, 640, 840] {
         return false;
     }
     let (x, y) = center(it.rect);
@@ -143,7 +143,6 @@ impl Book<'_> {
         let d = self.transform.marquee.as_mut().unwrap();
         d.end = p;
         if d.moved() {
-            self.selected = None;
             self.transform.enabled = true;
         }
         self.transform.ids = d.selection(v, &items);
@@ -199,7 +198,7 @@ fn tint(row: &mut [u32]) {
         *p = ((*p & 0xfefefe) >> 1) + 0x557785;
     }
 }
-fn include(ids: &mut Vec<String>, id: &String) {
+fn include(ids: &mut Vec<Target>, id: &Target) {
     if !ids.contains(id) {
         ids.push(id.clone());
     }

@@ -120,3 +120,6 @@ mod links;
 
 #[path = "cases/story.rs"]
 mod story;
+
+#[path = "cases/publication.rs"]
+mod publication;

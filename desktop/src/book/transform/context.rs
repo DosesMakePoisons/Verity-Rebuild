@@ -26,15 +26,14 @@ pub(in crate::book) enum Choice {
     Align(usize),
     Preview,
     History(bool),
-    Fit,
-    Replace,
-    EditInsert,
+    ObjectCommand(ObjectAction),
     Library,
     Assets,
 }
 pub(super) struct Menu {
     origin: Pt,
     target: Pt,
+    opened_on: (usize, Option<Target>),
     hover: Option<usize>,
     rows: Vec<(&'static str, Choice)>,
 }
@@ -78,14 +77,7 @@ fn choices(b: &Book, hit: Option<&Item>, section: u8) -> Vec<(&'static str, Choi
     let group = b.transform.enabled
         && b.transform.ids.len() > 1
         && hit.is_some_and(|h| b.transform.ids.contains(&h.key));
-    let text = hit.is_some_and(|h| h.text) && !group;
-    let image = !group
-        && hit.is_some_and(|h| {
-            b.doc.pages[b.page]
-                .objects
-                .iter()
-                .any(|o| key(&o.id, false) == h.key && o.picture())
-        });
+    let text = hit.is_some_and(|h| h.key.text()) && !group;
     let mut list = match section {
         1 => vec![
             back,
@@ -147,20 +139,11 @@ fn choices(b: &Book, hit: Option<&Item>, section: u8) -> Vec<(&'static str, Choi
     if section != 0 {
         return list;
     }
-    if hit.is_some_and(|h| {
-        b.doc.pages[b.page]
-            .objects
-            .iter()
-            .any(|o| o.insert.is_some() && key(&o.id, false) == h.key)
-    }) {
-        list.insert(0, ("Edit insert    F2", EditInsert));
-    }
-    if image {
-        list.extend([
-            ("Toggle Fit / Fill", Fit),
-            ("Replace image...", Replace),
-            ("Image assets...", Assets),
-        ]);
+    if !group && let Some(i) = hit.and_then(|h| h.key.object_index(&b.doc.pages[b.page])) {
+        list.extend(b.object_actions(i).map(|a| (a.label(), ObjectCommand(a))));
+        if b.doc.pages[b.page].objects[i].picture() {
+            list.push(("Image assets...", Assets));
+        }
     }
     if !text && b.art.available(false) {
         list.push(("Undo artwork", History(false)));
@@ -194,6 +177,7 @@ impl Book<'_> {
         self.transform.menu = Some(Menu {
             origin: (x, y),
             target: p,
+            opened_on: (self.page, hit.map(|h| h.key)),
             hover: None,
             rows,
         });
@@ -280,15 +264,19 @@ impl App<'_> {
         };
         self.bar.message.clear();
         self.bar.report.clear();
-        self.execute(workspace::Do::Context(menu.rows[n].1, menu.target))?;
+        let b = self.book.as_ref().unwrap();
+        if menu.opened_on != (b.page, b.hit_item(self.view, menu.target).map(|h| h.key)) {
+            return Err("Menu target changed".into());
+        }
+        self.popup_action(menu.rows[n].1, menu.target, menu.opened_on.1)?;
         self.refresh("Studio");
         Ok(true)
     }
-    pub(in crate::book) fn popup_action(&mut self, cmd: Choice, p: Pt) -> R<()> {
+    fn popup_action(&mut self, cmd: Choice, p: Pt, target: Option<Target>) -> R<()> {
         use Choice::*;
         match cmd {
             Section(i) => self.book.as_mut().unwrap().popup(self.view, p, i),
-            Search => self.execute(workspace::Do::Search)?,
+            Search => self.execute(workspace::Do::Palette(workspace::Picker::Commands("")))?,
             Preview => self.execute(workspace::Do::Preview)?,
             Box => self.execute(workspace::Do::Pick(Pick::Box))?,
             All => {
@@ -301,20 +289,17 @@ impl App<'_> {
                 self.pick_tool(Pick::Select);
                 self.history(redo)?;
             }
-            EditInsert | Library => {
+            ObjectCommand(_) | Library | Assets => {
                 self.pick_tool(Pick::Select);
                 let b = self.book.as_mut().unwrap();
-                let item = b.hit_item(self.view, p).ok_or("Select a frame")?;
-                b.transform.ids = vec![item.key.clone()];
-                self.execute(
-                    [
-                        workspace::Do::Library(library::Action::Open),
-                        workspace::Do::Insert("Edit"),
-                    ][usize::from(matches!(cmd, EditInsert))],
-                )?
+                b.transform.ids = vec![target.ok_or("Select a frame")?];
+                self.execute(match cmd {
+                    ObjectCommand(a) => workspace::Do::Object(a),
+                    Assets => workspace::Do::Show(docks::Panel::Assets),
+                    _ => workspace::Do::Library(library::Action::Open),
+                })?
             }
-            Fit | Replace | Assets => self.picture_action(cmd, p)?,
-            _ => self.popup_transform(cmd, p)?,
+            _ => self.popup_transform(cmd, target)?,
         }
         Ok(())
     }
@@ -327,13 +312,13 @@ impl App<'_> {
         }
         self.perform_transform(cmd)
     }
-    fn popup_transform(&mut self, cmd: Choice, p: Pt) -> R<()> {
+    fn popup_transform(&mut self, cmd: Choice, target: Option<Target>) -> R<()> {
         self.pick_tool(Pick::Select);
         let b = self.book.as_mut().unwrap();
-        if let Some(hit) = b.hit_item(self.view, p)
-            && !b.transform.ids.contains(&hit.key)
+        if let Some(hit) = target
+            && !b.transform.ids.contains(&hit)
         {
-            b.transform.ids = vec![hit.key];
+            b.transform.ids = vec![hit];
         }
         self.perform_transform(cmd)
     }
@@ -352,22 +337,6 @@ impl App<'_> {
             _ => {}
         }
         Ok(())
-    }
-    fn picture_action(&mut self, cmd: Choice, p: Pt) -> R<()> {
-        self.set_mode(Mode::Text);
-        let b = self.book.as_mut().unwrap();
-        let hit = b.hit_item(self.view, p).ok_or("Select an image")?;
-        b.selected = Some(
-            b.doc.pages[b.page]
-                .objects
-                .iter()
-                .position(|o| key(&o.id, false) == hit.key)
-                .ok_or("Missing image")?,
-        );
-        if matches!(cmd, Choice::Assets) {
-            return self.execute(workspace::Do::Show(docks::Panel::Assets));
-        }
-        self.command(if matches!(cmd, Choice::Fit) { 6 } else { 4 })
     }
     fn popup_text(&mut self, cmd: Choice, p: Pt) -> R<()> {
         self.set_mode(Mode::Text);

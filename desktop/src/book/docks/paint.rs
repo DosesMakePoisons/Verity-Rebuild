@@ -66,7 +66,7 @@ impl Book<'_> {
     }
     pub(super) fn rows(&self, id: Panel, e: &Editor) -> R<Vec<Row>> {
         use Do::Deselect;
-        let text = !self.transform.enabled && self.selected.is_none();
+        let text = !self.transform.enabled && self.selected().is_none();
         let mut rows = vec![];
         match id {
             Assets => return Ok(self.library_rows()),
@@ -159,8 +159,8 @@ impl Book<'_> {
         rows.extend([
             action("Preview publication", Do::Preview),
             heading("PNG    /    1280 x 1680"),
-            action("Export all pages", Do::Command(18)),
-            action("Save a copy...", Do::Command(2)),
+            action("Export all pages", Do::Export),
+            action("Save a copy...", Do::SaveAs),
         ]);
         Ok(rows)
     }
@@ -182,14 +182,14 @@ pub(in crate::book) fn type_rows() -> Vec<Row> {
             "Justify text",
             Do::Tool(Tool::Set(Format::Align(Justified))),
         ),
-        action("Justify story", Do::Command(16)),
-        action("Fit title", Do::Command(17)),
+        action("Justify story", Do::Justify),
+        action("Fit title", Do::FitTitle),
     ]
 }
 pub(in crate::book) fn arrange_rows() -> Vec<Row> {
     let mut rows = vec![
         heading("Transform selection"),
-        action("Select tool", Do::Select),
+        action("Select tool", Do::Pick(transform::Pick::Select)),
         action("Box select", Do::Pick(transform::Pick::Box)),
         action("Rotate...", Do::Transform(Choice::Rotate)),
         action("Rotate 90 clockwise", Do::Transform(Choice::Turn(900))),

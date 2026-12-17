@@ -6,10 +6,19 @@ pub(super) use search::Palette;
 const NIGHT: u32 = 0x172e35;
 const MINT: u32 = 0xa5ead8;
 #[derive(Clone, Copy)]
-pub(super) enum Do {
+pub(super) enum Picker {
+    Commands(&'static str),
+    File,
     Inserts,
     Slash,
-    Insert(&'static str),
+    Fields,
+    References,
+}
+#[derive(Clone, Copy)]
+pub(super) enum Do {
+    Palette(Picker),
+    Object(ObjectAction),
+    Insert(insert::Kind),
     Library(library::Action),
     Asset(assets::Action),
     Page(pages::Action),
@@ -17,28 +26,28 @@ pub(super) enum Do {
     Mark(u8),
     Jump(threads::Dest),
     Inline(threads::Dest),
-    Fields,
 
-    References,
     Assign(fields::Action),
-    File,
-    Search,
-    Find(&'static str),
     Spreads,
     Preset(usize),
     Lock,
     Reset,
     SaveLayout,
     Show(docks::Panel),
-    Context(Choice, (i64, i64)),
     Transform(Choice),
     Cycle,
     Pick(transform::Pick),
     Indent(bool),
     Story(usize),
-    Command(usize),
+    Open,
+    Save,
+    SaveAs,
+    Export,
+    AddText,
+    PageColor,
+    Justify,
+    FitTitle,
     Panels,
-    Select,
     Preview,
     ProofPage(usize),
     Visit(usize),
@@ -72,8 +81,8 @@ fn commands(b: &Book, width: i64) -> Vec<Item> {
         });
         x += 3 + w;
     };
-    button("File", 46, Do::File, false);
-    button("Find  Ctrl+K", 98, Do::Search, false);
+    button("File", 46, Do::Palette(Picker::File), false);
+    button("Find  Ctrl+K", 98, Do::Palette(Picker::Commands("")), false);
     for (i, name) in docks::NAMES.iter().enumerate() {
         let w = if compact {
             [65, 44, 56, 69, 71, 61][i]
@@ -116,10 +125,10 @@ fn commands(b: &Book, width: i64) -> Vec<Item> {
     }
     let start = list.last().unwrap().x + list.last().unwrap().w + 12;
     for (i, (name, action)) in [
-        ("Open", Do::Command(0)),
-        ("Save", Do::Command(1)),
-        ("Save as", Do::Command(2)),
-        ("Outline", Do::Find("outline")),
+        ("Open", Do::Open),
+        ("Save", Do::Save),
+        ("Save as", Do::SaveAs),
+        ("Outline", Do::Palette(Picker::Commands("outline"))),
         ("Spreads", Do::Spreads),
         ("Fit page", Do::Tool(Tool::Zoom(0))),
     ]
@@ -156,7 +165,7 @@ fn commands(b: &Book, width: i64) -> Vec<Item> {
         x: width - 119,
         w: 103,
         text: "Export PNG".into(),
-        action: Do::Command(18),
+        action: Do::Export,
         on: true,
     });
     list
@@ -211,7 +220,7 @@ fn footer(b: &Book, e: &Editor) -> Vec<Item> {
         x: 576,
         w: 72,
         text: "Fields".into(),
-        action: Do::Fields,
+        action: Do::Palette(Picker::Fields),
         on: false,
     });
     list
@@ -282,7 +291,7 @@ impl Chrome<'_, '_> {
         self.text(state, (width - 142, y + 25), (14, color, true));
         let hint = if b.transform.enabled {
             b.transform.hint()
-        } else if b.selected.is_some() {
+        } else if b.selected().is_some() {
             "Drag to move   /   Lower right to resize"
         } else {
             bar::tool_hint(self.e)?
@@ -314,8 +323,8 @@ impl Chrome<'_, '_> {
 }
 fn palette(item: &Item, hover: bool) -> (u32, u8) {
     match (item.action, hover, item.on) {
-        (Do::Command(18), true, _) => (0xc3f6eb, 10),
-        (Do::Command(18), _, _) => (MINT, 10),
+        (Do::Export, true, _) => (0xc3f6eb, 10),
+        (Do::Export, _, _) => (MINT, 10),
         (_, true, _) => (0x3e636a, 11),
         (_, _, true) => (0x285258, 11),
         _ => (NIGHT, 11),
@@ -351,7 +360,7 @@ impl Book<'_> {
         .draw(self, bar)?;
         if self.transform.enabled {
             self.transform_bar(e, (ui, out));
-        } else if let Some(i) = self.selected {
+        } else if let Some(i) = self.selected() {
             draw_object(self, (e, bar), (ui, out), i)?;
         } else {
             bar.paint(e, v, out)?;
@@ -378,7 +387,7 @@ impl App<'_> {
             self.execute(item.1.action)?;
             return Ok(true);
         }
-        if !b.transform.enabled && (43..75).contains(&y) && x < 84 && b.selected.is_none() {
+        if !b.transform.enabled && (43..75).contains(&y) && x < 84 && b.selected().is_none() {
             self.enter_select();
             return Ok(true);
         }
@@ -396,48 +405,70 @@ impl App<'_> {
         Ok(true)
     }
     pub(super) fn execute(&mut self, action: Do) -> R<()> {
-        let b = self.book.as_ref().ok_or("Open a publication")?;
+        if matches!(action, Do::PageColor | Do::AddText) {
+            self.activate_center()?;
+        }
+        let b = self.book.as_mut().ok_or("Open a publication")?;
         match action {
-            Do::Inserts | Do::Slash => self.open_inserts(matches!(action, Do::Slash)),
-            Do::Insert(kind) => self.technical(kind)?,
+            Do::Palette(kind) => self.open_palette(kind)?,
+            Do::Object(action) => self.object_action(action)?,
+            Do::Insert(kind) => self.technical(Some(kind))?,
             Do::Library(cmd) => self.library_action(cmd)?,
             Do::Asset(cmd) => self.asset_action(cmd)?,
             Do::Page(cmd) => self.page_action(cmd)?,
-            Do::Fields => self.open_fields(false)?,
-            Do::References => self.open_fields(true)?,
             Do::Assign(action) => self.assign(action)?,
             Do::Mark(n) => self.mark_paragraph(n)?,
             Do::Jump(d) => self.jump_dest(d)?,
             Do::Inline(d) => self.insert_link(d)?,
             Do::Outline(i) => self.jump_heading(i)?,
             Do::Spreads => self.toggle_spreads()?,
-            Do::Search => self.open_palette(false),
-            Do::Find(q) => self.find_commands(q),
-            Do::File => self.open_palette(true),
             Do::Preset(_) | Do::Lock | Do::Reset | Do::SaveLayout | Do::Show(_) => {
                 self.change_layout(action)?
             }
             Do::Pick(tool) => self.pick_tool(tool),
-            Do::Context(cmd, p) => self.popup_action(cmd, p)?,
             Do::Transform(cmd) => self.selection_action(cmd)?,
             Do::Cycle => self.compose(None)?,
             Do::Indent(back) => self.indent(back)?,
             Do::Story(slot) => self.jump_slot(slot)?,
 
-            Do::Select => self.pick_tool(transform::Pick::Select),
-            Do::Command(n) => self.command(n)?,
-            Do::Artwork(redo) => self
-                .book
-                .as_mut()
-                .unwrap()
-                .object_history(&mut self.editor, redo)?,
+            Do::Open => open_dialog(b, &mut self.editor, &mut self.view)?,
+            Do::Save | Do::SaveAs => {
+                save_dialog(b, &self.editor, matches!(action, Do::SaveAs), &mut self.bar)?
+            }
+            Do::Export => export_dialog(b, &self.editor, &mut self.bar)?,
+            Do::AddText => {
+                b.add_text(&mut self.editor)?;
+                b.publish(&self.editor)?;
+                self.feedback.click = None;
+                self.drag = false;
+            }
+            Do::PageColor => {
+                choose_color(&mut b.doc.pages[b.page].paper)?;
+                b.publish(&self.editor)?;
+            }
+            Do::Justify | Do::FitTitle if b.selected().is_some() || b.transform.enabled => {
+                return Err("Select text first".into());
+            }
+            Do::Justify => {
+                self.reveal_editor();
+                let slot = self.editor.slot_index();
+                self.editor.justify_story()?;
+                self.sync_page(slot)?;
+                self.bar.report = "Knuth-Plass · Justified story".into();
+            }
+            Do::FitTitle => {
+                self.reveal_editor();
+                let slot = self.editor.slot_index();
+                self.bar.report = format!("Title fitted at {}", self.editor.title_size(None)?);
+                self.sync_page(slot)?;
+            }
+            Do::Artwork(redo) => b.object_history(&mut self.editor, redo)?,
             Do::Deselect => self.set_mode(Mode::Text),
             Do::Visit(i) => self.visit(i)?,
             Do::ProofPage(n) => self.bar.proof = Some(n),
             Do::Preview => self.bar.proof = self.bar.proof.is_none().then_some(b.visible_page()),
             Do::Tool(t) => self.tool(t)?,
             Do::Panels => {
-                let b = self.book.as_mut().unwrap();
                 let old = b.fitted(self.view.size);
                 b.panels_hidden = !b.panels_hidden;
                 b.refit(&mut self.view, old);
@@ -543,7 +574,7 @@ fn row_at(a: &App, b: &Book, y: i64) -> Option<Vec<Item>> {
     if y >= i64::from(a.view.size.1 + bar::MAGAZINE_HEIGHT) {
         return Some(footer(b, &a.editor));
     }
-    let i = b.selected?;
+    let i = b.selected()?;
     Some(if (82..122).contains(&y) {
         object_row(b, i)
     } else {
@@ -551,40 +582,37 @@ fn row_at(a: &App, b: &Book, y: i64) -> Option<Vec<Item>> {
     })
 }
 fn object_row(b: &Book, i: usize) -> Vec<Item> {
-    let photo = b.doc.pages[b.page].objects[i].asset.is_some();
-    let mut items = vec![];
-    for (j, (name, action, on)) in [
+    use ObjectAction::*;
+    let mut actions = vec![
         ("Undo artwork", Do::Artwork(false), b.art.available(false)),
         ("Redo artwork", Do::Artwork(true), b.art.available(true)),
-        ("Replace image", Do::Command(4), true),
-        (
-            if photo {
-                "Toggle Fit / Fill"
-            } else {
-                "Fill colour"
-            },
-            Do::Command(if photo { 6 } else { 5 }),
-            true,
-        ),
-        ("Remove", Do::Command(7), false),
+    ];
+    actions.extend(
+        b.object_actions(i)
+            .map(|a| (a.label(), Do::Object(a), a != Remove)),
+    );
+    actions.extend([
         ("Back to type", Do::Deselect, true),
-        ("Assets", Do::Show(docks::Panel::Assets), photo),
+        (
+            "Assets",
+            Do::Show(docks::Panel::Assets),
+            b.doc.pages[b.page].objects[i].picture(),
+        ),
         ("Fit page", Do::Tool(Tool::Zoom(0)), false),
         ("Zoom out", Do::Tool(Tool::Zoom(-1)), false),
         ("Zoom in", Do::Tool(Tool::Zoom(1)), false),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        items.push(Item {
+    ]);
+    actions
+        .into_iter()
+        .enumerate()
+        .map(|(j, (name, action, on))| Item {
             x: 14 + j as i64 * 118,
             w: 116,
             text: name.into(),
             action,
             on,
-        });
-    }
-    items
+        })
+        .collect()
 }
 fn draw_object(
     b: &Book,
@@ -632,7 +660,7 @@ impl Book<'_> {
         (hide, hover): (bool, Option<usize>),
     ) -> R<()> {
         let Some((rect, a)) = self.rotated_frame() else {
-            e.guides((v, page), !hide && self.selected.is_none(), hover);
+            e.guides((v, page), !hide && self.selected().is_none(), hover);
             return Ok(());
         };
         if !hide {
@@ -652,7 +680,7 @@ impl Book<'_> {
 // rightmost 180 pixels for zoom and line breaking at every window width.
 fn quick(b: &Book, width: i64) -> Vec<(i64, Item)> {
     let mut buttons = vec![];
-    let left = if b.transform.enabled || b.selected.is_some() {
+    let left = if b.transform.enabled || b.selected().is_some() {
         1072
     } else {
         967
@@ -683,37 +711,37 @@ fn quick(b: &Book, width: i64) -> Vec<(i64, Item)> {
                 ("90° left", Do::Transform(Choice::Turn(-900))),
                 ("90° right", Do::Transform(Choice::Turn(900))),
                 ("Straighten", Do::Transform(Choice::Straighten)),
-                ("Fields", Do::Fields),
+                ("Fields", Do::Palette(Picker::Fields)),
             ],
         );
-    } else if b.selected.is_none() {
+    } else if b.selected().is_none() {
         group(
             45,
             &[
-                ("Fields", Do::Fields),
-                ("Inline link", Do::Find("inline")),
-                ("Cross-reference", Do::References),
-                ("Outline", Do::Find("outline")),
-                ("Heading", Do::Find("heading")),
-                ("Contents", Do::Find("contents")),
+                ("Fields", Do::Palette(Picker::Fields)),
+                ("Inline link", Do::Palette(Picker::Commands("inline"))),
+                ("Cross-reference", Do::Palette(Picker::References)),
+                ("Outline", Do::Palette(Picker::Commands("outline"))),
+                ("Heading", Do::Palette(Picker::Commands("heading"))),
+                ("Contents", Do::Palette(Picker::Commands("contents"))),
                 ("Line gap", Do::Tool(Tool::Mode(Mode::Gap))),
                 ("Leading", Do::Tool(Tool::Mode(Mode::Paragraph))),
                 ("Indent", Do::Indent(false)),
                 ("Outdent", Do::Indent(true)),
-                ("Fit title", Do::Command(17)),
-                ("Justify story", Do::Command(16)),
+                ("Fit title", Do::FitTitle),
+                ("Justify story", Do::Justify),
             ],
         );
     }
     group(
         92,
         &[
-            ("+ Text frame", Do::Command(3)),
-            ("Place image", Do::Command(4)),
-            ("Insert /", Do::Inserts),
-            ("Table", Do::Insert("Table")),
-            ("Page colour", Do::Command(5)),
-            ("Select", Do::Select),
+            ("+ Text frame", Do::AddText),
+            ("Place image", Do::Asset(assets::Action::Place)),
+            ("Insert /", Do::Palette(Picker::Inserts)),
+            ("Table", Do::Insert(insert::Kind::Table)),
+            ("Page colour", Do::PageColor),
+            ("Select", Do::Pick(transform::Pick::Select)),
             ("Box select", Do::Pick(transform::Pick::Box)),
             ("Rotate", Do::Pick(transform::Pick::Rotate)),
             ("Previous", Do::Visit(b.step_page(false))),
