@@ -203,3 +203,51 @@ Compared with the first checkpoint, 17 desktop source files lost a net 31 lines 
 - The staged snapshot passed 655 workspace tests. The desktop passed 153 release tests including the scripted one-field and two-field forms. Both smoke checks, continued editing and backup checks passed. All 16 original and edited images matched the previous checkpoint. Both long-document sweeps matched 129 pairs. Evidence is in Integration-A/Foundation27/Runs/studio-rules-20261217-1797542788539.
 - The quick gate still flags oversized files and separate package registration and lint issues for verity-c11 and carbon20-probe. The Studio package passes its own strict checks. Keep these failures visible during migration.
 - Next, share panel row data and hit testing, then consolidate input priority and focus handling. Verify stale search targets and narrow layouts before expanding the headless API. Trial workspace integration and dependency checks before retiring the separate desktop lockfile.
+
+## 11. Stage B · dock rows and input priority · 17 December 2026
+
+- Type, Arrange, Story, Output and Library share PanelRows in verity-studio. The actual entries determine the scroll limit and visible rectangles. Desktop builds the commands in docks/rows.rs. Search imports Type and Arrange commands there. Row panels draw into a viewport-sized buffer. Pages, Inspector and Images retain their specialized renderers.
+- Assets uses the same bounds for painted controls and pointer input. A click on an image row outside the plus button jumps to the placement. A gap between rows does nothing. Image drawing reuses the placement list used to size the panel.
+- Dialogs and active drags receive input before passive dock handling. Regression tests reproduced right-click cancellation failures on direct artwork and over a dock before the fixes. Only releasing the left button finishes a direct artwork move. Losing window focus clears an unfinished dimension edit.
+- The new tests cover cell edges, partial rows, one to three columns, a real dock moved and resized during editing, focus loss, cancellation and image reuse. The isolated snapshot passed 657 workspace tests. The quick gate has 29 existing failures, down from 30. They concern file sizes and two separate packages' registration and lints.
+- All 158 desktop release tests passed, along with both smoke checks, backup and continued editing, and strict Studio and desktop Clippy. All 16 page PNGs matched the previous build. Both normal and narrowed long-document sweeps matched 129 page pairs. Evidence is in Integration-A/Foundation27/Runs/studio-panels-1797544354126/final. Interactive desktop checks remain open.
+- Next, check focus and command routing for text input, including AltGr, IME and slash entry. Verify stale search targets before expanding workspace integration. The lists still rebuild on relevant events, including Output checks on wheel input. Measure that cost on a large issue before introducing a cache.
+
+## 12. Stage B · keyboard input, search and spread grouping · 17 December 2026
+
+- Keyboard dispatch lives in desktop/src/keyboard.rs. Composition previews stay in the interface. Committed strings go to search or editable text without invoking slash or letter commands. Number fields share replacement, deletion, select-all and length rules. The toolbar keeps its five-character limit and transform fields keep seven.
+- Search stores the page, active story and typed selection at opening. Page jumps, story and paragraph references, and library commands also check destination IDs at dispatch. A stale result closes the picker with an explanation. The mouse uses the painted row rectangle. Popup menus compare the page ID as well as the item ID.
+- The Document Facing type now computes spread indices, counts and inclusive page ranges within one docket. Canvas navigation and thumbnail grouping share the rules. Existing books still use the Single or FirstRight view toggle. FirstLeft is tested in the model. Single-page thumbnails still use a compact two-column grid.
+- The 165 desktop release tests, both smoke checks, save and continued editing passed. All 16 page images matched the previous checkpoint. Both long-document sweeps matched all 129 pairs each. Desktop and Document strict Clippy passed. Composition and AltGr coverage uses simulated events. Physical keyboard and IME candidate placement remain unverified. See Integration-A/Foundation27/Runs/studio-input-1797545237657/final.
+- Next in B, consolidate the remaining shared shortcut descriptions and disabled reasons. Add a headless Pages panel model for docket headers and thumbnails. Exercise it with multiple Document dockets before switching the live editor. Keep focus, expansion and scrolling out of document history.
+
+## 13. Dockets, reusable formats and the 30-page book fixture
+
+Use the supplied *Four Legs and a Block of Cheese* outline as a provisional acceptance fixture. The page counts are planning estimates. The underlying book files and numerical presets have not been verified here.
+
+### Activation order
+
+1. Read the ordered project dockets and their page IDs from [Document](../../crates/document/src/model.rs). Build display rows from the docket ID, name, facing, first number and ordered page IDs. Restart spread grouping at every boundary, including empty dockets. Keep the page ID independent of the printed folio. Collapsing a header changes only the view.
+2. Route the existing [docket and page changes](../../crates/document/src/change.rs) through shared actions. Creation, rename, reorder and empty-docket deletion already exist. Add checked updates to facing and starting number, plus a cross-docket move with explicit insertion position. Define continuous versus fixed numbering separately. Preserve existing fixed starts when loading older files.
+3. Replace the single-owner assumption in [foundation and grow](../../desktop/src/book/native.rs) when the active document can preserve docket membership through growth, save, reopen and history replay. Existing [text frames](../../crates/document/src/publication.rs) already carry page identities. Migrate artwork ownership and remaining desktop indices. Refuse a destructive operation until its story, link, library and overflow effects can be committed atomically.
+4. Extend PageFormat beyond its current border width with typed margins, columns and running elements. Reuse LinkFormat and VaryFormat. After one edit, update affected folios, contents, running heads, overflow, cross-references, glossary links, index and thumbnails. Exercise Undo, Redo, branching, backup and reopen.
+
+| Docket | Physical pages | Proposed facing and folios | Initial formats and examples |
+| --- | --- | --- | --- |
+| Front matter | 1–2 | Single, unnumbered | Cover and FrontMatter for title, colophon and contents |
+| Part I · Normal Math | 3–5 | FirstRight, start at 1 | PartOpener and BodySpread for D1, F1, C1 and T1 |
+| Part II · Intended Math | 6–11 | FirstRight, continue | PartOpener, BodySpread and InteractiveSpread for X1, D6 and D7 |
+| Part III · Failure Math | 12–19 | FirstRight, continue | The same three formats for the wind controls, T5, T10 and joint checks |
+| Part IV · Fix Math and chapter 13 | 20–25 | FirstRight, continue | The same three formats for the timeline, F4, T12 and X8 |
+| Appendix and back matter | 26–30 | FirstRight, continue | ReferenceGrid for K1–K20, glossary, references and index |
+
+The [six-docket test](../../crates/document/tests/cases/spreads.rs) creates all 30 empty pages, reopens a Document snapshot and checks stable page order, explicit starting numbers and display rows. The front matter uses stored start 1 with folio suppression planned for the format. Automatic continuation, layout content and the Studio file round trip remain open.
+
+Check printed folios 1–28 independently of physical positions. The proposed layout yields 20 display rows. Decide how to handle print parity before imposing sheets. A singleton on screen does not insert a blank authored page.
+
+## 14. Shared values, reader controls and moving diagrams
+
+- **B and C** establish stable targets and control descriptions. Keep temporary reader values, preset selection, time and play state in the view. Reset restores authored defaults. A control can give a disabled reason. Test the supplied foundation, angle, speed, joint, damper, years and view inputs. Corner foundations disable modern view. Modern view permits only 0°, 45° and 90°.
+- **D through F** introduce published values with names, units, sources and formula dependencies. Keep source readings separate from computed results. Reject cycles and unit conflicts. Share evaluation across prose, tables, checks, diagrams and charts. Test X7 presets, X8 comparisons and T5 once the source fixtures are available. For T12 retain the supplied discrepancy of −437 calculated versus −457 printed. Verify all 32 cells when the F4 input changes.
+- **First vector prototype** uses wind markers along a path and a building outline as an obstacle. Store authored paths, speed, spacing, styles, obstacle IDs and poster time. Evaluate diagram, resolved geometry, controls and absolute time into vector drawing commands. Rebuild routes on geometry or relevant control changes. Add stop, deflection and reflection cases, then oscillation and reactive sway. Label illustrative motion separately from any validated engineering model.
+- **Acceptance** requires the same drawing commands at the same time regardless of frame rate or scrubbing order. Print, PDF and thumbnails use the authored poster time. Playing, pausing, changing presets and resetting leave saved bytes and Undo history unchanged. Schedule redraws only for visible playing assets. Editing an authored path, obstacle or default remains an ordinary undoable change.

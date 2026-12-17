@@ -192,22 +192,22 @@ impl<'a> Book<'a> {
         }
         Ok(t.id.clone())
     }
-    fn definitions(&self) -> Vec<(usize, Link)> {
-        self.order
-            .iter()
-            .flat_map(|&n| {
-                self.doc.pages[n]
-                    .shared
-                    .iter()
-                    .filter(|(id, l)| **id == l.source)
-                    .map(move |(_, l)| (n, l.clone()))
-            })
-            .collect()
+    fn definitions(&self) -> impl Iterator<Item = (usize, &Link)> {
+        self.order.iter().flat_map(|&n| {
+            self.doc.pages[n]
+                .shared
+                .iter()
+                .filter(|(id, l)| **id == l.source)
+                .map(move |(_, l)| (n, l))
+        })
+    }
+    pub(super) fn definition_ids(&self) -> impl Iterator<Item = &str> {
+        self.definitions().map(|(_, l)| l.source.as_str())
     }
     fn definition(&self, i: usize) -> R<(usize, Link)> {
         self.definitions()
-            .get(i)
-            .cloned()
+            .nth(i)
+            .map(|(n, l)| (n, l.clone()))
             .ok_or("Missing definition".into())
     }
     fn create_shared(&mut self, style: bool) -> R<()> {
@@ -325,7 +325,7 @@ impl Book<'_> {
         if selected.is_some() {
             rows.push(row("Rename in library...", Rename));
         }
-        for (i, (n, l)) in self.definitions().into_iter().enumerate() {
+        for (i, (n, l)) in self.definitions().enumerate() {
             rows.extend(entry(
                 self,
                 i,
@@ -353,7 +353,7 @@ fn selection(l: &Link, master: bool, text: bool) -> Vec<(String, Option<Do>)> {
 fn entry(
     b: &Book,
     i: usize,
-    (n, l): (usize, Link),
+    (n, l): (usize, &Link),
     key: Option<&str>,
 ) -> Vec<(String, Option<Do>)> {
     use Action::*;

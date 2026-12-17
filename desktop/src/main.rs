@@ -7,6 +7,7 @@ mod editor;
 use bar::{Action as Tool, Bar, HEIGHT};
 use editor::{Format, Mode};
 mod font;
+mod keyboard;
 mod view;
 use softbuffer::{Context, Surface};
 use std::time::{Duration, Instant};
@@ -211,6 +212,7 @@ impl<'a> App<'a> {
             )
             .map_err(|e| e.to_string())?,
         );
+        window.set_ime_allowed(true);
         let ctx = Context::new(window.clone()).map_err(|e| e.to_string())?;
         let surface = Surface::new(&ctx, window.clone()).map_err(|e| e.to_string())?;
         let sz = window.inner_size();
@@ -429,33 +431,6 @@ impl<'a> App<'a> {
         self.bar.menu = None;
         self.sync_page(previous)
     }
-    fn press(&mut self, key: K, text: Option<&str>) -> Result<(), String> {
-        let previous = self.editor.slot_index();
-        if let Some(n) = self.bar.proof {
-            self.bar.proof = match (&self.book, key.as_ref()) {
-                (Some(b), K::Named(N::ArrowLeft | N::PageUp)) => Some(b.step_from(n, false)),
-                (Some(b), K::Named(N::ArrowRight | N::PageDown)) => Some(b.step_from(n, true)),
-                _ => proof_key(n, key),
-            };
-            return Ok(());
-        }
-        if !matches!(key.as_ref(), K::Character("s"|"S"|"o"|"O") if self.mods.control_key())
-            && !matches!(
-                key,
-                K::Named(N::PageUp | N::PageDown | N::Control | N::Alt | N::Shift)
-            )
-        {
-            self.reveal_editor();
-        }
-        if self.studio_key(&key, text)? {
-            return Ok(());
-        }
-        if self.transforming() && self.transform_key(&key, text)? {
-            return Ok(());
-        }
-        self.dispatch_key(key, text)?;
-        self.sync_page(previous)
-    }
     fn sync_page(&mut self, previous: usize) -> Result<(), String> {
         if let Some(b) = &mut self.book {
             b.publish(&self.editor)?;
@@ -473,152 +448,6 @@ impl<'a> App<'a> {
             let previous_page = b.page;
             b.follow(&mut self.editor)?;
             b.follow_view(&mut self.view, previous_page);
-        }
-        Ok(())
-    }
-    fn dispatch_key(&mut self, key: K, text: Option<&str>) -> Result<(), String> {
-        if self.bar.field.is_some() {
-            return self.field_key(key);
-        }
-        self.bar.menu = None;
-        if let Some(book) = self.book.as_ref() {
-            let selected = book.selected().is_some();
-            match key.as_ref() {
-                K::Named(N::PageUp) => return self.visit(book.step_page(false)),
-                K::Named(N::PageDown) => return self.visit(book.step_page(true)),
-                K::Named(N::Escape) => self.set_mode(Mode::Text),
-                K::Character("z" | "Z" | "y" | "Y") if self.mods.control_key() => (),
-                _ if selected => return Ok(()),
-                _ if book.content_copy() => return self.inspect_copy(),
-                _ => (),
-            }
-        }
-        if key == K::Named(N::Escape) {
-            self.editor.mode(Mode::Text);
-            return Ok(());
-        }
-        let geometry = self.editor.tools.mode != Mode::Text || self.editor.tools.edge.is_some();
-        if matches!(key.as_ref(), K::Character("g" | "G")) && (self.mods.control_key() || geometry)
-        {
-            self.start_grab()?;
-            return Ok(());
-        }
-        if geometry && !self.mods.control_key() && key != K::Named(N::F8) {
-            return Ok(());
-        }
-        let shift = self.mods.shift_key();
-        if self.mods.alt_key() || self.mods.super_key() {
-            return Ok(());
-        }
-        if self.mods.control_key() {
-            return match key.as_ref() {
-                K::Named(N::Tab) if !geometry => self.editor.edit(Command::Text("\t")),
-                K::Character("a" | "A") => self.editor.select_all(),
-                K::Character("k" | "K") => self.compose(None),
-                K::Character("b" | "B") => self.editor.format(Format::Flag(1)),
-                K::Character("i" | "I") => self.editor.format(Format::Flag(2)),
-                K::Character("u" | "U") => self.editor.format(Format::Flag(4)),
-                K::Character("l" | "L") => self
-                    .editor
-                    .format(Format::Align(verity_door::story::Alignment::Start)),
-                K::Character("r" | "R") => self
-                    .editor
-                    .format(Format::Align(verity_door::story::Alignment::End)),
-                K::Character("e" | "E") => self
-                    .editor
-                    .format(Format::Align(verity_door::story::Alignment::Centre)),
-                K::Character("j" | "J") => self
-                    .editor
-                    .format(Format::Align(verity_door::story::Alignment::Justified)),
-                K::Character("z" | "Z") => self.history(shift),
-                K::Character("y" | "Y") => self.history(true),
-                K::Character("0") => self.tool(Tool::Zoom(0)),
-                _ => Ok(()),
-            };
-        }
-        let nav = match key {
-            K::Named(N::Tab) if self.book.is_some() => return self.indent(shift),
-            K::Named(N::Tab) => return self.editor.tab(shift),
-            K::Named(N::F8) => return self.tool(Tool::Frames),
-            K::Named(N::ArrowLeft) => Key::Previous,
-            K::Named(N::ArrowRight) => Key::Next,
-            K::Named(N::ArrowUp) => Key::Up,
-            K::Named(N::ArrowDown) => Key::Down,
-            K::Named(N::Home) => Key::Home,
-            K::Named(N::End) => Key::End,
-            K::Named(N::Backspace) => return self.editor.edit(Command::Backspace),
-            K::Named(N::Delete) => return self.editor.edit(Command::Delete),
-            K::Named(N::Enter) => return self.editor.edit(Command::Break),
-            _ => return self.insert_key(text),
-        };
-        self.editor.key(nav, shift)
-    }
-    fn indent(&mut self, reverse: bool) -> Result<(), String> {
-        if self.editor.at_continuation()? {
-            self.bar.report =
-                "Continued paragraph. Edit the first line on the previous page.".into();
-            return Ok(());
-        }
-        self.editor.publication_tab(reverse)?;
-        self.bar.report = format!(
-            "First line indent   {}   /   Ctrl+Tab inserts a tab",
-            self.editor.state()?.1.first.map_or(0, |v| v.count())
-        );
-        Ok(())
-    }
-    fn insert_key(&mut self, text: Option<&str>) -> Result<(), String> {
-        match text {
-            Some(s) if !s.is_empty() && !s.chars().any(char::is_control) => {
-                self.editor.edit(Command::Text(s))
-            }
-            _ => Ok(()),
-        }
-    }
-    fn start_grab(&mut self) -> Result<(), String> {
-        if let Some(p) = self.pointer
-            && self.editor.start_tool(self.view, p, true)?
-        {
-            self.bar.hide_frames = false;
-            self.drag = false;
-        } else {
-            self.tool(Tool::Mode(Mode::Grab))?;
-        }
-        Ok(())
-    }
-    fn field_key(&mut self, key: K) -> Result<(), String> {
-        let Some((_, value)) = &mut self.bar.field else {
-            return Ok(());
-        };
-        match key.as_ref() {
-            K::Named(N::Enter | N::Tab) => return self.finish_field(),
-            K::Character("a" | "A") if self.mods.control_key() => self.bar.selected = true,
-            K::Named(N::Escape) => {
-                self.bar.menu = None;
-                self.bar.field = None;
-            }
-            K::Named(N::Backspace | N::Delete)
-                if self.bar.selected || key == K::Named(N::Delete) =>
-            {
-                value.clear();
-                self.bar.selected = false;
-                self.bar.menu = None;
-            }
-            K::Named(N::Backspace) => {
-                value.pop();
-                self.bar.menu = None;
-            }
-            K::Character(c)
-                if value.len() < 5
-                    && c.chars()
-                        .all(|c| c.is_ascii_digit() || c == '-' || c == '.') =>
-            {
-                let start = usize::from(!self.bar.selected) * value.len();
-                value.truncate(start);
-                self.bar.selected = false;
-                self.bar.menu = None;
-                value.push_str(c)
-            }
-            _ => {}
         }
         Ok(())
     }
@@ -686,6 +515,9 @@ impl<'a> App<'a> {
         self.refresh("Release or Enter to apply   |   Esc to cancel");
     }
     fn input(&mut self, event: Event) -> Result<(), String> {
+        if self.composition_event(&event)? {
+            return Ok(());
+        }
         self.route_input(event)?;
         if let Some(b) = &mut self.book {
             b.publish(&self.editor)?;
@@ -694,10 +526,12 @@ impl<'a> App<'a> {
     }
     fn route_input(&mut self, event: Event) -> Result<(), String> {
         let head = bar::header_height(self.book.is_some());
-        if self.rotation_event(&event)? || self.dock_event(&event)? || self.context_event(&event)? {
-            return Ok(());
-        }
-        if self.transform_event(&event)? {
+        // Open dialogs and captured gestures own input even over another panel.
+        if self.rotation_event(&event)?
+            || self.palette_event(&event)?
+            || self.dock_drag_event(&event)?
+            || self.transform_event(&event)?
+        {
             return Ok(());
         }
         if let Some(b) = &mut self.book
@@ -709,6 +543,9 @@ impl<'a> App<'a> {
         if (self.editor.active_frame().is_some() || self.editor.tools.adjusting())
             && self.gesture_event(&event, head)?
         {
+            return Ok(());
+        }
+        if self.context_event(&event)? || self.dock_wheel(&event)? {
             return Ok(());
         }
         match event {

@@ -17,6 +17,7 @@ pub mod publication;
 mod refusal;
 mod replay;
 mod rows;
+mod spreads;
 /// In-memory text editing trials bound to one checked revision.
 /// Used by: composition and editing callers before native publication.
 pub mod story;

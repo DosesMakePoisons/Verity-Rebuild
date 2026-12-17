@@ -1,7 +1,11 @@
 //! Personal workspace state is independent of the publication and its history.
 use super::*;
 mod input;
-pub(super) mod paint;
+mod paint;
+pub(super) mod rows;
+use rows::Body;
+use verity_studio::panel::TABS;
+const COLUMN: i64 = verity_studio::panel::COLUMN as i64;
 mod sheets;
 use workspace::Do;
 type Pt = (i64, i64);
@@ -186,6 +190,9 @@ impl Drag {
     }
 }
 impl Workspace {
+    pub(super) fn dragging(&self) -> bool {
+        self.drag.is_some() || self.sheet.is_some()
+    }
     pub(super) fn top_assets(&mut self) {
         self.scroll[Assets as usize] = 0;
     }
@@ -250,8 +257,8 @@ struct Area {
     h: i64,
 }
 impl Area {
-    fn contains(self, (x, y): Pt) -> bool {
-        (self.x..self.x + self.w).contains(&x) && (self.y..self.y + self.h).contains(&y)
+    fn contains(self, p: Pt) -> bool {
+        verity_studio::panel::contains(self.rect(), p)
     }
     fn rect(self) -> [i64; 4] {
         [self.x, self.y, self.x + self.w, self.y + self.h]
@@ -262,14 +269,14 @@ impl Stack {
         let (w, h) = (i64::from(v.size.0), i64::from(v.size.1));
         let width = if self.place == Bottom && !matches!(self.open, Some(Pages | Inspect | Assets))
         {
-            ((w - 612) / 244).clamp(1, 3) * 244
+            ((w - 612) / COLUMN).clamp(1, 3) * COLUMN
         } else if self.place == Left && self.open == Some(Pages) {
             158
         } else {
             216
         };
         let bottom = match self.open {
-            None => 40,
+            None => TABS,
             Some(Story) => 124,
             _ => 220,
         };
@@ -290,7 +297,7 @@ impl Stack {
             x,
             y,
             w: width,
-            h: if self.open.is_none() { 40 } else { height },
+            h: if self.open.is_none() { TABS } else { height },
         }
     }
     fn tabs(&self, a: Area) -> Vec<(Panel, Area)> {
@@ -307,55 +314,31 @@ impl Stack {
                     *p,
                     Area {
                         x,
-                        y: a.y + row * 40 / rows,
+                        y: a.y + row * TABS / rows,
                         w: a.x + (col + 1) * a.w / cols - x,
-                        h: 40 / rows,
+                        h: TABS / rows,
                     },
                 )
             })
             .collect()
     }
-    fn content_height(&self, v: View, count: usize) -> i64 {
-        if self.open == Some(Output) {
-            return 48 + 30 * (12 + count as i64);
-        }
-        if self.open == Some(Assets) {
-            return assets::height(count);
-        }
-        if self.open == Some(Pages) && count > 8 {
-            return 92 + 114 * (count as i64 / 2 + 1);
-        }
-        if self.open == Some(Story) && self.area(v).w >= 488 {
-            return 144;
-        }
-        if self.area(v).w > 244 {
-            return 48 + 30 * (15 / (self.area(v).w / 244) + 1);
-        }
-        if self.open == Some(Pages) { 457 } else { 610 }
-    }
-    fn source(&self, v: View, count: usize) -> View {
+    fn source(&self, v: View, height: i64) -> View {
         let a = self.area(v);
         View {
-            size: (
-                a.w.max(244) as u32,
-                a.h.max(self.content_height(v, count)) as u32,
-            ),
+            size: (a.w.max(COLUMN) as u32, a.h.max(height) as u32),
             offset: (0, 0),
             scale: 100,
             ..v
         }
     }
-    fn origin(&self, v: View, scroll: i64, count: usize) -> Pt {
+    fn origin(&self, v: View, scroll: i64, height: i64) -> Pt {
         let a = self.area(v);
         let x = if self.open == Some(Pages) {
             a.x + (a.w - 182) / 2 - 62
         } else {
-            a.x - (244 - a.w).max(0) / 2
+            a.x - (COLUMN - a.w).max(0) / 2
         };
-        (
-            x,
-            a.y - scroll.clamp(0, (self.content_height(v, count) - a.h).max(0)),
-        )
+        (x, a.y - scroll.clamp(0, (height - a.h).max(0)))
     }
 }
 
@@ -406,43 +389,5 @@ fn upgrade(layout: &mut Layout) {
         g.tabs.push(Assets)
     }
 }
-impl Book<'_> {
-    fn panel_count(&self, id: Panel) -> usize {
-        if id == Assets && self.docks.library {
-            return self.library_rows().len() * 30 / 54;
-        }
-        if matches!(id, Assets | Output) {
-            self.placements().len()
-        } else {
-            self.total()
-        }
-    }
-}
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn assets_previous_layout_upgrade() {
-        let mut layout = preset(0);
-        layout.take(Assets);
-        let old = layout.clone();
-        upgrade(&mut layout);
-        upgrade(&mut layout);
-        assert!(layout.valid());
-        layout.take(Assets);
-        assert_eq!(layout, old);
-    }
-    #[test]
-    fn dock_validates_and_reorders() {
-        let mut layout = preset(0);
-        layout.dock(Inspect, Right, Some(Output));
-        assert_eq!(layout.groups[1].tabs, vec![Type, Arrange, Inspect, Output]);
-        assert!(layout.valid());
-        layout.groups[0].tabs.push(Inspect);
-        assert!(!layout.valid());
-        let mut layout = preset(1);
-        layout.groups[0].open = Some(Output);
-        assert!(!layout.valid());
-    }
-}
+mod tests;

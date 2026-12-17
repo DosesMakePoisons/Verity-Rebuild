@@ -22,6 +22,7 @@ pub struct Bar {
     pub hover: Option<(i64, i64)>,
     pub message: String,
     pub report: String,
+    pub preedit: String,
     pub hide_frames: bool,
     pub selected: bool,
     pub field: Option<(u8, String)>,
@@ -189,11 +190,16 @@ impl Bar {
             return Ok(());
         }
         let status_top = i64::from(header_height(e.is_magazine()));
-        if self.message.is_empty() && !self.report.is_empty() && self.menu.is_none() {
+        let report = if self.preedit.is_empty() {
+            &self.report
+        } else {
+            &self.preedit
+        };
+        if self.message.is_empty() && !report.is_empty() && self.menu.is_none() {
             v.rect(out, [0, status_top, w, status_top + 26], 0xe3f4f0);
             e.font.label(
                 (v, out),
-                (&self.report, (16, status_top + 18)),
+                (report, (16, status_top + 18)),
                 (
                     14,
                     Ink {

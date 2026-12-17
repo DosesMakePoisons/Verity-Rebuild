@@ -133,6 +133,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn order`
 - `pub fn to_row`
 
+## crates/document/src/spreads.rs
+
+- `pub fn spread_index`
+- `pub fn spread_count`
+- `pub fn spread_pages`
+
 ## crates/document/src/story/actions.rs
 
 - `pub struct Position`
@@ -878,6 +884,21 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn check`
 - `pub fn actions`
 - `pub fn field_text`
+- `pub mod panel`
+- `pub use panel::PanelRows`
+
+## crates/studio/src/panel.rs
+
+- `pub const COLUMN: u16`
+- `pub const TABS: i64`
+- `pub struct PanelRows<A>`
+- `pub fn new`
+- `pub fn content_height`
+- `pub fn max_scroll`
+- `pub fn scroll`
+- `pub fn visible`
+- `pub fn hit`
+- `pub fn contains`
 
 ## crates/text-seam/src/breaks.rs
 

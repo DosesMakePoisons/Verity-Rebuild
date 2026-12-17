@@ -65,17 +65,8 @@ impl App<'_> {
                 let n = angle_value(s)?;
                 self.apply_transform(Edit::Field(4, n))?;
             }
-            K::Named(N::Delete | N::Backspace) => {
-                s.truncate(usize::from(!*replace) * s.len().saturating_sub(1));
-                *replace = false;
-                return Ok(());
-            }
-            K::Character("a" | "A") if self.mods.control_key() => {
-                *replace = true;
-                return Ok(());
-            }
             _ => {
-                ui::append_number(s, replace, text.unwrap_or_default());
+                crate::keyboard::edit_number(s, replace, 7, (key, text, self.mods));
                 return Ok(());
             }
         }

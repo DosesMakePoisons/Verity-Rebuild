@@ -1,121 +1,22 @@
 use super::*;
+mod catalog;
+use catalog::{Focus, ResultRow, catalog, file_commands};
 type Entry = (String, Do);
 const LIMIT: usize = 9;
+fn result_rect(x: i64, row: usize) -> [i64; 4] {
+    let y = 124 + 35 * row as i64;
+    [x + 10, y, x + 450, y + 34]
+}
 pub(in crate::book) struct Palette {
     kind: Picker,
     query: String,
     index: usize,
-    entries: Vec<Entry>,
+    focus: Focus,
+    entries: Vec<ResultRow>,
     items: Vec<usize>,
 }
-fn file_commands() -> Vec<Entry> {
-    [
-        ("Open publication    Ctrl+O", Do::Open),
-        ("Save    Ctrl+S", Do::Save),
-        ("Save as    Ctrl+Shift+S", Do::SaveAs),
-        ("Add text frame", Do::AddText),
-        ("Place image", Do::Asset(assets::Action::Place)),
-        ("Page colour", Do::PageColor),
-        ("Fit page", Do::Tool(Tool::Zoom(0))),
-        ("Export PNG", Do::Export),
-    ]
-    .map(|(s, a)| (s.into(), a))
-    .into()
-}
-fn catalog(b: &Book) -> Vec<Entry> {
-    let mut rows = file_commands();
-    rows.push((
-        "Components and shared styles".into(),
-        Do::Library(library::Action::Open),
-    ));
-    rows.extend(
-        b.library_rows()
-            .into_iter()
-            .filter_map(|(s, c)| Some((format!("Library   /   {s}"), c?))),
-    );
-    rows.extend(insert::commands(b));
-    rows.push(("Insert menu".into(), Do::Palette(Picker::Inserts)));
-    rows.extend(pages::COMMANDS.map(|(label, cmd)| (format!("{label} page"), Do::Page(cmd))));
-    if b.selected_picture().is_some() {
-        use assets::{Action, Caption};
-        rows.extend(
-            [
-                ("Image metadata", Action::Metadata),
-                ("Automatic caption", Action::Caption(Caption::Title)),
-                ("Remove automatic caption", Action::Caption(Caption::Off)),
-            ]
-            .map(|(s, c)| (s.into(), Do::Asset(c))),
-        );
-    }
-    if let Some(i) = b.single_art() {
-        rows.extend(
-            b.object_actions(i)
-                .filter(|&a| a != ObjectAction::EditInsert)
-                .map(|a| (a.label().into(), Do::Object(a))),
-        );
-    }
-    rows.extend([
-        ("Undo    Ctrl+Z".into(), Do::Tool(Tool::Undo)),
-        ("Redo    Ctrl+Y".into(), Do::Tool(Tool::Redo)),
-        ("Facing pages / Spreads".into(), Do::Spreads),
-        ("Show or hide panels".into(), Do::Panels),
-        ("Preview publication".into(), Do::Preview),
-        ("Zoom in".into(), Do::Tool(Tool::Zoom(1))),
-        ("Zoom out".into(), Do::Tool(Tool::Zoom(-1))),
-        ("Save workspace to Custom".into(), Do::SaveLayout),
-        ("Reset workspace".into(), Do::Reset),
-        (
-            if b.docks.locked() {
-                "Unlock docks"
-            } else {
-                "Lock docks"
-            }
-            .into(),
-            Do::Lock,
-        ),
-        ("Type tool".into(), Do::Deselect),
-        ("Rotate tool".into(), Do::Pick(transform::Pick::Rotate)),
-        ("Toggle frames".into(), Do::Tool(Tool::Frames)),
-        ("Move frame".into(), Do::Tool(Tool::Mode(Mode::Grab))),
-        ("Resize frame".into(), Do::Tool(Tool::Mode(Mode::Extend))),
-    ]);
-    for (i, name) in docks::NAMES.iter().enumerate() {
-        rows.push((format!("Workspace   /   {name}"), Do::Preset(i)));
-    }
-    for id in docks::ALL {
-        rows.push((format!("Show panel   /   {}", id.name()), Do::Show(id)));
-    }
-    rows.push((
-        "Fields   /   Configure text frame".into(),
-        Do::Palette(Picker::Fields),
-    ));
-    rows.extend(b.outline());
-    rows.extend(b.field_commands());
-    for i in 0..b.total() {
-        rows.push((
-            format!("Page {}   /   {}", i + 1, b.page_name(b.order[i])),
-            Do::Visit(b.order[i]),
-        ));
-    }
-    let mut commands = docks::paint::arrange_rows();
-    if b.selected().is_none() && !b.transform.enabled {
-        commands.extend(docks::paint::type_rows());
-        for (i, name) in ["Bold", "Italic", "Underline", "Strike", "Highlight"]
-            .iter()
-            .enumerate()
-        {
-            rows.push((name.to_string(), Do::Tool(Tool::Set(Format::Flag(1 << i)))));
-        }
-    }
-    rows.extend(
-        commands
-            .into_iter()
-            .filter_map(|(name, cmd)| Some((name, cmd?))),
-    );
-    rows
-}
 impl Palette {
-    fn chosen(&self, v: View, at: Option<(i64, i64)>) -> Option<Do> {
+    fn chosen(&self, v: View, at: Option<(i64, i64)>) -> Option<&ResultRow> {
         let (x, y) = at?;
         self.click(v, (x, y + i64::from(bar::MAGAZINE_HEIGHT)))
     }
@@ -134,7 +35,8 @@ impl Palette {
         };
         let mut p = Self {
             kind,
-            entries,
+            focus: Focus::capture(b),
+            entries: ResultRow::bind(b, entries),
             query,
             index: 0,
             items: Vec::new(),
@@ -145,7 +47,7 @@ impl Palette {
     fn expand_file(&mut self, b: &Book) {
         if matches!(self.kind, Picker::File) {
             self.kind = Picker::Commands("");
-            self.entries = catalog(b);
+            self.entries = ResultRow::bind(b, catalog(b));
         }
     }
     fn slash(&self) -> bool {
@@ -165,23 +67,21 @@ impl Palette {
             self.entries
                 .iter()
                 .enumerate()
-                .filter_map(|(i, entry)| visible(entry).then_some(i)),
+                .filter_map(|(i, entry)| visible(&entry.entry).then_some(i)),
         );
         self.index = 0;
     }
-    fn entry(&self, index: usize) -> Option<&Entry> {
+    fn entry(&self, index: usize) -> Option<&ResultRow> {
         self.entries.get(*self.items.get(index)?)
     }
     fn first(&self) -> usize {
         self.index.saturating_sub(LIMIT - 1)
     }
-    fn click(&self, v: View, (x, y): (i64, i64)) -> Option<Do> {
-        let l = i64::from(v.size.0) / 2 - 230;
-        let row = (y - 124).div_euclid(35);
-        if !(l..l + 460).contains(&x) || !(0..LIMIT as i64).contains(&row) {
-            return None;
-        }
-        self.entry(self.first() + row as usize).map(|r| r.1)
+    fn click(&self, v: View, p: (i64, i64)) -> Option<&ResultRow> {
+        let x = i64::from(v.size.0) / 2 - 230;
+        let index =
+            (0..LIMIT).find(|&row| verity_studio::panel::contains(result_rect(x, row), p))?;
+        self.entry(self.first() + index)
     }
     fn draw(&self, e: &Editor, (v, out): (View, &mut [u32])) {
         let x = i64::from(v.size.0) / 2 - 230;
@@ -198,10 +98,11 @@ impl Palette {
         };
         studio::label(e, (v, out), (&title, (x + 22, 101)), (17, true));
         for (i, &j) in self.items.iter().enumerate().skip(self.first()).take(LIMIT) {
-            let name = &self.entries[j].0;
-            let y = 124 + 35 * (i - self.first()) as i64;
+            let name = &self.entries[j].entry.0;
+            let rect = result_rect(x, i - self.first());
+            let y = rect[1];
             let bg = [0xffffff, MINT][usize::from(i == self.index)];
-            v.rect(out, [x + 10, y, x + 450, y + 34], bg);
+            v.rect(out, rect, bg);
             let short = name.chars().take(49).collect::<String>();
             studio::label(
                 e,
@@ -240,11 +141,14 @@ impl App<'_> {
             self.palette_key(key, text)?;
             return Ok(true);
         }
-        let ctrl = self.mods.control_key();
         if let Some(action) = self.insert_key_action(key, text) {
             self.execute(action)?;
             return Ok(true);
         }
+        if self.mods.alt_key() || self.mods.super_key() {
+            return Ok(false);
+        }
+        let ctrl = self.mods.control_key();
         let action = match key.as_ref() {
             K::Character("s" | "S") if ctrl && self.mods.shift_key() => Do::SaveAs,
             K::Character("s" | "S") if ctrl => Do::Save,
@@ -271,17 +175,30 @@ impl App<'_> {
         self.execute(action)?;
         Ok(true)
     }
+    pub(crate) fn search_text(&mut self, value: &str) -> R<bool> {
+        if !self
+            .book
+            .as_ref()
+            .is_some_and(|b| b.docks.palette.is_some())
+        {
+            return Ok(false);
+        }
+        self.palette_key(&K::Character(value.into()), Some(value))?;
+        Ok(true)
+    }
     fn palette_key(&mut self, key: &K, text: Option<&str>) -> R<()> {
         let b = self.book.as_mut().unwrap();
         let mut p = b.docks.palette.take().unwrap();
+        p.focus.check(b)?;
         let end = p.items.len().saturating_sub(1);
         match key.as_ref() {
             K::Named(N::Space) if p.slash() => return self.literal_slash(&format!("{} ", p.query)),
             K::Named(N::Escape) if p.slash() => return self.literal_slash(&p.query),
             K::Named(N::Backspace) if p.slash() && p.query.is_empty() => return Ok(()),
             K::Named(N::Escape) => return Ok(()),
-            K::Named(N::Enter) if let Some((_, action)) = p.entry(p.index) => {
-                return self.execute(*action);
+            K::Named(N::Enter) if let Some(row) = p.entry(p.index) => {
+                let cmd = row.resolve(b)?;
+                return self.execute(cmd);
             }
             K::Named(N::ArrowUp) => p.index = p.index.checked_sub(1).unwrap_or(end),
             K::Named(N::ArrowDown) => p.index = (p.index + 1) % p.items.len().max(1),
@@ -289,7 +206,7 @@ impl App<'_> {
                 p.query.pop();
                 p.filter();
             }
-            K::Character(_) => {
+            K::Character(_) | K::Named(N::Space) => {
                 p.expand_file(b);
                 p.query.extend(
                     text.unwrap_or_default()
@@ -307,13 +224,13 @@ impl App<'_> {
         b.docks.palette = Some(p);
         Ok(())
     }
-    pub(in crate::book) fn palette_event(&mut self, event: &Event) -> R<bool> {
+    pub(crate) fn palette_event(&mut self, event: &Event) -> R<bool> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        let Some(p) = &b.docks.palette else {
+        if b.docks.palette.is_none() {
             return Ok(false);
-        };
+        }
         match event {
             Event::CursorMoved { position, .. } => {
                 self.pointer = Some((
@@ -326,9 +243,13 @@ impl App<'_> {
                 state,
                 ..
             } if state.is_pressed() => {
-                let cmd = p.chosen(self.view, self.pointer);
+                let p = b.docks.palette.take().unwrap();
+                p.focus.check(b)?;
+                let cmd = p
+                    .chosen(self.view, self.pointer)
+                    .map(|row| row.resolve(b))
+                    .transpose()?;
                 let literal = (cmd.is_none() && p.slash()).then(|| p.query.clone());
-                b.docks.palette = None;
                 self.run_found(cmd, literal)?;
             }
             Event::KeyboardInput { event, .. } if event.state.is_pressed() => {
@@ -408,6 +329,7 @@ impl App<'_> {
             return None;
         }
         if !self.mods.control_key()
+            && !self.mods.super_key()
             && !self.mods.alt_key()
             && text == Some("/")
             && self.slash_start(b)

@@ -33,7 +33,7 @@ pub(in crate::book) enum Choice {
 pub(super) struct Menu {
     origin: Pt,
     target: Pt,
-    opened_on: (usize, Option<Target>),
+    opened_on: (String, Option<Target>),
     hover: Option<usize>,
     rows: Vec<(&'static str, Choice)>,
 }
@@ -177,7 +177,7 @@ impl Book<'_> {
         self.transform.menu = Some(Menu {
             origin: (x, y),
             target: p,
-            opened_on: (self.page, hit.map(|h| h.key)),
+            opened_on: (self.doc.pages[self.page].id.clone(), hit.map(|h| h.key)),
             hover: None,
             rows,
         });
@@ -188,13 +188,7 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if self.bar.proof.is_some()
-            || b.gesture.is_some()
-            || b.transform.drag.is_some()
-            || b.transform.marquee.is_some()
-            || self.drag
-            || self.editor.active_frame().is_some()
-        {
+        if self.bar.proof.is_some() || self.drag {
             return Ok(false);
         }
         if matches!(
@@ -240,6 +234,9 @@ impl App<'_> {
         Ok(true)
     }
     fn open_popup(&mut self) -> R<bool> {
+        if self.over_dock() {
+            return Ok(true);
+        }
         let Some(p) = self
             .pointer
             .filter(|p| (0..i64::from(self.view.size.1)).contains(&p.1))
@@ -265,7 +262,9 @@ impl App<'_> {
         self.bar.message.clear();
         self.bar.report.clear();
         let b = self.book.as_ref().unwrap();
-        if menu.opened_on != (b.page, b.hit_item(self.view, menu.target).map(|h| h.key)) {
+        if menu.opened_on.0 != b.doc.pages[b.page].id
+            || menu.opened_on.1 != b.hit_item(self.view, menu.target).map(|h| h.key)
+        {
             return Err("Menu target changed".into());
         }
         self.popup_action(menu.rows[n].1, menu.target, menu.opened_on.1)?;

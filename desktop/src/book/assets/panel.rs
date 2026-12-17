@@ -1,5 +1,17 @@
 use super::*;
 use studio::label;
+use verity_studio::panel::contains;
+use workspace::Do;
+const LIBRARY: [i64; 4] = [81, 50, 142, 77];
+fn placement(y: i64) -> [i64; 4] {
+    [20, y, 224, y + ROW - 3]
+}
+fn reuse(y: i64) -> [i64; 4] {
+    [195, y + 12, 220, y + 38]
+}
+fn button(l: i64, t: i64, w: i64) -> [i64; 4] {
+    [l, t, l + w, t + 27]
+}
 type Pt = (i64, i64);
 const LIST: i64 = 362;
 const ROW: i64 = 54;
@@ -55,27 +67,36 @@ fn current<'a>(b: &'a Book) -> Option<&'a Object> {
     b.selected_picture()
         .map(|i| &b.doc.pages[b.page].objects[i])
 }
-pub(in crate::book) fn hit(b: &Book, (x, y): Pt) -> Option<Action> {
+pub(in crate::book) fn hit(b: &Book, p: Pt, list: &[(usize, usize)]) -> Option<Do> {
+    if contains(LIBRARY, p) {
+        return Some(Do::Library(library::Action::Open));
+    }
     for (l, t, w, _, cmd, _) in buttons(current(b)) {
-        if (l..l + w).contains(&x) && (t..t + 27).contains(&y) {
-            return Some(cmd);
+        if contains(button(l, t, w), p) {
+            return Some(Do::Asset(cmd));
         }
     }
-    if !(20..224).contains(&x) || y < LIST {
+    let index = (p.1 - LIST).div_euclid(ROW);
+    let &(page, i) = list.get(usize::try_from(index).ok()?)?;
+    let y = LIST + index * ROW;
+    if !contains(placement(y), p) {
         return None;
     }
-    let &(page, i) = b.placements().get(((y - LIST) / ROW) as usize)?;
-    Some(if x >= 194 {
+    Some(Do::Asset(if contains(reuse(y), p) {
         Action::Reuse(page, i)
     } else {
         Action::Jump(page, i)
-    })
+    }))
 }
-pub(in crate::book) fn paint(b: &Book, e: &Editor, (v, out): (View, &mut [u32])) {
-    let list = b.placements();
+pub(in crate::book) fn paint(
+    b: &Book,
+    e: &Editor,
+    (v, out): (View, &mut [u32]),
+    list: &[(usize, usize)],
+) {
     let o = current(b);
     label(e, (v, out), ("Images", (19, 69)), (16, true));
-    v.rect(out, [81, 50, 142, 77], 0xcbece7);
+    v.rect(out, LIBRARY, 0xcbece7);
     label(e, (v, out), ("Library", (89, 68)), (14, true));
     if let Some(obj) = o {
         details(b, e, (v, out), obj);
@@ -107,11 +128,7 @@ pub(in crate::book) fn paint(b: &Book, e: &Editor, (v, out): (View, &mut [u32]))
         );
     }
     for (x, y, w, name, _, on) in buttons(o) {
-        v.rect(
-            out,
-            [x, y, x + w, y + 27],
-            if on { 0xb6ebe2 } else { 0xe4edef },
-        );
+        v.rect(out, button(x, y, w), if on { 0xb6ebe2 } else { 0xe4edef });
         label(e, (v, out), (name, (x + 7, y + 18)), (14, on));
     }
     let unique = list
@@ -186,11 +203,7 @@ fn row(
 ) {
     let Some(info) = b.info(o) else { return };
     let ppi = info.ppi(o);
-    v.rect(
-        out,
-        [20, y, 224, y + ROW - 3],
-        if on { 0xd5f1eb } else { 0xeaf0f3 },
-    );
+    v.rect(out, placement(y), if on { 0xd5f1eb } else { 0xeaf0f3 });
     if let Some(im) = o.asset.as_ref().and_then(|k| b.images.get(k)) {
         thumbnail(im, (v, out), (25, y + 6))
     }
@@ -210,7 +223,7 @@ fn row(
     if ppi < 300. {
         v.rect(out, [20, y, 23, y + ROW - 3], 0xda7232)
     }
-    v.rect(out, [195, y + 12, 220, y + 38], 0xffffff);
+    v.rect(out, reuse(y), 0xffffff);
     label(e, (v, out), ("+", (201, y + 30)), (18, true));
 }
 fn thumbnail(im: &image::RgbaImage, (v, out): (View, &mut [u32]), (l, t): Pt) {

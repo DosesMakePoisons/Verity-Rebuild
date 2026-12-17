@@ -5,7 +5,7 @@ impl Drag {
         let (x, y) = self.at;
         if x < 306 {
             Left
-        } else if x >= w - 244 {
+        } else if x >= w - COLUMN {
             Right
         } else if y >= h - 76 {
             Bottom
@@ -129,37 +129,21 @@ impl App<'_> {
         }
         let Some(id) = g.open else { return Ok(true) };
 
-        let (l, t) = g.origin(v, b.docks.scroll[id as usize], b.panel_count(id));
+        let body = b.body(id, &self.editor, a)?;
+        let (l, t) = g.origin(v, b.docks.scroll[id as usize], body.buffer_height());
         let local = (p.0 - l, p.1 - t);
-        if id == Assets && !b.docks.library {
-            let cmd = if_library(b, local);
-            return self.dock_action(cmd);
-        }
-        if id == Inspect {
-            return self.inspect_click(local);
-        }
-        if id == Pages {
-            return self.sheet_press(p);
-        }
-        if (local.1 - 48).rem_euclid(30) >= 26 || !(18..226).contains(&local.0.rem_euclid(244)) {
-            return Ok(true);
-        }
-        let cmd = b
-            .rows(id, &self.editor)?
-            .get(((local.1 - 48).div_euclid(30) * (a.w / 244).max(1) + local.0 / 244) as usize)
-            .and_then(|r| r.1);
-        self.dock_action(cmd)
-    }
-    fn dock_action(&mut self, cmd: Option<Do>) -> R<bool> {
+        let cmd = match body {
+            Body::Images(list) => assets::hit(b, local, &list),
+            Body::Inspector => return self.inspect_click(local),
+            Body::Sheets(_) => return self.sheet_press(p),
+            Body::Rows(grid) => grid.hit(local).copied(),
+        };
         if let Some(action) = cmd {
             self.execute(action)?;
         }
         Ok(true)
     }
-    pub(crate) fn dock_event(&mut self, event: &Event) -> R<bool> {
-        if self.palette_event(event)? {
-            return Ok(true);
-        }
+    pub(crate) fn dock_drag_event(&mut self, event: &Event) -> R<bool> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
@@ -170,7 +154,7 @@ impl App<'_> {
             return self.sheet_event(event);
         }
         let Some(d) = &mut b.docks.drag else {
-            return Ok(self.dock_filter(event));
+            return Ok(false);
         };
         match event {
             Event::CursorMoved { position, .. } => {
@@ -193,59 +177,48 @@ impl App<'_> {
                 b.docks.drag = None;
                 return Ok(false);
             }
-            Event::KeyboardInput { event, .. } if event.logical_key == K::Named(N::Escape) => {
-                b.docks.drag = None
-            }
-            Event::MouseInput {
-                button: MouseButton::Right,
-                ..
-            } => b.docks.drag = None,
+            _ if cancel_drag(event) => b.docks.drag = None,
             Event::ModifiersChanged(_) => return Ok(false),
             _ => return Ok(true),
         }
         self.redraw();
         Ok(true)
     }
-    fn dock_filter(&mut self, event: &Event) -> bool {
-        let b = self.book.as_ref().unwrap();
-        if matches!(
-            event,
-            Event::MouseInput {
-                button: MouseButton::Right,
-                ..
-            }
-        ) && self
-            .pointer
-            .is_some_and(|p| b.docks.hit(self.view, p).is_some())
-        {
-            return true;
-        }
-        self.dock_wheel(event)
+    pub(in crate::book) fn over_dock(&self) -> bool {
+        self.bar.proof.is_none()
+            && self.book.as_ref().is_some_and(|b| {
+                !b.panels_hidden
+                    && self
+                        .pointer
+                        .is_some_and(|p| b.docks.hit(self.view, p).is_some())
+            })
     }
-    pub(super) fn dock_wheel(&mut self, event: &Event) -> bool {
+    pub(crate) fn dock_wheel(&mut self, event: &Event) -> R<bool> {
         let (Event::MouseWheel { delta, .. }, Some(p)) = (event, self.pointer) else {
-            return false;
+            return Ok(false);
         };
-        let b = self.book.as_mut().unwrap();
+        let Some(b) = &mut self.book else {
+            return Ok(false);
+        };
+        if self.bar.proof.is_some() || b.panels_hidden {
+            return Ok(false);
+        }
         let Some(g) = b.docks.hit(self.view, p) else {
-            return false;
+            return Ok(false);
         };
-        let Some(id) = g.open else { return true };
-        let max = (g.content_height(self.view, b.panel_count(id)) - g.area(self.view).h).max(0);
+        let Some(id) = g.open else { return Ok(true) };
+        let area = g.area(self.view);
+        let max = (b.body(id, &self.editor, area)?.height() - area.h).max(0);
         let dy = match delta {
             MouseScrollDelta::LineDelta(_, y) => f64::from(*y) * 36.,
             MouseScrollDelta::PixelDelta(p) => p.y,
         };
         let offset = &mut b.docks.scroll[id as usize];
-        *offset = offset.saturating_sub(dy.round() as i64).clamp(0, max);
+        *offset = (*offset)
+            .min(max)
+            .saturating_sub(dy.round() as i64)
+            .clamp(0, max);
         self.redraw();
-        true
-    }
-}
-fn if_library(b: &Book, local: (i64, i64)) -> Option<Do> {
-    if (81..142).contains(&local.0) && (50..77).contains(&local.1) {
-        Some(Do::Library(library::Action::Open))
-    } else {
-        assets::hit(b, local).map(Do::Asset)
+        Ok(true)
     }
 }

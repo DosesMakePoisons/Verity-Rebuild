@@ -300,7 +300,9 @@ impl Chrome<'_, '_> {
             "Editing page {}   /   Click a page to switch",
             b.number(b.page)
         );
-        let note = if !bar.message.is_empty() {
+        let note = if !bar.preedit.is_empty() {
+            &bar.preedit
+        } else if !bar.message.is_empty() {
             &bar.message
         } else if b.visible_page() != b.page {
             &browse

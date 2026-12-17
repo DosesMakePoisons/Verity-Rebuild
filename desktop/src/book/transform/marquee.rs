@@ -173,9 +173,7 @@ impl App<'_> {
                 b.transform.ids = d.selection(self.view, &b.items());
                 b.transform.tool = Pick::Select;
             }
-            Event::KeyboardInput { event, .. } if event.logical_key == K::Named(N::Escape) => {
-                b.transform.ids = b.transform.marquee.take().unwrap().prior
-            }
+            _ if cancel_drag(event) => b.transform.ids = b.transform.marquee.take().unwrap().prior,
             Event::Focused(false) | Event::CursorLeft { .. } | Event::Resized(_) => {
                 b.transform.ids = b.transform.marquee.take().unwrap().prior;
                 return Ok(false);

@@ -36,14 +36,13 @@ enum Binding {
 }
 impl Binding {
     fn matches(self, key: &K, mods: ModifiersState) -> bool {
-        let ctrl = mods.control_key();
-        let alt = mods.alt_key();
+        use ModifiersState as M;
         let (ch, enabled) = match self {
-            Self::CtrlAlt(ch) => (ch, ctrl && alt),
-            Self::Alt(ch) => (ch, alt && !ctrl),
-            Self::CtrlShift(ch) => (ch, ctrl && mods.shift_key() && !alt),
-            Self::Ctrl(ch) => (ch, ctrl && !alt),
-            Self::F2 => return matches!(key, K::Named(N::F2)) && !(ctrl && alt),
+            Self::CtrlAlt(ch) => (ch, mods == M::CONTROL | M::ALT),
+            Self::Alt(ch) => (ch, mods == M::ALT),
+            Self::CtrlShift(ch) => (ch, mods == M::CONTROL | M::SHIFT),
+            Self::Ctrl(ch) => (ch, mods == M::CONTROL),
+            Self::F2 => return matches!(key, K::Named(N::F2)) && mods.is_empty(),
         };
         enabled
             && matches!(key.as_ref(), K::Character(s) if s.len() == 1 && s.starts_with([ch, ch.to_ascii_lowercase()]))

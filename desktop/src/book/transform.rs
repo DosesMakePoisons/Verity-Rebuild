@@ -464,14 +464,26 @@ fn studio_transform_six_alignment_targets_and_rotated_edges() -> R<()> {
     Ok(())
 }
 
-#[cfg(test)]
 impl Book<'_> {
+    pub(super) fn selected_targets(&self) -> &Selection {
+        &self.transform.ids
+    }
+    #[cfg(test)]
     pub(super) fn selection_count(&self) -> usize {
         self.picked().len()
     }
 }
 
 impl Book<'_> {
+    pub(crate) fn accepts_text(&self) -> bool {
+        !self.transform.enabled
+            && self.transform.ids.is_empty()
+            && !self.field_active()
+            && self.transform.menu.is_none()
+            && self.gesture.is_none()
+            && !self.docks.dragging()
+            && !self.content_copy()
+    }
     pub(crate) fn field_active(&self) -> bool {
         self.transform.field.is_some()
             || self.transform.drag.is_some()

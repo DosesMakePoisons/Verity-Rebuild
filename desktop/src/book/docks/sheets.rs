@@ -1,5 +1,17 @@
 use super::*;
 use pages::Action;
+pub(super) fn height(b: &Book) -> i64 {
+    if b.total() <= 8 {
+        return 457;
+    }
+    // In single-page view thumbnails form a compact two-column grid.
+    let rows = if b.facing {
+        scroll::spread_mode(b.facing).spread_count(b.total())
+    } else {
+        b.total().div_ceil(2)
+    };
+    92 + 114 * rows as i64
+}
 pub(in crate::book) struct SheetDrag {
     from: usize,
     start: Pt,
@@ -63,9 +75,9 @@ fn hit(b: &Book, v: View, p: Pt) -> Option<(usize, bool)> {
     if g.open != Some(Pages) || p.1 < g.area(v).y + 78 {
         return None;
     }
-    let (l, t) = g.origin(v, b.docks.scroll[Pages as usize], b.total());
+    let (l, t) = g.origin(v, b.docks.scroll[Pages as usize], height(b));
     let local = (p.0 - l, p.1 - t);
-    let source = g.source(v, b.total());
+    let source = g.source(v, height(b));
     let i = (0..b.total()).find(|&n| studio::tile_hit(n, local, source, (b.facing, b.total())))?;
     let (x, _, w, _) = studio::tile(i, source, b.facing, b.total());
     Some((b.order[i], local.0 >= x + w / 2))
@@ -99,7 +111,7 @@ impl App<'_> {
                 b.docks.sheet = Some(drag);
             }
             Event::MouseWheel { .. } => {
-                self.dock_wheel(event);
+                self.dock_wheel(event)?;
                 let b = self.book.as_mut().unwrap();
                 drag.target = self.pointer.and_then(|p| hit(b, self.view, p));
                 b.docks.sheet = Some(drag);
@@ -112,15 +124,11 @@ impl App<'_> {
             Event::Focused(false) | Event::Resized(_) | Event::CursorLeft { .. } => {
                 return Ok(false);
             }
-            Event::KeyboardInput { event, .. } if event.logical_key == K::Named(N::Escape) => {}
+            _ if cancel_drag(event) => {}
             Event::KeyboardInput { .. } => {
                 b.docks.sheet = Some(drag);
                 return Ok(true);
             }
-            Event::MouseInput {
-                button: MouseButton::Right,
-                ..
-            } => {}
             Event::ModifiersChanged(_) => {
                 b.docks.sheet = Some(drag);
                 return Ok(false);
@@ -159,14 +167,14 @@ impl Book<'_> {
             return;
         };
         let a = g.area(v);
-        let (_, t) = g.origin(v, self.docks.scroll[Pages as usize], self.total());
+        let (_, t) = g.origin(v, self.docks.scroll[Pages as usize], height(self));
         let (_, y, _, h) = studio::tile(
             self.rank(self.visible_page()),
-            g.source(v, self.total()),
+            g.source(v, height(self)),
             self.facing,
             self.total(),
         );
-        let max = (g.content_height(v, self.total()) - a.h).max(0);
+        let max = (height(self) - a.h).max(0);
         let delta = (t + y + h + 22 - a.y - a.h).max(0) + (t + y - a.y - 84).min(0);
         self.docks.scroll[Pages as usize] = (a.y - t + delta).clamp(0, max);
     }

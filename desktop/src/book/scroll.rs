@@ -2,6 +2,15 @@
 use super::*;
 type Pt = (i64, i64);
 const GAP: i64 = 36;
+use verity_document::Facing;
+// Existing publications carry one view toggle. Resolve it at the desktop boundary.
+pub(super) fn spread_mode(facing: bool) -> Facing {
+    if facing {
+        Facing::FirstRight
+    } else {
+        Facing::Single
+    }
+}
 fn pitch(v: View) -> i64 {
     v.sheet_height() + GAP
 }
@@ -26,21 +35,16 @@ impl Book<'_> {
         self.browse.unwrap_or(self.page)
     }
     fn row(&self, i: usize) -> usize {
-        let i = self.rank(i);
-        if self.facing { i.div_ceil(2) } else { i }
+        spread_mode(self.facing).spread_index(self.rank(i))
     }
     fn count(&self) -> usize {
-        self.row(self.order[self.total() - 1]) + 1
+        spread_mode(self.facing).spread_count(self.total())
     }
     fn pages(&self, row: usize) -> (usize, usize) {
-        if !self.facing {
-            return (self.order[row], self.order[row]);
-        }
-        let last = self.total() - 1;
-        (
-            self.order[(row * 2).saturating_sub(1).min(last)],
-            self.order[(row * 2).min(last)],
-        )
+        let (first, last) = spread_mode(self.facing)
+            .spread_pages(row, self.total())
+            .expect("row belongs to the visible page order");
+        (self.order[first], self.order[last])
     }
     fn dx(&self, v: View, i: usize) -> i64 {
         let (a, b) = self.pages(self.row(i));

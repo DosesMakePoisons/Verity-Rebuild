@@ -11,12 +11,14 @@ pub(super) fn tile(i: usize, v: View, facing: bool, count: usize) -> (i64, i64, 
         let step = ((i64::from(v.size.1) - 88) / 5).min(114);
         let h = (step - 31).min(84);
         let w = h * 77 / 101;
-        let x = match i {
-            _ if i == 0 || i + 1 == count && count.is_multiple_of(2) => 153 - w / 2,
-            _ if i % 2 == 1 => 150 - w,
-            _ => 156,
+        let mode = scroll::spread_mode(facing);
+        let row = mode.spread_index(i);
+        let x = match mode.spread_pages(row, count) {
+            Some((first, last)) if first != last && i == first => 150 - w,
+            Some((first, last)) if first != last => 156,
+            _ => 153 - w / 2,
         };
-        return (x, 88 + i.div_ceil(2) as i64 * step, w, h);
+        return (x, 88 + row as i64 * step, w, h);
     }
     let pitch = ((i64::from(v.size.1) - 88) / 4).min(114);
     let h = (pitch - 31).min(84);

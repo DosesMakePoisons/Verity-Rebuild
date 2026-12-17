@@ -229,6 +229,9 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
+        if matches!(event, Event::Focused(false)) {
+            b.transform.field = None;
+        }
         if b.transform.marquee.is_some() {
             return self.box_event(event);
         }
@@ -260,10 +263,7 @@ impl App<'_> {
             Event::KeyboardInput { event, .. } if event.state.is_pressed() && !event.repeat => {
                 self.drag_key(&event.logical_key)?
             }
-            Event::MouseInput {
-                button: MouseButton::Right,
-                ..
-            } => b.transform.drag = None,
+            _ if cancel_drag(event) => b.transform.drag = None,
             Event::ModifiersChanged(_) => return Ok(false),
             _ => {}
         }
@@ -368,31 +368,13 @@ impl App<'_> {
             }
             K::Named(N::Enter) => self.finish_transform_field()?,
             K::Named(N::Escape) => *field = None,
-            K::Named(N::Backspace | N::Delete) => {
-                s.pop();
-                *replace = false;
+            _ => {
+                crate::keyboard::edit_number(s, replace, 7, (k, text, self.mods));
             }
-            K::Character("a" | "A") if self.mods.control_key() => *replace = true,
-            _ => append_number(s, replace, text.unwrap_or_default()),
         }
         Ok(true)
     }
 }
-pub(super) fn append_number(s: &mut String, replace: &mut bool, text: &str) {
-    for c in text
-        .chars()
-        .filter(|c| c.is_ascii_digit() || matches!(c, '-' | '.'))
-    {
-        if *replace {
-            s.clear();
-            *replace = false;
-        }
-        if s.len() < 7 {
-            s.push(c);
-        }
-    }
-}
-
 impl Book<'_> {
     pub(crate) fn leave_select(&mut self) {
         self.transform = Session::default();

@@ -710,7 +710,11 @@ impl<'a> Book<'a> {
                     / v.scale as i64;
                 object.rect = artwork_drag(orig, resize, (dx, dy), angle);
             }
-            Event::MouseInput { state, .. } if !state.is_pressed() => {
+            Event::MouseInput {
+                button: MouseButton::Left,
+                state,
+                ..
+            } if !state.is_pressed() => {
                 self.gesture = None;
                 let (dx, dy, id) = (
                     object.rect[0] - orig[0],
@@ -724,7 +728,7 @@ impl<'a> Book<'a> {
                 self.gesture = None;
                 return Ok(false);
             }
-            Event::KeyboardInput { event, .. } if event.logical_key == K::Named(N::Escape) => {
+            _ if cancel_drag(event) => {
                 object.rect = orig;
                 self.gesture = None;
             }
@@ -1113,5 +1117,19 @@ fn artwork_drag(orig: [i64; 4], resize: bool, (dx, dy): (i64, i64), angle: i32) 
         moved
     } else {
         orig
+    }
+}
+
+fn cancel_drag(event: &Event) -> bool {
+    match event {
+        Event::MouseInput {
+            button: MouseButton::Right,
+            state,
+            ..
+        } => state.is_pressed(),
+        Event::KeyboardInput { event, .. } => {
+            event.state.is_pressed() && event.logical_key == K::Named(N::Escape)
+        }
+        _ => false,
     }
 }

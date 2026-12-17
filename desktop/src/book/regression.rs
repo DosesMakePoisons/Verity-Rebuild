@@ -3356,4 +3356,6 @@ fn insert_shortcuts_and_print() -> R<()> {
     Ok(())
 }
 
+mod dock_rows;
+mod keyboard;
 mod object_actions;

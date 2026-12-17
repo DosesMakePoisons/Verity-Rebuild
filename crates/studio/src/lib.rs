@@ -112,3 +112,6 @@ pub fn field_text(value: &str, limit: usize) -> String {
         .take(limit)
         .collect()
 }
+
+pub mod panel;
+pub use panel::PanelRows;

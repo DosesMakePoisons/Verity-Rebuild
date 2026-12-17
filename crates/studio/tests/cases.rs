@@ -42,3 +42,48 @@ fn field_limits_count_characters_after_cleaning() {
     assert_eq!(verity_studio::field_text("  Côte\t🌊\nline ", 6), "Côte 🌊");
     assert_eq!(verity_studio::field_text("  \r\n ", 15), "");
 }
+
+#[test]
+fn dock_cells_match_clicks_after_scroll_and_resize() {
+    for width in [216, 244, 487, 488, 732] {
+        for offset in [0, 1, 10, 29, 30, 33, 34, 83, i64::MAX] {
+            check_grid(width, offset);
+        }
+    }
+}
+
+fn check_grid(width: i64, offset: i64) {
+    use verity_studio::PanelRows;
+    let rows = (0..41)
+        .map(|i| (i.to_string(), (i != 0).then_some(i)))
+        .collect();
+    let grid = PanelRows::new(rows, width, 124, offset);
+    for ([l, t, r, b], _, action) in grid.visible() {
+        assert!(b > 40);
+        assert_eq!(grid.hit((l, t.max(40))), action);
+        assert_eq!(grid.hit((r, t)), None);
+        assert_eq!(grid.hit((l, b)), None);
+        assert_eq!(grid.hit((l, 39)), None);
+    }
+    if offset == i64::MAX {
+        assert!(
+            grid.visible()
+                .any(|([_, _, _, b], _, a)| a == Some(&40) && b <= 124)
+        );
+    }
+}
+
+#[test]
+fn dock_heading_and_partially_clipped_row() {
+    let rows = vec![
+        ("Title".into(), None),
+        ("Run".into(), Some(7)),
+        ("End".into(), Some(8)),
+    ];
+    let grid = verity_studio::PanelRows::new(rows, 216, 90, 30);
+    assert_eq!(grid.hit((18, 40)), None);
+    assert_eq!(grid.hit((18, 48)), Some(&7));
+    assert_eq!(grid.hit((18, 89)), Some(&8));
+    assert_eq!(grid.hit((18, 90)), None);
+    assert_eq!(grid.visible().count(), 3);
+}

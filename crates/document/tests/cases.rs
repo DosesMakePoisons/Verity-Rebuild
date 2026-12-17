@@ -123,3 +123,6 @@ mod story;
 
 #[path = "cases/publication.rs"]
 mod publication;
+
+#[path = "cases/spreads.rs"]
+mod spreads;
