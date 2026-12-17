@@ -471,6 +471,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/document-review/CHECK_D7.md | 83 |
 | docs/reviews/document-review/CHECK_S1_S3.md | 106 |
 | docs/reviews/document-review/REVIEWER_FINDINGS.md | 291 |
+| experiments/bound20/README.md | 9 |
+| experiments/bound20/revision.rs | 162 |
 | experiments/door-3a/compare.rs | 165 |
 | experiments/door-3a/record_probe.rs | 102 |
 | experiments/door-memory/preview.rs | 74 |

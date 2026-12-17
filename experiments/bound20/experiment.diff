@@ -1,0 +1,125 @@
+--- a/crates/record/src/append_io.rs
++++ b/crates/record/src/append_io.rs
+@@ -321,12 +321,34 @@
+ )]
+ pub(crate) fn commit(
+     path: &Path,
+-    mut file: File,
++    file: File,
+     state: Box<CheckedState>,
+     body: &FieldValue,
+     writes: Vec<DocumentWrite>,
+     storage: &mut impl Disk,
+ ) -> Result<AppendOutcome, RecordError> {
++    let prepared = prepare(path, file, state, body, writes)?;
++    prepared.finish(storage)
++}
++
++/// One admitted group. Dropping it releases the writer without changing the book.
++#[must_use]
++pub struct Prepared {
++    path: std::path::PathBuf,
++    file: File,
++    state: Box<CheckedState>,
++    writes: Vec<DocumentWrite>,
++    bytes: Vec<u8>,
++    attempt: AttemptedAppend,
++}
++
++pub(crate) fn prepare(
++    path: &Path,
++    file: File,
++    state: Box<CheckedState>,
++    body: &FieldValue,
++    writes: Vec<DocumentWrite>,
++) -> Result<Prepared, RecordError> {
+     let mut bytes = Vec::new();
+     let Some(number) = crate::append_wire::next_number(&state) else {
+         return Err(RecordError::checked(WORKING.0, WORKING.1, state));
+@@ -343,6 +365,25 @@
+             state,
+         ));
+     };
++    Ok(Prepared {
++        path: path.to_owned(), file, state, writes, bytes,
++        attempt: AttemptedAppend { head, start, end },
++    })
++}
++
++impl Prepared {
++    /// Intended record and exact extent for the host's durable decision.
++    pub fn attempt(&self) -> AttemptedAppend { self.attempt }
++
++    /// Consume once, on the same open file. Preserve native recovery evidence.
++    pub fn publish(self) -> Result<AppendOutcome, RecordError> {
++        self.finish(&mut crate::disk::LocalDisk)
++    }
++
++    fn finish(self, storage: &mut impl Disk) -> Result<AppendOutcome, RecordError> {
++    let Self { path, mut file, state, writes, bytes, attempt } = self;
++    let AttemptedAppend { head, start, end } = attempt;
++    let path = path.as_path();
+     match storage.length(&mut file) {
+         Ok(length) if length != start => {
+             return Err(RecordError::checked(
+@@ -380,6 +421,7 @@
+     })
+ }
+
++}
+ #[cfg(test)]
+ #[path = "../tests/cases/append_io.rs"]
+ mod tests;
+--- a/crates/record/src/lib.rs
++++ b/crates/record/src/lib.rs
+@@ -6,6 +6,7 @@
+
+ mod append;
+ mod append_io;
++pub use append_io::Prepared;
+ mod append_types;
+ mod append_wire;
+ mod changes;
+--- a/crates/record/src/append/trial.rs
++++ b/crates/record/src/append/trial.rs
+@@ -110,10 +110,20 @@
+         edit: crate::GroupEdit,
+         expected: &[Write],
+     ) -> Result<Option<crate::AppendOutcome>, RecordError> {
++        self.prepare_matching_group(path, edit, expected)?
++            .map(crate::Prepared::publish).transpose()
++    }
++
++    /// Reserve an approved group briefly while the host records its decision.
++    pub fn prepare_matching_group(
++        self, path: &Path, edit: crate::GroupEdit, expected: &[Write],
++    ) -> Result<Option<crate::Prepared>, RecordError> {
+         let mut disk = crate::disk::LocalDisk;
+         let current = super::locked(&mut disk, path, Request::Group(edit), Some(self))?;
+-        if matches!(&current.judgment,Judgment::Append{writes,..} if writes==expected) {
+-            return current.finish(&mut disk).map(Some);
++        if let Judgment::Append { body, writes } = current.judgment {
++            if writes == expected {
++                return crate::append_io::prepare(path, current.file, current.state, &body, writes).map(Some);
++            }
+         }
+         Ok(None)
+     }
+--- a/crates/door/src/confirmation.rs
++++ b/crates/door/src/confirmation.rs
+@@ -76,6 +76,15 @@
+             .ok_or(GroupTrialError::DifferentEffects)
+     }
+
++    /// Host holds the selected destination stable throughout review.
++    /// Call only after consent. Never wait for human input while prepared.
++    pub fn prepare(self) -> Result<verity_record::Prepared, GroupTrialError> {
++        let (basis, edit) = self.preview.group_request(self.actor, self.time)?;
++        basis.prepare_matching_group(&self.destination, edit, &self.writes)
++            .map_err(|error| GroupTrialError::Record(Box::new(error)))?
++            .ok_or(GroupTrialError::DifferentEffects)
++    }
++
+     /// Exact selected members, opening report and decision inputs.
+     /// Used by: confirmation displays.
+     pub fn preview(&self) -> &Preview {
