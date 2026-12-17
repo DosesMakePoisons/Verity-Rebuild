@@ -45,7 +45,10 @@ const REVIEWED: [(&str, &str, u64); 8] = [
     (
         "publication.rs",
         include_str!("../../../crates/document/src/publication.rs"),
-        0x12f2_c417_6a50_32f6,
+        // 2026-12-17. Composer, alignment and sparse overrides depend only
+        // on the final paragraph. Both local_content and invalid call
+        // Paragraph::valid. These checks add no links or ownership rules.
+        0x6eeb_2adc_f042_ca43,
     ),
     (
         "counts.rs",
