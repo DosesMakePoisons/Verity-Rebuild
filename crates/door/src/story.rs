@@ -1,6 +1,10 @@
 //! One volatile story on a complete capture. Only the host holds Story.
 //! Used by: text callers. A format grant does not confer text access.
 
+mod measurement;
+pub use measurement::Measurement;
+mod linked;
+pub use linked::Hosts;
 mod selection;
 pub use selection::{Placement, Selection, Span};
 
@@ -10,7 +14,8 @@ use verity_document::BaseStyle;
 /// The same commands and facts used by Document. No conversion through a wire format.
 /// Used by: native and headless story clients.
 pub use verity_document::story::{
-    Action, Attachment, Composition, Error as TextError, Ink, Overrides, Paragraph, Position, Role,
+    Action, Attachment, BreakBefore, Composition, Error as TextError, Ink, Overrides, Paragraph,
+    ParagraphRules, Position, Role,
 };
 use verity_document::story::{Draft, Session};
 /// Native page and docket names for story hosts.
@@ -56,7 +61,8 @@ impl Stamp {
 /// One trusted editing handle. It has no write path to the captured file.
 /// Used by: hosts which supply the initial unsaved text.
 pub struct Story<'a> {
-    pages: &'a crate::Pages,
+    pages: std::borrow::Cow<'a, crate::Pages>,
+    linked: Option<linked::Chain>,
     family: Arc<()>,
     stamp: Stamp,
     cache: placement::Cache<'a>,
@@ -84,17 +90,50 @@ impl Capture {
         self.check_read(expected, Replay::Complete)
             .map_err(Error::Base)?;
         let draft = Draft::new(self.pages.document(), owner, text).map_err(Error::Text)?;
-        Ok(Story {
-            pages: &self.pages,
+        Ok(Self::begin(
+            expected,
+            draft,
+            std::borrow::Cow::Borrowed(&self.pages),
+        ))
+    }
+
+    /// Bind a desktop story to its publication's actual page and docket identities.
+    ///
+    /// # Errors
+    /// Requires complete capture evidence and a valid owner in the supplied revision.
+    pub fn publication_story(
+        &self,
+        doc: Arc<verity_document::Document>,
+        owner: Identity,
+        text: &str,
+    ) -> Result<Story<'_>, Error> {
+        let expected = self
+            .revision()
+            .ok_or(Error::Base(ReadError::IncompleteReplay))?;
+        self.check_read(expected, Replay::Complete)
+            .map_err(Error::Base)?;
+        let pages = crate::Pages::Walk((*doc).clone());
+        let draft = Draft::shared(doc, owner, text).map_err(Error::Text)?;
+        Ok(Self::begin(expected, draft, std::borrow::Cow::Owned(pages)))
+    }
+
+    fn begin<'a>(
+        expected: Revision,
+        draft: Draft<'a>,
+        pages: std::borrow::Cow<'a, crate::Pages>,
+    ) -> Story<'a> {
+        Story {
+            pages,
+            linked: None,
             family: Arc::new(()),
             stamp: Stamp {
                 base: expected,
-                owner,
+                owner: draft.owner(),
                 epoch: Arc::new(()),
             },
             cache: placement::Cache::default(),
             session: Session::new(draft),
-        })
+        }
     }
 }
 
@@ -207,6 +246,8 @@ pub enum PlaceError {
     Stale,
     /// Missing page, wrong kind or outside the selected docket.
     Page,
+    /// No source advanced in the available frames. The first unplaced item is retained.
+    NoProgress(Position),
     /// Measurement or placement failure.
     Layout(placement::Error),
 }
@@ -246,8 +287,11 @@ impl<'doc> Story<'doc> {
         plan: &placement::Plan<'_>,
     ) -> Result<(), PlaceError> {
         self.check(expected).map_err(|_| PlaceError::Stale)?;
+        if let Some(chain) = &self.linked {
+            return chain.check(plan);
+        }
         let ids = plan.frames().iter().map(|f| f.page).collect::<Vec<_>>();
-        let facts = crate::query::resolve(crate::Question::Locate(&ids), self.pages)
+        let facts = crate::query::resolve(crate::Question::Locate(&ids), &self.pages)
             .map_err(|_| PlaceError::Page)?;
         let crate::Facts::Places(places) = facts else {
             return Err(PlaceError::Page);

@@ -23,7 +23,8 @@ pub enum Refusal {
     /// The text holds a character that is not allowed there.
     /// Used by: project plain-text validation.
     CharacterNotAllowed(Option<Identity>),
-    /// A name cannot begin or end with a space, or hold a control character.
+    /// A name starts or ends with whitespace, or contains a control character,
+    /// a line separator (U+2028) or a paragraph separator (U+2029).
     /// Used by: docket, style, family and asset-label validation.
     NameNotAllowed(Option<Identity>),
     /// A size must be above zero, and a corner radius cannot be below it.
@@ -50,6 +51,10 @@ pub enum Refusal {
     /// The docket still holds something, so it cannot be deleted.
     /// Used by: `Change::DeleteDocket`.
     DocketNotEmpty(Identity),
+    /// A text frame still uses the page.
+    PageOccupied(Identity),
+    /// A reservation or active continuation must be released first.
+    PageProtected(Identity),
     /// A write does not fit the working row or would rebind an imported reference.
     /// Used by: `Document::replay`.
     DoesNotFit(Identity),
@@ -75,7 +80,9 @@ impl Refusal {
             Self::FormatNotUsed(_) => 11,
             Self::AlwaysKept(_) => 12,
             Self::DocketNotEmpty(_) => 13,
-            Self::DoesNotFit(_) | Self::WorkingFault => 14,
+            Self::PageOccupied(_) => 14,
+            Self::PageProtected(_) => 15,
+            Self::DoesNotFit(_) | Self::WorkingFault => 16,
         }
     }
     /// Part reporting this refusal.
@@ -101,6 +108,8 @@ impl Refusal {
             Self::FormatNotUsed(_) => "format_not_used",
             Self::AlwaysKept(_) => "always_kept",
             Self::DocketNotEmpty(_) => "docket_not_empty",
+            Self::PageOccupied(_) => "page_occupied",
+            Self::PageProtected(_) => "page_protected",
             Self::DoesNotFit(_) => "does_not_fit",
             Self::WorkingFault => "working_fault",
         }
@@ -118,6 +127,8 @@ impl Refusal {
             | Self::AlwaysKept(id)
             | Self::DoesNotFit(id)
             | Self::FormatNotUsed(id)
+            | Self::PageOccupied(id)
+            | Self::PageProtected(id)
             | Self::DocketNotEmpty(id) => Some(id),
             Self::CharacterNotAllowed(id)
             | Self::NameNotAllowed(id)
@@ -158,6 +169,10 @@ impl Refusal {
             Self::NameTaken(_) => "Something else already has that name.",
             Self::FormatNotUsed(_) => "The selected page does not use that format.",
             Self::AlwaysKept(_) => "The project must keep at least one docket and its base style.",
+            Self::PageOccupied(_) => "The page contains a text frame.",
+            Self::PageProtected(_) => {
+                "Release the reservation or continuation before deleting the page."
+            }
             Self::DocketNotEmpty(_) => "The docket still holds something, so it cannot be deleted.",
             Self::DoesNotFit(_) => "The document is not as this change says it was.",
             Self::WorkingFault => {

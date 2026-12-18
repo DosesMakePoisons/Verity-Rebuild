@@ -1,3 +1,13 @@
 [[profile.default.overrides]]
 filter = "package(verity-record)"
 slow-timeout = { period = "3s", terminate-after = 1, grace-period = "0s" }
+
+# Run focused checks before exhaustive enumeration and maximum-size inputs.
+# This changes order only. The normal and fault-enabled suites still run in full.
+[[profile.default.overrides]]
+filter = 'test(/^(publication|story|cases::caption|cases::story::hosts|cases::roles::durable|flow::rules|flow::reuse|allocation|protection)::/)'
+priority = 20
+
+[[profile.default.overrides]]
+filter = 'test(=groups::every_short_group_agrees_with_opening_its_final_state) | test(=cases::discovery::exact_maximum_request_round_trips_and_one_extra_byte_is_refused)'
+priority = -10

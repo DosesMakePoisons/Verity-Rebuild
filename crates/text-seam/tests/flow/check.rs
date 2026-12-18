@@ -338,3 +338,9 @@ fn alignment_offsets_are_checked_in_both_directions() -> Check {
     }
     Ok(())
 }
+
+#[path = "rules.rs"]
+mod rules;
+
+#[path = "reuse.rs"]
+mod reuse;

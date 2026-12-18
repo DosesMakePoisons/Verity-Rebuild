@@ -1,12 +1,9 @@
-//! Author operations for peer dockets and their empty pages.
-//!
-//! Used by: the Document interface.
+//! Checked author commands and their reversible groups.
 
 use crate::formats::replace;
-use crate::values::name;
 use crate::{
     Direction, DocketFacts, Document, Identity, LiveRow, Own, PageFacts, PageFormat, PageSize,
-    ProjectFacts, Refusal, Row, Write,
+    ProjectFacts, Refusal, Row, Write, values::name,
 };
 
 /// A foundation edit. Places for moves name the final position after removal.
@@ -42,6 +39,10 @@ pub enum Change {
     /// Explicitly change protection or generator assignment on one page.
     /// Used by: pagination edits and grouped replay.
     SetPageRole(Identity, crate::PageRole),
+    /// Replace one checked paragraph without changing its identity or chain.
+    SetParagraph(Identity, Box<crate::publication::Paragraph>),
+    /// Insert a generated frame at a story chain position and allocate its durable ID.
+    AttachFrame(Identity, usize, crate::publication::Frame),
     /// Move a page within its owning docket.
     /// Used by: `Document::apply`.
     MovePage(Identity, usize),
@@ -70,7 +71,6 @@ pub enum Change {
     /// Used by: `Document::apply`.
     HideOriginal(Identity, bool),
 }
-
 /// Successful checked change, including everything Record needs for Undo.
 /// Used by: `Document::apply` and callers recording the resulting writes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -132,6 +132,8 @@ impl Document {
                     working: None,
                 }),
             )?,
+            Change::SetParagraph(id, text) => self.set_paragraph(id, *text)?,
+            Change::AttachFrame(id, at, frame) => self.attach_frame(id, at, frame)?,
             Change::SetPageRole(id, role) => self.set_page_role(id, role)?,
             Change::AddAsset(fingerprint, label) => self.add_asset(fingerprint, label)?,
             Change::MakeFormat(definition) => self.make_format(definition)?,
@@ -150,13 +152,11 @@ impl Document {
                 let project = self.project()?;
                 move_in(project, id, position(project, id)?, place)?
             }
-            Change::MovePage(id, place) => {
-                let (owner, old) = self.locate(id, hint)?;
-                move_in(owner, id, old, place)?
-            }
+            Change::MovePage(id, place) => self.move_page(id, place, hint)?,
             Change::DeleteDocket(id) => self.delete_docket(id)?,
             Change::DeletePage(id) => {
                 let (owner, old) = self.locate(id, hint)?;
+                self.check_page_deletion(id)?;
                 remove_from(owner, self.row(id).ok_or(Refusal::WorkingFault)?, old)
             }
         };
@@ -180,6 +180,22 @@ impl Document {
             return Err(problem);
         }
         Ok(replace(row.id, &row.own, new).into_iter().collect())
+    }
+
+    fn move_page(
+        &self,
+        id: Identity,
+        place: usize,
+        hint: Option<PagePlace>,
+    ) -> Result<Vec<Write>, Refusal> {
+        let (owner, old) = self.locate(id, hint)?;
+        let mut writes = move_in(owner, id, old, place)?;
+        if !writes.is_empty()
+            && let Some(role) = self.page_facts(id)?.role.promotion()
+        {
+            writes.extend(self.set_page_role(id, role)?);
+        }
+        Ok(writes)
     }
 
     fn delete_docket(&self, id: Identity) -> Result<Vec<Write>, Refusal> {

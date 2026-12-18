@@ -1,8 +1,8 @@
 //! Reading the few facts the gate needs out of a crate's `Cargo.toml`.
 //!
-//! This is not a full reader of the format. It reads tables and keys line by line. Whatever
-//! it cannot follow it reports instead of skipping, so a use between parts cannot hide from
-//! the parts test (build guide H8).
+//! Reads tables and keys line by line for the parts test (build guide H8). It records
+//! dependencies by their manifest keys. A renamed dependency can therefore be listed
+//! under a different name from its package.
 //!
 //! Used by: `gate.rs`.
 

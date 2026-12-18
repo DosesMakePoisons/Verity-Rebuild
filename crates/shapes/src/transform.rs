@@ -42,7 +42,7 @@ pub enum Failure {
     Uncertain,
     /// A zero scale destroys one input dimension.
     Singular,
-    /// No verified lattice point at the proposed coordinate.
+    /// The forward check missed the target or needed intermediate rounding.
     OffGrid,
 }
 
@@ -64,7 +64,8 @@ pub struct Step {
     pub rounding: Rounded<Length>,
 }
 
-/// Point and evidence. General rotations have an enclosure instead of exact fractional losses.
+/// Point and rounding evidence. General rotations use an enclosure internally and
+/// return just the point, with no exact walk or intermediate rounding reports.
 /// Used by: `Chain::place`.
 #[derive(Debug)]
 pub struct Placement {

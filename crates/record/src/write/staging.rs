@@ -151,7 +151,8 @@ impl Temporary {
         }
     }
 
-    /// Report a leftover separately from a close or directory failure.
+    /// Check cleanup even if closing fails. A close error takes precedence over the
+    /// cleanup result. Otherwise report any leftover path or cleanup error.
     /// Used by: `Publication::publish`, `Temporary::finish`.
     pub(super) fn release(self, storage: &mut impl Disk) -> io::Result<Option<std::path::PathBuf>> {
         let closed = storage.close(self.file);

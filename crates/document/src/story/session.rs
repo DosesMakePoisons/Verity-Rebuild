@@ -116,6 +116,7 @@ fn same(a: &Paragraph, b: &Paragraph) -> bool {
         && a.serial == b.serial
         && a.origins == b.origins
         && a.role == b.role
+        && a.rules == b.rules
         && a.local == b.local
         && a.text == b.text
         && a.ink == b.ink
@@ -145,8 +146,7 @@ impl<'a> Session<'a> {
     /// Reject mismatched source documents and owners.
     pub fn install_history(&mut self, past: Vec<Self>, future: Vec<Self>) -> Result<(), Error> {
         if past.iter().chain(&future).any(|s| {
-            !std::ptr::eq(s.current.base, self.current.base)
-                || s.current.owner != self.current.owner
+            !s.current.base.same(&self.current.base) || s.current.owner != self.current.owner
         }) {
             return Err(Error::Stale);
         }

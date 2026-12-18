@@ -194,7 +194,8 @@ fn a_verified_unrelated_part_does_not_extend_the_writable_chain() -> Result<(), 
         wire::PartKind::Asset,
         &crate::FieldValue::Nothing,
     );
-    // A gap before record 4 breaks adjacency during replay.
+    // The asset breaks physical adjacency. Replay can still apply record 4, but a new
+    // append requires a contiguous chain.
     bytes.extend_from_slice(&asset);
     bytes.extend_from_slice(saved.get(start..).ok_or("second part")?);
     check_extra_part(&path, &bytes, change)?;

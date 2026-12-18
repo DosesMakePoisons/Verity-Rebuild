@@ -25,11 +25,15 @@
 // edge. Story creation, replacement and deletion force full validation.
 // Without content, no target satisfies STORY. Page-local purpose checks
 // still run on all written rows. See crates/record/tests/roles.rs.
+// C6c review. Role promotion and deletion eligibility are command rules.
+// The content count is read without changing its maintenance. Page writes
+// with stories or frames still force full validation in both directions.
+// Without content the same membership and incoming link checks apply.
 const REVIEWED: [(&str, &str, u64); 10] = [
     (
         "model.rs",
         include_str!("../../../crates/document/src/model.rs"),
-        0xe500_cf91_3bf1_9d37,
+        0x3bb0_7945_20d2_e6b9,
     ),
     (
         "values.rs",
@@ -39,12 +43,16 @@ const REVIEWED: [(&str, &str, u64); 10] = [
     (
         "validation.rs",
         include_str!("../../../crates/document/src/validation.rs"),
-        0xbc59_f043_8488_38e7,
+        0xef92_2fba_e8ed_262a,
     ),
     (
         "pagination.rs",
         include_str!("../../../crates/document/src/pagination.rs"),
-        0x2275_264c_f4f9_69ae,
+        // C6d only reads existing frame chains before an author command.
+        // The Story kind check, stored edges and replay proof are unchanged.
+        // C7a shares the existing generator_frames read within Document.
+        // Its kind check and all writes are unchanged.
+        0x502f_6300_dd2c_2283,
     ),
     (
         "validation/local.rs",
@@ -67,7 +75,15 @@ const REVIEWED: [(&str, &str, u64); 10] = [
         // 2026-12-17. Composer, alignment and sparse overrides depend only
         // on the final paragraph. Both local_content and invalid call
         // Paragraph::valid. These checks add no links or ownership rules.
-        0x6eeb_2adc_f042_ca43,
+        // C7a checks host order and assignment only when planning placement.
+        // Neither invalid nor local_content changes stored validity or edges.
+        // C7d adds paragraph-local typed values only. Nonzero line counts
+        // and break variants are checked on decode. No links or membership
+        // change and both validation paths still call Paragraph::valid.
+        // D2 bounds the source offset on the paragraph itself. Both local
+        // replacement and full replay check the same final paragraph. No new
+        // links, ownership or dependencies on untouched rows are introduced.
+        0x9663_fc7c_1178_3c10,
     ),
     (
         "counts.rs",

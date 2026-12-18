@@ -102,7 +102,8 @@ pub(crate) trait Disk {
 pub(crate) struct LocalDisk;
 impl Disk for LocalDisk {}
 
-/// Retry interrupted writes and count only the prefix acknowledged by the disk.
+/// Retry interrupted writes and count the bytes accepted by the write calls.
+/// The count alone gives no assurance of durability.
 /// Used by: `append_io::write_part`, `Publication::publish`.
 pub(crate) fn write_bytes(
     bytes: &[u8],

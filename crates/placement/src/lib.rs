@@ -131,6 +131,12 @@ fn checked(f: &Frame<'_>, seen: &mut BTreeSet<NonZeroU64>) -> Result<Room, Error
 }
 
 impl Clearance for Plan<'_> {
+    fn same_page(&self, a: usize, b: usize) -> bool {
+        self.frames
+            .get(a)
+            .zip(self.frames.get(b))
+            .is_some_and(|(x, y)| x.page == y.page)
+    }
     fn unobstructed(&self) -> bool {
         self.frames.iter().all(|f| f.obstacles.is_empty())
     }

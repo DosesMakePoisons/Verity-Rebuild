@@ -217,6 +217,14 @@ impl Row<'_> {
             position: page.position,
         }
         .resolve(|i| owner.order().nth(i))?;
+        if &doc
+            .page_facts(id)
+            .map_err(verity_document::Refusal::sentence)?
+            .role
+            != page.role
+        {
+            return Err("Page protection changed. Choose the page again.");
+        }
         Ok(verity_document::PagePlace {
             docket: *docket,
             position,

@@ -764,7 +764,8 @@ is confined instead: Typst to the text engine, the runtime to the script host.
   the full rules.
 - **H10.** Names are plain words taken from section 2. A new term is added there first.
 - **H11.** Every public item has a comment and a used-by list. The owner writes or rewrites
-  the comments. A tool checks the used-by lists are true. **(ruled)**
+  the comments. A tool checks the used-by lists are true. **(ruled)** See B10a for the
+  targeted review of changed promises and callers.
 - **H12.** No leftover to-do notes, debug prints or dead code in a commit.
 - **H13.** One line-ending rule, kept in the repository.
 - **H14.** Numbers uses no outside code. Any other part adds outside code only by ruling,
@@ -842,6 +843,27 @@ is confined instead: Typst to the text engine, the runtime to the script host.
 - **B10. A blinded review follows every green Full gate, before the commit.** A fix made
   after the review passes the Full gate again. A second review happens only if the owner or
   the supervisor asks. **(ruled in outline)**
+- **B10a. Review affected comments blind as part of B10.** **(ruled 2026-12-16)**
+  Compare with the last reviewed revision. Check functions whose code changed while
+  their comments stayed the same, items that gained or lost callers, and changes to
+  public contracts. At an architectural milestone, also sample the affected
+  boundaries between parts. Give priority to rounding, document invariants, recovery
+  and promises one part relies on another to keep.
+
+  1. Give the B10 reviewer a numbered reading copy with comments and explanations
+     hidden. Include relevant types, callers and callees. Keep the checkout and the
+     sources used for builds and tests intact. The reviewer first records what the
+     code does, including failures, side effects, limits and any missing context.
+  2. Reveal the original comments and used-by lists. Compare each claim with the
+     recorded reading, the brief, actual callers and tests. Mark items without a
+     matching comment or enough evidence. A discrepancy may be a code defect.
+     Resolve the intended promise before the owner corrects the wording under H11.
+  3. Keep a dated review record outside the source, linked to the base and reviewed
+     revisions. Record the items checked or skipped, the first reading, original and
+     revised wording, evidence, decisions and open questions. Add later findings as
+     new records, retaining earlier versions even when a finding is withdrawn.
+
+  If nothing qualifies, record that in the B10 review. B10 governs fixes and repeat reviews.
 - **B11. Build folders are deleted once a piece of work is merged,** to keep the disk free.
   **(ruled)**
 

@@ -70,7 +70,8 @@ pub struct Strip {
 pub struct Coverage {
     /// Room available over the full height.
     pub runs: Vec<Run>,
-    /// A curve was enclosed by a control hull rather than intersected exactly.
+    /// The supplied contours include a curve. This can be true even when the curve
+    /// lies entirely outside the strip.
     pub enclosed_curve: bool,
 }
 

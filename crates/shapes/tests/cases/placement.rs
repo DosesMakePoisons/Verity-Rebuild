@@ -232,7 +232,7 @@ fn long_proof_x10_moves_and_zoom() -> Result<(), Failure> {
     let chain = Chain::new(&levels)?;
     let start = point(10, -12)?;
     let mut current = start;
-    // At zoom 3/2 the start is (8, -13) and every move adds (6, -9).
+    // At zoom 3/2 the start maps to (8, -13) and every outward move adds (6, -9).
     let outward = (1_i64..=400).map(|n| (4, -6, n));
     let returning = (0_i64..400).rev().map(|n| (-4, 6, n));
     for (dx, dy, n) in outward.chain(returning) {

@@ -57,6 +57,23 @@ fn validate(doc: &Document, layout: &Layout) -> Result<(), Error> {
             return Err(Error::InvalidPlacement(id));
         }
     }
+    for (&(story, docket), &count) in &layout.unplaced {
+        if count == 0 || !matches!(doc.row(story).map(|r| &r.own), Some(Own::Story(_))) {
+            return Err(Error::InvalidPlacement(story));
+        }
+        doc.page_count(docket)?;
+    }
+    for (&key, &verity_document::story::Position(i, byte)) in &layout.remainders {
+        let Some(Own::Story(s)) = doc.row(key.0).map(|r| &r.own) else {
+            return Err(Error::InvalidPlacement(key.0));
+        };
+        let paragraph = s.paragraphs.get(i).and_then(|&id| doc.row(id));
+        if !layout.unplaced.contains_key(&key)
+            || !matches!(paragraph.map(|r|&r.own),Some(Own::Paragraph(p)) if p.text.is_char_boundary(byte))
+        {
+            return Err(Error::InvalidPlacement(key.0));
+        }
+    }
     let hosts = layout
         .fragments
         .iter()
@@ -93,6 +110,8 @@ fn owner(a: &State, b: &State) -> Option<Identity> {
     let left = &a.layout;
     let right = &b.layout;
     differing(&left.continuations, &right.continuations)
+        .or_else(|| differing(&left.remainders, &right.remainders).map(|(owner, _)| owner))
+        .or_else(|| differing(&left.unplaced, &right.unplaced).map(|(owner, _)| owner))
         .or_else(|| first_change(&left.fragments, &right.fragments).map(|f| f.owner))
         .or_else(|| first_change(&left.blanks, &right.blanks).copied())
         .or_else(|| {
@@ -139,6 +158,14 @@ pub(super) fn settle(
 ) -> Result<(Outcome, Layout), Error> {
     let mut outcome = trial(base, edits, &[], limits)?;
     let source = revision(base, &outcome).clone();
+    let added = edits
+        .iter()
+        .filter(|c| matches!(c, Change::AddPage(..)))
+        .count();
+    let available = Limits {
+        pages: limits.pages.saturating_sub(added),
+        ..limits
+    };
     let mut proposed = Vec::new();
     let mut prior = counts(base)?;
     let mut seen = Vec::new();
@@ -146,6 +173,7 @@ pub(super) fn settle(
         let candidate = revision(base, &outcome);
         let current = counts(candidate)?;
         let pass = measure(Input {
+            limits: available,
             source: &source,
             candidate,
             page_count_changed: &changed(&prior, &current),

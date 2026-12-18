@@ -1,4 +1,4 @@
-//! Observations from a fresh open after failed writes and failed rollback.
+//! Append refusals and recovery after failed writes, including successful and failed rollback.
 use super::{ATLAS, Folder, PRESENT, append_title, edit};
 use crate::append::append_on;
 use crate::cases::read_disk::ReadDisk;

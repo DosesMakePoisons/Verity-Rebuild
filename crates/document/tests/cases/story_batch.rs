@@ -326,3 +326,48 @@ fn copy_allocates_move_retains_and_invalid_slots_refuse() -> Result<(), String> 
 
 #[path = "story_sequences.rs"]
 mod sequences;
+
+#[test] // R3. A failed import leaves both branches and the held review intact.
+fn history_requires_the_same_source_and_docket() -> Result<(), String> {
+    let (doc, _) = done(
+        &start()?,
+        Change::AddDocket(crate::pages::docket("Other"), 1),
+    )?;
+    let other = doc.clone();
+    let mut session = Session::new(story(&doc, "current")?);
+    let mut past = Session::new(story(&doc, "past")?);
+    let mut future = Session::new(story(&doc, "future")?);
+    assert!(session.current().same_styles(past.current()));
+    commit(&mut past, [HeadingSize(H, Some(length(1000)?))])?;
+    assert!(!session.current().same_styles(past.current()));
+    past.reserve_fragments(11);
+    future.reserve_fragments(17);
+    let expired = ok(session.preview([]))?;
+    ok(session.install_history(vec![past], vec![future]))?;
+    assert_eq!(session.accept(expired), Err(Error::Stale));
+    let held = ok(session.preview([]))?;
+    let foreign = story(&other, "current")?;
+    let peer = ok(Draft::new(&doc, id(3)?, "current"))?;
+    assert!(!session.current().same_styles(&foreign));
+    assert!(!session.current().same_styles(&peer));
+    let mut wrong = Session::new(peer);
+    wrong.reserve_fragments(99);
+    assert_eq!(
+        session.install_history(vec![Session::new(foreign)], vec![]),
+        Err(Error::Stale)
+    );
+    assert_eq!(
+        session.install_history(vec![], vec![wrong]),
+        Err(Error::Stale)
+    );
+    assert_eq!(session.accept(held), Ok(false));
+    assert_eq!(session.fragment_floor(), 17);
+    assert!(session.undo());
+    assert_eq!(words(session.current()), ["past"]);
+    assert_eq!(session.fragment_floor(), 17);
+    assert!(session.redo());
+    assert_eq!(words(session.current()), ["current"]);
+    assert!(session.redo());
+    assert_eq!(words(session.current()), ["future"]);
+    Ok(())
+}

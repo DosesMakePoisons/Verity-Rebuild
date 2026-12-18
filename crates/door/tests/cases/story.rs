@@ -354,3 +354,6 @@ fn only_the_selected_view_supplies_flow_source_and_resolved_style() -> Check {
 
 #[path = "story/placement.rs"]
 mod placement;
+
+#[path = "story/hosts.rs"]
+mod hosts;

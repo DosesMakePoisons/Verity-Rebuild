@@ -205,7 +205,7 @@ impl Preview {
         &self.state
     }
 
-    /// New project inputs, when there was no saved base.
+    /// Starting project definition when there was no saved base. See `inputs` for group inputs.
     /// Used by: new project hosts.
     pub fn start(&self) -> Option<&ProjectStart> {
         match &self.opening {

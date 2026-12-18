@@ -5,15 +5,25 @@
 //! Used by: the Door integration cases.
 #![forbid(unsafe_code)]
 
+/// Explicit, revision-bound caption exchange for magazines.
+/// Used by: trusted reader view hosts.
+pub mod caption;
 mod confirmation;
 mod decision;
 mod discovery;
 mod draft;
 mod evidence;
+/// Required object data shared by native hosts and exchange readers.
+/// Used by: the package host and measurement changes.
+pub mod extensions;
 mod group;
 mod lines;
+/// Named measurements and revision-bound changes.
+/// Used by: native fields and command-line callers.
+pub mod measure;
 mod proposal;
 mod query;
+mod recovery;
 mod scope;
 /// Revision-bound story trials for trusted hosts and read-only consumers.
 /// Used by: text callers without a window.

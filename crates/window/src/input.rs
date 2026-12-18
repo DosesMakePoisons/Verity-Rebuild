@@ -20,7 +20,7 @@ pub enum InputError {
     Place(story::PlaceError),
     /// No such occurrence in the checked layout.
     Layout(PlacementError),
-    /// Camera or drawing refusal.
+    /// Camera or drawing refusal, or a caret absent from the checked layout.
     View(Error),
     /// A position or arithmetic result cannot be represented.
     Range,

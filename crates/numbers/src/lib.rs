@@ -17,7 +17,7 @@
 //!
 //! It uses no other part and no outside code (build guide H8, H14).
 //!
-//! Used by: none yet. Document, at build step 2, is the first part that will.
+//! Used by: Document, Record, Shapes, Text Seam and the stand-in directly, and Door in tests.
 
 #![forbid(unsafe_code)]
 #![deny(clippy::float_arithmetic)]

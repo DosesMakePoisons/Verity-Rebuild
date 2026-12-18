@@ -67,6 +67,8 @@ impl<'doc> Cache<'doc> {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone();
+        // A changed keep can affect earlier rooms. Rebuild both when enabling
+        // rules and when removing the final rule from a previously balanced layout.
         let compatible =
             previous.filter(|p| p.compatible(tokens.as_ref(), &flow, engine.identity()));
         let unchanged = compatible.as_ref().is_some_and(|p| p.same_text(draft));
@@ -138,5 +140,14 @@ impl Snapshot<'_> {
             && self.dedicated == flow.dedicated_first
             && self.rooms.len() == flow.rooms.len()
             && flow.draft.same_styles(&self.draft)
+            && !constrained(flow.draft)
+            && !constrained(&self.draft)
     }
+}
+
+fn constrained(draft: &Draft<'_>) -> bool {
+    draft
+        .paragraphs()
+        .iter()
+        .any(|p| p.rules() != verity_document::story::ParagraphRules::default())
 }

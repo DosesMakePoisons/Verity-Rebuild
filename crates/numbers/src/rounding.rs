@@ -166,8 +166,8 @@ pub enum Loss {
 }
 
 /// What a named rounding hands back: the rounded result, what was lost, and the cause the
-/// caller gave. The direction is not handed back; the caller named it. Dropping the whole
-/// of it fails the build. Only Numbers makes one.
+/// caller gave. The direction is not handed back; the caller named it. Ignoring the result triggers
+/// a warning that the project lint gate treats as an error. Only Numbers makes one.
 ///
 /// Used by: the same 21 items as `Rounding`.
 #[must_use]

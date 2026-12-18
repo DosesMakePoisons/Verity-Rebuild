@@ -107,6 +107,10 @@ pub struct Slot {
 /// Used by: the checked layout result.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
+    /// The validated voluntary frame advance for this occurrence, if any.
+    pub(crate) advance: Option<(Position, usize)>,
+    /// Cumulative blocked strips at this placement, including earlier rooms.
+    pub(crate) skipped: u32,
     /// Authored paragraph index and first byte.
     pub start: Position,
     /// Derived position.
@@ -217,6 +221,10 @@ pub struct StripRequest {
 /// A deterministic geometry source for one layout and its replay.
 /// Used by: placement without a dependency on any shape representation.
 pub trait Clearance: std::fmt::Debug {
+    /// Consecutive frames can share a page. Standalone rooms are separate pages.
+    fn same_page(&self, _a: usize, _b: usize) -> bool {
+        false
+    }
     /// True only if every strip is the full room width, independent of its origin.
     fn unobstructed(&self) -> bool {
         false

@@ -1,4 +1,4 @@
-//! Pass native arguments and output handles to the read-only tool.
+//! Pass native arguments and output handles to the command-line tool.
 //! Used by: the verity executable.
 #![forbid(unsafe_code)]
 

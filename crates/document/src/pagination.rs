@@ -265,6 +265,67 @@ impl Document {
 }
 
 impl Document {
+    /// Check Document's part of an explicit deletion. The host checks artwork and links.
+    ///
+    /// # Errors
+    /// Checks identity and kind first, then occupancy before role protection.
+    pub fn check_page_deletion(&self, id: Identity) -> Result<(), Refusal> {
+        let page = self.page_facts(id)?;
+        self.check_page_frames(id, None)?;
+        if page.role != crate::PageRole::Authored {
+            return Err(Refusal::PageProtected(id));
+        }
+        Ok(())
+    }
+
+    /// A reservation must still admit every story with a frame on this page.
+    /// An unassigned reservation or deletion requires a frame-free page.
+    ///
+    /// # Errors
+    /// Checks the page and optional story identities before checking occupancy.
+    pub fn check_page_frames(
+        &self,
+        id: Identity,
+        allowed: Option<Identity>,
+    ) -> Result<(), Refusal> {
+        self.page_facts(id)?;
+        let frames = match allowed {
+            Some(owner) => self.generator_frames(owner)?,
+            None => &[],
+        };
+        if self.index.content == 0 {
+            return Ok(());
+        }
+        let mut rows = Vec::new();
+        self.rows.ordered(&mut rows);
+        if rows.iter().any(|row| {
+            matches!(&row.own, Own::Frame(frame) if frame.page == id) && !frames.contains(&row.id)
+        }) {
+            return Err(Refusal::PageOccupied(id));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn generator_frames(&self, owner: Identity) -> Result<&[Identity], Refusal> {
+        let target = self.row(owner).ok_or(Refusal::NoSuchThing(owner))?;
+        let Own::Story(story) = &target.own else {
+            return Err(Refusal::WrongKind(owner));
+        };
+        Ok(&story.frames)
+    }
+
+    /// Role change for a confirmed author edit. Include it in the same trial.
+    ///
+    /// # Errors
+    /// Refuses a missing page or a non-page identity.
+    pub fn promotion(&self, id: Identity) -> Result<Option<crate::Change>, Refusal> {
+        Ok(self
+            .page_facts(id)?
+            .role
+            .promotion()
+            .map(|role| crate::Change::SetPageRole(id, role)))
+    }
+
     pub(crate) fn set_page_role(
         &self,
         id: Identity,
@@ -275,10 +336,7 @@ impl Document {
             return Err(Refusal::WrongKind(id));
         };
         if let Some(owner) = role.generator() {
-            let target = self.row(owner).ok_or(Refusal::NoSuchThing(owner))?;
-            matches!(target.own, Own::Story(_))
-                .then_some(())
-                .ok_or(Refusal::WrongKind(owner))?;
+            self.generator_frames(owner)?;
         }
         let own = Own::Page(crate::PageFacts {
             role,

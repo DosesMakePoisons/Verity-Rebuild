@@ -1,5 +1,7 @@
 //! Ordered in-memory paragraphs for a single docket. No draft is a saved Document.
 //! Used by: text consumers and the public editing cases.
+mod boundaries;
+use boundaries::{adjacent, attach, attachment_cut, join, split};
 
 use crate::{BaseStyle, Document, Identity, Own, Refusal};
 use std::collections::BTreeMap;
@@ -7,6 +9,10 @@ use std::num::NonZeroU8;
 use std::sync::Arc;
 
 mod actions;
+mod rules;
+pub use rules::{BreakBefore, ParagraphRules};
+mod source;
+use source::Source;
 mod session;
 pub use actions::{Action, Position};
 pub use session::{Review, Session};
@@ -115,11 +121,16 @@ pub struct Paragraph {
     ink: Vec<Ink>,
     heights: Vec<u8>,
     advances: Vec<u8>,
+    rules: ParagraphRules,
     local: Overrides,
     attachments: Vec<(usize, Attachment)>,
 }
 
 impl Paragraph {
+    /// Explicit breaks and line grouping for this paragraph.
+    pub fn rules(&self) -> ParagraphRules {
+        self.rules
+    }
     /// Local paragraph key carried across edits and a serialized story.
     pub fn serial(&self) -> u64 {
         self.serial
@@ -227,7 +238,7 @@ pub enum Error {
     NotAdjacent,
     /// A join would discard an authored formatting choice.
     DifferentFormats,
-    /// Two boundary attachments would reverse reading order after a split.
+    /// Joining would place an image before a note at the same boundary.
     ConflictingAttachments,
 }
 
@@ -245,7 +256,7 @@ fn plain(text: &str) -> Result<(), Error> {
 /// Used by: composition and preview. No Record encoding is defined.
 #[derive(Clone, Debug)]
 pub struct Draft<'a> {
-    base: &'a Document,
+    base: Source<'a>,
     owner: Identity,
     next_fragment: u64,
     paragraphs: Vec<Arc<Paragraph>>,
@@ -257,6 +268,18 @@ impl<'a> Draft<'a> {
     /// # Errors
     /// Refuses missing or non-docket owners and non-paragraph characters.
     pub fn new(base: &'a Document, owner: Identity, text: &str) -> Result<Self, Error> {
+        Self::start(Source::Borrowed(base), owner, text)
+    }
+
+    /// Open against a retained publication revision shared by editor history.
+    ///
+    /// # Errors
+    /// Checks the same docket and text rules as a borrowed draft.
+    pub fn shared(base: Arc<Document>, owner: Identity, text: &str) -> Result<Self, Error> {
+        Self::start(Source::Shared(base), owner, text)
+    }
+
+    fn start(base: Source<'a>, owner: Identity, text: &str) -> Result<Self, Error> {
         match base.row(owner) {
             None => return Err(Error::Document(Refusal::NoSuchThing(owner))),
             Some(row) if !matches!(row.own, Own::Docket(_)) => {
@@ -279,6 +302,7 @@ impl<'a> Draft<'a> {
                 ink: vec![Ink::default(); text.len()],
                 heights: vec![100; text.len()],
                 advances: vec![0; text.len()],
+                rules: ParagraphRules::default(),
                 local: Overrides::default(),
                 attachments: vec![],
             })],
@@ -290,9 +314,7 @@ impl<'a> Draft<'a> {
     }
     /// Same source, story and style definitions for incremental composition.
     pub fn same_styles(&self, other: &Self) -> bool {
-        std::ptr::eq(self.base, other.base)
-            && self.owner == other.owner
-            && self.sizes == other.sizes
+        self.base.same(&other.base) && self.owner == other.owner && self.sizes == other.sizes
     }
     /// Paragraphs in authored order, independent of allocation order.
     pub fn paragraphs(&self) -> &[Arc<Paragraph>] {
@@ -338,10 +360,10 @@ impl<'a> Draft<'a> {
                 self.paragraphs.remove(j);
             }
             Edit::Format(local) => {
-                check_local(self.base, local)?;
+                check_local(&self.base, local)?;
                 left.local = local;
             }
-            Edit::Attach(at, item) => attach(self.base, &mut left, at, item)?,
+            Edit::Attach(at, item) => attach(&self.base, &mut left, at, item)?,
         }
         *self.paragraphs.get_mut(i).ok_or(Error::Stale)? = Arc::new(left);
         Ok(())
@@ -360,96 +382,5 @@ fn check_local(base: &Document, local: Overrides) -> Result<(), Error> {
         return Err(Error::Document(Refusal::WrongKind(Identity::BASE_STYLE)));
     };
     local.resolve(style).map_err(Error::Document)?;
-    Ok(())
-}
-
-fn attachment_cut(p: &Paragraph, at: usize) -> usize {
-    p.attachments.partition_point(|(offset, item)| {
-        *offset < at || (*offset == at && matches!(item, Attachment::Note(_)))
-    })
-}
-
-fn split(left: &mut Paragraph, at: usize) -> Result<Paragraph, Error> {
-    let (a, b) = left.text.split_at_checked(at).ok_or(Error::Boundary)?;
-    let cut = attachment_cut(left, at);
-    let mut attachments = left.attachments.split_off(cut);
-    for (offset, _) in &mut attachments {
-        *offset = offset.checked_sub(at).ok_or(Error::Boundary)?;
-    }
-    let right = Paragraph {
-        key: Arc::new(()),
-        role: left.role,
-        text: b.into(),
-        serial: 0,
-        origins: left.origins.split_off(at),
-        ink: left.ink.split_off(at),
-        heights: left.heights.split_off(at),
-        advances: left.advances.split_off(at),
-        local: left.local,
-        attachments,
-    };
-    left.text = a.into();
-    Ok(right)
-}
-
-fn adjacent(i: usize, j: usize) -> Result<(), Error> {
-    if i.checked_add(1) != Some(j) {
-        return Err(Error::NotAdjacent);
-    }
-    Ok(())
-}
-
-fn join(left: &mut Paragraph, right: &Paragraph) -> Result<(), Error> {
-    if left.role != right.role {
-        return Err(Error::DifferentRoles);
-    }
-    if left.local != right.local {
-        return Err(Error::DifferentFormats);
-    }
-    if matches!(left.attachments.last(), Some((at, Attachment::Image(_))) if *at == left.text.len())
-        && matches!(right.attachments.first(), Some((0, Attachment::Note(_))))
-    {
-        return Err(Error::ConflictingAttachments);
-    }
-    for (offset, item) in &right.attachments {
-        left.attachments.push((
-            left.text
-                .len()
-                .checked_add(*offset)
-                .ok_or(Error::Boundary)?,
-            item.clone(),
-        ));
-    }
-    left.heights.extend_from_slice(&right.heights);
-    left.advances.extend_from_slice(&right.advances);
-    left.origins.extend_from_slice(&right.origins);
-    left.ink.extend_from_slice(&right.ink);
-    left.text = format!("{}{}", left.text, right.text).into();
-
-    Ok(())
-}
-
-fn attach(base: &Document, left: &mut Paragraph, at: usize, item: Attachment) -> Result<(), Error> {
-    if !left.text.is_char_boundary(at) {
-        return Err(Error::Boundary);
-    }
-    match &item {
-        Attachment::Note(text) => plain(text)?,
-        Attachment::Image(id) => match base.row(*id) {
-            None => return Err(Error::Document(Refusal::NoSuchThing(*id))),
-            Some(row) if !matches!(row.own, Own::Asset { .. }) => {
-                return Err(Error::Document(Refusal::WrongKind(*id)));
-            }
-            Some(_) => {}
-        },
-    }
-    let place = left.attachments.partition_point(|(offset, existing)| {
-        *offset < at
-            || (*offset == at
-                && (matches!(existing, Attachment::Note(_))
-                    || matches!(item, Attachment::Image(_))))
-    });
-
-    left.attachments.insert(place, (at, item));
     Ok(())
 }

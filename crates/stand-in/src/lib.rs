@@ -1,4 +1,6 @@
-//! A deterministic synthetic line breaker for left-to-right Latin text.
+//! A deterministic synthetic line breaker for left-to-right printable ASCII.
+//! Marks U+0300 through U+036F may follow a non-space printable character or another
+//! accepted mark.
 //! Used by: composition trials and drift proofs. No font data is read.
 #![forbid(unsafe_code)]
 
