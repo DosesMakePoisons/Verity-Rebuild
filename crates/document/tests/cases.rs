@@ -133,3 +133,6 @@ mod publication;
 
 #[path = "cases/spreads.rs"]
 mod spreads;
+
+#[path = "cases/calculation.rs"]
+mod calculation;

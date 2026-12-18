@@ -1,7 +1,7 @@
 //! One data-only operator. Opening, copying and painting use only native image data.
 use super::*;
-use verity_out_package::{Duotone, Saved, Refusal};
 use std::io::{Cursor, Read};
+use verity_out_package::{Duotone, Refusal, Saved};
 
 pub(super) use verity_door::extensions::FEATURE;
 mod install;
@@ -70,22 +70,24 @@ fn load(path: &Path) -> R<(Manifest, Vec<u8>)> {
     Ok((m, data))
 }
 
+fn embedded_template() -> (String, Vec<Vec<bool>>) {
+    let data = include_bytes!("../../tideline.json");
+    let pages = serde_json::from_slice::<Issue>(data)
+        .map(|doc| {
+            doc.pages
+                .iter()
+                .map(|p| p.objects.iter().map(Object::picture).collect())
+                .collect()
+        })
+        .unwrap_or_default();
+    (install::digest(data), pages)
+}
+
 impl Example {
     fn compatible(&self) -> bool {
         // Discovery checks every release against the same embedded template.
         static TEMPLATE: std::sync::LazyLock<(String, Vec<Vec<bool>>)> =
-            std::sync::LazyLock::new(|| {
-                let data = include_bytes!("../../tideline.json");
-                let pages = serde_json::from_slice::<Issue>(data)
-                    .map(|doc| {
-                        doc.pages
-                            .iter()
-                            .map(|p| p.objects.iter().map(Object::picture).collect())
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                (install::digest(data), pages)
-            });
+            std::sync::LazyLock::new(embedded_template);
         self.template_sha256 == TEMPLATE.0
             && self.page > 0
             && self.object > 0
@@ -148,15 +150,22 @@ impl Book<'_> {
         };
         let saved = Saved {
             version: s.version,
-            effect: Duotone::new(s.shadow, s.highlight, s.strength).ok_or("Invalid saved Duotone settings")?,
+            effect: Duotone::new(s.shadow, s.highlight, s.strength)
+                .ok_or("Invalid saved Duotone settings")?,
             rendition: &s.rendition,
             seals: [s.original, s.result],
         };
         let effect = Duotone::new(m.shadow, m.highlight, strength).ok_or("Invalid strength")?;
         let current = [self.asset_hash(&s.source)?, self.asset_hash(key)?];
         match saved.needs_render((m.version, effect), key, current) {
-            Err(Refusal::Release) => return Err("Install the saved Duotone version or a newer release".into()),
-            Err(Refusal::Artwork) => return Err("Picture changed by hand. Kept the editor's image and Duotone source.".into()),
+            Err(Refusal::Release) => {
+                return Err("Install the saved Duotone version or a newer release".into());
+            }
+            Err(Refusal::Artwork) => {
+                return Err(
+                    "Picture changed by hand. Kept the editor's image and Duotone source.".into(),
+                );
+            }
             Err(Refusal::Original) => return Err("Duotone source changed".into()),
             Ok(false) => return Ok(None),
             Ok(true) => {}

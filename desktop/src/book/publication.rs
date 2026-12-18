@@ -8,26 +8,7 @@ pub(crate) fn command() -> Option<R<()>> {
     let action = args.next()?;
     if action == "--publish-range" {
         let rest: Vec<_> = args.collect();
-        return Some((|| {
-            let [file, start, end, title, folder] = rest.as_slice() else {
-                return Err("Expected FILE FIRST LAST TITLE NEW_DIRECTORY".into());
-            };
-            let page = |s: &std::ffi::OsStr| {
-                s.to_str()
-                    .and_then(|n| n.parse::<usize>().ok())
-                    .filter(|n| *n > 0)
-                    .ok_or("Expected a positive page number")
-            };
-            let name = reading::escape(title.to_str().ok_or("Expected Unicode title")?.trim())?;
-            if name.is_empty() {
-                return Err("Missing title".into());
-            }
-            export(
-                file.into(),
-                Path::new(folder),
-                Some((page(start)? - 1, page(end)?, name)),
-            )
-        })());
+        return Some(publish_range(&rest));
     }
     if action != "--publish" {
         return None;
@@ -38,12 +19,40 @@ pub(crate) fn command() -> Option<R<()>> {
     })
 }
 
+fn publish_range(rest: &[std::ffi::OsString]) -> R<()> {
+    let [file, start, end, title, folder] = rest else {
+        return Err("Expected FILE FIRST LAST TITLE NEW_DIRECTORY".into());
+    };
+    let page = |s: &std::ffi::OsStr| {
+        s.to_str()
+            .and_then(|n| n.parse::<usize>().ok())
+            .filter(|n| *n > 0)
+            .ok_or("Expected a positive page number")
+    };
+    let name = reading::escape(title.to_str().ok_or("Expected Unicode title")?.trim())?;
+    if name.is_empty() {
+        return Err("Missing title".into());
+    }
+    export(
+        file.into(),
+        Path::new(folder),
+        Some((page(start)? - 1, page(end)?, name)),
+    )
+}
+
 fn export(input: PathBuf, dir: &Path, range: Option<(usize, usize, String)>) -> R<()> {
     let cap = crate::capture()?;
     let (mut book, editor) = Book::load(&cap, Some(input))?;
     let seal = book.disk_hash;
     let mut render = |interactive| match &range {
-        Some((a, b, title)) => book.reading_range(&editor, interactive, *a..*b, Some(title)),
+        Some((a, b, title)) => book.reading_range(
+            &editor,
+            interactive,
+            reading::Edition {
+                pages: *a..*b,
+                title: Some(title),
+            },
+        ),
         None => book.reading_xhtml(&editor, interactive),
     };
     let static_page = render(false)?;

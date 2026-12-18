@@ -290,7 +290,9 @@ impl Book<'_> {
         if !copy.has_docket() {
             copy.rect = [110, 260, 420, 320];
         } else if angle != 0 {
-            self.doc.pages[self.page].angles.insert(transform::key(&copy.id, false), angle);
+            self.doc.pages[self.page]
+                .angles
+                .insert(transform::key(&copy.id, false), angle);
         }
         copy
     }

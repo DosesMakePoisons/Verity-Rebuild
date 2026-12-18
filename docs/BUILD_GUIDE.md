@@ -447,6 +447,11 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 | The program | Starting everything; no logic of its own | None | Everything |
 
 - The core is the rows from Numbers to the door.
+- The current [Windows host](../desktop/README.md) is a separate Cargo workspace.
+  It consumes Numbers, Document, Record, Door, Studio, Window and the outside package.
+  Only this host uses its existing pinned UI, file and rendering dependencies.
+  See [the manifest](../desktop/Cargo.toml) and [parts check](../xtask/src/parts.rs).
+  Run its Clippy, tests and reopen check separately with `desktop/Recheck.ps1`.
 - Any part may also use the plain types of Numbers and Document.
 - Placement work asks its question through the text seam and never names an engine. The
   program hands the door one engine when it starts: the real one or the stand-in.

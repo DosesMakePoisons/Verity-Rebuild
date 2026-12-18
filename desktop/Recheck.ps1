@@ -5,7 +5,8 @@ $run=Join-Path "$env:CARGO_TARGET_DIR/proof" ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory "$run/bin" | Out-Null
 Push-Location $root
 try{
- if(!$env:CARGO_TARGET_DIR){$env:CARGO_TARGET_DIR="$root/build"}
+ cargo clippy --locked --offline --release --all-targets -- -D warnings *> "$run/clippy.log"
+ if($LASTEXITCODE){throw "Clippy failed, see $run"}
  cargo test --locked --offline *> "$run/test.log"
  if($LASTEXITCODE){throw "Tests failed, see $run"}
  cargo build --release --locked --offline *> "$run/release.log"

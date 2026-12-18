@@ -122,6 +122,14 @@ impl Model {
 }
 
 impl Part {
+    fn count_start<'a>(&'a self, groups: &mut BTreeMap<&'a str, (&'a Model, usize)>) -> R<()> {
+        let (model, starts) = groups.entry(&self.group).or_insert((&self.model, 0usize));
+        if *model != &self.model {
+            return Err("Inconsistent insert parts".into());
+        }
+        *starts += usize::from(self.index == 0);
+        Ok(())
+    }
     pub(super) fn reading_source(&self) -> Option<(&str, &str, bool)> {
         (self.index == 0).then_some((&self.model.kind, &self.model.code, self.model.header))
     }
@@ -140,31 +148,26 @@ impl Part {
     }
 }
 impl<'a> Book<'a> {
+    fn page_inserts(&self, page: usize) -> impl Iterator<Item = &Part> {
+        self.doc.pages[page]
+            .objects
+            .iter()
+            .filter_map(|o| o.insert.as_deref())
+    }
     // The first part supplies every row. Other parts are print continuations.
     pub(super) fn check_reading_parts(&self, pages: &[usize]) -> R<()> {
         let mut groups = BTreeMap::new();
-        for &page in pages {
-            for part in self.doc.pages[page]
-                .objects
-                .iter()
-                .filter_map(|o| o.insert.as_deref())
-            {
-                let (model, starts) = groups.entry(&part.group).or_insert((&part.model, 0usize));
-                if *model != &part.model {
-                    return Err("Inconsistent insert parts".into());
-                }
-                *starts += usize::from(part.index == 0);
-            }
+        for part in pages.iter().flat_map(|&page| self.page_inserts(page)) {
+            part.count_start(&mut groups)?;
         }
-        for &page in self.order.iter().filter(|p| !pages.contains(p)) {
-            if self.doc.pages[page]
-                .objects
-                .iter()
-                .filter_map(|o| o.insert.as_deref())
-                .any(|part| groups.contains_key(&part.group))
-            {
-                return Err("Include the entire multi-page insert".into());
-            }
+        if self
+            .order
+            .iter()
+            .filter(|p| !pages.contains(p))
+            .flat_map(|&page| self.page_inserts(page))
+            .any(|part| groups.contains_key(part.group.as_str()))
+        {
+            return Err("Include the entire multi-page insert".into());
         }
         if groups.values().any(|(_, starts)| *starts != 1) {
             return Err("Missing or ambiguous first insert part".into());

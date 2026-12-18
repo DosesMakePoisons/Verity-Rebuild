@@ -8,6 +8,19 @@ pub(super) fn digest(bytes: &[u8]) -> String {
         .collect()
 }
 
+fn check_fresh_install(folder: &Path) -> R<()> {
+    // A fresh base would activate unreviewed leftovers or conflict with them.
+    for entry in ok(fs::read_dir(folder))? {
+        if release_version(&ok(entry)?.file_name()).is_some() {
+            return Err(
+                "Missing duotone.vpkg. Move existing Duotone upgrades aside before reinstalling."
+                    .into(),
+            );
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn install(folder: &Path, data: &[u8], token: &str) -> R<()> {
     if token != digest(data) {
         return Err("Package differs from the inspected file".into());
@@ -21,12 +34,7 @@ pub(super) fn install(folder: &Path, data: &[u8], token: &str) -> R<()> {
         }
         folder.join(format!("duotone-v{}.vpkg", new.version))
     } else {
-        // A fresh base would activate unreviewed leftovers or conflict with them.
-        for entry in ok(fs::read_dir(folder))? {
-            if release_version(&ok(entry)?.file_name()).is_some() {
-                return Err("Missing duotone.vpkg. Move existing Duotone upgrades aside before reinstalling.".into());
-            }
-        }
+        check_fresh_install(folder)?;
         folder.join(FILE)
     };
     let temporary = folder.join(format!("{}.tmp", uid()));

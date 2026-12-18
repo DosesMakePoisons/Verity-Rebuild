@@ -2,7 +2,7 @@
 
 **18 December 2026 · Native editor integration on D10 `7b42086`**
 
-John grouped the first three [language plan](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md) tasks in D11. Start in Stage 0 and steps 1–2. Before Apply, follow steps 2–4 for authority, revision checks and history. The native host consumes the same Rust operations as the editor. The desktop branch includes the D10 native host changes.
+John grouped the first three [language plan](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md) tasks in D11. Start in Stage 0 and steps 1–2. Before Apply, follow steps 2–4 for authority, revision checks and history. The native host consumes the same Rust operations as the editor. The desktop workspace includes the D10 native host changes.
 
 ## First working path
 
@@ -22,7 +22,7 @@ Increase speed to 4 m/s. Pressure goes from 4500 to 8000 Pa. The explicit `ratio
 
 ## Editing an asset on Windows
 
-Build the standalone host on `experiment/round-d11-desktop`, based on `codex/round-d11`. From `desktop` run `cargo build --release --locked --offline`. Start `target/release/verity-c11.exe` with an optional publication path. Select one object on the page. F6 or the footer opens Docket. Previous and next select objects on the active page. The code is a projection of that selection. The light block follows changes and the active number appears in gray. Hiding the pane skips painting the projection.
+Build the [native host](../../desktop/README.md) and core from the same revision of `main`. From `desktop` run `cargo build --release --locked --offline`. Start `target/release/verity-c11.exe` with an optional publication path. Select one object on the page. F6 or the footer opens Docket. Previous and next select objects on the active page. The code is a projection of that selection. The light block follows changes and the active number appears in gray. Hiding the pane skips painting the projection.
 
 - Drag or resize the object, rotate it, change a ribbon field, or edit a number in its declaration. Use the step buttons for a single increment. F7 enters the first field. Tab advances, Enter applies and Escape discards a draft. Ctrl+S applies a valid pending edit before saving. Use Apply or Cancel before clicking other controls or using history. Incomplete entries stay private and block saving or closing. The page preview outlines the proposed geometry.
 - The first five fields are `@left`, `@top`, `@width`, `@height` and `@angle`. Positions and sizes use whole page units. Angles use tenths of a degree in the interval from −180 inclusive to 180 exclusive. Refuse inexact source placements. For ordinary literal geometry the page is the sole stored authority. Each accepted change uses one existing artwork history entry including anchored frames.

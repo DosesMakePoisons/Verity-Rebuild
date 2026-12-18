@@ -65,6 +65,16 @@ for (const box of document.querySelectorAll('aside[data-control]')) {
 }
 </script>"#;
 
+fn append_controls(body: &mut String, controls: BTreeMap<String, u32>) {
+    if controls.is_empty() {
+        return;
+    }
+    for (name, n) in controls {
+        body.push_str(&control(&name, n));
+    }
+    body.push_str(CONTROL);
+}
+
 fn control(name: &str, n: u32) -> String {
     format!(
         r#"<aside hidden="hidden" data-control="{name}">
@@ -86,16 +96,30 @@ fn running_field(role: Option<&Role>) -> bool {
         )
     )
 }
+pub(super) struct Edition<'a> {
+    pub(super) pages: std::ops::Range<usize>,
+    pub(super) title: Option<&'a str>,
+}
+
 impl Book<'_> {
     pub(crate) fn reading_xhtml(&mut self, editor: &Editor, interactive: bool) -> R<String> {
-        self.reading_range(editor, interactive, 0..self.order.len(), None)
+        self.reading_range(
+            editor,
+            interactive,
+            Edition {
+                pages: 0..self.order.len(),
+                title: None,
+            },
+        )
     }
     pub(super) fn reading_range(
         &mut self,
         editor: &Editor,
         interactive: bool,
-        range: std::ops::Range<usize>,
-        title: Option<&str>,
+        Edition {
+            pages: range,
+            title,
+        }: Edition<'_>,
     ) -> R<String> {
         self.publish(editor)?;
         self.check_overflow()?;
@@ -114,36 +138,57 @@ impl Book<'_> {
         }
         self.check_reading_range(pages)?;
         for &page in pages {
-            let mut blocks = vec![];
-            for (i, t) in self.doc.stories.iter().enumerate() {
-                let Some(f) = t.frames.iter().find(|f| self.order.contains(&f.page)) else {
-                    continue;
-                };
-                if f.page == page {
-                    if title.is_some() && running_field(self.role(t)) {
-                        continue;
-                    }
-                    let block = self.read_story(i, &mut controls)?;
-                    blocks.push(((f.rect[1], f.rect[0]), block));
-                }
-            }
-            for obj in &self.doc.pages[page].objects {
-                blocks.push(((obj.rect[1], obj.rect[0]), self.read_object(obj)?));
-            }
-            blocks.sort_by_key(|(position, _)| *position);
-            for (_, block) in blocks {
-                body.push_str(&block);
-                body.push('\n');
-            }
+            body.push_str(&self.read_page(page, title.is_some(), &mut controls)?);
         }
-        if interactive && !controls.is_empty() {
-            for (name, n) in controls {
-                body.push_str(&control(&name, n));
-            }
-            body.push_str(CONTROL);
+        if interactive {
+            append_controls(&mut body, controls);
         }
         body.push_str("</main></body></html>");
         Ok(body)
+    }
+
+    fn reading_frame<'s>(
+        &self,
+        story: &'s Text,
+        page: usize,
+        omit_running: bool,
+    ) -> Option<&'s Room> {
+        let first = story.frames.iter().find(|f| self.order.contains(&f.page))?;
+        (first.page == page && !(omit_running && running_field(self.role(story)))).then_some(first)
+    }
+
+    fn read_page(
+        &self,
+        page: usize,
+        omit_running: bool,
+        controls: &mut BTreeMap<String, u32>,
+    ) -> R<String> {
+        let mut blocks = vec![];
+        let starts = self
+            .doc
+            .stories
+            .iter()
+            .enumerate()
+            .filter_map(|(i, story)| {
+                self.reading_frame(story, page, omit_running)
+                    .map(|frame| (i, frame))
+            });
+        for (i, frame) in starts {
+            blocks.push((
+                (frame.rect[1], frame.rect[0]),
+                self.read_story(i, controls)?,
+            ));
+        }
+        for obj in &self.doc.pages[page].objects {
+            blocks.push(((obj.rect[1], obj.rect[0]), self.read_object(obj)?));
+        }
+        blocks.sort_by_key(|(position, _)| *position);
+        let mut text = String::new();
+        for (_, block) in blocks {
+            text.push_str(&block);
+            text.push('\n');
+        }
+        Ok(text)
     }
 
     fn check_reading_range(&self, pages: &[usize]) -> R<()> {
@@ -152,23 +197,28 @@ impl Book<'_> {
             return Ok(());
         }
         for story in &self.doc.stories {
-            if !story.frames.iter().any(|f| pages.contains(&f.page)) {
-                continue;
-            }
-            if story
-                .frames
+            self.check_story_range(story, pages)?;
+        }
+        Ok(())
+    }
+
+    fn check_story_range(&self, story: &Text, pages: &[usize]) -> R<()> {
+        if !story.frames.iter().any(|f| pages.contains(&f.page)) {
+            return Ok(());
+        }
+        if story
+            .frames
+            .iter()
+            .any(|f| self.order.contains(&f.page) && !pages.contains(&f.page))
+        {
+            return Err("Include the entire linked story".into());
+        }
+        if let Some(Role::Equation(id)) = self.role(story)
+            && !pages
                 .iter()
-                .any(|f| self.order.contains(&f.page) && !pages.contains(&f.page))
-            {
-                return Err("Include the entire linked story".into());
-            }
-            if let Some(Role::Equation(id)) = self.role(story)
-                && !pages
-                    .iter()
-                    .any(|&p| self.doc.pages[p].equation_ids().any(|k| k == *id))
-            {
-                return Err("Include the referenced equation".into());
-            }
+                .any(|&p| self.doc.pages[p].equation_ids().any(|k| k == *id))
+        {
+            return Err("Include the referenced equation".into());
         }
         Ok(())
     }
@@ -214,30 +264,34 @@ impl Book<'_> {
         Ok(out)
     }
 
+    fn read_figure(&self, obj: &Object, detail: Option<u32>) -> R<String> {
+        let Some(info) = self.info(obj) else {
+            return Ok(String::new());
+        };
+        let caption = obj.caption_text(info);
+        let label = if caption.is_empty() {
+            obj.title()
+        } else {
+            caption
+        };
+        if let Some(mm) = detail {
+            // Keep both viewport dimensions on whole CSS pixels (240 by 24).
+            // A fractional viewport can shrink the 1:50 mark during printing.
+            return Ok(format!(
+                r##"<figure class="detail"><svg xmlns="http://www.w3.org/2000/svg" width="63.5mm" height="6.35mm" viewBox="0 0 3175 317.5"><title>Detail at 1:50</title><rect width="{mm}" height="250" fill="#107067"/></svg><figcaption>{} · {mm} mm at 1:50</figcaption></figure>"##,
+                escape(&label)?
+            ));
+        }
+        Ok(format!(
+            "<figure><figcaption>{}</figcaption></figure>",
+            escape(&label)?
+        ))
+    }
+
     fn read_object(&self, obj: &Object) -> R<String> {
         let detail = self.detail_length(obj)?;
         let Some(part) = &obj.insert else {
-            let Some(info) = self.info(obj) else {
-                return Ok(String::new());
-            };
-            let caption = obj.caption_text(info);
-            let label = if caption.is_empty() {
-                obj.title()
-            } else {
-                caption
-            };
-            if let Some(mm) = detail {
-                // Keep both viewport dimensions on whole CSS pixels (240 by 24).
-                // A fractional viewport can shrink the 1:50 mark during printing.
-                return Ok(format!(
-                    r##"<figure class="detail"><svg xmlns="http://www.w3.org/2000/svg" width="63.5mm" height="6.35mm" viewBox="0 0 3175 317.5"><title>Detail at 1:50</title><rect width="{mm}" height="250" fill="#107067"/></svg><figcaption>{} · {mm} mm at 1:50</figcaption></figure>"##,
-                    escape(&label)?
-                ));
-            }
-            return Ok(format!(
-                "<figure><figcaption>{}</figcaption></figure>",
-                escape(&label)?
-            ));
+            return self.read_figure(obj, detail);
         };
         let Some((kind, source, header)) = part.reading_source() else {
             return Ok(String::new());
@@ -289,6 +343,18 @@ fn graph_bars(rows: &[Vec<String>]) -> R<Vec<String>> {
     }).collect())
 }
 
+fn append_cells(out: &mut String, row: &[String], heading: bool) -> R<()> {
+    for cell in row {
+        let text = escape(cell)?;
+        if heading {
+            out.push_str(&format!(r#"<th scope="col">{text}</th>"#));
+        } else {
+            out.push_str(&format!("<td>{text}</td>"));
+        }
+    }
+    Ok(())
+}
+
 fn reading_table(kind: &str, cells: &[Vec<String>], header: bool, bar: bool) -> R<String> {
     let mut out = format!("<table><caption>{kind} data</caption>");
     let mut bars = if bar {
@@ -302,14 +368,7 @@ fn reading_table(kind: &str, cells: &[Vec<String>], header: bool, bar: bool) -> 
     for (j, row) in cells.iter().enumerate() {
         let heading = j == 0 && header;
         out.push_str("<tr>");
-        for cell in row {
-            let text = escape(cell)?;
-            if heading {
-                out.push_str(&format!(r#"<th scope="col">{text}</th>"#));
-            } else {
-                out.push_str(&format!("<td>{text}</td>"));
-            }
-        }
+        append_cells(&mut out, row, heading)?;
         if bar && heading {
             out.push_str(r#"<th aria-hidden="true">Relative value</th>"#);
         } else if let Some(mark) = bars.next() {

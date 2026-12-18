@@ -47,9 +47,8 @@ fn sample(path: &Path) -> R<()> {
     let page = b.page;
     b.detail(
         &a.editor,
-        page,
+        detail::Placement::Place(page),
         include_str!("../../../samples/detail.dxf").into(),
-        false,
     )?;
     let picture = b.doc.pages[page].objects.last_mut().unwrap();
     picture.rect[0] += 12;
@@ -120,7 +119,7 @@ fn graph_revision(a: &mut App, path: &Path) -> R<()> {
     let cad = b.order[4];
     let old = b.doc.pages[cad].objects.last().unwrap().clone();
     let revision = include_str!("../../../samples/revised.dxf");
-    b.detail(&a.editor, cad, revision.into(), true)?;
+    b.detail(&a.editor, detail::Placement::Revise(cad), revision.into())?;
     let revised = b.doc.pages[cad].objects.last().unwrap();
     assert_eq!(old.id, revised.id);
     assert_eq!(old.rect, revised.rect);
@@ -204,13 +203,27 @@ fn native_reading() -> R<()> {
     b.object_history(&mut e, true)?;
     b.object_history(&mut e, true)?;
     assert_eq!(b.reading_xhtml(&e, false)?, page);
-    let handout = b.reading_range(&e, false, 1..6, Some("Lab &amp; paper"))?;
+    let handout = b.reading_range(
+        &e,
+        false,
+        Edition {
+            pages: 1..6,
+            title: Some("Lab &amp; paper"),
+        },
+    )?;
     assert!(handout.contains("<h1>Lab &amp; paper</h1>"));
     assert_eq!(handout.matches("class=\"bar\"").count(), 3);
     assert!(!handout.contains("Tideline"));
     assert!(
-        b.reading_range(&e, false, 0..usize::MAX, Some("Invalid"))
-            .is_err()
+        b.reading_range(
+            &e,
+            false,
+            Edition {
+                pages: 0..usize::MAX,
+                title: Some("Invalid")
+            }
+        )
+        .is_err()
     );
     let web = b.reading_xhtml(&e, true)?;
     assert_eq!(web.matches("<input").count(), 1);
@@ -251,12 +264,26 @@ fn reading_range_requires_whole_table() -> R<()> {
     let end = first + parts.len();
     for range in [first..first + 1, first + 1..end] {
         assert_eq!(
-            b.reading_range(&a.editor, false, range, Some("Table"))
-                .unwrap_err(),
+            b.reading_range(
+                &a.editor,
+                false,
+                Edition {
+                    pages: range,
+                    title: Some("Table")
+                }
+            )
+            .unwrap_err(),
             "Include the entire multi-page insert"
         );
     }
-    let text = b.reading_range(&a.editor, true, first..end, Some("Table"))?;
+    let text = b.reading_range(
+        &a.editor,
+        true,
+        Edition {
+            pages: first..end,
+            title: Some("Table"),
+        },
+    )?;
     assert_eq!(text.matches("<table>").count(), 1);
     assert_eq!(text.matches("<tr>").count(), 85);
     Ok(())
@@ -278,12 +305,26 @@ fn reading_range_requires_equation_even_without_title() -> R<()> {
     let last = b.rank(b.page);
     for title in [None, Some("Excerpt")] {
         assert_eq!(
-            b.reading_range(&a.editor, true, last..last + 1, title)
-                .unwrap_err(),
+            b.reading_range(
+                &a.editor,
+                true,
+                Edition {
+                    pages: last..last + 1,
+                    title
+                }
+            )
+            .unwrap_err(),
             "Include the referenced equation"
         );
     }
-    let text = b.reading_range(&a.editor, false, last - 1..last + 1, Some("Excerpt"))?;
+    let text = b.reading_range(
+        &a.editor,
+        false,
+        Edition {
+            pages: last - 1..last + 1,
+            title: Some("Excerpt"),
+        },
+    )?;
     assert_eq!(text.matches(r##"href="#eq-1""##).count(), 1);
     assert_eq!(text.matches(r#"id="eq-1""#).count(), 1);
     Ok(())

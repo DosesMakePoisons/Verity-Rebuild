@@ -172,11 +172,10 @@ impl<'a> Book<'a> {
             move_anchors(self, e, from, to)?;
         }
         restore_links(self, &step, redo);
-        let changed = to
-            .objects
-            .iter()
-            .position(|obj| !from.objects.contains(obj)
-                || transform::angle(from, &obj.id, false) != transform::angle(to, &obj.id, false));
+        let changed = to.objects.iter().position(|obj| {
+            !from.objects.contains(obj)
+                || transform::angle(from, &obj.id, false) != transform::angle(to, &obj.id, false)
+        });
         self.doc.pages[page].clone_from(to);
         if !select {
             self.select_art(changed);

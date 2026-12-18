@@ -15,6 +15,7 @@ const PLACEMENT: &str = "verity-placement";
 const DOOR: &str = "verity-door";
 const SCRIPT_HOST: &str = "verity-script-host";
 const WINDOW: &str = "verity-window";
+const DESKTOP: &str = "verity-c11";
 
 /// The program itself, which starts everything and may use every part.
 pub const PROGRAM: &str = "verity";
@@ -29,7 +30,26 @@ const OURS: &str = "verity";
 const OUTSIDE_MAY_USE: &[&str] = &[NUMBERS, DOCUMENT, SHAPES, DOOR];
 
 /// Outside code allowed by H14. Record uses rustix 1.1.6 only for Linux publication.
-const APPROVED_OUTSIDE_CODE: &[(&str, &str)] = &[(RECORD, "rustix")];
+/// The native application's own workspace pins its existing Windows and insert stack.
+/// None of its entries permit a core crate to use these dependencies.
+const APPROVED_OUTSIDE_CODE: &[(&str, &str)] = &[
+    (RECORD, "rustix"),
+    (DESKTOP, "ab_glyph"),
+    (DESKTOP, "base64"),
+    (DESKTOP, "image"),
+    (DESKTOP, "rust_decimal"),
+    (DESKTOP, "rustybuzz"),
+    (DESKTOP, "serde"),
+    (DESKTOP, "serde_json"),
+    (DESKTOP, "softbuffer"),
+    (DESKTOP, "time"),
+    (DESKTOP, "typst"),
+    (DESKTOP, "typst-kit"),
+    (DESKTOP, "typst-layout"),
+    (DESKTOP, "typst-render"),
+    (DESKTOP, "winit"),
+    (DESKTOP, "zip"),
+];
 
 /// Parts whose tests may use only what the part itself may use: not the stand-in engine and
 /// not any other part (H8, H14; the Numbers brief, section 2, ruled 2026-12-10).
@@ -174,6 +194,18 @@ impl fmt::Display for Violation {
 
 /// Lists every part `krate` may use, or `None` if it is not in the parts table.
 pub fn allowed_for(krate: &str) -> Option<Vec<&'static str>> {
+    // Like PROGRAM, the native host is a consumer, never a library for other parts.
+    if krate == DESKTOP {
+        return Some(vec![
+            NUMBERS,
+            DOCUMENT,
+            RECORD,
+            DOOR,
+            WINDOW,
+            "verity-studio",
+            "verity-out-package",
+        ]);
+    }
     if krate == PROGRAM {
         return Some(PARTS.iter().map(|rule| rule.name).collect());
     }

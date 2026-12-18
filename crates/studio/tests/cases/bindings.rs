@@ -236,3 +236,48 @@ fn map_declarations_to_the_original_revision() -> Check {
     assert!(rows.next().is_none());
     Ok(())
 }
+
+// D11. Measure source and edits in UTF-8 bytes, including unfinished input.
+#[test]
+fn text_limits_apply_independently_to_reads_and_gestures() -> Check {
+    let start = "value @cafe\u{301}_1 = 3 [m²] //";
+    let source = format!(
+        "{start}{}",
+        "x".repeat(65_536_usize.saturating_sub(start.len()))
+    );
+    let d = read(&source)?;
+    let k = id(&d, "@cafe\u{301}_1")?;
+    let metres = Unit::named("m").ok_or("metre")?;
+    assert_eq!(
+        d.trial().get(k).ok_or("area")?.unit,
+        metres.combine(metres, 1).ok_or("area unit")?
+    );
+    assert!(
+        reject(&format!("{source}x"))?
+            .reason
+            .contains("smaller group")
+    );
+    assert!(d.preview(k, "9", false).is_ok());
+    assert!(
+        d.highlight(k, "10")
+            .is_err_and(|e| e.reason.contains("shorter number"))
+    );
+
+    let short = read("value @n = 3")?;
+    let n = id(&short, "@n")?;
+    assert!(short.highlight(n, &"é".repeat(64)).is_ok());
+    for invalid in ["7\n", "7\r3", &"0".repeat(129)] {
+        assert!(short.highlight(n, invalid).is_err(), "{invalid:?}");
+    }
+    for partial in [" 3", "3 ", "3 //", "3 + 4", "3 [m]"] {
+        assert!(short.highlight(n, partial).is_ok());
+        assert!(
+            short
+                .preview(n, partial, true)
+                .is_err_and(|e| e.reason.contains("only the number")),
+            "{partial:?}"
+        );
+    }
+    assert_eq!(short.source(), "value @n = 3");
+    Ok(())
+}

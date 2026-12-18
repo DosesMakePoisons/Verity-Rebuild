@@ -59,17 +59,22 @@ impl Book<'_> {
             return fs::hard_link(temp, path).map_err(|e| format!("{FRESH} {e}"));
         }
         if ok(path.try_exists())? {
-            let mut prior = path.as_os_str().to_owned();
-            prior.push(format!(".previous-{}.bak", uid()));
-            let previous = PathBuf::from(prior);
-            let data = ok(fs::read(path))?;
-            verify(ok(fs::File::create_new(&previous))?, &previous, &data)?;
-            if ok(fs::read(path))? != data {
-                return Err("Destination changed during Save As".into());
-            }
+            preserve_previous(path)?;
         }
         ok(fs::rename(temp, path))
     }
+}
+
+fn preserve_previous(path: &Path) -> R<()> {
+    let mut prior = path.as_os_str().to_owned();
+    prior.push(format!(".previous-{}.bak", uid()));
+    let previous = PathBuf::from(prior);
+    let data = ok(fs::read(path))?;
+    verify(ok(fs::File::create_new(&previous))?, &previous, &data)?;
+    if ok(fs::read(path))? != data {
+        return Err("Destination changed during Save As".into());
+    }
+    Ok(())
 }
 
 fn verify(mut file: fs::File, temp: &Path, data: &[u8]) -> R<()> {
@@ -125,6 +130,15 @@ mod tests {
         Ok(())
     }
 
+    fn previous_edition(dir: &Path, name: &str) -> R<PathBuf> {
+        let prefix = format!("{name}.previous-");
+        let prior = ok(fs::read_dir(dir))?
+            .flatten()
+            .find(|entry| entry.file_name().to_string_lossy().starts_with(&prefix))
+            .ok_or("Missing prior edition")?;
+        Ok(prior.path())
+    }
+
     #[test]
     fn converting_or_replacing_preserves_old_bytes_and_allows_another_save() -> R<()> {
         let cap = capture()?;
@@ -139,16 +153,7 @@ mod tests {
             let (mut b, e) = Book::load(&cap, legacy_open.then_some(path.clone()))?;
             b.write(&e, &path)?;
             let first = ok(fs::read(&path))?;
-            let archive = ok(fs::read_dir(&dir))?
-                .flatten()
-                .find(|entry| {
-                    entry
-                        .file_name()
-                        .to_string_lossy()
-                        .starts_with(&format!("{name}.previous-"))
-                })
-                .ok_or("Missing prior edition")?
-                .path();
+            let archive = previous_edition(&dir, &name)?;
             assert!(ok(fs::read(&archive))? == old);
             b.optional.insert("optional/probe".into(), vec![42]);
             b.write(&e, &path)?;

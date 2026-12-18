@@ -83,6 +83,11 @@ fn rendition(mm: u32) -> R<Vec<u8>> {
     Ok(bytes.into_inner())
 }
 
+pub(super) enum Placement {
+    Place(usize),
+    Revise(usize),
+}
+
 impl Book<'_> {
     pub(super) fn detail_length(&self, o: &Object) -> R<Option<u32>> {
         let Some(data) = o.extensions.get(ID) else {
@@ -114,7 +119,19 @@ impl Book<'_> {
         Ok(Some(mm))
     }
 
-    pub(super) fn detail(&mut self, e: &Editor, page: usize, dxf: String, replace: bool) -> R<()> {
+    fn revised_detail(&self, sheet: &Page, o: &Object) -> R<Object> {
+        if sheet.shared.contains_key(&o.id) || o.extensions.len() != 1 {
+            return Err("Detach other effects or shared components before revising".into());
+        }
+        self.detail_length(o)?;
+        Ok(o.clone())
+    }
+
+    pub(super) fn detail(&mut self, e: &Editor, placement: Placement, dxf: String) -> R<()> {
+        let (page, replace) = match placement {
+            Placement::Place(page) => (page, false),
+            Placement::Revise(page) => (page, true),
+        };
         let mm = length(&dxf)?;
         self.publish(e)?;
         let sheet = self.doc.pages.get(page).ok_or("Missing sheet")?;
@@ -130,11 +147,7 @@ impl Book<'_> {
             );
         }
         let mut object = if let Some((_, o)) = prior {
-            if sheet.shared.contains_key(&o.id) || o.extensions.len() != 1 {
-                return Err("Detach other effects or shared components before revising".into());
-            }
-            self.detail_length(o)?;
-            o.clone()
+            self.revised_detail(sheet, o)?
         } else {
             let mut photo = assets::Photo::new("Deck section.dxf".into());
             photo.caption = assets::Caption::Title;
@@ -203,7 +216,12 @@ pub(crate) fn command() -> Option<R<()>> {
             .and_then(|n| n.checked_sub(1))
             .ok_or("Expected page number")?;
         let page = *book.order.get(idx).ok_or("Missing sheet")?;
-        book.detail(&editor, page, dxf, revise)?;
+        let placement = if revise {
+            Placement::Revise(page)
+        } else {
+            Placement::Place(page)
+        };
+        book.detail(&editor, placement, dxf)?;
         book.write_mode(&editor, Path::new(dest), true)
     })())
 }

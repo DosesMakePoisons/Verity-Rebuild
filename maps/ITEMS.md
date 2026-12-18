@@ -1303,6 +1303,193 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Image`
 - `pub fn rows`
 
+## desktop/src/bar.rs
+
+- `pub const HEIGHT: u32`
+- `pub const STRIP: u32`
+- `pub const FOOT: u32`
+- `pub const MAGAZINE_HEIGHT: u32`
+- `pub fn footer`
+- `pub fn header_height`
+- `pub struct Bar`
+- `pub enum Menu`
+- `pub enum Action`
+- `pub fn click`
+- `pub fn paint`
+- `pub fn mode_name`
+- `pub fn tool_hint`
+
+## desktop/src/book/art.rs
+
+- `pub fn object_history`
+
+## desktop/src/book/interaction.rs
+
+- `pub fn on_page`
+- `pub fn object_input`
+- `pub fn follow`
+- `pub fn history`
+- `pub fn peers`
+
+## desktop/src/book/opening.rs
+
+- `pub fn load`
+
+## desktop/src/book/painting.rs
+
+- `pub fn paint`
+
+## desktop/src/book/saving.rs
+
+- `pub fn title`
+- `pub fn close`
+
+## desktop/src/book/verification.rs
+
+- `pub fn check_issue`
+
+## desktop/src/book.rs
+
+- `pub struct ParagraphData`
+- `pub struct Room`
+- `pub struct Text`
+- `pub struct Book<'a>`
+- `pub fn proxy`
+
+## desktop/src/display.rs
+
+- `pub struct DisplayList`
+- `pub enum Command`
+- `pub const SUBUNITS: i64`
+- `pub fn srgb`
+- `pub fn screen_color`
+- `pub fn fill`
+- `pub fn glyph`
+- `pub mod swatch`
+- `pub fn serialize<S: Serializer>`
+- `pub fn deserialize<'de, D: Deserializer<'de>>`
+
+## desktop/src/editor/checks.rs
+
+- `pub fn place_test_caret`
+- `pub fn trace`
+- `pub fn check_geometry`
+- `pub fn compare_layout`
+- `pub fn check_cache`
+
+## desktop/src/editor/editing.rs
+
+- `pub fn visible_selection`
+- `pub fn at_continuation`
+- `pub fn publication_tab`
+- `pub fn tab`
+- `pub fn edit`
+
+## desktop/src/editor/formatting.rs
+
+- `pub fn paragraph_count`
+- `pub fn breaks_by_paragraph`
+- `pub fn state`
+- `pub fn mixed`
+- `pub fn cycle_story`
+- `pub fn select_all`
+- `pub fn format`
+
+## desktop/src/editor/history.rs
+
+- `pub fn history`
+
+## desktop/src/editor/publication.rs
+
+- `pub fn restore`
+- `pub fn show_slot`
+- `pub fn slot_index`
+- `pub fn snapshot`
+- `pub fn rectangles`
+- `pub fn translate`
+
+## desktop/src/editor/resize.rs
+
+- `pub fn drag_target`
+- `pub fn active_frame`
+- `pub fn hover_frame`
+- `pub fn grip_cursor`
+- `pub fn can_scale`
+- `pub fn start_resize`
+- `pub fn preview_resize`
+- `pub fn gesture_origin`
+- `pub fn finish_resize`
+
+## desktop/src/editor/sample.rs
+
+- `pub fn sample`
+
+## desktop/src/editor/tools.rs
+
+- `pub enum Mode`
+- `pub struct Tools`
+- `pub fn spacing`
+- `pub fn adjusting`
+- `pub fn enabled`
+- `pub fn snap`
+- `pub fn edge_at`
+- `pub fn mode`
+- `pub fn tool_cursor`
+- `pub fn start_tool`
+- `pub fn drag_gap`
+- `pub fn finish_gap`
+
+## desktop/src/editor/typography.rs
+
+- `pub fn justify_story`
+- `pub fn is_title`
+- `pub fn title_size`
+- `pub fn check_edges`
+
+## desktop/src/editor.rs
+
+- `pub use tools::{Mode, Tools}`
+- `pub struct Editor<'a>`
+- `pub fn is_magazine`
+- `pub fn frame_at`
+- `pub fn guides`
+- `pub fn collapsed`
+- `pub fn paint`
+- `pub fn image`
+- `pub fn point`
+- `pub fn click`
+- `pub fn key`
+- `pub enum Format`
+- `pub struct Mixed`
+- `pub use sample::sample`
+
+## desktop/src/font.rs
+
+- `pub struct Face`
+- `pub const FAMILIES: &[`
+- `pub const COLORS: [u32`
+- `pub struct Fonts`
+- `pub fn load`
+- `pub fn width`
+- `pub fn label`
+- `pub fn draw`
+- `pub fn title_metrics`
+
+## desktop/src/view.rs
+
+- `pub struct View`
+- `pub fn fit`
+- `pub fn portrait`
+- `pub fn pixel`
+- `pub fn zoom`
+- `pub fn center_sheet`
+- `pub fn sheet_height`
+- `pub fn pan`
+- `pub fn resize`
+- `pub fn paper`
+- `pub fn rect`
+- `pub fn screen`
+
 ## xtask/src/budget.rs
 
 - `pub fn budget`

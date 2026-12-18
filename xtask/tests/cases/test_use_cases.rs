@@ -68,3 +68,33 @@ fn test_use_cases() {
     }
     finish(&failures);
 }
+
+// H8/H14. A Windows dependency must never become a general core dependency.
+#[test]
+fn desktop_dependencies_are_scoped_to_the_native_host() {
+    let reader = |name: &str, deps: &str| parts::check(&read_manifest(&manifest(name, deps, "")));
+    let insert = "typst = \"=0.15.1\"";
+    assert!(reader("verity-c11", insert).is_empty());
+    assert!(matches!(
+        reader("verity-studio", insert).as_slice(),
+        [Violation::UnapprovedOutsideCode { .. }]
+    ));
+    assert!(matches!(
+        reader("verity-c11", "extra = \"=1.0.0\"").as_slice(),
+        [Violation::UnapprovedOutsideCode { .. }]
+    ));
+    for (consumer, dependency) in [
+        ("verity-c11", "verity-text-engine"),
+        ("verity", "verity-c11"),
+        ("verity-door", "verity-c11"),
+    ] {
+        assert_eq!(
+            reader(consumer, &format!("{dependency} = \"=0.0.0\"")),
+            forbidden(consumer, dependency)
+        );
+    }
+    let host = read_manifest(include_str!("../../../desktop/Cargo.toml"));
+    assert_eq!(host.name, "verity-c11");
+    assert!(host.inherits_lints);
+    assert!(parts::check(&host).is_empty());
+}

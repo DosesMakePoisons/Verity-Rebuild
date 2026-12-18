@@ -36,4 +36,5 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | verity-studio | verity-numbers, verity-document | verity-document |
 | verity-text-seam | verity-numbers, verity-document | nothing |
 | verity-window | verity-door | verity-stand-in |
+| verity-c11 | verity-document, verity-door, verity-numbers, verity-out-package, verity-record, verity-studio, verity-window, ab_glyph, base64, image, rust_decimal, rustybuzz, serde, serde_json, softbuffer, time, typst, typst-kit, typst-layout, typst-render, winit, zip | nothing |
 | xtask | nothing | nothing |

@@ -135,6 +135,17 @@ impl Book<'_> {
             .filter_map(|k| k.strip_prefix(verity_door::measure::PREFIX))
             .filter(|key| matches!(verity_door::measure::read(&self.optional, key), Ok(Some(_))))
     }
+    fn matches_field(&self, current: Option<&Role>, action: Action) -> bool {
+        match action {
+            Action::Equation(digest) => {
+                matches!(current, Some(Role::Equation(id)) if fingerprint(id.as_bytes()) == digest)
+            }
+            Action::Measurement(digest) => {
+                matches!(current, Some(Role::Measurement(id)) if fingerprint(id.as_bytes()) == digest)
+            }
+            _ => current == self.binding(action).as_ref(),
+        }
+    }
     pub(super) fn field_commands(&self) -> Vec<(String, Do)> {
         let Some(i) = self.single_text() else {
             return vec![];
@@ -144,16 +155,7 @@ impl Book<'_> {
         }
         let mut rows = vec![];
         let mut add = |label: String, action: Action| {
-            let current = self.role(&self.doc.stories[i]);
-            let chosen = match action {
-                Action::Equation(digest) => {
-                    matches!(current, Some(Role::Equation(id)) if fingerprint(id.as_bytes()) == digest)
-                }
-                Action::Measurement(digest) => {
-                    matches!(current,Some(Role::Measurement(id)) if fingerprint(id.as_bytes()) == digest)
-                }
-                _ => current == self.binding(action).as_ref(),
-            };
+            let chosen = self.matches_field(self.role(&self.doc.stories[i]), action);
             rows.push((
                 format!("{}{}", if chosen { "•  " } else { "" }, label),
                 Do::Assign(action),
@@ -250,26 +252,8 @@ impl Book<'_> {
     fn binding(&self, a: Action) -> Option<Role> {
         Some(match a {
             Action::Default => return None,
-            Action::Measurement(digest) => {
-                let mut names = self
-                    .lengths()
-                    .filter(|name| fingerprint(name.as_bytes()) == digest);
-                let name = names.next()?;
-                if names.next().is_some() {
-                    return None;
-                }
-                Role::Measurement(name.into())
-            }
-            Action::Equation(digest) => {
-                let mut targets = self
-                    .equations()
-                    .filter(|key| fingerprint(key.as_bytes()) == digest);
-                let key = targets.next()?;
-                if targets.next().is_some() {
-                    return None;
-                }
-                Role::Equation(key.to_owned())
-            }
+            Action::Measurement(digest) => Role::Measurement(unique_name(self.lengths(), digest)?),
+            Action::Equation(digest) => Role::Equation(unique_name(self.equations(), digest)?),
             Action::Paragraph(d, title) => {
                 let t = &self.doc.stories[d.0];
                 Role::Paragraph(t.id.clone(), t.paragraphs[d.1?].serial, title)
@@ -387,6 +371,12 @@ fn reference(book: &Book, d: Dest, role: &Role) -> String {
         book.name_of(d)
     }
 }
+fn unique_name<'a>(names: impl Iterator<Item = &'a str>, digest: [u8; 32]) -> Option<String> {
+    let mut matches = names.filter(|name| fingerprint(name.as_bytes()) == digest);
+    let first = matches.next()?;
+    matches.next().is_none().then(|| first.to_owned())
+}
+
 impl Page {
     pub(super) fn equation_ids(&self) -> impl Iterator<Item = &str> {
         self.objects

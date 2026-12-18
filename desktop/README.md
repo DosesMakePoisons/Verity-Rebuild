@@ -9,11 +9,17 @@ On Windows with the offline Cargo cache, Rust, Georgia and Segoe UI installed, r
 cargo test --locked --offline --release -- --ignored --test-threads=1 --nocapture
 ~~~
 
-Recheck builds and tests the app, exercises editing and starts a second process to reopen the saved issue. Open bin/Verity.exe under the printed proof folder. Keep shared.bin beside it. With no file argument it opens the eight-page template. In the magazine Tab and Shift+Tab change the first-line indent from within a paragraph or selection. At the first caret of a linked continuation the footer explains where the paragraph begins. Ctrl+Tab inserts a literal tab. Backspace at the paragraph start removes one indent step.
+Recheck runs strict release Clippy for all targets, builds and tests the app, exercises editing and starts a second process to reopen the saved issue. Open bin/Verity.exe under the printed proof folder. Keep shared.bin beside it. With no file argument it opens the eight-page template. In the magazine Tab and Shift+Tab change the first-line indent from within a paragraph or selection. At the first caret of a linked continuation the footer explains where the paragraph begins. Ctrl+Tab inserts a literal tab. Backspace at the paragraph start removes one indent step.
 
 Use a separate filename for the first save of a legacy magazine if you still use the older editor. The current build reads versions 1, 2 and 3. New writes use version 3. Older builds cannot read them. Save As creates a new base. Subsequent saves append changes to the same file and retain the previous revision in .bak.
 
 At fit zoom, click a page thumbnail to navigate. Select a frame to inspect its size or choose a text or shape colour. Select an image to choose Fit or Fill. Click Page colour to change the paper. Use Panels to hide the docks and tool rail when you need more space. Export PNG writes all visible pages in reading order to a new folder under the selected directory.
+
+### Docket
+
+Select artwork and press F6. Use F7 to edit the first number or click a field.
+Enter applies the change, Escape cancels and Ctrl+S saves. The [D11 guide](../docs/plans/D11_NATIVE_DOCKET_2026-12-18.md)
+covers formula inputs, preview, artwork history and the limits of local references.
 
 ### Tables and technical inserts
 

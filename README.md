@@ -9,6 +9,15 @@ Read these, in this order:
 2. `docs/CODE_STANDARD.md`: how the code is written.
 3. `docs/AGENT_ROSTER.md`: who does what.
 
+## Native editor on Windows
+
+Use the [desktop workspace](desktop/README.md) in this checkout. Its lockfile keeps
+the UI and existing typesetter separate from the core. See [D11 editing and limits](docs/plans/D11_NATIVE_DOCKET_2026-12-18.md).
+
+Run `./desktop/Recheck.ps1` for desktop Clippy, tests, release build and a two-process
+save and reopen comparison. The root gates check the shared code, file hygiene,
+dependency boundaries and maps. Run both checks when changing the Windows application.
+
 ## The gate
 
     cargo xtask maps          rebuild the maps after any change

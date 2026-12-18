@@ -9,6 +9,9 @@ extend-exclude = ["/target"]
 # file, a test and a search word. Each is matched whole, so the words stay typos elsewhere.
 [default]
 extend-ignore-re = [
+    # The EPUB package extension and mixed-case backup filenames in refusal tests.
+    '\bopf\b',
+    '(other|native\.v11)\.BaK',
     # Constantia's Windows file stem, escaped accented fixture and image format.
     '"constan"',
     'caf\\u\{e9\}',

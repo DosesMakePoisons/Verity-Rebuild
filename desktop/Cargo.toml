@@ -4,31 +4,44 @@ version = "0.0.0"
 edition = "2024"
 publish = false
 
+[lints]
+workspace = true
+
 [dependencies]
-verity-out-package={path="../crates/package"}
-zip={version='=3.0.0',default-features=false}
-time={version='=0.3.55',features=['formatting']}
+verity-document = { path = "../crates/document" }
+verity-door = { path = "../crates/door" }
+verity-numbers = { path = "../crates/numbers" }
+verity-out-package = { path = "../crates/package" }
+verity-record = { path = "../crates/record" }
+verity-studio = { path = "../crates/studio" }
+verity-window = { path = "../crates/window" }
+
+# Keep Windows and legacy rendering dependencies out of the core workspace.
+ab_glyph = "=0.2.32"
+base64 = "=0.22.1"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "bmp"] }
+rust_decimal = { version = "=1.43.0", default-features = false, features = ["std"] }
+rustybuzz = "=0.20.1"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+softbuffer = { version = "=0.4.8", default-features = false }
+time = { version = "=0.3.55", features = ["formatting"] }
 typst = "=0.15.1"
+typst-kit = { version = "=0.15.1", default-features = false, features = ["embedded-fonts"] }
 typst-layout = "=0.15.1"
 typst-render = "=0.15.1"
-typst-kit = {version="=0.15.1",default-features=false,features=["embedded-fonts"]}
-rust_decimal = {version="=1.43.0", default-features=false,features=["std"]}
-verity-studio = {path="../crates/studio",version="=0.0.0"}
-verity-document = {path="../crates/document"}
-verity-record = {path="../crates/record"}
-serde = {version="1",features=["derive"]}
-serde_json="1"
-image={version="0.25",default-features=false,features=["png","jpeg","bmp"]}
-base64="0.22"
-winit = {version="=0.30.13", default-features=false, features=["rwh_06"]}
-softbuffer = {version="=0.4.8", default-features=false}
-verity-door = {path="../crates/door"}
-verity-window = {path="../crates/window"}
-verity-numbers = {path="../crates/numbers"}
-rustybuzz = "=0.20.1"
-ab_glyph = "=0.2.32"
+winit = { version = "=0.30.13", default-features = false, features = ["rwh_06"] }
+zip = { version = "=3.0.0", default-features = false }
 
 [profile.dev]
 debug = 0
 
 [workspace]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+warnings = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+excessive_nesting = "deny"
