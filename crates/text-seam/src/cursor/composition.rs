@@ -1,5 +1,5 @@
 //! Compose and verify a flow from a cursor.
-//! Used by: cursor.rs.
+//! Used by the flow cache and callers composing fresh layouts.
 use super::{
     Cursor, End, Engine, Failure, Flow, Layout, Position, Row, equal_remainder, fill, recompose,
     refill, rules, slot, validate, verify_alignment, verify_slot,
@@ -29,7 +29,8 @@ impl Flow<'_> {
         Ok(layout)
     }
 
-    /// Called only after Cache has established identical geometry, fonts and styles.
+    /// The cache checks rooms, fonts and styles. Different geometry tokens are
+    /// compatible only for unobstructed frames with default rules in the prior draft.
     pub(crate) fn compose_incremental(
         &self,
         engine: &impl Engine,
@@ -88,6 +89,7 @@ impl Flow<'_> {
             prior,
             (first_diff..new_len, new_tail_start, prev_tail_start),
         )?;
+        rules::balance(&mut layout, engine)?;
         Ok(layout)
     }
 

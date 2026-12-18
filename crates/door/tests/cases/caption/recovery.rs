@@ -90,6 +90,7 @@ fn outside_measurement_preserves_the_package() -> io::Result<()> {
     assert!(!present(&parts)?);
     assert!(view(BASE, "span").is_err());
     parts.insert(format!("{PREFIX}span"), b"2400".to_vec());
+    native_parts(&mut parts);
     parts.insert("optional/package/settings".into(), vec![0, 255, 2]);
     parts.insert(FEATURE.into(), vec![2]);
     let unsupported = magazine::base(&doc, &parts)?;
@@ -171,7 +172,15 @@ fn outside_measurement_requires_supported_attachments() -> io::Result<()> {
         actor: "Lab",
     };
     fs::File::create_new(&path)?;
-    for name in ["required/vendor", "required/", "optional/"] {
+    for name in [
+        "required/vendor",
+        "required/",
+        "optional/",
+        "vendor/future",
+        "page/0/unknown",
+        "inline/00",
+        "step/1/2/0",
+    ] {
         let mut opaque = parts.clone();
         opaque.insert(name.into(), vec![1]);
         let blocked = magazine::base(&doc, &opaque)?;
@@ -182,4 +191,53 @@ fn outside_measurement_requires_supported_attachments() -> io::Result<()> {
         assert!(!path.with_extension("bin.bak").try_exists()?);
     }
     fs::remove_file(path)
+}
+
+fn native_parts(parts: &mut Parts) {
+    for key in [
+        "page-slots",
+        "page/0",
+        "linked-selection",
+        "asset/sub/key",
+        "inline/0",
+        "floor/1",
+        "step/1/0/0",
+        "art/1/0",
+        "detached/3",
+        "detached-owner/3",
+    ] {
+        parts.insert(key.into(), vec![42]);
+    }
+}
+
+#[cfg(any(unix, windows))]
+#[test]
+fn confirmation_rechecks_the_recovery_name_even_if_the_seal_matches() -> io::Result<()> {
+    let folder = std::env::temp_dir().join(format!("caption-{}-{}", std::process::id(), stamp()?));
+    fs::create_dir(&folder)?;
+    let path = folder.join("draft.verity");
+    let retained = folder.join("retained.verity.bak");
+    fs::write(&path, BASE)?;
+    let pending = preview(&path, &seal(BASE), EDIT)?;
+    fs::rename(&path, &retained)?;
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&retained, &path)?;
+    #[cfg(windows)]
+    if let Err(error) = std::os::windows::fs::symlink_file(&retained, &path) {
+        // Windows can withhold the privilege to make a symbolic link.
+        fs::remove_file(retained)?;
+        fs::remove_dir(folder)?;
+        return if error.raw_os_error() == Some(1314) {
+            Ok(())
+        } else {
+            Err(error)
+        };
+    }
+    let result = pending.accept();
+    assert!(result.is_err());
+    assert_eq!(fs::read(&retained)?, BASE);
+    assert!(!folder.join("draft.verity.bak").try_exists()?);
+    fs::remove_file(path)?;
+    fs::remove_file(retained)?;
+    fs::remove_dir(folder)
 }

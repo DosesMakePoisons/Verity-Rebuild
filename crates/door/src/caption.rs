@@ -45,7 +45,8 @@ pub fn seal(bytes: &[u8]) -> String {
 
 /// Read the marked caption from replay alone.
 /// # Errors
-/// Refuses malformed journals, unmarked or unsupported paragraphs and required attachments.
+/// Refuses malformed journals, unsupported or unmarked paragraphs and any attachment
+/// outside the nonempty optional namespace.
 /// Used by: hosts producing a reader view.
 pub fn read(bytes: &[u8], id: u64) -> io::Result<String> {
     let (_, _, paragraph) = capture(bytes, id)?;
@@ -103,10 +104,11 @@ impl Preview {
 
     /// Claim the exact base and append caption and attribution in one sealed patch.
     /// # Errors
-    /// Refuses a stale or locked file. Reopen on any write failure.
+    /// Refuses a stale or locked file or a path now naming a backup. Reopen on write failure.
     /// Used by: hosts after confirmation.
     pub fn accept(self) -> io::Result<[u8; 32]> {
         let mut session = verity_record::RecordSession::open_magazine(&self.path, self.base)?;
+        crate::recovery::check(&self.path)?;
         Ok(session.save_magazine(&self.next, self.attribution)?.0)
     }
 }
@@ -115,7 +117,9 @@ fn capture(bytes: &[u8], number: u64) -> io::Result<(Document, Identity, Paragra
     let (document, parts) = magazine::read(bytes)?;
     let marker = format!("optional/exchange/caption/{number}");
     if !parts.get(&marker).is_some_and(Vec::is_empty)
-        || parts.keys().any(|name| !name.starts_with("optional/"))
+        || parts
+            .keys()
+            .any(|name| name.strip_prefix("optional/").is_none_or(str::is_empty))
     {
         return Err(io::Error::other("outside_exchange"));
     }

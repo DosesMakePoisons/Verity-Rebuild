@@ -235,3 +235,5 @@ fn output_failure_overrides_success() {
 
 #[path = "cases/exchange.rs"]
 mod exchange;
+#[path = "cases/outside.rs"]
+mod outside;

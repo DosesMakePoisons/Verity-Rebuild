@@ -684,6 +684,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn scale_to_length`
 - `pub fn round`
 
+## crates/package/src/lib.rs
+
+- `pub struct Duotone`
+- `pub fn new`
+- `pub fn pixel`
+- `pub struct Saved<'a>`
+- `pub enum Refusal`
+- `pub fn needs_render`
+
 ## crates/placement/src/columns.rs
 
 - `pub fn columns`
@@ -823,8 +832,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn encode`
 - `pub fn decode`
 
+## crates/record/src/publication_session/recovery.rs
+
+- `pub fn resume_backup`
+- `pub fn recover`
+
 ## crates/record/src/publication_session.rs
 
+- `pub use recovery::{recover, resume_backup}`
 - `pub const MAGIC: &[u8]`
 - `pub type Parts`
 - `pub struct Tip`

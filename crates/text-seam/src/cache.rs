@@ -42,6 +42,13 @@ pub struct CompositionPlan<'a> {
     pub clearance: &'a dyn Clearance,
 }
 impl<'doc> Cache<'doc> {
+    fn previous(&self) -> Option<Arc<Snapshot<'doc>>> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
     /// Compose against the requested source, reusing only compatible immutable inputs.
     /// # Errors
     /// Returns the same composition and structural errors as full replay.
@@ -62,13 +69,7 @@ impl<'doc> Cache<'doc> {
             .dedicated_first(dedicated);
         let tokens = clearance.geometry_token().zip(engine.cache_token());
         // Never hold the lock during shaping or geometry callbacks.
-        let previous = self
-            .0
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .clone();
-        // A changed keep can affect earlier rooms. Rebuild both when enabling
-        // rules and when removing the final rule from a previously balanced layout.
+        let previous = self.previous();
         let compatible =
             previous.filter(|p| p.compatible(tokens.as_ref(), &flow, engine.identity()));
         let unchanged = compatible.as_ref().is_some_and(|p| p.same_text(draft));
@@ -78,6 +79,10 @@ impl<'doc> Cache<'doc> {
         {
             return Ok(p.answer.clone());
         }
+        // A balanced answer can be returned verbatim, but only natural rows
+        // can seed an edit or resize. Hard starts apply during placement.
+        // Soft repairs follow the join.
+        let compatible = compatible.filter(|p| !constrained(&p.draft));
         let layout = match &compatible {
             Some(p) if p.rooms == rooms => flow.compose_incremental(engine, &p.draft, &p.answer)?,
             Some(p) if unchanged && p.plain && clearance.unobstructed() => {
@@ -85,7 +90,7 @@ impl<'doc> Cache<'doc> {
             }
             _ => flow.compose(engine)?,
         };
-        if let Some(p) = compatible.filter(|p| p.plain && clearance.unobstructed()) {
+        if let Some(p) = compatible.filter(|p| p.can_check_delta(&flow)) {
             flow.check_delta(&layout.rows, layout.remainder, &p.answer)?;
             #[cfg(any(test, debug_assertions))]
             flow.check(&layout.rows, layout.remainder)?;
@@ -118,6 +123,12 @@ impl<'doc> Cache<'doc> {
 }
 
 impl Snapshot<'_> {
+    // Full-width clearance cannot skip a strip, so an unchanged tail keeps its skip count.
+    fn can_check_delta(&self, flow: &Flow<'_>) -> bool {
+        self.plain
+            && flow.clearance.is_some_and(Clearance::unobstructed)
+            && !constrained(flow.draft)
+    }
     fn same_text(&self, draft: &Draft<'_>) -> bool {
         let old = self.draft.paragraphs();
         let new = draft.paragraphs();
@@ -133,15 +144,15 @@ impl Snapshot<'_> {
             return false;
         };
         (Arc::ptr_eq(geometry, &self.geometry)
-            || (self.plain && flow.clearance.is_some_and(Clearance::unobstructed)))
+            // Unobstructed frames may still belong to different pages.
+            || (self.plain && flow.clearance.is_some_and(Clearance::unobstructed)
+                && !constrained(&self.draft)))
             && Arc::ptr_eq(fonts, &self.fonts)
             && self.answer.engine == engine
             && self.direction == flow.direction
             && self.dedicated == flow.dedicated_first
             && self.rooms.len() == flow.rooms.len()
             && flow.draft.same_styles(&self.draft)
-            && !constrained(flow.draft)
-            && !constrained(&self.draft)
     }
 }
 

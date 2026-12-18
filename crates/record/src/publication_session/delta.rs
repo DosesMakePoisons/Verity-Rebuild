@@ -20,7 +20,7 @@ pub(super) fn patch(
     doc: &Document,
     parts: &Parts,
     save: Save,
-) -> io::Result<Vec<u8>> {
+) -> io::Result<(Vec<u8>, super::extents::Updates)> {
     use V::{Bytes, Group, List, Nothing, Text, Whole};
     let before = prior.map_or_else(
         || DocumentFields {
@@ -55,7 +55,7 @@ pub(super) fn patch(
             attachments.extend(removed.map(|name| Group(vec![Text(name.clone()), Nothing])));
         }
         if edits.is_empty() && attachments.is_empty() && counter == previous {
-            return Ok(vec![]);
+            return Ok((vec![], vec![]));
         }
     }
     let mut body = vec![];
@@ -67,8 +67,13 @@ pub(super) fn patch(
     let mut block = prior.map_or([0; 32], |p| p.seal).to_vec();
     block.extend_from_slice(&wire::to_count(body.len()).to_be_bytes());
     block.extend(body);
+    let Some([_, _, List(entries)]) = value.group() else {
+        return Err(invalid());
+    };
+    let start = prior.map_or(0, |t| t.verified.length);
+    let updates = super::extents::locate(&block, start, entries)?;
     block.extend(fingerprint(&block));
-    Ok(block)
+    Ok((block, updates))
 }
 
 pub(super) fn apply(

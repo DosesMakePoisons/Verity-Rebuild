@@ -131,7 +131,12 @@ fn requires_marked_plain_caption_and_no_desktop_history() -> io::Result<()> {
         let marker = Parts::from([(format!("optional/exchange/caption/{id}"), vec![])]);
         assert!(read(&magazine::base(&doc, &marker)?, id).is_err());
     }
-    for name in ["optional/exchange/caption/5", "history"] {
+    for name in [
+        "optional/exchange/caption/5",
+        "history",
+        "optional/",
+        "required/object-extensions",
+    ] {
         let mut entries = parts();
         entries.insert(name.into(), vec![1]);
         assert!(read(&magazine::base(&doc, &entries)?, 5).is_err());

@@ -1,4 +1,5 @@
 //! The Deep gate's repetition cases (X10) and strict-double cases (X11), plus processor drawing (F8).
+//! X15 runs the outside caption editor against the native command-line program.
 //! Each package and profile runs separately so one cannot cover for an empty run.
 //!
 //! Used by: `gate.rs` and the gate cases.
@@ -18,8 +19,8 @@ pub struct Proof {
 const X10: &str = "long_proof_x10_";
 const X11: &str = "long_proof_x11_";
 
-/// Repetition in Door, Shapes, Placement and Stand-in, then the same saved bits checked by
-/// Shapes in both the default test build and the optimised build.
+/// Repetition in Door, Shapes, Placement and Stand-in, processor drawing in Window,
+/// saved bits in both Shapes builds and the outside caption exchange in the CLI.
 ///
 /// Used by: `gate::run_gate` and the gate cases.
 pub const PROOFS: &[Proof] = &[
@@ -57,6 +58,11 @@ pub const PROOFS: &[Proof] = &[
         package: "verity-shapes",
         prefix: X11,
         profile: &["--release"],
+    },
+    Proof {
+        package: "verity-out-cli",
+        prefix: "long_proof_x15_",
+        profile: &[],
     },
 ];
 

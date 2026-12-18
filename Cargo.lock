@@ -74,6 +74,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "verity-out-package"
+version = "0.0.0"
+
+[[package]]
 name = "verity-placement"
 version = "0.0.0"
 dependencies = [

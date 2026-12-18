@@ -1,6 +1,17 @@
 //! A retained name must not be changed by appending through a different name.
-//! Used by: primary and mirror writes in a magazine session.
+//! Used by: primary and mirror writes and explicit backup repair.
 use std::{fs::File, io, path::Path};
+
+pub(super) fn open_error(error: crate::RecordError) -> io::Error {
+    if let crate::InTheWay::System(reason) = error.refusal.cause {
+        return io::Error::other(format!("Cannot open publication for writing. {reason}"));
+    }
+    io::Error::other("Publication already in use. Close other editors or use Save as.")
+}
+
+pub(super) fn divergent() -> io::Error {
+    io::Error::other("Backup differs from this publication. Keep both files and use Save as.")
+}
 
 fn shared() -> io::Error {
     io::Error::other("Cannot verify a single file name. Save a fresh copy.")

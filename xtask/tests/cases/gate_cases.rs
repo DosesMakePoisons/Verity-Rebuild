@@ -162,6 +162,7 @@ fn deep_proof_commands() {
         "verity-stand-in long_proof_x10_",
         "verity-shapes long_proof_x11_",
         "verity-shapes --release long_proof_x11_",
+        "verity-out-cli long_proof_x15_",
     ];
     let options = "--include-ignored --format pretty --color never";
     let wanted: Vec<_> = scopes
@@ -186,6 +187,8 @@ fn deep_proof_results() {
             "long_proof_f8_"
         } else if args.contains(&"long_proof_x10_") {
             "long_proof_x10_"
+        } else if args.contains(&"long_proof_x15_") {
+            "long_proof_x15_"
         } else {
             "long_proof_x11_"
         };

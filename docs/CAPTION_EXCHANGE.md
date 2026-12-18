@@ -58,8 +58,9 @@ measurement command and a reader view have distinct confirmations.
 The journal is authoritative. Only acceptance appends the named value and
 actor. A repeated or stale proposal fails. Unknown object extension versions
 refuse measurement changes. This profile needs no installed package.
-Unknown required attachments and the empty optional name prevent measurement
+Unrecognized attachment names and the empty optional name prevent measurement
 exchange. Other optional data remains opaque and travels with the publication.
+Measurement exchange recognizes native page, asset, selection, history and object extension names. Only the desktop reader validates their payloads and history relationships.
 Backups are for reading and recovery. Use a new filename to recover.
 
 An accepted write requires a single name for both the journal and its rolling

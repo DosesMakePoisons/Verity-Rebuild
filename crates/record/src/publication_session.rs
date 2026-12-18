@@ -1,11 +1,19 @@
 //! Single-file publication journal. A sealed base followed by sealed row and attachment patches.
 #[path = "publication_session/delta.rs"]
 mod delta;
+#[path = "publication_session/extents.rs"]
+mod extents;
 #[path = "publication_session/links.rs"]
 mod links;
+#[path = "publication_session/recovery.rs"]
+mod recovery;
+#[path = "publication_session/verify.rs"]
+mod verify;
 use super::RecordSession;
 use crate::{DocumentFields, FieldValue as V, fingerprint, wire};
 use delta::{apply, patch};
+use extents::Extents;
+pub use recovery::{recover, resume_backup};
 use std::{
     collections::BTreeMap,
     fs,
@@ -27,6 +35,7 @@ enum Save {
 pub struct Tip {
     document: Document,
     parts: Parts,
+    extents: Extents,
     seal: [u8; 32],
     verified: Verified,
     backup: Option<(fs::File, Verified)>,
@@ -47,31 +56,41 @@ fn changed() -> io::Error {
 /// # Errors
 /// Refuses corrupt, truncated or structurally invalid publications.
 pub fn read(bytes: &[u8]) -> io::Result<(Document, Parts)> {
+    replay(bytes, None)
+}
+
+fn frame(bytes: &[u8], prior: [u8; 32]) -> io::Result<(&[u8], [u8; 32], &[u8])> {
+    let (head, _) = bytes.split_at_checked(40).ok_or_else(invalid)?;
+    if !head.starts_with(&prior) {
+        return Err(invalid());
+    }
+    let n = usize::try_from(u64::from_be_bytes(
+        head.get(32..)
+            .ok_or_else(invalid)?
+            .try_into()
+            .map_err(|_| invalid())?,
+    ))
+    .map_err(|_| invalid())?;
+    let (block, tail) = bytes
+        .split_at_checked(n.checked_add(40).ok_or_else(invalid)?)
+        .ok_or_else(invalid)?;
+    let (seal, next) = tail.split_at_checked(32).ok_or_else(invalid)?;
+    let current = fingerprint(block);
+    if seal != current {
+        return Err(invalid());
+    }
+    Ok((block, current, next))
+}
+
+fn replay(bytes: &[u8], mut extents: Option<&mut Extents>) -> io::Result<(Document, Parts)> {
     let mut rest = bytes.strip_prefix(MAGIC).ok_or_else(invalid)?;
     let mut prior = [0; 32];
     let mut rows = BTreeMap::new();
     let mut parts = Parts::new();
     let mut counter = 0;
     while !rest.is_empty() {
-        let (head, _) = rest.split_at_checked(40).ok_or_else(invalid)?;
-        if !head.starts_with(&prior) {
-            return Err(invalid());
-        }
-        let n = usize::try_from(u64::from_be_bytes(
-            head.get(32..)
-                .ok_or_else(invalid)?
-                .try_into()
-                .map_err(|_| invalid())?,
-        ))
-        .map_err(|_| invalid())?;
-        let (block, tail) = rest
-            .split_at_checked(n.checked_add(40).ok_or_else(invalid)?)
-            .ok_or_else(invalid)?;
-        let (seal, next) = tail.split_at_checked(32).ok_or_else(invalid)?;
-        prior = fingerprint(block);
-        if seal != prior {
-            return Err(invalid());
-        }
+        let (block, current, next) = frame(rest, prior)?;
+        prior = current;
         let decoded = wire::decode(block.get(40..).ok_or_else(invalid)?)
             .ok()
             .flatten()
@@ -86,6 +105,10 @@ pub fn read(bytes: &[u8]) -> io::Result<(Document, Parts)> {
         }
         counter = *c;
         apply(&mut rows, &mut parts, edits, entries)?;
+        if let Some(index) = extents.as_deref_mut() {
+            let start = bytes.len().saturating_sub(rest.len());
+            index.extend(extents::locate(block, wire::to_count(start), entries)?);
+        }
         rest = next;
     }
     let doc = crate::open_document(DocumentFields {
@@ -100,7 +123,7 @@ pub fn read(bytes: &[u8]) -> io::Result<(Document, Parts)> {
 /// Refuses a snapshot that does not replay exactly.
 pub fn base(doc: &Document, parts: &Parts) -> io::Result<Vec<u8>> {
     let mut bytes = MAGIC.to_vec();
-    bytes.extend(patch(None, doc, parts, Save::Replace)?);
+    bytes.extend(patch(None, doc, parts, Save::Replace)?.0);
     let (d, p) = read(&bytes)?;
     if d != *doc || p != *parts {
         return Err(invalid());
@@ -118,18 +141,15 @@ impl RecordSession<Tip> {
     /// # Errors
     /// Refuses a conflicting writer, invalid journal or changed disk contents.
     pub fn open_magazine(path: &Path, expected: [u8; 32]) -> io::Result<Self> {
-        let mut file = crate::append_io::open_locked(path).map_err(|_| {
-            io::Error::other(
-                "Cannot claim magazine for writing. Close other editors or use Save as.",
-            )
-        })?;
+        let mut file = crate::append_io::open_locked(path).map_err(links::open_error)?;
         let bytes = contents(&mut file)?;
         let mut digest = crate::digest::Prefix::new();
         digest.extend(&bytes);
         if digest.seal() != expected {
             return Err(changed());
         }
-        let (document, parts) = read(&bytes)?;
+        let mut extents = Extents::default();
+        let (document, parts) = replay(&bytes, Some(&mut extents))?;
         let seal = bytes.last_chunk().copied().ok_or_else(invalid)?;
         let file_stamp = file.metadata()?;
         Ok(Self {
@@ -139,6 +159,7 @@ impl RecordSession<Tip> {
             state: Box::new(Tip {
                 document,
                 parts,
+                extents,
                 seal,
                 verified: Verified::new(&file_stamp, &bytes),
                 backup: None,
@@ -149,12 +170,14 @@ impl RecordSession<Tip> {
             remaining: None,
         })
     }
-    /// Bytes reread for the last append, including backup verification.
+    /// Bytes reread during a successful save, including backup checks on changes.
+    /// A no-op verifies the primary alone. Disregard this count after failure.
     pub fn verified_bytes(&self) -> u64 {
         self.state.read_bytes
     }
 
     /// Add or update named attachments. Omitted attachments stay byte-for-byte intact.
+    /// Returns the whole journal seal and the number of bytes appended, zero on a no-op.
     /// # Errors
     /// On uncertain primary writes the caller must reopen. Backup failure leaves the primary intact.
     pub fn save_magazine(&mut self, doc: &Document, parts: Parts) -> io::Result<([u8; 32], usize)> {
@@ -163,6 +186,7 @@ impl RecordSession<Tip> {
 
     /// Save a complete attachment inventory. Every omitted name is deleted.
     /// Callers must include unknown parts they want to retain.
+    /// Returns the whole journal seal and the number of bytes appended, zero on a no-op.
     /// # Errors
     /// On uncertain primary writes the caller must reopen. Backup failure leaves the primary intact.
     pub fn replace_magazine_parts(
@@ -182,14 +206,17 @@ impl RecordSession<Tip> {
         if self.closed {
             return Err(changed());
         }
-        self.state.read_bytes = self.state.verified.check(&mut self.file, &self.path)?;
-        let delta = patch(Some(&self.state), doc, &parts, save)?;
+        let (delta, updates) = patch(Some(&self.state), doc, &parts, save)?;
         if delta.is_empty() {
+            self.state.read_bytes = self.state.verified.check(
+                &mut self.file,
+                &self.path,
+                &self.state.extents.runs(&self.state.parts),
+            )?;
             return Ok((self.state.digest.seal(), 0));
         }
         let seal = delta.last_chunk().copied().ok_or_else(invalid)?;
-        links::single(&self.file, &self.path)?;
-        self.state.mirror(&self.path)?;
+        self.state.mirror(&mut self.file, &self.path)?;
         // The mirror consumed the pending generation. Never repeat it after a refusal.
         self.closed = true;
         links::single(&self.file, &self.path)?;
@@ -201,6 +228,7 @@ impl RecordSession<Tip> {
             Save::Merge => self.state.parts.extend(parts),
             Save::Replace => self.state.parts = parts,
         }
+        self.state.extents.extend(updates);
         self.state.seal = seal;
         let len = delta.len();
         self.state.pending = delta;
@@ -210,69 +238,96 @@ impl RecordSession<Tip> {
 }
 
 impl Tip {
-    fn mirror(&mut self, path: &Path) -> io::Result<()> {
+    fn mirror(&mut self, primary: &mut fs::File, path: &Path) -> io::Result<()> {
         let mut name = path.as_os_str().to_owned();
         name.push(".bak");
         let backup = Path::new(&name);
+        let runs = self.extents.runs(&self.parts);
         if self.backup.is_none() {
-            let (file, verified, n) = seed_backup(backup, &self.pending)?;
+            self.read_bytes = self.verified.check(primary, path, &runs)?;
+            let (file, n) = seed_backup(backup, &self.pending, Seed::Normal(primary, path))?;
+            // Seed readback proved exact equality. Only the file stamp differs.
+            let mut verified = self.verified.clone();
+            verified.modified = file.metadata()?.modified().ok();
             self.read_bytes = self.read_bytes.saturating_add(n);
             self.backup = Some((file, verified));
         } else if let Some((file, verified)) = &mut self.backup {
-            let n = verified.check(file, backup)?;
-            links::single(file, backup)?;
+            let n = verify::before_mirror(
+                (primary, path, &self.verified),
+                (file, backup, verified),
+                &runs,
+            )?;
             let written = verified.append(file, &self.pending)?;
-            self.read_bytes = self.read_bytes.saturating_add(n).saturating_add(written);
+            self.read_bytes = n.saturating_add(written);
         }
         Ok(())
     }
 }
 
-fn seed_backup(path: &Path, bytes: &[u8]) -> io::Result<(fs::File, Verified, u64)> {
-    let (mut file, created) = links::claim_backup(path)?;
+#[derive(Clone, Copy)]
+enum Seed<'a> {
+    Normal(&'a fs::File, &'a Path),
+    Resume,
+}
+fn seed_backup(path: &Path, bytes: &[u8], mode: Seed<'_>) -> io::Result<(fs::File, u64)> {
+    // An existing sibling can be pinned without touching its bytes. A new
+    // sibling must never be created beside an aliased primary.
+    let (mut file, created, primary) = match mode {
+        Seed::Normal(primary, name) => {
+            if let Ok(file) = crate::append_io::open_locked(path) {
+                (file, false, Some((primary, name)))
+            } else {
+                links::single(primary, name)?;
+                let (file, created) = links::claim_backup(path)?;
+                (file, created, None)
+            }
+        }
+        Seed::Resume => {
+            let (file, created) = links::claim_backup(path)?;
+            (file, created, None)
+        }
+    };
     if fs::symlink_metadata(path)?.is_symlink() {
         return Err(changed());
     }
     let old = contents(&mut file)?;
     // Check the claimed sibling, never a separate preflight read. An existing
-    // backup must be a complete generation from this publication's own history.
-    let suffix = bytes.strip_prefix(old.as_slice()).ok_or_else(changed)?;
-    if !created {
+    // backup must be complete unless the caller explicitly requests repair.
+    let suffix = bytes
+        .strip_prefix(old.as_slice())
+        .ok_or_else(links::divergent)?;
+    if !created && matches!(mode, Seed::Normal(..)) {
         read(&old)?;
     }
-    links::single(&file, path)?;
+    verify::names(primary, &file, path)?;
     file.write_all(suffix)?;
     file.sync_all()?;
     if contents(&mut file)? != bytes {
         return Err(invalid());
     }
-    let verified = Verified::new(&file.metadata()?, bytes);
     Ok((
         file,
-        verified,
         wire::to_count(old.len()).saturating_add(wire::to_count(bytes.len())),
     ))
 }
 
 const CHUNK: usize = 32 * 1024;
+#[derive(Clone)]
 struct Verified {
     length: u64,
     modified: Option<std::time::SystemTime>,
     blocks: Vec<[u8; 32]>,
     tail: Vec<u8>,
-    cursor: usize,
 }
 impl Verified {
     fn new(meta: &fs::Metadata, bytes: &[u8]) -> Self {
-        let mut result = Self {
-            length: 0,
+        let (full, partial) = bytes.as_chunks::<CHUNK>();
+        Self {
+            length: wire::to_count(bytes.len()),
             modified: meta.modified().ok(),
-            blocks: vec![],
-            tail: vec![],
-            cursor: 0,
-        };
-        result.extend(bytes);
-        result
+            blocks: full.iter().map(|b| fingerprint(b)).collect(),
+            tail: partial.to_vec(),
+        }
     }
     fn extend(&mut self, bytes: &[u8]) {
         self.length = self.length.saturating_add(wire::to_count(bytes.len()));
@@ -282,35 +337,23 @@ impl Verified {
         self.blocks.extend(full.iter().map(|b| fingerprint(b)));
         self.tail = partial.to_vec();
     }
-    fn check(&mut self, file: &mut fs::File, _path: &Path) -> io::Result<u64> {
+    fn check(
+        &self,
+        file: &mut fs::File,
+        _path: &Path,
+        runs: &[extents::Run<'_>],
+    ) -> io::Result<u64> {
         let meta = file.metadata()?;
         if meta.len() != self.length || meta.modified().ok() != self.modified {
             return Err(changed());
         }
         #[cfg(unix)]
         check_name(&meta, _path)?;
-        let mut checked = 0u64;
-        // Rotate through sealed regions, including the first and last block every time.
-        for (i, expected) in [0, self.cursor, self.blocks.len().saturating_sub(1)]
-            .into_iter()
-            .collect::<std::collections::BTreeSet<_>>()
-            .into_iter()
-            .filter_map(|i| self.blocks.get(i).map(|hash| (i, hash)))
-        {
-            file.seek(io::SeekFrom::Start(wire::to_count(i.saturating_mul(CHUNK))))?;
-            let mut data = vec![0; CHUNK];
-            file.read_exact(&mut data)?;
-            verify_region(&data, expected)?;
-            checked = checked.saturating_add(wire::to_count(CHUNK));
-        }
-        self.cursor = if self.cursor.saturating_add(1) < self.blocks.len() {
-            self.cursor.saturating_add(1)
-        } else {
-            0
-        };
+        file.rewind()?;
+        verify::blocks(file, &self.blocks, runs)?;
         let len = wire::to_count(self.tail.len());
         compare_at(file, self.length.saturating_sub(len), &self.tail)?;
-        Ok(checked.saturating_add(len))
+        Ok(self.length)
     }
     fn append(&mut self, file: &mut fs::File, data: &[u8]) -> io::Result<u64> {
         if file.seek(io::SeekFrom::End(0))? != self.length {
@@ -354,37 +397,4 @@ fn verify_region(data: &[u8], expected: &[u8; 32]) -> io::Result<()> {
     } else {
         Err(changed())
     }
-}
-
-#[test]
-fn rotation_detects_same_length_damage_without_a_timestamp_change() -> io::Result<()> {
-    let path = std::env::temp_dir().join(format!(
-        "verity-rotation-{}-{:?}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos()
-    ));
-    let mut file = fs::File::create_new(&path)?;
-    let original = vec![42; 6 * CHUNK + 7];
-    file.write_all(&original)?;
-    file.sync_all()?;
-    let mut verified = Verified::new(&file.metadata()?, &original);
-    file.seek(io::SeekFrom::Start(wire::to_count(2 * CHUNK)))?;
-    file.write_all(&[99])?;
-    file.sync_all()?;
-    // Model storage returning a wrong byte while metadata stays consistent.
-    verified.modified = file.metadata()?.modified().ok();
-    assert_eq!(
-        verified.check(&mut file, &path)?,
-        wire::to_count(2 * CHUNK + 7)
-    );
-    assert_eq!(
-        verified.check(&mut file, &path)?,
-        wire::to_count(3 * CHUNK + 7)
-    );
-    assert!(verified.check(&mut file, &path).is_err());
-    drop(file);
-    fs::remove_file(path)
 }

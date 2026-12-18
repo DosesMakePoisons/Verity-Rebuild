@@ -59,7 +59,7 @@ pub fn read(parts: &Parts, name: &str) -> io::Result<Option<u32>> {
 /// Preview or confirm one length and its actor on an exact base.
 /// # Errors
 /// Refuses malformed, unchanged, stale or locked saves.
-/// Used by: the command-line tool.
+/// Used by: the command-line tool and desktop recovery checks.
 pub fn review(path: &Path, change: Change<'_>, approval: Option<&str>) -> io::Result<String> {
     checked(path, change, approval, None)
 }
@@ -77,7 +77,7 @@ fn render(base: &str, name: &str, old: u32, value: &str) -> String {
 
 /// Read an existing value without creating it.
 /// # Errors
-/// Refuse missing fields and unsupported object records.
+/// Reject missing measurements, unsupported attachment names and unknown envelope versions.
 /// Used by: the reader view command.
 pub fn view(bytes: &[u8], name: &str) -> io::Result<String> {
     let (_, parts) = magazine::read(bytes)?;

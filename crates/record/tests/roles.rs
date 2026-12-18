@@ -282,3 +282,6 @@ fn paragraph_rules_preserve_legacy_bytes_and_reject_bad_extensions() -> Result<(
 
 #[path = "roles/durable.rs"]
 mod durable;
+
+#[path = "roles/branch.rs"]
+mod branch;

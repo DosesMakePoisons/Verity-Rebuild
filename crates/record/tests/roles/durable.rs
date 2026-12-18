@@ -45,7 +45,7 @@ fn styled(offset: usize) -> Paragraph {
     }
 }
 
-fn replace(offset: usize) -> Change {
+pub(super) fn replace(offset: usize) -> Change {
     Change::SetParagraph(id(102), Box::new(styled(offset)))
 }
 
@@ -280,5 +280,105 @@ fn linked_names_never_receive_a_magazine_append() -> std::io::Result<()> {
     fs::remove_file(&alias)?;
     writer.save_magazine(&doc, update(2))?;
     assert_eq!(fs::read(&backup)?, saved);
+    Ok(())
+}
+
+#[test]
+fn resume_only_an_exact_interrupted_backup() -> std::io::Result<()> {
+    let folder = Folder::new("interrupted");
+    let path = folder.path();
+    let backup = folder.0.join("project.verity.bak");
+    let (doc, _) = graph();
+    let original = magazine::base(&doc, &magazine::Parts::from([("future".into(), vec![8])]))?;
+    fs::write(&path, &original)?;
+    let seal = fingerprint(&original);
+    let update = magazine::Parts::from([("note".into(), vec![7])]);
+    for cut in [0, 1, original.len() / 2] {
+        let prefix = original.get(..cut).expect("prefix");
+        fs::write(&backup, prefix)?;
+        let mut writer = RecordSession::open_magazine(&path, seal)?;
+        assert!(writer.save_magazine(&doc, update.clone()).is_err());
+        drop(writer);
+        assert_eq!(fs::read(&backup)?, prefix);
+        assert_eq!(fs::read(&path)?, original);
+        assert!(magazine::resume_backup(&path, [0; 32]).is_err());
+        magazine::resume_backup(&path, seal)?;
+        assert_eq!(fs::read(&backup)?, original);
+    }
+    fs::write(&backup, b"foreign")?;
+    assert!(magazine::resume_backup(&path, seal).is_err());
+    assert_eq!(fs::read(&backup)?, b"foreign");
+    fs::write(&backup, b"")?;
+    magazine::resume_backup(&path, seal)?;
+    let mut writer = RecordSession::open_magazine(&path, seal)?;
+    let (receipt, _) = writer.save_magazine(&doc, update)?;
+    drop(writer);
+    let saved = fs::read(&path)?;
+    let (reopened, parts) = magazine::read(&saved)?;
+    assert_eq!(reopened, doc);
+    assert_eq!(parts.get("future"), Some(&vec![8]));
+    assert_eq!(parts.get("note"), Some(&vec![7]));
+    assert_eq!(fingerprint(&saved), receipt);
+    Ok(())
+}
+
+#[test]
+fn recover_only_the_receipted_generation() -> std::io::Result<()> {
+    let folder = Folder::new("receipt");
+    let path = folder.path();
+    let (doc, _) = graph();
+    let original = magazine::base(&doc, &magazine::Parts::new())?;
+    fs::write(&path, &original)?;
+    let mut writer = RecordSession::open_magazine(&path, fingerprint(&original))?;
+    let update = |n| magazine::Parts::from([("future".into(), vec![n])]);
+    writer.save_magazine(&doc, update(1))?;
+    let (seal, _) = writer.save_magazine(&doc, update(2))?;
+    let mut saved = fs::read(&path)?;
+    let len = saved.len();
+    let backup = fs::read(folder.0.join("project.verity.bak"))?;
+    let expected = (doc.clone(), update(2));
+    assert!(magazine::recover(&saved, &backup, len, [0; 32]).is_err());
+    assert_eq!(magazine::recover(&[], &saved, len, seal)?, expected);
+    saved.extend_from_slice(b"junk");
+    assert!(magazine::read(&saved).is_err());
+    assert_eq!(magazine::recover(&saved, &backup, len, seal)?, expected);
+    saved.truncate(len);
+    *saved.first_mut().expect("magic") ^= 1;
+    assert_eq!(magazine::recover(&saved, &backup, len, seal)?, expected);
+    *saved.last_mut().expect("seal") ^= 1;
+    assert!(magazine::recover(&saved, &backup, len, seal).is_err());
+    writer.save_magazine(&doc, update(3))?;
+    let mirror = fs::read(folder.0.join("project.verity.bak"))?;
+    let next = fs::read(&path)?;
+    let torn = next.get(..len + 1).expect("partial generation");
+    assert!(magazine::read(torn).is_err());
+    assert_eq!(magazine::read(&mirror)?, expected);
+    assert_eq!(magazine::recover(torn, &mirror, len, seal)?, expected);
+    Ok(())
+}
+
+#[test]
+fn reopened_writer_preserves_both_retained_names() -> std::io::Result<()> {
+    let folder = Folder::new("retained");
+    let path = folder.path();
+    let backup = folder.0.join("project.verity.bak");
+    let alias = folder.0.join("archive");
+    let (doc, _) = graph();
+    let base = magazine::base(&doc, &magazine::Parts::new())?;
+    fs::write(&path, &base)?;
+    let update = |n| magazine::Parts::from([("note".into(), vec![n])]);
+    let mut first = RecordSession::open_magazine(&path, fingerprint(&base))?;
+    let (seal, _) = first.save_magazine(&doc, update(1))?;
+    drop(first);
+    let saved = fs::read(&path)?;
+    for retained in [&path, &backup] {
+        fs::hard_link(retained, &alias)?;
+        let mut writer = RecordSession::open_magazine(&path, seal)?;
+        assert!(writer.save_magazine(&doc, update(2)).is_err());
+        drop(writer);
+        assert_eq!(fs::read(&backup)?, base);
+        assert_eq!(fs::read(&path)?, saved);
+        fs::remove_file(&alias)?;
+    }
     Ok(())
 }
