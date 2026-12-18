@@ -6,6 +6,29 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub fn run`
 
+## crates/document/src/calculation/number.rs
+
+- `pub struct Unit`
+- `pub fn named`
+- `pub fn combine`
+- `pub enum Amount`
+- `pub fn spelling`
+- `pub struct Quantity`
+
+## crates/document/src/calculation.rs
+
+- `pub use number::{Amount, Quantity, Unit}`
+- `pub enum Operation`
+- `pub enum Step`
+- `pub enum Definition`
+- `pub enum Problem`
+- `pub struct Issue`
+- `pub struct Trial`
+- `pub fn new`
+- `pub fn replace`
+- `pub fn get`
+- `pub fn evaluated`
+
 ## crates/document/src/change.rs
 
 - `pub enum Change`
@@ -68,6 +91,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/document/src/lib.rs
 
+- `pub mod calculation`
 - `pub use pagination::{`
 - `pub mod publication`
 - `pub mod story`
@@ -984,6 +1008,27 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct StandIn`
 
+## crates/studio/src/code/bindings.rs
+
+- `pub struct Declaration<'a>`
+- `pub struct Draft`
+- `pub struct Preview`
+- `pub fn read`
+- `pub fn declarations`
+- `pub fn id`
+- `pub fn trial`
+- `pub fn source`
+- `pub fn preview`
+- `pub fn highlight`
+- `pub fn create`
+
+## crates/studio/src/code/focus.rs
+
+- `pub struct Focus`
+- `pub struct Edit<'a>`
+- `pub fn new`
+- `pub fn project`
+
 ## crates/studio/src/code/plan.rs
 
 - `pub struct DocketPlan`
@@ -994,6 +1039,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/studio/src/code.rs
 
+- `pub mod bindings`
+- `pub mod focus`
 - `pub use plan::{DocketPlan, plan_docket_edit, plan_with_verified_empty_pages}`
 - `pub struct Diagnostic`
 - `pub fn format_docket`

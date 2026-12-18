@@ -1,4 +1,9 @@
 //! Deterministic text and private trials for one docket. No desktop or journal mutations.
+/// Named values and formulas in an isolated Docket fragment.
+/// Used by: Studio's private value previews.
+pub mod bindings;
+/// Active code block and field ranges. Used by: visual asset controls.
+pub mod focus;
 mod parse;
 mod plan;
 mod units;

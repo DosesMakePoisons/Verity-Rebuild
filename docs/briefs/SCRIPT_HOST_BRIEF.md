@@ -1,5 +1,12 @@
 # The script host: the brief for step 5
 
+**Owner decision · 18 December 2026.** Ruling 15 selects Verity's own scripting language.
+The [active sequence](../plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md)
+and [authoring trials](../plans/DOCKET_AUTHORING_2026-12-18.md) supersede the language
+competition in decision 1 and rows 1a–1d below. Test the caption task, faults and limits
+in Verity. Retain the earlier analysis for context. Execution, grants, external code and
+script access to layout remain separate decisions.
+
 **Draft 2, 2026-12-10. Proposed; not ruled, except the cross-brief rulings it cites.** Step 5 of the
 build order is the script host, proved by the first authoring script (C5), run from the command-line
 tool. Code is "in early" by his ruling (section 12). One reader took the eight unruled briefs
@@ -30,19 +37,18 @@ is the **starter**. A **grant** is leave for a run to reach one named thing outs
 run of a script. The **interface** is the numbered set of requests the host offers a module. An
 **instruction** is one step of a module's work, as the runtime counts it. "Script" always means an
 authoring script; a **page script** is code an exported page carries for the reader's own program.
-The **language trial** is the trial of decision 1; a "trial" with no other word is a trial run. The
+The **language trial** now tests Verity's syntax with authors. A trial alone is a trial run. The
 door brief's words are used as it defines them, such as caller, session, state, member, undo step
 and written form; the **roll** is the Record brief's list of actors.
 
 ## 1. Decisions for the owner
 
-Every item is **proposed**, with the recommended answer, the reason, the other choice and its cost.
-Open rulings 15 and 8 hold up step 5 (section 24); they are decisions 1 and 2. Decision 3 is a
-ruling H14 asks for and no open ruling names.
+Items remain proposals unless marked as ruled. Ruling 15 now selects Verity's language.
+Ruling 8 and H14 still apply to the execution model and outside code in decisions 2 and 3.
 
-1. **Open ruling 15: the language an author writes a script in.** The guide says it is "chosen by
-   writing the first script of rule C5 in each candidate and judging the result". So this decision
-   is that language trial, not the choice. He rules on (a) to (d) now, and on the language after it.
+1. **Historical options for ruling 15, superseded 2026-12-18.** The earlier guide said it was "chosen by
+   writing the first script of rule C5 in each candidate and judging the result". The following
+   options document that earlier proposal. The owner chose A directly.
    - (a) *The candidates.* Four are recommended.
 
      | | Candidate | How its text is run | Outside code it brings |
@@ -271,7 +277,7 @@ ruling H14 asks for and no open ruling names.
     section 8 what this brief needs of each neighbour. *The gate:* the runtime adds build time to
     every gate; the measurer times Quick and Full with it in, and the budgets are ruled before the
     part is merged (B3). *Guide wording that would follow:* section 2 (the terms under "Words"); C5,
-    C7 and C9; the notes in sections 9 and 19; open 8 and 15.
+    C7 and C9, the notes in sections 9 and 19, and open ruling 8.
 17. **New, for his ruling: from steps 7 and 9, may a script read outer boxes and settled lines?**
     (The second cross-read, O2.) It holds up those steps and not step 5. Recommended: *no.* A
     person or a separate program can ask the door for either (`read-outer-box`, `read-placing`); a
@@ -287,10 +293,7 @@ ruling H14 asks for and no open ruling names.
 
 | # | Question | Recommended | The other choice |
 |---|---|---|---|
-| 1a | Candidates for the language (open 15) | Own; JavaScript; Starlark; Lua | Another list |
-| 1b | What the trial writes | The first script; one with a fault and a loop | Other scripts |
-| 1c | What is judged | Eight questions, by him | Other questions |
-| 1d | How the trial is run | On paper; then two, outside the workspace | Choose with no trial |
+| 1a–1d | Language choice and trials | Verity's own language, ruled 2026-12-18. See the active sequence above. | Earlier comparison retained in decision 1 |
 | 2a | Anything besides WebAssembly (open 8) | No | Plugins as machine code |
 | 2b | Typst text typed by an author | Not run | Allow it |
 | 3 | The runtime (H14) | wasmi, pinned, in the host only | wasmtime; or Verity's own |
@@ -313,9 +316,9 @@ ruling H14 asks for and no open ruling names.
 | 15 | Limits | The table in decision 15 | Other numbers |
 | 17 | Boxes and settled lines, from steps 7 and 9 | Not for a script | Yes, and counted as read |
 
-**Which rulings only he can answer.** 1 (the judging; and outside code on the machine), 2 and 3
-(open rulings and H14), 4c (what a document may carry to another machine), 5b (it removes a
-candidate), 13b to 13e (what the product does), 15 and 17. A second opinion can test the rest.
+**Remaining owner decisions.** Decisions 2 and 3 cover ruling 8 and H14, 4c covers what a
+document may carry to another machine and 5b covers arithmetic inside a module. Decisions
+13b through 13e, 15 and 17 remain open. A second opinion can test the rest.
 
 **Ruled with another brief, once for both.** 3 with the text seam brief's Typst as outside code; 7
 with the door brief's 29 and the Record brief's 8(d), worked from; 10c with the door brief's 23,
@@ -629,9 +632,8 @@ written form; a run of the tool carries each of the others.
    script's first such record, one roll record that enters the script. Never: a trial, a run that
    failed or had nothing to do, the messages, the script text or the module.
 2. **Where does it round?** Nowhere. The host computes no number that a document stores. No request
-   carries a double (Ask 2), and at step 5 no module holds one (Mod 2). Whether a script's own sums
-   refuse or wrap round is judged in the language trial (decision 1c); a number it hands the door is
-   checked like any caller's.
+   carries a double (Ask 2), and at step 5 no module holds one (Mod 2). The Verity language proposal
+   refuses an unrepresentable sum. Door checks each submitted number like any caller's.
 3. **What shows before it settles?** Nothing of a run. A preview is whole when it comes and says
    that it is a trial. The tool prints nothing until the run has ended. A quick answer is the
    window's (P3, step 10).
@@ -819,5 +821,5 @@ failures).
 - Found: Lim 3 had lost the end of its last sentence since draft 1; it is put back.
 
 **Not acted on, and why.** The terms under "Words", and the rest of C40: the lead's and the word
-keeper's. Open 8, open 15 and the runtime (H14): his to rule. Additions to the door, Record and
+keeper's. Ruling 8 and the runtime (H14) remain open. Additions to the door, Record and
 Document: theirs to take.

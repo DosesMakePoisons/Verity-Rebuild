@@ -35,6 +35,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/cli/tests/cases.rs | 239 |
 | crates/document/Cargo.toml | 13 |
 | crates/document/src/attachment.rs | 69 |
+| crates/document/src/calculation/number.rs | 148 |
+| crates/document/src/calculation.rs | 308 |
 | crates/document/src/change.rs | 400 |
 | crates/document/src/counts.rs | 169 |
 | crates/document/src/document.rs | 132 |
@@ -42,7 +44,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/src/fixtures.rs | 171 |
 | crates/document/src/formats.rs | 255 |
 | crates/document/src/identity.rs | 97 |
-| crates/document/src/lib.rs | 64 |
+| crates/document/src/lib.rs | 67 |
 | crates/document/src/links.rs | 400 |
 | crates/document/src/model.rs | 304 |
 | crates/document/src/order.rs | 202 |
@@ -321,10 +323,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/stand-in/src/lib.rs | 266 |
 | crates/stand-in/tests/cases.rs | 284 |
 | crates/studio/Cargo.toml | 15 |
+| crates/studio/src/code/bindings/read.rs | 248 |
+| crates/studio/src/code/bindings/tokens.rs | 85 |
+| crates/studio/src/code/bindings.rs | 325 |
+| crates/studio/src/code/focus.rs | 80 |
 | crates/studio/src/code/parse.rs | 279 |
 | crates/studio/src/code/plan.rs | 252 |
-| crates/studio/src/code/units.rs | 65 |
-| crates/studio/src/code.rs | 116 |
+| crates/studio/src/code/units.rs | 78 |
+| crates/studio/src/code.rs | 121 |
 | crates/studio/src/lib.rs | 121 |
 | crates/studio/src/pages/commands.rs | 233 |
 | crates/studio/src/pages/dockets.rs | 85 |
@@ -340,6 +346,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/studio/src/pagination.rs | 156 |
 | crates/studio/src/panel.rs | 99 |
 | crates/studio/tests/cases/allocation.rs | 399 |
+| crates/studio/tests/cases/bindings.rs | 238 |
 | crates/studio/tests/cases/code.rs | 378 |
 | crates/studio/tests/cases/dockets.rs | 200 |
 | crates/studio/tests/cases/flow/exit.rs | 225 |
@@ -350,7 +357,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/studio/tests/cases/pagination.rs | 366 |
 | crates/studio/tests/cases/protection.rs | 268 |
 | crates/studio/tests/cases/reservations.rs | 261 |
-| crates/studio/tests/cases.rs | 110 |
+| crates/studio/tests/cases/shared_language.rs | 148 |
+| crates/studio/tests/cases.rs | 115 |
 | crates/studio/tests/support/story.rs | 2 |
 | crates/text-seam/Cargo.toml | 11 |
 | crates/text-seam/src/breaks.rs | 110 |
@@ -379,7 +387,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/window/tests/cases.rs | 297 |
 | deny.toml | 24 |
 | docs/AGENT_ROSTER.md | 208 |
-| docs/BUILD_GUIDE.md | 934 |
+| docs/BUILD_GUIDE.md | 943 |
 | docs/CAPTION_EXCHANGE.md | 72 |
 | docs/CODE_STANDARD.md | 229 |
 | docs/HANDOFFS.md | 16 |
@@ -409,7 +417,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
 | docs/briefs/RECORD_RULING_SHEET.md | 200 |
 | docs/briefs/ROUNDING_CAUSES.md | 106 |
-| docs/briefs/SCRIPT_HOST_BRIEF.md | 823 |
+| docs/briefs/SCRIPT_HOST_BRIEF.md | 825 |
 | docs/briefs/SCRIPT_HOST_LOOKBACKS.md | 314 |
 | docs/briefs/SHAPE_WORK_BRIEF.md | 1469 |
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
@@ -493,10 +501,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_TEXT_4.md | 584 |
 | docs/lessons/LESSON_TEXT_5.md | 516 |
 | docs/lessons/LESSON_TEXT_6.md | 870 |
+| docs/plans/D11_NATIVE_DOCKET_2026-12-18.md | 37 |
+| docs/plans/DOCKET_AUTHORING_2026-12-18.md | 160 |
+| docs/plans/DOCKET_GRAMMAR_2026-12-18.md | 208 |
+| docs/plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md | 33 |
 | docs/plans/DOCUMENT_FIELDS.md | 47 |
 | docs/plans/DOCUMENT_PLAN.md | 148 |
 | docs/plans/DOCUMENT_TASKS.md | 53 |
 | docs/plans/FOUNDATION_AND_FIRST_PUBLICATION_2026-12-17.md | 57 |
+| docs/plans/FOUNDATION_AND_FIRST_PUBLICATION_2026-12-18.md | 75 |
 | docs/plans/LIVE_PUBLISHING_2026-12-17.md | 31 |
 | docs/plans/NUMBERS_BUILD_NOTES.md | 530 |
 | docs/plans/NUMBERS_DECIMAL_CASES_NOTES.md | 1687 |
@@ -506,6 +519,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/NUMBERS_TWIN_NOTES.md | 64 |
 | docs/plans/PRODUCTION_INTEGRATION_2026-12-17.md | 44 |
 | docs/plans/PUBLICATION_REVIEW_2026-12-17.md | 29 |
+| docs/plans/SHARED_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md | 57 |
 | docs/plans/STUDIO_1A_2026-12-17.md | 13 |
 | docs/plans/STUDIO_1B_2026-12-17.md | 23 |
 | docs/plans/STUDIO_SELECTION_2026-12-17.md | 7 |

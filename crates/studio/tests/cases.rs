@@ -106,5 +106,10 @@ mod protection;
 #[path = "cases/reservations.rs"]
 mod reservations;
 
+#[path = "cases/bindings.rs"]
+mod bindings;
+#[path = "cases/shared_language.rs"]
+mod shared_language;
+
 #[path = "support/story.rs"]
 mod story;

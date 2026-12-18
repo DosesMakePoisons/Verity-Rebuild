@@ -45,21 +45,34 @@ pub(super) fn length(text: &str) -> Result<Length, &'static str> {
         "in" => UNITS_PER_INCH,
         _ => return Err("Expected a length ending in pt, mm or in"),
     };
-    let (whole, fraction) = number.split_once('.').unwrap_or((number, ""));
-    if whole.is_empty() || number.ends_with('.') || !fraction.bytes().all(|b| b.is_ascii_digit()) {
-        return Err("Expected a decimal length");
-    }
-    let fraction = fraction.trim_end_matches('0');
-    let digits = format!("{whole}{fraction}")
-        .parse()
-        .map_err(|_| "Length exceeds decimal precision")?;
-    let places = u8::try_from(fraction.len()).map_err(|_| "Too many decimal places")?;
-    let length = Decimal::new(digits, places)
-        .and_then(|value| value.to_length(measure, NEAREST))
-        .map_err(|_| "Length exceeds decimal precision or grid range")?
+    let length = decimal(number, true)
+        .and_then(|value| {
+            value
+                .to_length(measure, NEAREST)
+                .map_err(|_| "Length exceeds decimal precision or grid range")
+        })?
         .result();
     if length <= Length::ZERO {
         return Err("Page dimensions must be positive");
     }
     Ok(length)
+}
+
+// The original length reader discards redundant places before grid conversion.
+// Authored values retain them, even when different spellings have equal amounts.
+pub(super) fn decimal(number: &str, length: bool) -> Result<Decimal, &'static str> {
+    let (whole, fraction) = number.split_once('.').unwrap_or((number, ""));
+    if whole.is_empty() || number.ends_with('.') || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("Expected a decimal length");
+    }
+    let fraction = if length {
+        fraction.trim_end_matches('0')
+    } else {
+        fraction
+    };
+    let digits = format!("{whole}{fraction}")
+        .parse()
+        .map_err(|_| "Length exceeds decimal precision")?;
+    let places = u8::try_from(fraction.len()).map_err(|_| "Too many decimal places")?;
+    Decimal::new(digits, places).map_err(|_| "Length exceeds decimal precision or grid range")
 }

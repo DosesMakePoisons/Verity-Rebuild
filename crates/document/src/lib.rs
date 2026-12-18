@@ -5,6 +5,9 @@
 #![forbid(unsafe_code)]
 
 mod attachment;
+/// Exact expressions in a private value trial.
+/// Used by: Studio's Docket reader and live previews.
+pub mod calculation;
 mod change;
 mod counts;
 mod document;

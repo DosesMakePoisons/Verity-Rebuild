@@ -459,10 +459,16 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 
 ## 10. Build order
 
-**Current integration plan · 17 December 2026.** Follow
-[Foundation consolidation and first publication](plans/FOUNDATION_AND_FIRST_PUBLICATION_2026-12-17.md)
-for the next production candidate. The numbered steps below retain their original
-references and long-term obligations. The plan changes the order of integration work.
+**Current integration plan · 18 December 2026 · Revision 4.** Follow
+[Docket language and first publication](plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md).
+Start the [authoring trials](plans/DOCKET_AUTHORING_2026-12-18.md) and
+[grammar](plans/DOCKET_GRAMMAR_2026-12-18.md) alongside Studio C7f and stage 0.
+Steps 1–4 supply shared readers, stable references, exact calculations and series
+before native inserts. Keep the numbered steps and their existing exit tests.
+[D11](plans/D11_NATIVE_DOCKET_2026-12-18.md) combines the reader, references and
+exact calculations in the native editor. Apply selected artwork edits through the
+existing artwork history and magazine journal. When the Docket is visible, tint
+the active block and show the changing variable in gray during creation and editing.
 
 Two proofs are built as early as their pieces exist, because they test the whole idea: the
 package return trip (X14) and the acceptance document (X13). A part is begun at its own
@@ -480,9 +486,9 @@ step and extended by any later step that names something it holds. **(proposed)*
    proof that the document holds enough meaning. The door is begun here and takes in each
    later core part as that part is built. The program is begun here too, and the project map
    (M7) joins the map tool.
-5. The script host, proved by the first authoring script (rule C5), run from the
-   command-line tool on a list of figures given by name. Writing and previewing a script in
-   the app come with the window at step 10.
+5. Run Verity's own authoring language through the script host. Prove the numbered
+   captions script (C5) from the command line. Check a failed run, limits, Undo and
+   reopen. Writing and previewing scripts in the window follow at step 10.
 6. The package return trip (X14), with one small package, using the command-line tool and
    the XHTML writer. The trip is run again in full at step 14, once the window and print
    exist.
@@ -566,7 +572,10 @@ exports. **(ruled)** There are three kinds of code, and they are kept apart.
   The author writes it in the app, previews what it would change by a trial run, runs it as
   one grouped edit that can be undone, sees its errors, and can share its readable source in
   a package. The first one built is: "for every figure in a given list, add a numbered
-  caption in the caption style". In the app the list is the selection. **(proposed; open 15 for the language it is written in)**
+  caption in the caption style". In the app the list is the selection. **(proposed)**
+  **Owner ruling 15, 2026-12-18.** Use Verity's own authoring language. Prioritize
+  readability, accessibility and simplicity for people without programming experience.
+  Test the wording on publishing tasks. The runtime and outside dependencies remain open.
 - **C6. A reader interaction is the third kind.** It runs in an exported publication. It
   changes only that reader's copy and never the published result. **(proposed)**
 - **C7. There is one script host, for authoring scripts.** A reader interaction runs in the
@@ -920,7 +929,7 @@ against it.
 | 12 | For synthetic dockets: how large is too large, whether the user sees them, and where the split falls. | Step 16 |
 | 13 | *Ruled 2026-12-03:* the new repository is accepted, and its name is `verity-rebuild`. | Nothing now |
 | 14 | Whether rule R11 is accepted. No files saved by the old system exist outside tests. | Step 3 |
-| 15 | What language an author writes a script in. It is chosen by writing the first script of rule C5 in each candidate and judging the result. | Step 5 |
+| 15 | *Ruled 2026-12-18.* Verity owns the authoring language. Test its readability with non-programmers using C5. | Language chosen. Ruling 8 and H14 still govern execution. |
 | 16 | The form of a package file, and how its versions and needs are declared. | Step 6 |
 | 17 | Which print standard the handoff check of rule E5 targets. | Step 13 |
 
