@@ -143,7 +143,7 @@ pub(crate) enum OwnedKey {
 /// Maintained copy-on-write structural integrity index kept in sync with `Document::rows`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct StructuralIndex {
-    content: usize,
+    pub(crate) content: usize,
     keys: Occurrences<OwnedKey>,
     incoming_links: Occurrences<Identity>,
 }

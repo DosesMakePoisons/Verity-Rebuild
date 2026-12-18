@@ -163,7 +163,7 @@ pub fn locked_for_shell(folder: &Path) -> Option<&Path> {
 ///
 /// It walks up from `file` to the nearest folder holding `target/gate.lock`. Returns that
 /// folder if one is found and `file` is not inside its build folder; returns `None` when no
-/// gate is running above `file` or when `file` is one of the gate's own logs. The letter
+/// gate is running above `file` or when `file` is inside its build folder. The letter
 /// case of the path is compared exactly, so a differently cased build folder is blocked.
 ///
 /// Used by: `main.rs`, and the test cases in `tests/cases.rs`.

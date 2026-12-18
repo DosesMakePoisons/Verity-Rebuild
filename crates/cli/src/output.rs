@@ -39,13 +39,38 @@ impl<'a> Output<'a> {
         self.err.0.flush()
     }
 
+    pub(super) fn exchange(&mut self, result: io::Result<String>) -> Result<u8, fmt::Error> {
+        let error = match result {
+            Ok(value) => {
+                self.out.write_str(&value)?;
+                return Ok(0);
+            }
+            Err(error) => error,
+        };
+        if self.lines {
+            writeln!(self.out, "refused: exchange")?;
+        } else {
+            writeln!(self.err, "Refused: {error}")?;
+        }
+        Ok(
+            if matches!(
+                error.kind(),
+                io::ErrorKind::InvalidData | io::ErrorKind::Other
+            ) {
+                1
+            } else {
+                3
+            },
+        )
+    }
+
     pub(super) fn about(&mut self, version: bool) -> Result<u8, fmt::Error> {
         if version {
             writeln!(self.out, "verity {}", env!("CARGO_PKG_VERSION"))?;
         } else {
             writeln!(
                 self.out,
-                "verity inspect FILE\nverity discover FILE [OPERATION]\nverity read FILE REQUEST [--count]\nverity batch FILE REQUEST... [--count]\nverity help | version\nUse --lines for fixed output.\nExample: verity read FILE \"read-format-users scope=project formats=[8]\" --count"
+                "verity inspect FILE\nverity discover FILE [OPERATION]\nverity read FILE REQUEST [--count]\nverity batch FILE REQUEST... [--count]\nverity view FILE ID\nverity view-mm FILE NAME\nverity preview FILE VIEW ACTOR\nverity accept FILE VIEW ACTOR TOKEN\nverity measure FILE NAME MM ACTOR\nverity apply-mm FILE NAME MM ACTOR TOKEN\nverity help | version\nUse --lines for fixed output.\nExample: verity read FILE \"read-format-users scope=project formats=[8]\" --count"
             )?;
         }
         Ok(0)

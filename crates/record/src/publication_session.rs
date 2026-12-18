@@ -1,6 +1,11 @@
 //! Single-file publication journal. A sealed base followed by sealed row and attachment patches.
+#[path = "publication_session/delta.rs"]
+mod delta;
+#[path = "publication_session/links.rs"]
+mod links;
 use super::RecordSession;
 use crate::{DocumentFields, FieldValue as V, fingerprint, wire};
+use delta::{apply, patch};
 use std::{
     collections::BTreeMap,
     fs,
@@ -13,6 +18,11 @@ use verity_document::Document;
 pub const MAGIC: &[u8] = b"Verity-C11-3\n";
 /// Individually replaceable page, image and history records.
 pub type Parts = BTreeMap<String, Vec<u8>>;
+#[derive(Clone, Copy)]
+enum Save {
+    Merge,
+    Replace,
+}
 /// Last verified publication state on the pinned file.
 pub struct Tip {
     document: Document,
@@ -32,65 +42,6 @@ fn invalid() -> io::Error {
 }
 fn changed() -> io::Error {
     io::Error::other("Publication changed or interrupted. Reopen or use Save as.")
-}
-fn key(row: &V) -> Option<i64> {
-    row.group()?.first()?.whole()
-}
-fn rows(fields: DocumentFields) -> Option<BTreeMap<i64, V>> {
-    fields
-        .rows
-        .into_iter()
-        .map(|r| Some((key(&r)?, r)))
-        .collect()
-}
-fn patch(prior: Option<&Tip>, doc: &Document, parts: &Parts) -> io::Result<Vec<u8>> {
-    use V::{Bytes, Group, List, Nothing, Text, Whole};
-    let before = prior.map_or_else(
-        || DocumentFields {
-            counter: 0,
-            rows: vec![],
-        },
-        |t| crate::document_fields(&t.document),
-    );
-    let after = crate::document_fields(doc);
-    if after.counter < before.counter {
-        return Err(changed());
-    }
-    let counter = after.counter;
-    let previous = before.counter;
-    let mut old = rows(before).ok_or_else(invalid)?;
-    let mut edits = Vec::new();
-    for r in after.rows {
-        if old.remove(&key(&r).ok_or_else(invalid)?).as_ref() != Some(&r) {
-            edits.push(r);
-        }
-    }
-    edits.extend(old.into_keys().map(Whole));
-    let mut attachments = vec![];
-    for (name, value) in parts {
-        if prior.and_then(|t| t.parts.get(name)) != Some(value) {
-            attachments.push(Group(vec![Text(name.clone()), Bytes(value.clone())]));
-        }
-    }
-    if let Some(t) = prior {
-        for name in t.parts.keys().filter(|k| !parts.contains_key(*k)) {
-            attachments.push(Group(vec![Text(name.clone()), Nothing]));
-        }
-        if edits.is_empty() && attachments.is_empty() && counter == previous {
-            return Ok(vec![]);
-        }
-    }
-    let mut body = vec![];
-    let value = Group(vec![wire::whole(counter), List(edits), List(attachments)]);
-    wire::encode(&value, &mut body);
-    if wire::decode(&body).ok().flatten().as_ref() != Some(&value) {
-        return Err(invalid());
-    }
-    let mut block = prior.map_or([0; 32], |p| p.seal).to_vec();
-    block.extend_from_slice(&wire::to_count(body.len()).to_be_bytes());
-    block.extend(body);
-    block.extend(fingerprint(&block));
-    Ok(block)
 }
 /// Validate the entire chain and materialize its last checked document and attachments.
 /// # Errors
@@ -149,7 +100,7 @@ pub fn read(bytes: &[u8]) -> io::Result<(Document, Parts)> {
 /// Refuses a snapshot that does not replay exactly.
 pub fn base(doc: &Document, parts: &Parts) -> io::Result<Vec<u8>> {
     let mut bytes = MAGIC.to_vec();
-    bytes.extend(patch(None, doc, parts)?);
+    bytes.extend(patch(None, doc, parts, Save::Replace)?);
     let (d, p) = read(&bytes)?;
     if d != *doc || p != *parts {
         return Err(invalid());
@@ -203,26 +154,53 @@ impl RecordSession<Tip> {
         self.state.read_bytes
     }
 
-    /// Append only after verifying the pinned files and synchronizing the prior revision.
+    /// Add or update named attachments. Omitted attachments stay byte-for-byte intact.
     /// # Errors
     /// On uncertain primary writes the caller must reopen. Backup failure leaves the primary intact.
     pub fn save_magazine(&mut self, doc: &Document, parts: Parts) -> io::Result<([u8; 32], usize)> {
+        self.append_magazine(doc, parts, Save::Merge)
+    }
+
+    /// Save a complete attachment inventory. Every omitted name is deleted.
+    /// Callers must include unknown parts they want to retain.
+    /// # Errors
+    /// On uncertain primary writes the caller must reopen. Backup failure leaves the primary intact.
+    pub fn replace_magazine_parts(
+        &mut self,
+        doc: &Document,
+        parts: Parts,
+    ) -> io::Result<([u8; 32], usize)> {
+        self.append_magazine(doc, parts, Save::Replace)
+    }
+
+    fn append_magazine(
+        &mut self,
+        doc: &Document,
+        parts: Parts,
+        save: Save,
+    ) -> io::Result<([u8; 32], usize)> {
         if self.closed {
             return Err(changed());
         }
         self.state.read_bytes = self.state.verified.check(&mut self.file, &self.path)?;
-        let delta = patch(Some(&self.state), doc, &parts)?;
+        let delta = patch(Some(&self.state), doc, &parts, save)?;
         if delta.is_empty() {
             return Ok((self.state.digest.seal(), 0));
         }
         let seal = delta.last_chunk().copied().ok_or_else(invalid)?;
+        links::single(&self.file, &self.path)?;
         self.state.mirror(&self.path)?;
+        // The mirror consumed the pending generation. Never repeat it after a refusal.
         self.closed = true;
+        links::single(&self.file, &self.path)?;
         let checked = self.state.verified.append(&mut self.file, &delta)?;
         self.state.read_bytes = self.state.read_bytes.saturating_add(checked);
         self.state.digest.extend(&delta);
         self.state.document = doc.clone();
-        self.state.parts = parts;
+        match save {
+            Save::Merge => self.state.parts.extend(parts),
+            Save::Replace => self.state.parts = parts,
+        }
         self.state.seal = seal;
         let len = delta.len();
         self.state.pending = delta;
@@ -242,6 +220,7 @@ impl Tip {
             self.backup = Some((file, verified));
         } else if let Some((file, verified)) = &mut self.backup {
             let n = verified.check(file, backup)?;
+            links::single(file, backup)?;
             let written = verified.append(file, &self.pending)?;
             self.read_bytes = self.read_bytes.saturating_add(n).saturating_add(written);
         }
@@ -250,24 +229,19 @@ impl Tip {
 }
 
 fn seed_backup(path: &Path, bytes: &[u8]) -> io::Result<(fs::File, Verified, u64)> {
-    match fs::File::create_new(path) {
-        Ok(_) => {}
-        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
-        Err(e) => return Err(e),
-    }
+    let (mut file, created) = links::claim_backup(path)?;
     if fs::symlink_metadata(path)?.is_symlink() {
         return Err(changed());
     }
-    let mut file = crate::append_io::open_locked(path)
-        .map_err(|_| io::Error::other("Cannot claim backup file"))?;
     let old = contents(&mut file)?;
-    if bytes.starts_with(&old) {
-        file.write_all(bytes.get(old.len()..).ok_or_else(invalid)?)?;
-    } else {
-        file.rewind()?;
-        file.write_all(bytes)?;
-        file.set_len(wire::to_count(bytes.len()))?;
+    // Check the claimed sibling, never a separate preflight read. An existing
+    // backup must be a complete generation from this publication's own history.
+    let suffix = bytes.strip_prefix(old.as_slice()).ok_or_else(changed)?;
+    if !created {
+        read(&old)?;
     }
+    links::single(&file, path)?;
+    file.write_all(suffix)?;
     file.sync_all()?;
     if contents(&mut file)? != bytes {
         return Err(invalid());
@@ -370,36 +344,6 @@ fn check_name(meta: &fs::Metadata, path: &Path) -> io::Result<()> {
     let current = fs::metadata(path)?;
     if (meta.dev(), meta.ino()) != (current.dev(), current.ino()) {
         return Err(changed());
-    }
-    Ok(())
-}
-
-fn apply(
-    rows: &mut BTreeMap<i64, V>,
-    parts: &mut Parts,
-    edits: &[V],
-    entries: &[V],
-) -> io::Result<()> {
-    for r in edits {
-        if let V::Whole(id) = r {
-            rows.remove(id).ok_or_else(invalid)?;
-        } else {
-            rows.insert(key(r).ok_or_else(invalid)?, r.clone());
-        }
-    }
-    for pair in entries {
-        let [V::Text(k), v] = pair.group().ok_or_else(invalid)? else {
-            return Err(invalid());
-        };
-        match v {
-            V::Nothing => {
-                parts.remove(k).ok_or_else(invalid)?;
-            }
-            V::Bytes(b) => {
-                parts.insert(k.clone(), b.clone());
-            }
-            V::Group(_) | V::Text(_) | V::List(_) | V::Whole(_) => return Err(invalid()),
-        }
     }
     Ok(())
 }

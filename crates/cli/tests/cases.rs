@@ -232,3 +232,6 @@ fn output_failure_overrides_success() {
         assert_eq!(run(args, &mut Broken { fail_write }, &mut io::sink()), 3);
     }
 }
+
+#[path = "cases/exchange.rs"]
+mod exchange;

@@ -26,7 +26,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 |---|---|---|
 | verity-out-cli | verity-door | nothing |
 | verity-document | verity-numbers | nothing |
-| verity-door | verity-placement, verity-text-seam, verity-document, verity-record | verity-stand-in, verity-numbers |
+| verity-door | verity-placement, verity-text-seam, verity-document, verity-record | verity-stand-in, verity-numbers, verity-document |
 | verity-numbers | nothing | nothing |
 | verity-placement | verity-document, verity-text-seam, verity-shapes | verity-stand-in |
 | verity-record | verity-document, verity-numbers, rustix | nothing |
@@ -35,6 +35,4 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | verity-studio | verity-numbers, verity-document | verity-document |
 | verity-text-seam | verity-numbers, verity-document | nothing |
 | verity-window | verity-door | verity-stand-in |
-| verity-c11 | typst, typst-layout, typst-render, typst-kit, rust_decimal, verity-studio, verity-document, verity-record, serde, serde_json, image, base64, winit, softbuffer, verity-door, verity-window, verity-numbers, rustybuzz, ab_glyph | nothing |
-| carbon20-probe | verity-numbers, verity-shapes, verity-document, verity-record, verity-text-seam, verity-stand-in, verity-placement, verity-door, verity-window | nothing |
 | xtask | nothing | nothing |

@@ -9,6 +9,7 @@ use verity_document::{
     Outcome, PageSize, ProjectFacts, ProjectStart, Slant, Write,
 };
 use verity_document::{Broken, Finding, Identity, IdentityCounter, Refusal};
+use verity_document::{Direction, Own, Row};
 
 const LAST: u64 = 9_007_199_254_740_991;
 

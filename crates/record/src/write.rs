@@ -307,7 +307,7 @@ impl<D: Disk> Publication<'_, D> {
         recovery(self.storage, self.path, self.created, &failure)
     }
 
-    /// Confirm cleanup before reporting that no save reached the target.
+    /// Attempt cleanup before reporting the failed save. Include any cleanup error in the message.
     /// Used by: `Publication::publish`, `Publication::failed_link`.
     fn abandon(&mut self, temporary: Temporary, error: io::Error) -> RecordError {
         match temporary.finish(self.storage) {

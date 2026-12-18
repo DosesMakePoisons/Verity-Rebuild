@@ -1,9 +1,15 @@
 //! Review pagination on detached revisions. Commit only a settled group.
 mod allocation;
+mod flow;
+pub use flow::flow;
 mod output;
+pub mod protection;
 mod session;
 mod settle;
-pub use allocation::{Allocation, Demand, allocate};
+pub use allocation::{
+    Allocation, Demand, Fit, LinkedRun, allocate, allocate_contents, linked_flow,
+    measured_fragments,
+};
 pub use output::{Side, output_plan};
 pub use session::{Review, Session};
 use std::collections::{BTreeMap, BTreeSet};
@@ -50,12 +56,18 @@ pub struct Layout {
     pub fragments: Vec<Fragment>,
     /// Generated page demand per owner.
     pub continuations: BTreeMap<Identity, usize>,
+    /// Unplaced ranges for manual overflow by story and docket.
+    pub unplaced: BTreeMap<(Identity, Identity), usize>,
+    /// Exact first unplaced paragraph and byte for measured manual stories.
+    pub remainders: BTreeMap<(Identity, Identity), verity_document::story::Position>,
     /// Dockets needing a blank before their opening page, in output order.
     pub blanks: Vec<Identity>,
 }
 
 /// Inputs to one measurement. The source stays fixed throughout the review.
 pub struct Input<'a> {
+    /// Budget remaining after the author commands, renewed for each proposal.
+    pub limits: Limits,
     /// Revision immediately after the author's changes.
     pub source: &'a Document,
     /// Previous candidate to measure, initially the source.

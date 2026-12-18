@@ -182,6 +182,11 @@ pub enum PageRole {
 }
 
 impl PageRole {
+    /// Only generated pages acquire a new role on a direct author edit.
+    pub(crate) fn promotion(&self) -> Option<Self> {
+        matches!(self, Self::Continuation { .. }).then_some(Self::Authored)
+    }
+
     /// The live story link, including any exclusive reservation assignment.
     /// Used by: role changes and structural validation.
     pub(crate) fn generator(&self) -> Option<Identity> {

@@ -259,3 +259,4 @@ fn equal_offsets_preserve_order_within_each_affinity() -> Result<(), String> {
 }
 #[path = "story_batch.rs"]
 mod batch;
+pub(super) use verity_document::story::ParagraphRules;

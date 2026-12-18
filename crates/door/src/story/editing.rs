@@ -136,6 +136,9 @@ impl Story<'_> {
     /// # Errors
     /// Rejects a different source or docket and invalidates prior plans.
     pub fn install_history(&mut self, past: Vec<Self>, future: Vec<Self>) -> Result<(), Error> {
+        if past.iter().chain(&future).any(|s| s.linked != self.linked) {
+            return Err(Error::Stale);
+        }
         self.session
             .install_history(
                 past.into_iter().map(|s| s.session).collect(),

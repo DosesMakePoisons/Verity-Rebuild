@@ -87,3 +87,24 @@ fn dock_heading_and_partially_clipped_row() {
     assert_eq!(grid.hit((18, 90)), None);
     assert_eq!(grid.visible().count(), 3);
 }
+#[path = "cases/allocation.rs"]
+mod allocation;
+#[path = "cases/code.rs"]
+mod code;
+#[path = "cases/dockets.rs"]
+mod dockets;
+#[path = "cases/flow.rs"]
+mod flow;
+#[path = "cases/folios.rs"]
+mod folios;
+#[path = "cases/pages.rs"]
+mod pages;
+#[path = "cases/pagination.rs"]
+mod pagination;
+#[path = "cases/protection.rs"]
+mod protection;
+#[path = "cases/reservations.rs"]
+mod reservations;
+
+#[path = "support/story.rs"]
+mod story;

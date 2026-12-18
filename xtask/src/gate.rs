@@ -49,13 +49,11 @@ impl Level {
     }
 }
 
-/// Holds the gate lock from the moment it is taken until it is dropped, so the edit guard
-/// can tell a gate is running (build guide B7).
+/// Signal a running gate to the edit guard with `target/gate.lock` (build guide B7).
 ///
-/// Promises: while the value lives, `target/gate.lock` exists under the root if it could be
-/// written; when the value is dropped, that file is removed if it exists. If the build
-/// folder does not exist yet the lock is simply not taken, and a line says so. It never
-/// fails.
+/// The gate continues with a warning if it cannot write the file, including when
+/// the build folder is absent. On drop, if the file appears to exist, the guard
+/// tries to remove it and reports any error from that attempt.
 ///
 /// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
 #[derive(Debug)]
@@ -64,7 +62,7 @@ pub struct GateLock {
 }
 
 impl GateLock {
-    /// Writes `target/gate.lock` under `root` and returns the guard that removes it on drop.
+    /// Try to write `target/gate.lock` under `root`. Return the guard even if the write fails.
     ///
     /// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
     pub fn take(root: &Path) -> Self {
@@ -152,11 +150,13 @@ struct Tree {
 
 /// Runs the gate at `level` and says whether it passed.
 ///
+/// The gate requests the lock after checking the workspace marker (build guide B7).
+/// If writing the lock fails, the gate warns and continues without the edit guard.
+///
 /// # Errors
 ///
-/// Fails if the repository cannot be read, or if `root` is not its top folder. The second
-/// is found before the gate lock is taken; the lock is held for every check after it, so no
-/// edit can slip in between a check and the gate's answer (build guide B7).
+/// Returns `GateError::NotAtRoot` for a missing marker or unreadable manifest.
+/// Reading the repository can also return `GateError::Io`.
 ///
 /// Every gate has a time budget (build guide B3): the gate does not pass when it runs over
 /// its budget, or when `budget::budget` finds none for its level, and the failure line
@@ -214,8 +214,8 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
 ///
 /// # Errors
 ///
-/// Fails with `GateError::NotAtRoot` if `root` has no `Cargo.toml` or that file has no
-/// `[workspace]` table, and with `GateError::Io` if a file in the repository cannot be read.
+/// Returns `GateError::NotAtRoot` if `Cargo.toml` cannot be read or lacks the text
+/// `[workspace]`. Other repository read failures can return `GateError::Io`.
 ///
 /// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
 pub fn check_tree(root: &Path) -> Result<Vec<String>, GateError> {
@@ -319,8 +319,7 @@ fn io_error(path: &Path, cause: &std::io::Error) -> GateError {
     }
 }
 
-/// Refuses with `GateError::NotAtRoot` unless `root` holds a `Cargo.toml` with a
-/// `[workspace]` table.
+/// Look for the literal marker `[workspace]` in the root manifest without parsing TOML.
 fn require_root(root: &Path) -> Result<(), GateError> {
     let top = fs::read_to_string(root.join("Cargo.toml")).map_err(|_| GateError::NotAtRoot)?;
     if top.contains("[workspace]") {

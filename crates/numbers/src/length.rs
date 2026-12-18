@@ -29,7 +29,7 @@ impl Length {
     /// No length at all. It is the origin to give `UnroundedLength::round` for a point that
     /// has no origin to add (Chi 11).
     ///
-    /// Used by: none yet.
+    /// Used by: Placement, Shapes, the stand-in and Text Seam.
     pub const ZERO: Length = Length { count: 0 };
 
     /// Makes a length from a count of units.
@@ -57,7 +57,7 @@ impl Length {
     /// `length_range` when the sum is outside a length's limits. `working_fault` for no
     /// input: the sum of two counts is at most 54 bits.
     ///
-    /// Used by: none yet.
+    /// Used by: Placement, Shapes, Text Seam and Window.
     pub fn plus(self, other: Length) -> Result<Length, Refusal> {
         let sum = self.count.checked_add(other.count);
         Length::new(sum.ok_or(Refusal::WorkingFault)?)
@@ -70,7 +70,7 @@ impl Length {
     /// `length_range` when the difference is outside a length's limits. `working_fault` for
     /// no input: the difference of two counts is at most 54 bits.
     ///
-    /// Used by: none yet.
+    /// Used by: Placement, the stand-in, Text Seam and Window.
     pub fn minus(self, other: Length) -> Result<Length, Refusal> {
         let difference = self.count.checked_sub(other.count);
         Length::new(difference.ok_or(Refusal::WorkingFault)?)
@@ -98,7 +98,7 @@ impl Length {
     /// for no input: the count times the top is at most 116 bits, formed in 128, and a
     /// ratio's bottom is above zero, so the rounding cannot fail.
     ///
-    /// Used by: none yet.
+    /// Used by: Text Seam alignment and the stand-in line breaker.
     pub fn scale(self, ratio: Ratio, rounding: Rounding) -> Result<Rounded<Length>, Refusal> {
         let exact = Division {
             top: working::wide_product(self.count, ratio.top()),
@@ -137,7 +137,7 @@ impl Length {
     /// `child_step_range` when the count of child steps is outside the limits.
     /// `working_fault` for no input: the count times 1,000 is at most 63 bits.
     ///
-    /// Used by: none yet.
+    /// Used by: Shapes in `place_across`.
     pub fn to_child_steps(self) -> Result<ChildSteps, Refusal> {
         let steps = i128::from(self.count)
             .checked_mul(grid::CHILD_STEPS_PER_UNIT)

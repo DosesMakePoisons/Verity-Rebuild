@@ -55,6 +55,7 @@ fn graph() -> (Document, [Write; 3]) {
     });
     let para = Own::Paragraph(Paragraph {
         text: String::new(),
+        rules: verity_document::story::ParagraphRules::default(),
         style: [0; 9],
         heights: vec![],
         advances: vec![],
@@ -236,3 +237,48 @@ fn roles_legacy_format_and_malformed_extensions() -> Result<(), String> {
     }
     Ok(())
 }
+
+#[test]
+fn paragraph_rules_preserve_legacy_bytes_and_reject_bad_extensions() -> Result<(), String> {
+    use FieldValue::{Group, List, Whole};
+    use verity_document::story::ParagraphRules;
+    let (doc, _) = graph();
+    let key = id(102);
+    let Own::Paragraph(p) = &doc.row(key).ok_or("paragraph")?.own else {
+        return Err("kind".into());
+    };
+    let legacy = publication::paragraph(p.clone());
+    let Group(old) = &legacy else {
+        return Err("legacy".into());
+    };
+    assert_eq!(old.len(), 5);
+    assert_eq!(
+        publication::paragraph(publication::read_paragraph(&legacy).ok_or("read")?),
+        legacy
+    );
+    let mut next = p.clone();
+    next.rules = ParagraphRules::read([2, 1, 1, 3, 2]).ok_or("rules")?;
+    let (new, writes) = change(&doc, Change::SetParagraph(key, Box::new(next.clone())));
+    let bytes = publication::encode(&new, b"");
+    assert_eq!(publication::decode(&bytes).ok_or("decode")?.0, new);
+    assert_eq!(new.replay(&writes, Backward), Ok(doc));
+    let Group(mut stored) = publication::paragraph(next) else {
+        return Err("extension".into());
+    };
+    assert_eq!(stored.len(), 7);
+    for bad in [
+        [3, 0, 0, 1, 1],
+        [1, 2, 0, 1, 1],
+        [0, 1, 2, 1, 1],
+        [2, 0, 0, 0, 1],
+        [2, 0, 0, 1, 256],
+        [0, 0, 0, 1, 1],
+    ] {
+        stored[6] = List(bad.into_iter().map(Whole).collect());
+        assert!(publication::read_paragraph(&Group(stored.clone())).is_none());
+    }
+    Ok(())
+}
+
+#[path = "roles/durable.rs"]
+mod durable;

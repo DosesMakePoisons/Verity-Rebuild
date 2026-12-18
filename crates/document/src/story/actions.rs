@@ -16,6 +16,8 @@ pub struct Position(pub usize, pub usize);
 /// Used by: a session planning one reviewed change.
 #[derive(Clone, Copy, Debug)]
 pub enum Action<'a> {
+    /// Set a paragraph's explicit start and soft line constraints.
+    Rules(usize, super::ParagraphRules),
     /// Restore the paragraph and source coordinates of a checked publication row.
     Origins(usize, u64, &'a [crate::publication::ProvenanceSpan]),
     /// Set a baseline advance at a source boundary. Zero restores inheritance.
@@ -110,6 +112,10 @@ impl Draft<'_> {
     }
     pub(super) fn step(&mut self, action: Action<'_>) -> Result<(), Error> {
         match action {
+            Action::Rules(i, rules) => {
+                let p = self.paragraphs.get_mut(i).ok_or(Error::MissingParagraph)?;
+                Arc::make_mut(p).rules = rules;
+            }
             Action::Origins(i, serial, spans) => {
                 self.origins(i, serial, spans)?;
             }
@@ -160,7 +166,7 @@ impl Draft<'_> {
     fn set_size(&mut self, level: NonZeroU8, size: Option<Length>) -> Result<(), Error> {
         if let Some(value) = size {
             check_local(
-                self.base,
+                &self.base,
                 Overrides {
                     size,
                     ..Overrides::default()

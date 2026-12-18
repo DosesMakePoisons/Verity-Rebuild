@@ -1,5 +1,7 @@
 //! Allocate measured page ranges on a private revision, without editing frames.
+mod linked;
 use super::{Error, Fragment, Limits};
+pub use linked::{Fit, LinkedRun, linked_flow};
 use std::collections::BTreeSet;
 use verity_document::{
     Change, Contraction, DocketPagination, Document, Identity, Outcome, Overflow, Own, PageFacts,
@@ -44,7 +46,7 @@ fn page(doc: &Document, id: Identity) -> Result<&PageFacts, Error> {
     }
 }
 
-fn assigned(role: &PageRole, generator: Identity) -> bool {
+pub(super) fn assigned(role: &PageRole, generator: Identity) -> bool {
     match role {
         PageRole::Authored => false,
         PageRole::Continuation { owner } => *owner == generator,
@@ -55,24 +57,13 @@ fn assigned(role: &PageRole, generator: Identity) -> bool {
 // A frame can keep using a promoted page. Empty authored pages never become
 // implicit capacity. Consecutive frames on the same host consume one page.
 fn hosts(doc: &Document, run: Demand<'_>, order: &[Identity]) -> Result<Vec<Identity>, Error> {
-    let Some(Own::Story(story)) = doc.row(run.owner).map(|r| &r.own) else {
-        return Err(Error::InvalidPlacement(run.owner));
-    };
-    let mut pages = Vec::new();
-    let local: BTreeSet<_> = order.iter().copied().collect();
-    let mut remaining = order.iter();
-    for &id in &story.frames {
-        let Some(Own::Frame(frame)) = doc.row(id).map(|r| &r.own) else {
-            return Err(Error::InvalidPlacement(id));
-        };
-        if pages.last() == Some(&frame.page) || !local.contains(&frame.page) {
-            continue;
-        }
-        if !remaining.any(|&p| p == frame.page) {
-            return Err(Error::InvalidPlacement(frame.page));
-        }
-        pages.push(frame.page);
-    }
+    let mut pages: Vec<_> = doc
+        .story_hosts(run.owner, run.docket)
+        .map_err(|err| Error::InvalidPlacement(err.thing().unwrap_or(run.owner)))?
+        .into_iter()
+        .map(|(_, page)| page)
+        .collect();
+    pages.dedup();
     if let Some(start) = run.start {
         if !order.contains(&start) || pages.first().is_some_and(|&id| id != start) {
             return Err(Error::InvalidPlacement(start));
@@ -81,17 +72,17 @@ fn hosts(doc: &Document, run: Demand<'_>, order: &[Identity]) -> Result<Vec<Iden
             return Ok(pages);
         }
         if pages.is_empty() {
+            super::protection::Intent::Reflow {
+                page: start,
+                owner: run.owner,
+            }
+            .protection(doc)
+            .map_err(|_| Error::InvalidPlacement(start))?;
             pages.push(start);
         }
     }
     if pages.is_empty() {
         return Err(Error::InvalidPlacement(run.owner));
-    }
-    for &id in &pages {
-        let role = &page(doc, id)?.role;
-        if *role != PageRole::Authored && !assigned(role, run.owner) {
-            return Err(Error::InvalidPlacement(id));
-        }
     }
     Ok(pages)
 }
@@ -102,6 +93,7 @@ struct Context<'a> {
     run: Demand<'a>,
     order: &'a [Identity],
     policy: DocketPagination,
+    unavailable: &'a [Identity],
 }
 
 impl Context<'_> {
@@ -122,15 +114,17 @@ impl Context<'_> {
             })
             .ok_or(Error::InvalidPlacement(self.run.docket))?;
         changes.push(add);
-        let mut setup = vec![Change::SetPageRole(
+        // Install inherited defaults before assigning ownership. Later relinks are overrides.
+        let mut setup = Vec::new();
+        if let Some(format) = self.policy.continuation_format {
+            setup.push(Change::LinkFormat(vec![id], Some(format)));
+        }
+        setup.push(Change::SetPageRole(
             id,
             PageRole::Continuation {
                 owner: self.run.owner,
             },
-        )];
-        if let Some(format) = self.policy.continuation_format {
-            setup.push(Change::LinkFormat(vec![id], Some(format)));
-        }
+        ));
         let Outcome::Done(configured, ..) = next.apply_group(setup.iter().cloned())? else {
             return Err(Error::InvalidPlacement(id));
         };
@@ -143,26 +137,33 @@ impl Context<'_> {
 fn extend(
     context: Context<'_>,
     hosts: &mut Vec<Identity>,
-    result: &mut Allocation,
-    budget: usize,
+    changes: &mut Vec<Change>,
+    (target, budget): (usize, usize),
 ) -> Result<(), Error> {
     let Context {
         doc, run, order, ..
     } = context;
-    let last = *hosts.last().ok_or(Error::InvalidPlacement(run.owner))?;
+    let last = hosts
+        .last()
+        .copied()
+        .or(run.start)
+        .ok_or(Error::InvalidPlacement(run.owner))?;
     let mut at = order
         .iter()
         .position(|&p| p == last)
         .ok_or(Error::InvalidPlacement(last))?
         .saturating_add(1);
     for &id in order.iter().skip(at) {
-        if hosts.len() == run.ends.len() || !assigned(&page(doc, id)?.role, run.owner) {
+        if hosts.len() == target
+            || context.unavailable.contains(&id)
+            || !assigned(&page(doc, id)?.role, run.owner)
+        {
             break;
         }
         hosts.push(id);
         at = at.saturating_add(1);
     }
-    let needed = run.ends.len().saturating_sub(hosts.len());
+    let needed = target.saturating_sub(hosts.len());
     if needed > budget {
         return Err(Error::PageLimit);
     }
@@ -172,7 +173,7 @@ fn extend(
         hosts.push(context.insert(
             &mut trial,
             Change::AddPage(run.docket, at.saturating_add(offset), size),
-            &mut result.changes,
+            changes,
         )?);
     }
     Ok(())
@@ -196,13 +197,82 @@ pub fn allocate(
     let Own::Docket(facts) = &row.own else {
         return Err(Error::InvalidPlacement(run.docket));
     };
-    if run.ends.first() == Some(&0) || !run.ends.is_sorted_by(|a, b| a < b) {
-        return Err(Error::Measurement("Page breaks must advance.".into()));
-    }
     let policy = facts.pagination.resolved(defaults);
     policy.check_links(doc)?;
     let order: Vec<_> = row.order().collect();
-    let mut pages = hosts(doc, run, &order)?;
+    let pages = hosts(doc, run, &order)?;
+    plan(
+        Context {
+            doc,
+            run,
+            order: &order,
+            policy,
+            unavailable: &[],
+        },
+        pages,
+        limits,
+    )
+}
+
+/// Place only the remaining contents ranges after the last measured body.
+/// Unlike linked text, each contents body can belong to a separate story.
+/// The host supplies the tail, resolved policy and pages held for Undo.
+///
+/// # Errors
+/// Reject missing owners, stale or foreign hosts, invalid geometry links and limits.
+pub fn allocate_contents(
+    doc: &Document,
+    run: Demand<'_>,
+    policy: DocketPagination,
+    unavailable: &[Identity],
+) -> Result<Allocation, Error> {
+    let tail = run.start.ok_or(Error::InvalidPlacement(run.owner))?;
+    if doc.page_place(tail)?.docket != run.docket {
+        return Err(Error::InvalidPlacement(tail));
+    }
+    super::protection::Intent::Reflow {
+        page: tail,
+        owner: run.owner,
+    }
+    .protection(doc)?;
+    policy.check_links(doc)?;
+    let order = doc
+        .row(run.docket)
+        .ok_or(Error::InvalidPlacement(run.docket))?
+        .order()
+        .collect::<Vec<_>>();
+    let mut result = plan(
+        Context {
+            doc,
+            run,
+            order: &order,
+            policy,
+            unavailable,
+        },
+        vec![],
+        Limits {
+            passes: 4,
+            pages: run.ends.len(),
+        },
+    )?;
+    // Earlier bodies were measured outside this suffix and may still be occupied.
+    result.surplus.clear();
+    Ok(result)
+}
+
+fn plan(
+    context: Context<'_>,
+    mut pages: Vec<Identity>,
+    limits: Limits,
+) -> Result<Allocation, Error> {
+    let Context {
+        doc,
+        run,
+        order,
+        policy,
+        ..
+    } = context;
+    check_ends(run)?;
     let mut result = Allocation {
         fragments: vec![],
         unplaced: 0,
@@ -213,34 +283,71 @@ pub fn allocate(
     };
     if pages.len() < run.ends.len() && policy.overflow == Overflow::Automatic {
         extend(
-            Context {
-                doc,
-                run,
-                order: &order,
-                policy,
-            },
+            context,
             &mut pages,
-            &mut result,
-            limits.pages,
+            &mut result.changes,
+            (run.ends.len(), limits.pages),
         )?;
     }
     let used: BTreeSet<_> = pages.iter().copied().collect();
     result.unplaced = run.ends.len().saturating_sub(pages.len());
-    for id in order {
+    for &id in order {
         if page(doc, id)?.role == (PageRole::Continuation { owner: run.owner })
             && !used.contains(&id)
         {
             result.surplus.push(id);
         }
     }
-    result.fragments = pages
-        .into_iter()
+    result.fragments = fragments(run, &pages);
+    Ok(result)
+}
+
+fn check_ends(run: Demand<'_>) -> Result<(), Error> {
+    if run.ends.first() == Some(&0) || !run.ends.is_sorted_by(|a, b| a < b) {
+        return Err(Error::Measurement("Page breaks must advance.".into()));
+    }
+    Ok(())
+}
+
+fn fragments(run: Demand<'_>, pages: &[Identity]) -> Vec<Fragment> {
+    pages
+        .iter()
         .zip(run.ends)
-        .map(|(page, &end)| Fragment {
+        .map(|(&page, &end)| Fragment {
             owner: run.owner,
             page,
             end,
         })
-        .collect();
-    Ok(result)
+        .collect()
+}
+
+/// Map measured breaks to occupied existing hosts without growing or releasing pages.
+/// Empty frames may leave gaps anywhere in the ordered chain.
+///
+/// # Errors
+/// Refuses non-advancing ends or pages outside the given story's local host order.
+pub fn measured_fragments(
+    doc: &Document,
+    run: Demand<'_>,
+    occupied: &[Identity],
+) -> Result<Vec<Fragment>, Error> {
+    check_ends(run)?;
+    if occupied.len() != run.ends.len() {
+        return Err(Error::InvalidPlacement(run.owner));
+    }
+    let chain = doc.story_hosts(run.owner, run.docket)?;
+    let mut pages = chain.iter().map(|&(_, page)| page).peekable();
+    if let Some(first) = run.start
+        && pages.peek() != Some(&first)
+    {
+        return Err(Error::InvalidPlacement(first));
+    }
+    let mut last = None;
+    for &page in occupied {
+        if last == Some(page) || !pages.any(|p| p == page) {
+            return Err(Error::InvalidPlacement(page));
+        }
+        last = Some(page);
+    }
+    Ok(fragments(run, occupied))
 }

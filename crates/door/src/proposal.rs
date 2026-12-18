@@ -298,6 +298,11 @@ fn rebind(
         | Change::SetAuthor(_)
         | Change::SetLanguage(_)
         | Change::MakeFormat(_)) => c,
+        Change::SetParagraph(id, text) => Change::SetParagraph(bind(id)?, text),
+        Change::AttachFrame(owner, at, mut frame) => {
+            frame.page = bind(frame.page)?;
+            Change::AttachFrame(bind(owner)?, at, frame)
+        }
         Change::AddPage(d, p, s) => Change::AddPage(bind(d)?, p, s),
         Change::SetPageRole(id, mut role) => {
             use verity_document::PageRole;

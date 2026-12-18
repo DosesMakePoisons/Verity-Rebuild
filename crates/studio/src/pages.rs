@@ -2,11 +2,14 @@
 pub mod commands;
 use std::collections::BTreeSet;
 pub mod dockets;
+pub mod roles;
 use verity_document::{DocketFacts, Document, Identity, Refusal};
 
 /// A page keeps its identity when its position or printed number changes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Page {
+pub struct Page<'a> {
+    /// Protection at capture time, including purpose and any assigned story.
+    pub role: &'a verity_document::PageRole,
     /// Persistent page identity.
     pub id: Identity,
     /// Position within this docket when the view was built.
@@ -40,9 +43,9 @@ pub enum Row<'a> {
         /// Project position of the owning docket.
         position: usize,
         /// First page in reading order.
-        first: Page,
+        first: Page<'a>,
         /// Partner on a paired spread.
-        second: Option<Page>,
+        second: Option<Page<'a>>,
     },
 }
 
@@ -91,12 +94,14 @@ pub fn rows_with_defaults<'a>(
             continue;
         }
         let page = |(offset, (id, folio, visible)): (usize, (Identity, u64, bool))| {
+            let facts = document.page_facts(id)?;
             Ok::<_, Refusal>(Page {
+                role: &facts.role,
                 id,
                 position: offset,
                 folio,
                 visible,
-                working: document.page_format(id)?,
+                working: facts.working,
             })
         };
         let mut pages = members.enumerate().peekable();

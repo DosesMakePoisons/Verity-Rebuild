@@ -4,6 +4,7 @@
 
 #![forbid(unsafe_code)]
 
+mod attachment;
 mod change;
 mod counts;
 mod document;

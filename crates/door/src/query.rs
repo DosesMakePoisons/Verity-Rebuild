@@ -8,6 +8,7 @@ use verity_document::{
 
 /// Exactly one owner of the captured document, with or without its inverse lists.
 /// Used by: both project and restricted reads.
+#[derive(Clone)]
 pub(super) enum Pages {
     Walk(Document),
     Indexed(PageLinks),

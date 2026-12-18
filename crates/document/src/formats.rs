@@ -5,7 +5,8 @@
 use crate::{Document, Identity, Own, PageFacts, PageFormat, Refusal, Row, Write};
 
 impl Document {
-    /// Returns the current working definition linked to a page.
+    /// Returns the identity of the linked working format, or `None` for an unlinked page.
+    /// Use `page_definition` for the format properties.
     ///
     /// # Errors
     /// Refuses an absent identity or a thing other than a page.
@@ -26,7 +27,11 @@ impl Document {
             .transpose()
     }
 
-    fn page_facts(&self, id: Identity) -> Result<&PageFacts, Refusal> {
+    /// Borrow page settings for the Pages panel and checked edits.
+    ///
+    /// # Errors
+    /// Refuses missing identities and non-page rows.
+    pub fn page_facts(&self, id: Identity) -> Result<&PageFacts, Refusal> {
         let row = self.row(id).ok_or(Refusal::NoSuchThing(id))?;
         let Own::Page(page) = &row.own else {
             return Err(Refusal::WrongKind(id));
@@ -46,7 +51,7 @@ impl Document {
         Ok((original, definition))
     }
 
-    fn fresh(&self, count: u64) -> Result<Identity, Refusal> {
+    pub(crate) fn fresh(&self, count: u64) -> Result<Identity, Refusal> {
         Identity::new(self.counter.reserve(count)?.value()).ok_or(Refusal::WorkingFault)
     }
 
@@ -212,10 +217,14 @@ fn page_links(pages: Vec<(Identity, PageFacts)>, working: Option<Identity>) -> V
     pages
         .into_iter()
         .filter_map(|(id, before)| {
-            let after = PageFacts {
-                working,
-                ..before.clone()
-            };
+            if before.working == working {
+                return None;
+            }
+            let mut after = before.clone();
+            after.working = working;
+            if let Some(role) = before.role.promotion() {
+                after.role = role;
+            }
             replace(id, &Own::Page(before), Own::Page(after))
         })
         .collect()

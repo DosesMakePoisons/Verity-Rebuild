@@ -1,8 +1,10 @@
-//! Read-only command handling. Parse the whole command before opening a project.
+//! Command handling with explicit confirmation for outside changes. Parse the whole command before opening a project.
 //! Used by: the verity binary and headless callers.
 #![forbid(unsafe_code)]
 
+mod exchange;
 mod output;
+use exchange::Request;
 
 use output::Output;
 use std::{
@@ -18,6 +20,7 @@ enum Command<'a> {
     Help,
     Version,
     Inspect,
+    Exchange(Request<'a>),
     Discover(Option<&'a str>),
     Read(Vec<FormatUsers>, Projection),
 }
@@ -56,6 +59,9 @@ fn execute(run: Run<'_>, output: &mut Output<'_>) -> Result<u8, fmt::Error> {
     let Some(path) = run.path else {
         return output.about(matches!(run.command, Command::Version));
     };
+    if let Command::Exchange(request) = run.command {
+        return output.exchange(exchange::run(path, request));
+    }
     let capture = match Capture::open(path) {
         Ok(capture) => capture,
         Err(error) => {
@@ -79,7 +85,7 @@ fn execute(run: Run<'_>, output: &mut Output<'_>) -> Result<u8, fmt::Error> {
                 Err(reason) => output.refusal(&capture, &reason),
             }
         }
-        Command::Help | Command::Version => Err(fmt::Error),
+        Command::Help | Command::Version | Command::Exchange(_) => Err(fmt::Error),
     }?;
     output.opening(&capture, code)
 }
@@ -114,9 +120,50 @@ fn parse(args: &[OsString]) -> Result<Run<'_>, NotAsked<'_>> {
     } else {
         Projection::Rows
     };
-    let command = match (name, values.as_slice()) {
+    let command = select(name, &values, projection)?;
+    Ok(Run {
+        command,
+        path: values.first().copied().map(Path::new),
+    })
+}
+fn select<'a>(
+    name: &'a str,
+    values: &[&'a OsStr],
+    projection: Projection,
+) -> Result<Command<'a>, NotAsked<'a>> {
+    let command = match (name, values) {
         ("help", []) => Command::Help,
         ("version", []) => Command::Version,
+        ("view-mm", [_, key]) => Command::Exchange(Request::Length(text(key)?)),
+        ("view", [_, key]) => Command::Exchange(Request::View(
+            text(key)?
+                .parse()
+                .map_err(|_| problem("invalid_caption", ""))?,
+        )),
+        ("preview", [_, file, actor]) => {
+            Command::Exchange(Request::Review(Path::new(*file), text(actor)?, None))
+        }
+        ("accept", [_, file, actor, token]) => Command::Exchange(Request::Review(
+            Path::new(*file),
+            text(actor)?,
+            Some(text(token)?),
+        )),
+        ("measure", [_, name, value, actor]) => Command::Exchange(Request::Measure(
+            verity_door::measure::Change {
+                name: text(name)?,
+                value: text(value)?,
+                actor: text(actor)?,
+            },
+            None,
+        )),
+        ("apply-mm", [_, name, value, actor, token]) => Command::Exchange(Request::Measure(
+            verity_door::measure::Change {
+                name: text(name)?,
+                value: text(value)?,
+                actor: text(actor)?,
+            },
+            Some(text(token)?),
+        )),
         ("inspect", [_]) => Command::Inspect,
         ("discover", [_]) => Command::Discover(None),
         ("discover", [_, detail]) => {
@@ -142,10 +189,7 @@ fn parse(args: &[OsString]) -> Result<Run<'_>, NotAsked<'_>> {
         }
         _ => return Err(problem("unknown_command", name)),
     };
-    Ok(Run {
-        command,
-        path: values.first().copied().map(Path::new),
-    })
+    Ok(command)
 }
 
 /// Commands and requests use UTF-8. Paths stay in the platform representation.

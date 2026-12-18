@@ -6,6 +6,7 @@ use super::{
 };
 use verity_document::story::Edit;
 use verity_placement::{Frame, Move, Placed};
+use verity_text_seam::Clearance;
 
 #[test]
 fn page_reads_keep_original_bytes_and_order() -> Check {
@@ -15,6 +16,10 @@ fn page_reads_keep_original_bytes_and_order() -> Check {
     let b = frame(5, 11, 20)?;
     let c = Frame { key: key(6)?, ..a };
     let plan = ok(Plan::new(vec![a, b, c], L))?;
+
+    assert!(plan.same_page(0, 2));
+    assert!(!plan.same_page(0, 1));
+    assert!(!plan.same_page(3, 3));
     let p = ok(plan.place(&draft, &StandIn))?;
     let lines = ok(p.page_lines(a.page).collect::<Result<Vec<_>, _>>())?;
     assert_eq!(

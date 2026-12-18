@@ -294,3 +294,44 @@ fn check_row_orders(mut saved: Snapshot, expected: &[Finding]) {
         saved.rows.rotate_left(1);
     }
 }
+
+#[test]
+fn release_and_delete_replays_the_reservation() -> Result<(), String> {
+    use verity_document::PageRole;
+    let doc = done(
+        &start()?,
+        Change::AddPage(Identity::STARTING_DOCKET, 0, page()?),
+    )?
+    .0;
+    let p = id(3)?;
+    let base = done(
+        &doc,
+        Change::SetPageRole(
+            p,
+            PageRole::Reserved {
+                purpose: Some("Opening".into()),
+                allowed_owner: None,
+            },
+        ),
+    )?
+    .0;
+    let refusal = Refusal::PageProtected(p);
+    assert_eq!(base.apply(Change::DeletePage(p)), Err(refusal));
+    assert_eq!(refusal.thing(), Some(p));
+    assert_eq!(refusal.name(), "page_protected");
+    let Outcome::Done(after, writes, _) = base
+        .apply_group([
+            Change::SetPageRole(p, PageRole::Authored),
+            Change::DeletePage(p),
+        ])
+        .map_err(|e| format!("{e:?}"))?
+    else {
+        return Err("missing deletion".into());
+    };
+    let undo = after
+        .replay(&writes, Direction::Backward)
+        .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(undo, base);
+    assert_eq!(undo.replay(&writes, Direction::Forward), Ok(after));
+    Ok(())
+}

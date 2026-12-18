@@ -31,7 +31,7 @@ fn is_lock_conflict(error: &io::Error) -> bool {
     )
 }
 
-/// Claim an existing file for read and write without waiting. Report a competing writer
+/// Claim an existing file for read and write without waiting. Report a sharing or lock conflict
 /// separately from an open or lock error.
 /// Used by: `Disk::lock`.
 pub(crate) fn open_locked(path: &Path) -> Result<File, RecordError> {
@@ -255,9 +255,9 @@ impl RecoveryFailure {
     }
 }
 
-/// Keep the entire intended append and all failed steps in order. Show the fresh observation
-/// when available and otherwise the last checked state. Visibility alone cannot prove
-/// durability.
+/// Keep the intended record head and byte range, and list failed steps in order.
+/// Show the fresh observation when available and otherwise the last checked state.
+/// Visibility alone cannot prove durability.
 /// Used by: `commit`.
 fn report_uncertain_append(
     recovery: Result<Box<CheckedState>, RecoveryFailure>,

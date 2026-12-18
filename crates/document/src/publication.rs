@@ -63,7 +63,7 @@ pub struct ProvenanceSpan {
     pub end: usize,
     /// Original source fragment.
     pub origin: u64,
-    /// First byte in that fragment.
+    /// First byte in that fragment, stored as a nonnegative signed 64-bit count.
     pub offset: usize,
 }
 /// An ordered story. Paragraphs and frame occurrences each have one owner.
@@ -79,6 +79,8 @@ pub struct Story {
 /// A single styled paragraph.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Paragraph {
+    /// Paragraph breaks and keep preferences.
+    pub rules: crate::story::ParagraphRules,
     /// Authored characters.
     pub text: String,
     /// Composition, alignment, size, leading, three indents and two spaces.
@@ -147,6 +149,7 @@ fn valid_paragraph(p: &Paragraph) -> bool {
     start = 0;
     for part in &p.provenance {
         if part.origin == 0
+            || i64::try_from(part.offset).is_err()
             || part.end <= start
             || !p.text.is_char_boundary(part.end)
             || part
@@ -215,4 +218,55 @@ pub(crate) fn invalid(rows: &[&LiveRow]) -> Vec<Identity> {
         }
     }
     invalid
+}
+
+impl crate::Document {
+    /// Frame occurrences and their page IDs in story order within one docket.
+    /// Consecutive frames on the same page retain their separate identities.
+    ///
+    /// # Errors
+    /// Rejects invalid owners, reversed hosts and pages assigned to another story.
+    pub fn story_hosts(
+        &self,
+        owner: Identity,
+        docket: Identity,
+    ) -> Result<Vec<(Identity, Identity)>, crate::Refusal> {
+        use crate::Refusal;
+        let frames = self.generator_frames(owner)?;
+        let row = self.row(docket).ok_or(Refusal::NoSuchThing(docket))?;
+        if !matches!(row.own, Own::Docket(_)) {
+            return Err(Refusal::WrongKind(docket));
+        }
+        let order: BTreeMap<_, _> = row.order().enumerate().map(|(i, p)| (p, i)).collect();
+        ordered_hosts(self, owner, frames, &order)
+    }
+}
+fn ordered_hosts(
+    doc: &crate::Document,
+    owner: Identity,
+    frames: &[Identity],
+    order: &BTreeMap<Identity, usize>,
+) -> Result<Vec<(Identity, Identity)>, crate::Refusal> {
+    use crate::{PageRole, Refusal};
+    let mut previous = None;
+    let mut hosts = Vec::new();
+    for &id in frames {
+        let Some(Own::Frame(frame)) = doc.row(id).map(|r| &r.own) else {
+            return Err(Refusal::WrongKind(id));
+        };
+        let page = frame.page;
+        let Some(&position) = order.get(&page) else {
+            continue;
+        };
+        if previous.is_some_and(|last| position < last) {
+            return Err(Refusal::PlaceOutOfRange(page));
+        }
+        let role = &doc.page_facts(page)?.role;
+        if *role != PageRole::Authored && role.generator() != Some(owner) {
+            return Err(Refusal::PageProtected(page));
+        }
+        previous = Some(position);
+        hosts.push((id, page));
+    }
+    Ok(hosts)
 }

@@ -236,7 +236,7 @@ impl Progress {
     }
 }
 
-/// Each report field must independently agree with the contiguous replay.
+/// Check the two extents, last joined record and first unapplied position independently.
 #[test]
 fn repeated_group_requires_each_opening_fact() {
     let progress = Progress {

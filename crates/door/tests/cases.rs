@@ -316,5 +316,7 @@ fn read_diagnostics_preserve_the_origin_and_fixed_name() -> Check {
     Ok(())
 }
 
+#[path = "cases/caption.rs"]
+mod caption;
 #[path = "cases/story.rs"]
 mod story;

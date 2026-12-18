@@ -44,7 +44,8 @@ pub enum Refusal {
     ///
     /// Used by: every operation that returns a `Result`, except `Ratio::turn_over` and the
     /// makers `Length::new`, `ChildSteps::new`, `Decimal::new`, `Angle::new` and
-    /// `Skew::new`, which have no such step; and the private working those operations call.
+    /// `Skew::new`, which have no such step; and private helpers that check
+    /// steps proved to be within bounds.
     WorkingFault,
 }
 

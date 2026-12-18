@@ -139,13 +139,17 @@ pub(crate) fn paragraph(p: Paragraph) -> V {
         List(origins),
         List(advances),
     ];
-    if !p.heights.is_empty() {
+    let rules = p.rules.stored();
+    if !p.heights.is_empty() || rules.is_some() {
         fields.push(List(
             p.heights
                 .into_iter()
                 .map(|(at, n)| Group(vec![count(at), Whole(n.into())]))
                 .collect(),
         ));
+    }
+    if let Some(values) = rules {
+        fields.push(ints(values));
     }
     Group(fields)
 }
@@ -173,9 +177,16 @@ pub(crate) fn read_paragraph(value: &V) -> Option<Paragraph> {
     else {
         return None;
     };
-    let heights = match tail {
-        [] => vec![],
-        [List(values)] if !values.is_empty() => read_pairs(values)?,
+    let (heights, rules) = match tail {
+        [] => (vec![], verity_document::story::ParagraphRules::default()),
+        [List(values)] if !values.is_empty() => (
+            read_pairs(values)?,
+            verity_document::story::ParagraphRules::default(),
+        ),
+        [List(values), rules] => (
+            read_pairs(values)?,
+            verity_document::story::ParagraphRules::read(numbers(rules)?)?,
+        ),
         _ => return None,
     };
     let formats = runs
@@ -207,6 +218,7 @@ pub(crate) fn read_paragraph(value: &V) -> Option<Paragraph> {
         .collect::<Option<_>>()?;
     let advances = read_pairs(spacing)?;
     Some(Paragraph {
+        rules,
         text: text.clone(),
         style: numbers(style)?,
         formats,

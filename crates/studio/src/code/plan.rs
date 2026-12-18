@@ -222,24 +222,9 @@ fn check_removals(
     omitted: &[Identity],
     empty: &BTreeSet<Identity>,
 ) -> Result<(), String> {
-    if omitted.is_empty() {
-        return Ok(());
-    }
-    let occupied: BTreeSet<_> = doc
-        .snapshot()
-        .rows
-        .into_iter()
-        .filter_map(|row| {
-            let Own::Frame(frame) = row.own else {
-                return None;
-            };
-            Some(frame.page)
-        })
-        .collect();
     for id in omitted {
-        if occupied.contains(id) {
-            return Err(format!("Page #p{} contains a text frame", id.value()));
-        }
+        doc.check_page_deletion(*id)
+            .map_err(|r| format!("Page #p{}. {}", id.value(), r.sentence()))?;
         if !empty.contains(id) {
             return Err(format!(
                 "Verify that page #p{} has no artwork or incoming references before deleting it",
