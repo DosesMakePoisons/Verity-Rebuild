@@ -144,7 +144,8 @@ fn power(input: &mut Reader<'_>) -> Read<i16> {
 pub(super) fn replacement(text: &str) -> Read<Decimal> {
     let mut input = Reader::new(text);
     let (d, span) = signed(&mut input)?;
-    if span != (0..text.len()) || !input.next.text.is_empty() || text.contains("//") {
+    // The signed token must cover every byte, including any surrounding trivia.
+    if span != (0..text.len()) {
         return Err(input.error("Enter only the number, leaving its unit in place."));
     }
     Ok(d)

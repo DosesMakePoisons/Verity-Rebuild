@@ -63,6 +63,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/src/validation/local.rs | 126 |
 | crates/document/src/validation.rs | 398 |
 | crates/document/src/values.rs | 186 |
+| crates/document/tests/cases/calculation.rs | 147 |
 | crates/document/tests/cases/duplicates.rs | 94 |
 | crates/document/tests/cases/edits.rs | 225 |
 | crates/document/tests/cases/formats.rs | 373 |
@@ -80,7 +81,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases/story.rs | 262 |
 | crates/document/tests/cases/story_batch.rs | 373 |
 | crates/document/tests/cases/story_sequences.rs | 80 |
-| crates/document/tests/cases.rs | 135 |
+| crates/document/tests/cases.rs | 138 |
 | crates/door/Cargo.toml | 21 |
 | crates/door/examples/most_used/choose.rs | 57 |
 | crates/door/examples/most_used/main.rs | 71 |
@@ -323,7 +324,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/stand-in/src/lib.rs | 266 |
 | crates/stand-in/tests/cases.rs | 284 |
 | crates/studio/Cargo.toml | 15 |
-| crates/studio/src/code/bindings/read.rs | 248 |
+| crates/studio/src/code/bindings/read.rs | 249 |
 | crates/studio/src/code/bindings/tokens.rs | 85 |
 | crates/studio/src/code/bindings.rs | 325 |
 | crates/studio/src/code/focus.rs | 80 |
@@ -346,7 +347,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/studio/src/pagination.rs | 156 |
 | crates/studio/src/panel.rs | 99 |
 | crates/studio/tests/cases/allocation.rs | 399 |
-| crates/studio/tests/cases/bindings.rs | 238 |
+| crates/studio/tests/cases/bindings.rs | 283 |
 | crates/studio/tests/cases/code.rs | 378 |
 | crates/studio/tests/cases/dockets.rs | 200 |
 | crates/studio/tests/cases/flow/exit.rs | 225 |
