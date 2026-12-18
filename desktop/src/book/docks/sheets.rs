@@ -1,5 +1,5 @@
 use super::*;
-use pages::Action;
+use pages::{Action, PageTarget};
 pub(super) fn height(b: &Book) -> i64 {
     if b.total() <= 8 {
         return 457;
@@ -13,14 +13,15 @@ pub(super) fn height(b: &Book) -> i64 {
     92 + 114 * rows as i64
 }
 pub(in crate::book) struct SheetDrag {
-    from: usize,
+    from: PageTarget,
     start: Pt,
-    target: Option<(usize, bool)>,
+    target: Option<(PageTarget, bool)>,
 }
 fn buttons(a: Area) -> [(Area, &'static str, Action); 3] {
     let x = a.x + (a.w - 152) / 2;
     let mut i = 0;
-    pages::COMMANDS.map(|(name, cmd)| {
+    Action::BUTTONS.map(|cmd| {
+        let name = cmd.labels().0;
         let (left, w) = [(0, 36), (39, 63), (105, 47)][i];
         i += 1;
         (
@@ -45,9 +46,9 @@ pub(super) fn paint(
         return;
     }
     let a = g.area(v);
-    if let Some((n, after)) = b.docks.sheet.as_ref().and_then(|s| s.target) {
-        let (x, y, w, h) = studio::tile(b.rank(n), source, b.facing, b.total());
-        let left = l + x + if after { w + 2 } else { -4 };
+    if let Some((n, after)) = b.docks.sheet.as_ref().and_then(|s| s.target.as_ref()) {
+        let (x, y, w, h) = studio::tile(n.position, source, b.facing, b.total());
+        let left = l + x + if *after { w + 2 } else { -4 };
         v.rect(
             out,
             [
@@ -62,6 +63,7 @@ pub(super) fn paint(
     v.rect(out, [a.x, a.y + 40, a.x + a.w, a.y + 78], 0xf8fafb);
     for (area, name, cmd) in buttons(a) {
         let color = match cmd {
+            _ if b.check_page(cmd, e.active_frame().is_some()).is_err() => 0xe5e5e5,
             Action::Delete => 0xf8e5df,
             Action::Add => 0xb6efe4,
             _ => 0xe0eaed,
@@ -70,7 +72,7 @@ pub(super) fn paint(
         studio::label(e, (v, out), (name, (area.x + 5, area.y + 17)), (11, true));
     }
 }
-fn hit(b: &Book, v: View, p: Pt) -> Option<(usize, bool)> {
+fn hit(b: &Book, v: View, p: Pt) -> Option<(PageTarget, bool)> {
     let g = b.docks.hit(v, p)?;
     if g.open != Some(Pages) || p.1 < g.area(v).y + 78 {
         return None;
@@ -80,7 +82,7 @@ fn hit(b: &Book, v: View, p: Pt) -> Option<(usize, bool)> {
     let source = g.source(v, height(b));
     let i = (0..b.total()).find(|&n| studio::tile_hit(n, local, source, (b.facing, b.total())))?;
     let (x, _, w, _) = studio::tile(i, source, b.facing, b.total());
-    Some((b.order[i], local.0 >= x + w / 2))
+    Some((b.page_target(i)?, local.0 >= x + w / 2))
 }
 impl App<'_> {
     pub(super) fn sheet_press(&mut self, p: Pt) -> R<bool> {
@@ -143,13 +145,16 @@ impl App<'_> {
     }
     fn sheet_drop(&mut self, d: SheetDrag) -> R<()> {
         let Some(p) = self.pointer else { return Ok(()) };
+        let b = self.book.as_ref().ok_or("Open a publication")?;
+        let from = b.resolve_page(&d.from)?;
         if d.start.0.abs_diff(p.0).max(d.start.1.abs_diff(p.1)) < 5 {
-            return self.visit(d.from);
+            return self.visit(from);
         }
         if let Some((to, after)) = d.target
             && to != d.from
         {
-            self.execute(Do::Page(Action::Move(d.from, to, after)))?;
+            let to = b.resolve_page(&to)?;
+            self.execute(Do::Page(Action::Move(from, to, after)))?;
         }
         Ok(())
     }

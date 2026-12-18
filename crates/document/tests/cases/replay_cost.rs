@@ -16,6 +16,7 @@ fn with_pages(count: usize) -> Result<Document, String> {
         saved.rows.push(Row {
             id: identity,
             own: Own::Page(PageFacts {
+                role: verity_document::PageRole::Authored,
                 size,
                 working: None,
             }),

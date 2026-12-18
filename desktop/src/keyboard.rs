@@ -1,5 +1,6 @@
 //! Keyboard dispatch and committed text for the Windows shell.
 use super::*;
+use verity_studio::pages::commands::Step;
 use winit::event::Ime;
 
 impl App<'_> {
@@ -60,14 +61,16 @@ impl App<'_> {
         }
         let previous = self.editor.slot_index();
         if let Some(n) = self.bar.proof {
+            use Step::{Next, Previous};
             self.bar.proof = match (&self.book, key.as_ref()) {
-                (Some(b), K::Named(N::ArrowLeft | N::PageUp)) => Some(b.step_from(n, false)),
-                (Some(b), K::Named(N::ArrowRight | N::PageDown)) => Some(b.step_from(n, true)),
+                (Some(b), K::Named(N::ArrowLeft | N::PageUp)) => Some(b.step_from(n, Previous)),
+                (Some(b), K::Named(N::ArrowRight | N::PageDown)) => Some(b.step_from(n, Next)),
                 _ => proof_key(n, key),
             };
             return Ok(());
         }
-        if !matches!(key.as_ref(), K::Character("s"|"S"|"o"|"O") if self.mods.control_key())
+        if !self.palette_open()
+            && !matches!(key.as_ref(), K::Character("s"|"S"|"o"|"O") if self.mods.control_key())
             && !matches!(
                 key,
                 K::Named(N::PageUp | N::PageDown | N::Control | N::Alt | N::Shift)
@@ -95,8 +98,8 @@ impl App<'_> {
         if let Some(book) = self.book.as_ref() {
             let selected = book.selected().is_some();
             match key.as_ref() {
-                K::Named(N::PageUp) => return self.visit(book.step_page(false)),
-                K::Named(N::PageDown) => return self.visit(book.step_page(true)),
+                K::Named(N::PageUp) => return self.navigate(Step::Previous),
+                K::Named(N::PageDown) => return self.navigate(Step::Next),
                 K::Named(N::Escape) => self.set_mode(Mode::Text),
                 K::Character("z" | "Z" | "y" | "Y") if self.mods.control_key() => (),
                 _ if selected => return Ok(()),

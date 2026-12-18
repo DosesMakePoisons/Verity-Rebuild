@@ -2,6 +2,12 @@
 //!
 //! Used by: cargo test.
 
+#[path = "../src/fixtures.rs"]
+pub mod fixtures;
+use verity_document::{
+    Alignment, BaseStyle, Change, DocketFacts, DocketPagination, Document, Facing, Formats,
+    Outcome, PageSize, ProjectFacts, ProjectStart, Slant, Write,
+};
 use verity_document::{Broken, Finding, Identity, IdentityCounter, Refusal};
 
 const LAST: u64 = 9_007_199_254_740_991;

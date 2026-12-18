@@ -135,3 +135,83 @@ fn menu_rejects_replaced_page_with_same_artwork() -> R<()> {
     assert_eq!(art_angle(&a), 0);
     Ok(())
 }
+
+#[test]
+fn pages_search_refuses_changed_browse_and_reading_order() -> R<()> {
+    let cap = capture()?;
+    let mut a = issue(&cap)?;
+    let before = bytes(&mut a)?;
+    shortcut(&mut a, "k")?;
+    type_in(&mut a, "delete page")?;
+    a.book.as_mut().unwrap().browse = Some(4);
+    assert_eq!(
+        key(&mut a, N::Enter).unwrap_err(),
+        "Search target changed. Reopen search."
+    );
+    a.book.as_mut().unwrap().browse = None;
+    assert!(bytes(&mut a)? == before);
+    shortcut(&mut a, "k")?;
+    type_in(&mut a, "page 1   /")?;
+    a.book.as_mut().unwrap().order.swap(0, 1);
+    assert_eq!(
+        key(&mut a, N::Enter).unwrap_err(),
+        "Search target changed. Reopen search."
+    );
+    assert_eq!(a.book.as_ref().unwrap().page, 2);
+    Ok(())
+}
+
+#[test]
+fn pages_drag_refuses_a_replaced_destination() -> R<()> {
+    let cap = capture()?;
+    let mut a = issue(&cap)?;
+    a.execute(workspace::Do::Spreads)?;
+    move_pointer(&mut a, (178, 230))?;
+    hold(&mut a, true)?;
+    move_pointer(&mut a, (193, 345))?;
+    a.book.as_mut().unwrap().doc.pages[4].id = uid();
+    assert_eq!(
+        hold(&mut a, false).unwrap_err(),
+        "Reading order changed. Choose the target again."
+    );
+    assert_eq!(a.book.as_ref().unwrap().order, (0..8).collect::<Vec<_>>());
+    Ok(())
+}
+
+#[test]
+fn pages_search_keyboard_and_toolbar_step_by_spread() -> R<()> {
+    use verity_studio::pages::commands::Step;
+    let cap = capture()?;
+    let mut a = issue(&cap)?;
+    a.execute(workspace::Do::Spreads)?;
+    a.visit(2)?;
+    shortcut(&mut a, "k")?;
+    type_in(&mut a, "next page")?;
+    key(&mut a, N::Enter)?;
+    assert_eq!(a.book.as_ref().unwrap().page, 3);
+    key(&mut a, N::PageUp)?;
+    assert_eq!(a.book.as_ref().unwrap().page, 1);
+    a.execute(workspace::Do::Step(Step::Next))?;
+    assert_eq!(a.book.as_ref().unwrap().page, 3);
+    Ok(())
+}
+
+#[test]
+fn pages_last_page_refusal_matches_search_and_dock() -> R<()> {
+    let cap = capture()?;
+    let mut a = issue(&cap)?;
+    for i in 0..7 {
+        a.visit(i)?;
+        a.page_action(pages::Action::Delete)?;
+    }
+    let before = bytes(&mut a)?;
+    shortcut(&mut a, "k")?;
+    type_in(&mut a, "delete page")?;
+    assert_eq!(key(&mut a, N::Enter).unwrap_err(), "Keep at least one page");
+    assert_eq!(
+        dock_drag(&mut a, (192, 56), (192, 56)).unwrap_err(),
+        "Keep at least one page"
+    );
+    assert!(bytes(&mut a)? == before);
+    Ok(())
+}

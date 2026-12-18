@@ -3,8 +3,7 @@
 use crate::journal::Issue;
 use crate::{DocumentFields, FieldGroup, FieldValue, InTheWay, RecordError, RecordRefusal};
 use verity_document::{
-    BaseStyle, DocketFacts, Document, Facing, Identity, Own, PageFacts, PageFormat, PageSize,
-    ProjectFacts, Row, Snapshot,
+    BaseStyle, DocketFacts, Document, Identity, Own, PageFormat, ProjectFacts, Row, Snapshot,
 };
 mod kind;
 use kind::ListSlot;
@@ -231,25 +230,15 @@ impl InputRow<'_> {
             (ThingKind::Project, fields) => Own::Project(project_facts(fields)?),
             (ThingKind::Docket, [name, facing, first, ..]) => Own::Docket(DocketFacts {
                 name: name.text()?.to_owned(),
-                facing: match facing.whole()? {
-                    1 => Facing::Single,
-                    2 => Facing::FirstRight,
-                    3 => Facing::FirstLeft,
-                    _ => return None,
-                },
-                first_number: u32::try_from(first.whole()?).ok()?,
+                pagination: values::pagination(facing, first)?,
             }),
             (ThingKind::Style, [name, _, values, ..]) => Own::Style(BaseStyle {
                 name: name.text()?.to_owned(),
                 formats: formats(values)?,
             }),
-            (ThingKind::Page, [width, height, _, working, ..]) => Own::Page(PageFacts {
-                size: PageSize {
-                    width: length(width)?,
-                    height: length(height)?,
-                },
-                working: optional_id(working)?,
-            }),
+            (ThingKind::Page, [width, height, _, working, ..]) => {
+                Own::Page(values::page(width, height, working)?)
+            }
             (ThingKind::Asset, [hash, label, ..]) => Own::Asset {
                 fingerprint: hash.bytes()?.try_into().ok()?,
                 label: label.text()?.to_owned(),

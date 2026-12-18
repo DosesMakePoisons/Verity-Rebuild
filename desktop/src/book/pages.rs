@@ -20,6 +20,21 @@ impl Sequence {
     pub(super) fn enabled(&self, b: &Book, n: usize) -> bool {
         self.pages.contains(&n) || b.doc.pages[n].auto.is_some() && !self.removed.contains(&n)
     }
+    pub(super) fn move_manual(&mut self, slot: usize, target: usize, after: bool) -> R<()> {
+        let prior = self
+            .pages
+            .iter()
+            .position(|&n| n == slot)
+            .ok_or("Missing moved page")?;
+        self.pages.remove(prior);
+        let at = self
+            .pages
+            .iter()
+            .position(|&n| n == target)
+            .ok_or("Missing move target")?;
+        self.pages.insert(at + usize::from(after), slot);
+        Ok(())
+    }
     fn remove(&mut self, n: usize) {
         self.pages.retain(|p| *p != n);
         self.removed.push(n);
@@ -44,31 +59,83 @@ pub(super) fn initial(doc: &Issue) -> R<Vec<usize>> {
     validate(doc, &doc.pages[0])?;
     Ok(doc.pages[0].sequence.clone().unwrap_or_default().pages)
 }
-#[derive(Clone, Copy)]
-pub(super) enum Action {
-    Add,
-    Duplicate,
-    Delete,
-    Move(usize, usize, bool),
+pub(super) use verity_studio::pages::commands::Edit as Action;
+pub(super) type PageTarget = verity_studio::pages::commands::Target<String>;
+
+impl Book<'_> {
+    pub(super) fn page_target(&self, position: usize) -> Option<PageTarget> {
+        let page = self.doc.pages.get(*self.order.get(position)?)?;
+        Some(PageTarget {
+            id: page.id.clone(),
+            position,
+        })
+    }
+    pub(super) fn resolve_page(&self, target: &PageTarget) -> R<usize> {
+        let position = target.resolve(|i| self.page_target(i).map(|p| p.id))?;
+        Ok(self.order[position])
+    }
+    fn capture_edit(&self, cmd: Action) -> R<Vec<(usize, PageTarget)>> {
+        let moved = match cmd {
+            Action::Move(from, to, _) if from == to => {
+                return Err("Choose two different pages".into());
+            }
+            Action::Move(from, to, _) => Some([from, to]),
+            _ => None,
+        };
+        std::iter::once(self.visible_page())
+            .chain(moved.into_iter().flatten())
+            .map(|slot| {
+                let position = self
+                    .order
+                    .iter()
+                    .position(|&n| n == slot)
+                    .ok_or("Contents has changed")?;
+                Ok((
+                    slot,
+                    self.page_target(position).ok_or("Contents has changed")?,
+                ))
+            })
+            .collect()
+    }
+    pub(super) fn check_page(&self, cmd: Action, active_frame: bool) -> R<()> {
+        let n = self.visible_page();
+        let deleting = matches!(cmd, Action::Delete);
+        cmd.check(
+            self.gesture.is_some() || self.transform.drag.is_some() || active_frame,
+            deleting && self.doc.pages[n].defines(),
+            !deleting
+                || self.doc.pages[0]
+                    .sequence
+                    .as_ref()
+                    .is_none_or(|seq| seq.pages.iter().any(|&i| i != n)),
+        )?;
+        Ok(())
+    }
 }
-pub(super) const COMMANDS: [(&str, Action); 3] = [
-    ("Add", Action::Add),
-    ("Duplicate", Action::Duplicate),
-    ("Delete", Action::Delete),
-];
 impl App<'_> {
     pub(super) fn page_action(&mut self, cmd: Action) -> R<()> {
         let b = self.book.as_mut().ok_or("Open a publication")?;
-        if b.gesture.is_some() || b.transform.drag.is_some() || self.editor.active_frame().is_some()
-        {
-            return Err("Finish the drag first".into());
-        }
-        b.publish(&self.editor)?;
+        // Publishing pending text can replace or reorder overflow pages.
+        let targets = b.capture_edit(cmd)?;
+        b.check_page(cmd, self.editor.active_frame().is_some())?;
         let n = b.visible_page();
+        b.publish(&self.editor)?;
+        if b.visible_page() != n
+            || targets
+                .iter()
+                .any(|(slot, target)| b.resolve_page(target).ok() != Some(*slot))
+        {
+            return Err("Reading order changed. Choose the target again.".into());
+        }
         let rank = b.rank(n);
         let mut seq = b.sequence();
         let next = change(b, &self.editor, &mut seq, cmd)?;
-        b.doc.pages[0].sequence = Some(seq);
+        if matches!(cmd, Action::Move(..)) && seq == b.sequence() {
+            return Ok(());
+        }
+        if !b.commit_move(cmd, &seq)? {
+            b.doc.pages[0].sequence = Some(seq);
+        }
         b.reset_order()?;
         let focus = if b.order.contains(&next) {
             next
@@ -76,6 +143,9 @@ impl App<'_> {
             b.order[rank.min(b.total() - 1)]
         };
         b.publish(&self.editor)?;
+        if matches!(cmd, Action::Add | Action::Duplicate) {
+            b.art.group_growth(b.live.growth(next, n)?)?;
+        }
         self.visit(focus)?;
         self.enter_select();
         self.bar.report = self.book.as_ref().unwrap().page_feedback(cmd, n);
@@ -112,7 +182,7 @@ impl<'a> Book<'a> {
             editor.snapshot(t)?;
             editors.push(Some(editor));
         }
-        self.live.grow(self.cap, page + 1)?;
+        self.live.grow(n, page)?;
         self.inline.extend(draft.links);
         let mut base = draft.page.clone();
         base.shared.clear();
@@ -244,14 +314,14 @@ fn change<'a>(b: &mut Book<'a>, e: &Editor<'a>, seq: &mut Sequence, cmd: Action)
             page
         }
         Action::Delete => {
-            if b.doc.pages[n].defines() {
-                return Err("Unlink library sources before deleting this page".into());
-            }
             seq.remove(n);
-            if seq.pages.is_empty() {
-                return Err("Keep at least one page".into());
-            }
             usize::MAX
+        }
+        Action::Move(from, target, after)
+            if seq.pages.contains(&from) && seq.pages.contains(&target) =>
+        {
+            seq.move_manual(from, target, after)?;
+            from
         }
         Action::Move(from, target, after) => {
             seq.pages.retain(|p| *p != from);

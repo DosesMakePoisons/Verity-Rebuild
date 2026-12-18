@@ -1,6 +1,7 @@
 //! Shared geometry for the native studio and the saved screen proof.
 use super::*;
 use transform::context::Choice;
+use verity_studio::pages::commands::Step;
 mod search;
 pub(super) use search::Palette;
 const NIGHT: u32 = 0x172e35;
@@ -51,6 +52,7 @@ pub(super) enum Do {
     Preview,
     ProofPage(usize),
     Visit(usize),
+    Step(Step),
     Artwork(bool),
     Deselect,
     Tool(Tool),
@@ -173,10 +175,10 @@ fn commands(b: &Book, width: i64) -> Vec<Item> {
 fn footer(b: &Book, e: &Editor) -> Vec<Item> {
     let mut list = vec![];
     for (i, name) in ["<", "", ">"].iter().enumerate() {
-        let page = match i {
-            0 => b.step_page(false),
-            2 => b.step_page(true),
-            _ => b.visible_page(),
+        let action = match i {
+            0 => Do::Step(Step::Previous),
+            2 => Do::Step(Step::Next),
+            _ => Do::Visit(b.visible_page()),
         };
         let (x, w, text) = match i {
             0 => (10, 30, name.to_string()),
@@ -187,7 +189,7 @@ fn footer(b: &Book, e: &Editor) -> Vec<Item> {
             x,
             w,
             text,
-            action: Do::Visit(page),
+            action,
             on: i != 1,
         });
     }
@@ -467,6 +469,7 @@ impl App<'_> {
             Do::Artwork(redo) => b.object_history(&mut self.editor, redo)?,
             Do::Deselect => self.set_mode(Mode::Text),
             Do::Visit(i) => self.visit(i)?,
+            Do::Step(step) => self.navigate(step)?,
             Do::ProofPage(n) => self.bar.proof = Some(n),
             Do::Preview => self.bar.proof = self.bar.proof.is_none().then_some(b.visible_page()),
             Do::Tool(t) => self.tool(t)?,
@@ -484,8 +487,14 @@ impl App<'_> {
 fn proof_row(b: &Book, n: usize) -> Vec<Item> {
     [
         ("Back to edit", Do::Preview),
-        ("Previous", Do::ProofPage(b.step_from(n, false))),
-        ("Next", Do::ProofPage(b.step_from(n, true))),
+        (
+            Step::Previous.labels().0,
+            Do::ProofPage(b.step_from(n, Step::Previous)),
+        ),
+        (
+            Step::Next.labels().0,
+            Do::ProofPage(b.step_from(n, Step::Next)),
+        ),
     ]
     .into_iter()
     .enumerate()
@@ -746,8 +755,8 @@ fn quick(b: &Book, width: i64) -> Vec<(i64, Item)> {
             ("Select", Do::Pick(transform::Pick::Select)),
             ("Box select", Do::Pick(transform::Pick::Box)),
             ("Rotate", Do::Pick(transform::Pick::Rotate)),
-            ("Previous", Do::Visit(b.step_page(false))),
-            ("Next", Do::Visit(b.step_page(true))),
+            (Step::Previous.labels().0, Do::Step(Step::Previous)),
+            (Step::Next.labels().0, Do::Step(Step::Next)),
             ("Spreads", Do::Spreads),
             ("Zoom in", Do::Tool(Tool::Zoom(1))),
             ("Zoom out", Do::Tool(Tool::Zoom(-1))),

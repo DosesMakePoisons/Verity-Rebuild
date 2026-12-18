@@ -33,6 +33,7 @@ fn typed_page(id: u64, width: i64, height: i64, working: u64) -> Row {
     typed_row(
         id,
         Own::Page(PageFacts {
+            role: verity_document::PageRole::Authored,
             size: PageSize {
                 width: units(width),
                 height: units(height),
@@ -48,8 +49,7 @@ fn typed_docket(id: u64, name: &str, page_setup: (Facing, u32), pages: &[u64]) -
         id,
         Own::Docket(DocketFacts {
             name: name.into(),
-            facing,
-            first_number,
+            pagination: verity_document::DocketPagination::legacy(facing, first_number),
         }),
         pages,
     )

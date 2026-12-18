@@ -95,9 +95,7 @@ impl Own {
             Self::Project(facts) => project_problems(facts),
             Self::Docket(facts) => docket_problems(facts),
             Self::Style(style) => style_problems(style),
-            Self::Page(page) if page.size.width.count() <= 0 || page.size.height.count() <= 0 => {
-                vec![ValueProblem::SizeNotPositive]
-            }
+            Self::Page(page) => page_problems(page),
             Self::Asset { label, .. } if !label.is_empty() => name_problems(label, "label"),
             Self::Format { definition, .. } if definition.border_width.count() < 0 => {
                 vec![ValueProblem::FormatOutOfRange]
@@ -105,7 +103,6 @@ impl Own {
             Self::Frame(_)
             | Self::Paragraph(_)
             | Self::Story(_)
-            | Self::Page(_)
             | Self::Asset { .. }
             | Self::Original { .. }
             | Self::Format { .. } => Vec::new(),
@@ -122,9 +119,26 @@ fn project_problems(facts: &ProjectFacts) -> Vec<ValueProblem> {
     errors
 }
 
+fn page_problems(page: &crate::PageFacts) -> Vec<ValueProblem> {
+    let mut errors = Vec::new();
+    if page.size.width.count() <= 0 || page.size.height.count() <= 0 {
+        errors.push(ValueProblem::SizeNotPositive);
+    }
+    if let crate::PageRole::Reserved {
+        purpose: Some(label),
+        ..
+    } = &page.role
+    {
+        errors.extend(name_problems(label, "purpose"));
+    }
+    errors
+}
+
 fn docket_problems(facts: &DocketFacts) -> Vec<ValueProblem> {
     let mut errors = name_problems(&facts.name, "name");
-    if !(1..=999_999).contains(&facts.first_number) {
+    if let crate::Numbering::Start(n) = facts.pagination.numbering
+        && !(1..=999_999).contains(&n)
+    {
         errors.push(ValueProblem::LimitPassed("first_page_number"));
     }
     errors

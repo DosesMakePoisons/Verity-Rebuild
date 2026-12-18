@@ -28,6 +28,8 @@ pub enum Change {
     /// Give a live docket a unique name.
     /// Used by: `Document::apply`.
     RenameDocket(Identity, String),
+    /// Replace the checked docket policy in one reversible edit.
+    SetPagination(Identity, crate::DocketPagination),
     /// Reorder the project's peer dockets.
     /// Used by: `Document::apply`.
     MoveDocket(Identity, usize),
@@ -37,6 +39,9 @@ pub enum Change {
     /// Insert a new empty page in a docket.
     /// Used by: `Document::apply`.
     AddPage(Identity, usize, PageSize),
+    /// Explicitly change protection or generator assignment on one page.
+    /// Used by: pagination edits and grouped replay.
+    SetPageRole(Identity, crate::PageRole),
     /// Move a page within its owning docket.
     /// Used by: `Document::apply`.
     MovePage(Identity, usize),
@@ -122,10 +127,12 @@ impl Document {
                 self.docket(docket)?,
                 place,
                 Own::Page(PageFacts {
+                    role: crate::PageRole::Authored,
                     size,
                     working: None,
                 }),
             )?,
+            Change::SetPageRole(id, role) => self.set_page_role(id, role)?,
             Change::AddAsset(fingerprint, label) => self.add_asset(fingerprint, label)?,
             Change::MakeFormat(definition) => self.make_format(definition)?,
             Change::ImportFormat(asset, definition) => self.import_format(asset, definition)?,
@@ -136,6 +143,7 @@ impl Document {
                 reads.push(id);
                 self.vary_format(id, pages, definition)?
             }
+            Change::SetPagination(id, policy) => self.set_pagination(id, policy)?,
             Change::RenameDocket(id, new) => self.rename(id, new)?,
             Change::MoveDocket(id, place) => {
                 self.docket(id)?;
@@ -188,6 +196,28 @@ impl Document {
 
     fn project(&self) -> Result<&LiveRow, Refusal> {
         self.row(Identity::PROJECT).ok_or(Refusal::WorkingFault)
+    }
+
+    /// Evaluate ordered commands privately and retain a single reversible group.
+    /// A net no-op spends no provisional identities.
+    ///
+    /// # Errors
+    /// The first refusal discards the full trial.
+    /// Used by: headless Studio pagination.
+    pub fn apply_group(
+        &self,
+        changes: impl IntoIterator<Item = Change>,
+    ) -> Result<Outcome, Refusal> {
+        group(self, changes)
+    }
+
+    /// Count members without scanning the docket's pages.
+    ///
+    /// # Errors
+    /// Refuses missing identities and non-docket rows.
+    /// Used by: Studio pagination invalidation.
+    pub fn page_count(&self, id: Identity) -> Result<usize, Refusal> {
+        Ok(self.docket(id)?.members.len())
     }
 
     fn docket(&self, id: Identity) -> Result<&LiveRow, Refusal> {
@@ -270,6 +300,7 @@ impl Document {
         }
         if let Own::Docket(docket) = &own {
             self.free_name(&docket.name, None)?;
+            docket.pagination.check_links(self)?;
         }
         let id = Identity::new(reserved.value()).ok_or(Refusal::WorkingFault)?;
         Ok(vec![
@@ -332,4 +363,22 @@ fn move_in(owner: &LiveRow, id: Identity, old: usize, new: usize) -> Result<Vec<
             new: vec![id],
         },
     ])
+}
+
+fn group(base: &Document, changes: impl IntoIterator<Item = Change>) -> Result<Outcome, Refusal> {
+    let mut trial = base.clone();
+    let mut writes = Vec::new();
+    let mut reads = Vec::new();
+    for change in changes {
+        let Outcome::Done(next, edits, dependencies) = trial.apply(change)? else {
+            continue;
+        };
+        trial = next;
+        writes.extend(edits);
+        reads.extend(dependencies);
+    }
+    if base.rows == trial.rows {
+        return Ok(Outcome::NothingToDo);
+    }
+    Ok(Outcome::Done(trial, writes, reads))
 }

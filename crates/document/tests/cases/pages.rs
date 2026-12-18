@@ -1,10 +1,10 @@
 //! Document 1, 2, 8, 38 and 39 through the public foundation interface.
 
 use super::finding;
+pub(super) use super::fixtures::{done, fixture, length, page, start};
 use verity_document::{
-    Alignment, BaseStyle, Broken, Change, Direction, DocketFacts, Document, Facing, Finding,
-    Formats, Identity, Outcome, Own, PageSize, ProjectFacts, ProjectStart, Refusal, ReplayError,
-    Row, Slant, Snapshot, Write,
+    Broken, Change, Direction, DocketFacts, Document, Facing, Finding, Identity, Outcome, Own,
+    PageSize, Refusal, ReplayError, Row, Snapshot, Write,
 };
 use verity_numbers::length::Length;
 
@@ -12,72 +12,11 @@ pub(super) fn id(value: u64) -> Result<Identity, String> {
     Identity::new(value).ok_or_else(|| format!("invalid fixture identity {value}"))
 }
 
-pub(super) fn length(value: i64) -> Result<Length, String> {
-    Length::new(value).map_err(|error| format!("{error:?}"))
-}
-
 pub(super) fn docket(name: &str) -> DocketFacts {
     DocketFacts {
         name: name.into(),
-        facing: Facing::FirstLeft,
-        first_number: 17,
+        pagination: verity_document::DocketPagination::legacy(Facing::FirstLeft, 17),
     }
-}
-
-pub(super) fn fixture() -> Result<ProjectStart, String> {
-    Ok(ProjectStart {
-        project: ProjectFacts {
-            title: "Rig notes".into(),
-            author: "Ada".into(),
-            language: "en".into(),
-        },
-        docket: DocketFacts {
-            name: "Main".into(),
-            facing: Facing::Single,
-            first_number: 1,
-        },
-        style: BaseStyle {
-            name: "Base".into(),
-            formats: Formats {
-                family: "Text Serif".into(),
-                size: length(508_000)?,
-                weight: 400,
-                slant: Slant::Upright,
-                language: "en".into(),
-                alignment: Alignment::Start,
-                leading: length(609_600)?,
-                start_indent: length(0)?,
-                end_indent: length(0)?,
-                first_indent: length(-7)?,
-                space_before: length(3)?,
-                space_after: length(4)?,
-                hyphenation: true,
-            },
-        },
-    })
-}
-
-pub(super) fn done(document: &Document, change: Change) -> Result<(Document, Vec<Write>), String> {
-    match document
-        .apply(change)
-        .map_err(|error| format!("{error:?}"))?
-    {
-        Outcome::Done(next, writes, reads) if reads.is_empty() => Ok((next, writes)),
-        outcome @ (Outcome::NothingToDo | Outcome::Done(..)) => Err(format!(
-            "expected successful edit with no dependencies: {outcome:?}"
-        )),
-    }
-}
-
-pub(super) fn start() -> Result<Document, String> {
-    Document::new(fixture()?).map_err(|error| format!("{error:?}"))
-}
-
-pub(super) fn page() -> Result<PageSize, String> {
-    Ok(PageSize {
-        width: length(30_240_000)?,
-        height: length(42_768_000)?,
-    })
 }
 
 #[test]
@@ -203,7 +142,7 @@ fn creation_checks_explicit_inputs_and_keeps_all_base_formats() -> Result<(), St
         Document::new(invalid.clone()),
         Err(Refusal::FormatOutOfRange(None))
     );
-    invalid.docket.first_number = 0;
+    invalid.docket.pagination.numbering = verity_document::Numbering::Start(0);
     assert_eq!(
         Document::new(invalid),
         Err(Refusal::LimitPassed("first_page_number"))

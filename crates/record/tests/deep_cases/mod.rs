@@ -328,7 +328,7 @@ fn all_actor_kinds_and_nondefault_formats_reopen() -> Result<(), String> {
             inputs.style.formats.slant = Slant::Slanted;
             inputs.style.formats.alignment =
                 [Alignment::End, Alignment::Centre, Alignment::Justified][i % 3];
-            inputs.docket.facing = [Facing::FirstRight, Facing::FirstLeft][i % 2];
+            inputs.docket.pagination.facing = [Facing::FirstRight, Facing::FirstLeft][i % 2];
             create_new(&path, [17; 32], kind, "名", Some(0), inputs.clone()).expect("create");
             let view = open_file(&path).expect("reopen");
             let rows = view.document.snapshot().rows;

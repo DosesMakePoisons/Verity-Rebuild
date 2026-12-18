@@ -131,7 +131,12 @@ const ALL: &[Entry] = &[
     entry("code", "Code block", Do::Insert(Code), Some(CtrlAlt('C'))),
     TEXT,
     IMAGE,
-    entry("page", "Add page", Do::Page(pages::Action::Add), None),
+    entry(
+        "page",
+        pages::Action::<usize>::Add.labels().1,
+        Do::Page(pages::Action::Add),
+        None,
+    ),
     entry(
         "fields",
         "Page numbers and contents",

@@ -23,6 +23,7 @@ fn linked_page() -> Result<Document, String> {
 
 fn page_using(format: Option<u64>) -> Result<Own, String> {
     Ok(Own::Page(PageFacts {
+        role: verity_document::PageRole::Authored,
         size: page()?,
         working: format.map(id).transpose()?,
     }))
@@ -203,6 +204,7 @@ fn a_recreated_page_requires_a_live_format_even_when_ownership_is_unchanged() ->
     let old = d.row(id(3)?).ok_or("page")?.to_row();
     let new = Row {
         own: Own::Page(PageFacts {
+            role: verity_document::PageRole::Authored,
             size: page()?,
             working: Some(id(99)?),
         }),

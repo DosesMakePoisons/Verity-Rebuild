@@ -25,6 +25,7 @@ impl Document {
     /// entries. The created document spends identities zero through two.
     /// Used by: project creation callers and the Document cases.
     pub fn new(start: ProjectStart) -> Result<Self, Refusal> {
+        let policy = start.docket.pagination;
         let rows = [
             Row {
                 id: Identity::PROJECT,
@@ -53,11 +54,13 @@ impl Document {
         if let Some(problem) = problems.into_iter().min_by_key(|error| error.priority()) {
             return Err(problem);
         }
-        Ok(Self {
+        let doc = Self {
             rows: stored,
             counter: IdentityCounter::START,
             index,
-        })
+        };
+        policy.check_links(&doc)?;
+        Ok(doc)
     }
 
     /// Returns the spent identity ceiling and all saved rows in identity order.

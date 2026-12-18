@@ -6,3 +6,10 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+verity-numbers = { path = "../numbers", version = "=0.0.0" }
+verity-document = { path = "../document", version = "=0.0.0" }
+
+[dev-dependencies]
+verity-document = { path = "../document", version = "=0.0.0", features = ["test-fixtures"] }

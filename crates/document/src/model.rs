@@ -6,17 +6,17 @@ use crate::Identity;
 use verity_numbers::length::Length;
 
 /// How the first page sits in its docket.
-/// Used by: `DocketFacts::facing`.
+/// Used by: `DocketPagination::facing`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Facing {
     /// Pages appear singly.
-    /// Used by: `DocketFacts::facing`.
+    /// Used by: `DocketPagination::facing`.
     Single,
     /// Facing pages begin on the right.
-    /// Used by: `DocketFacts::facing`.
+    /// Used by: `DocketPagination::facing`.
     FirstRight,
     /// Facing pages begin on the left.
-    /// Used by: `DocketFacts::facing`.
+    /// Used by: `DocketPagination::facing`.
     FirstLeft,
 }
 
@@ -117,12 +117,9 @@ pub struct DocketFacts {
     /// Unique name in this project.
     /// Used by: docket creation and the Record snapshot interface.
     pub name: String,
-    /// Facing of pages.
-    /// Used by: docket creation and the Record snapshot interface.
-    pub facing: Facing,
-    /// Number printed on its first page.
-    /// Used by: docket creation and the Record snapshot interface.
-    pub first_number: u32,
+    /// Author's numbering, placement and continuation policy.
+    /// Used by: Studio controls, Docket Code and Record.
+    pub pagination: crate::DocketPagination,
 }
 
 /// The base style supplied by the caller.
@@ -164,10 +161,45 @@ pub struct PageSize {
     pub height: Length,
 }
 
+/// Authority over automatic page removal, independent of docket membership.
+/// Used by: page edits, structural validation and Record.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PageRole {
+    /// Protected page with no live generator dependency.
+    Authored,
+    /// Generated space managed by a single story.
+    Continuation {
+        /// Story allowed to release the page.
+        owner: Identity,
+    },
+    /// Protected space, optionally available to one generator.
+    Reserved {
+        /// Optional author description.
+        purpose: Option<String>,
+        /// No assignment means automatic placement is forbidden.
+        allowed_owner: Option<Identity>,
+    },
+}
+
+impl PageRole {
+    /// The live story link, including any exclusive reservation assignment.
+    /// Used by: role changes and structural validation.
+    pub(crate) fn generator(&self) -> Option<Identity> {
+        match self {
+            Self::Authored => None,
+            Self::Continuation { owner } => Some(*owner),
+            Self::Reserved { allowed_owner, .. } => *allowed_owner,
+        }
+    }
+}
+
 /// Page geometry and the optional working definition used to publish the page.
 /// Used by: `Own::Page`, `Document::page_format`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PageFacts {
+    /// Page protection and generator assignment.
+    /// Used by: Document role changes and Record.
+    pub role: PageRole,
     /// Physical size owned by the page.
     /// Used by: page creation and page-format queries.
     pub size: PageSize,

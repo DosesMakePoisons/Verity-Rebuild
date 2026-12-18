@@ -326,6 +326,7 @@ impl Book<'_> {
 
         let mut start = 0;
         let mut ranges = BTreeMap::new();
+        let tail = self.doc.stories[*chain.last().ok_or("Missing contents frame")?].frames[0].page;
         for i in chain {
             let frame = &self.doc.stories[i];
             let end = start + self.capacity(frame, &lines[start..])?;
@@ -333,6 +334,7 @@ impl Book<'_> {
             start = end;
         }
         Ok(Flow {
+            tail,
             lines,
             dests,
             ranges,
@@ -434,6 +436,7 @@ fn slot_of(item: Option<&Editor>, e: &Editor, j: usize) -> Option<usize> {
 }
 
 pub(super) struct Flow {
+    pub tail: usize,
     pub lines: Vec<String>,
     pub dests: Vec<Dest>,
     pub ranges: BTreeMap<usize, std::ops::Range<usize>>,

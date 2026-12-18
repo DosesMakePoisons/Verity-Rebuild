@@ -23,7 +23,6 @@ use verity_record::{
     ActorKind, Coverage, FieldGroup, InTheWay, create_new, document_fields, fingerprint,
     open_document, open_file,
 };
-
 const ATLAS: &[u8] = include_bytes!("fixtures/atlas.bin");
 #[path = "cases/folder.rs"]
 mod folder;
@@ -43,8 +42,7 @@ pub(crate) fn start() -> ProjectStart {
         },
         docket: DocketFacts {
             name: "Main".into(),
-            facing: Facing::Single,
-            first_number: 1,
+            pagination: verity_document::DocketPagination::legacy(Facing::Single, 1),
         },
         style: BaseStyle {
             name: "Body".into(),
@@ -367,6 +365,7 @@ mod change_replay;
 mod deep_cases;
 #[path = "cases/eof_regression.rs"]
 mod eof_regression;
+mod folios;
 mod foundation;
 #[path = "cases/grouped.rs"]
 mod grouped;
@@ -392,6 +391,7 @@ mod record_spelling;
 mod refusals;
 #[path = "cases/review_cases.rs"]
 mod review_cases;
+mod roles;
 #[path = "cases/snapshot_domain.rs"]
 mod snapshot_domain;
 #[path = "cases/storage_faults.rs"]

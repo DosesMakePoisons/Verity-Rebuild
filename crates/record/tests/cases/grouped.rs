@@ -18,8 +18,7 @@ fn add() -> Change {
     Change::AddDocket(
         DocketFacts {
             name: "Drinks".into(),
-            facing: Facing::Single,
-            first_number: 1,
+            pagination: verity_document::DocketPagination::legacy(Facing::Single, 1),
         },
         1,
     )

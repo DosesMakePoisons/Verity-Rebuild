@@ -132,17 +132,14 @@ fn foundation(cap: &Capture, count: usize) -> R<Document> {
     }
     Ok(doc)
 }
-impl Live {
-    pub(super) fn grow(&mut self, cap: &Capture, count: usize) -> R<()> {
-        // Preserve every allocated story namespace and the Undo high-water mark.
-        let mut next = foundation(cap, count)?.snapshot();
-        let old = self.document.snapshot();
-        next.counter = old.counter.max(next.counter);
-        next.rows
-            .extend(old.rows.into_iter().filter(|r| r.id.value() >= STRIDE));
-        self.document = Document::open(next).map_err(|e| format!("Adding contents page: {e:?}"))?;
-        Ok(())
-    }
+mod history;
+mod ownership;
+use history::Archive;
+pub(super) use history::Growth;
+pub(super) struct Source {
+    archive: Archive,
+    document: Document,
+    slots: Vec<Identity>,
 }
 pub(super) fn encode(cap: &Capture, issue: &Issue, history: Vec<History>) -> R<Vec<u8>> {
     let document = build(cap, issue)?;
@@ -154,7 +151,7 @@ pub(super) fn encode(cap: &Capture, issue: &Issue, history: Vec<History>) -> R<V
     }))?;
     Ok(publication::encode(&document, &meta))
 }
-pub(super) fn decode(bytes: &[u8]) -> R<(Issue, Vec<History>)> {
+pub(super) fn decode(bytes: &[u8]) -> R<(Issue, Vec<History>, Source)> {
     let (document, meta) = publication::decode(bytes).ok_or("Invalid publication records")?;
     let Artwork {
         history,
@@ -162,19 +159,25 @@ pub(super) fn decode(bytes: &[u8]) -> R<(Issue, Vec<History>)> {
         pages,
         assets,
     } = ok(serde_json::from_slice(meta))?;
-    Ok((project(&document, version, pages, assets)?, history))
+    let slots = document.pages().collect();
+    let source = Source {
+        document,
+        slots,
+        archive: Archive::default(),
+    };
+    Ok((project(&source, version, pages, assets)?, history, source))
 }
 fn project(
-    document: &Document,
+    source: &Source,
     version: u8,
     pages: Vec<Page>,
     assets: BTreeMap<String, String>,
 ) -> R<Issue> {
-    let page_ids = document.pages().collect::<Vec<_>>();
+    let document = &source.document;
     let mut stories = vec![];
     for r in document.snapshot().rows {
         let Own::Story(s) = r.own else { continue };
-        stories.push(project_story(document, s, &page_ids)?);
+        stories.push(project_story(document, s, &source.slots)?);
     }
     Ok(Issue {
         version,
@@ -221,7 +224,9 @@ impl History {
 use verity_document::{Direction, Write as Edit};
 use verity_record::magazine::Parts;
 pub(super) struct Live {
+    archive: Archive,
     pub(super) document: Document,
+    pub(super) slots: Vec<Identity>,
     bases: BTreeMap<String, u64>,
     versions: BTreeMap<String, u64>,
     history: BTreeMap<String, History>,
@@ -232,13 +237,28 @@ impl Live {
     pub(super) fn new(
         cap: &Capture,
         issue: &Issue,
-        source: Option<Document>,
+        source: Option<Source>,
         history: Vec<History>,
     ) -> R<Self> {
-        let document = match source {
-            Some(doc) => doc,
-            None => build(cap, issue)?,
+        let Source {
+            document,
+            slots,
+            archive,
+        } = match source {
+            Some(source) => source,
+            None => {
+                let document = build(cap, issue)?;
+                let slots = document.pages().collect();
+                Source {
+                    document,
+                    slots,
+                    archive: Archive::default(),
+                }
+            }
         };
+        if slots.len() != issue.pages.len() {
+            return Err("Artwork page count".into());
+        }
         let snap = document.snapshot();
         let bases = story_bases(snap.rows)?;
         let next = snap.counter / STRIDE + 1;
@@ -248,8 +268,17 @@ impl Live {
             .map(|t| t.id.clone())
             .zip(history)
             .collect();
+        let (document, archive) = archive.split(&document)?;
+        if pages::initial(issue)?
+            .iter()
+            .any(|&slot| document.row(slots[slot]).is_none())
+        {
+            return Err("Detached page in reading order".into());
+        }
         Ok(Self {
             document,
+            archive,
+            slots,
             bases,
             versions: BTreeMap::new(),
             history,
@@ -265,18 +294,31 @@ impl Live {
         editors: &[Option<Editor>],
         active: &Editor,
     ) -> R<bool> {
-        if self.bases.len() == issue.stories.len()
-            && issue.stories.iter().enumerate().all(|(i, t)| {
-                self.versions.get(&t.id)
-                    == Some(&editors[i].as_ref().map_or(active.revision, |e| e.revision))
-            })
-        {
+        let changed = issue.stories.iter().enumerate().filter(|(i, t)| {
+            self.versions.get(&t.id)
+                != Some(&editors[*i].as_ref().map_or(active.revision, |e| e.revision))
+        });
+        let count_changed = self.bases.len() != issue.stories.len();
+        if !count_changed && changed.clone().next().is_none() {
             return Ok(false);
         }
+        // Ordinary typing never rebuilds the detached history projection.
+        let include_archive = !self.archive.is_empty()
+            && (count_changed
+                || changed
+                    .clone()
+                    .flat_map(|(_, t)| &t.frames)
+                    .filter_map(|frame| self.slots.get(frame.page))
+                    .any(|page| self.archive.contains(page)));
+        let full = if include_archive {
+            self.archive.combined(&self.document)?
+        } else {
+            self.document.clone()
+        };
         let mut edits = Vec::new();
         let mut changes = vec![];
         let mut next = self.next;
-        let pages = self.document.pages().collect::<Vec<_>>();
+        let pages = &self.slots;
         let mut removed = vec![];
         for (key, base) in self
             .bases
@@ -284,12 +326,9 @@ impl Live {
             .filter(|(key, _)| !issue.stories.iter().any(|t| t.id == **key))
         {
             removed.push(key.clone());
-            self.diff(*base, vec![], &mut edits)?;
+            diff_rows(&full, *base, vec![], &mut edits)?;
         }
-        for (i, t) in issue.stories.iter().enumerate().filter(|(i, t)| {
-            self.versions.get(&t.id)
-                != Some(&editors[*i].as_ref().map_or(active.revision, |e| e.revision))
-        }) {
+        for (i, t) in changed {
             let rev = editors[i].as_ref().map_or(active.revision, |e| e.revision);
 
             let mut text = Text {
@@ -302,14 +341,14 @@ impl Live {
                 None => active.snapshot(&mut text)?,
             };
             let base = story_base(self.bases.get(&t.id), &mut next)?;
-            self.diff(base, story_rows(&text, base, &pages)?, &mut edits)?;
+            diff_rows(&full, base, story_rows(&text, base, pages)?, &mut edits)?;
             changes.push((i, text, rev, base));
         }
         if !edits.is_empty() {
-            self.document = self
-                .document
+            let revised = full
                 .replay(&edits, Direction::Forward)
                 .map_err(|err| format!("Publication refused {err:?}"))?;
+            self.accept_revision(revised, include_archive)?;
         }
         if !removed.is_empty() {
             self.invalidated.extend(0..issue.pages.len());
@@ -331,10 +370,6 @@ impl Live {
     pub(super) fn invalidate(&mut self) {
         self.versions.clear()
     }
-    fn diff(&self, base: u64, rows: Vec<Row>, edits: &mut Vec<Edit>) -> R<()> {
-        diff_rows(&self.document, base, rows, edits)?;
-        Ok(())
-    }
     pub(super) fn parts(
         &mut self,
         cap: &Capture,
@@ -342,6 +377,8 @@ impl Live {
         (editors, active): (&[Option<Editor>], &Editor),
     ) -> R<Parts> {
         let mut parts = Parts::new();
+        self.store_slots(&mut parts)?;
+        self.archive.store(&mut parts);
         for (i, page) in issue.pages.iter().enumerate() {
             parts.insert(format!("page/{i}"), ok(serde_json::to_vec(page))?);
         }
@@ -375,9 +412,10 @@ impl Live {
         Ok(parts)
     }
 }
-pub(super) fn unpack(doc: &Document, mut parts: Parts) -> R<(Issue, Vec<History>)> {
+pub(super) fn unpack(doc: Document, mut parts: Parts) -> R<(Issue, Vec<History>, Source)> {
+    let source = Source::read(doc, &mut parts)?;
     let mut pages = vec![];
-    for i in 0..doc.pages().count() {
+    for i in 0..source.slots.len() {
         pages.push(ok(serde_json::from_slice(
             &parts.remove(&format!("page/{i}")).ok_or("Missing page")?,
         ))?)
@@ -391,7 +429,8 @@ pub(super) fn unpack(doc: &Document, mut parts: Parts) -> R<(Issue, Vec<History>
             true
         }
     });
-    let issue = project(doc, 1, pages, assets)?;
+    let issue = project(&source, 1, pages, assets)?;
+    let doc = &source.document;
     let mut history = vec![];
     for r in doc
         .snapshot()
@@ -418,7 +457,7 @@ pub(super) fn unpack(doc: &Document, mut parts: Parts) -> R<(Issue, Vec<History>
     if !parts.is_empty() {
         return Err("Unknown publication records".into());
     }
-    Ok((issue, history))
+    Ok((issue, history, source))
 }
 fn project_story(document: &Document, s: model::Story, page_ids: &[Identity]) -> R<Text> {
     let mut t = Text {
@@ -498,7 +537,7 @@ fn decode_stack(t: &Text, items: &[Entry]) -> R<Vec<crate::editor::history::Save
     items
         .iter()
         .map(|(text, loc)| {
-            let (mut version, nested) = decode(&ok(STANDARD.decode(text))?)?;
+            let (mut version, nested, _) = decode(&ok(STANDARD.decode(text))?)?;
             if !nested.is_empty() || version.stories.len() != 1 {
                 return Err("History shape".into());
             }

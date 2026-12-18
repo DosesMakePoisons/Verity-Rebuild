@@ -218,3 +218,41 @@ fn page_four_keys() -> R<()> {
     on_four(&a);
     Ok(())
 }
+
+#[test]
+fn docket_drafts_leave_live_publication_and_history_untouched() -> R<()> {
+    use verity_studio::code::{format_docket, plan_docket_edit};
+    let cap = capture()?;
+    let (mut book, mut editor) = Book::load(&cap, None)?;
+    editor.edit(Command::Text("Code trial"))?;
+    let file = std::env::temp_dir().join(format!("docket-code-{}.v11", uid()));
+    book.write(&editor, &file)?;
+    let saved = ok(fs::read(&file))?;
+    let history = |b: &mut Book| -> R<magazine::Parts> {
+        let mut parts = b.live.parts(&cap, &b.doc, (&b.editors, &editor))?;
+        b.art.store(&mut parts)?;
+        Ok(parts)
+    };
+    let before = history(&mut book)?;
+    let doc = &book.live.document;
+    let snapshot = doc.snapshot();
+    let docket = doc.dockets().next().ok_or("No docket")?;
+    let text = format_docket(doc, docket)?;
+    assert!(
+        plan_docket_edit(doc, docket, &text)
+            .map_err(|e| e.reason)?
+            .changes()
+            .is_empty()
+    );
+    let prefix = text.trim_end().strip_suffix('}').ok_or("No end")?;
+    let added = format!("{prefix} page {{ size: 1in x 2in, format: none }}\n}}");
+    let plan = plan_docket_edit(doc, docket, &added).map_err(|e| e.reason)?;
+    assert_eq!(plan.changes().len(), 1);
+    assert!(plan_docket_edit(doc, docket, &format!("{added} extra")).is_err());
+    assert_eq!(doc.snapshot(), snapshot);
+    assert!(history(&mut book)? == before);
+    assert!(!book.dirty && !book.history_dirty);
+    assert!(ok(fs::read(&file))? == saved);
+    drop(book);
+    ok(fs::remove_file(file))
+}

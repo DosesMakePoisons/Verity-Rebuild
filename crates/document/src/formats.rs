@@ -26,9 +26,9 @@ impl Document {
             .transpose()
     }
 
-    fn page_facts(&self, id: Identity) -> Result<PageFacts, Refusal> {
+    fn page_facts(&self, id: Identity) -> Result<&PageFacts, Refusal> {
         let row = self.row(id).ok_or(Refusal::NoSuchThing(id))?;
-        let Own::Page(page) = row.own else {
+        let Own::Page(page) = &row.own else {
             return Err(Refusal::WrongKind(id));
         };
         Ok(page)
@@ -194,7 +194,7 @@ impl Document {
         errors.extend(working.and_then(|id| self.working(id).err()));
         for id in pages {
             match self.page_facts(id) {
-                Ok(page) => selected.push((id, page)),
+                Ok(page) => selected.push((id, page.clone())),
                 Err(error) => errors.push(error),
             }
         }
@@ -212,7 +212,10 @@ fn page_links(pages: Vec<(Identity, PageFacts)>, working: Option<Identity>) -> V
     pages
         .into_iter()
         .filter_map(|(id, before)| {
-            let after = PageFacts { working, ..before };
+            let after = PageFacts {
+                working,
+                ..before.clone()
+            };
             replace(id, &Own::Page(before), Own::Page(after))
         })
         .collect()

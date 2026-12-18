@@ -13,6 +13,10 @@ mod identity;
 mod links;
 mod model;
 mod order;
+mod pagination;
+pub use pagination::{
+    Contraction, DocketPagination, NumberStyle, Numbering, Opening, Overflow, Visibility,
+};
 pub mod publication;
 mod refusal;
 mod replay;
@@ -42,8 +46,8 @@ pub use links::{PageLinks, PageSource};
 /// Transport rows and explicit input facts for project creation and Record.
 /// Used by: consumers of the crate-root foundation interface.
 pub use model::{
-    Alignment, BaseStyle, DocketFacts, Facing, Formats, Own, PageFacts, PageFormat, PageSize,
-    ProjectFacts, ProjectStart, Row, Slant, Snapshot,
+    Alignment, BaseStyle, DocketFacts, Facing, Formats, Own, PageFacts, PageFormat, PageRole,
+    PageSize, ProjectFacts, ProjectStart, Row, Slant, Snapshot,
 };
 /// The named failure returned to command callers.
 /// Used by: consumers of the crate-root foundation interface.
@@ -54,3 +58,6 @@ pub use replay::{Direction, ReplayError, Write};
 /// Borrowed row access for order and own-value readers.
 /// Used by: consumers of the crate-root foundation interface.
 pub use rows::LiveRow;
+
+#[cfg(feature = "test-fixtures")]
+pub mod fixtures;

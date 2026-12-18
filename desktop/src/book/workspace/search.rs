@@ -175,12 +175,13 @@ impl App<'_> {
         self.execute(action)?;
         Ok(true)
     }
-    pub(crate) fn search_text(&mut self, value: &str) -> R<bool> {
-        if !self
-            .book
+    pub(crate) fn palette_open(&self) -> bool {
+        self.book
             .as_ref()
             .is_some_and(|b| b.docks.palette.is_some())
-        {
+    }
+    pub(crate) fn search_text(&mut self, value: &str) -> R<bool> {
+        if !self.palette_open() {
             return Ok(false);
         }
         self.palette_key(&K::Character(value.into()), Some(value))?;

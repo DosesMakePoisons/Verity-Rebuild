@@ -216,6 +216,34 @@ pub(crate) fn read_paragraph(value: &V) -> Option<Paragraph> {
     })
 }
 
+/// Pack detached history rows using the publication field grammar.
+/// Used by: desktop page Undo attachments.
+#[must_use]
+pub fn encode_rows(rows: Vec<verity_document::Row>) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    wire::encode(
+        &List(rows.into_iter().map(crate::export::row_fields).collect()),
+        &mut bytes,
+    );
+    bytes
+}
+
+/// Read row shapes only. The caller must validate membership and references
+/// against the target Document before accepting a replay.
+/// Used by: desktop page Redo attachments.
+#[must_use]
+pub fn decode_rows(bytes: &[u8]) -> Option<Vec<verity_document::Row>> {
+    let List(rows) = wire::decode(bytes).ok()?? else {
+        return None;
+    };
+    rows.iter()
+        .enumerate()
+        .map(|(index, value)| {
+            crate::project::row(index, value, &mut crate::project::Projection::Foundation).ok()
+        })
+        .collect()
+}
+
 /// Encode a validated document and its application metadata as one versioned body.
 pub fn encode(document: &Document, metadata: &[u8]) -> Vec<u8> {
     let fields = crate::document_fields(document);
@@ -268,6 +296,26 @@ pub fn decode(bytes: &[u8]) -> Option<(Document, &[u8])> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn detached_rows_require_one_complete_list() {
+        use verity_document::{DocketFacts, Facing, Own, Row};
+        let row = Row {
+            id: Identity::STARTING_DOCKET,
+            own: Own::Docket(DocketFacts {
+                name: "Afterword".into(),
+                pagination: verity_document::DocketPagination::legacy(Facing::FirstRight, 17),
+            }),
+            order: Vec::new(),
+        };
+        let mut bytes = encode_rows(vec![row.clone()]);
+        assert_eq!(decode_rows(&bytes), Some(vec![row]));
+        for end in 0..bytes.len() {
+            assert!(bytes.get(..end).and_then(decode_rows).is_none());
+        }
+        bytes.push(0);
+        assert!(decode_rows(&bytes).is_none());
+    }
+
     #[test]
     fn tagged_colors_retain_all_channels() {
         for c in [

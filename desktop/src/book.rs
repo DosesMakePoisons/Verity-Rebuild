@@ -165,11 +165,13 @@ impl<'a> Book<'a> {
             let (document, mut parts) = ok(magazine::read(body))?;
             inline = read_stack(&mut parts, "inline")?;
             art.extract(&mut parts)?;
-            let result = native::unpack(&document, parts)?;
-            source = Some(document);
-            result
+            let (issue, history, stored) = native::unpack(document, parts)?;
+            source = Some(stored);
+            (issue, history)
         } else if body.starts_with(b"VPUB") {
-            native::decode(body)?
+            let (issue, history, stored) = native::decode(body)?;
+            source = Some(stored);
+            (issue, history)
         } else {
             (ok(serde_json::from_slice(body))?, vec![])
         };
@@ -196,8 +198,8 @@ impl<'a> Book<'a> {
             .iter()
             .position(|s| s.frames.iter().any(|f| f.page == first))
             .ok_or("Cover")?;
-        art.start(&doc)?;
         let live = native::Live::new(cap, &doc, source, history)?;
+        art.start(&doc, &live.slots)?;
         let mut editor = editors[active].take().ok_or("Story")?;
         let mut book = Self {
             cap,

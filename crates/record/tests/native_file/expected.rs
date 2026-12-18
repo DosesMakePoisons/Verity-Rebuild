@@ -32,8 +32,7 @@ pub(super) fn atlas_start() -> io::Result<ProjectStart> {
         },
         docket: DocketFacts {
             name: "Main".into(),
-            facing: Facing::Single,
-            first_number: 1,
+            pagination: verity_document::DocketPagination::legacy(Facing::Single, 1),
         },
         style: BaseStyle {
             name: "Body".into(),
@@ -65,8 +64,7 @@ pub(super) fn tidal_start() -> io::Result<ProjectStart> {
         },
         docket: DocketFacts {
             name: "Feuilles".into(),
-            facing: Facing::FirstLeft,
-            first_number: 172,
+            pagination: verity_document::DocketPagination::legacy(Facing::FirstLeft, 172),
         },
         style: BaseStyle {
             name: "Légende".into(),
@@ -109,6 +107,7 @@ fn page(number: u64, width: Length, height: Length, working: Option<Identity>) -
     row(
         number,
         Own::Page(PageFacts {
+            role: verity_document::PageRole::Authored,
             size: PageSize { width, height },
             working,
         }),
@@ -157,8 +156,7 @@ pub(super) fn populated() -> io::Result<Snapshot> {
                 9,
                 Own::Docket(DocketFacts {
                     name: "Anexo".into(),
-                    facing: Facing::FirstRight,
-                    first_number: 31,
+                    pagination: verity_document::DocketPagination::legacy(Facing::FirstRight, 31),
                 }),
                 &[],
             )?,

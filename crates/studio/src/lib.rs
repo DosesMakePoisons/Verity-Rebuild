@@ -1,4 +1,4 @@
-//! Selection and action rules shared by Studio input surfaces.
+//! Pages, selection and action rules shared by Studio input surfaces.
 //! The page supplies drawing order. Membership depends only on typed IDs.
 /// A page item independent of its position in the drawing order.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -115,3 +115,7 @@ pub fn field_text(value: &str, limit: usize) -> String {
 
 pub mod panel;
 pub use panel::PanelRows;
+
+pub mod code;
+pub mod pages;
+pub mod pagination;

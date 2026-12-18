@@ -163,8 +163,7 @@ mod tests {
             },
             docket: DocketFacts {
                 name: "Main".into(),
-                facing: Facing::Single,
-                first_number: 1,
+                pagination: verity_document::DocketPagination::legacy(Facing::Single, 1),
             },
             style: BaseStyle {
                 name: "Base".into(),

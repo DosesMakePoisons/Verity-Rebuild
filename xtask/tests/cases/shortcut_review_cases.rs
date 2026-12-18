@@ -16,26 +16,45 @@
 // Follow-up review in docs/plans/PUBLICATION_REVIEW_2026-12-17.md.
 // The shortcut checks both content kinds and keeps the two membership
 // balances separate. Radix compression and AVL rotations preserve row keys.
-const REVIEWED: [(&str, &str, u64); 8] = [
+// C5 review, 2026-12-17. The two docket format slots are counted independently
+// even if they name the same format. Both checks inspect the same edges.
+// Removing or replacing a target checks incoming counts on the final trial.
+// Numbering limits apply to every written docket. Membership is unchanged.
+// See the C5 replay and full-open cases in crates/studio/tests/folios.rs.
+// C6a review, 2026-12-17. Both checks require STORY on the second page
+// edge. Story creation, replacement and deletion force full validation.
+// Without content, no target satisfies STORY. Page-local purpose checks
+// still run on all written rows. See crates/record/tests/roles.rs.
+const REVIEWED: [(&str, &str, u64); 10] = [
     (
         "model.rs",
         include_str!("../../../crates/document/src/model.rs"),
-        0x5d4d_426c_e598_08a4,
+        0xe500_cf91_3bf1_9d37,
     ),
     (
         "values.rs",
         include_str!("../../../crates/document/src/values.rs"),
-        0x3f29_9ba8_2e67_be1a,
+        0x62b7_478f_99f7_3fc2,
     ),
     (
         "validation.rs",
         include_str!("../../../crates/document/src/validation.rs"),
-        0x92ad_edcd_3dcb_581e,
+        0xbc59_f043_8488_38e7,
+    ),
+    (
+        "pagination.rs",
+        include_str!("../../../crates/document/src/pagination.rs"),
+        0x2275_264c_f4f9_69ae,
+    ),
+    (
+        "validation/local.rs",
+        include_str!("../../../crates/document/src/validation/local.rs"),
+        0xe9e2_d097_127a_b359,
     ),
     (
         "document.rs",
         include_str!("../../../crates/document/src/document.rs"),
-        0xc373_0f11_caac_b862,
+        0x794c_67af_3d67_9ee5,
     ),
     (
         "replay.rs",

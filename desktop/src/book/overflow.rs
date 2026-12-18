@@ -90,7 +90,7 @@ impl Book<'_> {
             self.browse = None
         }
     }
-    fn append(&mut self, source: String, body: Text) -> R<()> {
+    fn append(&mut self, source: String, tail: usize, body: Text) -> R<()> {
         let n = self.doc.pages.len();
         let mut stories = [
             frame(n, [44, 28, 552, 58], "Contents   /   continued", 24),
@@ -122,7 +122,7 @@ impl Book<'_> {
             source,
             original: signature(&p, stories.iter())?,
         });
-        self.live.grow(self.cap, n + 1)?;
+        self.live.grow(tail, n)?;
         self.art.observed.push(p.clone());
         self.doc.pages.push(p);
         self.doc.stories.extend(stories);
@@ -282,7 +282,7 @@ fn fill_chain(b: &mut Book, i: usize) -> R<threads::Flow> {
         if b.capacity(&body, &flow.lines[flow.start..])? == 0 {
             return Err("A contents entry cannot fit on a blank page. Shorten its heading.".into());
         }
-        b.append(b.doc.stories[i].id.clone(), body)?;
+        b.append(b.doc.stories[i].id.clone(), flow.tail, body)?;
         flow = b.flow(&b.doc.stories[i])?;
     }
     Ok(flow)

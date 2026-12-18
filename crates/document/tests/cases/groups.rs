@@ -21,6 +21,7 @@ fn row(number: u64, own: Own, order: &[u64]) -> Result<Row, String> {
 
 fn page(working: Option<u64>) -> Result<Own, String> {
     Ok(Own::Page(PageFacts {
+        role: verity_document::PageRole::Authored,
         size: PageSize {
             width: length(1)?,
             height: length(1)?,

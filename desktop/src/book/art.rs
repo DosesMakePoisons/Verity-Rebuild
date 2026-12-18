@@ -1,7 +1,12 @@
 //! Artwork history is independent of the active text selection.
 use super::*;
+mod movement;
 #[derive(Clone, Serialize, Deserialize)]
 struct Step {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    growth: Option<native::Growth>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    movement: Option<movement::Movement>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     peers: Vec<(Page, Page)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -17,6 +22,10 @@ pub(super) struct History {
     detached: Vec<(String, String)>,
 }
 impl History {
+    fn push(&mut self, step: Step) {
+        self.stacks[0].push(step);
+        self.stacks[1].clear();
+    }
     pub(super) fn extract(&mut self, parts: &mut magazine::Parts) -> R<()> {
         for (side, list) in self.stacks.iter_mut().enumerate() {
             *list = read_stack(parts, &format!("art/{side}"))?;
@@ -29,9 +38,9 @@ impl History {
         }
         Ok(())
     }
-    pub(super) fn start(&mut self, doc: &Issue) -> R<()> {
+    pub(super) fn start(&mut self, doc: &Issue, slots: &[verity_document::Identity]) -> R<()> {
         for (side, list) in self.stacks.iter().enumerate() {
-            validate_stack(doc, list, side == 1)?;
+            validate_stack(doc, list, side == 1, slots)?;
         }
         self.observed.clone_from(&doc.pages);
         Ok(())
@@ -60,21 +69,57 @@ impl History {
             .or_else(|| changes.iter().position(|(_, p)| p.id == pages[active].id))
             .unwrap_or(0);
         let (before, after) = changes.remove(pos);
-        self.stacks[0].push(Step {
-            before,
-            after,
-            peers: changes,
-            frames: None,
-            detached: std::mem::take(&mut self.detached),
-        });
-        self.stacks[1].clear();
+        let mut step = Step::artwork(before, after);
+        step.peers = changes;
+        step.detached = std::mem::take(&mut self.detached);
+        self.push(step);
         true
+    }
+    pub(super) fn group_growth(&mut self, growth: native::Growth) -> R<()> {
+        let step = self.stacks[0]
+            .last_mut()
+            .ok_or("Missing sequence history")?;
+        step.check_growth(&growth)?;
+        step.growth = Some(growth);
+        Ok(())
     }
     pub(super) fn available(&self, redo: bool) -> bool {
         !self.stacks[usize::from(redo)].is_empty()
     }
 }
 impl Step {
+    fn artwork(before: Page, after: Page) -> Self {
+        Self {
+            before,
+            after,
+            growth: None,
+            movement: None,
+            peers: vec![],
+            frames: None,
+            detached: vec![],
+        }
+    }
+    fn check_sequence(&self) -> R<()> {
+        let mut expected = self.before.clone();
+        expected.sequence.clone_from(&self.after.sequence);
+        if expected != self.after || self.frames.is_some() || !self.detached.is_empty() {
+            return Err("Unexpected page history changes".into());
+        }
+        Ok(())
+    }
+    fn check_growth(&self, growth: &native::Growth) -> R<()> {
+        self.check_sequence()?;
+        let mut seq = self.after.sequence.clone().ok_or("Missing page sequence")?;
+        let prior = self.before.sequence.clone().unwrap_or_default();
+        if prior.pages.contains(&growth.slot) || !seq.pages.contains(&growth.slot) {
+            return Err("Invalid added page".into());
+        }
+        seq.pages.retain(|&slot| slot != growth.slot);
+        if seq != prior {
+            return Err("Unexpected sequence edit".into());
+        }
+        Ok(())
+    }
     fn transition(&self, redo: bool) -> (&Page, &Page) {
         if redo {
             (&self.before, &self.after)
@@ -101,6 +146,13 @@ impl<'a> Book<'a> {
             .position(|p| p == from)
             .ok_or("Artwork history changed")?;
         let peers = check_peers(&self.doc.pages, &step, redo)?;
+        if let Some(movement) = &step.movement {
+            movement.check(&step, &self.live.slots)?;
+            self.live.document = movement.trial(&self.live, redo)?;
+        } else if let Some(growth) = &step.growth {
+            step.check_growth(growth)?;
+            self.live.replay_growth(growth, redo)?;
+        }
         let arranging = from.sequence != to.sequence;
         let select = self.transform.enabled;
         let old_rank = self.rank(self.page);
@@ -109,7 +161,7 @@ impl<'a> Book<'a> {
         }
         if let Some(changes) = &step.frames {
             self.apply_frames(e, changes, redo)?;
-        } else {
+        } else if step.growth.is_none() && step.movement.is_none() {
             move_anchors(self, e, from, to)?;
         }
         restore_links(self, &step, redo);
@@ -150,10 +202,21 @@ impl<'a> Book<'a> {
         self.publish(e)
     }
 }
-fn validate_stack(doc: &Issue, list: &[Step], redo: bool) -> R<()> {
+fn validate_stack(
+    doc: &Issue,
+    list: &[Step],
+    redo: bool,
+    slots: &[verity_document::Identity],
+) -> R<()> {
     let mut pages = doc.pages.clone();
     for step in list.iter().rev() {
         let (from, to) = step.transition(redo);
+        if let Some(growth) = &step.growth {
+            step.check_growth(growth)?;
+        }
+        if let Some(movement) = &step.movement {
+            movement.check(step, slots)?;
+        }
         for (slot, target) in check_peers(&pages, step, redo)? {
             validate_target(doc, step, target)?;
             pages[slot].clone_from(target);
@@ -228,14 +291,9 @@ impl History {
         changes: Vec<transform::Change>,
     ) {
         let before = std::mem::replace(&mut self.observed[page], after.clone());
-        self.stacks[0].push(Step {
-            before,
-            after: after.clone(),
-            peers: vec![],
-            frames: Some(changes),
-            detached: vec![],
-        });
-        self.stacks[1].clear();
+        let mut step = Step::artwork(before, after.clone());
+        step.frames = Some(changes);
+        self.push(step);
     }
 }
 

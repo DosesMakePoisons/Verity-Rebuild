@@ -283,13 +283,33 @@ fn rebind(
             .ok_or(ReviewError::MissingCreator { member, item })
     };
     let pages = |items: Vec<Identity>| items.into_iter().map(bind).collect::<Result<Vec<_>, _>>();
+    let policy = |mut p: verity_document::DocketPagination| -> Result<_, ReviewError> {
+        p.opening_format = p.opening_format.map(bind).transpose()?;
+        p.continuation_format = p.continuation_format.map(bind).transpose()?;
+        Ok(p)
+    };
     let command = match original.clone() {
+        Change::SetPagination(id, p) => Change::SetPagination(bind(id)?, policy(p)?),
+        Change::AddDocket(mut facts, at) => {
+            facts.pagination = policy(facts.pagination)?;
+            Change::AddDocket(facts, at)
+        }
         c @ (Change::SetTitle(_)
         | Change::SetAuthor(_)
         | Change::SetLanguage(_)
-        | Change::AddDocket(..)
         | Change::MakeFormat(_)) => c,
         Change::AddPage(d, p, s) => Change::AddPage(bind(d)?, p, s),
+        Change::SetPageRole(id, mut role) => {
+            use verity_document::PageRole;
+            match &mut role {
+                PageRole::Authored => {}
+                PageRole::Continuation { owner } => *owner = bind(*owner)?,
+                PageRole::Reserved { allowed_owner, .. } => {
+                    *allowed_owner = allowed_owner.map(bind).transpose()?;
+                }
+            }
+            Change::SetPageRole(bind(id)?, role)
+        }
         Change::MovePage(id, p) => Change::MovePage(bind(id)?, p),
         Change::DeletePage(id) => Change::DeletePage(bind(id)?),
         Change::RenameDocket(id, n) => Change::RenameDocket(bind(id)?, n),

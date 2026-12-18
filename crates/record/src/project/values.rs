@@ -76,3 +76,82 @@ pub(super) fn formats(value: &FieldValue) -> Option<Formats> {
     };
     (values.next().is_none()).then_some(result)
 }
+
+pub(super) fn pagination(
+    facing: &FieldValue,
+    field: &FieldValue,
+) -> Option<verity_document::DocketPagination> {
+    use verity_document::{
+        Contraction, DocketPagination, Facing, NumberStyle, Numbering, Opening, Overflow,
+        Visibility,
+    };
+    let facing = match facing.whole()? {
+        1 => Facing::Single,
+        2 => Facing::FirstRight,
+        3 => Facing::FirstLeft,
+        _ => return None,
+    };
+    if let Some(n) = field.whole() {
+        return Some(DocketPagination::legacy(facing, u32::try_from(n).ok()?));
+    }
+    let [
+        FieldValue::Whole(1),
+        number,
+        style,
+        opening,
+        visible,
+        overflow,
+        contraction,
+        first,
+        other,
+    ] = field.group()?
+    else {
+        return None;
+    };
+    Some(DocketPagination {
+        facing,
+        numbering: Numbering::parse(number.text()?)?,
+        number_style: NumberStyle::parse(style.text()?)?,
+        opening_page: Opening::parse(opening.text()?)?,
+        folio_visibility: Visibility::parse(visible.text()?)?,
+        overflow: Overflow::parse(overflow.text()?)?,
+        contraction: Contraction::parse(contraction.text()?)?,
+        opening_format: optional_id(first)?,
+        continuation_format: optional_id(other)?,
+    })
+}
+
+pub(super) fn page(
+    width: &FieldValue,
+    height: &FieldValue,
+    field: &FieldValue,
+) -> Option<verity_document::PageFacts> {
+    use FieldValue::{Nothing, Whole};
+    use verity_document::{PageFacts, PageRole, PageSize};
+    let (link, role) = match field.group() {
+        None => (field, PageRole::Authored),
+        Some([Whole(1), link, Whole(1), owner]) => {
+            (link, PageRole::Continuation { owner: id(owner)? })
+        }
+        Some([Whole(1), link, Whole(2), purpose, owner]) => (
+            link,
+            PageRole::Reserved {
+                purpose: if *purpose == Nothing {
+                    None
+                } else {
+                    Some(purpose.text()?.to_owned())
+                },
+                allowed_owner: optional_id(owner)?,
+            },
+        ),
+        Some(_) => return None,
+    };
+    Some(PageFacts {
+        size: PageSize {
+            width: length(width)?,
+            height: length(height)?,
+        },
+        working: optional_id(link)?,
+        role,
+    })
+}

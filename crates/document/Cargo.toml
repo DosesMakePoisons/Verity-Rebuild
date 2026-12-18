@@ -8,3 +8,6 @@ publish.workspace = true
 workspace = true
 [dependencies]
 verity-numbers = { path = "../numbers", version = "=0.0.0" }
+
+[features]
+test-fixtures = []

@@ -2553,6 +2553,8 @@ fn overflow_multiple_generated_frames_preserve_order() -> R<()> {
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), 10);
+    let ids = b.live.document.pages().collect::<Vec<_>>();
+    assert_eq!(ids[2..4], [b.live.slots[8], b.live.slots[9]]);
     let headings = b.entries(3);
     let mut all = b.partition(&b.doc.stories[10])?.1;
     for n in 8..b.total() {
@@ -2592,8 +2594,14 @@ fn front_journal_and_edit_protection() -> R<()> {
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(b.step_from(1, true), 8);
-    assert_eq!(b.step_from(2, false), 8);
+    assert_eq!(
+        b.step_from(1, verity_studio::pages::commands::Step::Next),
+        8
+    );
+    assert_eq!(
+        b.step_from(2, verity_studio::pages::commands::Step::Previous),
+        8
+    );
     b.write(&a.editor, &file)?;
     a.visit(8)?;
     a.editor.select_all()?;
@@ -3359,3 +3367,4 @@ fn insert_shortcuts_and_print() -> R<()> {
 mod dock_rows;
 mod keyboard;
 mod object_actions;
+mod ownership;

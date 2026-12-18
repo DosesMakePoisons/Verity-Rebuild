@@ -116,6 +116,18 @@ impl Book<'_> {
             action("Export all pages", Do::Export),
             action("Save a copy...", Do::SaveAs),
         ]);
+        // Stored dockets are independent of the legacy artwork reading sequence.
+        rows.push(heading("Dockets (read only)"));
+        for entry in verity_studio::pages::dockets::ordered(&self.live.document) {
+            let (_, facts) = entry.map_err(|reason| reason.sentence())?;
+            let ink = Ink {
+                family: 1,
+                flags: 1,
+                color: 10,
+                ..Ink::default()
+            };
+            rows.push((assets::short(e, (12, ink), &facts.name, 198), None));
+        }
         Ok(rows)
     }
 }

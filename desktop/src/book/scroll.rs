@@ -1,5 +1,6 @@
 //! Canvas positions stay relative to the editing sheet. Browsing never moves a caret.
 use super::*;
+use verity_studio::pages::commands::Step;
 type Pt = (i64, i64);
 const GAP: i64 = 36;
 use verity_document::Facing;
@@ -77,17 +78,12 @@ impl Book<'_> {
             b
         }
     }
-    pub(crate) fn step_page(&self, next: bool) -> usize {
-        self.step_from(self.visible_page(), next)
+    pub(crate) fn step_page(&self, step: Step) -> usize {
+        self.step_from(self.visible_page(), step)
     }
-    pub(crate) fn step_from(&self, page: usize, next: bool) -> usize {
-        let row = self.row(page);
-        let target = if next {
-            (row + 1).min(self.count() - 1)
-        } else {
-            row.saturating_sub(1)
-        };
-        self.pages(target).0
+    pub(crate) fn step_from(&self, page: usize, step: Step) -> usize {
+        step.destination(spread_mode(self.facing), self.rank(page), self.total())
+            .map_or(page, |rank| self.order[rank])
     }
     pub(super) fn same_spread(&self, i: usize) -> bool {
         self.row(i) == self.row(self.visible_page())
@@ -323,6 +319,14 @@ impl App<'_> {
             self.activate_number(b.visible_page())?;
         }
         Ok(())
+    }
+    pub(crate) fn navigate(&mut self, step: Step) -> R<()> {
+        let b = self.book.as_ref().ok_or("Open a publication")?;
+        let page = b.step_page(step);
+        if page == b.visible_page() {
+            return Ok(());
+        }
+        self.visit(page)
     }
     pub(crate) fn visit(&mut self, page: usize) -> R<()> {
         let b = self.book.as_mut().ok_or("Publication")?;

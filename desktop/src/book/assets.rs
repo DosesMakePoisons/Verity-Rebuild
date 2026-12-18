@@ -174,7 +174,7 @@ fn strip(e: &Editor, (v, out): (View, &mut [u32]), [x, y, w, h]: [i64; 4], text:
     e.font
         .label((v, out), (&text, (l + size, b - size * 2 / 3)), (size, ink));
 }
-fn short(e: &Editor, (size, ink): (i64, Ink), text: &str, width: i64) -> String {
+pub(super) fn short(e: &Editor, (size, ink): (i64, Ink), text: &str, width: i64) -> String {
     if e.font.width(text, size, ink) <= width {
         return text.into();
     }

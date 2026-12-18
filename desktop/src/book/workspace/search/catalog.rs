@@ -5,6 +5,7 @@ const CHANGED: &str = "Search target changed. Reopen search.";
 
 pub(super) struct Focus {
     page: String,
+    visible: Option<pages::PageTarget>,
     story: String,
     selecting: bool,
     targets: Selection,
@@ -13,6 +14,7 @@ pub(super) struct Focus {
 impl Focus {
     pub(super) fn capture(b: &Book) -> Self {
         Self {
+            visible: b.page_target(b.rank(b.visible_page())),
             page: b.doc.pages[b.page].id.clone(),
             story: b.doc.stories[b.active].id.clone(),
             selecting: b.transform.enabled,
@@ -21,6 +23,10 @@ impl Focus {
     }
     pub(super) fn check(&self, b: &Book) -> R<()> {
         if b.doc.pages.get(b.page).is_some_and(|p| p.id == self.page)
+            && self
+                .visible
+                .as_ref()
+                .is_some_and(|target| b.resolve_page(target).ok() == Some(b.visible_page()))
             && b.doc
                 .stories
                 .get(b.active)
@@ -43,17 +49,18 @@ pub(super) struct ResultRow {
 #[derive(PartialEq)]
 enum Destination {
     Current,
-    Page(String),
+    Page(pages::PageTarget),
     Story(String, Option<u64>),
     Definition(String),
 }
 
 impl Destination {
-    fn lookup(b: &Book, cmd: Do, definitions: &[&str]) -> Option<Self> {
+    fn lookup(b: &Book, cmd: Do, definitions: &[&str], ranks: &[Option<usize>]) -> Option<Self> {
         use fields::Action::{Continue, Paragraph, Reference};
         use library::Action::{Bind, Place, Source};
         let threads::Dest(i, paragraph) = match cmd {
-            Do::Visit(i) => return Some(Self::Page(b.doc.pages.get(i)?.id.clone())),
+            Do::Visit(i) => return Some(Self::Page(b.page_target((*ranks.get(i)?)?)?)),
+            Do::Step(step) => return Some(Self::Page(b.page_target(b.rank(b.step_page(step)))?)),
             Do::Library(Source(i) | Place(i) | Bind(i)) => {
                 return Some(Self::Definition(definitions.get(i)?.to_string()));
             }
@@ -77,27 +84,38 @@ impl ResultRow {
         } else {
             Vec::new()
         };
+        let mut ranks = Vec::new();
+        if entries.iter().any(|(_, cmd)| matches!(cmd, Do::Visit(_))) {
+            ranks.resize(b.doc.pages.len(), None);
+            b.order
+                .iter()
+                .enumerate()
+                .for_each(|(position, &slot)| ranks[slot] = Some(position));
+        }
         entries
             .into_iter()
             .filter_map(|entry| {
-                let target = Destination::lookup(b, entry.1, &ids)?;
+                let target = Destination::lookup(b, entry.1, &ids, &ranks)?;
                 Some(Self { entry, target })
             })
             .collect()
     }
     pub(super) fn resolve(&self, b: &Book) -> R<Do> {
         let cmd = self.entry.1;
-        if let Do::Visit(i) = cmd
-            && !b.order.contains(&i)
-        {
-            return Err(CHANGED.into());
+        if let Destination::Page(target) = &self.target {
+            let slot = b.resolve_page(target).map_err(|_| CHANGED)?;
+            return match cmd {
+                Do::Visit(i) if slot == i => Ok(cmd),
+                Do::Step(step) if slot == b.step_page(step) => Ok(cmd),
+                _ => Err(CHANGED.into()),
+            };
         }
         let ids = if matches!(self.target, Destination::Definition(_)) {
             b.definition_ids().collect()
         } else {
             Vec::new()
         };
-        if Destination::lookup(b, cmd, &ids).as_ref() != Some(&self.target) {
+        if Destination::lookup(b, cmd, &ids, &[]).as_ref() != Some(&self.target) {
             return Err(CHANGED.into());
         }
         Ok(cmd)
@@ -131,7 +149,13 @@ pub(super) fn catalog(b: &Book) -> Vec<Entry> {
     );
     rows.extend(insert::commands(b));
     rows.push(("Insert menu".into(), Do::Palette(Picker::Inserts)));
-    rows.extend(pages::COMMANDS.map(|(label, cmd)| (format!("{label} page"), Do::Page(cmd))));
+    rows.extend(pages::Action::BUTTONS.map(|cmd| (cmd.labels().1.into(), Do::Page(cmd))));
+    for step in [Step::Previous, Step::Next] {
+        if b.step_page(step) != b.visible_page() {
+            let (name, key) = step.labels();
+            rows.push((format!("{name} page    {key}"), Do::Step(step)));
+        }
+    }
     if b.selected_picture().is_some() {
         use assets::{Action, Caption};
         rows.extend(

@@ -31,8 +31,7 @@ fn length(n: i64) -> Result<Length, String> {
 fn docket(name: &str) -> DocketFacts {
     DocketFacts {
         name: name.into(),
-        facing: Facing::Single,
-        first_number: 1,
+        pagination: verity_document::DocketPagination::legacy(Facing::Single, 1),
     }
 }
 

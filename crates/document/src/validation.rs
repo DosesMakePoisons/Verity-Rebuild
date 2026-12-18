@@ -4,10 +4,13 @@
 
 use crate::counts::Counts as Occurrences;
 use crate::{
-    BaseStyle, Broken, DocketFacts, Document, Finding, Identity, IdentityCounter, LiveRow, Own,
-    PageFacts, PageFormat, PageSize, ProjectFacts, Write,
+    BaseStyle, Broken, DocketFacts, Finding, Identity, IdentityCounter, LiveRow, Own, PageFacts,
+    PageFormat, PageSize, ProjectFacts,
 };
 use std::collections::{BTreeMap, BTreeSet};
+
+mod local;
+pub(crate) use local::holds_locally;
 
 type Findings = BTreeSet<Finding>;
 
@@ -51,7 +54,7 @@ pub(crate) fn check(counter: u64, rows: &[&LiveRow]) -> Vec<Finding> {
     {
         add(&mut found, Broken::NoBaseStyle, &[Identity::PROJECT]);
     }
-    if index.values().any(|k| k & CONTENT != 0) {
+    if index.values().any(|k| k & (CONTENT | STORY) != 0) {
         for id in crate::publication::invalid(rows) {
             add(&mut found, Broken::DataNotOfType, &[id]);
         }
@@ -106,18 +109,20 @@ fn check_row(counter: u64, row: &LiveRow, found: &mut Findings) {
 }
 
 // A candidate mask keeps every kind seen at a number, including conflicting duplicates.
-const PROJECT: u8 = 1;
-const DOCKET: u8 = 2;
-const STYLE: u8 = 4;
-const PAGE: u8 = 8;
-const ASSET: u8 = 16;
-const ORIGINAL: u8 = 32;
-const FORMAT: u8 = 64;
-const CONTENT: u8 = 128;
+const PROJECT: u16 = 1;
+const DOCKET: u16 = 2;
+const STYLE: u16 = 4;
+const PAGE: u16 = 8;
+const ASSET: u16 = 16;
+const ORIGINAL: u16 = 32;
+const FORMAT: u16 = 64;
+const CONTENT: u16 = 128;
+const STORY: u16 = 256;
 
-fn kind(own: &Own) -> u8 {
+fn kind(own: &Own) -> u16 {
     match own {
-        Own::Story(_) | Own::Paragraph(_) | Own::Frame(_) => CONTENT,
+        Own::Story(_) => STORY,
+        Own::Paragraph(_) | Own::Frame(_) => CONTENT,
         Own::Project(_) => PROJECT,
         Own::Docket(_) => DOCKET,
         Own::Style(_) => STYLE,
@@ -131,7 +136,7 @@ fn kind(own: &Own) -> u8 {
 /// Owned uniqueness key stored in `Document`'s maintained structural index.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum OwnedKey {
-    Name(u8, String),
+    Name(u16, String),
     Bytes([u8; 32]),
 }
 
@@ -148,18 +153,18 @@ impl StructuralIndex {
         if let Some(k) = key {
             self.keys.adjust(&k.to_owned(), add);
         }
-        if let Some((target, _)) = link {
+        for (target, _) in link.into_iter().flatten() {
             self.incoming_links.adjust(&target, add);
         }
     }
     pub(crate) fn insert_row(&mut self, _id: Identity, own: &Own) {
-        if kind(own) == CONTENT {
+        if matches!(kind(own), CONTENT | STORY) {
             self.content = self.content.strict_add(1);
         }
         self.adjust(own, true);
     }
     pub(crate) fn remove_row(&mut self, _id: Identity, own: &Own) {
-        if kind(own) == CONTENT {
+        if matches!(kind(own), CONTENT | STORY) {
             self.content = self.content.strict_sub(1);
         }
         self.adjust(own, false);
@@ -183,7 +188,7 @@ impl StructuralIndex {
 /// A value that no other row may share.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum Key<'row> {
-    Name(u8, &'row str),
+    Name(u16, &'row str),
     Bytes([u8; 32]),
 }
 
@@ -199,12 +204,7 @@ impl Key<'_> {
 /// What the rest of the document must satisfy for one row.
 struct Facts<'row> {
     key: Option<Key<'row>>,
-    link: Option<(Identity, u8)>,
-}
-
-// Whether a link may name this kind. `check_format_link` finds a link to any other kind broken.
-fn is_linkable(kind: u8) -> bool {
-    matches!(kind, ASSET | ORIGINAL | FORMAT)
+    link: [Option<(Identity, u16)>; 2],
 }
 
 // Every field the shortcut can accept is named, nested ones too, so a new one does not compile
@@ -219,11 +219,14 @@ fn facts(own: &Own) -> Facts<'_> {
             author: _,
             language: _,
         }) => (None, None),
-        Own::Docket(DocketFacts {
-            name,
-            facing: _,
-            first_number: _,
-        }) => (Some(Key::Name(DOCKET, name)), None),
+        Own::Docket(DocketFacts { name, pagination }) => {
+            return Facts {
+                key: Some(Key::Name(DOCKET, name)),
+                link: pagination
+                    .links()
+                    .map(|id| id.map(|target| (target, FORMAT))),
+            };
+        }
         Own::Style(BaseStyle { name, formats: _ }) => (Some(Key::Name(STYLE, name)), None),
         Own::Page(PageFacts {
             size: PageSize {
@@ -231,7 +234,16 @@ fn facts(own: &Own) -> Facts<'_> {
                 height: _,
             },
             working,
-        }) => (None, working.map(|id| (id, FORMAT))),
+            role,
+        }) => {
+            return Facts {
+                key: None,
+                link: [
+                    working.map(|id| (id, FORMAT)),
+                    role.generator().map(|id| (id, STORY)),
+                ],
+            };
+        }
         Own::Asset {
             fingerprint,
             label: _,
@@ -242,7 +254,10 @@ fn facts(own: &Own) -> Facts<'_> {
             definition: PageFormat { border_width: _ },
         } => (None, original.map(|id| (id, ORIGINAL))),
     };
-    Facts { key, link }
+    Facts {
+        key,
+        link: [link, None],
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -254,8 +269,8 @@ enum Membership {
 
 fn check_target(
     ends: (Identity, Identity),
-    allowed: u8,
-    index: &BTreeMap<Identity, u8>,
+    allowed: u16,
+    index: &BTreeMap<Identity, u16>,
     found: &mut Findings,
 ) -> Membership {
     let (source, target) = ends;
@@ -276,9 +291,9 @@ fn check_target(
 type Counts = BTreeMap<Identity, usize>;
 
 struct Edges<'check> {
-    index: &'check BTreeMap<Identity, u8>,
+    index: &'check BTreeMap<Identity, u16>,
     found: &'check mut Findings,
-    possible: BTreeSet<(Identity, u8)>,
+    possible: BTreeSet<(Identity, u16)>,
 }
 
 impl Edges<'_> {
@@ -300,7 +315,7 @@ impl Edges<'_> {
         }
     }
 
-    fn check_member(&mut self, ends: (Identity, Identity), allowed: u8, definite: &mut Counts) {
+    fn check_member(&mut self, ends: (Identity, Identity), allowed: u16, definite: &mut Counts) {
         let (owner, target) = ends;
         let membership = check_target(ends, allowed, self.index, self.found);
         if matches!(membership, Membership::Impossible)
@@ -315,18 +330,16 @@ impl Edges<'_> {
         }
     }
 
-    fn check_format_link(&mut self, owner: &LiveRow) {
-        let Some((target, required)) = facts(&owner.own).link else {
-            return;
-        };
-        let allowed = if is_linkable(required) { required } else { 0 };
-        check_target((owner.id, target), allowed, self.index, self.found);
+    fn check_links(&mut self, owner: &LiveRow) {
+        for (target, required) in facts(&owner.own).link.into_iter().flatten() {
+            check_target((owner.id, target), required, self.index, self.found);
+        }
     }
 }
 
 fn check_edges(
     rows: &[&LiveRow],
-    index: &BTreeMap<Identity, u8>,
+    index: &BTreeMap<Identity, u16>,
     mut competing: BTreeMap<Identity, Option<Counts>>,
     found: &mut Findings,
 ) {
@@ -344,7 +357,7 @@ fn check_edges(
         } else {
             edges.check_owner(owner, &mut definite);
         }
-        edges.check_format_link(owner);
+        edges.check_links(owner);
     }
     for minimum in competing.into_values().flatten() {
         for (id, count) in minimum {
@@ -382,123 +395,4 @@ fn intersect_counts(minimum: &mut Option<Counts>, alternative: Counts) {
         }
         false
     });
-}
-
-/// Whether the writes alone show that `trial` is still valid. Every write must already fit, in
-/// either direction, a trial begun from a valid document. `false` proves nothing: the complete
-/// check then decides and names every finding.
-pub(crate) fn holds_locally(before: &Document, trial: &Document, writes: &[Write]) -> bool {
-    // A replacement of a paragraph or frame preserves identity and membership.
-    // A changed page reference must resolve in the final document. Every
-    // operation that could change ownership or remove a target takes full replay.
-    if before.index.content != 0 || trial.index.content != 0 {
-        return writes.iter().all(|w| local_content(before, trial, w));
-    }
-    // Track page-list and docket-list conservation independently (symmetric under forward/backward).
-    let mut pages_listed = Vec::new();
-    let mut pages_owed = Vec::new();
-    let mut dockets_listed = Vec::new();
-    let mut dockets_owed = Vec::new();
-    let mut written = BTreeSet::new();
-    for write in writes {
-        match write {
-            Write::Own { id, .. } => {
-                written.insert(*id);
-            }
-            Write::List {
-                id,
-                list: 1,
-                earlier,
-                new,
-                ..
-            } if trial.row(*id).is_some_and(|row| kind(&row.own) == DOCKET) => {
-                pages_listed.extend_from_slice(new);
-                pages_owed.extend_from_slice(earlier);
-            }
-            Write::List {
-                id,
-                list: 1,
-                earlier,
-                new,
-                ..
-            } if *id == Identity::PROJECT => {
-                dockets_listed.extend_from_slice(new);
-                dockets_owed.extend_from_slice(earlier);
-            }
-            Write::Made(row) if account(row, &mut pages_owed, &mut dockets_owed) => {
-                written.insert(row.id);
-            }
-            Write::Removed(row) if account(row, &mut pages_listed, &mut dockets_listed) => {
-                written.insert(row.id);
-            }
-            Write::Made(_) | Write::Removed(_) | Write::List { .. } => return false,
-        }
-    }
-    pages_listed.sort_unstable();
-    pages_owed.sort_unstable();
-    dockets_listed.sort_unstable();
-    dockets_owed.sort_unstable();
-    pages_listed == pages_owed
-        && dockets_listed == dockets_owed
-        && links_hold(before, trial, written)
-}
-fn links_hold(before: &Document, trial: &Document, written: BTreeSet<Identity>) -> bool {
-    // Any row removed or changed in kind must have zero incoming links in the final document.
-    let links_intact = written.iter().all(|&id| {
-        let old_kind = before.row(id).map(|r| kind(&r.own));
-        let new_kind = trial.row(id).map(|r| kind(&r.own));
-        old_kind == new_kind || trial.index.incoming_count(id) == 0
-    });
-    // Project must still have at least one docket.
-    let has_docket = trial
-        .row(Identity::PROJECT)
-        .is_some_and(|project| project.members.len() > 0);
-    links_intact
-        && has_docket
-        && written
-            .into_iter()
-            .filter_map(|id| trial.row(id))
-            .all(|row| is_sound_alone(trial, row))
-}
-
-fn local_content(before: &Document, trial: &Document, w: &Write) -> bool {
-    let Write::Own { id, .. } = w else {
-        return false;
-    };
-    match (
-        before.row(*id).map(|r| &r.own),
-        trial.row(*id).map(|r| &r.own),
-    ) {
-        (Some(Own::Paragraph(_)), Some(Own::Paragraph(p))) => p.valid(),
-        (Some(Own::Frame(_)), Some(Own::Frame(f))) => {
-            f.valid() && matches!(trial.row(f.page).map(|r| &r.own), Some(Own::Page(_)))
-        }
-        _ => false,
-    }
-}
-fn account(row: &crate::Row, pages: &mut Vec<Identity>, dockets: &mut Vec<Identity>) -> bool {
-    if !row.order.is_empty() || row.id == Identity::PROJECT || row.id == Identity::BASE_STYLE {
-        return false;
-    }
-    match kind(&row.own) {
-        PAGE => pages.push(row.id),
-        DOCKET => dockets.push(row.id),
-        ASSET | ORIGINAL | FORMAT | STYLE => {}
-        _ => return false,
-    }
-    true
-}
-
-// Finds a live row right on its own, its link right, and its uniqueness key uncontested.
-fn is_sound_alone(trial: &Document, row: &LiveRow) -> bool {
-    let mut found = Findings::new();
-    check_row(trial.counter.value(), row, &mut found);
-    let Facts { key, link } = facts(&row.own);
-    let is_linked = link.is_none_or(|(target, required)| {
-        trial
-            .row(target)
-            .is_some_and(|held| kind(&held.own) == required)
-    });
-    let is_unique = key.as_ref().is_none_or(|k| trial.index.is_unique(k));
-    found.is_empty() && is_unique && is_linked
 }

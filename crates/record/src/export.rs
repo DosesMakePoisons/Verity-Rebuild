@@ -76,7 +76,7 @@ pub(crate) fn row_values(value: Own, order: Vec<Identity>) -> (FieldValue, Field
         Own::Frame(v) => (vec![crate::publication::frame(v)], vec![]),
         Own::Project(value) => (project_values(value), vec![members()]),
         Own::Docket(value) => {
-            let facing = match value.facing {
+            let facing = match value.pagination.facing {
                 Facing::Single => 1,
                 Facing::FirstRight => 2,
                 Facing::FirstLeft => 3,
@@ -85,7 +85,7 @@ pub(crate) fn row_values(value: Own, order: Vec<Identity>) -> (FieldValue, Field
                 vec![
                     Text(value.name),
                     Whole(facing),
-                    Whole(i64::from(value.first_number)),
+                    pagination(value.pagination),
                 ],
                 vec![members(), empty()],
             )
@@ -99,7 +99,7 @@ pub(crate) fn row_values(value: Own, order: Vec<Identity>) -> (FieldValue, Field
                 Whole(value.size.width.count()),
                 Whole(value.size.height.count()),
                 Nothing,
-                value.working.map_or(Nothing, identity),
+                page_links(value.working, value.role),
                 empty(),
             ],
             vec![empty()],
@@ -146,5 +146,46 @@ pub fn document_fields(document: &Document) -> DocumentFields {
     DocumentFields {
         counter: snapshot.counter,
         rows: snapshot.rows.into_iter().map(row_fields).collect(),
+    }
+}
+
+// Preserve the original scalar for legacy facts. A tagged group in the same
+// slot makes unsupported extended rows fail closed on earlier readers.
+fn pagination(p: verity_document::DocketPagination) -> FieldValue {
+    if let verity_document::Numbering::Start(n) = p.numbering
+        && p == verity_document::DocketPagination::legacy(p.facing, n)
+    {
+        return Whole(i64::from(n));
+    }
+    Group(vec![
+        Whole(1),
+        Text(p.numbering.keyword()),
+        Text(p.number_style.keyword().into()),
+        Text(p.opening_page.keyword().into()),
+        Text(p.folio_visibility.keyword().into()),
+        Text(p.overflow.keyword().into()),
+        Text(p.contraction.keyword().into()),
+        p.opening_format.map_or(Nothing, identity),
+        p.continuation_format.map_or(Nothing, identity),
+    ])
+}
+
+// Keep the legacy format link scalar on authored pages.
+fn page_links(format: Option<Identity>, role: verity_document::PageRole) -> FieldValue {
+    use verity_document::PageRole;
+    let link = format.map_or(Nothing, identity);
+    match role {
+        PageRole::Authored => link,
+        PageRole::Continuation { owner } => Group(vec![Whole(1), link, Whole(1), identity(owner)]),
+        PageRole::Reserved {
+            purpose,
+            allowed_owner,
+        } => Group(vec![
+            Whole(1),
+            link,
+            Whole(2),
+            purpose.map_or(Nothing, Text),
+            allowed_owner.map_or(Nothing, identity),
+        ]),
     }
 }

@@ -78,6 +78,7 @@ fn unsupported_order_owners() -> Result<[(u64, Own); 5], String> {
         (
             4,
             Own::Page(PageFacts {
+                role: verity_document::PageRole::Authored,
                 size,
                 working: None,
             }),
@@ -177,6 +178,7 @@ fn mixed_targets() -> Result<verity_document::Snapshot, String> {
         Row {
             id: id(5)?,
             own: Own::Page(PageFacts {
+                role: verity_document::PageRole::Authored,
                 size: page()?,
                 working: Some(id(2)?),
             }),
@@ -185,6 +187,7 @@ fn mixed_targets() -> Result<verity_document::Snapshot, String> {
         Row {
             id: id(6)?,
             own: Own::Page(PageFacts {
+                role: verity_document::PageRole::Authored,
                 size: page()?,
                 working: Some(id(99)?),
             }),

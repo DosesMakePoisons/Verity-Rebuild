@@ -111,6 +111,10 @@ dependencies = [
 [[package]]
 name = "verity-studio"
 version = "0.0.0"
+dependencies = [
+ "verity-document",
+ "verity-numbers",
+]
 
 [[package]]
 name = "verity-text-seam"

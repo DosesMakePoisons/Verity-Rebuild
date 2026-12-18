@@ -13,6 +13,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct PagePlace`
 - `pub fn apply`
 - `pub fn apply_at`
+- `pub fn apply_group`
+- `pub fn page_count`
 - `pub fn page_place`
 
 ## crates/document/src/document.rs
@@ -31,6 +33,16 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Finding`
 - `pub const fn name`
 - `pub const fn sentence`
+
+## crates/document/src/fixtures.rs
+
+- `pub const SECTIONS: [`
+- `pub fn length`
+- `pub fn fixture`
+- `pub fn done`
+- `pub fn start`
+- `pub fn page`
+- `pub fn book`
 
 ## crates/document/src/formats.rs
 
@@ -54,6 +66,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/document/src/lib.rs
 
+- `pub use pagination::{`
 - `pub mod publication`
 - `pub mod story`
 - `pub use change::{Change, Outcome, PagePlace}`
@@ -65,6 +78,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub use refusal::Refusal`
 - `pub use replay::{Direction, ReplayError, Write}`
 - `pub use rows::LiveRow`
+- `pub mod fixtures`
 
 ## crates/document/src/links.rs
 
@@ -93,11 +107,29 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct BaseStyle`
 - `pub struct ProjectStart`
 - `pub struct PageSize`
+- `pub enum PageRole`
 - `pub struct PageFacts`
 - `pub struct PageFormat`
 - `pub enum Own`
 - `pub struct Row`
 - `pub struct Snapshot`
+
+## crates/document/src/pagination.rs
+
+- `pub const fn keyword`
+- `pub fn parse`
+- `pub enum NumberStyle`
+- `pub enum Opening`
+- `pub enum Visibility`
+- `pub enum Overflow`
+- `pub enum Contraction`
+- `pub enum Numbering`
+- `pub fn keyword`
+- `pub fn parse`
+- `pub struct DocketPagination`
+- `pub const fn legacy`
+- `pub fn resolved`
+- `pub fn check_links`
 
 ## crates/document/src/publication.rs
 
@@ -192,6 +224,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn same_styles`
 - `pub fn paragraphs`
 - `pub fn edit`
+
+## crates/document/tests/cases.rs
+
+- `pub mod fixtures`
 
 ## crates/door/src/confirmation.rs
 
@@ -722,6 +758,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/record/src/publication.rs
 
+- `pub fn encode_rows`
+- `pub fn decode_rows`
 - `pub fn encode`
 - `pub fn decode`
 
@@ -870,6 +908,20 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct StandIn`
 
+## crates/studio/src/code/plan.rs
+
+- `pub struct DocketPlan`
+- `pub fn changes`
+- `pub fn checked_outcome`
+- `pub fn plan_docket_edit`
+- `pub fn plan_with_verified_empty_pages`
+
+## crates/studio/src/code.rs
+
+- `pub use plan::{DocketPlan, plan_docket_edit, plan_with_verified_empty_pages}`
+- `pub struct Diagnostic`
+- `pub fn format_docket`
+
 ## crates/studio/src/lib.rs
 
 - `pub enum Target`
@@ -886,6 +938,84 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn field_text`
 - `pub mod panel`
 - `pub use panel::PanelRows`
+- `pub mod code`
+- `pub mod pages`
+- `pub mod pagination`
+
+## crates/studio/src/pages/commands.rs
+
+- `pub struct Target<I>`
+- `pub fn resolve`
+- `pub enum Edit<I`
+- `pub const BUTTONS: [Self`
+- `pub const fn labels`
+- `pub fn check`
+- `pub enum Step`
+- `pub const fn labels`
+- `pub fn destination`
+- `pub enum DocketAction`
+- `pub const fn label`
+- `pub fn check`
+- `pub fn resolve_page`
+
+## crates/studio/src/pages/dockets.rs
+
+- `pub fn ordered`
+- `pub enum DocketEdit<'a>`
+- `pub enum EditError`
+- `pub fn action`
+- `pub fn apply`
+
+## crates/studio/src/pages.rs
+
+- `pub mod commands`
+- `pub mod dockets`
+- `pub struct Page`
+- `pub enum Row<'a>`
+- `pub fn rows<'a>`
+- `pub fn rows_with_defaults<'a>`
+
+## crates/studio/src/pagination/allocation.rs
+
+- `pub struct Demand<'a>`
+- `pub struct Allocation`
+- `pub fn allocate`
+
+## crates/studio/src/pagination/output.rs
+
+- `pub struct Side`
+- `pub fn output_plan`
+
+## crates/studio/src/pagination/session.rs
+
+- `pub struct Review`
+- `pub fn layout`
+- `pub fn outcome`
+- `pub struct Session`
+- `pub fn new`
+- `pub fn document`
+- `pub fn focus`
+- `pub fn dirty`
+- `pub fn mark_saved`
+- `pub fn history_depth`
+- `pub fn last_reads`
+- `pub fn prepare`
+- `pub fn apply`
+- `pub fn replay`
+
+## crates/studio/src/pagination.rs
+
+- `pub use allocation::{Allocation, Demand, allocate}`
+- `pub use output::{Side, output_plan}`
+- `pub use session::{Review, Session}`
+- `pub struct Limits`
+- `pub struct Reference`
+- `pub struct Fragment`
+- `pub struct Layout`
+- `pub struct Input<'a>`
+- `pub struct Pass`
+- `pub enum Error`
+- `pub fn message`
 
 ## crates/studio/src/panel.rs
 
