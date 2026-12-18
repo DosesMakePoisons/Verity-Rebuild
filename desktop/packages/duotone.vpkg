@@ -1,0 +1,8 @@
+{
+  "id": "org.verity.duotone",
+  "version": 1,
+  "requires": "rgba8-duotone-1",
+  "shadow": [10, 44, 68],
+  "highlight": [255, 225, 169],
+  "example": { "template_sha256": "97bcfbec7e46aa77922ec8e0a3788ac6a002a6fb7363c0b444506b5001312efd", "page": 3, "object": 2, "strength": 75 }
+}
