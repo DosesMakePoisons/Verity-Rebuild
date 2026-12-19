@@ -687,6 +687,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
+| docs/briefs/DISTRIBUTOR_BRIEF.md | 272 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3071 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
