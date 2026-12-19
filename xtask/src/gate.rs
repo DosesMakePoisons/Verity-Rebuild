@@ -8,9 +8,10 @@
 //!
 //! Used by: `main.rs`, `budget.rs` (for `Level`), and the gate cases.
 
-use std::fs;
-use std::path::Path;
-use std::time::Instant;
+use std::fs::{self, File, OpenOptions, TryLockError};
+use std::path::{Path, PathBuf};
+use std::thread;
+use std::time::{Duration, Instant};
 
 use crate::error::GateError;
 use crate::maps::{self, SourceFile};
@@ -52,33 +53,57 @@ impl Level {
 
 /// Signal a running gate to the edit guard with `target/gate.lock` (build guide B7).
 ///
-/// The gate continues with a warning if it cannot write the file, including when
-/// the build folder is absent. On drop, if the file appears to exist, the guard
-/// tries to remove it and reports any error from that attempt.
+/// The guard holds the file open with an exclusive lock from the operating system for as
+/// long as it lives; `hook::gate_is_running` tests that lock. If the gate process ends
+/// without dropping the guard, the system releases the lock and the file left behind no
+/// longer reads as a running gate. On drop, if the file appears to exist, the guard tries to
+/// remove it and reports any error from that attempt, then releases the lock and reports if
+/// that fails.
 ///
 /// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
 #[derive(Debug)]
 pub struct GateLock {
-    path: std::path::PathBuf,
+    path: PathBuf,
+    /// Held open only for its lock and never read.
+    file: File,
 }
 
 impl GateLock {
-    /// Try to write `target/gate.lock` under `root`. Return the guard even if the write fails.
+    /// Creates the build folder under `root` if it is missing, then opens or creates
+    /// `target/gate.lock` there without changing its contents and takes its exclusive lock.
+    /// While the lock is refused, it waits and tries again for about one second
+    /// (`lock_file`).
+    ///
+    /// # Errors
+    ///
+    /// Returns `GateError::Io` when the folder cannot be made or the file cannot be opened
+    /// or locked, and when the lock is still refused after the last try, with the cause
+    /// saying a gate is already running there.
     ///
     /// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
-    pub fn take(root: &Path) -> Self {
+    pub fn take(root: &Path) -> Result<Self, GateError> {
+        let folder = root.join(hook::BUILD_FOLDER);
+        fs::create_dir_all(&folder).map_err(|cause| io_error(&folder, &cause))?;
         let path = root.join(hook::GATE_LOCK);
-        if fs::write(&path, "a gate is running").is_err() {
-            report::say("gate lock: could not be taken; the edit guard is off for this run");
+        match lock_file(&path)? {
+            Some(file) => Ok(Self { path, file }),
+            None => Err(GateError::Io {
+                path: path.to_string_lossy().into_owned(),
+                cause: "a gate is already running there".to_owned(),
+            }),
         }
-        Self { path }
     }
 }
 
 impl Drop for GateLock {
+    /// Removes the file while the lock is still held, then releases the lock, so no probe
+    /// finds the file free before it is gone.
     fn drop(&mut self) {
         if self.path.exists() && fs::remove_file(&self.path).is_err() {
             report::say("gate lock: could not be removed; delete target/gate.lock by hand");
+        }
+        if self.file.unlock().is_err() {
+            report::say("gate lock: could not be released; it is released when the file closes");
         }
     }
 }
@@ -214,13 +239,14 @@ struct Tree {
 
 /// Runs the gate at `level` and says whether it passed.
 ///
-/// The gate requests the lock after checking the workspace marker (build guide B7).
-/// If writing the lock fails, the gate warns and continues without the edit guard.
+/// The gate takes `GateLock` after checking the workspace marker and holds it until it
+/// returns (build guide B7). It runs no check without it.
 ///
 /// # Errors
 ///
 /// Returns `GateError::NotAtRoot` for a missing marker or unreadable manifest.
-/// Reading the repository can also return `GateError::Io`.
+/// Returns `GateError::Io` when `GateLock::take` fails, a gate already running there
+/// included. Reading the repository can also return `GateError::Io`.
 ///
 /// Every gate has a time budget (build guide B3): the gate does not pass when it runs over
 /// its budget, or when `budget::budget` finds none for its level, and the failure line
@@ -228,7 +254,7 @@ struct Tree {
 pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
     let started = Instant::now();
     require_root(root)?;
-    let _lock = GateLock::take(root);
+    let _lock = GateLock::take(root)?;
     let tree = load(root)?;
     let mut failures = static_failures(root, &tree, |note| {
         report::say(&format!("WARNING: {note}"));
@@ -410,6 +436,37 @@ fn io_error(path: &Path, cause: &std::io::Error) -> GateError {
         path: path.to_string_lossy().into_owned(),
         cause: cause.to_string(),
     }
+}
+
+/// How many times `lock_file` tries the lock, and how long it waits after each refusal.
+/// A guard's probe holds the lock only for an instant, so a lock refused for about one
+/// second in all is a gate's.
+const LOCK_TRIES: u32 = 40;
+const LOCK_WAIT: Duration = Duration::from_millis(25);
+
+/// Opens or creates the lock file at `path` and tries its exclusive lock, up to
+/// `LOCK_TRIES` times, waiting `LOCK_WAIT` after each refusal. The file is opened afresh for
+/// each try, so a file a closing gate has just removed is created again. Returns the locked
+/// file, or `None` when every try was refused.
+///
+/// # Errors
+///
+/// Fails at once when the file cannot be opened or the lock cannot be tried.
+fn lock_file(path: &Path) -> Result<Option<File>, GateError> {
+    for _ in 0..LOCK_TRIES {
+        let file = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path)
+            .map_err(|cause| io_error(path, &cause))?;
+        match file.try_lock() {
+            Ok(()) => return Ok(Some(file)),
+            Err(TryLockError::WouldBlock) => thread::sleep(LOCK_WAIT),
+            Err(TryLockError::Error(cause)) => return Err(io_error(path, &cause)),
+        }
+    }
+    Ok(None)
 }
 
 /// Look for the literal marker `[workspace]` in the root manifest without parsing TOML.

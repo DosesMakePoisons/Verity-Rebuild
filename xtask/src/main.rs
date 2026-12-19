@@ -31,7 +31,8 @@ fn main() -> ExitCode {
 }
 
 /// Runs one guard. The tooling treats exit code 2 as "block this action" and shows the
-/// reason written to the error stream.
+/// reason written to the error stream. A guard name this program does not know blocks
+/// every request, so a mistyped name in the hook settings cannot let actions through.
 fn run_guard(guard: &str) -> ExitCode {
     let blocked = ExitCode::from(2);
     let request = std::io::read_to_string(std::io::stdin()).unwrap_or_default();
@@ -64,7 +65,12 @@ fn run_guard(guard: &str) -> ExitCode {
             ));
             blocked
         }
-        _ => ExitCode::SUCCESS,
+        unknown => {
+            report::warn(&format!(
+                "blocked: unknown guard {unknown}; check the hook settings"
+            ));
+            blocked
+        }
     }
 }
 

@@ -11,6 +11,7 @@ use std::process;
 use xtask::hook;
 
 use super::fixture::{Fixture, edit_request, json_path};
+use super::guard_cases::hold_gate;
 use super::{expect, finish};
 
 const DESIGN: &str = concat!("verity", "-design");
@@ -267,7 +268,7 @@ fn edited_path_cases() {
 fn locked_worktree_cases() {
     let mut failures = Vec::new();
     let locked = Fixture::new(&mut failures, "locked-worktree");
-    locked.write(&mut failures, hook::GATE_LOCK, "");
+    let gate = hold_gate(&mut failures, locked.root());
     locked.write(&mut failures, "src/a.rs", "fn a() {}\n");
     let free = Fixture::new(&mut failures, "free-worktree");
     free.write(&mut failures, "src/a.rs", "fn a() {}\n");
@@ -325,6 +326,7 @@ fn locked_worktree_cases() {
         &resolved.as_deref().and_then(hook::locked_worktree),
         &root,
     );
+    drop(gate);
     locked.remove(&mut failures);
     free.remove(&mut failures);
     finish(&failures);

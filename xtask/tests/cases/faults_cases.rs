@@ -1,6 +1,7 @@
 //! Named cases for the Deep gate's fault planting (build guide B2 and X6, and B3 as ruled on
 //! 2026-12-04: Deep plants faults only in the code a change touches, compared with `main`):
-//! the step's scope, the diff it writes, and how it fails when the diff cannot be made.
+//! the step's scope, the diff it writes, which is measured from where the branch left `main`
+//! (audit finding DEEP_TOOLING-09), and how it fails when the diff cannot be made.
 //!
 //! Each case that needs a repository makes its own under the system's temporary folder,
 //! which lies in no repository, and sets its own user and its own `main`, since the
@@ -301,6 +302,64 @@ fn changed_repository_cases() {
         (
             "B3 ruled 2026-12-04: a file git does not track is not in the diff (guide B8)",
             diff.contains("untracked.txt"),
+            false,
+        ),
+    ];
+    for (case, got, want) in cases {
+        expect(&mut failures, case, &got, &want);
+    }
+    fixture.remove(&mut failures);
+    finish(&failures);
+}
+
+/// Makes a repository whose `main` moved on after the branch `work` was cut from it: `work`
+/// records a change to `a.txt`, then `main` records a change to `b.txt`, and `work` is
+/// checked out again.
+fn moved_main_repository(failures: &mut Vec<String>, name: &str) -> Fixture {
+    let fixture = repository(failures, name, "main");
+    let root = fixture.root().to_path_buf();
+    git(failures, &root, &["checkout", "-q", "-b", "work"]);
+    fixture.write(failures, "a.txt", "changed on work\n");
+    record(failures, &root, "a change on the branch");
+    git(failures, &root, &["checkout", "-q", "main"]);
+    fixture.write(failures, "b.txt", "changed on main\n");
+    record(failures, &root, "main moves on after the branch was cut");
+    git(failures, &root, &["checkout", "-q", "work"]);
+    fixture
+}
+
+#[test]
+fn moved_main_cases() {
+    let mut failures = Vec::new();
+    let fixture = moved_main_repository(&mut failures, "faults-moved-main");
+    let root = fixture.root().to_path_buf();
+    fixture.write(
+        &mut failures,
+        "a.txt",
+        "changed on work\nunstaged on work\n",
+    );
+    fixture.write(&mut failures, "staged.txt", "staged on work\n");
+    git(&mut failures, &root, &["add", "staged.txt"]);
+    let diff = diff_text(&mut failures, &root);
+    let cases = [
+        (
+            "B3 DEEP_TOOLING-09: a change recorded on the branch is in the diff",
+            diff.contains("+++ b/a.txt") && diff.contains("+changed on work"),
+            true,
+        ),
+        (
+            "B3 DEEP_TOOLING-09: an unstaged edit on the branch is in the diff",
+            diff.contains("+unstaged on work"),
+            true,
+        ),
+        (
+            "B3 DEEP_TOOLING-09: a staged edit on the branch is in the diff",
+            diff.contains("+++ b/staged.txt") && diff.contains("+staged on work"),
+            true,
+        ),
+        (
+            "B3 DEEP_TOOLING-09: a change main made after the branch was cut is not in the diff",
+            diff.contains("b.txt") || diff.contains("changed on main"),
             false,
         ),
     ];

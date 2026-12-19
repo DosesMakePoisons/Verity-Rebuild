@@ -20,6 +20,8 @@ mod faults_cases;
 mod fixture;
 #[path = "cases/gate_cases.rs"]
 mod gate_cases;
+#[path = "cases/guard_cases.rs"]
+mod guard_cases;
 #[path = "cases/hook_cases.rs"]
 mod hook_cases;
 #[path = "cases/item_cases.rs"]

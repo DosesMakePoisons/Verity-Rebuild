@@ -9,6 +9,7 @@ use std::process;
 use xtask::hook;
 
 use super::fixture::{Fixture, edit_request, json_path};
+use super::guard_cases::hold_gate;
 use super::tree_cases::run_program;
 use super::{expect, finish};
 
@@ -16,7 +17,7 @@ use super::{expect, finish};
 const SHELL_REFUSAL: &str = "shell commands there wait until it ends (guide B7)";
 
 /// A shell request as the tooling hands it over, run from `cwd`, already written as JSON.
-fn bash_request(cwd: &str) -> String {
+pub(crate) fn bash_request(cwd: &str) -> String {
     format!("{{\"tool_name\":\"Bash\",\"cwd\":\"{cwd}\",\"tool_input\":{{\"command\":\"ls\"}}}}")
 }
 
@@ -105,7 +106,7 @@ fn shell_folder_cases() {
 fn locked_for_shell_cases() {
     let mut failures = Vec::new();
     let locked = Fixture::new(&mut failures, "shell-locked-worktree");
-    locked.write(&mut failures, hook::GATE_LOCK, "");
+    let gate = hold_gate(&mut failures, locked.root());
     locked.folder(&mut failures, "src/deep");
     locked.folder(&mut failures, "target/debug");
     let free = Fixture::new(&mut failures, "shell-free-worktree");
@@ -146,6 +147,7 @@ fn locked_for_shell_cases() {
     for (case, folder, want) in &cases {
         expect(&mut failures, case, &hook::locked_for_shell(folder), want);
     }
+    drop(gate);
     locked.remove(&mut failures);
     free.remove(&mut failures);
     finish(&failures);
@@ -155,7 +157,7 @@ fn locked_for_shell_cases() {
 fn program_shell_lock_cases() {
     let mut failures = Vec::new();
     let locked = Fixture::repository(&mut failures, "program-shell-lock");
-    locked.write(&mut failures, hook::GATE_LOCK, "");
+    let gate = hold_gate(&mut failures, locked.root());
     // The program runs in a second folder, so only the cwd field can place the command.
     let free = Fixture::new(&mut failures, "program-shell-lock-free");
     let at_top = bash_request(&json_path(locked.root()));
@@ -190,9 +192,7 @@ fn program_shell_lock_cases() {
         &got,
         &Some(0),
     );
-    if let Err(error) = std::fs::remove_file(locked.at(hook::GATE_LOCK)) {
-        failures.push(format!("B7 the gate lock could not be removed: {error}"));
-    }
+    drop(gate);
     let got = guard(&mut failures, &at_top).code;
     expect(
         &mut failures,

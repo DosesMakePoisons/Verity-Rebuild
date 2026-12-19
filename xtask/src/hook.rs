@@ -7,15 +7,18 @@
 //!
 //! Used by: `main.rs`, through `.claude/settings.json`.
 
+use std::fs::{OpenOptions, TryLockError};
 use std::path::{Component, Path, PathBuf};
 use std::str::Chars;
 
-/// The file the gate holds while it runs. It lives in the build folder of the worktree
-/// under test, so a gate in one worktree never locks another.
+/// The file the gate holds open and locked while it runs. It lives in the build folder of
+/// the worktree under test, so a gate in one worktree never locks another.
 pub const GATE_LOCK: &str = "target/gate.lock";
 
 /// The build folder of a worktree. The gate writes its logs there while it runs.
-const BUILD_FOLDER: &str = "target";
+///
+/// Used by: `locked_worktree`, `gate::GateLock::take`.
+pub(crate) const BUILD_FOLDER: &str = "target";
 
 /// Folders that hold the old code and the old notes. Only seers, the supervisor and the
 /// owner read them (build guide A2), and no agent working in this repository is one. Each
@@ -105,9 +108,27 @@ pub fn history_change(request: &str) -> Option<&'static str> {
 
 /// Says whether a gate is running in the worktree at `root`.
 ///
-/// Used by: `locked_worktree`, and the test cases in `tests/cases.rs`.
+/// A running gate holds `target/gate.lock` open with an exclusive lock from the operating
+/// system (`gate::GateLock`). This opens the file without changing it and tries a shared
+/// lock, which that exclusive lock refuses and another probe's shared lock does not: true
+/// when the shared lock is refused, false when there is no file or the lock is granted, as
+/// it is when a gate was ended before it could remove the file. The shared lock is released
+/// at once. The file's contents are never read, because on Windows the lock bars reading.
+///
+/// When the file exists but cannot be opened, or the lock cannot be tried or released for
+/// another reason, this answers true, so the guard blocks. That is the one case that still
+/// needs a person to clear the file.
+///
+/// Used by: `locked_for_shell`, and the test cases in `tests/cases.rs`.
 pub fn gate_is_running(root: &Path) -> bool {
-    root.join(GATE_LOCK).exists()
+    let path = root.join(GATE_LOCK);
+    let Ok(file) = OpenOptions::new().write(true).open(&path) else {
+        return path.exists();
+    };
+    match file.try_lock_shared() {
+        Ok(()) => file.unlock().is_err(),
+        Err(TryLockError::WouldBlock | TryLockError::Error(_)) => true,
+    }
 }
 
 /// Reads the path of the file an edit or write will change from the tool request.
@@ -145,10 +166,10 @@ pub fn shell_folder(request: &str) -> Option<PathBuf> {
 /// Finds the worktree whose running gate blocks a shell command run from `folder` (build
 /// guide B7, ruled 2026-12-03).
 ///
-/// It walks up from `folder` to the nearest folder holding `target/gate.lock` and returns
-/// it, or `None` when no gate is running at or above `folder`. Unlike `locked_worktree`, a
-/// folder inside the gate's own build folder is still blocked, because a command's text
-/// cannot show which files it changes. The gate itself is not blocked: it is started by a
+/// It walks up from `folder` to the nearest folder where `gate_is_running` is true and
+/// returns it, or `None` when no gate is running at or above `folder`. Unlike
+/// `locked_worktree`, a folder inside the gate's own build folder is still blocked, because
+/// a command's text cannot show which files it changes. The gate itself is not blocked: it is started by a
 /// shell command, and it takes the lock inside that command after this guard has run.
 ///
 /// Known limit: a command run from a folder outside the worktree that changes the worktree
@@ -161,10 +182,11 @@ pub fn locked_for_shell(folder: &Path) -> Option<&Path> {
 
 /// Finds the worktree whose running gate forbids changing `file` (build guide B7).
 ///
-/// It walks up from `file` to the nearest folder holding `target/gate.lock`. Returns that
-/// folder if one is found and `file` is not inside its build folder; returns `None` when no
-/// gate is running above `file` or when `file` is inside its build folder. The letter
-/// case of the path is compared exactly, so a differently cased build folder is blocked.
+/// It walks up from `file` to the nearest folder where `gate_is_running` is true. Returns
+/// that folder if one is found and `file` is not inside its build folder; returns `None`
+/// when no gate is running above `file` or when `file` is inside its build folder. The
+/// letter case of the path is compared exactly, so a differently cased build folder is
+/// blocked.
 ///
 /// Used by: `main.rs`, and the test cases in `tests/cases.rs`.
 pub fn locked_worktree(file: &Path) -> Option<&Path> {

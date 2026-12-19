@@ -2,7 +2,7 @@
 //! which files the gate reads, whether a crate takes the shared lints, and what the
 //! program's `maps` and `hook` commands do (build guide A2, B7, H9, M2; code standard s2).
 
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -10,6 +10,7 @@ use xtask::manifest::read_manifest;
 use xtask::walk;
 
 use super::fixture::{Fixture, edit_request, json_path};
+use super::guard_cases::hold_gate;
 use super::{expect, finish};
 
 #[test]
@@ -111,6 +112,8 @@ pub(crate) struct Ran {
     pub(crate) code: Option<i32>,
     /// Everything it wrote to its standard output and then its standard error.
     pub(crate) said: String,
+    /// What it wrote to its standard error alone, where a guard gives its reason.
+    pub(crate) error_output: String,
 }
 
 /// Runs the gate program in `root` with `args`, hands it `input` on its standard input, and
@@ -124,6 +127,7 @@ pub(crate) fn run_program(
     let mut ran = Ran {
         code: None,
         said: String::new(),
+        error_output: String::new(),
     };
     let started = Command::new(env!("CARGO_BIN_EXE_xtask"))
         .args(args)
@@ -139,18 +143,22 @@ pub(crate) fn run_program(
             return ran;
         }
     };
+    // A program may end before it reads its input, as a guard refusing a name it does not
+    // know may; its exit code still says what it did.
     if let Some(mut stdin) = child.stdin.take()
         && let Err(error) = stdin.write_all(input.as_bytes())
+        && error.kind() != ErrorKind::BrokenPipe
     {
         failures.push(format!("xtask {args:?} did not take its input: {error}"));
     }
     match child.wait_with_output() {
         Ok(output) => {
             ran.code = output.status.code();
+            ran.error_output = String::from_utf8_lossy(&output.stderr).into_owned();
             ran.said = format!(
                 "{}{}",
                 String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
+                ran.error_output
             );
         }
         Err(error) => failures.push(format!("xtask {args:?} did not end cleanly: {error}")),
@@ -233,7 +241,7 @@ fn program_gate_lock_cases() {
         &got,
         &Some(0),
     );
-    locked.write(&mut failures, "target/gate.lock", "");
+    let gate = hold_gate(&mut failures, locked.root());
     let relative = format!(
         "{{\"cwd\":\"{}\",\"tool_input\":{{\"file_path\":\"src/a.rs\"}}}}",
         json_path(locked.root())
@@ -269,6 +277,7 @@ fn program_gate_lock_cases() {
         let got = guard(&mut failures, request);
         expect(&mut failures, case, &got, &Some(*want));
     }
+    drop(gate);
     locked.remove(&mut failures);
     free.remove(&mut failures);
     finish(&failures);

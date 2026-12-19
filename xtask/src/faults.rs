@@ -65,15 +65,18 @@ pub fn step_name() -> String {
 /// Writes the change's diff against `BASE_BRANCH` to `DIFF_FILE` under `root`, creating the
 /// build folder if it is missing, and returns the path written.
 ///
-/// The diff is the output of `git diff --no-color --no-ext-diff --default-prefix main --`,
-/// run in `root`, which must be the repository's top folder. It compares the working tree
-/// with `main`: what is committed on the branch, and staged and unstaged edits to files git
-/// tracks. A file git does not track yet is not in it, which is one reason new files are
-/// added to git before the gate (build guide B8). A change identical to `main` gives an
-/// empty file. `--default-prefix` keeps the usual `a/` and `b/` before each path whatever
-/// the user's git settings say, so `cargo-mutants` can match the paths to files. The final
-/// `--` makes git read `main` as a branch only: without it, a repository with no branch
-/// `main` but a file of that name would give an empty diff and plant no faults, silently.
+/// The diff is the output of
+/// `git diff --no-color --no-ext-diff --default-prefix --merge-base main --`, run in `root`,
+/// which must be the repository's top folder. It compares the working tree with the merge
+/// base of `main` and the current commit, the point where the change left `main`: what is
+/// committed on the branch since then, and staged and unstaged edits to files git tracks.
+/// Commits made on `main` after that point are not in it. A file git does not track yet is
+/// not in it either, which is one reason new files are added to git before the gate (build
+/// guide B8). A working tree identical to the merge base gives an empty file.
+/// `--default-prefix` keeps the usual `a/` and `b/` before each path whatever the user's git
+/// settings say, so `cargo-mutants` can match the paths to files. The final `--` makes git
+/// read `main` as a branch only: without it, a repository with no branch `main` but a file
+/// of that name would give an empty diff and plant no faults, silently.
 ///
 /// Known limit: if `root` is not itself a repository but lies inside one, git uses the
 /// enclosing repository, and the diff's paths start from that repository's top folder.
@@ -81,9 +84,9 @@ pub fn step_name() -> String {
 /// # Errors
 ///
 /// Returns the step's failure line, which names rule B2, when git cannot be started; when
-/// git reports failure, for example because `root` is not in a repository or there is no
-/// branch `main` (the first line of git's own message is included); or when the file cannot
-/// be written.
+/// git reports failure, for example because `root` is not in a repository, there is no
+/// branch `main`, or `main` and the current commit have no single merge base (the first
+/// line of git's own message is included); or when the file cannot be written.
 ///
 /// Used by: `plant_faults`; public so the test cases can check the diff without running
 /// `cargo-mutants`.
@@ -94,6 +97,7 @@ pub fn write_change_diff(root: &Path) -> Result<PathBuf, String> {
             "--no-color",
             "--no-ext-diff",
             "--default-prefix",
+            "--merge-base",
             BASE_BRANCH,
             "--",
         ])

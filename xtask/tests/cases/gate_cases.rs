@@ -6,11 +6,12 @@ use std::fs;
 
 use xtask::budget;
 use xtask::error::GateError;
-use xtask::gate::{self, GateLock, Level};
+use xtask::gate::{self, Level};
 use xtask::hook;
 use xtask::steps::StepResult;
 
 use super::fixture::Fixture;
+use super::guard_cases::hold_gate;
 use super::manifest_cases::{NUMBERS_MANIFEST, REVIEWED};
 use super::{expect, finish};
 
@@ -58,7 +59,7 @@ fn gate_lock_cases() {
         &hook::gate_is_running(fixture.root()),
         &false,
     );
-    let lock = GateLock::take(fixture.root());
+    let lock = hold_gate(&mut failures, fixture.root());
     expect(
         &mut failures,
         "B7 the lock file exists while the gate holds it",
