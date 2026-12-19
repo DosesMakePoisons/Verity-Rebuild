@@ -302,7 +302,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/tests/native_file/support.rs | 91 |
 | crates/record/tests/native_file/versions.rs | 93 |
 | crates/record/tests/roles/branch.rs | 108 |
-| crates/record/tests/roles/durable.rs | 384 |
+| crates/record/tests/roles/durable.rs | 388 |
 | crates/record/tests/roles.rs | 287 |
 | crates/shapes/Cargo.toml | 10 |
 | crates/shapes/src/bend.rs | 106 |
@@ -589,7 +589,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/growth/release.rs | 257 |
 | desktop/src/book/regression/growth.rs | 308 |
 | desktop/src/book/regression/inserts.rs | 113 |
-| desktop/src/book/regression/journal.rs | 84 |
+| desktop/src/book/regression/journal.rs | 100 |
 | desktop/src/book/regression/keyboard.rs | 217 |
 | desktop/src/book/regression/lengths.rs | 77 |
 | desktop/src/book/regression/linked_editing.rs | 218 |

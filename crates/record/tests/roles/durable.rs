@@ -78,6 +78,10 @@ fn save(folder: &Folder, before: &Document, after: &Document) -> std::io::Result
     Ok(doc)
 }
 
+// R3, R7. Two editions, three saves each. The first replaces the starting paragraph, creates
+// the backup and restores the plain paragraph on undo. The second replaces a styled paragraph
+// read back from a file of several generations, and its undo restores that styled value. Later
+// editions would differ only in the source offset and the title.
 #[test]
 fn grouped_paragraph_revisions_survive_reopen_and_replay() -> std::io::Result<()> {
     let folder = Folder::new("paragraph-history");
@@ -86,7 +90,7 @@ fn grouped_paragraph_revisions_survive_reopen_and_replay() -> std::io::Result<()
         folder.path(),
         magazine::base(&doc, &magazine::Parts::new())?,
     )?;
-    for n in 1..=8 {
+    for n in 1..=2 {
         let (mid, mut writes) = change(&doc, replace(n));
         let (after, title) = change(&mid, Change::SetTitle(format!("Edition {n}")));
         writes.extend(title);

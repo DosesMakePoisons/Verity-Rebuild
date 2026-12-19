@@ -1,43 +1,17 @@
 use super::*;
 
 #[test]
+fn warm_artwork_saves_append_and_reopen() -> R<()> {
+    warm_artwork_saves()?;
+    Ok(())
+}
+
+#[test]
+#[ignore = "time warm artwork saves against wall-clock limits"]
 fn warm_artwork_save_latency() -> R<()> {
-    let cap = capture()?;
-    let (mut book, editor) = Book::load(&cap, None)?;
-    let folder = std::env::temp_dir().join(format!("verity-latency-{}", uid()));
-    ok(fs::create_dir(&folder))?;
-    let file = folder.join("issue.v11");
-    let backup = folder.join("issue.v11.bak");
-    book.write(&editor, &file)?;
-    book.doc.pages[0].paper = 0x113355;
-    book.write(&editor, &file)?;
-    let mut samples = Vec::new();
-    for n in 1..=20 {
-        let previous = ok(fs::metadata(&file))?.len();
-        book.doc.pages[0].paper = 0x113355 + n;
-        let start = std::time::Instant::now();
-        book.write(&editor, &file)?;
-        samples.push(start.elapsed().as_micros());
-        assert!(book.last_bytes > 0);
-        assert_eq!(ok(fs::metadata(&backup))?.len(), previous);
-        assert_eq!(
-            ok(fs::metadata(&file))?.len(),
-            previous + book.last_bytes as u64
-        );
-    }
-    let current = ok(fs::read(&file))?;
-    assert_eq!(book.disk_hash, fingerprint(&current));
-    assert!(current.starts_with(&ok(fs::read(&backup))?));
-    drop(book);
-    let (after, _) = Book::load(&cap, Some(file.clone()))?;
-    assert_eq!(after.doc.pages[0].paper, 0x113355 + 20);
-    drop(after);
-    ok(fs::remove_file(file))?;
-    ok(fs::remove_file(backup))?;
-    ok(fs::remove_dir(folder))?;
-    samples.sort_unstable();
+    let samples = warm_artwork_saves()?;
     println!("artwork save microseconds {samples:?}");
-    // Debug desktop smoke limits. Release distributions are measured separately.
+    // Smoke limits written for a debug build. The gates skip this test; run it with --ignored.
     assert!(samples[18] < 250_000, "p95 exceeded 250 ms");
     assert!(samples[19] < 1_000_000, "one save exceeded one second");
     Ok(())
@@ -81,4 +55,46 @@ fn missing_fragment_floor_never_reissues_spent_identity() -> R<()> {
     drop(app);
     ok(fs::remove_file(altered))?;
     ok(fs::remove_file(path))
+}
+
+/// Makes 20 warm saves of the first page's paper colour and checks that each appends exactly
+/// its new bytes, that the backup stays one generation behind and that the file reopens to the
+/// last colour. Returns each save's microseconds, sorted. Used by
+/// `warm_artwork_saves_append_and_reopen` and `warm_artwork_save_latency`.
+fn warm_artwork_saves() -> R<Vec<u128>> {
+    let cap = capture()?;
+    let (mut book, editor) = Book::load(&cap, None)?;
+    let folder = std::env::temp_dir().join(format!("verity-warm-saves-{}", uid()));
+    ok(fs::create_dir(&folder))?;
+    let file = folder.join("issue.v11");
+    let backup = folder.join("issue.v11.bak");
+    book.write(&editor, &file)?;
+    book.doc.pages[0].paper = 0x113355;
+    book.write(&editor, &file)?;
+    let mut samples = Vec::new();
+    for n in 1..=20 {
+        let previous = ok(fs::metadata(&file))?.len();
+        book.doc.pages[0].paper = 0x113355 + n;
+        let start = std::time::Instant::now();
+        book.write(&editor, &file)?;
+        samples.push(start.elapsed().as_micros());
+        assert!(book.last_bytes > 0);
+        assert_eq!(ok(fs::metadata(&backup))?.len(), previous);
+        assert_eq!(
+            ok(fs::metadata(&file))?.len(),
+            previous + book.last_bytes as u64
+        );
+    }
+    let current = ok(fs::read(&file))?;
+    assert_eq!(book.disk_hash, fingerprint(&current));
+    assert!(current.starts_with(&ok(fs::read(&backup))?));
+    drop(book);
+    let (after, _) = Book::load(&cap, Some(file.clone()))?;
+    assert_eq!(after.doc.pages[0].paper, 0x113355 + 20);
+    drop(after);
+    ok(fs::remove_file(file))?;
+    ok(fs::remove_file(backup))?;
+    ok(fs::remove_dir(folder))?;
+    samples.sort_unstable();
+    Ok(samples)
 }
