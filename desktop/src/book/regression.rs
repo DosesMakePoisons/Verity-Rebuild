@@ -302,6 +302,7 @@ mod front_matter;
 mod inserts;
 mod journal;
 mod linked_editing;
+mod one_row;
 mod page_edits;
 mod pagination;
 mod photos;

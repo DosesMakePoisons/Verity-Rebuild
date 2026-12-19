@@ -123,6 +123,8 @@ impl Book<'_> {
         let margin = if room >= 0 { room / 2 } else { 18 };
         let upper = margin + self.row(self.page) as i64 * pitch(*v);
         let lower = room - margin - (self.count() - 1 - self.row(self.page)) as i64 * pitch(*v);
+        // One row and odd room leave the bottom margin a pixel short. Centre by the top one.
+        let lower = lower.min(upper);
         v.offset.1 = v.offset.1.clamp(lower, upper);
         let row = self.nearest_row(*v, i64::from(self.canvas_height(*v)) / 2);
         self.browse = Some(if row == self.row(self.page) {

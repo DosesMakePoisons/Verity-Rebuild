@@ -595,6 +595,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/lengths.rs | 77 |
 | desktop/src/book/regression/linked_editing.rs | 218 |
 | desktop/src/book/regression/object_actions.rs | 178 |
+| desktop/src/book/regression/one_row.rs | 144 |
 | desktop/src/book/regression/optional.rs | 78 |
 | desktop/src/book/regression/ownership.rs | 339 |
 | desktop/src/book/regression/page_edits.rs | 221 |
@@ -609,9 +610,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/spacing.rs | 181 |
 | desktop/src/book/regression/spreads.rs | 193 |
 | desktop/src/book/regression/transforms.rs | 123 |
-| desktop/src/book/regression.rs | 315 |
+| desktop/src/book/regression.rs | 316 |
 | desktop/src/book/saving.rs | 194 |
-| desktop/src/book/scroll.rs | 370 |
+| desktop/src/book/scroll.rs | 372 |
 | desktop/src/book/studio/controls.rs | 275 |
 | desktop/src/book/studio.rs | 324 |
 | desktop/src/book/tests.rs | 286 |
