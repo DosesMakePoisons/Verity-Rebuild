@@ -477,7 +477,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/window/tests/cases/input.rs | 211 |
 | crates/window/tests/cases.rs | 297 |
 | deny.toml | 24 |
-| desktop/Cargo.toml | 47 |
+| desktop/Cargo.toml | 110 |
 | desktop/DUOTONE.md | 24 |
 | desktop/IMAGE_CAPTION.md | 56 |
 | desktop/PUBLISH.md | 14 |
