@@ -1,10 +1,10 @@
 //! Numeric declarations and bounded expressions. Operators keep their original spans.
 //! Used by: the Docket fragment resolver.
-use super::{
-    Diagnostic, Span,
-    tokens::{Reader, Token, handle},
+use super::{Diagnostic, Span};
+use crate::code::{
+    tokens::{Reader, Token, handle, name},
+    units,
 };
-use crate::code::units;
 use verity_document::calculation::{Amount, Operation, Quantity, Step, Unit};
 use verity_numbers::decimal::Decimal;
 
@@ -24,7 +24,7 @@ pub(super) struct Entry<'a> {
     pub steps: Instructions<'a>,
 }
 
-pub(super) fn entries(source: &str) -> Read<Vec<Entry<'_>>> {
+pub(super) fn entries(source: &str, optional_names: bool) -> Read<Vec<Entry<'_>>> {
     if source.len() > 65536 {
         return Err(Diagnostic::at(
             source,
@@ -33,6 +33,7 @@ pub(super) fn entries(source: &str) -> Read<Vec<Entry<'_>>> {
         ));
     }
     let mut input = Reader::new(source);
+    input.optional_names = optional_names;
     let mut items = Vec::new();
     loop {
         if items.len() >= 256 {
@@ -65,7 +66,10 @@ fn entry<'a>(input: &mut Reader<'a>) -> Read<Entry<'a>> {
     if input.end == input.next.span.start {
         return Err(input.error("Add a space before the name."));
     }
-    if !handle(input.next.text) {
+    if input.optional_names {
+        input.extend_name();
+    }
+    if !(handle(input.next.text) || input.optional_names && name(input.next.text)) {
         return Err(input.error("Give this value a name like @speed."));
     }
     let name = input.take();
@@ -86,6 +90,15 @@ fn entry<'a>(input: &mut Reader<'a>) -> Read<Entry<'a>> {
         scalar,
         unit,
         steps,
+    })
+}
+
+// The picture trial uses the same literal and unit grammar without accepting declarations.
+pub(in crate::code) fn threshold(input: &mut Reader<'_>) -> Read<Quantity> {
+    let (value, _) = signed(input)?;
+    Ok(Quantity {
+        amount: Amount::Fixed(value),
+        unit: unit(input)?.unwrap_or_default(),
     })
 }
 
@@ -205,6 +218,9 @@ fn operator(text: &str) -> Option<(Operation, u8)> {
 }
 
 fn atom<'a>(r: &mut Reader<'a>, out: &mut Instructions<'a>, depth: u8) -> Read<()> {
+    if r.optional_names {
+        r.extend_name();
+    }
     let span = r.next.span.clone();
     match r.next.text {
         "+" | "-" => {
@@ -215,7 +231,7 @@ fn atom<'a>(r: &mut Reader<'a>, out: &mut Instructions<'a>, depth: u8) -> Read<(
             }
             return Ok(());
         }
-        "(" | "ratio" => {
+        "(" | "ratio" if r.next.text == "(" || !r.optional_names || r.starts_with("ratio", "(") => {
             let ratio = r.eat("ratio");
             r.need("(")?;
             expression(r, out, 0, depth)?;
@@ -224,7 +240,9 @@ fn atom<'a>(r: &mut Reader<'a>, out: &mut Instructions<'a>, depth: u8) -> Read<(
                 out.push((Operand::Ready(Step::Ratio), span));
             }
         }
-        text if handle(text) => out.push((Operand::Name(r.take().text), span)),
+        text if handle(text) || r.optional_names && name(text) => {
+            out.push((Operand::Name(r.take().text), span));
+        }
         text if text.starts_with(|c: char| c.is_ascii_digit()) => {
             let q = Quantity {
                 amount: Amount::Fixed(number(r)?),

@@ -8,7 +8,7 @@ use verity_numbers::{
     rounding::{Cause, Direction, Rounded, Rounding},
 };
 
-const NEAREST: Rounding = Rounding {
+pub(super) const NEAREST: Rounding = Rounding {
     direction: Direction::Nearest,
     cause: Cause::Typed,
 };

@@ -1,11 +1,12 @@
 //! Isolated numeric fragments. Identities belong to this draft only.
 //! Used by: live Studio value trials and their comparison cases.
 mod read;
-mod tokens;
 use super::{
     Diagnostic,
     focus::{Edit, Focus},
+    tokens::{bare, name as valid_name},
 };
+pub(super) use read::threshold;
 use read::{Entry, Operand};
 use std::{collections::BTreeMap, ops::Range};
 use verity_document::{
@@ -30,7 +31,7 @@ struct Field {
 pub struct Declaration<'a> {
     /// Scoped identity for trial and preview requests. Used by: asset controls.
     pub id: Identity,
-    /// Handle including the at sign. Used by: reserved placement fields.
+    /// Handle with the original spelling. Used by: reserved placement fields.
     pub name: &'a str,
     /// Declaration bytes excluding surrounding trivia. Used by: row layout.
     pub block: Range<usize>,
@@ -47,6 +48,7 @@ pub struct Draft {
     fields: Fields,
     trial: Trial,
     start: IdentityCounter,
+    optional_names: bool,
 }
 
 /// A private result of one gesture, disposable on cancel.
@@ -65,7 +67,23 @@ impl Draft {
     /// # Errors
     /// Reports the first syntax, binding, graph or arithmetic error without spending IDs.
     pub fn read(source: &str, start: IdentityCounter) -> Result<Self, Diagnostic> {
-        let items = read::entries(source)?;
+        Self::read_names(source, start, false)
+    }
+
+    /// Allow bare names as well as @ references in the D14 trial only.
+    /// Used by: trial formula fields and numeric reference suggestions.
+    /// # Errors
+    /// Reject invalid or duplicate names and invalid calculations.
+    pub fn read_trial(source: &str, start: IdentityCounter) -> Result<Self, Diagnostic> {
+        Self::read_names(source, start, true)
+    }
+
+    fn read_names(
+        source: &str,
+        start: IdentityCounter,
+        optional_names: bool,
+    ) -> Result<Self, Diagnostic> {
+        let items = read::entries(source, optional_names)?;
         let names = collect(source, &items, start)?;
         let mut definitions = BTreeMap::new();
         let mut fields = Fields::new();
@@ -89,6 +107,7 @@ impl Draft {
             fields,
             trial,
             start,
+            optional_names,
         })
     }
 
@@ -103,10 +122,13 @@ impl Draft {
         })
     }
 
-    /// Look up an exact handle, including its leading @.
+    /// Look up a handle. Only D14 accepts a bare name.
     /// Used by: the initial selection in a visual control.
     pub fn id(&self, handle: &str) -> Option<Identity> {
-        self.names.get(handle).copied()
+        if !valid_name(handle) || !self.optional_names && !handle.starts_with('@') {
+            return None;
+        }
+        self.names.get(bare(handle)).copied()
     }
 
     /// The original checked answers. Used by: unchanged and cancelled previews.
@@ -165,7 +187,7 @@ impl Draft {
     /// # Errors
     /// Reject anything except a single new value with a distinct handle.
     pub fn create(&self, entry: &str) -> Result<(Self, Identity), Diagnostic> {
-        let items = read::entries(entry)?;
+        let items = read::entries(entry, self.optional_names)?;
         let [item] = items.as_slice() else {
             return Err(Diagnostic::at(
                 entry,
@@ -182,7 +204,11 @@ impl Draft {
         }
         // The old declarations and their order are immutable here. Appending one
         // item above the same counter reproduces every existing draft identity.
-        let next = Self::read(&format!("{}\n{entry}", self.source), self.start)?;
+        let next = Self::read_names(
+            &format!("{}\n{entry}", self.source),
+            self.start,
+            self.optional_names,
+        )?;
         let id = lookup(entry, &next.names, item.name.text, item.name.span.clone())?;
         Ok((next, id))
     }
@@ -246,7 +272,7 @@ fn collect(
         };
         counter = counter.reserve(1).map_err(|_| limit())?;
         let id = Identity::new(counter.value()).ok_or_else(limit)?;
-        if names.insert(name.text.to_owned(), id).is_some() {
+        if names.insert(bare(name.text).to_owned(), id).is_some() {
             return Err(Diagnostic::at(
                 source,
                 name.span.clone(),
@@ -261,7 +287,7 @@ fn collect(
 }
 
 fn lookup(source: &str, names: &Names, name: &str, span: Span) -> Result<Identity, Diagnostic> {
-    names.get(name).copied().ok_or_else(|| {
+    names.get(bare(name)).copied().ok_or_else(|| {
         Diagnostic::at(
             source,
             span,
