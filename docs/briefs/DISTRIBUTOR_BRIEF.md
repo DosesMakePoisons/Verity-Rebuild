@@ -1,18 +1,20 @@
 # The distributor: the brief
 
-**Draft 1, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
+**Draft 2, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
 three things marked "the owner, 2026-12-19".** It has had no second opinion (W4) and no blind
 read. Nothing is built from it before he rules.
 
 The owner asked for this brief on 2026-12-19: "write out a proper brief and start a new fable
 chat with opus and sonnet workers to start planning out the cleanest way to get that going,
 including grading text frames by width per line and the prospective text that may fit into and
-how it may be distributed."
+how it may be distributed." Draft 2 takes in the nineteen changes that the planning session
+asked for; section 13 lists them. The owner's word for it: "yes, bring the plan over and revise
+the brief".
 
-Rules are cited by their guide names. "The seam sheet", "the placement sheet" and "the shape
-sheet" are the three ruling sheets of 2026-12-19 in this folder. Where this brief says what the
-code does today, the source is one of those sheets or the trace named beside it. Nothing was
-run for this brief.
+Rules are cited by their guide names. "The plan" is
+`docs/plans/DISTRIBUTOR_PLAN_2026-12-19.md`, which has the file and line for each statement
+about the code. "The seam sheet", "the placement sheet" and "the shape sheet" are the three
+ruling sheets of 2026-12-19 in this folder. Nothing was run for this brief or for the plan.
 
 ## 0. Why this brief exists
 
@@ -28,12 +30,17 @@ The result, read from the code on 2026-12-19:
   crate is small, and 27 of the 48 rows of the placement sheet are not built there.
 - **The engine is asked too little.** It is asked for one line, from one place in the text, at
   one width. It never learns the widths of the lines that follow.
-- **So good line breaking works only in a plain rectangle.** The one engine that can choose the
-  best breaks for a whole paragraph plans as if every line had the width of the line it was
-  asked for. Around a shape the widths differ, the plan stops matching, and it falls back to
-  taking each line greedily. It does not say so.
+- **So the engine has to assume them.** The one engine that can choose the best breaks for a
+  whole paragraph plans the rest of the paragraph as if every later line had the width of the
+  line it was asked for. When the next line turns out to have another width, it plans the rest
+  again at that width. It takes lines one at a time, first fit, only when it finds no plan. It
+  reports none of this.
+- **Where that bites today.** No frame in the window has an obstacle, so text never runs around
+  a shape there. The assumption fails today only where a paragraph crosses into a frame of
+  another width. It will fail on every line beside a picture once frames can hold one.
 - **The rule for how much width a line has is nowhere written.** Its pieces are in shape work,
-  the seam and Placement, each built without a ruling.
+  the seam and Placement, each built without a ruling, and they reach each other through a
+  callback.
 
 This brief puts the distributor in one place, gives it one written rule for a line's width, and
 changes what the engine is asked so that it can plan a paragraph across lines of different
@@ -53,48 +60,75 @@ widths.
 ## 2. Decisions for the owner
 
 Each line gives the recommended answer and the other choice. The reasons are in sections 3 to
-7 under the same numbers.
+8 under the same numbers. Decisions 13 to 21 are new in draft 2.
 
 | # | Question | Recommended | Other choice | What it touches |
 |---|---|---|---|---|
 | 1 | Where does the distributor live? | In placement work, as the guide says. The seam crate keeps only the question and the answer | Leave the landing code in the seam crate | Which crate holds the landing code; the parts table |
-| 2 | What decides where a line stands, up and down? | The leading alone. Line `k` of a paragraph stands `k` leadings below the first | Each line's own rise and fall, from its fonts | Every baseline; whether widths can be known before the engine is asked |
-| 3 | What is the engine asked? | A stretch of one paragraph against a list of line widths, in order | One line at one width, as today | The engine interface; every engine and its cases |
+| 2 | What decides where a line stands, up and down? | The leading alone. A line gap the author sets is kept, and the engine is asked again from that line. The line height in percent scales the letters and no longer moves the line | Each line's own rise and fall, from its fonts | Every baseline; the gap tool's two settings; whether widths can be known before the engine is asked |
+| 3 | What is the engine asked? | One paragraph from a start, against a list of line widths in order | One line at one width, as today | The engine interface; both engines and the seven test engines |
 | 4 | Is there one written rule for a line's width? | Yes: the wrapping rule of section 5 | Leave it to the code in three parts | Text beside pictures, in odd-shaped frames, and in plain ones |
-| 5 | When a band has more than one free run, which is used? | The widest; on a tie, the one nearest the start of the line | Every run that is wide enough, so text sets on both sides of a picture | How text looks beside a picture in the middle of a frame |
-| 6 | Is a frame graded before any text is asked about? | Yes: the grade of section 6, a list of line places with their widths | No grade; widths are found line by line as the text lands | Whether the distributor can plan ahead and work in pieces |
+| 5 | When a band has more than one opening, which is used? | The widest; on a tie, the one nearest the start of the line | Every opening that is wide enough, so text sets on both sides of a picture | How text looks beside a picture in the middle of a frame |
+| 6 | Is a frame graded before any text is asked about? | Yes: the grade of section 6 | No grade; widths are found line by line as the text lands | Whether the distributor can plan ahead and work in pieces |
 | 7 | How is the text that may fit worked out? | From the grade and a measure of the text's natural length, as an estimate that the landing then corrects | Not estimated; found only by landing | Where a long docket is cut into working pieces (P2) |
-| 8 | An overrun line | Placed, and reported as a finding | The whole placement refused, as today | Whether a long word can be typed into a narrow frame |
+| 8 | An overrun line | Placed, and reported as a finding | The whole placement refused, as today | A line that one letter, or one joined pair, is too wide for; later, an object set in a line |
 | 9 | Lines that would overprint | Refused where the line is placed, with a fixed name | A floor of one unit, as today | Two settings that are each allowed alone |
 | 10 | The check of a landed result | The full check always runs, in every build | The narrower check on the reused path, as today | The build a user runs |
-| 11 | When the text does not fit its frames | Hold by default, grow as a setting, and spill as a second setting | Hold and grow only, as today | A third stored word; older builds would refuse a file that uses it |
-| 12 | Is the grade or the landed result saved? | No. Both are worked out again on opening. The file records which rules made them | Save the lines as records | What a file holds, and whether a page can shift between versions |
+| 11 | When the text does not fit its frames | Hold by default; grow as a setting; and spill, meaning lines run on below the last frame, as a second setting | Hold and grow only, as today | A third stored word beside `manual` and `automatic`; older builds would refuse a file that uses it |
+| 12 | Is the grade or the landed result saved? | No. Both are worked out again on opening | Save the lines as records | What a file holds |
+| 13 | What follows the list of widths? | The question says one of two things: the last width repeats, or there is no more room. A whole-paragraph plan that meets "no more room" plans as if the last width repeated, and hands back only the lines that fit | The list simply ends, and each engine decides | Whether lines already set change when a frame is added |
+| 14 | May a paragraph be planned across a frame break? | Yes | No: each frame's part of a paragraph is planned alone | Resizing a later frame can change the same paragraph's breaks in the frame before it; kept lines can be reused only from a paragraph's start |
+| 15 | Who owns the keep rules (lines kept together, a heading kept with what follows)? | The distributor: it removes the places a rule forbids and asks again, a bounded number of times | The engine | Where a paragraph may break across frames; the number of tries must not become a second unruled round |
+| 16 | Where are indents measured from? | From inside the chosen opening, not the frame's edge. An indent that leaves less than the least width is refused | From the frame's edge | A paragraph beside a picture is indented from the picture |
+| 17 | The least width of a line | One leading | A fixed number of units | Which openings count; known without text, which the grade needs |
+| 18 | How far down a line moves when its band is blocked | One leading, as today | One unit | Whether lines stay on the steps the frame's first line set |
+| 19 | How an obstacle is grown | By a square of its clearance on all four sides, with half its stroke added, as the code does. The clearance is stored on the object | By its true outline | A new saved field on the object |
+| 20 | Does the file record which rules made a layout? | Yes: the engine's name and rules number, as a new saved field | No. Strike it | Whether a page can be known to have shifted between versions |
+| 21 | Is an odd-shaped frame wanted soon? | Not yet. Prove the rule's shaped case in tests only | Yes: a Document decision, since nothing can store such a frame today | Whether Document changes now |
 
 Decisions 2 and 3 carry the rest. If 2 is yes, the widths of the coming lines can be known
 before the engine is asked, and 3 is cheap. If 2 is no, a line's width depends on the break
 chosen and the break on the width, and 3 needs a round of passes.
 
-## 3. The layers (decisions 1 and 3)
+**One thing must be settled before any of the numbers above can be ruled** (the plan, section 7,
+item 18). A unit is 1/50,800 of a point. The Windows host hands frame boxes such as 40, 60, 240
+and 120 straight in as lengths, and its line gap is 8 to 96 raw units. Those make sense only at
+the host's own scale. A least width, a clearance and a leading cannot be given as numbers until
+the host's scale is settled.
+
+## 3. The layers (decisions 1, 3, 13 and 14)
 
 1. **The docket owns the whole linked text.** Nothing in this brief changes that.
-2. **The distributor picks the stretch of text to work on.** It walks the docket's frames in
-   order and grades each one (section 6).
-3. **The distributor asks the engine** for one paragraph, or the rest of one, against the
-   widths of the lines that paragraph will stand on.
+2. **The distributor picks the paragraphs to work on.** It walks the docket's frames in order
+   and grades each one (section 6).
+3. **The distributor asks the engine** for one paragraph, from a start, against the widths of
+   the lines that paragraph will stand on.
 4. **The engine chooses the breaks and the spacing** across all of those widths, and hands back
    the lines.
 5. **The distributor lands the lines** in their places and checks the result.
 
 The seam is steps 3 and 4: one question and one answer. It holds no frames and lands nothing.
 
-**What the engine must be able to do.** Take the first fit for each line, or choose the best
-set of breaks for the whole stretch, across lines of unequal width. Report, for each line, how
-it ended, how far short or over it fell, and what spacing it used. Say plainly when it could
-not do what it was asked and fell back.
+**The question, in words.** Here is one paragraph, and the place in it to start from. Here is
+a list of widths, one for each coming line, in order. After the list, either the last width
+repeats, or there is no more room. Set as many lines as the text and the room allow.
+
+**The answer, in words.** Here are the lines. For each: where it ended and how, how far short
+of its width it fell or how far over it ran, and how much was added to or taken from its
+spaces. Here is why I stopped: the text ended, or the room ended at this place. Here is how I
+chose the breaks: as asked, or I fell back, with a fixed name for why.
 
 **Why the engine is given a list.** A breaker that plans a whole paragraph needs every line's
 width before it starts. Given one width it must assume the rest. That is the fault of
 section 0.
+
+**Across a frame break** (decision 14). The list of widths may run from the end of one frame
+into the next. The plan is then better, and it has a cost: resizing the later frame can change
+the breaks in the frame before it.
+
+**The first-line indent is the distributor's.** It takes the indent off the first width. Today
+the host's engine reads the indent itself and adds it back to guess later widths. That guess
+goes.
 
 ## 4. Lines stand by the leading alone (decision 2)
 
@@ -114,66 +148,93 @@ taller. It is also what makes this brief work. If the leading alone sets a line'
 place of line `k` is known before any text is set, so its width is known too.
 
 **What it costs.** An author who wants a large letter inside a paragraph must add the room by a
-setting. The program will not make room unasked. A paragraph may change its leading where the
-author says so; that is still by the leading alone, since the author set it.
+setting. The program will not make room unasked.
 
-**What the code does today** (the seam sheet, row 9): lines stand from the leading, but a line's
-own advance and height can change it, through a rounding with no name and a floor of one unit.
-The trace of 2026-12-19 found the desktop's gap tool limits those two settings apart, with no
-check on the pair, so an author can set lines one unit apart with no refusal. Decision 9 is the
-answer to that.
+**The two settings of today.** The host's gap tool stores a line gap and a line height in
+percent. Both are stored against the place in the text where a line starts, so where a line
+stands depends on where the line before it broke. Under decision 2:
 
-## 5. The wrapping rule (decisions 4 and 5)
+- a line gap the author sets is kept, and the engine is asked again from that line, since the
+  lines below it have moved;
+- the height in percent scales the letters and no longer moves the line.
+
+Today the two are limited apart, with no check on the pair, so an author can set lines one unit
+apart with no refusal (the seam sheet, rows A and B). Decision 9 is the answer to that.
+
+## 5. The wrapping rule (decisions 4, 5 and 16 to 19)
 
 One rule gives the width of a line in a plain frame, an odd-shaped frame, and a frame with
-things in it.
+things in it. Everything is in whole units, measured from the frame's own top left corner.
 
-1. **The band.** A line stands in a band: from the line's top down one leading.
-2. **The free space.** Take the inside of the frame across the whole of that band. Take away
-   every obstacle, each grown by its clearance. A place is free only if it is free for the full
-   height of the band.
-3. **The runs.** What is left is one or more runs, side by side.
-4. **The choice.** Use the widest run. On a tie, use the one nearest the start of the line.
-   A run narrower than the least a line may be is not a run.
-5. **No run.** If the band has no run, the line does not stand there. Move down one step and
-   try again. A frame with no band that has a run holds no line.
+1. **The band.** A line with top `t` and leading `L` stands in the band from `t` up to, but not
+   including, `t + L`. Its baseline is the band's bottom.
+2. **The free space.** Take the inside of the frame. Take away every obstacle, each grown by a
+   square of its clearance on all four sides, with half its stroke added. A place is free only
+   if it is free at every height of the band.
+3. **The openings.** What is free is a list of openings, left to right. Each includes its left
+   edge and stops just short of its right edge. Two things that only touch do not block each
+   other.
+4. **The least width.** An opening narrower than one leading is dropped.
+5. **The choice.** Take the widest opening. On a tie take the one nearest the start of the
+   line: the leftmost for text that runs left to right, the rightmost for right to left.
+6. **Indents.** The paragraph's indents are taken off inside the chosen opening, not from the
+   frame's edge. An indent that leaves less than the least width is refused.
+7. **No opening.** If nothing is left, no line stands in that band. Move the top down by one
+   leading and try again.
+8. **The end.** A line fits while its baseline is not below the frame's bottom. A baseline
+   exactly on the bottom fits. A frame with no band that has an opening holds no line.
 
-Everything in the rule is whole numbers, and every rounding is named (N3). Shape work does the
-cutting of a shape by a band. The distributor owns the rule.
+**Letters that hang below the baseline** are outside their own band, since the band ends at the
+baseline. The clearance is what keeps them off a picture below. An author who sets no clearance
+may see them touch.
 
-**What exists today** (the three sheets): shape work cuts shapes into strips, with half-open
-edges, and grows an obstacle by a square where the brief has no decision. Placement picks the
-widest run, keeping the leftmost when text runs left to right. The seam moves down past blocked
-strips. None of these has a ruling, and they are not written as one rule anywhere.
+Every rounding in the rule is named (N3). Four have no name today: the slanted edge, the curve,
+the half stroke, and the height of a line. Each needs a cause ruled with the part that first
+uses it.
+
+Shape work does the cutting of a shape by a band. The distributor owns the rule, as one function
+that takes a band and gives the chosen opening. Nothing else decides a width.
+
+**What exists today.** Shape work can already cut the inside of a shape by a band, and only
+tests call it that way. It grows an obstacle by a square. Placement picks the widest opening.
+The seam moves down past blocked bands. None of these has a ruling. The plan, section 1.2, sets
+each step beside the code.
 
 **Decision 5** is the one an author will see. Text on both sides of a picture is common in
-magazines and hard to read when the picture is wide. The recommendation is the widest run only,
-with both sides left as a later setting.
+magazines and hard to read when the picture is wide. The recommendation is the widest opening
+only, with both sides left as a later setting.
 
 ## 6. Grading a frame (decision 6)
 
 The owner's words: "grading text frames by width per line".
 
-A frame's **grade** is the list of places a line may stand in it, top to bottom, each with the
-width the wrapping rule gives it. It is worked out from the frame, its obstacles and a leading.
-No text is needed.
+One list of lines for a frame is not enough, because the top of the next line moves at every
+paragraph end and a heading has its own leading. So the grade is in three parts.
 
-A grade says:
+- **The survey** is the frame with its obstacles made ready, once. It needs no leading and no
+  text. It knows the height at which each obstacle starts and ends, so a band that meets
+  nothing is answered without any cutting.
+- **A place** is where one line may stand: its top, its baseline, and its opening.
+- **A stretch** is a list of places read off the survey for one leading, starting at one top,
+  going down to the frame's bottom, with blocked bands already left out.
 
-- how many lines the frame can hold at that leading;
-- the width of each;
-- where the widths change, and so where a paragraph will meet a shape;
-- the total width of all its lines, which is how much text the frame can hold.
+**The grade** of a frame is its survey and the stretches read from it so far.
 
-A grade changes only when the frame, an obstacle, or the leading changes. Typing does not
-change it. So a grade can be kept while its inputs stand, and an edit to the text reuses it.
+A place depends on four things only: the survey, the top, the leading, and the direction of the
+text. So a place is worked out the first time it is asked for and kept. Body text shares one
+long stretch. A heading in the middle starts a second at its own top with its own leading.
+Nothing is graded once for every paragraph.
 
-**Paragraphs with different leadings.** A grade is made for one leading. Where the next
-paragraph has another, the distributor grades the rest of the frame again from where the last
-line ended. The plan must say how this is done without grading a frame once for every
-paragraph.
+A plain frame needs no list at all. With no obstacle, the count of lines is the height divided
+by the leading, rounded down, and every opening is the full width.
 
-## 7. The text that may fit, and how it is shared out (decisions 7 and 11)
+A grade says how many lines the frame can hold at a leading, the width of each, where the
+widths change, and their sum, which is how much text the frame can hold.
+
+A grade changes only when the frame or an obstacle changes. Typing does not change it. Whether a
+kept grade gives the same answer as a fresh one is a proof this brief owes.
+
+## 7. The text that may fit, and how it is shared out (decisions 7, 11 and 15)
 
 The owner's words: "the prospective text that may fit into and how it may be distributed".
 
@@ -187,24 +248,37 @@ together, and a heading may have to stay with what follows it. The landing is th
 estimate tells the distributor where to start, what to work on first, and where a long docket
 can be cut into working pieces so that one edit works again only its own piece (P2, P4).
 
-**Sharing out.** With grades and estimates the distributor can decide, before it asks the
-engine anything:
+**The keep rules** (decision 15) are in the code today and in no decision. Under this brief the
+distributor owns them. Where a rule forbids a break, the distributor removes those places from
+the list and asks again. The number of tries is bounded.
 
-- which paragraphs to ask about for this frame;
-- whether the docket's text will not fit its frames, and by about how much;
-- where the text may be cut into pieces that can be worked apart;
-- which pieces are near the edit and worked first.
+**When the text does not fit** (decision 11). The setting is stored on the docket today with
+the words `manual` and `automatic`.
 
-**When the text does not fit** (decision 11): hold, grow, or spill. The owner's note of
-2026-11-12 names three outcomes, the third a setting. Today's code has hold and grow, chosen by
-a setting stored on the docket. Spill, which runs the text on into another frame or a new page,
-would be a third stored word, and an older build would refuse a file that uses it.
+- **Hold:** the distributor reports the first text that did not fit, as today, and adds an
+  estimate of about how many lines are over.
+- **Grow:** stays in Studio, since adding a page changes the document and placement work writes
+  none. The estimate says about how many pages are needed, so they can be added in one turn
+  and corrected by one, where today ten new pages are ten turns.
+- **Spill:** lines run on below the last frame's bottom. It writes nothing to the document. It
+  needs a third stored word, and an older build would refuse a file that holds it.
 
-**What the plan must settle.** How good the estimate must be to be useful. What happens when
-the landing and the estimate disagree across a cut between two pieces. Whether the estimate is
-ever shown to the author, for instance as "about two lines over".
+Draft 1 described spill as running the text into another frame or a new page. That is grow.
 
-## 8. What this brief holds, and what it does not
+**What the plan leaves to settle.** How good the estimate must be to be useful. Whether it is
+shown to the author, for instance as "about two lines over". The plan recommends yes on hold,
+marked "about", and nowhere else.
+
+## 8. Words this brief uses that the guide does not define
+
+These need entries in section 2 of the guide before the brief is ruled (H10): **band**,
+**opening**, **place**, **survey**, **stretch**, **grade** and **working piece**.
+
+The plan calls an opening a "run". That word is taken twice already: the seam uses it for what
+a line holds, and shape work for a span across a strip. This brief says "opening" to keep the
+three apart. The word keeper should rule on it.
+
+## 9. What this brief holds, and what it does not
 
 **It holds:** where the distributor lives; the wrapping rule; the grade; the estimate; the
 question the engine is asked and the answer it gives; how an overrun line, overprinting lines
@@ -215,58 +289,84 @@ and a text that does not fit are handled; the check of a landed result.
 - **The engine's inside.** How breaks are chosen, hyphenation, kerning, shaping, the scripts it
   can set. That is the text engine's brief, which does not exist yet.
 - **What the answer carries for drawing.** Whether the answer holds glyphs and a caret place for
-  every character (the seam sheet, decision 7). It matters, and it is the next decision to put
-  to the owner, but it does not change how lines are landed.
+  every character (the seam sheet, decision 7). It is the next decision to put to the owner. It
+  does not change how lines are landed.
 - **Child pages, columns, footnotes and the round of shown words.** They are in the placement
-  work brief. This brief changes only who lands a line and how its width is found.
+  work brief. Whether a table cell or a footnote asks the seam as a frame does is not known.
 - **Removing Typst from the desktop.** Saved files hold Typst maths source, so that needs its
   own brief.
 
-## 9. Where this brief meets its neighbours
+## 10. Where this brief meets its neighbours
 
 - **The text seam brief** (unruled). Its decisions 1, 3, 4 and 7 describe an engine that lands
   the lines. Decision 1 of this brief answers the first of those the other way. Its decisions
-  18, 20 and 21 fall away with Typst.
+  18, 20 and 21 fall away with Typst. Its decision 22 proposes the same least width as
+  decision 17 here.
 - **The placement work brief** (unruled). Its decision 4 never refuses an overrun line;
   decision 8 here agrees with it and not with the code. Its decision 3 is decision 11 here.
-- **The shape work brief** (unruled). The wrapping rule needs a shape cut by a band, an
-  obstacle grown by a clearance, and both in whole numbers. The shape sheet shows four rows
-  against rules already ruled; two of them, the rounding of a half and child steps taken as
-  lengths, are in the code this rule would call.
-- **The ruling on a round of passes** (2026-12-10, question 4). If decision 2 is no, the
-  distributor needs that round for line widths as well.
+- **The shape work brief** (unruled). The shape sheet shows four rows against rules already
+  ruled. Three of them are in code the wrapping rule calls: a half sent toward minus infinity
+  (B), causes that are not built (14b), and refusals without names (14d). The fourth, child
+  steps taken as lengths (D), is not called by wrapping.
+- **The ruling on a round of passes** (2026-12-10, question 4). It is Studio's round and not the
+  distributor's. If decision 2 is no, the distributor needs a round of its own for line widths.
 
-## 10. Proofs this brief owes
+## 11. Proofs this brief owes
 
-- **The wrapping rule, by cases.** A plain frame; a frame with a picture at one side, in the
-  middle, and across the full width; an odd-shaped frame; a band with two equal runs; a frame
-  too small for one line. Each with its expected runs worked out by hand.
+- **The wrapping rule, by cases.** A plain frame; a picture at one side, in the middle, and
+  across the full width; an odd-shaped frame; a band with two equal openings; a frame too small
+  for one line. The plan, section 1.4, works each by hand.
 - **The same lines in a plain frame as today.** For a plain rectangle the new question must give
   the lines the old one gave, for each way of breaking.
-- **Better lines around a shape.** A case where planning the whole paragraph across unequal
-  widths gives a different, better set of breaks than taking each line greedily, and the
-  engine's answer says which it did.
-- **Faults planted and caught** (X6), with whole-function faults built, as the Deep gate now
-  does.
+- **Better lines where widths differ.** No frame in the window has an obstacle, so the case has
+  to be made: a paragraph that crosses from one frame into a narrower one, and a frame with an
+  obstacle built for the test. In each, planning across the true widths gives a different,
+  better set of breaks than assuming one width, and the answer says which it did.
+- **A later frame resized** while a paragraph crosses into it, with kept lines.
+- **Every reuse case in a release build.**
+- **A grade with nothing kept gives the same answer as a grade with places kept.**
+- **Faults planted and caught** (X6), with whole-function faults built.
 - **The stand-in engine passes the same cases as the real one** (S8), for the new question.
 
-## 11. What this brief has not checked
+## 12. What this brief has not checked
 
-- **How much better the breaks would be.** Nobody has measured the present engine against a
-  whole-paragraph plan across unequal widths.
-- **What the new question costs.** Every engine and its cases change. The trace of 2026-12-19
-  counted three engines, six test engines and 61 tests in the seam, the stand-in and Placement;
-  it did not size this change.
-- **Speed.** Whether grading every frame of a long docket, and estimating its text, is fast
-  enough to be worth it.
-- **Other programs.** The claims in the lead's report of 2026-12-19 about how other publishing
-  programs wrap text were partly from memory and are not relied on here.
+- **How much better the breaks would be.** Nobody has measured it.
+- **Any speed.** Nothing was built, run or timed. The plan's section 2.5 reasons about the cost
+  of a grade from the code. The cost of cutting a heavily curved obstacle by many bands is not
+  known.
+- **Size.** The plan estimates by reading: about 1,270 lines and 36 tests move from the seam
+  crate to Placement, and two engines and seven test engines take the new question.
+- **Two reports from the plan's workers that nobody checked:** that drawing may go wrong after a
+  word is cut inside, and that the host's looser lint list lets through what the core forbids.
+- **Other programs.** How other publishing programs wrap text is not relied on here.
 
-## 12. What follows
+## 13. Changes from draft 1
 
-1. A planning session, started the same day, works out the cleanest way to build this and
-   returns a plan and questions. It builds nothing.
-2. This brief gets its second opinion from the other model family (W4).
-3. The owner rules on the twelve decisions. The lead writes each ruling into the guide and
-   into the seam and placement briefs.
+All nineteen are from the plan, section 7.
+
+- **Corrected.** What the host's engine does when its plan stops matching (section 0). That no
+  frame in the window has an obstacle (sections 0 and 11). Three shape rows, not two
+  (section 10). What an overrun line is (decision 8). Two engines and seven test engines
+  (section 12).
+- **Made clear.** The gap and the height in percent (decision 2, section 4). The band's edges
+  and letters below the baseline, the size of one step, the least width, and how an obstacle is
+  grown (section 5). What spill is (section 7). The grade as a survey, places and stretches
+  (section 6).
+- **Decisions added.** 13 to 21, and the scale of the host's numbers under the table.
+- **Proofs added.** The four of section 11 that draft 1 did not have.
+- **Words.** Section 8 is new.
+
+## 14. What follows
+
+1. This brief gets its second opinion from the other model family (W4).
+2. The owner rules. The plan, section 6, says what must be ruled before each step:
+   - before step 1, the full check in every build: decision 10;
+   - before step 2, the move of the landing code: nothing more, since decision 1 is his word;
+   - before step 3, the new question: decisions 2, 3, 13 and 14, and the seam sheet's row C;
+   - before step 4, the wrapping rule: decisions 4, 5 and 16 to 19;
+   - the rest can wait for the step that needs them.
+3. The lead writes each ruling into the guide and into the seam and placement briefs.
 4. The planner fixes the public interface and the task list, and the agreement check runs (W2).
+   The plan of 2026-12-19 is a path and not that task list.
+5. The owner says whether the seam is built a second time (W1), once it is down to the question
+   and the answer.

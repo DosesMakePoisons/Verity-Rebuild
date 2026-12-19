@@ -687,7 +687,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
-| docs/briefs/DISTRIBUTOR_BRIEF.md | 272 |
+| docs/briefs/DISTRIBUTOR_BRIEF.md | 372 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3071 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
@@ -714,6 +714,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
+| docs/briefs/TEXT_ENGINE_BRIEF.md | 330 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
@@ -798,6 +799,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md | 40 |
 | docs/plans/D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md | 339 |
 | docs/plans/D14_HTML_PROJECTION_2026-12-18.md | 45 |
+| docs/plans/DISTRIBUTOR_PLAN_2026-12-19.md | 993 |
 | docs/plans/DOCKET_AUTHORING_2026-12-18.md | 162 |
 | docs/plans/DOCKET_GRAMMAR_2026-12-18.md | 210 |
 | docs/plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md | 40 |
@@ -931,7 +933,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/proofs.rs | 116 |
 | xtask/src/report.rs | 25 |
 | xtask/src/steps.rs | 93 |
-| xtask/src/walk.rs | 77 |
+| xtask/src/walk.rs | 89 |
 | xtask/tests/cases/budget_cases.rs | 236 |
 | xtask/tests/cases/desktop_cases.rs | 476 |
 | xtask/tests/cases/exemption_cases.rs | 100 |
@@ -948,5 +950,5 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/tests/cases/shell_cases.rs | 206 |
 | xtask/tests/cases/shortcut_review_cases.rs | 137 |
 | xtask/tests/cases/test_use_cases.rs | 100 |
-| xtask/tests/cases/tree_cases.rs | 284 |
+| xtask/tests/cases/tree_cases.rs | 431 |
 | xtask/tests/cases.rs | 405 |
