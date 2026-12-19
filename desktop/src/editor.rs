@@ -334,6 +334,8 @@ pub enum Format {
 }
 #[cfg(test)]
 mod formatting_tests;
+#[cfg(test)]
+mod indent_bounds_tests;
 fn cycle(mode: Composition) -> Composition {
     use Composition::*;
     match mode {

@@ -19,7 +19,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | .claude/agents/record-keeper.md | 22 |
 | .claude/agents/save-safety-watch.md | 22 |
 | .claude/agents/word-keeper.md | 22 |
-| .config/nextest.toml | 13 |
+| .config/nextest.toml | 16 |
 | CLAUDE.md | 5 |
 | Cargo.toml | 43 |
 | README.md | 52 |
@@ -643,9 +643,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/checks.rs | 223 |
 | desktop/src/editor/comparison.rs | 63 |
 | desktop/src/editor/editing.rs | 223 |
-| desktop/src/editor/formatting.rs | 287 |
+| desktop/src/editor/formatting.rs | 297 |
 | desktop/src/editor/formatting_tests.rs | 142 |
 | desktop/src/editor/history.rs | 254 |
+| desktop/src/editor/indent_bounds_tests.rs | 143 |
 | desktop/src/editor/long/fixture.rs | 118 |
 | desktop/src/editor/long.rs | 320 |
 | desktop/src/editor/painting.rs | 155 |
@@ -660,7 +661,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/tools/snap.rs | 113 |
 | desktop/src/editor/tools.rs | 391 |
 | desktop/src/editor/typography.rs | 132 |
-| desktop/src/editor.rs | 399 |
+| desktop/src/editor.rs | 401 |
 | desktop/src/font/composition/breaks.rs | 126 |
 | desktop/src/font/composition.rs | 320 |
 | desktop/src/font/raster.rs | 189 |
@@ -682,7 +683,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 184 |
+| docs/TECH_DEBT.md | 202 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
