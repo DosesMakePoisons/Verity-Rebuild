@@ -14,10 +14,24 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Amount`
 - `pub fn spelling`
 - `pub struct Quantity`
+- `pub fn symbol`
+
+## crates/document/src/calculation/series.rs
+
+- `pub struct Sample`
+- `pub struct Series`
+- `pub enum SeriesError`
+- `pub fn series`
+- `pub fn refresh`
+- `pub fn rows`
+- `pub fn unit`
+- `pub fn rename`
+- `pub fn move_row`
 
 ## crates/document/src/calculation.rs
 
 - `pub use number::{Amount, Quantity, Unit}`
+- `pub use series::{Sample, Series, SeriesError}`
 - `pub enum Operation`
 - `pub enum Step`
 - `pub enum Definition`
@@ -483,6 +497,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Measurement<'a>`
 - `pub fn require_progress`
 - `pub fn measure_linked<'a>`
+- `pub fn reflow<'a, E: measure::Engine>`
+- `pub struct Reflow<'a, 'doc, E>`
+- `pub fn place<'a>`
+- `pub fn measure<'a>`
 
 ## crates/door/src/story/observed.rs
 
@@ -504,7 +522,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/door/src/story.rs
 
-- `pub use measurement::Measurement`
+- `pub use measurement::{Measurement, Reflow}`
 - `pub use linked::Hosts`
 - `pub use selection::{Placement, Selection, Span}`
 - `pub use verity_document::story::{`
@@ -1029,6 +1047,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn new`
 - `pub fn project`
 
+## crates/studio/src/code/paper.rs
+
+- `pub enum Paper`
+- `pub fn size`
+- `pub fn recognize`
+- `pub struct TrimComparison`
+- `pub fn inspect`
+- `pub fn differences`
+
 ## crates/studio/src/code/plan.rs
 
 - `pub struct DocketPlan`
@@ -1037,10 +1064,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn plan_docket_edit`
 - `pub fn plan_with_verified_empty_pages`
 
+## crates/studio/src/code/units.rs
+
+- `pub enum PhysicalUnit`
+- `pub fn display`
+- `pub struct Measurement<'a>`
+- `pub fn measure`
+
 ## crates/studio/src/code.rs
 
 - `pub mod bindings`
 - `pub mod focus`
+- `pub use paper::{Paper, TrimComparison}`
+- `pub use units::{Measurement, PhysicalUnit, measure}`
 - `pub use plan::{DocketPlan, plan_docket_edit, plan_with_verified_empty_pages}`
 - `pub struct Diagnostic`
 - `pub fn format_docket`
@@ -1122,6 +1158,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn allocate_contents`
 - `pub fn measured_fragments`
 
+## crates/studio/src/pagination/contraction.rs
+
+- `pub enum HostUse`
+- `pub enum Evidence`
+- `pub enum Keep`
+- `pub enum Unknown`
+- `pub enum Decision`
+- `pub fn review_surplus`
+
 ## crates/studio/src/pagination/flow.rs
 
 - `pub fn flow`
@@ -1158,6 +1203,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/studio/src/pagination.rs
 
+- `pub mod contraction`
 - `pub use flow::flow`
 - `pub mod protection`
 - `pub use allocation::{`
@@ -1375,6 +1421,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn trace`
 - `pub fn check_geometry`
 - `pub fn compare_layout`
+- `pub fn try_frame_height`
+- `pub fn compare_frames`
 - `pub fn check_cache`
 
 ## desktop/src/editor/editing.rs

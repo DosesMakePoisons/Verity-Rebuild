@@ -72,7 +72,7 @@ fn apply(e: &mut Editor, step: usize, index: usize) -> R<()> {
         8 => {
             e.begin_transform(index, (1, 0), (592, 420))?;
             e.preview_resize(view(), (440, 420))?;
-            e.finish_resize(true);
+            e.finish_resize(true)?;
         }
         9 => e.history(false)?,
         10 => e.history(true)?,

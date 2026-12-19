@@ -167,10 +167,19 @@ impl Surface<'_> {
             self.row(&rows, i, TOP + ROW * (i - first) as i64);
         }
 
-        self.footer(edit, preview.err(), n > visible);
+        self.footer(
+            edit,
+            preview.err(),
+            (n > visible, count > NAMES.len(), o.custom()),
+        );
         Ok(())
     }
-    fn footer(&mut self, edit: Option<&Entry>, err: Option<String>, scroll: bool) {
+    fn footer(
+        &mut self,
+        edit: Option<&Entry>,
+        err: Option<String>,
+        (scroll, data, custom): (bool, bool, bool),
+    ) {
         let y = self.h - 64;
         if edit.is_some() {
             let msg =
@@ -182,16 +191,24 @@ impl Surface<'_> {
             );
             self.button((14, y + 21), 150, "Apply");
             self.button((177, y + 21), 153, "Cancel");
+        } else if data {
+            let hint = [
+                "Click a value to change it. F7 starts editing.",
+                "Scroll for more definitions.",
+            ][usize::from(scroll)];
+            self.text((14, y), hint, (13, 10, 0));
+            self.button(
+                (14, data_button_y(self.h)),
+                216,
+                "Export table and graph    F9",
+            );
         } else {
             self.text(
                 (14, y),
                 "Click a value to change it. F7 starts editing.",
                 (13, 10, 0),
             );
-            let hint = [
-                "Edit changes a line. Flow adds an example.",
-                "Scroll for more definitions.",
-            ][usize::from(scroll)];
+            let hint = idle_hint(scroll, custom);
             self.text((14, y + 23), hint, (13, 1, 0));
         }
     }
@@ -370,5 +387,13 @@ impl Book<'_> {
                 (13, 10, 1),
             );
         }
+    }
+}
+
+fn idle_hint(scroll: bool, custom: bool) -> &'static str {
+    match (scroll, custom) {
+        (true, _) => "Scroll for more definitions.",
+        (_, true) => "Edit changes a line. Flow adds an example.",
+        _ => "Use the minus and plus buttons to adjust.",
     }
 }

@@ -2,7 +2,7 @@
 //! Used by: text callers. A format grant does not confer text access.
 
 mod measurement;
-pub use measurement::Measurement;
+pub use measurement::{Measurement, Reflow};
 mod linked;
 pub use linked::Hosts;
 mod selection;

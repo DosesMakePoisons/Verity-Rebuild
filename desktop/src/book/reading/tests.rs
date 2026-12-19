@@ -346,6 +346,7 @@ fn excerpt_omits_explicit_running_headers_but_keeps_references() {
 
 #[test]
 fn x13_reading_bars_keep_signed_notebook_values() -> R<()> {
+    let grid = |data: &[Vec<String>], header| insert::Grid::plain(data.to_vec(), header);
     let rows = [
         vec!["Trial".into(), "Change".into(), "Notes".into()],
         vec!["A".into(), "-1.50".into(), "a & b".into()],
@@ -354,7 +355,7 @@ fn x13_reading_bars_keep_signed_notebook_values() -> R<()> {
     ];
     for header in [true, false] {
         let data = if header { &rows[..] } else { &rows[1..] };
-        let html = reading_table("Graph", data, header, true)?;
+        let html = reading_table("Graph", &grid(data, header), true)?;
         assert_eq!(html.contains(r#"<th scope="col">Change</th>"#), header);
         assert!(html.contains("<td>-1.50</td><td>a &amp; b</td>"));
         assert!(html.contains("<td>4.5e0</td>"));
@@ -366,13 +367,13 @@ fn x13_reading_bars_keep_signed_notebook_values() -> R<()> {
         assert!(html.contains("width:0.000%;margin-left:25.000%"));
         assert!(html.contains("width:75.000%;margin-left:25.000%"));
     }
-    let plain = reading_table("Table", &rows, true, false)?;
+    let plain = reading_table("Table", &grid(&rows, true), false)?;
     assert!(!plain.contains("class=\"bar\""));
-    let zero = reading_table("Graph", &rows[2..3], false, true)?;
+    let zero = reading_table("Graph", &grid(&rows[2..3], false), true)?;
     assert!(zero.contains("width:0.000%;margin-left:0.000%"));
     for bad in ["NaN", "-inf", "1e12", ""] {
         assert!(
-            graph_bars(&[vec!["A".into(), bad.into()]]).is_err(),
+            graph_bars(&grid(&[vec!["A".into(), bad.into()]], false)).is_err(),
             "{bad}"
         );
     }

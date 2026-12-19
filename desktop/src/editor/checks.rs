@@ -147,6 +147,49 @@ impl Editor<'_> {
         );
         Ok(())
     }
+    pub fn try_frame_height(&mut self, accept: bool) -> Result<(), String> {
+        self.begin_transform(0, (0, 1), (0, 0))?;
+        self.tools.bypass = true;
+        for dy in [25, -35, 55, 20] {
+            self.preview_resize(View::portrait((676, 876)), (0, dy))?;
+            let reference = Fonts::load()?;
+            let fresh = ok(self
+                .story
+                .place(&self.story.stamp(), &self.plan, &reference))?;
+            assert_eq!(fresh.rows(), self.current()?.layout().rows());
+            let (anchor, focus) = self.selection;
+            assert!(ok(fresh.carets(anchor.source))?.contains(&anchor));
+            assert!(ok(fresh.carets(focus.source))?.contains(&focus));
+        }
+        self.tools.bypass = false;
+        self.finish_resize(accept)?;
+        Ok(())
+    }
+    pub fn compare_frames(&self, other: &Editor<'_>) -> Result<(), String> {
+        let current = self.current()?;
+        let fresh = other.current()?;
+        let (a, b) = (current.layout(), fresh.layout());
+        assert_eq!(a.remainder(), b.remainder());
+        assert_eq!(self.binding(), other.binding());
+        for (index, (left, right)) in self
+            .plan
+            .frames()
+            .iter()
+            .zip(other.plan.frames())
+            .enumerate()
+        {
+            assert_eq!(resize::bounds(left), resize::bounds(right));
+            assert_eq!(ok(a.frame(index))?, ok(b.frame(index))?);
+        }
+        let positions = a
+            .rows()
+            .iter()
+            .flat_map(|row| row.run.stops.iter().map(|stop| P(row.start.0, stop.byte)));
+        for p in positions {
+            assert_eq!(ok(a.carets(p))?, ok(b.carets(p))?);
+        }
+        Ok(())
+    }
     pub fn check_cache(&mut self) -> Result<(), String> {
         let old = self.story.stamp();
         let before = self.current()?.layout().rows().to_vec();

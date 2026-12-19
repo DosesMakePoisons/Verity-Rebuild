@@ -1,4 +1,4 @@
-//! Cold, checked trial geometry. No edits, cache updates or page creation.
+//! Checked linked trials, either fresh or using the active editing session’s cache.
 use super::{Hosts, Identity, PlaceError, Plan, Position, Story, measure, placement};
 use std::ops::Range;
 
@@ -48,6 +48,81 @@ impl<'doc> Story<'doc> {
         let placed = plan
             .place(edit.draft(), engine)
             .map_err(PlaceError::Layout)?;
+        Measurement::summarize(hosts, placed, edit)
+    }
+
+    /// Borrow a checked, unlinked publication proposal for repeated placement.
+    /// Used by: automatic native text edits and frame drags.
+    /// # Errors
+    /// Refuses a stale proposal, a borrowed publication or a chain-bound session.
+    pub fn reflow<'a, E: measure::Engine>(
+        &'a self,
+        edit: &'a Plan<'doc>,
+        engine: &'a E,
+    ) -> Result<Reflow<'a, 'doc, E>, PlaceError> {
+        self.check(&edit.expected).map_err(|_| PlaceError::Stale)?;
+        if self.linked.is_some() || !matches!(self.pages, std::borrow::Cow::Owned(_)) {
+            return Err(PlaceError::Page);
+        }
+        Ok(Reflow {
+            edit,
+            engine,
+            cache: &self.cache,
+        })
+    }
+}
+
+/// Reuse the proposed text and its original style environment across host trials.
+/// Used by: desktop linked gestures and the final editor projection.
+pub struct Reflow<'a, 'doc, E> {
+    edit: &'a Plan<'doc>,
+    engine: &'a E,
+    cache: &'a placement::Cache<'doc>,
+}
+
+impl<E: measure::Engine> Reflow<'_, '_, E> {
+    /// Bind the proposal to a prospective host's validated occurrence plan.
+    /// The host lends only its pages. It cannot supply replacement text.
+    /// Used by: native frame measurement and final selection projection.
+    /// # Errors
+    /// Refuses foreign revisions, dockets, invalid hosts or composition failures.
+    pub fn place<'a>(
+        &'a self,
+        target: &Story<'_>,
+        plan: &'a placement::Plan<'_>,
+    ) -> Result<placement::Placed<'a>, PlaceError> {
+        let stamp = &self.edit.expected;
+        if target.stamp.base != stamp.base
+            || target.stamp.owner != stamp.owner
+            || !matches!(target.pages, std::borrow::Cow::Owned(_))
+        {
+            return Err(PlaceError::Stale);
+        }
+        target.validate_plan(&target.stamp, plan)?;
+        plan.place_cached(self.edit.draft(), self.engine, self.cache)
+            .map_err(PlaceError::Layout)
+    }
+
+    /// Report the same page and byte boundaries as a fresh linked measurement.
+    /// Used by: automatic allocation, including retries with additional frames.
+    /// # Errors
+    /// Also refuses a missing native chain or a completely blocked first pass.
+    pub fn measure<'a>(
+        &'a self,
+        target: &'a Story<'_>,
+        plan: &'a placement::Plan<'_>,
+    ) -> Result<Measurement<'a>, PlaceError> {
+        let hosts = target.hosts(&target.stamp)?;
+        Measurement::summarize(hosts, self.place(target, plan)?, self.edit)
+    }
+}
+
+impl<'a> Measurement<'a> {
+    fn summarize(
+        hosts: Hosts<'a>,
+        placed: placement::Placed<'a>,
+        edit: &Plan<'_>,
+    ) -> Result<Self, PlaceError> {
         let paragraphs = edit.proposed().paragraphs();
         let mut offsets = vec![0usize];
         let mut total = 0usize;

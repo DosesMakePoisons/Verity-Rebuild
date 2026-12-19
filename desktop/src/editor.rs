@@ -31,7 +31,7 @@ fn format(size: i64, leading: i64, alignment: Option<Alignment>) -> Result<Overr
     })
 }
 mod binding;
-pub(crate) use binding::Binding;
+pub(crate) use binding::{Binding, Projection};
 mod formatting;
 pub(crate) mod history;
 #[cfg(test)]

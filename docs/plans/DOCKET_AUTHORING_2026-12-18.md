@@ -2,7 +2,7 @@
 
 **Version 1 authoring proposal · 18 December 2026**
 
-John chose Verity's own language for authors. Try these examples before settling the spelling. Only the older page form has a working Studio parser today. The [grammar](DOCKET_GRAMMAR_2026-12-18.md) defines the proposal. The [build order](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md) says when each part becomes usable.
+John chose Verity's own language for authors. Try these examples before settling the spelling. The working subset covers the older page form and [selected artwork with numbers and formulas](D11_NATIVE_DOCKET_2026-12-18.md). [D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md) adds a table, graph and reading proof for those values. The prose, equation and script examples below remain proposals. The [grammar](DOCKET_GRAMMAR_2026-12-18.md) defines the proposal. The [build order](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md) says when each part becomes usable.
 
 ## Start with a sentence
 
@@ -63,6 +63,8 @@ docket "Flow report" {
 The equation prints the symbolic relationship. The formula computes it. With speed changed from 3 to 4 m/s, the sentence, last table row, graph point and reading edition must agree on 8,000 Pa. The equation remains symbolic. Inspecting the point should identify its row, the speed and density. Undo restores all four uses to 4,500 Pa together. Rename the speed and confirm every reference still points to the same value.
 
 ## Add page design only when needed
+
+The [page design discussion draft](DOCKET_PAGE_DESIGN_2026-12-18.md) adds a trial vocabulary for physical placement, conversion hints, neighboring pages, caption links, decorative repeats, locks and folded views of a linked story. Try these ideas with authors before changing the proposed grammar.
 
 A blank project starts with the project's page, style and flow defaults. A named frame lets the author choose exactly where the story runs.
 

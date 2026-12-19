@@ -145,3 +145,73 @@ fn expressions_check_spelling_conversion_and_units() -> Check {
     assert_eq!(formula(vec![one], Some(second))?, Err(Problem::Unit));
     Ok(())
 }
+
+// Document supplies these labels and bindings even when no Studio reader is present.
+#[test]
+fn series_units_distinguish_dimensionless_and_compound_axes() -> Check {
+    let (kg, m, s) = (unit("kg")?, unit("m")?, unit("s")?);
+    assert_eq!(Unit::default().symbol(), "");
+    assert_eq!(unit("Pa")?.symbol(), "Pa");
+    assert_eq!(kg.combine(m, -3).ok_or("density")?.symbol(), "kg/m³");
+    assert_eq!(m.combine(s, -1).ok_or("speed")?.symbol(), "m/s");
+    assert_eq!(kg.combine(s, -2).ok_or("compound")?.symbol(), "kg s^-2");
+    Ok(())
+}
+
+#[test]
+fn series_moves_check_both_ends_and_preserve_occurrences_on_refresh() -> Check {
+    use verity_document::calculation::SeriesError;
+    let (a, b, c) = (key(3)?, key(4)?, key(5)?);
+    let metre = unit("m")?;
+    let input = |amount, unit| Definition::Input(Quantity { amount, unit });
+    let definitions = [
+        (a, input(fixed(120, 2)?, metre)),
+        (b, input(fixed(-3, 0)?, metre)),
+        (c, input(fixed(1, 0)?, unit("s")?)),
+    ];
+    let make = || Trial::new(definitions.clone().into()).map_err(|e| format!("{e:?}"));
+    let trial = make()?;
+    let bind = |key| (key, "same".to_owned());
+    assert_eq!(
+        trial.series([bind(a), bind(c)]).err(),
+        Some(SeriesError::Unit(c))
+    );
+    let mut series = trial
+        .series([a, b, a].map(bind))
+        .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(series.unit(), metre);
+    let original = series.rows().to_vec();
+    for (from, to) in [(3, 0), (0, 3), (3, 3)] {
+        assert_eq!(series.move_row(from, to), Err(SeriesError::Row));
+        assert_eq!(series.rows(), original);
+    }
+    assert_eq!(series.rename(3, "missing".into()), Err(SeriesError::Row));
+    assert_eq!(series.rename(2, "other".into()), Ok(()));
+    assert_eq!(series.move_row(2, 0), Ok(()));
+    let next = trial
+        .replace(a, fixed(225, 2)?)
+        .map_err(|e| format!("{e:?}"))?;
+    let updated = series.refresh(&next).map_err(|e| format!("{e:?}"))?;
+    let [last, first, middle] = updated.rows() else {
+        return Err("three occurrences".into());
+    };
+    assert_eq!(
+        (last.occurrence, first.occurrence, middle.occurrence),
+        (2, 0, 1)
+    );
+    assert_eq!(
+        (last.label.as_str(), first.label.as_str()),
+        ("other", "same")
+    );
+    assert_eq!((last.source, first.source, middle.source), (a, a, b));
+    assert_eq!(last.value.amount.spelling(), "2.25");
+    assert_eq!((last.magnitude.top(), last.magnitude.bottom()), (9, 4));
+    assert_eq!(first.value, last.value);
+    assert_eq!(middle.value.amount.spelling(), "-3");
+    assert_eq!(
+        series.rows().first().ok_or("old")?.value.amount.spelling(),
+        "1.20"
+    );
+    assert_eq!(series.refresh(&make()?).err(), Some(SeriesError::Scope));
+    Ok(())
+}

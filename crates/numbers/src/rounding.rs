@@ -123,7 +123,7 @@ pub struct ExactLoss {
 impl ExactLoss {
     /// The top of the fraction: below zero when the result is below the exact value.
     ///
-    /// Used by: none yet.
+    /// Used by: Studio paper recognition.
     pub fn top(self) -> i128 {
         self.top
     }
@@ -182,14 +182,14 @@ impl<T: Copy> Rounded<T> {
     /// What the rounding gave: a length, a count of child steps, a decimal, an angle or a
     /// skew, each a whole number of its own steps.
     ///
-    /// Used by: none yet.
+    /// Used by: Studio length reading and formatting.
     pub fn result(self) -> T {
         self.result
     }
 
     /// What the rounding lost: the result minus the exact value.
     ///
-    /// Used by: none yet.
+    /// Used by: Studio paper recognition.
     pub fn lost(self) -> Loss {
         self.lost
     }

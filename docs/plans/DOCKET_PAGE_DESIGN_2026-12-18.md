@@ -1,0 +1,166 @@
+# Page design in Docket
+
+**Working proposal for author trials · 18 December 2026**
+
+A reader should be able to predict what will happen when a number changes. The shortest useful input is a single value in the selected field. The editor shows what it means, what it follows, and what else it affects. A person can work visually throughout.
+
+These are candidate additions to the [version 1 grammar](DOCKET_GRAMMAR_2026-12-18.md). [D11](D11_NATIVE_DOCKET_2026-12-18.md) and [D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md) define the current native subset. [D13](D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md) starts testing physical lengths and paper sizes in the Studio reader. Preserve existing Docket files. Test wording before promoting any spelling to the grammar or saving new fields.
+
+## Start with the object
+
+Choose a picture from Assets and drag it onto the page. Its Docket opens at the corresponding image. When the picture moves, the block gains a light tint and the changing value appears in gray with an underline. Select the width and the page outlines the two matching edges. Click the caption’s gap and the page measures from the bottom of the picture to the top of the caption.
+
+```text
+page @harbor {
+  size: 8.5in x 11in
+
+  border {
+    repeat: @diamond
+    gap: 5mm
+    inset: 7mm
+  }
+
+  image @cove {
+    asset: @picture1
+    description: "A lighthouse above a sheltered cove"
+    left: 25mm
+    top: 84mm
+    width: 78mm
+    wrap: around
+    wrap-gap: 4mm
+
+    caption {
+      text [The light at Shelter Cove]
+      width: match image
+      place: 10mm below image
+      background: light blue
+      background-opacity: 50%
+      font: "Times New Roman"
+      font-size: 9pt
+      style: bold, italic
+    }
+  }
+}
+```
+
+The asset picker offers a thumbnail, a friendly name and where it is used. `@picture1` is the shared artwork. `@cove` is this placement. Two placements of one asset have different crops, geometry, locks, captions and descriptions. Moving one cannot move the other. Show **Image 2** for navigation only. Type `image` to place a picture, use `figure` for the numbered publication role, and use `asset` to choose the resource. Both picture forms use the same placement controls. Reserve internal IDs for inspection and round trips. Resolve a typed name once to its identity, then keep the link through rename and reorder. A missing or ambiguous name opens a choice with previews.
+
+## Make punctuation predictable
+
+| Form | Meaning | Example |
+|---|---|---|
+| `:` | Name a property on the object I am editing | `top: 25mm` or `width: match image` |
+| `=` | Define a named input or calculation | `value @gap = 5mm` or `formula @inset = @gap * 2` |
+| `-` | Join the words of one property or handle | `font-size`, `wrap-gap`, `@front-cover` |
+| `.` | Look inside a named thing, or separate decimal digits | `@cove.width`, `@results.speed`, `8.5in` |
+| `@` | Refer to something named | `asset: @picture1` |
+| `#` | Inspect a stable ID or specify a hex color | `#p12`, `#ADD8E6` |
+| `,` | Combine independent choices in a list | `style: bold, italic` |
+| `{ }` and `[ ]` | Group properties and enclose written content | `caption { text [North shore] }` |
+| `" "` | Protect a literal name | `font: "Times New Roman"` |
+
+Read a property as “has” and a definition as “is defined as.” A property can follow a named value, as in `gap: @gap`. Use spaces around subtraction, as in `@page-width - @inset`. Use `and` in a condition. In a style list suggest a comma when someone types `&`. Keep `&` literal in prose. A table cell may still use the existing spreadsheet cue. Within a conditional expression `=` retains its comparison meaning.
+
+Keep simple properties short. Accept `font size`, `font-size`, `font_size`, `FontSize` and `Font Size` as completion searches for one field. Show `font-size` on insertion. Suggest `italic` for “italics” and `gap` for “gap-pattern” in a border. A suggestion takes an explicit acceptance. Leave names, prose, formulas and old spellings untouched. Keep the old header keywords and IDs available in the original dialect. Distinguish a suggested edit from syntax that the parser accepts.
+
+## Hints belong to the editor
+
+Hints appear in a separate, muted column. They never become part of copied source, search results, the journal, the story, or the printed page. Accepting a suggested rewrite is an explicit source edit. Show the most useful hint on the current line, with details available by keyboard. Pin an unresolved warning next to the object even when folded. Use words, icons and an accessible description along with color. Announce the settled result once, avoiding chatter during a drag.
+
+| Author enters | Editor shows | Meaning |
+|---|---|---|
+| `size: 8.5inch x 11inch` | US Letter · 215.9 × 279.4 mm | Exact equivalence |
+| `size: A4` | 210 × 297 mm · ≈ 8.2677 × 11.6929 in | Exact preset, abbreviated display |
+| `size: 297mm × 210mm` | A4 · landscape | Orientation shown separately |
+| `size: 210mm x 296.9mm` | Custom · 0.1 mm shorter than A4 | Offer **Use A4**. Never silently snap. |
+| `left: 25 mm` | From left of page · ≈ 0.9843 in | Reference edge plus conversion |
+| `top: 25cm` | 250 mm · 29.4 mm left below this edge on Letter | Legal input. Check the actual image and caption together. |
+| `gap: 5mm` | ≈ 0.1969 in | Only the displayed conversion is abbreviated |
+| `font-size: 9` | 9 pt · using the font-size default | Show the inferred unit before acceptance |
+| `width: match image` | Follows @cove · 78 mm | Offer **Use current width** to detach |
+| `top: 0.00001mm` | Rounded to 1 grid step · 0.44 step smaller | Placement changes. Expose exact loss and direction. |
+| `opacity: 150%` | Enter 0% to 100% | An invalid edit stays private |
+
+**Units.** Teach `mm`, `cm`, `in` and `pt`. Try aliases `inch` and `inches`, spaces between number and unit, and `x` or `×` between dimensions. Accept preset names such as Letter, US Letter and A4 in the size field. Bare page distances require a visible project unit or an explicit choice. A percent must name or inherit an unambiguous reference. Physical lengths and data units such as m/s use separate typed readers. Keep the typed number, trailing places, unit and source range even when another display unit is selected.
+
+[Numbers](../../crates/numbers/src/measure.rs) gives one inch, 25.4 mm and 72 pt exactly 3,657,600 steps. One mm is 144,000 steps. Convert centimeters by an exact factor of ten. Keep the [named rounding and loss](../BUILD_GUIDE.md#4-numbers) when an input falls between steps. Preserve exact values for layout through successive unit switches. A rounded hint must never be read back as the next input. Use precise dimensions for preset recognition before rounding. Distinguish a rounded calculation, a rounded placement and a rounded display. Refuse unrepresentable arithmetic and lossy operations on a protected exact measurement.
+
+**Neighbors.** Compare with the preceding and following visible authored pages in the same section, skipping generated parity blanks. Compare physical trim dimensions and orientation separately from margin, bleed, zoom and facing side. When both neighbors agree, say “Page 3 is Letter. Pages 2 and 4 use A4.” When they differ, identify each side. At an end, mention only the available neighbor. Do not warn if there is no comparable page. Offer **Match previous**, **Match next** or **Keep custom size**. Preview reflow and affected anchored objects before applying. An intentional foldout can keep its size. Recheck the decision when the size or its neighbors change. Never resize neighboring pages as a side effect.
+
+## Placement is a relationship
+
+- **Reference edge.** `left: 25mm` puts the left edge of the image 25 mm from the left page trim. `top: 25cm` uses the top trim. In a placement field, “25 mm from left” and “25 cm from top” can be suggested as these two properties. Show “of page” in gray. Make other anchors explicit, such as `left: 5mm from margin`. Offer inside and outside for facing pages. Show the resolved physical side. Reject conflicting constraints, such as fixed left, right and width when none is allowed to adapt.
+- **Dynamic sizing.** Keep an image’s aspect ratio when only width is supplied. Distinguish resizing the frame from cropping or fitting its content. A drag can adjust an offset. It cannot silently break a formula or detach a linked width. Offer **Edit input** or **Use current value**. Preview the dependent changes and reject circular links.
+- **Caption.** In a nested caption, “image” means its parent placement. Below attaches caption top to image bottom, above attaches bottom to top, left attaches right to left and right attaches left to right. Positive distance is the clear gap. Along the shared edge align starts unless specified. Match width stays a live horizontal size link. Offer match height for a side caption. Moving the image moves the caption. Reflow text after a resize. Use the measured caption extent for fit and wrap. An inherited caption is a single semantic caption in reading order.
+- **Color.** `color` controls text. `background` fills the box. `background-opacity` fades only that fill. `opacity` fades the whole selected object including text. Show a swatch, canonical color and resolved opacity. Preview “light blue” as a named swatch with its color space. Ask when a document swatch and a built-in color share the name. Offer a font fallback visibly before substitution.
+- **Decorative borders.** Start with a solid stroke or one repeated asset along an inset rectangle. The gap measures edge to edge. For a 100 mm run and 10 mm tiles with 5 mm gaps, seven tiles fit exactly. For 104 mm, center those seven with 2 mm clear at each end. Preserve the motif size and requested gap. Reserve corners once, report leftover space, and warn when nothing fits. Later add independent corners, alternating motifs, rotation with the edge, mirrored sides, open paths and two-dimensional tessellations with separate row and column gaps, stagger and clipping. Distinguish **Repeat along edge** from **Tile area**. Decorative marks stay out of reading order. Reuse one asset and a bounded repeat instruction. Avoid thousands of independent page objects.
+
+## Locks that explain what is protected
+
+Use the same lock action on the canvas, in the Docket and by keyboard. Put a padlock at the end of a protected line. Give it a readable name such as “Left position locked. Unlock.” The source equivalent is `left: 25mm locked`. Keep `#` for IDs and color. A lock applies to a named field or a stable selection, never a line number.
+
+| Selected scope | Source form | What stays fixed |
+|---|---|---|
+| Property | `width: 78mm locked` | The width. Resizing another edge is allowed if width remains fixed. |
+| Placement | `lock: position` | Its anchor and offsets. Size, appearance and content remain editable. |
+| Frame | `lock: geometry` | Position, size and transform. Its story can still flow. |
+| Story or object content | `lock: content` | Text, asset assignment or data. Its appearance and placement remain editable. |
+| Object or group | `lock: all` | Authored object fields, deletion and group membership. Protect descendants through their ancestor. |
+
+A multi-selection applies the chosen lock to each selected object in one reversible change. Preserve previous individual locks. Show **Mixed** for a mixed selection. Allow selection, inspection, copying and explicit unlocking while locked. Report an inherited lock at its owner. Never use a lock to express permissions. Pasting a replacement block, editing a style or using a script must respect the same checks as dragging. History restores prior locks with the change.
+
+A lock protects the authored instruction. A locked `width: match image` continues to follow the image. Say “Link locked · width follows @cove.” To hold the measured width, offer **Freeze at 78 mm** as a separate explicit change that replaces the link with a literal. Likewise a locked frame can show different story text after reflow. If a requested operation would rewrite protected fields, explain which ones and reject the group unless the author explicitly chooses a smaller scope.
+
+## One story, many windows
+
+Write the story once. Reference that story in every linked frame. Preserve the source continuously across pages, spreads, columns, hard breaks and empty frames.
+
+```text
+story @crossing {
+  text [The tide had turned by the time we reached the harbor.]
+}
+
+frame @third at (20mm, 55mm) size (170mm, 190mm) {
+  story: @crossing
+  next: @fourth
+}
+```
+
+A folded frame displays an excerpt from its current layout. An example of the editor display for a longer story follows.
+
+```text
+▸ Flowing story · @crossing · Frame 3 of 5 · Page 3
+  “The tide had turned … along the shore.”
+  Wrap around @cove and caption · 4 mm clear
+  Previous frame   Open story here   Next frame
+```
+
+1. Derive the excerpt from the exact laid-out range of this frame at the displayed revision. Use the first visible phrase and the last visible phrase with an ellipsis only when content was omitted. Preserve soft breaks, whitespace, grapheme boundaries and both caret occurrences at a shared byte. Automatic hyphens and page furniture never get inserted into source prose.
+2. Selecting a frame highlights its range in the one story. Opening the folded preview reveals that range with surrounding context. Selecting prose highlights every affected frame. Editing either view changes the same story once. Keep the caret tied to its text when the boundary moves. Folding is a local view preference.
+3. Show an empty frame as **Waiting for text**. At the final frame show overflow separately, including the first unplaced words and a navigation action. Never put overset words in the visible excerpt. The reading edition emits the story once.
+4. Opt in to wrapping for each piece of furniture. Outline its actual exclusion and name the cause, such as “Photo and caption leave 4 mm here.” Distinguish text wrapping within a fixed box from an instruction to move the box. Default decorations to wrap off. Permit rectangular clearance first. Add contours and multi-run lines after separate comparisons. Repeated page furniture must resolve to its source and its current occurrence.
+5. Moving, rotating, removing or changing furniture invalidates affected line bands, including earlier keeps. Recompute both old and new occupied areas, downstream frames, overset, excerpts and selection. Use the same proposed layout for preview and canvas. Mark a pending measurement as updating. Never present last revision’s excerpt as current. Commit once on release or restore every previous range on Cancel.
+
+## A vocabulary authors can discover
+
+Maintain one vocabulary for completion, inspector labels, documentation, hints and errors. Have the reader consume the same accepted names. Each term needs its scope, type, accepted spelling, search aliases, unit and default, permissible range, compatible targets, examples, dependencies, conflict messages, keyboard label, minimum version and implementation status. Only offer actions supported by the selected object. Use familiar synonyms for finding a feature and one predictable spelling when inserting it.
+
+| Area | Words to try with authors | Question the editor should answer |
+|---|---|---|
+| Page and spread | size, orientation, margin, inside, outside, bleed, columns, gutter, facing, opening page | What edge or facing side am I measuring from? |
+| Placement | left, top, right, bottom, center, align, gap, offset, width, height, match, fit, crop, rotate, flip, anchor | What moves if the page or another object changes? |
+| Appearance | color, background, opacity, border, stroke, fill, corner, shadow, layer, order | Which part changes, and what remains visible? |
+| Repetition | repeat, tile, inset, gap, stagger, mirror, rotate, corners, clip | How many fit and what happens at the ends? |
+| Typography | font, font size, bold, italic, leading, tracking, baseline, indent, space before, keep with next, language | Which style is inherited and what did I override? |
+| Flow and furniture | story, frame, next, wrap, wrap gap, contour, caption, header, footer, folio, master, override | Where does the text continue and what displaced it? |
+| Data and notation | value, formula, unit, precision, equation, row, column, series, graph, axis, label | Is this literal, calculated, rounded, or displayed differently? |
+| Reference and reading | number, page, note, link, description, decorative, reading order, repeat header | Where is this used and what will be read aloud? |
+| Protection and review | lock, unlock, freeze, follow, inherited, mixed, preview, apply, cancel, undo | What is protected and what will change with it? |
+
+## Order and acceptance cases
+
+- **Now, author trials.** Follow the [readability method](DOCKET_AUTHORING_2026-12-18.md#readability-and-accessibility-checks). Ask a first-time author to place an image, attach a caption and lock only its position before showing syntax. Record their words. Compare “10 mm below image” and “10 mm down.” Ask what happens after resize, how to tell an approximation from a warning and how to find the current text in frame 3. Test keyboard and speech feedback as well as pointing.
+- **First page-design slice, steps 1–4.** Specify physical geometry for existing files before enabling unit placement. The [page parser](../../crates/studio/src/code/units.rs) currently reads mm, cm, in and pt, while [native placement](../../desktop/src/book/transform/docket.rs) requires whole page units and tenths of degrees. Keep the grid conversion and authored spelling separate. Show exact, approximate and lossy cases. Test both Letter and A4 against unequal neighbors and an intentional exception. No implicit migration.
+- **Then selected artwork and protection.** Establish stable asset and placement identities, unit-aware offsets and caption links. Test a locked width with editable height, a link versus a frozen value, two placements of one asset, inherited locks, mixed selection, deletion, late failure, save, reopen, Undo and Redo.
+- **Linked layout, steps 8–11.** Prototype the folded story from existing checked rows first. [Placement](../../crates/placement/src/lib.rs) can find the widest clear interval. [Native automatic flow](../../desktop/src/book/native/gestures.rs) currently passes empty obstacle lists. Supply matching obstacles to allocation and final editor placement before enabling live wrap. Compare with fresh layout after a photo crosses two frames, after caption growth and after a repeated header changes. Check keyboard navigation, empty and overflowing frames, reading output and history.
+- **Shape and insert work.** Reuse shared physical measurements, asset references and drawing operations. Prove one repeat along an edge and corners first, then two-axis tile patterns. Test exact fit, a partial repeat, a motif wider than the run, zero pitch, bounded extreme counts, rotation, clipping and print output. Preserve the current C8 and C9 sequence and [both pre-alpha checks](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md#before-the-four-page-editing-alpha).

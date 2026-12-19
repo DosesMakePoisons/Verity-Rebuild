@@ -2,7 +2,9 @@
 
 **Proposed version 1 · 18 December 2026**
 
-The owner chose Verity's own language. This specification defines the complete first authoring surface for review. The [walkthrough](DOCKET_AUTHORING_2026-12-18.md) shows what a person types. The [sequence](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md) separates syntax trials from production integration. Version 1 has no current runtime, storage commitment or automatic migration.
+The owner chose Verity's own language. This specification defines the complete first authoring surface for review. The [walkthrough](DOCKET_AUTHORING_2026-12-18.md) shows what a person types. The [sequence](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md) separates syntax trials from production integration. The [D11 numeric subset](D11_NATIVE_DOCKET_2026-12-18.md) already works for individual assets. [D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md) consumes its values without adding syntax. The full version 1 proposal has no script runtime, storage commitment or automatic migration.
+
+See the [page design proposal](DOCKET_PAGE_DESIGN_2026-12-18.md) for spelling, unit, relationship and lock trials. Its examples extend this grammar for discussion only.
 
 ## Entry points
 

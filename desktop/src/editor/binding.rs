@@ -107,7 +107,7 @@ impl Editor<'_> {
         );
         assert_ne!(before.0.page, before.1.page);
         assert_eq!(preview.0.page, preview.1.page);
-        self.finish_resize(accept);
+        self.finish_resize(accept)?;
         assert_eq!(self.selection, if accept { preview } else { before });
         assert_eq!(self.undo.len(), depth + usize::from(accept));
         Ok(())
@@ -120,6 +120,7 @@ impl Editor<'_> {
         self.show_slot(0)?;
         self.select_all()?;
         let original = self.selection;
+        let slots = self.slots.clone();
         let depth = self.undo.len();
         self.begin_transform(0, (0, 1), (0, 0))?;
         self.tools.bypass = true;
@@ -128,9 +129,54 @@ impl Editor<'_> {
         assert_eq!(self.plan.frames().len(), 3);
         assert_eq!(preview.1.frame.get(), 3);
         assert_eq!(preview.1.source, original.1.source);
-        self.finish_resize(accept);
+        let trial = self.plan.frames().to_vec();
+        self.finish_resize(accept)?;
         assert_eq!(self.selection, if accept { preview } else { original });
+        if !accept {
+            assert_eq!(self.slots, slots);
+            let plan = ok(Plan::new(trial, Direction::LeftToRight))?;
+            assert!(
+                self.story
+                    .place(&self.story.stamp(), &plan, &self.font)
+                    .is_err()
+            );
+            self.current()?;
+        }
         assert_eq!(self.undo.len(), depth + usize::from(accept));
         Ok(())
+    }
+}
+
+// The native allocator uses durable frame IDs. The editor numbers occurrences
+// from one, so project the checked lines onto its actual final slots.
+pub(crate) struct Projection<'a> {
+    pub(super) story: Story<'a>,
+    pub(super) plan: Plan<'static>,
+    pub(super) slots: Vec<Identity>,
+    pub(super) selection: Selection,
+}
+
+impl Binding {
+    pub(crate) fn project<'a>(
+        self,
+        (cap, text): (&'a Capture, &crate::book::Text),
+        trial: &verity_door::story::Reflow<'_, '_, Fonts>,
+        ((a, b), old): ((P, P), Selection),
+    ) -> Result<Projection<'a>, String> {
+        let plan = publication::restore_plan(text, |i| self.page(i))?;
+        let story = ok(cap.publication_story(self.doc, self.docket, ""))?;
+        let layout = ok(trial.place(&story, &plan))?;
+        if layout.remainder().is_some() {
+            return Err(format!("Overflow at {:?}", layout.remainder()));
+        }
+        let resolve = |pos, prior| remap_caret(&ok(layout.carets(pos))?, prior);
+        let focus = resolve(b, old.1)?;
+        let anchor = if a == b { focus } else { resolve(a, old.0)? };
+        Ok(Projection {
+            story,
+            plan,
+            slots: self.slots,
+            selection: (anchor, focus),
+        })
     }
 }

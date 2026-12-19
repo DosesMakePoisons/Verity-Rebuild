@@ -240,7 +240,7 @@ impl App<'_> {
     pub(super) fn gesture_event(&mut self, event: &Event, head: u32) -> Result<bool, String> {
         let finish = match event {
             Event::Resized(_) | Event::Focused(false) | Event::CursorLeft { .. } => {
-                self.editor.finish_resize(false);
+                self.editor.finish_resize(false)?;
                 self.editor.finish_gap(false)?;
                 self.bar.message.clear();
                 return Ok(false);
@@ -275,7 +275,7 @@ impl App<'_> {
             return Ok(true);
         };
         let previous = self.editor.gesture_origin();
-        self.editor.finish_resize(commit);
+        self.editor.finish_resize(commit)?;
         self.bar.message.clear();
         self.editor.finish_gap(commit)?;
         self.sync_page(previous)?;

@@ -191,11 +191,11 @@ impl Editor<'_> {
         self.tools.bypass = true;
         let result = self.preview_resize(v, (dx, dy));
         self.tools.bypass = false;
-        self.finish_resize(result.is_ok());
+        self.finish_resize(result.is_ok())?;
         result
     }
 }
-fn restore_plan(
+pub(super) fn restore_plan(
     t: &Text,
     slot: impl Fn(usize) -> Result<Identity, String>,
 ) -> Result<Plan<'static>, String> {
@@ -311,8 +311,7 @@ impl Editor<'_> {
             .page_lines(page)
             .map(ok)
             .collect::<Result<Vec<_>, _>>()?;
-        let frame = t.frames[index].clone();
-        t.frames = vec![frame];
+        t.frames = vec![t.frames[index].clone()];
         let (Some(first), Some(last)) = (lines.first(), lines.last()) else {
             return Err("Cannot copy an empty linked frame".into());
         };
@@ -321,7 +320,7 @@ impl Editor<'_> {
         t.paragraphs = t.paragraphs[i..=j].to_vec();
         for (k, p) in t.paragraphs.iter_mut().enumerate() {
             let lo = usize::from(k == 0) * start;
-            let hi = match_end(p, i + k == j, end);
+            let hi = match_end(&p.text, lo, i + k == j, end)?;
             clip_paragraph(p, lo, hi);
         }
         Ok(())
@@ -355,12 +354,24 @@ fn clip_paragraph(p: &mut ParagraphData, lo: usize, hi: usize) {
     }
 }
 
-fn match_end(p: &ParagraphData, last: bool, end: usize) -> usize {
-    if last && end < p.text.len() {
-        p.text[..end].trim_end().len()
-    } else {
-        p.text.len()
+fn match_end(text: &str, lo: usize, last: bool, end: usize) -> Result<usize, String> {
+    let hi = if last { end } else { text.len() };
+    let visible = text.get(lo..hi).ok_or("Invalid linked text range")?;
+    if hi == text.len() {
+        return Ok(hi);
     }
+    Ok(lo + visible.trim_end().len())
+}
+
+#[test]
+fn copy_trims_only_inside_the_frame() -> Result<(), String> {
+    let text = "é   ab";
+    assert_eq!(match_end(text, 3, true, 5)?, 3);
+    assert_eq!(match_end(text, 2, true, 6)?, 6);
+    assert!(match_end(text, 1, true, 4).is_err());
+    assert!(match_end(text, 5, true, 2).is_err());
+    assert_eq!(match_end("end  ", 0, true, 5)?, 5);
+    Ok(())
 }
 
 impl Editor<'_> {

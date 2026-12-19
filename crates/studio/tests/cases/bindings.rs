@@ -281,3 +281,82 @@ fn text_limits_apply_independently_to_reads_and_gestures() -> Check {
     assert_eq!(short.source(), "value @n = 3");
     Ok(())
 }
+
+#[test]
+fn ordered_uses_survive_rename_reorder_and_preview() -> Check {
+    use verity_document::calculation::SeriesError;
+    let d = read(FLOW)?;
+    let p = id(&d, "@pressure")?;
+    let label = id(&d, "@label")?;
+    let speed = id(&d, "@speed")?;
+    let t = d.trial();
+    let show = |e| format!("{e:?}");
+    let mut series = t
+        .series([p, label, p].map(|key| (key, "Same".into())))
+        .map_err(show)?;
+    series.rename(1, "Double".into()).map_err(show)?;
+    series.move_row(2, 0).map_err(show)?;
+    assert_eq!(series.move_row(3, 0), Err(SeriesError::Row));
+    let next = d.preview(speed, "4", false).map_err(|e| e.reason)?;
+    let updated = series.refresh(&next.trial).map_err(show)?;
+    assert_eq!(updated.unit().symbol(), "Pa");
+    let rows = updated
+        .rows()
+        .iter()
+        .map(|r| {
+            (
+                r.occurrence,
+                r.source,
+                r.label.as_str(),
+                r.value.amount.spelling(),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        rows,
+        [
+            (2, p, "Same", "8000".into()),
+            (0, p, "Same", "8000".into()),
+            (1, label, "Double", "16000".into())
+        ]
+    );
+    assert_eq!(
+        series.rows().first().ok_or("row")?.value.amount.spelling(),
+        "4500"
+    );
+    assert_eq!(
+        series.refresh(read(FLOW)?.trial()).err(),
+        Some(SeriesError::Scope)
+    );
+    assert_eq!(t.series([]).err(), Some(SeriesError::Empty));
+    let absent = Identity::PROJECT;
+    assert_eq!(
+        t.series([(absent, "missing".into())]).err(),
+        Some(SeriesError::Missing(absent))
+    );
+    assert_eq!(
+        t.series([(p, "A".into()), (speed, "B".into())]).err(),
+        Some(SeriesError::Unit(speed))
+    );
+    Ok(())
+}
+
+#[test]
+fn graph_inputs_compare_as_exact_numbers() -> Check {
+    let d = read(
+        "value @a=1.20 value @b=1.2 formula @one=1/3*3 value @lo=1000000000.00000001 value @hi=1000000000.00000002",
+    )?;
+    let series = d
+        .trial()
+        .series(d.declarations().map(|r| (r.id, r.name.into())))
+        .map_err(|e| format!("{e:?}"))?;
+    let [a, b, one, lo, hi] = series.rows() else {
+        return Err("missing row".into());
+    };
+    assert_eq!(a.magnitude, b.magnitude);
+    assert_eq!(a.value.amount.spelling(), "1.20");
+    assert_eq!(b.value.amount.spelling(), "1.2");
+    assert_eq!((one.magnitude.top(), one.magnitude.bottom()), (1, 1));
+    assert!(lo.magnitude < hi.magnitude);
+    Ok(())
+}

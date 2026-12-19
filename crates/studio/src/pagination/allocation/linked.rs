@@ -17,7 +17,7 @@ pub struct LinkedRun {
     pub defaults: DocketPagination,
 }
 
-/// Cold measurement of the current draft, in occupied page order.
+/// Checked measurement of the current draft, in occupied page order.
 pub struct Fit {
     /// Unique pages with at least one line.
     pub pages: Vec<Identity>,
@@ -61,7 +61,7 @@ fn capacity(
     Ok((pages.pop().ok_or(Error::InvalidPlacement(tail))?, changes))
 }
 
-fn source(
+pub(in crate::pagination) fn source(
     doc: &Document,
     run: LinkedRun,
 ) -> Result<(&verity_document::publication::Story, DocketPagination), Error> {
@@ -81,7 +81,7 @@ fn source(
 
 // Verify each break against the authored bytes, including empty paragraph units.
 // The final boundary must equal the first unplaced position or the entire source.
-fn coverage(
+pub(in crate::pagination) fn coverage(
     doc: &Document,
     story: &verity_document::publication::Story,
     fit: &Fit,
@@ -128,7 +128,7 @@ fn valid_byte(text: &str, byte: usize, id: Identity) -> Result<(), Error> {
 }
 
 /// Build one complete proposal from the fixed author revision. Each new page and
-/// frame is checked on the private draft before the next cold measurement.
+/// frame is checked on the private draft before measuring its new chain.
 ///
 /// # Errors
 /// Refuses bad coverage, stalled flow, excess pages or any failed dependent edit.

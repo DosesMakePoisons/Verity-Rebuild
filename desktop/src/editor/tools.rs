@@ -338,13 +338,13 @@ mod tests {
         e.tools.lock = 2;
         e.preview_resize(v, (220, 245))?;
         assert_eq!(bounds(&e.plan.frames()[1]), [48, 187, 384, 462]);
-        e.finish_resize(false);
+        e.finish_resize(false)?;
         assert_eq!(bounds(&e.plan.frames()[1]), [48, 162, 384, 437]);
         e.mode(Mode::Extend);
         e.start_tool(v, (350, 420), false)?;
         e.tools.lock = 1;
         e.preview_resize(v, (370, 445))?;
-        e.finish_resize(true);
+        e.finish_resize(true)?;
         assert_eq!(bounds(&e.plan.frames()[1]), [48, 162, 404, 437]);
         e.history(false)?;
         assert_eq!(bounds(&e.plan.frames()[1]), [48, 162, 384, 437]);

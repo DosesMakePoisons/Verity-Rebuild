@@ -45,7 +45,11 @@ pub(super) struct Print {
     pub h: i64,
 }
 pub(super) fn compose(m: &Model) -> R<Vec<Print>> {
-    let src = markup(m)?;
+    m.check()?;
+    render(checked_markup(m, &Grid::legacy(m)?)?)
+}
+
+pub(super) fn render(src: String) -> R<Vec<Print>> {
     let mut fonts = FontStore::new();
     for f in fonts::embedded() {
         fonts.push(f);
@@ -163,15 +167,27 @@ fn table(m: &Model, data: &[Vec<String>]) -> R<String> {
     code.push(')');
     Ok(code)
 }
-fn markup(m: &Model) -> R<String> {
+// The renderer uses the model's colours, widths and merges for these cells.
+pub(super) fn markup(m: &Model, grid: &Grid) -> R<String> {
     m.check()?;
+    checked_markup(m, grid)
+}
+
+// Both callers validate the model before resolving or drawing cells.
+fn checked_markup(m: &Model, grid: &Grid) -> R<String> {
+    if grid.header() != m.header
+        || grid.cells().len() != m.rows.len()
+        || grid.cells().iter().any(|row| row.len() != m.widths.len())
+    {
+        return Err("The table layout does not match its data.".into());
+    }
     let mut code = format!(
         "#set page(width:552pt,height:710pt,margin:0pt,fill:none)\n#set text(size:{}pt,fill:rgb(\"14373e\"))\n#set par(leading:0.5em)\n",
         m.size
     );
-    let data = formula::resolve(&m.rows)?;
+    let data = grid.cells();
     let body = match m.kind.as_str() {
-        "Table" => table(m, &data)?,
+        "Table" => table(m, data)?,
         "Equation" => format!(
             "#block(width:100%,fill:white,inset:9pt)[{}]",
             math(m.code.trim())?
@@ -184,33 +200,18 @@ fn markup(m: &Model) -> R<String> {
             "#block(width:100%,inset:14pt,fill:rgb(\"e5f4ee\"),stroke:(left:4pt + rgb(\"{}\")))[#text({:?})]",
             m.color, m.code
         ),
-        "Graph" if m.show_data => format!("{}\n#v(12pt)\n{}", chart(m, &data)?, table(m, &data)?),
-        "Graph" => chart(m, &data)?,
+        "Graph" if m.show_data => format!("{}\n#v(12pt)\n{}", chart(m, grid)?, table(m, data)?),
+        "Graph" => chart(m, grid)?,
         _ => return Err("Unknown insert".into()),
     };
     code.push_str(&body);
     Ok(code)
 }
 
-fn chart(m: &Model, data: &[Vec<String>]) -> R<String> {
-    let values = data
-        .iter()
-        .skip(usize::from(m.header))
-        .map(|row| {
-            let n = row
-                .get(1)
-                .and_then(|s| s.parse::<f64>().ok())
-                .filter(|n| n.is_finite() && n.abs() < 1e12)
-                .ok_or("Enter numeric values in column B")?;
-            Ok((&row[0], n))
-        })
-        .collect::<R<Vec<_>>>()?;
-    if !(1..=100).contains(&values.len()) {
-        return Err("Plot 1 to 100 data rows".into());
-    }
-    let lo = values.iter().map(|v| v.1).fold(0., f64::min);
-    let hi = values.iter().map(|v| v.1).fold(0., f64::max);
-    let y = |n: f64| 25. + (hi - n) / (hi - lo).max(1e-15) * 160.;
+fn chart(m: &Model, grid: &Grid) -> R<String> {
+    let scale = grid.scale()?;
+    let values = &scale.marks;
+    let y = |n: f64| 25. + scale.top_fraction(n) * 160.;
     let dx = 514. / values.len() as f64;
     let mut code =
         String::from("#block(width:552pt,height:228pt,fill:white)[\n#set text(size:10pt)\n");
@@ -219,7 +220,8 @@ fn chart(m: &Model, data: &[Vec<String>]) -> R<String> {
         y(0.)
     ));
     let mut last = None;
-    for (i, (label, n)) in values.iter().enumerate() {
+    for (i, (row, n)) in grid.data().iter().zip(values).enumerate() {
+        let label = &row[0];
         let x = 18. + dx * (0.5 + i as f64);
         let t = y(*n);
         let c = &m.color;
@@ -244,10 +246,35 @@ fn chart(m: &Model, data: &[Vec<String>]) -> R<String> {
             ))
         }
         last = Some((x, t));
-        if i % values.len().div_ceil(10) == 0 {
+        if grid.series().is_some() {
+            code.push_str(&data_labels((label, &row[1]), (x, dx), (t, *n)));
+        } else if i % values.len().div_ceil(10) == 0 {
             code.push_str(&format!("#place(top+left,dx:{}pt,dy:198pt,text({:?}))\n#place(top+left,dx:{}pt,dy:{}pt,text(\"{n:.3}\"))\n",x-12.,label.chars().take(9).collect::<String>(),x-9.,t-16.))
         }
     }
     code.push(']');
     Ok(code)
+}
+
+fn data_labels(
+    (label, caption): (&str, &str),
+    (center, dx): (f64, f64),
+    (top, value): (f64, f64),
+) -> String {
+    // Long names and exact fractions stay intact in the accompanying table.
+    // Skip a label when it could obscure another mark.
+    let width = dx - 3.;
+    let x = center - width / 2.;
+    let caption_y = if value < 0. { top + 2. } else { top - 16. };
+    let place = |text: &str, y: f64| {
+        let size = if text.chars().count() as f64 * 6. > width {
+            7
+        } else {
+            10
+        };
+        format!(
+            "#place(top+left,dx:{x}pt,dy:{y}pt,block(width:{width}pt)[#set text(size:{size}pt)\n#context {{ let label = [#text({text:?})]\nif measure(label).width <= {width}pt {{ align(center, label) }} }}])\n"
+        )
+    };
+    format!("{}{}", place(label, 198.), place(caption, caption_y))
 }

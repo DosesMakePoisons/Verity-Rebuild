@@ -186,50 +186,6 @@ fn changes_at_and_beyond_overset_still_validate_source() -> Check {
 }
 
 #[test]
-fn adding_and_removing_a_rule_rebuilds_balanced_rows() -> Check {
-    let doc = ok(Document::new(fixture()?))?;
-    let mut s = Session::new(source("abc", &doc)?);
-    edit(
-        &mut s,
-        &[Action::Split(Position(0, 1)), Action::Split(Position(1, 1))],
-    )?;
-    let rooms = [room(1_219_207)?, room(1_219_207)?];
-    let cache = Cache::default();
-    let m = Meter::default();
-    let initial = m.compare(&cache, s.current(), &rooms)?;
-    let keep = ParagraphRules {
-        keep_next: true,
-        ..ParagraphRules::default()
-    };
-    edit(&mut s, &[Action::Rules(1, keep)])?;
-    let balanced = m.compare(&cache, s.current(), &rooms)?;
-    assert_eq!(balanced.rows.get(1).ok_or("second")?.slot.room, 1);
-    assert!(s.undo());
-    let restored = m.compare(&cache, s.current(), &rooms)?;
-    assert_eq!(initial.rows, restored.rows);
-    assert_eq!(m.lines.get(), 3);
-    let page = ParagraphRules {
-        before: BreakBefore::Page,
-        ..ParagraphRules::default()
-    };
-    edit(&mut s, &[Action::Rules(1, page)])?;
-    let forced = m.compare(&cache, s.current(), &rooms)?;
-    assert_eq!(forced.rows.get(1).ok_or("new page")?.slot.room, 1);
-    let repeat = m.compare(&cache, s.current(), &rooms)?;
-    assert!(Arc::ptr_eq(&repeat.rows, &forced.rows));
-    assert_eq!(m.lines.get(), 0);
-    let joined = Meter {
-        shared_page: true,
-        ..Meter::default()
-    };
-    let mut plan = m.plan(&rooms);
-    plan.clearance = &joined;
-    let moved = m.compare_plan(&cache, s.current(), plan)?;
-    assert_eq!(moved.remainder, Some(Position(1, 0)));
-    Ok(())
-}
-
-#[test]
 fn replay_resumes_after_a_completed_paragraph_and_preserves_spacing() -> Check {
     let doc = ok(Document::new(fixture()?))?;
     let mut s = Session::new(source("abc", &doc)?);
@@ -394,5 +350,7 @@ fn dedicated_title_recovers_from_resize_and_clearance_overset() -> Check {
     Ok(())
 }
 
+#[path = "continuation.rs"]
+mod continuation;
 #[path = "mixed.rs"]
 mod mixed;

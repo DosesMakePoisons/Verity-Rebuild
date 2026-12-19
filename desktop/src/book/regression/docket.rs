@@ -1,5 +1,6 @@
 //! Native editor, native renderer, persisted artwork history. No browser.
 mod history;
+mod series;
 use super::*;
 use verity_studio::code::bindings::Draft;
 

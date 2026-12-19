@@ -1,8 +1,10 @@
 //! Private linked-story trials for automatic desktop dockets.
 use super::*;
-use crate::editor::{Binding, restore_actions};
+use crate::editor::{Binding, Projection};
+use crate::font::Fonts;
 use std::{num::NonZeroU64, sync::Arc};
 use verity_document::{DocketPagination, Overflow, PageRole};
+use verity_door::story::{Position, Reflow, placement::Caret};
 use verity_door::story::{
     measure::Direction as Reading,
     placement::{Frame, Plan, Point, Size},
@@ -31,6 +33,9 @@ impl<'a> FlowHost<'a> {
         template: Text,
         owner: Identity,
     ) -> R<Option<Self>> {
+        if template.frames.len() < 2 {
+            return Ok(None);
+        }
         let first = *slots
             .get(template.frames[0].page)
             .ok_or("Missing first host")?;
@@ -39,7 +44,7 @@ impl<'a> FlowHost<'a> {
             return Err("Missing docket".into());
         };
         let defaults = facts.pagination;
-        if defaults.overflow != Overflow::Automatic || template.frames.len() < 2 {
+        if defaults.overflow != Overflow::Automatic {
             return Ok(None);
         }
         let run = LinkedRun {
@@ -56,22 +61,16 @@ impl<'a> FlowHost<'a> {
             staged: None,
         }))
     }
-    fn measure(&self, draft: &Document, text: &Text, font: &crate::font::Fonts) -> R<(Fit, usize)> {
-        let content = text
-            .paragraphs
-            .iter()
-            .map(|p| p.text.as_str())
-            .collect::<String>();
-        let story = checked(self.cap.linked_story(
-            Arc::new(draft.clone()),
-            self.run.owner,
-            &content,
-        ))?;
-        let stamp = story.stamp();
-        let hosts = checked(story.hosts(&stamp))?;
+    fn measure(&self, draft: &Document, trial: &Reflow<'_, '_, Fonts>) -> R<(Fit, usize)> {
+        // Host text is never used. The proposal owns the entire story, including
+        // origins, overrides and unchanged paragraphs shared with the last pass.
+        let story = checked(
+            self.cap
+                .linked_story(Arc::new(draft.clone()), self.run.owner, ""),
+        )?;
+        let hosts = checked(story.hosts(&story.stamp()))?;
         let plan = frame_plan(draft, hosts.frames)?;
-        let change = checked(story.preview(&stamp, restore_actions(text)?))?;
-        let trial = checked(story.measure_linked(&change, &plan, font))?;
+        let trial = checked(trial.measure(&story, &plan))?;
         let used = trial
             .frames
             .iter()
@@ -87,7 +86,12 @@ impl<'a> FlowHost<'a> {
             used,
         ))
     }
-    pub(crate) fn preview(&mut self, mut text: Text, font: &crate::font::Fonts) -> R<Editor<'a>> {
+    pub(crate) fn preview(
+        &mut self,
+        mut text: Text,
+        trial: &Reflow<'_, '_, Fonts>,
+        selection: ((Position, Position), (Caret, Caret)),
+    ) -> R<Projection<'a>> {
         let mut edits = vec![];
         let base = self.run.owner.value();
         diff_rows(
@@ -113,7 +117,7 @@ impl<'a> FlowHost<'a> {
             &input,
             self.run,
             |doc| {
-                let (fit, count) = self.measure(doc, &text, font).map_err(Error::Measurement)?;
+                let (fit, count) = self.measure(doc, trial).map_err(Error::Measurement)?;
                 used = count;
                 pages = doc.clone();
                 Ok(fit)
@@ -141,9 +145,9 @@ impl<'a> FlowHost<'a> {
             text.frames.iter().map(|f| slots[f.page]).collect(),
         )?;
         binding.slots = slots.clone();
-        let editor = Editor::restore_bound(self.cap, &text, &binding)?;
+        let result = binding.project((self.cap, &text), trial, selection)?;
         self.staged = Some((projected, slots));
-        Ok(editor)
+        Ok(result)
     }
 }
 
@@ -245,7 +249,30 @@ impl Source {
     }
 }
 
-impl FlowHost<'_> {
+impl<'a> FlowHost<'a> {
+    pub(crate) fn discard(&mut self) {
+        self.staged = None;
+    }
+
+    // A resize can temporarily admit new pages. Restore the original docket
+    // and its slot order together, keeping the editing session and its history.
+    pub(crate) fn cancel_resize(
+        &mut self,
+        story: &mut verity_door::story::Story<'a>,
+        slots: &mut Vec<Identity>,
+    ) -> R<()> {
+        if self.staged.take().is_some() {
+            let original = checked(self.cap.publication_story(
+                Arc::new(self.source.clone()),
+                self.run.docket,
+                "",
+            ))?;
+            checked(story.adopt_hosts(&original))?;
+            slots.clone_from(&self.slots);
+        }
+        Ok(())
+    }
+
     pub(crate) fn growth(&self) -> Vec<(usize, usize)> {
         let Some((doc, slots)) = &self.staged else {
             return vec![];
