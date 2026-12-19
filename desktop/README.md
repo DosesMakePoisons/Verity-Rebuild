@@ -21,6 +21,14 @@ Select artwork and press F6. Use F7 to edit the first number or click a field.
 Enter applies the change, Escape cancels and Ctrl+S saves. The [D11 guide](../docs/plans/D11_NATIVE_DOCKET_2026-12-18.md)
 covers formula inputs, preview, artwork history and the limits of local references.
 
+For a data proof, select a standalone shape or photograph and click Flow. Add
+`value @reference = 6000 [Pa]` with + Add. Press F9 or click Export table and
+graph, then choose a folder. A new Docket folder holds the graph and table
+pages as PNGs and a reading table with bars in `values.xhtml`. Each unit has
+its own graph. Change speed from 3 to 4, press Enter and export again to see
+pressure change from 4500 to 8000 Pa. This creates snapshots of the selected
+asset’s extra definitions only. It leaves the magazine and its history alone.
+
 ### Tables and technical inserts
 
 Choose Table on the left tool rail, press Ctrl+Alt+T, or type /table at the start of a paragraph or after whitespace in Type mode and press Enter. Ctrl+/ opens the insertion menu anywhere in the magazine. Ctrl+K searches all commands. Press Escape to keep the literal slash and query. Unknown slash words become ordinary text. Backspace on an empty slash query dismisses it.

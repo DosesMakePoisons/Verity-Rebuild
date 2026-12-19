@@ -464,8 +464,12 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 
 ## 10. Build order
 
-**Current integration plan · 18 December 2026 · Revision 4.** Follow
-[Docket language and first publication](plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md).
+**Current integration plan · 18 December 2026 · Revision 5.** Follow
+[Native formatting and first publication](plans/NATIVE_FORMATTING_AND_FIRST_PUBLICATION_2026-12-18.md)
+and its [164 formatting tasks](plans/FORMATTING_TASKS_2026-12-18.md).
+Build shared operations in the existing Verity parts. Use Typst and package
+examples for comparison only. Keep the [Docket sequence](plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md)
+and the five native insert comparisons through Typst retirement at stage 5.
 Start the [authoring trials](plans/DOCKET_AUTHORING_2026-12-18.md) and
 [grammar](plans/DOCKET_GRAMMAR_2026-12-18.md) alongside Studio C7f and stage 0.
 Steps 1–4 supply shared readers, stable references, exact calculations and series
@@ -474,6 +478,12 @@ before native inserts. Keep the numbered steps and their existing exit tests.
 exact calculations in the native editor. Apply selected artwork edits through the
 existing artwork history and magazine journal. When the Docket is visible, tint
 the active block and show the changing variable in gray during creation and editing.
+[D12](plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md) pairs C7f in the native editor
+with the first in-memory series for tables, graphs and reading output.
+[Share the chart scale before D12 review](plans/NATIVE_FORMATTING_AND_FIRST_PUBLICATION_2026-12-18.md#before-finishing-d12).
+Continue with C8a, finish C8, then settle C9 destinations. Before the four-page
+editing alpha, close the concurrent Save As and scaled CAD export checks
+in [the pre-alpha build order](plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md#before-the-four-page-editing-alpha).
 
 Two proofs are built as early as their pieces exist, because they test the whole idea: the
 package return trip (X14) and the acceptance document (X13). A part is begun at its own

@@ -10,6 +10,12 @@ impl Flow<'_> {
     /// # Errors
     /// Rejects unsupported input even beyond the visible rooms, invalid runs and overflow.
     pub fn compose(&self, engine: &impl Engine) -> Result<Layout<'_>, Failure> {
+        let mut layout = self.natural(engine)?;
+        layout.balance(engine)?;
+        Ok(layout)
+    }
+
+    pub(crate) fn natural(&self, engine: &impl Engine) -> Result<Layout<'_>, Failure> {
         let mut cursor = Cursor::default();
         let mut layout = Layout {
             source: self,
@@ -25,12 +31,11 @@ impl Flow<'_> {
                 None => fill(&mut cursor, &mut layout, engine, (i, &source))?,
             };
         }
-        rules::balance(&mut layout, engine)?;
         Ok(layout)
     }
 
-    /// The cache checks rooms, fonts and styles. Different geometry tokens are
-    /// compatible only for unobstructed frames with default rules in the prior draft.
+    /// The cache supplies compatible geometry and natural rows. The caller
+    /// balances soft breaks after the join, including earlier keep chains.
     pub(crate) fn compose_incremental(
         &self,
         engine: &impl Engine,
@@ -89,7 +94,6 @@ impl Flow<'_> {
             prior,
             (first_diff..new_len, new_tail_start, prev_tail_start),
         )?;
-        rules::balance(&mut layout, engine)?;
         Ok(layout)
     }
 
@@ -123,8 +127,18 @@ impl Flow<'_> {
             .enumerate()
             .filter(|(_, (a, b))| a != b)
             .map(|(i, _)| i);
-        let first = changes.next().ok_or(Failure::Rooms)?;
-        let last = changes.next_back().unwrap_or(first);
+        // An appended frame can only take the old remainder. A removed
+        // tail starts at the first line from the missing room. Neither
+        // permits a join into the previous suffix.
+        let (first, last) = if rooms.len() == self.rooms.len() {
+            let first = changes.next().ok_or(Failure::Rooms)?;
+            (first, changes.next_back().unwrap_or(first))
+        } else {
+            (
+                changes.next().unwrap_or(rooms.len().min(self.rooms.len())),
+                usize::MAX,
+            )
+        };
         let rows = &prior.rows;
         let keep = rows.partition_point(|r| r.slot.room < first);
         let mut layout = Layout {
@@ -240,5 +254,11 @@ impl Flow<'_> {
             return Err(Failure::Invalid("missing line"));
         }
         equal_remainder(Some(current), remainder)
+    }
+}
+
+impl Layout<'_> {
+    pub(crate) fn balance(&mut self, engine: &impl Engine) -> Result<(), Failure> {
+        rules::balance(self, engine)
     }
 }

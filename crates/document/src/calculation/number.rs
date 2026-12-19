@@ -62,7 +62,7 @@ impl Amount {
         }
     }
 
-    fn fraction(self) -> Result<Ratio, Problem> {
+    pub(super) fn fraction(self) -> Result<Ratio, Problem> {
         match self {
             Self::Fraction(r) => Ok(r),
             Self::Fixed(d) => d.to_ratio().map_err(|_| Problem::Range),
@@ -145,4 +145,26 @@ impl Quantity {
 
 fn sign_of(d: Decimal) -> &'static str {
     if d.digits().is_negative() { "-" } else { "" }
+}
+
+impl Unit {
+    /// Use familiar pressure, density and speed symbols or signed base-unit powers.
+    /// Used by: graph, table and reading headings.
+    pub fn symbol(self) -> String {
+        match self {
+            Self(1, -1, -2) => return "Pa".into(),
+            Self(1, -3, 0) => return "kg/m³".into(),
+            Self(0, 1, -1) => return "m/s".into(),
+            _ => {}
+        }
+        [("kg", self.0), ("m", self.1), ("s", self.2)]
+            .into_iter()
+            .filter(|(_, power)| *power != 0)
+            .map(|(s, power)| match power {
+                1 => s.to_owned(),
+                _ => format!("{s}^{power}"),
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
 }

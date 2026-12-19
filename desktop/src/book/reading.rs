@@ -293,7 +293,7 @@ impl Book<'_> {
         let Some(part) = &obj.insert else {
             return self.read_figure(obj, detail);
         };
-        let Some((kind, source, header)) = part.reading_source() else {
+        let Some((kind, source)) = part.reading_source() else {
             return Ok(String::new());
         };
         let code = escape(source)?;
@@ -306,10 +306,11 @@ impl Book<'_> {
             }
             "Code" => Ok(format!("<pre><code>{code}</code></pre>")),
             "Callout" => Ok(format!("<aside>{code}</aside>")),
-            "Graph" | "Table" => {
-                let cells = part.reading_cells()?;
-                reading_table(kind, &cells, header, kind == "Graph" && part.is_bar())
-            }
+            "Graph" | "Table" => reading_table(
+                kind,
+                &part.reading_grid()?,
+                kind == "Graph" && part.is_bar(),
+            ),
             _ => Err("Unknown reading block".into()),
         }
     }
@@ -317,26 +318,12 @@ impl Book<'_> {
 
 // Use the same column and numeric limits as the print chart. Only the marks
 // use floating point. Readers always get the original resolved cell strings.
-fn graph_bars(rows: &[Vec<String>]) -> R<Vec<String>> {
-    if !(1..=100).contains(&rows.len()) {
-        return Err("Plot 1 to 100 data rows".into());
-    }
-    let values = rows
-        .iter()
-        .map(|row| {
-            row.get(1)
-                .and_then(|s| s.parse::<f64>().ok())
-                .filter(|n| n.is_finite() && n.abs() < 1e12)
-                .ok_or("Enter numeric values in column B")
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let low = values.iter().copied().fold(0., f64::min);
-    let high = values.iter().copied().fold(0., f64::max);
-    let span = (high - low).max(1e-15);
-    let zero = (0. - low) / span * 100.;
-    Ok(values.into_iter().map(|n| {
-        let left = (n.min(0.) - low) / span * 100.;
-        let width = n.abs() / span * 100.;
+fn graph_bars(grid: &insert::Grid) -> R<Vec<String>> {
+    let scale = grid.scale()?;
+    let zero = scale.left_fraction(0.) * 100.;
+    Ok(scale.marks.iter().map(|&n| {
+        let left = scale.left_fraction(n.min(0.)) * 100.;
+        let width = scale.width_fraction(n) * 100.;
         format!(
             r#"<td aria-hidden="true"><span class="plot"><span class="zero" style="left:{zero:.3}%"></span><span class="bar" style="width:{width:.3}%;margin-left:{left:.3}%"></span></span></td>"#
         )
@@ -355,18 +342,36 @@ fn append_cells(out: &mut String, row: &[String], heading: bool) -> R<()> {
     Ok(())
 }
 
-fn reading_table(kind: &str, cells: &[Vec<String>], header: bool, bar: bool) -> R<String> {
-    let mut out = format!("<table><caption>{kind} data</caption>");
+pub(super) fn data_proof(grids: &[insert::Grid]) -> R<String> {
+    let mut body = START.replace("Verity reading edition", "Docket values");
+    body.push_str("<h1>Docket values</h1>");
+    for grid in grids {
+        body.push_str(&reading_table("Graph", grid, true)?);
+    }
+    Ok(format!("{body}</main></body></html>"))
+}
+
+fn reading_table(kind: &str, grid: &insert::Grid, bar: bool) -> R<String> {
+    let caption = if let Some(series) = grid.series() {
+        let unit = series.unit().symbol();
+        match unit.as_str() {
+            "Pa" => "Pressure (Pa)".into(),
+            "kg/m³" => "Density (kg/m³)".into(),
+            "m/s" => "Speed (m/s)".into(),
+            "" => "Unitless values".into(),
+            _ => format!("Values in {unit}"),
+        }
+    } else {
+        format!("{kind} data")
+    };
+    let mut out = format!("<table><caption>{}</caption>", escape(&caption)?);
     let mut bars = if bar {
-        let data = cells
-            .get(usize::from(header)..)
-            .ok_or("Missing graph header")?;
-        graph_bars(data)?.into_iter()
+        graph_bars(grid)?.into_iter()
     } else {
         Vec::new().into_iter()
     };
-    for (j, row) in cells.iter().enumerate() {
-        let heading = j == 0 && header;
+    for (j, row) in grid.cells().iter().enumerate() {
+        let heading = j == 0 && grid.header();
         out.push_str("<tr>");
         append_cells(&mut out, row, heading)?;
         if bar && heading {

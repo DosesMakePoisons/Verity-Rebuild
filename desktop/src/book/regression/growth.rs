@@ -150,7 +150,6 @@ fn detached_dockets_and_move_restore() -> R<()> {
 
 #[test]
 fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
-    use verity_document::{Change, Outcome, Overflow, Own};
     let cap = capture()?;
     let (mut b, mut e) = Book::load(&cap, None)?;
     let mut t = overflow::frame(0, [40, 60, 48, 28], "Hello Hello", 14);
@@ -167,23 +166,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     b.editors.push(Some(item));
     b.focus(&mut e, 1, b.editors.len() - 1)?;
     b.publish(&e)?;
-    let doc = &b.live.document;
-    let docket = doc
-        .page_place(b.live.slots[0])
-        .map_err(|e| e.sentence())?
-        .docket;
-    let Some(Own::Docket(d)) = doc.row(docket).map(|r| &r.own) else {
-        return Err("Missing docket".into());
-    };
-    let mut policy = d.pagination;
-    policy.overflow = Overflow::Automatic;
-    let Outcome::Done(revised, ..) = doc
-        .apply(Change::SetPagination(docket, policy))
-        .map_err(|e| e.sentence())?
-    else {
-        return Err("policy".into());
-    };
-    b.live.document = revised;
+    automatic(&mut b)?;
     b.prepare_flow(&mut e)?;
     e.place_test_caret(0, 11)?;
     e.edit(Command::Break)?;
@@ -292,3 +275,27 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     assert_eq!(b.live.document, after);
     Ok(())
 }
+
+fn automatic(b: &mut Book) -> R<()> {
+    use verity_document::{Change, Outcome, Overflow, Own};
+    let doc = &b.live.document;
+    let docket = doc
+        .page_place(b.live.slots[0])
+        .map_err(|e| e.sentence())?
+        .docket;
+    let Some(Own::Docket(d)) = doc.row(docket).map(|r| &r.own) else {
+        return Err("Missing docket".into());
+    };
+    let mut policy = d.pagination;
+    policy.overflow = Overflow::Automatic;
+    let Outcome::Done(revised, ..) = doc
+        .apply(Change::SetPagination(docket, policy))
+        .map_err(|e| e.sentence())?
+    else {
+        return Err("policy".into());
+    };
+    b.live.document = revised;
+    Ok(())
+}
+
+mod incremental;

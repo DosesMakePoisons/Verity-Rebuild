@@ -15,7 +15,7 @@ fn title_stays_separate() -> Result<(), String> {
     }
     assert!(e.preview_resize(v, (408, 80)).is_err());
     assert_eq!(bounds(&e.plan.frames()[0])[3], 151);
-    e.finish_resize(false);
+    e.finish_resize(false)?;
     assert_eq!(bounds(&e.plan.frames()[0])[3], 114);
     assert!(e.undo.is_empty());
     Ok(())
@@ -45,7 +45,7 @@ fn resize_reflows_and_undo_interleaves() -> Result<(), String> {
         assert!(e.preview_resize(v, (450, 460)).is_err());
         e.preview_resize(v, (340, 460))?;
         assert!(e.preview_resize(v, (120, 200)).is_err());
-        e.finish_resize(true);
+        e.finish_resize(true)?;
         assert_eq!(e.undo.len(), n + 1);
         assert_eq!(e.range(), selection);
         assert_eq!(bounds(&e.plan.frames()[1]), [48, 162, 340, 460]);
@@ -76,7 +76,24 @@ fn all_grips_at_zoom() -> Result<(), String> {
         e.preview_resize(v, (x + a * 11, y + b * 11))?;
         let [l, t, r, d] = bounds(&e.plan.frames()[1]);
         assert_eq!((r - l, d - t), (336 + a.abs() * 10, 275 + b.abs() * 10));
-        e.finish_resize(false);
+        e.finish_resize(false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn undersized_paper_refuses_resize_and_move() -> Result<(), String> {
+    let cap = crate::capture()?;
+    let mut e = sample(&cap)?;
+    let mut v = View::fit((816, 560));
+    v.paper_size = (30, 20);
+    let old = bounds(&e.plan.frames()[1]);
+    for axis in [(1, 1), (0, 0)] {
+        e.begin_transform(1, axis, (0, 0))?;
+        assert!(e.preview_resize(v, (5, 5)).is_err());
+        e.finish_resize(false)?;
+        assert_eq!(bounds(&e.plan.frames()[1]), old);
+        assert!(e.undo.is_empty());
     }
     Ok(())
 }

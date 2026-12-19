@@ -145,6 +145,9 @@ impl Editor<'_> {
             .snap(v, (&frames, g.index), (g.axis, &mut movement));
         let [dx, dy] = movement;
         let (pw, ph) = v.paper_size;
+        if r > pw || b > ph || r < 48 || b < 28 {
+            return Err("This frame does not fit on the current paper.".into());
+        }
         if g.axis == (0, 0) {
             let dx = dx.clamp(-l, pw - r);
             let dy = dy.clamp(-t, ph - b);
@@ -163,7 +166,7 @@ impl Editor<'_> {
             1 => b = (b + dy).clamp(t + 28, ph),
             _ => {}
         }
-        check_overlap(&frames, g.index, self.page, [l, t, r, b])?;
+        check_overlap(&frames, g.index, frames[g.index].page, [l, t, r, b])?;
         let f = &mut frames[g.index];
         f.origin = Point::new(len(l)?, len(t)?);
         f.size = ok(Size::new(len(r - l)?, len(b - t)?))?;
@@ -176,10 +179,12 @@ impl Editor<'_> {
         }
         if let Some(host) = &mut self.flow {
             let mut text = host.template.clone();
-            Self::snapshot_version(&plan, ok(self.story.read(&self.story.stamp()))?, &mut text)?;
-            let preview = host.preview(text, &self.font)?;
-            let sel =
-                preview.project_range((g.selection.0.source, g.selection.1.source), g.selection)?;
+            let change = ok(self.story.preview(&self.story.stamp(), []))?;
+            Self::snapshot_version(&plan, change.proposed(), &mut text)?;
+            let trial = ok(self.story.reflow(&change, &self.font))?;
+            let range = (g.selection.0.source, g.selection.1.source);
+            let preview = host.preview(text, &trial, (range, g.selection))?;
+            let sel = preview.selection;
             ok(self.story.adopt_hosts(&preview.story))?;
             self.slots = preview.slots;
             self.plan = preview.plan;
@@ -213,18 +218,18 @@ impl Editor<'_> {
             |g| g.selection.1.frame.get() as usize - 1,
         )
     }
-    pub fn finish_resize(&mut self, commit: bool) {
+    pub fn finish_resize(&mut self, commit: bool) -> Result<(), String> {
         self.tools.guides = [None, None];
         self.tools.lock = 0;
         self.tools.modal = false;
         let Some(g) = self.resizing.take() else {
-            return;
+            return Ok(());
         };
         let proxy = self.proxy.take();
         if commit && g.changed && proxy.is_none() {
             let growth = self.flow.as_ref().map(|f| f.growth()).unwrap_or_default();
             self.record(Step::Geometry(g.original, g.selection, growth));
-            return;
+            return Ok(());
         }
         if let Some(proxy) = proxy
             && commit
@@ -234,11 +239,14 @@ impl Editor<'_> {
             let before = self.undo.len();
             let result = self.title_size(None);
             finish_scale(self, g, before, result.is_ok());
-            return;
+            return Ok(());
         }
-        self.flow = None;
+        if let Some(host) = &mut self.flow {
+            host.cancel_resize(&mut self.story, &mut self.slots)?;
+        }
         self.plan = g.original;
         self.restore_selection(g.selection);
+        Ok(())
     }
 }
 #[cfg(test)]
@@ -367,6 +375,7 @@ impl Editor<'_> {
         Ok(Prepared(plan, selection))
     }
     pub(crate) fn install_rect(&mut self, Prepared(plan, selection): Prepared) {
+        self.flow = None;
         self.plan = plan;
         self.selection = selection;
         self.preferred = selection.1.point.x;

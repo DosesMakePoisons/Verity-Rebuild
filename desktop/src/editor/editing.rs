@@ -137,16 +137,6 @@ impl<'doc> Editor<'doc> {
             .preview(&self.story.stamp(), actions.iter().copied()))?;
         self.commit_text(change, range)
     }
-    pub(super) fn project_range(
-        &self,
-        (a, b): (P, P),
-        old: Selection,
-    ) -> Result<Selection, String> {
-        let ui = self.current()?;
-        let resolve = |pos, prior| remap_caret(&ok(ui.layout().carets(pos))?, prior);
-        let focus = resolve(b, old.1)?;
-        Ok((if a == b { focus } else { resolve(a, old.0)? }, focus))
-    }
     fn commit_linked(
         &mut self,
         change: verity_door::story::Plan<'doc>,
@@ -155,16 +145,23 @@ impl<'doc> Editor<'doc> {
         let host = self.flow.as_mut().ok_or("Missing linked host")?;
         let mut text = host.template.clone();
         Self::snapshot_version(&self.plan, change.proposed(), &mut text)?;
-        let preview = host.preview(text, &self.font)?;
-        let selection = preview.project_range((a, b), self.selection)?;
-        if ok(self.story.accept(change))? {
-            ok(self.story.adopt_hosts(&preview.story))?;
-            self.slots = preview.slots;
-            let previous = std::mem::replace(&mut self.plan, preview.plan);
-            let growth = host.growth();
-            self.record(Step::Scaled(previous, self.selection, growth));
-            self.restore_selection(selection);
+        let trial = ok(self.story.reflow(&change, &self.font))?;
+        let preview = host.preview(text, &trial, ((a, b), self.selection))?;
+        let selection = preview.selection;
+        let accepted = ok(self.story.accept(change));
+        if !matches!(accepted, Ok(true)) {
+            host.discard();
+            return accepted.map(|_| ());
         }
+        if let Err(reason) = ok(self.story.adopt_hosts(&preview.story)) {
+            host.discard();
+            return Err(reason);
+        }
+        self.slots = preview.slots;
+        let previous = std::mem::replace(&mut self.plan, preview.plan);
+        let growth = host.growth();
+        self.record(Step::Scaled(previous, self.selection, growth));
+        self.restore_selection(selection);
         Ok(())
     }
     // No authored or history mutation before both endpoints are visible.

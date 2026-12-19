@@ -3,6 +3,10 @@ use super::*;
 mod commands;
 mod dialog;
 mod formula;
+mod grid;
+pub(super) use grid::Grid;
+mod series;
+pub(super) use series::DataProof;
 mod trial;
 mod typeset;
 const MIN_WIDTH: u32 = 20;
@@ -89,15 +93,17 @@ impl Model {
     fn check(&self) -> R<()> {
         let w = self.widths.len();
         let h = self.rows.len();
-        if !(1..=26).contains(&w)
-            || !(1..=500).contains(&h)
-            || self
-                .rows
-                .iter()
-                .any(|r| r.len() != w || r.iter().any(|s| s.len() > 4096))
-            || self.code.len() > 16384
-        {
-            return Err("Use 1â€“26 columns and 1â€“500 rows".into());
+        if !(1..=26).contains(&w) || !(1..=500).contains(&h) {
+            return Err("Use 1 to 26 columns and 1 to 500 rows".into());
+        }
+        if self.rows.iter().any(|r| r.len() != w) {
+            return Err(format!("Use {w} cells in every row"));
+        }
+        if self.rows.iter().flatten().any(|cell| cell.len() > 4096) {
+            return Err("Shorten each cell to 4096 bytes or less".into());
+        }
+        if self.code.len() > 16384 {
+            return Err("Shorten the insert text to 16384 bytes or less".into());
         }
         if let Some(i) = self
             .widths
@@ -106,7 +112,7 @@ impl Model {
         {
             let column = char::from(b'A' + i as u8);
             return Err(format!(
-                "Column {column} width must be {MIN_WIDTH}â€“{MAX_WIDTH}"
+                "Column {column} width must be {MIN_WIDTH} to {MAX_WIDTH}"
             ));
         }
         if self.color.len() != 6
@@ -130,14 +136,14 @@ impl Part {
         *starts += usize::from(self.index == 0);
         Ok(())
     }
-    pub(super) fn reading_source(&self) -> Option<(&str, &str, bool)> {
-        (self.index == 0).then_some((&self.model.kind, &self.model.code, self.model.header))
+    pub(super) fn reading_source(&self) -> Option<(&str, &str)> {
+        (self.index == 0).then_some((&self.model.kind, &self.model.code))
     }
     pub(super) fn is_bar(&self) -> bool {
         self.model.chart == "Bar"
     }
-    pub(super) fn reading_cells(&self) -> R<Vec<Vec<String>>> {
-        formula::resolve(&self.model.rows)
+    pub(super) fn reading_grid(&self) -> R<Grid> {
+        Grid::legacy(&self.model)
     }
     pub(super) fn is_equation(&self) -> bool {
         self.model.kind == "Equation" && self.index == 0

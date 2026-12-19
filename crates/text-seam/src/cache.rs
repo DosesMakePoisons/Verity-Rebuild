@@ -23,6 +23,9 @@ struct Snapshot<'doc> {
     plain: bool,
     fonts: Arc<()>,
     answer: Checked,
+    // Retain natural rows only for stories with grouping rules. A repaired
+    // frame cannot be the starting state for a later, independent edit.
+    natural: Option<Checked>,
 }
 
 /// A bounded composition cache. Dropping a proposal requires no invalidation.
@@ -58,15 +61,11 @@ impl<'doc> Cache<'doc> {
         spec: CompositionPlan<'_>,
         engine: &impl Engine,
     ) -> Result<Checked, Failure> {
-        let CompositionPlan {
-            rooms,
-            direction,
-            dedicated,
-            clearance,
-        } = spec;
-        let flow = Flow::new(draft, rooms, direction)?
+        let rooms = spec.rooms;
+        let clearance = spec.clearance;
+        let flow = Flow::new(draft, rooms, spec.direction)?
             .with_clearance(clearance)
-            .dedicated_first(dedicated);
+            .dedicated_first(spec.dedicated);
         let tokens = clearance.geometry_token().zip(engine.cache_token());
         // Never hold the lock during shaping or geometry callbacks.
         let previous = self.previous();
@@ -79,17 +78,21 @@ impl<'doc> Cache<'doc> {
         {
             return Ok(p.answer.clone());
         }
-        // A balanced answer can be returned verbatim, but only natural rows
-        // can seed an edit or resize. Hard starts apply during placement.
-        // Soft repairs follow the join.
-        let compatible = compatible.filter(|p| !constrained(&p.draft));
-        let layout = match &compatible {
-            Some(p) if p.rooms == rooms => flow.compose_incremental(engine, &p.draft, &p.answer)?,
-            Some(p) if unchanged && p.plain && clearance.unobstructed() => {
-                flow.resize(engine, &p.rooms, &p.answer)?
+        let mut layout = match &compatible {
+            Some(p) if p.rooms == rooms => flow.compose_incremental(engine, &p.draft, p.seed())?,
+            Some(p) if unchanged && p.plain && clearance.unobstructed() && !forced(&p.draft) => {
+                flow.resize(engine, &p.rooms, p.seed())?
             }
-            _ => flow.compose(engine)?,
+            _ => flow.natural(engine)?,
         };
+        // Rerun boundary decisions across the whole natural layout. A change
+        // after a break may pull a previously moved keep chain back across it.
+        let natural = (tokens.is_some() && constrained(draft)).then(|| Checked {
+            rows: layout.rows.clone().into(),
+            remainder: layout.remainder,
+            engine: layout.engine,
+        });
+        layout.balance(engine)?;
         if let Some(p) = compatible.filter(|p| p.can_check_delta(&flow)) {
             flow.check_delta(&layout.rows, layout.remainder, &p.answer)?;
             #[cfg(any(test, debug_assertions))]
@@ -106,27 +109,36 @@ impl<'doc> Cache<'doc> {
             let next = Snapshot {
                 draft: draft.clone(),
                 rooms: rooms.to_vec(),
-                direction,
-                dedicated,
+                direction: spec.direction,
+                dedicated: spec.dedicated,
                 geometry,
                 plain: clearance.unobstructed(),
                 fonts,
                 answer: answer.clone(),
+                natural,
             };
-            *self
-                .0
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::new(next));
+            self.store(next);
         }
         Ok(answer)
+    }
+
+    fn store(&self, next: Snapshot<'doc>) {
+        *self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::new(next));
     }
 }
 
 impl Snapshot<'_> {
+    fn seed(&self) -> &Checked {
+        self.natural.as_ref().unwrap_or(&self.answer)
+    }
     // Full-width clearance cannot skip a strip, so an unchanged tail keeps its skip count.
     fn can_check_delta(&self, flow: &Flow<'_>) -> bool {
         self.plain
             && flow.clearance.is_some_and(Clearance::unobstructed)
+            && self.natural.is_none()
             && !constrained(flow.draft)
     }
     fn same_text(&self, draft: &Draft<'_>) -> bool {
@@ -144,14 +156,14 @@ impl Snapshot<'_> {
             return false;
         };
         (Arc::ptr_eq(geometry, &self.geometry)
-            // Unobstructed frames may still belong to different pages.
+            // Keeps repair room boundaries. Only hard page starts
+            // inspect the page mapping, so exclude forced breaks here.
             || (self.plain && flow.clearance.is_some_and(Clearance::unobstructed)
-                && !constrained(&self.draft)))
+                && !forced(&self.draft)))
             && Arc::ptr_eq(fonts, &self.fonts)
             && self.answer.engine == engine
             && self.direction == flow.direction
             && self.dedicated == flow.dedicated_first
-            && self.rooms.len() == flow.rooms.len()
             && flow.draft.same_styles(&self.draft)
     }
 }
@@ -161,4 +173,11 @@ fn constrained(draft: &Draft<'_>) -> bool {
         .paragraphs()
         .iter()
         .any(|p| p.rules() != verity_document::story::ParagraphRules::default())
+}
+
+fn forced(draft: &Draft<'_>) -> bool {
+    draft
+        .paragraphs()
+        .iter()
+        .any(|p| p.rules().before != verity_document::story::BreakBefore::Natural)
 }

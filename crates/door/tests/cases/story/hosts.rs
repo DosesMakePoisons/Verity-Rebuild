@@ -54,6 +54,8 @@ fn measurement_counts_paragraphs_once_per_occupied_page() -> Check {
         ))))
     );
     let doc = Arc::new(with_story(&cap.publication_base(), 101, &[p, p, q, q])?);
+    let docket = ok(doc.page_place(p))?.docket;
+    let live = ok(cap.publication_story(doc.clone(), docket, "abcde"))?;
     let story = ok(cap.linked_story(doc, owner, "abcde"))?;
     let edit = ok(story.preview(&story.stamp(), (0..4).map(|i| A::Split(Pos(i, 1)))))?;
     let leading = ok(ok(story.read(&story.stamp()))?.resolved(0))?
@@ -85,10 +87,43 @@ fn measurement_counts_paragraphs_once_per_occupied_page() -> Check {
         m.require_progress(Pos(4, 0)),
         Err(PlaceError::NoProgress(Pos(4, 0)))
     );
+    check_reflow(&cap, live, &story, (&plan, &m))?;
     let short = ok(story.preview(&story.stamp(), []))?;
     let fit = ok(story.measure_linked(&short, &plan, &StandIn))?;
     assert_eq!(fit.pages, [p]);
     assert_eq!(fit.ends, [6]);
     assert_eq!(fit.frames.last(), Some(&(Pos(1, 0)..Pos(1, 0))));
+    Ok(())
+}
+
+fn check_reflow(
+    cap: &verity_door::Capture,
+    mut live: verity_door::story::Story<'_>,
+    story: &verity_door::story::Story<'_>,
+    (plan, m): (&Plan<'_>, &verity_door::story::Measurement<'_>),
+) -> Check {
+    let proposed = ok(live.preview(&live.stamp(), (0..4).map(|i| A::Split(Pos(i, 1)))))?;
+    let reuse = ok(live.reflow(&proposed, &StandIn))?;
+    let warm = ok(reuse.measure(story, plan))?;
+    assert_eq!(warm.frames, m.frames);
+    assert_eq!(warm.pages, m.pages);
+    assert_eq!(warm.ends, m.ends);
+    assert_eq!(warm.placed.rows(), m.placed.rows());
+    assert_eq!(warm.placed.remainder(), m.placed.remainder());
+    assert_eq!(reuse.measure(&live, plan).err(), Some(PlaceError::Page));
+    let mut reversed = plan.frames().to_vec();
+    reversed.reverse();
+    let wrong = ok(Plan::new(reversed, Direction::LeftToRight))?;
+    assert_eq!(reuse.measure(story, &wrong).err(), Some(PlaceError::Page));
+    let docket = live.stamp().owner();
+    let other_id = if docket == id(1)? { id(9)? } else { id(1)? };
+    let other = ok(cap.publication_story(Arc::new(cap.publication_base()), other_id, ""))?;
+    assert_eq!(reuse.place(&other, plan).err(), Some(PlaceError::Stale));
+    let stale = ok(live.preview(&live.stamp(), []))?;
+    assert!(ok(live.accept(proposed))?);
+    assert!(matches!(
+        live.reflow(&stale, &StandIn),
+        Err(PlaceError::Stale)
+    ));
     Ok(())
 }

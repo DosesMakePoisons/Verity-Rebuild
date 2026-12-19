@@ -17,7 +17,7 @@ pub struct LinkedRun {
     pub defaults: DocketPagination,
 }
 
-/// Cold measurement of the current draft, in occupied page order.
+/// Checked measurement of the current draft, in occupied page order.
 pub struct Fit {
     /// Unique pages with at least one line.
     pub pages: Vec<Identity>,
@@ -128,7 +128,7 @@ fn valid_byte(text: &str, byte: usize, id: Identity) -> Result<(), Error> {
 }
 
 /// Build one complete proposal from the fixed author revision. Each new page and
-/// frame is checked on the private draft before the next cold measurement.
+/// frame is checked on the private draft before measuring its new chain.
 ///
 /// # Errors
 /// Refuses bad coverage, stalled flow, excess pages or any failed dependent edit.

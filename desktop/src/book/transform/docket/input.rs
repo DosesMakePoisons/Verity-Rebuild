@@ -149,6 +149,10 @@ impl App<'_> {
         if !b.docket.open {
             return Ok(false);
         }
+        if *k == K::Named(N::F9) {
+            self.export_data()?;
+            return Ok(true);
+        }
         if !b.pending_docket() && *k == K::Named(N::F7) && b.single_art().is_some() {
             self.finish_transform_field()?;
             self.book
@@ -277,6 +281,10 @@ impl App<'_> {
         let Ok(old) = b.origin() else { return Ok(()) };
         let source = old.source();
         let count = source.lines().count();
+        let top = data_button_y(i64::from(h));
+        if count > NAMES.len() && (14..230).contains(&x) && (top..top + 27).contains(&y) {
+            return self.export_data();
+        }
 
         if (47..81).contains(&y) && x >= 217 && old.custom() {
             return match x {
@@ -307,6 +315,43 @@ impl App<'_> {
         b.browse_asset(backwards)?;
         if !b.transform.enabled {
             self.enter_select()
+        }
+        Ok(())
+    }
+}
+
+impl Book<'_> {
+    pub(in crate::book) fn docket_data(&self) -> R<insert::DataProof> {
+        if self.pending_docket()
+            || self.field_active()
+            || self.gesture.is_some()
+            || self.transform.drag.is_some()
+        {
+            return Err("Apply or cancel the edit before exporting data.".into());
+        }
+        let origin = self.origin()?;
+        if !origin.custom() {
+            return Err("Select a standalone picture or shape to export Docket values.".into());
+        }
+        let draft = read(&origin.source())?;
+        insert::DataProof::from_docket(&draft, NAMES.len())
+    }
+}
+
+impl App<'_> {
+    fn export_data(&mut self) -> R<()> {
+        let proof = self
+            .book
+            .as_ref()
+            .ok_or("Open a publication")?
+            .docket_data()?;
+        let folder = dialogs::dialog("export")?;
+        if !folder.is_empty() {
+            let saved = proof.write(Path::new(&folder))?;
+            self.bar.report = format!(
+                "Docket pages and reading table saved in {}",
+                saved.display()
+            );
         }
         Ok(())
     }

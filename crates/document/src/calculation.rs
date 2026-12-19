@@ -1,8 +1,10 @@
 //! Private, bounded value trials. No journal writes or project allocations.
 //! Used by: Studio's Docket fragment reader and live value editor.
 mod number;
+mod series;
 use crate::Identity;
 pub use number::{Amount, Quantity, Unit};
+pub use series::{Sample, Series, SeriesError};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Exact binary arithmetic. Used by: Studio's expression reader.
@@ -86,6 +88,7 @@ type Links = BTreeMap<Identity, BTreeSet<Identity>>;
 /// Used by: Studio's private previews and comparison cases.
 #[derive(Debug, Clone)]
 pub struct Trial {
+    scope: std::sync::Arc<()>,
     definitions: BTreeMap<Identity, Definition>,
     users: Links,
     order: Vec<Identity>,
@@ -102,6 +105,7 @@ impl Trial {
         let (pending, users) = links(&definitions);
         let order = schedule(pending, &users)?;
         let mut trial = Self {
+            scope: std::sync::Arc::new(()),
             definitions,
             users,
             order,

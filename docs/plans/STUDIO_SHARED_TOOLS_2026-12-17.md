@@ -687,6 +687,10 @@ The nine paragraph style entries already store composition, alignment, size, lea
 - **Verification.** Offline workspace 740 passed, Studio release 69 passed and desktop release including ignored 201 passed. Both 129-pair sweeps matched. Formatting, strict Clippy, diff checks and four desktop smoke and exercise exits passed. Isolated maps used 748 tracked working files plus 26 explicit additions. Quick gate retained the same 26 failures as C7d after normalizing line counts.
 - **Limits and next.** Manual and inherited modes retain the desktop fit refusal. C7c's manual remainder remains headless. Field generators, isolated single frames and multi-object artwork transforms keep their own paths. No automatic page contraction. The live path uses cold trials with a 128-page creation budget. Continue with C7f incremental equivalence and work counts, then C8.
 
+### C7f. Native reuse candidate · 18 December 2026
+
+[D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md#repeatable-evidence) connects the live editor to the existing automatic chain. Keep the C7e allocation limits, generated frame release and stale publication guard. Use natural lines for a new trial and redo soft grouping across breaks. The comparison covers frame growth, local and cascading edits, accepted and cancelled resize and a fresh editor restored from the projected story. The measured counts belong to C12. They do not establish input latency. C8a is the next pagination task after review.
+
 ### C8. Release surplus pages without losing authored work
 
 **First proof.** Shrink a three-page story to one page. Keep the middle page and its photo, remove only the eligible final continuation, then Undo and Redo. Grow again from the shortened revision. A fresh ID must be inserted before the photo. Recheck affected output sides, including a parity blank that replaces a removed physical page.

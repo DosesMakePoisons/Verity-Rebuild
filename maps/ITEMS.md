@@ -14,10 +14,24 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Amount`
 - `pub fn spelling`
 - `pub struct Quantity`
+- `pub fn symbol`
+
+## crates/document/src/calculation/series.rs
+
+- `pub struct Sample`
+- `pub struct Series`
+- `pub enum SeriesError`
+- `pub fn series`
+- `pub fn refresh`
+- `pub fn rows`
+- `pub fn unit`
+- `pub fn rename`
+- `pub fn move_row`
 
 ## crates/document/src/calculation.rs
 
 - `pub use number::{Amount, Quantity, Unit}`
+- `pub use series::{Sample, Series, SeriesError}`
 - `pub enum Operation`
 - `pub enum Step`
 - `pub enum Definition`
@@ -483,6 +497,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Measurement<'a>`
 - `pub fn require_progress`
 - `pub fn measure_linked<'a>`
+- `pub fn reflow<'a, E: measure::Engine>`
+- `pub struct Reflow<'a, 'doc, E>`
+- `pub fn place<'a>`
+- `pub fn measure<'a>`
 
 ## crates/door/src/story/observed.rs
 
@@ -504,7 +522,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## crates/door/src/story.rs
 
-- `pub use measurement::Measurement`
+- `pub use measurement::{Measurement, Reflow}`
 - `pub use linked::Hosts`
 - `pub use selection::{Placement, Selection, Span}`
 - `pub use verity_document::story::{`
@@ -1375,6 +1393,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn trace`
 - `pub fn check_geometry`
 - `pub fn compare_layout`
+- `pub fn try_frame_height`
+- `pub fn compare_frames`
 - `pub fn check_cache`
 
 ## desktop/src/editor/editing.rs

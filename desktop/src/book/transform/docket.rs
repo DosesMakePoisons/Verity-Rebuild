@@ -18,6 +18,9 @@ const COLS: usize = 96;
 const WIDTH: i64 = 346;
 const ROW: i64 = 43;
 const TOP: i64 = 99;
+fn data_button_y(height: i64) -> i64 {
+    height - 52
+}
 
 #[derive(Default)]
 pub(in crate::book) struct Pane {
