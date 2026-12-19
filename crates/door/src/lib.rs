@@ -4,6 +4,7 @@
 //!
 //! Used by: the Door integration cases.
 #![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic)]
 
 /// Explicit, revision-bound caption exchange for magazines.
 /// Used by: trusted reader view hosts.

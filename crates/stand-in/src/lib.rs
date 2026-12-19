@@ -3,6 +3,7 @@
 //! accepted mark.
 //! Used by: composition trials and drift proofs. No font data is read.
 #![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic)]
 
 use verity_document::Alignment;
 use verity_numbers::{

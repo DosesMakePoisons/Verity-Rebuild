@@ -45,7 +45,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/src/fixtures.rs | 171 |
 | crates/document/src/formats.rs | 255 |
 | crates/document/src/identity.rs | 97 |
-| crates/document/src/lib.rs | 67 |
+| crates/document/src/lib.rs | 68 |
 | crates/document/src/links.rs | 400 |
 | crates/document/src/model.rs | 304 |
 | crates/document/src/order.rs | 202 |
@@ -94,7 +94,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/door/src/evidence.rs | 191 |
 | crates/door/src/extensions.rs | 49 |
 | crates/door/src/group.rs | 257 |
-| crates/door/src/lib.rs | 316 |
+| crates/door/src/lib.rs | 317 |
 | crates/door/src/lines.rs | 299 |
 | crates/door/src/measure.rs | 158 |
 | crates/door/src/proposal.rs | 333 |
@@ -203,7 +203,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/package/tests/cases.rs | 71 |
 | crates/placement/Cargo.toml | 15 |
 | crates/placement/src/columns.rs | 87 |
-| crates/placement/src/lib.rs | 187 |
+| crates/placement/src/lib.rs | 188 |
 | crates/placement/src/placed/view.rs | 188 |
 | crates/placement/src/placed.rs | 296 |
 | crates/placement/tests/cases/view.rs | 199 |
@@ -238,7 +238,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/record/src/inspect/versions.rs | 111 |
 | crates/record/src/inspect.rs | 254 |
 | crates/record/src/journal.rs | 276 |
-| crates/record/src/lib.rs | 54 |
+| crates/record/src/lib.rs | 55 |
 | crates/record/src/project/kind.rs | 124 |
 | crates/record/src/project/values.rs | 157 |
 | crates/record/src/project.rs | 392 |
@@ -331,7 +331,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/shapes/tests/internal/interval.rs | 92 |
 | crates/shapes/tests/internal/winding.rs | 21 |
 | crates/stand-in/Cargo.toml | 12 |
-| crates/stand-in/src/lib.rs | 266 |
+| crates/stand-in/src/lib.rs | 267 |
 | crates/stand-in/tests/cases.rs | 284 |
 | crates/studio/Cargo.toml | 15 |
 | crates/studio/src/code/bindings/read.rs | 267 |
@@ -394,7 +394,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/studio/src/code/tokens.rs | 127 |
 | crates/studio/src/code/units.rs | 161 |
 | crates/studio/src/code.rs | 128 |
-| crates/studio/src/lib.rs | 121 |
+| crates/studio/src/lib.rs | 124 |
 | crates/studio/src/pages/commands.rs | 233 |
 | crates/studio/src/pages/dockets.rs | 85 |
 | crates/studio/src/pages/roles.rs | 129 |
@@ -458,7 +458,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/text-seam/src/cursor/rules.rs | 287 |
 | crates/text-seam/src/cursor.rs | 388 |
 | crates/text-seam/src/flow.rs | 240 |
-| crates/text-seam/src/lib.rs | 123 |
+| crates/text-seam/src/lib.rs | 124 |
 | crates/text-seam/src/spacing.rs | 136 |
 | crates/text-seam/tests/cases.rs | 305 |
 | crates/text-seam/tests/flow/check.rs | 346 |
@@ -701,6 +701,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/PACKAGE_BRIEF.md | 816 |
 | docs/briefs/PLACEMENT_WORK_BRIEF.md | 913 |
 | docs/briefs/PLACEMENT_WORK_LOOKBACKS.md | 330 |
+| docs/briefs/PLACEMENT_WORK_RULING_SHEET.md | 182 |
 | docs/briefs/RECORD_BRIEF.md | 2450 |
 | docs/briefs/RECORD_GUIDE_GAPS.md | 149 |
 | docs/briefs/RECORD_LOOKBACKS.md | 191 |
@@ -711,8 +712,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_BRIEF.md | 1469 |
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
+| docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
+| docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
 | docs/handoffs/AI_FAULT_AUDIT_HANDOFF.md | 116 |
 | docs/handoffs/BRIEFS_SECOND_OPINIONS.md | 63 |
 | docs/handoffs/BUILD_RESTART_2026-12-11.md | 42 |

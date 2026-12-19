@@ -1,6 +1,7 @@
 //! In-memory page placement for upright columns and projected outlines.
 //! Used by: Door and offscreen composition tests.
 #![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic)]
 use std::{collections::BTreeSet, fmt, num::NonZeroU64};
 use verity_document::{Identity, story::Draft};
 /// Geometry in page units, reused without a second coordinate system.

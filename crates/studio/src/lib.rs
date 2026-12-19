@@ -1,5 +1,8 @@
 //! Pages, selection and action rules shared by Studio input surfaces.
 //! The page supplies drawing order. Membership depends only on typed IDs.
+
+#![deny(clippy::float_arithmetic)]
+
 /// A page item independent of its position in the drawing order.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Target {

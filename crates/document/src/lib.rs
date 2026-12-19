@@ -3,6 +3,7 @@
 //! Used by: the Document cases and the Record snapshot boundary.
 
 #![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic)]
 
 mod attachment;
 /// Exact expressions in a private value trial.

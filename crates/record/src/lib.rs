@@ -2,6 +2,7 @@
 //! appending of one title or grouped change, and the read-only replay of saved changes.
 //! Used by: the public file and field cases in `tests/cases.rs`.
 #![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic)]
 mod asset_stream;
 
 mod append;

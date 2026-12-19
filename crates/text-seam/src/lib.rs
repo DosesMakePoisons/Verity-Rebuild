@@ -1,6 +1,7 @@
 //! Read-only text measurements for a resolved Document paragraph.
 //! Used by: Door and in-memory text trials.
 #![forbid(unsafe_code)]
+#![deny(clippy::float_arithmetic)]
 
 use verity_document::{
     Formats,
