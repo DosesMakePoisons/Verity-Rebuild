@@ -182,3 +182,21 @@ success. A missing folder no longer counts as proof that the name is gone, becau
 with it. Reexamine with the simulated scanner, with the machine's real virus scanner running, and
 together with the folder flush (Wri 3 step 5). Expect no uncertain report for a verified save. A second,
 rarer race can refuse a save before anything is written. It is true but unhelpful, and is not fixed.
+
+## Record save cost
+
+**Open · Brief before a document is long enough for saving to be felt.** Recorded on December 19, 2026.
+
+Every save that writes re-reads and re-hashes the whole file and its backup, syncs to disk twice
+and, on Windows, starts `fsutil.exe` up to three times to count hard links. Read from the code on
+December 19, a save costs about 95 ms on a file of a few kilobytes, and the re-reading grows with
+the file. The split between starting processes, syncing and virus scanning has not been measured.
+
+The cost showed first in the tests. Several Record tests make many saves and sat near the
+three-second limit, so they failed the gate whenever the machine was busy. The owner raised that
+limit to six seconds on December 19, 2026. One test was also cut from eight editions to two.
+The higher limit hides slowness that is real.
+
+Decide whether the hard-link count can be checked once for each writer, or through a Windows file
+call, and whether a save can verify only what changed since the last verified save. Both change
+the save-safety design, so both need a brief and a ruling first.

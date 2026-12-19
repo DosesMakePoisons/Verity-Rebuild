@@ -1,6 +1,9 @@
+# A Record test is ended after six seconds (owner's ruling, 2026-12-19; three before).
+# A save costs about 95 ms on Windows, so several tests sat near three seconds and failed
+# whenever the machine was busy. See "Record save cost" in docs/TECH_DEBT.md.
 [[profile.default.overrides]]
 filter = "package(verity-record)"
-slow-timeout = { period = "3s", terminate-after = 1, grace-period = "0s" }
+slow-timeout = { period = "6s", terminate-after = 1, grace-period = "0s" }
 
 # Run focused checks before exhaustive enumeration and maximum-size inputs.
 # This changes order only. The normal and fault-enabled suites still run in full.
