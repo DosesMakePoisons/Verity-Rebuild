@@ -1032,6 +1032,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub struct Draft`
 - `pub struct Preview`
 - `pub fn read`
+- `pub fn read_trial`
 - `pub fn declarations`
 - `pub fn id`
 - `pub fn trial`
@@ -1056,6 +1057,277 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn inspect`
 - `pub fn differences`
 
+## crates/studio/src/code/picture_trial/anchors.rs
+
+- `pub fn page`
+- `pub fn preview_page`
+- `pub fn bounds`
+
+## crates/studio/src/code/picture_trial/authored.rs
+
+- `pub struct AuthoredPictures<'a>`
+- `pub fn read_pictures<'a>`
+- `pub fn source`
+- `pub fn current`
+- `pub fn preview`
+- `pub fn preview_text`
+- `pub fn preview_edge`
+- `pub fn preview_link`
+- `pub fn revert`
+
+## crates/studio/src/code/picture_trial/border/read.rs
+
+- `pub enum BorderField`
+- `pub struct BorderTerm`
+- `pub const BORDER_FIELDS: &[BorderTerm]`
+
+## crates/studio/src/code/picture_trial/border/repeat.rs
+
+- `pub const PREVIEW_LIMIT: u64`
+- `pub struct EdgeRun`
+- `pub struct Mark`
+- `pub struct BorderLayout`
+- `pub fn count`
+- `pub fn runs`
+- `pub fn warning`
+- `pub fn estimated`
+- `pub fn marks`
+- `pub fn mark`
+- `pub fn region`
+
+## crates/studio/src/code/picture_trial/border.rs
+
+- `pub use read::{BORDER_FIELDS, BorderField, BorderTerm}`
+- `pub use repeat::{BorderLayout, EdgeRun, Mark, PREVIEW_LIMIT}`
+- `pub struct Border`
+- `pub fn new`
+- `pub fn border`
+- `pub fn set_border`
+- `pub fn border_layout`
+
+## crates/studio/src/code/picture_trial/draft.rs
+
+- `pub struct Preview`
+- `pub fn new`
+- `pub fn id`
+
+## crates/studio/src/code/picture_trial/edges/geometry.rs
+
+- `pub fn edge_segments`
+
+## crates/studio/src/code/picture_trial/edges/read.rs
+
+- `pub fn preview_edge`
+
+## crates/studio/src/code/picture_trial/edges.rs
+
+- `pub enum Side`
+- `pub struct Vertex`
+- `pub struct Segment`
+- `pub struct CutControl`
+- `pub enum EdgeEdit`
+- `pub fn edit_edge`
+- `pub fn cut_control`
+
+## crates/studio/src/code/picture_trial/links/condition.rs
+
+- `pub enum Comparison`
+- `pub struct Condition`
+- `pub struct LockRule<'a>`
+- `pub struct LockReading<'a>`
+- `pub fn lock_rule<'a>`
+- `pub fn read_lock_rule<'a>`
+- `pub fn current`
+- `pub fn preview`
+
+## crates/studio/src/code/picture_trial/links/read.rs
+
+- `pub fn preview_link`
+
+## crates/studio/src/code/picture_trial/links/words.rs
+
+- `pub struct RelationshipTerm`
+- `pub const RELATIONS: &[RelationshipTerm]`
+
+## crates/studio/src/code/picture_trial/links.rs
+
+- `pub use condition::{Comparison, Condition, LockReading, LockRule}`
+- `pub use words::{RELATIONS, RelationshipTerm}`
+- `pub enum Relation`
+- `pub enum LinkAction`
+- `pub struct Link`
+- `pub enum Spacing`
+- `pub struct Links`
+- `pub fn link`
+
+## crates/studio/src/code/picture_trial/movement.rs
+
+- `pub fn move_by`
+
+## crates/studio/src/code/picture_trial/palette.rs
+
+- `pub enum Paint`
+- `pub struct Swatch`
+- `pub fn swatch`
+- `pub fn swatches`
+- `pub fn define_color`
+- `pub struct JoinedStyle`
+
+## crates/studio/src/code/picture_trial/references.rs
+
+- `pub enum ReferenceKind`
+- `pub struct Reference`
+- `pub struct ReferenceMenu`
+- `pub fn reference_menu`
+
+## crates/studio/src/code/picture_trial/regions/bezier.rs
+
+- `pub struct BezierHandles`
+
+## crates/studio/src/code/picture_trial/regions/connect.rs
+
+- `pub struct Connection`
+- `pub struct PendingConnection`
+- `pub fn pending_connection`
+- `pub fn connect`
+- `pub fn cancel_connection`
+- `pub fn confirm_connection`
+
+## crates/studio/src/code/picture_trial/regions/connect_read.rs
+
+- `pub fn preview_connect`
+
+## crates/studio/src/code/picture_trial/regions/fit.rs
+
+- `pub fn dimensions`
+- `pub fn largest_rectangle`
+- `pub fn holes`
+
+## crates/studio/src/code/picture_trial/regions/geometry.rs
+
+- `pub use bezier::BezierHandles`
+- `pub use joined::{HandleEnd, HandleMode, JoinedEdge, JoinedOutline, JoinedVertex, OutlineEdit}`
+- `pub use selection::{PartSelection, ShapePart}`
+- `pub struct Cell`
+- `pub struct Region`
+- `pub fn measurements_are_estimates`
+- `pub fn cells`
+- `pub fn bounds`
+- `pub fn contains`
+- `pub fn combine`
+
+## crates/studio/src/code/picture_trial/regions/handles.rs
+
+- `pub enum HandleEnd`
+- `pub enum HandleMode`
+
+## crates/studio/src/code/picture_trial/regions/joined.rs
+
+- `pub use handles::{HandleEnd, HandleMode}`
+- `pub struct JoinedVertex`
+- `pub struct JoinedEdge`
+- `pub fn curved`
+- `pub struct JoinedOutline`
+- `pub enum OutlineEdit`
+- `pub fn vertices`
+- `pub fn edges`
+- `pub fn vertex`
+- `pub fn edge`
+- `pub fn joined_outline`
+- `pub fn edit_outline`
+
+## crates/studio/src/code/picture_trial/regions/measure.rs
+
+- `pub struct Measure`
+- `pub struct Area`
+- `pub fn is_estimate`
+- `pub fn square_steps`
+- `pub fn square_mm`
+- `pub fn percent_of`
+- `pub fn area`
+- `pub enum Scope`
+- `pub struct Space`
+- `pub fn negative_space`
+- `pub struct Clearance`
+- `pub fn clearance`
+
+## crates/studio/src/code/picture_trial/regions/outline.rs
+
+- `pub fn spans_at`
+
+## crates/studio/src/code/picture_trial/regions/read.rs
+
+- `pub fn preview_boolean`
+- `pub fn query_space`
+- `pub fn query_gap`
+- `pub fn query_holes`
+
+## crates/studio/src/code/picture_trial/regions/selection.rs
+
+- `pub struct PartSelection`
+- `pub enum ShapePart`
+
+## crates/studio/src/code/picture_trial/regions.rs
+
+- `pub use super::palette::JoinedStyle`
+- `pub use connect::{Connection, PendingConnection}`
+- `pub use geometry::{`
+- `pub use measure::{Area, Clearance, Measure, Scope, Space}`
+- `pub enum Boolean`
+- `pub struct Combination`
+- `pub struct Compound`
+- `pub fn compound`
+- `pub fn region`
+- `pub fn evaluate`
+- `pub fn combine`
+- `pub fn convert_to_path`
+- `pub fn apply_boolean`
+- `pub fn merge`
+
+## crates/studio/src/code/picture_trial/shapes.rs
+
+- `pub enum ShapeKind`
+- `pub const SHAPE_FIELDS: &[Term]`
+- `pub fn name`
+- `pub fn create_shape`
+
+## crates/studio/src/code/picture_trial/words.rs
+
+- `pub enum Field`
+- `pub struct Term`
+- `pub const FIELDS: &[Term]`
+- `pub enum Resize`
+- `pub struct Gap`
+- `pub enum Axis`
+- `pub enum Third`
+- `pub enum Align`
+- `pub enum Edge`
+- `pub enum PageAnchor`
+- `pub enum Property`
+- `pub enum Sizing`
+- `pub enum Edit`
+- `pub enum Command`
+
+## crates/studio/src/code/picture_trial.rs
+
+- `pub mod border`
+- `pub use authored::AuthoredPictures`
+- `pub use draft::Preview`
+- `pub use edges::{CutControl, EdgeEdit, Segment, Side, Vertex}`
+- `pub use links::{`
+- `pub use palette::{Paint, Swatch}`
+- `pub use references::{Reference, ReferenceKind, ReferenceMenu}`
+- `pub use regions::{`
+- `pub use shapes::{SHAPE_FIELDS, ShapeKind}`
+- `pub use words::{`
+- `pub struct Picture`
+- `pub struct Draft`
+- `pub fn picture`
+- `pub fn preview`
+- `pub fn preview_text`
+- `pub fn preview_images`
+- `pub fn command`
+
 ## crates/studio/src/code/plan.rs
 
 - `pub struct DocketPlan`
@@ -1076,6 +1348,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub mod bindings`
 - `pub mod focus`
 - `pub use paper::{Paper, TrimComparison}`
+- `pub mod picture_trial`
 - `pub use units::{Measurement, PhysicalUnit, measure}`
 - `pub use plan::{DocketPlan, plan_docket_edit, plan_with_verified_empty_pages}`
 - `pub struct Diagnostic`
