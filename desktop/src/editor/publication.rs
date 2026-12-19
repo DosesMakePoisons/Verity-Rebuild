@@ -65,7 +65,7 @@ impl<'a> Editor<'a> {
             plan,
             page: slot(0)?,
             camera: Camera {
-                size: (640, 840),
+                size: crate::paper::SIZE,
                 step: NonZeroU32::MIN,
                 origin: Point::new(Length::ZERO, Length::ZERO),
             },
@@ -83,12 +83,18 @@ impl<'a> Editor<'a> {
     }
 }
 impl Editor<'_> {
-    pub fn show_slot(&mut self, i: usize) -> Result<(), String> {
+    // A substituted label can put the live caret on another page. Keep
+    // its editable selection in source coordinates when showing that page.
+    pub(crate) fn view_slot(&mut self, i: usize) -> Result<(), String> {
         let destination = self.plan.frames().get(i).ok_or("Missing frame")?.page;
         if destination != self.page {
             self.pending = None;
         }
         self.page = destination;
+        Ok(())
+    }
+    pub fn show_slot(&mut self, i: usize) -> Result<(), String> {
+        self.view_slot(i)?;
         if self.selection.1.page == self.page {
             return Ok(());
         }
@@ -182,8 +188,8 @@ impl Editor<'_> {
             return Ok(());
         }
         let v = View {
-            size: (640, 840),
-            paper_size: (640, 840),
+            size: crate::paper::SIZE,
+            paper_size: crate::paper::counts(),
             offset: (0, 0),
             scale: 100,
         };
@@ -201,21 +207,7 @@ pub(super) fn restore_plan(
 ) -> Result<Plan<'static>, String> {
     let mut frames = vec![];
     for (i, f) in t.frames.iter().enumerate() {
-        let [x, y, w, h] = f.rect;
-        if !(48..=640).contains(&w)
-            || !(28..=840).contains(&h)
-            || !(0..=640 - w).contains(&x)
-            || !(0..=840 - h).contains(&y)
-        {
-            return Err("Invalid text frame".into());
-        }
-        frames.push(Frame {
-            key: NonZeroU64::new(i as u64 + 1).ok_or("frame")?,
-            page: slot(i)?,
-            origin: Point::new(len(x)?, len(y)?),
-            size: ok(Size::new(len(w)?, len(h)?))?,
-            obstacles: &[],
-        });
+        frames.push(crate::paper::text_frame(i as u64 + 1, slot(i)?, f.rect)?);
     }
     let plan = ok(Plan::new(frames, Direction::LeftToRight))?;
     Ok(plan)

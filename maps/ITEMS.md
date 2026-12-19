@@ -1167,6 +1167,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Decision`
 - `pub fn review_surplus`
 
+## crates/studio/src/pagination/destinations.rs
+
+- `pub struct Placements`
+- `pub struct Destinations`
+- `pub struct Destination<'a>`
+- `pub fn confirm_destinations`
+- `pub enum Reading<'a>`
+- `pub fn confirm_sequence`
+- `pub fn content`
+- `pub fn object`
+- `pub fn side_count`
+- `pub fn resolve`
+
 ## crates/studio/src/pagination/flow.rs
 
 - `pub fn flow`
@@ -1198,17 +1211,24 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn history_depth`
 - `pub fn last_reads`
 - `pub fn prepare`
+- `pub fn destinations`
 - `pub fn apply`
 - `pub fn replay`
+
+## crates/studio/src/pagination/settle.rs
+
+- `pub fn confirm_projection`
 
 ## crates/studio/src/pagination.rs
 
 - `pub mod contraction`
+- `pub use destinations::{`
 - `pub use flow::flow`
 - `pub mod protection`
 - `pub use allocation::{`
 - `pub use output::{Side, output_plan}`
 - `pub use session::{Review, Session}`
+- `pub use settle::confirm_projection`
 - `pub struct Limits`
 - `pub struct Reference`
 - `pub struct Fragment`

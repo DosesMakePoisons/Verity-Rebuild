@@ -4,7 +4,6 @@ use super::*;
 impl<'a> Book<'a> {
     pub fn load(cap: &'a Capture, file: Option<PathBuf>) -> R<(Self, Editor<'a>)> {
         let bytes;
-        let mut source = None;
         let recovering = file
             .as_deref()
             .map(recovery::backup)
@@ -16,13 +15,60 @@ impl<'a> Book<'a> {
         } else {
             include_bytes!("../../tideline.json").as_slice()
         };
+        Self::open_body(cap, body, file, recovering)
+    }
+
+    // Exercise exactly the same editor and artwork checks for an in-memory
+    // record as for a magazine opened from disk.
+    pub(super) fn open_body(
+        cap: &'a Capture,
+        body: &[u8],
+        file: Option<PathBuf>,
+        recovering: bool,
+    ) -> R<(Self, Editor<'a>)> {
+        let mut stored = Stored::read(body)?;
+        let selection = stored.selection.take();
+        let (mut book, mut editor) = stored.bind(cap, fingerprint(body), (file, recovering))?;
+        book.focus(&mut editor, book.page, book.active)?;
+        book.refresh_positions(&editor)?;
+        book.publish(&editor)?;
+        if book.journal && book.dirty {
+            return Err("Stored rows do not match the editor projection".into());
+        }
+        book.paginate();
+        book.live.sync(&mut book.doc, &book.editors, &editor)?;
+        if let Some(bytes) = selection {
+            book.restore_linked_selection(&mut editor, &bytes)?;
+        }
+        book.mark_saved();
+        Ok((book, editor))
+    }
+}
+
+struct Stored {
+    doc: Issue,
+    history: Vec<native::History>,
+    source: Option<native::Source>,
+    journal: bool,
+    optional: magazine::Parts,
+    extension_required: bool,
+    selection: Option<Vec<u8>>,
+    inline: Vec<threads::Inline>,
+    art: art::History,
+    images: BTreeMap<String, image::RgbaImage>,
+    metadata: BTreeMap<String, assets::Info>,
+}
+
+impl Stored {
+    fn read(body: &[u8]) -> R<Self> {
+        let mut source = None;
         let mut optional = magazine::Parts::new();
         let mut extension_required = false;
         let mut selection = None;
         let mut inline = vec![];
         let mut art = art::History::default();
         let journal = body.starts_with(magazine::MAGIC);
-        let (mut doc, history) = if journal {
+        let (doc, history) = if journal {
             let (document, mut parts) = ok(magazine::read(body))?;
             // Keep opaque bytes outside editable state. Native decoding must
             // still reject unknown required records and incomplete stacks.
@@ -42,7 +88,7 @@ impl<'a> Book<'a> {
         } else {
             (ok(serde_json::from_slice(body))?, vec![])
         };
-        if doc.version != 1 || doc.pages.len() < 8 || doc.stories.is_empty() {
+        if doc.version != crate::paper::VERSION || doc.pages.len() < 8 || doc.stories.is_empty() {
             return Err("Invalid magazine".into());
         }
         // Legacy imports have no feature records. Keep the marker even across undo.
@@ -61,16 +107,43 @@ impl<'a> Book<'a> {
         if !history.is_empty() && history.len() != doc.stories.len() {
             return Err("History count".into());
         }
+        Ok(Self {
+            doc,
+            history,
+            source,
+            journal,
+            optional,
+            extension_required,
+            selection,
+            inline,
+            art,
+            images,
+            metadata,
+        })
+    }
+
+    fn editors<'a>(&mut self, cap: &'a Capture) -> R<Vec<Option<Editor<'a>>>> {
         let legacy;
-        let projection = if let Some(stored) = &source {
+        let projection = if let Some(stored) = &self.source {
             stored
         } else {
-            legacy = native::Source::legacy(cap, doc.pages.len())?;
+            legacy = native::Source::legacy(cap, self.doc.pages.len())?;
             &legacy
         };
-        let mut editors = load_editors(cap, &mut doc, &history, projection)?;
-        validate_pages(&doc, &images, projection)?;
-        library::validate(&doc)?;
+        let editors = load_editors(cap, &mut self.doc, &self.history, projection)?;
+        validate_pages(&self.doc, &self.images, projection)?;
+        library::validate(&self.doc)?;
+        Ok(editors)
+    }
+
+    fn bind<'a>(
+        mut self,
+        cap: &'a Capture,
+        disk_hash: [u8; 32],
+        (file, recovering): (Option<PathBuf>, bool),
+    ) -> R<(Book<'a>, Editor<'a>)> {
+        let mut editors = self.editors(cap)?;
+        let doc = self.doc;
         let order = pages::initial(&doc)?;
         let first = order[0];
         let active = doc
@@ -78,15 +151,15 @@ impl<'a> Book<'a> {
             .iter()
             .position(|s| s.frames.iter().any(|f| f.page == first))
             .ok_or("Cover")?;
-        let live = native::Live::new(cap, &doc, source, history)?;
-        art.start(&doc, &live.slots)?;
-        let mut editor = editors[active].take().ok_or("Story")?;
-        let mut book = Self {
+        let live = native::Live::new(cap, &doc, self.source, self.history)?;
+        self.art.start(&doc, &live, &editors)?;
+        let editor = editors[active].take().ok_or("Story")?;
+        let book = Book {
             cap,
             history_dirty: false,
             saved_pages: doc.pages.clone(),
-            optional,
-            extension_required,
+            optional: self.optional,
+            extension_required: self.extension_required,
             order,
             previews: vec![None; doc.pages.len()].into(),
             doc,
@@ -94,10 +167,11 @@ impl<'a> Book<'a> {
 
             overflow_error: None,
             positions: Default::default(),
-            inline,
+            destinations: Default::default(),
+            inline: self.inline,
             live,
             writer: None,
-            journal,
+            journal: self.journal,
             recovering,
             dirty: false,
             last_bytes: 0,
@@ -107,31 +181,18 @@ impl<'a> Book<'a> {
             docks: Default::default(),
 
             editors,
-            metadata,
-            images,
+            metadata: self.metadata,
+            images: self.images,
             prints: Default::default(),
             active,
             page: first,
-            disk_hash: fingerprint(body),
+            disk_hash,
             file,
             gesture: None,
-            art,
+            art: self.art,
             transform: Default::default(),
             docket: Default::default(),
         };
-        book.focus(&mut editor, first, active)?;
-        book.refresh_positions(&editor)?;
-
-        book.publish(&editor)?;
-        if journal && book.dirty {
-            return Err("Stored rows do not match the editor projection".into());
-        }
-        book.paginate();
-        book.live.sync(&mut book.doc, &book.editors, &editor)?;
-        if let Some(bytes) = selection {
-            book.restore_linked_selection(&mut editor, &bytes)?;
-        }
-        book.mark_saved();
         Ok((book, editor))
     }
 }
@@ -203,7 +264,7 @@ fn validate_pages(
             .stories
             .iter()
             .any(|s| s.frames.iter().any(|r| r.page == i))
-            && !source.continuation(i)
+            && !source.assigned_page(i)
         {
             return Err("Missing page content".into());
         }

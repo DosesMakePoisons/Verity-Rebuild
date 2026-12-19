@@ -77,13 +77,24 @@ fn label(style: NumberStyle, n: u64) -> Result<String, Refusal> {
 /// # Errors
 /// Returns invalid membership, invalid defaults or unrepresentable labels.
 pub fn output_plan(doc: &Document, defaults: DocketPagination) -> Result<Vec<Side>, Refusal> {
+    selected_plan(doc, defaults, |_| true)
+}
+
+// Retained contents pages that are not in this edition must not affect
+// opening parity, numbering or the choice of the first printable page.
+pub(super) fn selected_plan(
+    doc: &Document,
+    defaults: DocketPagination,
+    include: impl Fn(Identity) -> bool,
+) -> Result<Vec<Side>, Refusal> {
     defaults.check_links(doc)?;
     let mut out = Vec::new();
     let mut next = 1_u64;
     let mut style = NumberStyle::Decimal;
     for entry in ordered(doc) {
         let (row, facts) = entry?;
-        if row.order().next().is_none() {
+        let mut pages = row.order().filter(|&p| include(p)).peekable();
+        if pages.peek().is_none() {
             continue;
         }
         let docket = row.id;
@@ -109,7 +120,7 @@ pub fn output_plan(doc: &Document, defaults: DocketPagination) -> Result<Vec<Sid
             Numbering::Start(n) => u64::from(n),
         };
         style = policy.number_style;
-        for (position, page) in row.order().enumerate() {
+        for (position, page) in pages.enumerate() {
             let visible = match policy.folio_visibility {
                 Visibility::Hide => false,
                 Visibility::Show => true,

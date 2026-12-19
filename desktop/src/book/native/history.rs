@@ -5,12 +5,23 @@ use std::collections::BTreeSet;
 #[derive(Clone, Default, PartialEq, Eq)]
 pub(super) struct Archive(BTreeMap<Identity, Vec<Row>>, BTreeMap<Identity, Identity>);
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(in crate::book) struct Growth {
     pub(in crate::book) slot: usize,
     page: u64,
     after: u64,
     owner: u64,
+}
+
+impl Growth {
+    pub(super) fn follow(&mut self, prior: Identity) {
+        self.after = prior.value();
+    }
+
+    #[cfg(test)]
+    pub(super) fn predecessor(&self) -> u64 {
+        self.after
+    }
 }
 
 impl Live {
@@ -40,17 +51,30 @@ impl Live {
     }
 
     pub(in crate::book) fn replay_growth(&mut self, growth: &Growth, redo: bool) -> R<()> {
-        let page = *self.slots.get(growth.slot).ok_or("Missing history slot")?;
+        self.document = self
+            .archive
+            .replay(&self.document, (&self.slots, growth), redo)?;
+        Ok(())
+    }
+}
+
+impl Archive {
+    // Both live growth and the private contraction check replay the same
+    // rows. Only the caller decides whether the resulting revision is live.
+    pub(super) fn replay(
+        &mut self,
+        doc: &Document,
+        (slots, growth): (&[Identity], &Growth),
+        restore: bool,
+    ) -> R<Document> {
+        let page = *slots.get(growth.slot).ok_or("Missing history slot")?;
         let after = Identity::new(growth.after).ok_or("Invalid insertion point")?;
-        let place = self
-            .document
-            .page_place(after)
-            .map_err(|e| format!("{e:?}"))?;
+        let place = doc.page_place(after).map_err(|e| format!("{e:?}"))?;
         if page.value() != growth.page || place.docket.value() != growth.owner {
             return Err("Page history target changed".into());
         }
-        if redo {
-            let rows = self.archive.0.get(&page).ok_or("Missing page history")?;
+        if restore {
+            let rows = self.0.get(&page).ok_or("Missing page history")?;
             let mut edits = rows.iter().cloned().map(Edit::Made).collect::<Vec<_>>();
             edits.push(Edit::List {
                 id: place.docket,
@@ -59,26 +83,21 @@ impl Live {
                 earlier: vec![],
                 new: vec![page],
             });
-            self.document = self
-                .document
+            let result = doc
                 .replay(&edits, Direction::Forward)
                 .map_err(|e| format!("Page Redo: {e:?}"))?;
-            self.archive.0.remove(&page);
-            self.archive.1.remove(&page);
-            return Ok(());
+            self.0.remove(&page);
+            self.1.remove(&page);
+            return Ok(result);
         }
-        let actual = self
-            .document
-            .page_place(page)
-            .map_err(|e| format!("{e:?}"))?;
+        let actual = doc.page_place(page).map_err(|e| format!("{e:?}"))?;
         if actual.docket != place.docket || actual.position != place.position + 1 {
             return Err("Page history order changed".into());
         }
-        let (next, rows) = detach(&self.document, BTreeSet::from([page]))?;
-        self.document = next;
-        self.archive.0.extend(rows.0);
-        self.archive.1.extend(rows.1);
-        Ok(())
+        let (next, rows) = detach(doc, BTreeSet::from([page]))?;
+        self.0.extend(rows.0);
+        self.1.extend(rows.1);
+        Ok(next)
     }
 }
 
@@ -157,21 +176,58 @@ impl Archive {
         self.0.contains_key(page)
     }
 
-    pub(super) fn is_empty(&self) -> bool {
-        self.0.is_empty()
+    // Keep ordinary growth Redo rows separate from the pending releases.
+    pub(super) fn take(
+        &mut self,
+        slots: &[Identity],
+        growth: &Growth,
+        pending: &mut Self,
+    ) -> R<()> {
+        let page = *slots.get(growth.slot).ok_or("Invalid archived slot")?;
+        if page.value() != growth.page
+            || self.1.get(&page).is_none_or(|d| d.value() != growth.owner)
+        {
+            return Err("Released page or docket changed".into());
+        }
+        let rows = self.0.remove(&page).ok_or("Missing released page")?;
+        let owner = self.1.remove(&page).ok_or("Missing release owner")?;
+        pending.0.insert(page, rows);
+        pending.1.insert(page, owner);
+        Ok(())
     }
 
-    pub(super) fn store(&self, parts: &mut Parts) {
+    pub(super) fn page_count(&self) -> usize {
+        self.0.len()
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.0.is_empty() && self.1.is_empty()
+    }
+
+    pub(super) fn assigned_owner(&self, page: Identity) -> Option<Identity> {
+        let row = self.0.get(&page)?.iter().find(|row| row.id == page)?;
+        let Own::Page(facts) = &row.own else {
+            return None;
+        };
+        release::role_owner(&facts.role)
+    }
+
+    pub(super) fn store(&self, parts: &mut Parts) -> R<()> {
+        if self.0.len() != self.1.len() {
+            return Err("Incomplete page history".into());
+        }
         for (id, rows) in &self.0 {
+            let owner = self.1.get(id).ok_or("Missing page history owner")?;
             parts.insert(
                 format!("detached-owner/{}", id.value()),
-                self.1[id].value().to_be_bytes().to_vec(),
+                owner.value().to_be_bytes().to_vec(),
             );
             parts.insert(
                 format!("detached/{}", id.value()),
                 publication::encode_rows(rows.clone()),
             );
         }
+        Ok(())
     }
 
     pub(super) fn read(doc: &Document, parts: &mut Parts) -> R<(Self, Document)> {
@@ -202,7 +258,8 @@ impl Archive {
         Ok((archive, full))
     }
 
-    // Only for projecting editor slots. The real replay position lives on the step.
+    // This order only binds editor slots. Growth steps and the private
+    // release trial each keep their own placement for actual replay.
     pub(super) fn combined(&self, doc: &Document) -> R<Document> {
         if self.0.is_empty() {
             return Ok(doc.clone());

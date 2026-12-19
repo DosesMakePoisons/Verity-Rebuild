@@ -1,10 +1,7 @@
 //! Live publication rows and compatibility with earlier magazine files.
 use super::*;
 use crate::font::COLORS;
-use verity_document::{
-    Change, Document, Identity, Outcome, Own, PageSize, Row, publication as model,
-};
-use verity_numbers::length::Length;
+use verity_document::{Change, Document, Identity, Outcome, Own, Row, publication as model};
 use verity_record::publication;
 #[derive(Serialize, Deserialize)]
 struct Artwork {
@@ -44,10 +41,7 @@ fn row(id: Identity, own: Own) -> Row {
 pub(super) fn foundation(cap: &Capture, count: usize) -> R<Document> {
     let mut doc = cap.publication_base();
     let owner = Identity::STARTING_DOCKET;
-    let size = PageSize {
-        width: Length::new(640).unwrap(),
-        height: Length::new(840).unwrap(),
-    };
+    let size = crate::paper::page_size()?;
     while doc.pages().count() < count {
         let at = doc.row(owner).ok_or("Missing docket")?.order().count();
         let Outcome::Done(next, _, _) = doc
@@ -60,6 +54,12 @@ pub(super) fn foundation(cap: &Capture, count: usize) -> R<Document> {
     }
     Ok(doc)
 }
+const CONTINUATION_NAME: &str = "Story continued";
+pub(super) type PageReview = Vec<(Identity, verity_studio::pagination::contraction::Decision)>;
+
+pub(super) mod combined;
+use combined::Combined;
+mod evidence;
 mod gestures;
 pub(crate) use gestures::{FlowHost, generated_key};
 mod history;
@@ -67,6 +67,7 @@ mod history;
 mod linked;
 mod ownership;
 mod reflow_history;
+mod release;
 use history::Archive;
 pub(super) use history::Growth;
 pub(super) struct Source {
@@ -271,6 +272,13 @@ impl Live {
             self.history.remove(&key);
         }
         for (i, text, version, base) in changes {
+            self.invalidated.extend(
+                issue.stories[i]
+                    .frames
+                    .iter()
+                    .skip(text.frames.len())
+                    .map(|f| f.page),
+            );
             self.invalidated.extend(text.frames.iter().map(|f| f.page));
             self.bases.insert(text.id.clone(), base);
             self.versions.insert(text.id.clone(), version);
@@ -290,7 +298,7 @@ impl Live {
     ) -> R<Parts> {
         let mut parts = Parts::new();
         self.store_slots(&mut parts)?;
-        self.archive.store(&mut parts);
+        self.archive.store(&mut parts)?;
         for (i, page) in issue.pages.iter().enumerate() {
             parts.insert(format!("page/{i}"), ok(serde_json::to_vec(page))?);
         }
@@ -298,6 +306,7 @@ impl Live {
             parts.insert(format!("asset/{key}"), ok(STANDARD.decode(value))?);
         }
         for (i, t) in issue.stories.iter().enumerate() {
+            let base = self.bases.get(&t.id).ok_or("Missing story identity")?;
             let h = self.history.entry(t.id.clone()).or_default();
             match &editors[i] {
                 Some(e) => h.update(cap, t, e)?,
@@ -306,20 +315,9 @@ impl Live {
             let floor = editors[i]
                 .as_ref()
                 .map_or_else(|| active.fragment_floor(), Editor::fragment_floor);
-            parts.insert(
-                format!("floor/{}", self.bases[&t.id]),
-                floor.to_be_bytes().to_vec(),
-            );
-            store_stack(
-                &mut parts,
-                &format!("step/{}/0", self.bases[&t.id]),
-                &h.past,
-            )?;
-            store_stack(
-                &mut parts,
-                &format!("step/{}/1", self.bases[&t.id]),
-                &h.future,
-            )?;
+            parts.insert(format!("floor/{base}"), floor.to_be_bytes().to_vec());
+            store_stack(&mut parts, &format!("step/{base}/0"), &h.past)?;
+            store_stack(&mut parts, &format!("step/{base}/1"), &h.future)?;
         }
         Ok(parts)
     }
@@ -341,7 +339,7 @@ pub(super) fn unpack(doc: Document, mut parts: Parts) -> R<(Issue, Vec<History>,
             true
         }
     });
-    let issue = project(&source, 1, pages, assets)?;
+    let issue = project(&source, crate::paper::VERSION, pages, assets)?;
     let doc = &source.document;
     let mut history = vec![];
     for r in doc

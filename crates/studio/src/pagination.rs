@@ -2,6 +2,10 @@
 mod allocation;
 /// Read-only decisions after frame release.
 pub mod contraction;
+mod destinations;
+pub use destinations::{
+    Destination, Destinations, Placements, Reading, confirm_destinations, confirm_sequence,
+};
 mod flow;
 pub use flow::flow;
 mod output;
@@ -14,6 +18,7 @@ pub use allocation::{
 };
 pub use output::{Side, output_plan};
 pub use session::{Review, Session};
+pub use settle::confirm_projection;
 use std::collections::{BTreeMap, BTreeSet};
 use verity_document::{Change, Document, Identity, Refusal, ReplayError};
 
@@ -52,6 +57,8 @@ pub struct Fragment {
 /// Document equality separately covers page order, membership and authored facts.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Layout {
+    /// First occurrences supplied by the measuring features on this pass.
+    pub placements: Placements,
     /// Resolved references keyed by destination.
     pub references: BTreeMap<Identity, Reference>,
     /// Ordered placements and line or part breaks.
@@ -113,6 +120,8 @@ pub enum Error {
     Navigation(Identity),
     /// A target or owner is missing, or a placement names the wrong kind of row.
     InvalidPlacement(Identity),
+    /// The target has no unambiguous placement in this output.
+    MissingDestination(protection::Target),
     /// Session changed since the opening review.
     Stale,
     /// Recorded writes could not be replayed.
@@ -140,6 +149,7 @@ impl Error {
             Self::PageLimit => "Pagination requires too many new pages.".into(),
             Self::Navigation(id) => format!("Cannot navigate to {}.", label(*id)),
             Self::InvalidPlacement(id) => format!("Invalid placement at {}.", label(*id)),
+            Self::MissingDestination(target) => destinations::missing(target, label),
             Self::Stale => "The publication changed. Review the edit again.".into(),
             Self::Replay(_) => "The recorded pagination change no longer fits.".into(),
         }

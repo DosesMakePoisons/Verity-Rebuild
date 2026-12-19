@@ -88,6 +88,31 @@ impl Movement {
         Ok(())
     }
 
+    // A later linked insertion before the drag shifts both ends equally.
+    // Count only added slots in the same docket, then check the original
+    // interval and identities as usual. Never retarget a changed interval.
+    pub(super) fn account_for_growth(
+        &mut self,
+        live: &native::Live,
+        original: &Page,
+        projected: &Page,
+    ) -> R<()> {
+        if original.sequence == projected.sequence {
+            return Ok(());
+        }
+        let old = original.sequence.clone().unwrap_or_default();
+        let current = projected.sequence.clone().unwrap_or_default();
+        let mut offset = 0;
+        for &slot in current.pages.iter().take_while(|&&s| s != self.slot) {
+            offset += usize::from(
+                !old.pages.contains(&slot) && location(live, slot)?.1.docket.value() == self.owner,
+            );
+        }
+        self.old = self.old.checked_add(offset).ok_or("Invalid move start")?;
+        self.new = self.new.checked_add(offset).ok_or("Invalid move end")?;
+        Ok(())
+    }
+
     // Validate the original interval both on the way in and after reversing
     // the move. A changed neighbor must never redirect a saved gesture.
     pub(super) fn trial(&self, live: &native::Live, redo: bool) -> R<Document> {

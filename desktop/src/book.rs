@@ -54,7 +54,7 @@ pub struct ParagraphData {
     pub heights: Vec<(usize, u8)>,
     pub advance: Vec<(usize, u8)>,
 }
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct Room {
     pub id: String,
     pub page: usize,
@@ -117,6 +117,7 @@ pub struct Book<'a> {
     order: Vec<usize>,
     overflow_error: Option<String>,
     positions: BTreeMap<(usize, u64), usize>,
+    destinations: std::cell::OnceCell<R<verity_studio::pagination::Destinations>>,
     inline: Vec<threads::Inline>,
     live: native::Live,
     writer: Option<RecordSession<magazine::Tip>>,

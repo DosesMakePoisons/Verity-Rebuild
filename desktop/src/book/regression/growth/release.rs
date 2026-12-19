@@ -1,0 +1,257 @@
+//! C8b keeps the page, artwork and paragraph destination through frame release.
+use super::*;
+use verity_document::{Change, Outcome, Own, PageRole};
+
+mod archive;
+mod branches;
+mod destinations;
+mod durable;
+mod evidence;
+mod interleaved;
+mod live;
+mod navigation;
+mod planning;
+mod regrowth;
+mod retry;
+mod settlement;
+mod stories;
+
+fn grown(cap: &Capture) -> R<(Book<'_>, Editor<'_>)> {
+    let (mut b, mut e) = Book::load(cap, None)?;
+    add_story(&mut b, &mut e)?;
+    grow(&mut b, &mut e)?;
+    Ok((b, e))
+}
+
+fn add_story<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
+    add_story_on(b, e, (0, 1))
+}
+
+fn add_story_on<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, (first, page): (usize, usize)) -> R<()> {
+    let mut text = overflow::frame(first, [40, 60, 48, 28], "Hello Hello", 14);
+    text.frames.push(Room {
+        id: uid(),
+        page,
+        rect: [72, 96, 48, 28],
+        anchor: None,
+    });
+    let editor = b.live.editor(b.cap, &text)?;
+    b.doc.stories.push(text);
+    b.editors.push(Some(editor));
+    b.focus(e, page, b.editors.len() - 1)?;
+    b.publish(e)?;
+    automatic(b)
+}
+
+fn grow<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
+    b.prepare_flow(e)?;
+    e.place_test_caret(0, 11)?;
+    e.edit(Command::Text(" Hello"))?;
+    b.publish(e)?;
+    b.follow(e)?;
+    assert_eq!(b.page, 8);
+    assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+    Ok(())
+}
+
+fn propose_shorter<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
+    b.prepare_flow(e)?;
+    e.select_all()?;
+    e.paste("Hello")
+}
+
+fn shorten<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
+    propose_shorter(b, e)?;
+    b.publish(e)?;
+    b.follow(e)
+}
+
+fn add_photo(b: &mut Book) -> R<String> {
+    place_photo(b, 8)
+}
+
+fn place_photo(b: &mut Book, slot: usize) -> R<String> {
+    let mut photo = b.doc.pages[0].objects[0].clone();
+    photo.id = uid();
+    photo.rect = [100, 200, 300, 250];
+    let asset = photo.asset.clone().ok_or("Missing cover photo")?;
+    b.doc.pages[slot].objects.push(photo);
+    Ok(asset)
+}
+
+fn saved(b: &mut Book, e: &Editor, path: &Path) -> R<magazine::Parts> {
+    b.write(e, path)?;
+    let (doc, parts) = ok(magazine::read(&ok(fs::read(path))?))?;
+    assert_eq!(doc, b.live.document);
+    assert!(!parts.keys().any(|key| key.starts_with("trial-")));
+    assert!(!parts.keys().any(|key| key.starts_with("detached")));
+    Ok(parts)
+}
+
+fn check_backup(
+    path: &Path,
+    prior: &[u8],
+    before: &verity_document::Document,
+    (asset, image): (&str, &str),
+) -> R<()> {
+    let backup = ok(fs::read(path.with_extension("v11.bak")))?;
+    assert_eq!(backup, prior);
+    let (recovered, parts) = ok(magazine::recover(
+        &[],
+        &backup,
+        prior.len(),
+        fingerprint(prior),
+    ))?;
+    assert_eq!(&recovered, before);
+    assert_eq!(
+        parts[&format!("asset/{asset}")],
+        ok(STANDARD.decode(image))?
+    );
+    assert!(ok(fs::read(path))?.starts_with(prior));
+    Ok(())
+}
+
+fn add_reference(b: &mut Book, e: &Editor) -> R<(String, u64)> {
+    let text = &b.doc.stories[b.active];
+    let key = text.id.clone();
+    let serial = text.paragraphs[0].serial;
+    b.doc.pages[0]
+        .levels
+        .insert(key.clone(), BTreeMap::from([(serial, 1)]));
+    let reference = &b.doc.stories[11];
+    let host = reference.frames[0].page;
+    b.doc.pages[host].fields.insert(
+        reference.id.clone(),
+        fields::Role::Paragraph(key.clone(), serial, false),
+    );
+    b.refresh_positions(e)?;
+    Ok((key, serial))
+}
+
+fn thumbnail(b: &Book, e: &Editor) -> R<Vec<u32>> {
+    let v = View {
+        offset: (0, 0),
+        ..View::portrait((1280, 740))
+    };
+    studio::navigator(b, e, (v, &mut vec![0; 1280 * 740]))?;
+    Ok(b.previews.borrow()[8].as_ref().unwrap().1.clone())
+}
+
+#[test]
+fn release_replays_the_same_frame_picture_and_destination() -> R<()> {
+    let cap = capture()?;
+    let (mut b, mut e) = grown(&cap)?;
+    let asset = add_photo(&mut b)?;
+    add_reference(&mut b, &e)?;
+    e.select_all()?;
+    let selection = e.locations();
+    let path = transform_dir()?.join("release.v11");
+    b.write(&e, &path)?;
+    let prior = ok(fs::read(&path))?;
+    let before = b.live.document.clone();
+    let pages = b.doc.pages.clone();
+    let assets = b.doc.assets.clone();
+    let order = b.order.clone();
+    let slots = b.live.slots.clone();
+    let occupied = thumbnail(&b, &e)?;
+    shorten(&mut b, &mut e)?;
+    assert_eq!(b.doc.stories[b.active].frames.len(), 2);
+    let short = b.live.document.clone();
+    let caret = e.locations();
+    let released = thumbnail(&b, &e)?;
+    assert!(occupied != released);
+    b.write(&e, &path)?;
+    drop(b);
+    check_backup(&path, &prior, &before, (&asset, &assets[&asset]))?;
+    let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
+    let versions = [(&before, &occupied, selection), (&short, &released, caret)];
+    for redo in [false, true] {
+        let (initial, preview, _) = versions[usize::from(!redo)];
+        let (expected, image, endpoints) = versions[usize::from(redo)];
+        assert_eq!(&b.live.document, initial);
+        assert!(&thumbnail(&b, &e)? == preview);
+        b.story_history(&mut e, redo)?;
+        b.publish(&e)?;
+        b.follow(&mut e)?;
+        assert_eq!(&b.live.document, expected);
+        assert_eq!(e.locations(), endpoints);
+        assert_eq!(b.order, order);
+        assert_eq!(b.live.slots, slots);
+        assert!(b.doc.pages == pages && b.doc.assets == assets);
+        assert!(b.images.contains_key(&asset));
+        let dest = b
+            .field_dest(&b.doc.stories[11])
+            .ok_or("Missing reference")?;
+        assert_eq!(dest.0, b.active);
+        assert_eq!(dest.1, Some(0));
+        assert!(&thumbnail(&b, &e)? == image);
+        b.write(&e, &path)?;
+        drop(b);
+        (b, e) = Book::load(&cap, Some(path.clone()))?;
+    }
+    assert_eq!(b.live.document, short);
+    Ok(())
+}
+
+#[test]
+fn release_rejects_a_frame_on_another_owners_page() -> R<()> {
+    let cap = capture()?;
+    let (mut b, mut e) = grown(&cap)?;
+    shorten(&mut b, &mut e)?;
+    let path = transform_dir()?.join("changed.v11");
+    b.write(&e, &path)?;
+    let (doc, parts) = ok(magazine::read(&ok(fs::read(&path))?))?;
+    let page = b.live.slots[8];
+    let owner = doc
+        .snapshot()
+        .rows
+        .into_iter()
+        .find(|r| matches!(r.own, Own::Story(_)))
+        .unwrap()
+        .id;
+    let change = Change::SetPageRole(page, PageRole::Continuation { owner });
+    let Outcome::Done(other, ..) = doc.apply(change).map_err(|e| e.sentence())? else {
+        return Err("Missing owner change".into());
+    };
+    b.live.document = other.clone();
+    let caret = e.locations();
+    assert!(b.story_history(&mut e, false).is_err());
+    assert_eq!(e.locations(), caret);
+    assert!(!b.dirty);
+    assert_eq!(b.live.document, other);
+    b.live.document = doc;
+    b.story_history(&mut e, false)?;
+    b.publish(&e)?;
+    assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+    let changed = ok(magazine::base(&other, &parts))?;
+    let altered = path.with_extension("other.v11");
+    ok(fs::write(&altered, &changed))?;
+    assert!(Book::load(&cap, Some(altered.clone())).is_err());
+    assert_eq!(ok(fs::read(altered))?, changed);
+    Ok(())
+}
+
+#[test]
+fn release_keeps_a_rotated_frame_and_its_artwork_history() -> R<()> {
+    let cap = capture()?;
+    let (mut b, mut e) = grown(&cap)?;
+    let key = transform::key(&b.doc.stories[b.active].frames[2].id, true);
+    b.doc.pages[8].angles.insert(key.clone(), 300);
+    b.publish(&e)?;
+    shorten(&mut b, &mut e)?;
+    assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+    assert_eq!(b.doc.pages[8].angles[&key], 300);
+    b.object_history(&mut e, false)?;
+    assert!(!b.doc.pages[8].angles.contains_key(&key));
+    b.story_history(&mut e, false)?;
+    b.publish(&e)?;
+    shorten(&mut b, &mut e)?;
+    assert_eq!(
+        b.doc.stories[b.active].frames.len(),
+        3,
+        "pending artwork Redo"
+    );
+    b.object_history(&mut e, true)?;
+    assert_eq!(b.doc.pages[8].angles[&key], 300);
+    Ok(())
+}

@@ -158,7 +158,7 @@ impl<'a> Book<'a> {
     }
     pub(super) fn reset_order(&mut self) -> R<()> {
         self.order = initial(&self.doc)?;
-        self.previews.borrow_mut().fill(None);
+        self.invalidate_page_order();
         self.repaginate();
         Ok(())
     }

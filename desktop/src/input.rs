@@ -86,7 +86,12 @@ impl<'a> App<'a> {
         if let Some(page) = self.book.as_ref().and_then(|b| b.parent_if_hidden()) {
             return self.visit(page);
         }
-        if self.editor.slot_index() == previous {
+        if self.editor.slot_index() == previous
+            && !self
+                .book
+                .as_ref()
+                .is_some_and(|book| book.linked_inline() && book.accepts_text())
+        {
             return Ok(());
         }
         if let Some(b) = &mut self.book

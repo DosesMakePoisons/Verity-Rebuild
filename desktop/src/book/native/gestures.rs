@@ -1,14 +1,13 @@
 //! Private linked-story trials for automatic desktop dockets.
+mod measured;
 use super::*;
 use crate::editor::{Binding, Projection};
 use crate::font::Fonts;
-use std::{num::NonZeroU64, sync::Arc};
-use verity_document::{DocketPagination, Overflow, PageRole};
+use measured::Staged;
+use std::sync::Arc;
+use verity_document::{DocketPagination, Overflow};
 use verity_door::story::{Position, Reflow, placement::Caret};
-use verity_door::story::{
-    measure::Direction as Reading,
-    placement::{Frame, Plan, Point, Size},
-};
+use verity_door::story::{measure::Direction as Reading, placement::Plan};
 use verity_studio::pagination::{Error, Fit, Input, Limits, LinkedRun, linked_flow};
 
 pub(crate) fn generated_key(story: &str, page: Identity) -> String {
@@ -18,14 +17,21 @@ pub(crate) fn generated_key(story: &str, page: Identity) -> String {
 pub(crate) struct FlowHost<'a> {
     cap: &'a Capture,
     source: Document,
+    capacity: Document,
     run: LinkedRun,
     slots: Vec<Identity>,
     pub(crate) template: Text,
-    staged: Option<(Document, Vec<Identity>)>,
+    protected: usize,
+    // The displayed sheet can be independent of either selection endpoint.
+    pub(super) viewed: Option<(Identity, bool)>,
+    page_keys: Vec<String>,
+    staged: Option<Staged>,
 }
+
 fn checked<T, E: std::fmt::Debug>(r: Result<T, E>) -> R<T> {
     r.map_err(|e| format!("{e:?}"))
 }
+
 impl<'a> FlowHost<'a> {
     pub(crate) fn new(
         cap: &'a Capture,
@@ -54,13 +60,26 @@ impl<'a> FlowHost<'a> {
         };
         Ok(Some(Self {
             cap,
+            capacity: source.clone(),
             source,
             slots,
             template,
+            protected: 0,
+            viewed: None,
             run,
+            page_keys: vec![],
             staged: None,
         }))
     }
+
+    fn draft(&self, base_doc: &Document, text: &Text) -> R<Document> {
+        let mut edits = vec![];
+        let base = self.run.owner.value();
+        let rows = story_rows(text, base, &self.slots)?;
+        diff_rows(base_doc, base, rows, &mut edits)?;
+        checked(base_doc.replay(&edits, Direction::Forward))
+    }
+
     fn measure(&self, draft: &Document, trial: &Reflow<'_, '_, Fonts>) -> R<(Fit, usize)> {
         // Host text is never used. The proposal owns the entire story, including
         // origins, overrides and unchanged paragraphs shared with the last pass.
@@ -86,21 +105,10 @@ impl<'a> FlowHost<'a> {
             used,
         ))
     }
-    pub(crate) fn preview(
-        &mut self,
-        mut text: Text,
-        trial: &Reflow<'_, '_, Fonts>,
-        selection: ((Position, Position), (Caret, Caret)),
-    ) -> R<Projection<'a>> {
-        let mut edits = vec![];
+
+    fn layout(&self, text: &mut Text, trial: &Reflow<'_, '_, Fonts>) -> R<Staged> {
         let base = self.run.owner.value();
-        diff_rows(
-            &self.source,
-            base,
-            story_rows(&text, base, &self.slots)?,
-            &mut edits,
-        )?;
-        let draft = checked(self.source.replay(&edits, Direction::Forward))?;
+        let draft = self.draft(&self.capacity, text)?;
         let input = Input {
             source: &draft,
             candidate: &draft,
@@ -134,19 +142,42 @@ impl<'a> FlowHost<'a> {
         // Native slots use a per-story frame namespace. Project the reviewed
         // attachments through story_rows, keeping the allocator's page IDs.
         let mut slots = self.slots.clone();
+        attach(text, &mut slots, pass.changes);
+        let has_tail = used < text.frames.len();
+        // Growth reserves the next story namespace. Releasing frames
+        // spends no page IDs, so replay on the exact original counter.
+        if has_tail && slots == self.slots && self.source != self.capacity {
+            pages = self.draft(&self.source, text)?;
+        }
+        let projected = if has_tail {
+            release::detach(
+                &pages,
+                (&self.source, self.run.owner, &slots),
+                text,
+                used.max(self.protected),
+            )?
+        } else {
+            let mut check = vec![];
+            diff_rows(&pages, base, story_rows(text, base, &slots)?, &mut check)?;
+            checked(pages.replay(&check, Direction::Forward))?
+        };
+        self.stage((projected, slots), text.frames.len(), trial)
+    }
 
-        attach(&mut text, &mut slots, pass.changes);
-        release(&mut text, (&pages, &slots), used, self.run.owner)?;
-        let mut check = vec![];
-        diff_rows(&pages, base, story_rows(&text, base, &slots)?, &mut check)?;
-        let projected = checked(pages.replay(&check, Direction::Forward))?;
+    pub(crate) fn preview(
+        &mut self,
+        mut text: Text,
+        trial: &Reflow<'_, '_, Fonts>,
+        selection: ((Position, Position), (Caret, Caret)),
+    ) -> R<Projection<'a>> {
+        let staged = self.layout(&mut text, trial)?;
         let mut binding = Binding::new(
-            projected.clone(),
-            text.frames.iter().map(|f| slots[f.page]).collect(),
+            staged.doc.clone(),
+            text.frames.iter().map(|f| staged.slots[f.page]).collect(),
         )?;
-        binding.slots = slots.clone();
+        binding.slots.clone_from(&staged.slots);
         let result = binding.project((self.cap, &text), trial, selection)?;
-        self.staged = Some((projected, slots));
+        self.staged = Some(staged);
         Ok(result)
     }
 }
@@ -165,16 +196,24 @@ impl<'a> Book<'a> {
         let Ok(place) = self.live.document.page_place(first) else {
             return Ok(());
         };
-        if !matches!(self.live.document.row(place.docket).map(|r|&r.own),Some(Own::Docket(d)) if d.pagination.overflow==Overflow::Automatic)
-        {
+        let docket = self.live.document.row(place.docket).map(|r| &r.own);
+        if !matches!(docket, Some(Own::Docket(d)) if d.pagination.overflow == Overflow::Automatic) {
             return Ok(());
         }
         e.flow = FlowHost::new(
             self.cap,
-            (self.live.growth_base()?, self.live.slots.clone()),
+            (self.live.document.clone(), self.live.slots.clone()),
             t.clone(),
             local(base, 0)?,
         )?;
+        if let Some(host) = &mut e.flow {
+            host.capacity = self.live.growth_base()?;
+            host.page_keys = self.doc.pages.iter().map(|p| p.id.clone()).collect();
+            host.protected = self.protected_frames(t);
+            let slot = self.visible_page();
+            let page = self.live.slots.get(slot).ok_or("Missing displayed page")?;
+            host.viewed = Some((*page, self.browse.is_some()));
+        }
         Ok(())
     }
 
@@ -182,7 +221,7 @@ impl<'a> Book<'a> {
         let Some(host) = &e.flow else {
             return Ok(false);
         };
-        let Some((doc, slots)) = &host.staged else {
+        let Some(stage) = &host.staged else {
             return Ok(false);
         };
         let t = &self.doc.stories[self.active];
@@ -192,23 +231,16 @@ impl<'a> Book<'a> {
         {
             return Ok(false);
         }
-        if self.live.growth_base()? != host.source {
+        if self.live.slots != host.slots || self.live.document != host.source {
             return Err("Linked story changed during preview".into());
         }
+        let (doc, slots) = (&stage.doc, &stage.slots);
         let mut text = t.clone();
         e.snapshot(&mut text)?;
+        host.check_release(self, stage, &text)?;
         let mut sequence = self.sequence();
         let mut additions = vec![];
-        for (i, &id) in slots.iter().enumerate().skip(self.live.slots.len()) {
-            let place = checked(doc.page_place(id))?;
-            let prior = doc
-                .row(place.docket)
-                .and_then(|row| row.order().nth(place.position.checked_sub(1)?))
-                .ok_or("Missing preceding host")?;
-            let slot = slots
-                .iter()
-                .position(|&p| p == prior)
-                .ok_or("Missing prior slot")?;
+        for &(i, slot) in &stage.growth {
             let at = sequence
                 .pages
                 .iter()
@@ -240,15 +272,6 @@ impl<'a> Book<'a> {
     }
 }
 
-impl Source {
-    pub(in crate::book) fn continuation(&self, slot: usize) -> bool {
-        self.slots
-            .get(slot)
-            .and_then(|&id| self.document.page_facts(id).ok())
-            .is_some_and(|p| matches!(p.role, PageRole::Continuation { .. }))
-    }
-}
-
 impl<'a> FlowHost<'a> {
     pub(crate) fn discard(&mut self) {
         self.staged = None;
@@ -274,19 +297,10 @@ impl<'a> FlowHost<'a> {
     }
 
     pub(crate) fn growth(&self) -> Vec<(usize, usize)> {
-        let Some((doc, slots)) = &self.staged else {
-            return vec![];
-        };
-        (self.slots.len()..slots.len())
-            .filter_map(|slot| {
-                let place = doc.page_place(slots[slot]).ok()?;
-                let prior = doc
-                    .row(place.docket)?
-                    .order()
-                    .nth(place.position.checked_sub(1)?)?;
-                Some((slot, slots.iter().position(|&id| id == prior)?))
-            })
-            .collect()
+        self.staged
+            .as_ref()
+            .map(|s| s.growth.clone())
+            .unwrap_or_default()
     }
 }
 
@@ -294,7 +308,7 @@ fn continuation(paper: u32) -> Page {
     Page {
         shared: Default::default(),
         id: uid(),
-        name: "Story continued".into(),
+        name: CONTINUATION_NAME.into(),
         paper,
         sequence: None,
         auto: None,
@@ -311,17 +325,7 @@ fn frame_plan(draft: &Document, hosts: &[(Identity, Identity)]) -> R<Plan<'stati
         let Some(Own::Frame(f)) = draft.row(id).map(|r| &r.own) else {
             return Err("Missing frame".into());
         };
-        let [x, y, w, h] = f.rect;
-        frames.push(Frame {
-            key: NonZeroU64::new(id.value()).ok_or("Invalid frame")?,
-            page,
-            origin: Point::new(checked(Length::new(x))?, checked(Length::new(y))?),
-            size: checked(Size::new(
-                checked(Length::new(w))?,
-                checked(Length::new(h))?,
-            ))?,
-            obstacles: &[],
-        });
+        frames.push(crate::paper::text_frame(id.value(), page, f.rect)?);
     }
     let plan = checked(Plan::new(frames, Reading::LeftToRight))?;
     Ok(plan)
@@ -346,25 +350,4 @@ fn attach(text: &mut Text, slots: &mut Vec<Identity>, changes: Vec<Change>) {
             anchor: None,
         });
     }
-}
-
-fn release(
-    text: &mut Text,
-    (pages, slots): (&Document, &[Identity]),
-    used: usize,
-    generator: Identity,
-) -> R<()> {
-    while text.frames.len() > used {
-        let f = text.frames.last().ok_or("Missing trailing frame")?;
-        let id = slots[f.page];
-        let role = &checked(pages.page_facts(id))?.role;
-        if f.anchor.is_some()
-            || f.id != generated_key(&text.id, id)
-            || !matches!(role, PageRole::Continuation{owner}|PageRole::Reserved{allowed_owner:Some(owner),..} if *owner==generator)
-        {
-            break;
-        }
-        text.frames.pop();
-    }
-    Ok(())
 }

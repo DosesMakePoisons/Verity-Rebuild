@@ -3,18 +3,22 @@ use super::*;
 use std::sync::Arc;
 use verity_document::{Change, Document, Outcome};
 pub(crate) struct Binding {
-    pub(super) doc: Arc<Document>,
+    pub(crate) doc: Arc<Document>,
     pub(super) docket: Identity,
     pub(crate) slots: Vec<Identity>,
     pub(super) pages: Vec<Identity>,
 }
 impl Binding {
     pub(crate) fn new(doc: Document, pages: Vec<Identity>) -> Result<Self, String> {
+        Self::shared(Arc::new(doc), pages)
+    }
+
+    pub(crate) fn shared(doc: Arc<Document>, pages: Vec<Identity>) -> Result<Self, String> {
         let first = *pages.first().ok_or("Missing frame")?;
         let docket = ok(doc.page_place(first))?.docket;
         Ok(Self {
             slots: doc.pages().collect(),
-            doc: Arc::new(doc),
+            doc,
             docket,
             pages,
         })
@@ -56,8 +60,33 @@ impl Binding {
         Self::new(doc, pages)
     }
 }
-#[cfg(test)]
 impl Editor<'_> {
+    // Use the same source units as linked measurements. Each paragraph,
+    // including the last, contributes one separator after its UTF-8 bytes.
+    pub(crate) fn line_breaks(
+        &self,
+        text: &crate::book::Text,
+    ) -> Result<Vec<(Identity, usize)>, String> {
+        let mut offsets = vec![0usize];
+        let mut total = 0;
+        for p in &text.paragraphs {
+            total += p.text.len() + 1;
+            offsets.push(total);
+        }
+        let ui = self.current()?;
+        let rows = ui.layout().rows();
+        let mut ends = vec![];
+        for (i, row) in rows.iter().enumerate() {
+            let page = self.plan.frames()[row.slot.room].page;
+            let end = rows
+                .get(i + 1)
+                .map_or(total, |next| offsets[next.start.0] + next.start.1);
+            ends.push((page, end));
+        }
+        Ok(ends)
+    }
+
+    #[cfg(test)]
     pub(crate) fn binding(&self) -> (Identity, Vec<Identity>) {
         (
             self.story.stamp().owner(),

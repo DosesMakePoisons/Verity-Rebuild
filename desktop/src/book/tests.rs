@@ -1,6 +1,34 @@
 //! Magazine rendering, continuity and round trip checks.
 use super::*;
 #[test]
+fn legacy_paper_preserves_raw_counts_on_reopen_and_at_the_page_edge() -> R<()> {
+    let cap = capture()?;
+    let base = cap.publication_base();
+    let doc = native::foundation(&cap, base.pages().count() + 1)?;
+    let page = doc
+        .pages()
+        .find(|&page| base.row(page).is_none())
+        .ok_or("Missing added page")?;
+    let bytes = ok(magazine::base(&doc, &magazine::Parts::new()))?;
+    let (opened, _) = ok(magazine::read(&bytes))?;
+    let size = opened.page_facts(page).map_err(|e| e.sentence())?.size;
+    assert_eq!((size.width.count(), size.height.count()), (640, 840));
+    assert_eq!(opened, doc);
+    assert_eq!(View::portrait((1280, 740)).paper_size, (640, 840));
+    let frame = paper::text_frame(1, page, [592, 812, 48, 28])?;
+    assert_eq!((frame.origin.x.count(), frame.origin.y.count()), (592, 812));
+    assert_eq!(
+        (frame.size.width().count(), frame.size.height().count()),
+        (48, 28)
+    );
+    for outside in [[593, 812, 48, 28], [592, 813, 48, 28], [0, 0, i64::MAX, 28]] {
+        assert!(paper::text_frame(1, page, outside).is_err());
+        assert!(transform::valid_item(outside, true, 0).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn load_issue() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = Book::load(&cap, None)?;

@@ -39,7 +39,8 @@ pub(super) fn paint_artwork(
     };
     let (l, t) = v.screen(x, y);
     let (r, b) = v.screen(x + w, y + h);
-    let (pw, ph) = v.screen(640, 840);
+    let (width, height) = crate::paper::counts();
+    let (pw, ph) = v.screen(width, height);
     let pic = asset.as_ref().and_then(|k| images.get(k));
     let (dw, dh) = ((r - l).max(1) as f64, (b - t).max(1) as f64);
     let (sw, sh) = pic
@@ -94,7 +95,8 @@ pub(super) fn paint_page(
     let selected = book.selected();
     use crate::display::{Command, DisplayList, screen_color, srgb};
     let mut list = DisplayList(Vec::new());
-    list.fill([0, 0, 640, 840], page.paper);
+    let (width, height) = crate::paper::counts();
+    list.fill([0, 0, width, height], page.paper);
     for o in &page.objects {
         list.0.push(if let Some(asset) = &o.asset {
             Command::Image {

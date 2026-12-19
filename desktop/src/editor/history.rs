@@ -14,9 +14,34 @@ impl Step {
     }
 }
 impl Editor<'_> {
+    pub(crate) fn past_growth(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.undo.iter().flat_map(Step::growth).copied()
+    }
+
+    // A different story can still name this page in a saved frame or as
+    // the insertion point for a page it grew. Check both history branches.
+    pub(crate) fn history_uses_page(&self, page: Identity, slot: usize) -> bool {
+        self.undo.iter().chain(&self.redo).any(|step| match step {
+            Step::Text(_) => false,
+            Step::Geometry(plan, _, growth) | Step::Scaled(plan, _, growth) => {
+                plan.frames().iter().any(|f| f.page == page)
+                    || growth
+                        .iter()
+                        .any(|&(added, prior)| slot == added || slot == prior)
+            }
+        })
+    }
+
     pub(crate) fn page_step(&self, redo: bool) -> &[(usize, usize)] {
         let list = if redo { &self.redo } else { &self.undo };
         list.last().map_or(&[], Step::growth)
+    }
+    pub(crate) fn frame_step(&self, redo: bool) -> Option<&Plan<'static>> {
+        let list = if redo { &self.redo } else { &self.undo };
+        match list.last()? {
+            Step::Text(_) => None,
+            Step::Geometry(plan, ..) | Step::Scaled(plan, ..) => Some(plan),
+        }
     }
     pub(super) fn record(&mut self, step: Step) {
         self.revision += 1;
@@ -68,7 +93,21 @@ impl<'doc> Editor<'doc> {
         template: &crate::book::Text,
         redo: bool,
     ) -> Result<Vec<Saved>, String> {
-        export_history(self, template, redo)
+        export_history(self, template, redo, self.cached[usize::from(redo)].get())
+    }
+
+    // A save may have cached every step. A replay check still needs the
+    // actual nearest step without changing either cache or stack.
+    pub(crate) fn undo_step(&self, template: &crate::book::Text) -> Result<(usize, Saved), String> {
+        let index = self
+            .undo
+            .len()
+            .checked_sub(1)
+            .ok_or("Missing linked Undo")?;
+        let prior = export_history(self, template, false, index)?
+            .pop()
+            .ok_or("Missing story history")?;
+        Ok((index, prior))
     }
     pub(crate) fn import_steps(
         &mut self,
@@ -100,17 +139,14 @@ fn export_history(
     editor: &Editor,
     template: &crate::book::Text,
     redo: bool,
+    skip: usize,
 ) -> Result<Vec<Saved>, String> {
     let mut versions = editor.story.history(redo);
     let mut view = ok(editor.story.read(&editor.story.stamp()))?;
     let mut plan = &editor.plan;
     let mut steps = Vec::new();
     let stack = if redo { &editor.redo } else { &editor.undo };
-    for step in stack
-        .iter()
-        .skip(editor.cached[usize::from(redo)].get())
-        .rev()
-    {
+    for step in stack.iter().skip(skip).rev() {
         if !matches!(step, Step::Geometry(..)) {
             view = versions.next().ok_or("Missing text version")?;
         }
@@ -172,7 +208,7 @@ fn restore_history<'a>(
 }
 
 impl Editor<'_> {
-    pub(super) fn snapshot_plan(
+    pub(crate) fn snapshot_plan(
         &self,
         plan: &Plan<'_>,
         t: &mut crate::book::Text,

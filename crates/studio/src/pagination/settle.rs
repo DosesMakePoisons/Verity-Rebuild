@@ -109,7 +109,9 @@ fn differing<K: Copy + Ord, V: Eq>(a: &BTreeMap<K, V>, b: &BTreeMap<K, V>) -> Op
 fn owner(a: &State, b: &State) -> Option<Identity> {
     let left = &a.layout;
     let right = &b.layout;
-    differing(&left.continuations, &right.continuations)
+    left.placements
+        .changed(&right.placements)
+        .or_else(|| differing(&left.continuations, &right.continuations))
         .or_else(|| differing(&left.remainders, &right.remainders).map(|(owner, _)| owner))
         .or_else(|| differing(&left.unplaced, &right.unplaced).map(|(owner, _)| owner))
         .or_else(|| first_change(&left.fragments, &right.fragments).map(|f| f.owner))
@@ -150,8 +152,33 @@ fn cycle(states: &[State]) -> Error {
     }
 }
 
+/// Confirm a private page order against the preceding measured revision.
+/// Used by the desktop archive rehearsal. The first pass sees every docket
+/// whose count changed. Further passes must agree on this exact proposal.
+/// The caller receives layout feedback only, with no way to apply the draft.
+///
+/// # Errors
+/// Returns measurement, placement, cycle or pass limit errors from C4.
+pub fn confirm_projection(
+    previous: &Document,
+    proposal: &Document,
+    passes: usize,
+    mut measure: impl FnMut(Input<'_>) -> Result<(Layout, bool), Error>,
+) -> Result<Layout, Error> {
+    let limits = Limits { passes, pages: 0 };
+    let (_, layout) = settle((proposal, previous), &[], limits, |input| {
+        let (layout, pending) = measure(input)?;
+        Ok(Pass {
+            layout,
+            pending,
+            changes: vec![],
+        })
+    })?;
+    Ok(layout)
+}
+
 pub(super) fn settle(
-    base: &Document,
+    (base, previous): (&Document, &Document),
     edits: &[Change],
     limits: Limits,
     mut measure: impl FnMut(Input<'_>) -> Result<Pass, Error>,
@@ -167,7 +194,7 @@ pub(super) fn settle(
         ..limits
     };
     let mut proposed = Vec::new();
-    let mut prior = counts(base)?;
+    let mut prior = counts(previous)?;
     let mut seen = Vec::new();
     for _ in 0..limits.passes {
         let candidate = revision(base, &outcome);

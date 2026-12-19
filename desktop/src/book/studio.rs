@@ -2,7 +2,8 @@
 use super::*;
 use crate::font::COLORS;
 use std::cell::RefCell;
-pub(super) type Previews = RefCell<Vec<Option<(Page, Vec<u32>)>>>;
+type Preview = (Page, Vec<u32>, fields::Displays);
+pub(super) type Previews = RefCell<Vec<Option<Preview>>>;
 const PANEL: i64 = 244;
 const TW: usize = 77;
 const TH: usize = 101;
@@ -253,7 +254,7 @@ pub(super) fn navigator(book: &Book, e: &Editor, (v, out): (View, &mut [u32])) -
     for (rank, &i) in book.order.iter().enumerate() {
         let entry = &mut cache[i];
         let page = &book.doc.pages[i];
-        if entry.as_ref().is_none_or(|(p, _)| p != page) {
+        if entry.as_ref().is_none_or(|(p, ..)| p != page) {
             let mut pixels = vec![0; TW * TH];
             let small = View {
                 size: (TW as u32, TH as u32),
@@ -261,7 +262,7 @@ pub(super) fn navigator(book: &Book, e: &Editor, (v, out): (View, &mut [u32])) -
                 ..v
             };
             book.render_page(e, (small, &mut pixels), (i, None))?;
-            *entry = Some((page.clone(), pixels));
+            *entry = Some((page.clone(), pixels, book.displays(i)));
         }
         draw_tile(
             e,
@@ -293,11 +294,14 @@ fn draw_tile(
         [x - n, y - n, x + w + n, y + h + n],
         if on { 0x00786d } else { 0xcbd4d8 },
     );
-    for r in 0..h {
-        let at = ((y + r) * i64::from(v.size.0) + x) as usize;
-        for c in 0..w {
-            out[at + c as usize] =
-                pixels[(r * TH as i64 / h) as usize * TW + (c * TW as i64 / w) as usize];
+    // A restored issue can outgrow the preview. Clip the destination
+    // while sampling at the original tile scale, just like its border.
+    let width = i64::from(v.size.0);
+    for row in y.max(0)..(y + h).min(i64::from(v.size.1)) {
+        let source = ((row - y) * TH as i64 / h) as usize * TW;
+        for col in x.max(0)..(x + w).min(width) {
+            out[(row * width + col) as usize] =
+                pixels[source + ((col - x) * TW as i64 / w) as usize];
         }
     }
     label(

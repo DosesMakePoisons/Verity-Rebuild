@@ -37,6 +37,7 @@ impl<'a> Book<'a> {
             self.metadata.retain(|k, _| assets.contains(k));
             self.images.retain(|k, _| assets.contains(k));
             self.positions = positions;
+            self.destinations.take();
             self.browse = browse;
             self.pagination = None;
             self.overflow_error = old_error;

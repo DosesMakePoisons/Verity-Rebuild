@@ -97,3 +97,17 @@ impl Book<'_> {
         Ok(())
     }
 }
+
+impl History {
+    // The recorded artwork action must own all the new slots, in order.
+    pub(in crate::book) fn adds_pages(&self, redo: bool, added: std::ops::Range<usize>) -> bool {
+        let Some(step) = self.stacks[usize::from(redo)].last() else {
+            return false;
+        };
+        match (&step.growth, &step.insert) {
+            (Some(page), None) => std::iter::once(page.slot).eq(added),
+            (None, Some(group)) => group.pages.iter().map(|p| p.slot).eq(added),
+            _ => false,
+        }
+    }
+}

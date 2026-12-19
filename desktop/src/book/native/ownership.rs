@@ -2,7 +2,7 @@
 use super::*;
 use std::collections::BTreeSet;
 
-const SLOTS: &str = "page-slots";
+pub(super) const SLOTS: &str = "page-slots";
 
 impl Source {
     pub(super) fn read(document: Document, parts: &mut Parts) -> R<Self> {
@@ -71,7 +71,7 @@ fn changed(doc: &Document, request: Change) -> R<Document> {
     }
 }
 
-fn read_slots(document: &Document, bytes: &[u8]) -> R<Vec<Identity>> {
+pub(super) fn read_slots(document: &Document, bytes: &[u8]) -> R<Vec<Identity>> {
     let ids: Vec<u64> = ok(serde_json::from_slice(bytes))?;
     let mut remaining = document.pages().collect::<BTreeSet<_>>();
     let mut slots = Vec::new();
@@ -88,7 +88,7 @@ fn read_slots(document: &Document, bytes: &[u8]) -> R<Vec<Identity>> {
     Ok(slots)
 }
 
-fn binding(doc: &Document, slots: &[Identity], t: &Text) -> R<crate::editor::Binding> {
+pub(super) fn binding(doc: &Document, slots: &[Identity], t: &Text) -> R<crate::editor::Binding> {
     let pages = t
         .frames
         .iter()

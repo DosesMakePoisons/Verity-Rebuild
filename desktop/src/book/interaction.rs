@@ -10,11 +10,15 @@ impl<'a> Book<'a> {
             self.editors[self.active] = Some(std::mem::replace(e, other));
             self.active = i;
         }
+        e.mode(mode);
+        e.tools.disabled = disabled;
+        self.show_page(e, page, false)
+    }
+
+    fn show_page(&mut self, e: &mut Editor, page: usize, keep_caret: bool) -> R<()> {
         self.transform = Default::default();
         self.browse = None;
         self.page = page;
-        e.mode(mode);
-        e.tools.disabled = disabled;
         e.tools.edge = None;
         for (j, slot) in self.doc.stories.iter().enumerate().filter_map(|(j, t)| {
             t.frames
@@ -22,7 +26,11 @@ impl<'a> Book<'a> {
                 .position(|r| r.page == page)
                 .map(|slot| (j, slot))
         }) {
-            self.editors[j].as_mut().unwrap_or(e).show_slot(slot)?;
+            match self.editors[j].as_mut() {
+                Some(other) => other.show_slot(slot)?,
+                None if keep_caret => e.view_slot(slot)?,
+                None => e.show_slot(slot)?,
+            }
         }
         Ok(())
     }
@@ -172,8 +180,22 @@ impl<'a> Book<'a> {
         }
         Ok(true)
     }
+    pub(crate) fn linked_inline(&self) -> bool {
+        self.browse.is_none()
+            && self.doc.stories[self.active].frames.len() > 1
+            && self.has_inline(self.active)
+    }
+
+    // Use the same projection as live painting. An unrenderable reference
+    // still leaves its editable source available for repair.
     pub fn follow(&mut self, e: &mut Editor<'a>) -> R<()> {
-        let target = self.doc.stories[self.active].frames[e.slot_index()].page;
+        let mut slot = e.slot_index();
+        if self.linked_inline()
+            && let Ok(Some(display)) = self.live_inline(self.active, e)
+        {
+            slot = display.slot_index();
+        }
+        let target = self.doc.stories[self.active].frames[slot].page;
         if !self.order.contains(&target) {
             let t = &self.doc.stories[self.active];
             let slot = t
@@ -188,7 +210,7 @@ impl<'a> Book<'a> {
             );
         }
         if target != self.page {
-            self.focus(e, target, self.active)?
+            self.show_page(e, target, slot != e.slot_index())?
         }
         Ok(())
     }
