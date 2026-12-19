@@ -573,9 +573,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/growth/release/durable.rs | 313 |
 | desktop/src/book/regression/growth/release/evidence.rs | 304 |
 | desktop/src/book/regression/growth/release/interleaved.rs | 185 |
-| desktop/src/book/regression/growth/release/live/widths/story.rs | 93 |
-| desktop/src/book/regression/growth/release/live/widths.rs | 342 |
-| desktop/src/book/regression/growth/release/live.rs | 221 |
+| desktop/src/book/regression/growth/release/live/restarts.rs | 306 |
+| desktop/src/book/regression/growth/release/live/widths/story.rs | 73 |
+| desktop/src/book/regression/growth/release/live/widths.rs | 287 |
+| desktop/src/book/regression/growth/release/live.rs | 306 |
 | desktop/src/book/regression/growth/release/navigation.rs | 206 |
 | desktop/src/book/regression/growth/release/planning.rs | 281 |
 | desktop/src/book/regression/growth/release/regrowth/views.rs | 325 |
@@ -788,7 +789,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_TEXT_6.md | 870 |
 | docs/plans/D11_NATIVE_DOCKET_2026-12-18.md | 37 |
 | docs/plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md | 40 |
-| docs/plans/D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md | 322 |
+| docs/plans/D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md | 339 |
 | docs/plans/DOCKET_AUTHORING_2026-12-18.md | 162 |
 | docs/plans/DOCKET_GRAMMAR_2026-12-18.md | 210 |
 | docs/plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md | 40 |

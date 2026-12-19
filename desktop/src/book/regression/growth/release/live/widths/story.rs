@@ -2,15 +2,6 @@
 //! occurrence at the same byte offset must never use an abandoned link.
 use super::*;
 
-fn step(a: &mut App, redo: bool) -> R<()> {
-    let before = a.editor.slot_index();
-    a.book
-        .as_mut()
-        .unwrap()
-        .story_history(&mut a.editor, redo)?;
-    a.sync_page(before)
-}
-
 fn occurrence(b: &Book, byte: usize, dest: Dest) -> R<u64> {
     let t = &b.doc.stories[b.active];
     let p = &t.paragraphs[0];
@@ -33,17 +24,6 @@ fn occurrence(b: &Book, byte: usize, dest: Dest) -> R<u64> {
     Ok(p.origins.last().ok_or("Missing reference origin")?.origin)
 }
 
-fn restored_backup(cap: &Capture, file: &Path, expected: &Saved) -> R<()> {
-    let backup = file.with_extension("v11.bak");
-    let (mut b, mut e) = Book::load(cap, Some(backup))?;
-    b.story_history(&mut e, true)?;
-    b.publish(&e)?;
-    b.follow(&mut e)?;
-    assert_eq!(b.live.document, expected.0);
-    assert!(b.magazine_parts(&e)? == expected.1);
-    Ok(())
-}
-
 #[test]
 fn replacement_at_the_same_offset_keeps_its_own_origin_and_exact_history() -> R<()> {
     let cap = capture()?;
@@ -61,15 +41,15 @@ fn replacement_at_the_same_offset_keeps_its_own_origin_and_exact_history() -> R<
     let original = reopen(&mut a, &file)?;
     let old_origin = occurrence(a.book.as_ref().unwrap(), byte, old)?;
     let spent = a.editor.fragment_floor();
-    step(&mut a, false)?;
+    story_step(&mut a, false)?;
     let undone = reopen(&mut a, &file)?;
     assert_eq!(a.editor.cursor_source(), (0, byte));
     assert_eq!(a.editor.fragment_floor(), spent);
     assert!(undone.1.contains_key(&format!("{future}0")));
     check(a.book.as_ref().unwrap(), first, Order::LastFirst)?;
-    step(&mut a, true)?;
+    story_step(&mut a, true)?;
     assert!(reopen(&mut a, &file)? == original);
-    step(&mut a, false)?;
+    story_step(&mut a, false)?;
     assert!(reopen(&mut a, &file)? == undone);
     let prior = ok(fs::read(&file))?;
     link(&mut a, byte, new)?;
@@ -80,13 +60,13 @@ fn replacement_at_the_same_offset_keeps_its_own_origin_and_exact_history() -> R<
     assert!(branch.1.keys().all(|k| !k.starts_with(&future)));
     assert_eq!(ok(fs::read(file.with_extension("v11.bak")))?, prior);
     restored_backup(&cap, &file, &original)?;
-    step(&mut a, true)?;
+    story_step(&mut a, true)?;
     assert!(reopen(&mut a, &file)? == branch);
-    step(&mut a, false)?;
+    story_step(&mut a, false)?;
     let new_undo = reopen(&mut a, &file)?;
     assert!(new_undo.1[&format!("{future}0")] != undone.1[&format!("{future}0")]);
     check(a.book.as_ref().unwrap(), first, Order::LastFirst)?;
-    step(&mut a, true)?;
+    story_step(&mut a, true)?;
     assert!(reopen(&mut a, &file)? == branch);
     assert_eq!(occurrence(a.book.as_ref().unwrap(), byte, new)?, origin);
     Ok(())
