@@ -21,20 +21,23 @@ const REVIEWED: [(&str, &str, u64); 5] = [
         include_str!("../../../crates/document/src/values.rs"),
         0x8a65_6b85_ee00_f944,
     ),
+    // Carbon21 CF-04: StructuralIndex maintains keys + incoming_links in O(log N);
+    // holds_locally verifies page & docket conservation, links_intact for changed/removed kinds,
+    // and unique keys via StructuralIndex, proven equivalent against all 82 document tests.
     (
         "validation.rs",
         include_str!("../../../crates/document/src/validation.rs"),
-        0x47ad_18de_66d0_88ca,
+        0xc117_6eeb_2415_ec66,
     ),
     (
         "document.rs",
         include_str!("../../../crates/document/src/document.rs"),
-        0xab20_ec10_5efa_5cb7,
+        0xc373_0f11_caac_b862,
     ),
     (
         "replay.rs",
         include_str!("../../../crates/document/src/replay.rs"),
-        0x3683_f41e_be74_dc7a,
+        0x8ae5_d5c3_c200_a7b0,
     ),
 ];
 

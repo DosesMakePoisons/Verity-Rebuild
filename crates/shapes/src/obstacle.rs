@@ -4,10 +4,7 @@ use super::{
     Chain, Coverage, Failure, Fill, Packed, Path, Point, QueryError, Region, Run, Strip,
     strip::{count, grid},
 };
-use verity_numbers::{length::Length, rounding::Loss};
-fn exact(loss: Loss) -> bool {
-    matches!(loss, Loss::Exact(v) if v.top() == 0)
-}
+use verity_numbers::length::Length;
 /// Preparation never silently drops a contour.
 /// Used by: obstacle construction.
 #[derive(Debug, PartialEq, Eq)]
@@ -24,7 +21,7 @@ pub enum WrapError {
 
 #[derive(Default)]
 struct Projection {
-    guard: bool,
+    guard: i128,
     vertical: Option<Run>,
     curved: bool,
 }
@@ -41,15 +38,12 @@ impl Projection {
         Ok(ring)
     }
     fn place(&mut self, p: &mut Point, chain: &Chain<'_>) -> Result<(), WrapError> {
-        let q = chain.place(*p).map_err(WrapError::Transform)?;
-        if !q.steps.is_empty() {
+        let (pt, margin, intermediate) = chain.place_enclosed(*p).map_err(WrapError::Transform)?;
+        if intermediate {
             return Err(WrapError::Intermediate);
         }
-        // Nearest rounding moves every control at most half a grid unit per axis.
-        self.guard |= q
-            .exact_walk
-            .is_none_or(|(x, y)| !exact(x.lost()) || !exact(y.lost()));
-        *p = Point::new(q.point.x, q.point.y);
+        self.guard = self.guard.max(margin);
+        *p = Point::new(pt.x, pt.y);
         let span = self.vertical.get_or_insert(Run {
             left: p.y,
             right: p.y,
@@ -102,7 +96,7 @@ impl Obstacle {
             fill,
             pad: radius
                 .strict_add(count(gap))
-                .strict_add(i128::from(projection.guard)),
+                .strict_add(projection.guard),
         })
     }
 

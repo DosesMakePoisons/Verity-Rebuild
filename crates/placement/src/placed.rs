@@ -20,11 +20,11 @@ pub struct Caret {
     pub point: Point<Page>,
 }
 
-/// Immutable in-memory layout. The plan and source stay borrowed for its lifetime.
+/// Immutable in-memory layout. The plan stays borrowed; the draft is cheaply Arc-cloned.
 /// Used by: frame, page and source queries.
 #[derive(Debug)]
 pub struct Placed<'a> {
-    draft: &'a verity_document::story::Draft<'a>,
+    draft: verity_document::story::Draft<'a>,
     plan: &'a Plan<'a>,
     rows: Vec<Row>,
     remainder: Option<Position>,
@@ -34,19 +34,27 @@ pub struct Placed<'a> {
 impl<'a> Placed<'a> {
     pub(super) fn collect(
         plan: &'a Plan<'a>,
-        draft: &'a verity_document::story::Draft<'a>,
+        draft: &verity_document::story::Draft<'a>,
         answer: Layout<'_>,
     ) -> Result<Self, Error> {
         if let Some(i) = answer.rows.iter().position(|row| row.run.overrun.is_some()) {
             return Err(Error::Overrun(i));
         }
         Ok(Self {
-            draft,
+            draft: draft.clone(),
             plan,
             rows: answer.rows,
             remainder: answer.remainder,
             engine: answer.engine,
         })
+    }
+    /// Borrow the underlying draft snapshot used to produce this layout.
+    pub(crate) fn draft(&self) -> &verity_document::story::Draft<'a> {
+        &self.draft
+    }
+    /// Borrow the plan pointer to verify same-plan incremental reuse.
+    pub(crate) fn plan_ptr(&self) -> *const Plan<'a> {
+        std::ptr::from_ref(self.plan)
     }
     /// The exact engine name and rules number used for this answer.
     pub fn engine(&self) -> (&'static str, u32) {

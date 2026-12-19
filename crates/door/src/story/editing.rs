@@ -10,12 +10,16 @@ pub struct Plan<'a> {
     review: Review<'a>,
 }
 
-impl Plan<'_> {
+impl<'a> Plan<'a> {
     /// Inspect the exact proposed draft without write access.
     pub fn proposed(&self) -> View<'_> {
         View {
             draft: self.review.proposed(),
         }
+    }
+
+    pub(super) fn draft(&self) -> &verity_document::story::Draft<'a> {
+        self.review.proposed()
     }
 }
 

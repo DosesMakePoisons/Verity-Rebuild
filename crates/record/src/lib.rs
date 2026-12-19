@@ -25,6 +25,7 @@ mod inspect;
 mod journal;
 mod project;
 mod refusal;
+mod session;
 mod snapshot;
 mod types;
 mod wire;
@@ -37,6 +38,7 @@ pub use inspect::{AssetBytes, Inspection, open_file};
 pub use journal::{AppliedTitle, UnsupportedRecord};
 pub use project::open_document;
 pub use refusal::RecordRefusal;
+pub use session::RecordSession;
 pub use types::{
     Actor, ActorKind, Coverage, FileFinding, FileRefusal, InTheWay, Position, RecordError,
     RefusalKind, Report, SealedRecord,

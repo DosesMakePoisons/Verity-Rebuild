@@ -380,6 +380,63 @@ pub(crate) fn commit(
     })
 }
 
+/// Append one authenticated record part directly to a pinned, already-locked `RecordSession`
+/// file handle without re-opening or re-hashing the prefix (CF-08 / CF-09).
+pub(crate) fn commit_on_handle(
+    file: &mut File,
+    state: &CheckedState,
+    body: &FieldValue,
+    storage: &mut impl Disk,
+) -> Result<(SealedRecord, u64), RecordError> {
+    let mut bytes = Vec::new();
+    let Some(number) = crate::append_wire::next_number(state) else {
+        return Err(RecordError::checked(
+            WORKING.0,
+            WORKING.1,
+            Box::new(state.clone()),
+        ));
+    };
+    let head = SealedRecord {
+        number,
+        seal: crate::wire::append_part(&mut bytes, crate::wire::PartKind::Record, body),
+    };
+    let start = state.report.captured_len;
+    let Some(end) = start.checked_add(crate::wire::to_count(bytes.len())) else {
+        return Err(RecordError::checked(
+            RecordRefusal::RecordTooLarge,
+            InTheWay::Limit(LimitMet::RecordBytes.name()),
+            Box::new(state.clone()),
+        ));
+    };
+    match storage.length(file) {
+        Ok(length) if length != start => {
+            return Err(RecordError::checked(
+                RecordRefusal::ChangedElsewhere,
+                InTheWay::None,
+                Box::new(state.clone()),
+            ));
+        }
+        Ok(_) => (),
+        Err(error) => return Err(disk_error(Box::new(state.clone()), (Step::Length, error))),
+    }
+    if let Err(error) = file.seek(SeekFrom::Start(start)) {
+        return Err(disk_error(Box::new(state.clone()), (Step::Seek, error)));
+    }
+    let mut count = 0;
+    if let Err(initial) = write_part(file, &bytes, &mut count, storage) {
+        let Some(written) = bytes.get(..count) else {
+            return Err(RecordError::checked(
+                WORKING.0,
+                WORKING.1,
+                Box::new(state.clone()),
+            ));
+        };
+        let _ = rollback(storage, file, start, written);
+        return Err(disk_error(Box::new(state.clone()), initial));
+    }
+    Ok((head, end))
+}
+
 #[cfg(test)]
 #[path = "../tests/cases/append_io.rs"]
 mod tests;

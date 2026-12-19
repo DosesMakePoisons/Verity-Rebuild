@@ -209,16 +209,19 @@ pub enum PlaceError {
     Layout(placement::Error),
 }
 
-impl Story<'_> {
+impl<'doc> Story<'doc> {
     /// Place a current story only into ordinary pages of its own docket.
     /// # Errors
     /// Check freshness and all page identities before invoking the engine.
     pub fn place<'a>(
-        &'a self,
+        &self,
         expected: &Stamp,
-        plan: &'a placement::Plan<'_>,
+        plan: &'a placement::Plan<'a>,
         engine: &impl measure::Engine,
-    ) -> Result<placement::Placed<'a>, PlaceError> {
+    ) -> Result<placement::Placed<'a>, PlaceError>
+    where
+        'doc: 'a,
+    {
         self.validate_plan(expected, plan)?;
         plan.place(self.session.current(), engine)
             .map_err(PlaceError::Layout)
@@ -228,13 +231,35 @@ impl Story<'_> {
     /// # Errors
     /// Refuses an expired or foreign proposal, wrong pages or failed composition.
     pub fn trial_place<'a>(
-        &'a self,
-        edit: &'a Plan<'_>,
-        plan: &'a placement::Plan<'_>,
+        &self,
+        edit: &Plan<'doc>,
+        plan: &'a placement::Plan<'a>,
         engine: &impl measure::Engine,
-    ) -> Result<placement::Placed<'a>, PlaceError> {
+    ) -> Result<placement::Placed<'a>, PlaceError>
+    where
+        'doc: 'a,
+    {
         self.validate_plan(&edit.expected, plan)?;
-        plan.place(edit.proposed().draft, engine)
+        plan.place(edit.draft(), engine)
+            .map_err(PlaceError::Layout)
+    }
+
+    /// Incrementally place a proposed edit against a prior `Placed` layout on the same plan
+    /// using prefix reuse and exact early-cutoff (CF-06).
+    /// # Errors
+    /// Refuses an expired or foreign proposal, wrong pages or failed composition.
+    pub fn trial_place_incremental<'a>(
+        &self,
+        edit: &Plan<'doc>,
+        plan: &'a placement::Plan<'a>,
+        engine: &impl measure::Engine,
+        prev: &placement::Placed<'a>,
+    ) -> Result<placement::Placed<'a>, PlaceError>
+    where
+        'doc: 'a,
+    {
+        self.validate_plan(&edit.expected, plan)?;
+        plan.place_incremental(edit.draft(), engine, prev)
             .map_err(PlaceError::Layout)
     }
 

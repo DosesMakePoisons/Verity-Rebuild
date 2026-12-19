@@ -70,8 +70,11 @@ fn overflow_and_near_singular_skew() -> Result<(), Failure> {
         Chain::new(&[near])?.place(point(0, 1)?)?.point,
         page(57_295_779_513, 1)?
     );
+    // Exact sin(30°) = 0.5 resolves deterministically (CF-01 fix); huge generic coords still certify Uncertainty.
+    let iso = Chain::new(&[level(30_000_000_000)?])?.place(point(1, 0)?)?;
+    assert_eq!(iso.point, Point::new(Length::new(1)?, Length::new(1)?));
     assert!(matches!(
-        Chain::new(&[level(30_000_000_000)?])?.place(point(1, 0)?),
+        Chain::new(&[level(17_123_456_789)?])?.place(point(1_000_000_000_000_000, 0)?),
         Err(Failure::Uncertain)
     ));
     Ok(())

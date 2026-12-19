@@ -1,6 +1,7 @@
 //! Ordered upright rooms and the source spans returned by a line breaker.
 //! Used by: provisional paragraph composition and answer verification.
 use crate::{Band, Direction, Length, Question};
+use std::sync::Arc;
 use verity_document::story::{Draft, Position};
 use verity_numbers::rounding::Rounded;
 
@@ -112,8 +113,8 @@ pub struct Row {
     pub slot: Slot,
     /// Start offset from the physical band left. Centering rounds down once.
     pub offset: Rounded<Length>,
-    /// Source boundaries and measured advances.
-    pub run: Run,
+    /// Source boundaries and measured advances, shared across incremental revisions (`Arc<Run>`).
+    pub run: Arc<Run>,
 }
 
 /// Engine-specific decisions stay behind this interface.

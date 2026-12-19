@@ -29,13 +29,14 @@ pub enum Overflow {
 
 /// A single Door proposal with the result of its placement trial.
 /// Used by: accept and cancel controls.
-pub struct Review<'doc> {
+pub struct Review<'p, 'doc> {
     plan: story::Plan<'doc>,
+    placed: super::Placed<'p>,
     remainder: Option<Position>,
     insertion: Position,
 }
 
-impl<'doc> Review<'doc> {
+impl<'p, 'doc> Review<'p, 'doc> {
     /// First hidden source position if any.
     pub fn remainder(&self) -> Option<Position> {
         self.remainder
@@ -48,6 +49,10 @@ impl<'doc> Review<'doc> {
     pub fn proposed(&self) -> story::View<'_> {
         self.plan.proposed()
     }
+    /// Inspect the already-computed trial placement without recomposing.
+    pub fn placed(&self) -> &super::Placed<'p> {
+        &self.placed
+    }
     /// Release the reviewed group for Door's revision-checked acceptance.
     /// # Errors
     /// Rejects overset if complete fit was requested.
@@ -57,13 +62,29 @@ impl<'doc> Review<'doc> {
         }
         Ok(self.plan)
     }
+    /// Release both the reviewed group AND its already-computed `Placed` layout for `O(1)`
+    /// promotion into `Interaction::from_placed` after acceptance (CF-06).
+    /// # Errors
+    /// Rejects overset if complete fit was requested.
+    pub fn finish_with_placed(
+        self,
+        policy: Overflow,
+    ) -> Result<(story::Plan<'doc>, super::Placed<'p>), InputError> {
+        if let (Overflow::RequireFit, Some(at)) = (policy, self.remainder) {
+            return Err(InputError::Overset(at));
+        }
+        Ok((self.plan, self.placed))
+    }
 }
 
-impl<'doc, E: Engine> Interaction<'_, 'doc, E> {
+impl<'p, 'doc, E: Engine> Interaction<'_, 'p, 'doc, E>
+where
+    'doc: 'p,
+{
     /// Compose one proposed edit. At a visible deletion edge there is no change.
     /// # Errors
     /// Refuses unsupported content, incompatible joins, or a failed trial.
-    pub fn review(&self, command: Command<'_>) -> Result<Option<Review<'doc>>, InputError> {
+    pub fn review(&self, command: Command<'_>) -> Result<Option<Review<'p, 'doc>>, InputError> {
         self.review_with(command, |_| Ok(()))
             .map(|answer| answer.map(|(review, ())| review))
     }
@@ -76,7 +97,7 @@ impl<'doc, E: Engine> Interaction<'_, 'doc, E> {
         &self,
         command: Command<'_>,
         inspect: impl FnOnce(&super::Placed<'_>) -> Result<T, InputError>,
-    ) -> Result<Option<(Review<'doc>, T)>, InputError> {
+    ) -> Result<Option<(Review<'p, 'doc>, T)>, InputError> {
         let Span(a, b) = self.span();
         let Some(Span(start, end)) = self.range(a.min(b), a.max(b), command)? else {
             return Ok(None);
@@ -105,13 +126,14 @@ impl<'doc, E: Engine> Interaction<'_, 'doc, E> {
         let plan = result.map_err(InputError::Story)?;
         let placed = self
             .story
-            .trial_place(&plan, self.plan, self.engine)
+            .trial_place_incremental(&plan, self.plan, self.engine, &self.placed)
             .map_err(InputError::Place)?;
         let result = inspect(&placed)?;
         let remainder = placed.remainder();
         Ok(Some((
             Review {
                 plan,
+                placed,
                 remainder,
                 insertion,
             },

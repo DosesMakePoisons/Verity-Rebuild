@@ -199,6 +199,11 @@ impl<'a> Draft<'a> {
     pub fn owner(&self) -> Identity {
         self.owner
     }
+    /// Whether two drafts share the exact same underlying `Document` revision and heading sizes.
+    /// Used by: incremental layout reuse (CF-06).
+    pub fn same_styles(&self, other: &Self) -> bool {
+        std::ptr::eq(self.base, other.base) && self.sizes == other.sizes
+    }
     /// Paragraphs in authored order, independent of allocation order.
     pub fn paragraphs(&self) -> &[Arc<Paragraph>] {
         &self.paragraphs

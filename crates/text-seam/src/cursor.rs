@@ -5,7 +5,7 @@ use verity_document::story::Position;
 use verity_numbers::rounding::Cause;
 
 /// The next unfilled strip. A missing previous baseline means room start.
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 struct Cursor {
     room: usize,
     last: Option<Length>,
@@ -87,6 +87,136 @@ impl Flow<'_> {
         Ok(layout)
     }
 
+    /// Incrementally compose against a previous valid layout from the same engine, rooms,
+    /// direction, and clearance — reusing unchanged prefix rows and halting via exact
+    /// early-cutoff as soon as a trailing unchanged paragraph lands on its previous `Slot` (CF-06).
+    /// # Errors
+    /// Produces the exact same errors and bit-identical layout as `Flow::compose`.
+    pub fn compose_incremental(
+        &self,
+        engine: &impl Engine,
+        prev_draft: &verity_document::story::Draft<'_>,
+        prev_rows: &[Row],
+        prev_remainder: Option<Position>,
+        prev_engine: (&'static str, u32),
+    ) -> Result<Layout<'_>, Failure> {
+        if prev_engine != engine.identity() || !self.draft.same_styles(prev_draft) {
+            return self.compose(engine);
+        }
+        let prev_paras = prev_draft.paragraphs();
+        let new_paras = self.draft.paragraphs();
+        let prev_len = prev_paras.len();
+        let new_len = new_paras.len();
+
+        let mut first_diff = 0_usize;
+        while first_diff < prev_len
+            && first_diff < new_len
+            && std::sync::Arc::ptr_eq(&prev_paras[first_diff], &new_paras[first_diff])
+        {
+            first_diff = first_diff.saturating_add(1);
+        }
+        let mut tail_match = 0_usize;
+        let max_tail = prev_len
+            .saturating_sub(first_diff)
+            .min(new_len.saturating_sub(first_diff));
+        while tail_match < max_tail
+            && std::sync::Arc::ptr_eq(
+                &prev_paras[prev_len - 1 - tail_match],
+                &new_paras[new_len - 1 - tail_match],
+            )
+        {
+            tail_match = tail_match.saturating_add(1);
+        }
+        let new_tail_start = new_len.saturating_sub(tail_match);
+        let prev_tail_start = prev_len.saturating_sub(tail_match);
+
+        // If nothing changed at all, clone the prior answer directly.
+        if first_diff == prev_len && first_diff == new_len {
+            return Ok(Layout {
+                source: self,
+                engine: engine.identity(),
+                rows: prev_rows.to_vec(),
+                remainder: prev_remainder,
+            });
+        }
+
+        // Reuse all placed rows strictly before `first_diff`.
+        let prefix_end = prev_rows.partition_point(|r| r.start.0 < first_diff);
+        let mut layout = Layout {
+            source: self,
+            engine: engine.identity(),
+            rows: Vec::with_capacity(prev_rows.len().saturating_add(4)),
+            remainder: None,
+        };
+        layout.rows.extend_from_slice(&prev_rows[..prefix_end]);
+
+        // If the previous layout already ran out of room strictly before `first_diff`,
+        // only validate `supports` on the newly edited paragraphs in the overset tail.
+        if let Some(rem) = prev_remainder
+            && rem.0 < first_diff
+        {
+            layout.remainder = Some(rem);
+            for i in first_diff..new_tail_start {
+                let source = self.question(i)?;
+                engine.supports(&source, self.direction)?;
+            }
+            return Ok(layout);
+        }
+
+        let mut cursor = Cursor::default();
+        if let Some(last_row) = layout.rows.last() {
+            cursor.room = last_row.slot.room;
+            cursor.last = Some(last_row.slot.baseline);
+            if last_row.run.end == End::Paragraph {
+                let prev_source = self.question(last_row.start.0)?;
+                cursor.after = Some(prev_source.formats().space_after);
+            }
+        }
+
+        for i in first_diff..new_len {
+            if i >= new_tail_start {
+                if layout.remainder.is_some() {
+                    // Remaining unchanged tail paragraphs were already validated in `prev_draft`.
+                    break;
+                }
+                let old_i = prev_tail_start.saturating_add(i.saturating_sub(new_tail_start));
+                let old_row_idx = prev_rows.partition_point(|r| r.start.0 < old_i);
+                if let Some(old_first) = prev_rows.get(old_row_idx)
+                    && old_first.start == Position(old_i, 0)
+                {
+                    let source = self.question(i)?;
+                    let mut probe = cursor;
+                    if slot(&mut probe, self, &source, 0)? == Some(old_first.slot) {
+                        // Exact early-cutoff: every trailing row and remainder matches identically.
+                        if new_tail_start == prev_tail_start {
+                            layout.rows.extend_from_slice(&prev_rows[old_row_idx..]);
+                            layout.remainder = prev_remainder;
+                        } else {
+                            let shift = |old_p: usize| -> usize {
+                                new_tail_start.saturating_add(old_p.saturating_sub(prev_tail_start))
+                            };
+                            layout.rows.extend(prev_rows[old_row_idx..].iter().map(|r| {
+                                let mut cloned = r.clone();
+                                cloned.start.0 = shift(cloned.start.0);
+                                cloned
+                            }));
+                            layout.remainder =
+                                prev_remainder.map(|p| Position(shift(p.0), p.1));
+                        }
+                        break;
+                    }
+                }
+            }
+            let source = self.question(i)?;
+            engine.supports(&source, self.direction)?;
+            layout.remainder = match layout.remainder {
+                Some(p) => Some(p),
+                None => fill(&mut cursor, &mut layout, engine, (i, &source))?,
+            };
+        }
+        Ok(layout)
+    }
+
     /// Check source order, progress, spacing, bands, carets and exact remainder without
     /// asking the engine to compose again. This cannot certify the engine's font metrics.
     /// # Errors
@@ -143,7 +273,7 @@ fn fill(
             start,
             slot,
             offset,
-            run,
+            run: std::sync::Arc::new(run),
         });
         if end == End::Paragraph {
             return Ok(None);

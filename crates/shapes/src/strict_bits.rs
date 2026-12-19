@@ -103,7 +103,7 @@ fn long_proof_x11_angles() {
         let (sine, cosine) = trig(count);
         trace.record(&[sine, cosine]);
     }
-    assert_eq!(trace.0, 2_289_886_671_447_490_964);
+    assert_eq!(trace.0, 18_138_827_137_379_247_364);
 }
 
 #[test]

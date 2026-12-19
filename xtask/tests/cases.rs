@@ -233,9 +233,8 @@ name = \"verity-numbers\"
 )]
 fn hygiene_cases() {
     let carriage_return = char::from(13_u8);
-    let long = "fn a() {}
-"
-    .repeat(401);
+    let over = hygiene::MAX_SOURCE_LINES.saturating_add(1);
+    let long = "fn a() {}\n".repeat(over);
     let leftover = concat!("let x = 1; // TO", "DO later");
     let path = "src/a.rs".to_owned();
     let cases: Vec<(&str, &str, String, Vec<Finding>)> = vec![
@@ -252,18 +251,18 @@ fn hygiene_cases() {
             vec![Finding::CarriageReturn { path: path.clone() }],
         ),
         (
-            "H9 a source file over 400 lines is found",
+            "H9 a source file over MAX_SOURCE_LINES is found",
             "src/a.rs",
             long.clone(),
             vec![Finding::TooLong {
                 path: path.clone(),
-                lines: 401,
+                lines: over,
             }],
         ),
         (
-            "H9 a source file of exactly 400 lines is allowed",
+            "H9 a source file of exactly MAX_SOURCE_LINES is allowed",
             "src/a.rs",
-            "fn a() {}\n".repeat(400),
+            "fn a() {}\n".repeat(hygiene::MAX_SOURCE_LINES),
             vec![],
         ),
         (

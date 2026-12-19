@@ -46,30 +46,46 @@ pub enum Key {
     Down,
 }
 
-/// Reuse one placement for pointer moves, selection and redraws. Drop before accepting edits.
+/// Reuse one placement for pointer moves, selection and redraws.
 /// Used by: native and scripted interactions.
-pub struct Interaction<'s, 'doc, E> {
+pub struct Interaction<'s, 'p, 'doc, E> {
     story: &'s Story<'doc>,
-    plan: &'s Plan<'s>,
-    engine: &'s E,
-    placed: Placed<'s>,
+    plan: &'p Plan<'p>,
+    engine: &'p E,
+    placed: Placed<'p>,
     anchor: Position,
     focus: Caret,
     preferred: Length,
 }
 
-impl<'s, 'doc, E: Engine> Interaction<'s, 'doc, E> {
+impl<'s, 'p, 'doc, E: Engine> Interaction<'s, 'p, 'doc, E>
+where
+    'doc: 'p,
+{
     /// Focus the first visible stop. The shared borrow holds the revision stable.
     /// # Errors
     /// Refuses failed composition or a layout without any visible stops.
     pub fn new(
         story: &'s Story<'doc>,
-        plan: &'s Plan<'s>,
-        engine: &'s E,
+        plan: &'p Plan<'p>,
+        engine: &'p E,
     ) -> Result<Self, InputError> {
         let placed = story
             .place(&story.stamp(), plan, engine)
             .map_err(InputError::Place)?;
+        Self::from_placed(story, plan, engine, placed)
+    }
+
+    /// Construct an interaction in `O(1)` by promoting an already-computed `Placed` trial layout
+    /// (eliminating the second full-story recomposition per keystroke — CF-06).
+    /// # Errors
+    /// Refuses a layout without any visible stops.
+    pub fn from_placed(
+        story: &'s Story<'doc>,
+        plan: &'p Plan<'p>,
+        engine: &'p E,
+        placed: Placed<'p>,
+    ) -> Result<Self, InputError> {
         let focus = placed.line(0).map_err(InputError::Layout)?.first;
         Ok(Self {
             story,
@@ -82,7 +98,7 @@ impl<'s, 'doc, E: Engine> Interaction<'s, 'doc, E> {
         })
     }
     /// Inspect the same checked answer used for all gestures.
-    pub fn layout(&self) -> &Placed<'s> {
+    pub fn layout(&self) -> &Placed<'p> {
         &self.placed
     }
     /// Active end, retaining wrap affinity.

@@ -3,7 +3,7 @@
 //! Used by: the Document command interface and Record.
 
 use crate::rows::Rows;
-use crate::validation::check;
+use crate::validation::{StructuralIndex, check};
 use crate::{
     Finding, Identity, IdentityCounter, LiveRow, Own, ProjectStart, Refusal, Row, Snapshot,
 };
@@ -14,6 +14,7 @@ use crate::{
 pub struct Document {
     pub(crate) counter: IdentityCounter,
     pub(crate) rows: Rows,
+    pub(crate) index: StructuralIndex,
 }
 
 impl Document {
@@ -42,9 +43,11 @@ impl Document {
             },
         ];
         let mut stored = Rows::default();
+        let mut index = StructuralIndex::default();
         let mut problems = Vec::new();
         for row in rows {
             problems.extend(row.own.value_refusal(None));
+            index.insert_row(row.id, &row.own);
             stored.set(row.id, Some(LiveRow::from_row(row)));
         }
         if let Some(problem) = problems.into_iter().min_by_key(|error| error.priority()) {
@@ -53,6 +56,7 @@ impl Document {
         Ok(Self {
             rows: stored,
             counter: IdentityCounter::START,
+            index,
         })
     }
 
@@ -83,12 +87,15 @@ impl Document {
             return Err(problems);
         }
         let mut stored = Rows::default();
+        let mut index = StructuralIndex::default();
         for row in live {
+            index.insert_row(row.id, &row.own);
             stored.set(row.id, Some(row));
         }
         Ok(Self {
             counter,
             rows: stored,
+            index,
         })
     }
 

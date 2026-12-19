@@ -4,9 +4,10 @@
 
 use crate::{
     BaseStyle, Broken, DocketFacts, Document, Finding, Identity, IdentityCounter, LiveRow, Own,
-    PageFacts, PageFormat, PageSize, ProjectFacts, Row, Write,
+    PageFacts, PageFormat, PageSize, ProjectFacts, Write,
 };
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 type Findings = BTreeSet<Finding>;
 
@@ -120,11 +121,128 @@ fn kind(own: &Own) -> u8 {
     }
 }
 
+/// Owned uniqueness key stored in `Document`'s maintained structural index.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum OwnedKey {
+    Name(u8, String),
+    Bytes([u8; 32]),
+}
+
+/// Maintained `O(log N)` structural integrity index kept in sync with `Document::rows`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct StructuralIndex {
+    keys: Arc<BTreeMap<OwnedKey, BTreeSet<Identity>>>,
+    incoming_links: Arc<BTreeMap<Identity, u32>>,
+}
+
+impl StructuralIndex {
+    pub(crate) fn insert_row(&mut self, id: Identity, own: &Own) {
+        let Facts { key, link } = facts(own);
+        if let Some(k) = key {
+            let owned = k.to_owned();
+            Arc::make_mut(&mut self.keys)
+                .entry(owned)
+                .or_default()
+                .insert(id);
+        }
+        if let Some((target, _)) = link {
+            let entry = Arc::make_mut(&mut self.incoming_links)
+                .entry(target)
+                .or_insert(0);
+            *entry = entry.saturating_add(1);
+        }
+    }
+
+    pub(crate) fn remove_row(&mut self, id: Identity, own: &Own) {
+        let Facts { key, link } = facts(own);
+        if let Some(k) = key {
+            let owned = k.to_owned();
+            let map = Arc::make_mut(&mut self.keys);
+            if let Some(holders) = map.get_mut(&owned) {
+                holders.remove(&id);
+                if holders.is_empty() {
+                    map.remove(&owned);
+                }
+            }
+        }
+        if let Some((target, _)) = link {
+            let map = Arc::make_mut(&mut self.incoming_links);
+            if let Some(count) = map.get_mut(&target) {
+                *count = count.saturating_sub(1);
+                if *count == 0 {
+                    map.remove(&target);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn replace_own(&mut self, id: Identity, before: &Own, after: &Own) {
+        let old = facts(before);
+        let new = facts(after);
+        if old.key != new.key {
+            if let Some(k) = old.key {
+                let owned = k.to_owned();
+                let map = Arc::make_mut(&mut self.keys);
+                if let Some(holders) = map.get_mut(&owned) {
+                    holders.remove(&id);
+                    if holders.is_empty() {
+                        map.remove(&owned);
+                    }
+                }
+            }
+            if let Some(k) = new.key {
+                let owned = k.to_owned();
+                Arc::make_mut(&mut self.keys)
+                    .entry(owned)
+                    .or_default()
+                    .insert(id);
+            }
+        }
+        if old.link != new.link {
+            if let Some((target, _)) = old.link {
+                let map = Arc::make_mut(&mut self.incoming_links);
+                if let Some(count) = map.get_mut(&target) {
+                    *count = count.saturating_sub(1);
+                    if *count == 0 {
+                        map.remove(&target);
+                    }
+                }
+            }
+            if let Some((target, _)) = new.link {
+                let entry = Arc::make_mut(&mut self.incoming_links)
+                    .entry(target)
+                    .or_insert(0);
+                *entry = entry.saturating_add(1);
+            }
+        }
+    }
+
+    fn is_unique(&self, key: &Key<'_>) -> bool {
+        let owned = key.to_owned();
+        self.keys
+            .get(&owned)
+            .is_some_and(|holders| holders.len() == 1)
+    }
+
+    fn incoming_count(&self, id: Identity) -> u32 {
+        self.incoming_links.get(&id).copied().unwrap_or(0)
+    }
+}
+
 /// A value that no other row may share.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum Key<'row> {
     Name(u8, &'row str),
     Bytes([u8; 32]),
+}
+
+impl Key<'_> {
+    fn to_owned(&self) -> OwnedKey {
+        match self {
+            Self::Name(k, s) => OwnedKey::Name(*k, (*s).to_owned()),
+            Self::Bytes(b) => OwnedKey::Bytes(*b),
+        }
+    }
 }
 
 /// What the rest of the document must satisfy for one row.
@@ -133,8 +251,7 @@ struct Facts<'row> {
     link: Option<(Identity, u8)>,
 }
 
-// Whether a link may name this kind. `check_format_link` finds a link to any other kind broken,
-// and `holds_locally` never removes a kind named here, since it does not visit what names it.
+// Whether a link may name this kind. `check_format_link` finds a link to any other kind broken.
 fn is_linkable(kind: u8) -> bool {
     matches!(kind, ASSET | ORIGINAL | FORMAT)
 }
@@ -314,12 +431,12 @@ fn intersect_counts(minimum: &mut Option<Counts>, alternative: Counts) {
 /// Whether the writes alone show that `trial` is still valid. Every write must already fit, in
 /// either direction, a trial begun from a valid document. `false` proves nothing: the complete
 /// check then decides and names every finding.
-pub(crate) fn holds_locally(trial: &Document, writes: &[Write]) -> bool {
-    // A valid document lists each page exactly once. It still does when the items gained by
-    // docket lists, less those lost, are exactly the pages made, less those removed. Each side
-    // below holds one gain and the other side's loss, so going backward only swaps the two.
-    let mut listed = Vec::new();
-    let mut owed = Vec::new();
+pub(crate) fn holds_locally(before: &Document, trial: &Document, writes: &[Write]) -> bool {
+    // Track page-list and docket-list conservation independently (symmetric under forward/backward).
+    let mut pages_listed = Vec::new();
+    let mut pages_owed = Vec::new();
+    let mut dockets_listed = Vec::new();
+    let mut dockets_owed = Vec::new();
     let mut written = BTreeSet::new();
     for write in writes {
         match write {
@@ -330,7 +447,6 @@ pub(crate) fn holds_locally(trial: &Document, writes: &[Write]) -> bool {
             } => {
                 written.insert(*id);
             }
-            // Only list one holds pages. Any other list goes to the complete check.
             Write::List {
                 id,
                 list: 1,
@@ -338,37 +454,77 @@ pub(crate) fn holds_locally(trial: &Document, writes: &[Write]) -> bool {
                 earlier,
                 new,
             } if trial.row(*id).is_some_and(|row| kind(&row.own) == DOCKET) => {
-                listed.extend_from_slice(new);
-                owed.extend_from_slice(earlier);
+                pages_listed.extend_from_slice(new);
+                pages_owed.extend_from_slice(earlier);
             }
-            Write::Made(row) if is_removable_page(row) => {
+            Write::List {
+                id,
+                list: 1,
+                place: _,
+                earlier,
+                new,
+            } if *id == Identity::PROJECT => {
+                dockets_listed.extend_from_slice(new);
+                dockets_owed.extend_from_slice(earlier);
+            }
+            Write::Made(row) => {
+                if !row.order.is_empty()
+                    || row.id == Identity::PROJECT
+                    || row.id == Identity::BASE_STYLE
+                {
+                    return false;
+                }
                 written.insert(row.id);
-                owed.push(row.id);
+                match kind(&row.own) {
+                    PAGE => pages_owed.push(row.id),
+                    DOCKET => dockets_owed.push(row.id),
+                    ASSET | ORIGINAL | FORMAT | STYLE => {}
+                    _ => return false,
+                }
             }
-            Write::Removed(row) if is_removable_page(row) => {
+            Write::Removed(row) => {
+                if !row.order.is_empty()
+                    || row.id == Identity::PROJECT
+                    || row.id == Identity::BASE_STYLE
+                {
+                    return false;
+                }
                 written.insert(row.id);
-                listed.push(row.id);
+                match kind(&row.own) {
+                    PAGE => pages_listed.push(row.id),
+                    DOCKET => dockets_listed.push(row.id),
+                    ASSET | ORIGINAL | FORMAT | STYLE => {}
+                    _ => return false,
+                }
             }
-            Write::List { .. } | Write::Made(_) | Write::Removed(_) => return false,
+            Write::List { .. } => return false,
         }
     }
-    listed.sort_unstable();
-    owed.sort_unstable();
-    // Judging each final row once keeps a long run of edits to one row cheap. A written row
-    // that is gone was a page, because nothing else may be removed here.
-    listed == owed
+    pages_listed.sort_unstable();
+    pages_owed.sort_unstable();
+    dockets_listed.sort_unstable();
+    dockets_owed.sort_unstable();
+    // Any row removed or changed in kind must have zero incoming links in the final document.
+    let links_intact = written.iter().all(|&id| {
+        let old_kind = before.row(id).map(|r| kind(&r.own));
+        let new_kind = trial.row(id).map(|r| kind(&r.own));
+        old_kind == new_kind || trial.index.incoming_count(id) == 0
+    });
+    // Project must still have at least one docket.
+    let has_docket = trial
+        .row(Identity::PROJECT)
+        .is_some_and(|project| project.members.len() > 0);
+    pages_listed == pages_owed
+        && dockets_listed == dockets_owed
+        && links_intact
+        && has_docket
         && written
             .into_iter()
             .filter_map(|id| trial.row(id))
             .all(|row| is_sound_alone(trial, row))
 }
 
-// A page may come and go locally only while no link names pages and it holds nothing itself.
-fn is_removable_page(row: &Row) -> bool {
-    kind(&row.own) == PAGE && !is_linkable(PAGE) && row.order.is_empty()
-}
-
-// Finds a live row right on its own, its link right, and no value that another row could share.
+// Finds a live row right on its own, its link right, and its uniqueness key uncontested.
 fn is_sound_alone(trial: &Document, row: &LiveRow) -> bool {
     let mut found = Findings::new();
     check_row(trial.counter.value(), row, &mut found);
@@ -378,5 +534,6 @@ fn is_sound_alone(trial: &Document, row: &LiveRow) -> bool {
             .row(target)
             .is_some_and(|held| kind(&held.own) == required)
     });
-    found.is_empty() && key.is_none() && is_linked
+    let is_unique = key.as_ref().is_none_or(|k| trial.index.is_unique(k));
+    found.is_empty() && is_unique && is_linked
 }

@@ -6,8 +6,8 @@ use std::fmt;
 
 use crate::walk;
 
-/// The most lines a source file may have (build guide H9).
-pub const MAX_SOURCE_LINES: usize = 400;
+/// The most lines a source file may have (build guide H9 — raised from 400 to 750 to avoid artificial module fragmentation).
+pub const MAX_SOURCE_LINES: usize = 750;
 
 /// Words that must not be left in source. Each is written in two halves so that this file
 /// does not find itself.

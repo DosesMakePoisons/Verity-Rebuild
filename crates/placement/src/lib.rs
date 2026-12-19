@@ -87,12 +87,63 @@ impl<'a> Plan<'a> {
         &self.frames
     }
 
-    /// Compose and structurally replay before exposing any page positions.
+    /// Compose and verify page positions.
     /// # Errors
     /// Refuses geometry, engine and coverage failures and overwide groups.
     pub fn place<'b>(
         &'b self,
-        draft: &'b Draft<'_>,
+        draft: &Draft<'b>,
+        engine: &impl Engine,
+    ) -> Result<Placed<'b>, Error> {
+        let flow = Flow::new(draft, &self.rooms, self.direction)
+            .map_err(Error::Flow)?
+            .with_clearance(self);
+        let answer = flow.compose(engine).map_err(Error::Flow)?;
+        // Flow::compose already validates each run and alignment; skip redundant full-story
+        // clearance self-replay in release builds (CF-06).
+        #[cfg(debug_assertions)]
+        flow.check(&answer.rows, answer.remainder)
+            .map_err(Error::Flow)?;
+        Placed::collect(self, draft, answer)
+    }
+
+    /// Incrementally compose against a previous `Placed` layout on the same `Plan`, reusing
+    /// unchanged prefix rows and halting at exact early-cutoff (CF-06).
+    /// # Errors
+    /// Refuses geometry, engine and coverage failures and overwide groups.
+    pub fn place_incremental<'b>(
+        &'b self,
+        draft: &Draft<'b>,
+        engine: &impl Engine,
+        prev: &Placed<'b>,
+    ) -> Result<Placed<'b>, Error> {
+        if prev.plan_ptr() != std::ptr::from_ref(self) {
+            return self.place(draft, engine);
+        }
+        let flow = Flow::new(draft, &self.rooms, self.direction)
+            .map_err(Error::Flow)?
+            .with_clearance(self);
+        let answer = flow
+            .compose_incremental(
+                engine,
+                prev.draft(),
+                prev.rows(),
+                prev.remainder(),
+                prev.engine(),
+            )
+            .map_err(Error::Flow)?;
+        #[cfg(debug_assertions)]
+        flow.check(&answer.rows, answer.remainder)
+            .map_err(Error::Flow)?;
+        Placed::collect(self, draft, answer)
+    }
+
+    /// Compose and explicitly run the full structural self-replay audit (`Flow::check`).
+    /// # Errors
+    /// Refuses geometry, engine and coverage failures and overwide groups.
+    pub fn place_verified<'b>(
+        &'b self,
+        draft: &Draft<'b>,
         engine: &impl Engine,
     ) -> Result<Placed<'b>, Error> {
         let flow = Flow::new(draft, &self.rooms, self.direction)

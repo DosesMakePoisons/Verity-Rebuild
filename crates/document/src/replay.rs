@@ -99,7 +99,7 @@ impl Document {
             Direction::Backward => writes.iter().rev().try_for_each(put),
         }
         .map_err(ReplayError::Refused)?;
-        if holds_locally(&trial, writes) {
+        if holds_locally(self, &trial, writes) {
             return Ok(trial);
         }
         let findings = trial.findings();
@@ -198,6 +198,7 @@ impl Document {
             return Err(Refusal::DoesNotFit(row.id));
         }
         self.counter = self.counter.including(row.id);
+        self.index.insert_row(row.id, &row.own);
         self.rows.set(row.id, Some(LiveRow::from_row(row.clone())));
         Ok(())
     }
@@ -213,6 +214,7 @@ impl Document {
         if let Own::Original { asset, .. } = row.own {
             removed_originals.insert(row.id, asset);
         }
+        self.index.remove_row(row.id, &row.own);
         self.rows.set(row.id, None);
         Ok(())
     }
@@ -222,6 +224,7 @@ impl Document {
         if row.own != *before || !before.is_replacement_allowed(after) {
             return Err(Refusal::DoesNotFit(row.id));
         }
+        self.index.replace_own(id, before, after);
         row.own.clone_from(after);
         self.rows.set(id, Some(row));
         Ok(())

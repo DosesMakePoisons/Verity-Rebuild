@@ -85,7 +85,7 @@ pub enum NotYetBuilt {
 }
 /// Owned evidence from a checked opening.
 /// Used by: `append::ordinary_snapshot_bytes`, `RecordError::checked`.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct CheckedState {
     /// Verified project identifier.
     /// Used by: `append::ordinary_snapshot_bytes`.
