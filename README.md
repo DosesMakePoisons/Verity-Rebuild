@@ -14,17 +14,21 @@ Read these, in this order:
 Use the [desktop workspace](desktop/README.md) in this checkout. Its lockfile keeps
 the UI and existing typesetter separate from the core. See [D11 editing and limits](docs/plans/D11_NATIVE_DOCKET_2026-12-18.md).
 
-Run `./desktop/Recheck.ps1` for desktop Clippy, tests, release build and a two-process
-save and reopen comparison. The root gates check the shared code, file hygiene,
-dependency boundaries and maps. Run both checks when changing the Windows application.
+The Full gate lints the desktop workspace and the Deep gate also runs its tests, both
+in the release profile. No gate checks the desktop workspace's layout or its outside
+code, or plants faults in it. Run `./desktop/Recheck.ps1` as well when changing the
+Windows application: it runs the tests in the debug profile, where overflow checks and
+debug assertions are on, and adds the release build and a two-process save and reopen
+comparison.
 
 ## The gate
 
     cargo xtask maps          rebuild the maps after any change
     cargo xtask gate quick    layout, lints, spelling, hygiene, the parts table, the maps
-    cargo xtask gate full     quick, the tests, and the checks on outside code; needed for a commit
-    cargo xtask gate deep     full, known flaws (needs the network), fault planting in the code
-                              changed since main,
+    cargo xtask gate full     quick, the tests, the checks on outside code, and the desktop
+                              lints; needed for a commit
+    cargo xtask gate deep     full, known flaws (needs the network), the desktop tests, fault
+                              planting in the code changed since main,
                               and the long proofs as each is built; needed for a merge
 
 To plant faults in the whole repository by hand, run

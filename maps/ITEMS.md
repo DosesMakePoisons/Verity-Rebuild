@@ -1859,11 +1859,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn word`
 - `pub struct GateLock`
 - `pub fn take`
+- `pub struct Planned`
+- `pub fn run`
 - `pub fn run_gate`
 - `pub fn check_tree`
 - `pub fn step_failures`
+- `pub fn require_tests`
 - `pub fn is_over_budget`
 - `pub fn write_maps`
+- `pub fn commands`
 
 ## xtask/src/hook.rs
 
@@ -1940,6 +1944,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub struct StepResult`
 - `pub fn run`
+- `pub fn run_in`
 
 ## xtask/src/walk.rs
 

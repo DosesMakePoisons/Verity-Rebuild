@@ -10,6 +10,8 @@ use xtask::parts::{self, Manifest, Violation};
 
 #[path = "cases/budget_cases.rs"]
 mod budget_cases;
+#[path = "cases/desktop_cases.rs"]
+mod desktop_cases;
 #[path = "cases/exemption_cases.rs"]
 mod exemption_cases;
 #[path = "cases/faults_cases.rs"]

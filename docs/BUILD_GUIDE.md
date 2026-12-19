@@ -451,7 +451,9 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
   It consumes Numbers, Document, Record, Door, Studio, Window and the outside package.
   Only this host uses its existing pinned UI, file and rendering dependencies.
   See [the manifest](../desktop/Cargo.toml) and [parts check](../xtask/src/parts.rs).
-  Run its Clippy, tests and reopen check separately with `desktop/Recheck.ps1`.
+  The Full gate runs its Clippy and the Deep gate also runs its tests. **(ruled
+  2026-12-19)** Its release build and reopen check still run separately with
+  `desktop/Recheck.ps1`.
 - Any part may also use the plain types of Numbers and Document.
 - Placement work asks its question through the text seam and never names an engine. The
   program hands the door one engine when it starts: the real one or the stand-in.
@@ -854,7 +856,8 @@ is confined instead: Typst to the text engine, the runtime to the script host.
 - **B1. One gate program in one language.** **(proposed)**
 - **B2. Three gates.** *Quick* checks the changed crate and what uses it. *Full* checks
   everything and is needed for a commit. *Deep* adds X6, X10, X11, X13, X14, X15 and F8, each
-  from the step that builds it, and is needed for a merge. **(proposed)**
+  from the step that builds it, and is needed for a merge. **(proposed)** Full also lints
+  the Windows host in `desktop/`, and Deep also runs its tests. **(ruled 2026-12-19)**
 - **B3. Each gate has a time budget.** It is first set by timing the gate at step 0 on the
   new machine, and is raised only by ruling as parts are added. Going over it fails. No
   timing from the old machine is trusted. The first budgets, in `gate-budget.txt`, are 30

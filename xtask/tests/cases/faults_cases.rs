@@ -111,9 +111,19 @@ fn fault_scope_cases() {
             "target",
             "--test-tool",
             "nextest",
+            "--gitignore",
+            "true",
             "--in-diff",
             "target/gate-diff.txt",
         ],
+    );
+    expect(
+        &mut failures,
+        "B3 Deep budget: --gitignore is followed by true, so folders git ignores are not copied",
+        &FAULT_PLANTING_ARGS
+            .windows(2)
+            .any(|pair| pair == ["--gitignore", "true"]),
+        &true,
     );
     expect(
         &mut failures,

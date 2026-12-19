@@ -33,7 +33,8 @@ pub const DIFF_FILE: &str = "target/gate-diff.txt";
 
 /// The arguments given to `cargo` to plant faults in every crate of the workspace, but only
 /// in the lines the diff in `DIFF_FILE` touches. `cargo-mutants` writes its results under
-/// `target` and runs the tests with `cargo-nextest`.
+/// `target` and runs the tests with `cargo-nextest`. Build folders named in `.gitignore`, the
+/// Windows host's `desktop/target` included, are not copied into each scratch tree.
 ///
 /// Used by: `plant_faults`; public so the test cases can check the step's scope without
 /// running `cargo-mutants`.
@@ -46,6 +47,8 @@ pub const FAULT_PLANTING_ARGS: &[&str] = &[
     "target",
     "--test-tool",
     "nextest",
+    "--gitignore",
+    "true",
     "--in-diff",
     DIFF_FILE,
 ];
@@ -133,7 +136,7 @@ pub fn write_change_diff(root: &Path) -> Result<PathBuf, String> {
 /// line says that nothing changed since `main` and so no faults are planted; `cargo-mutants`
 /// still runs, finds the diff empty and passes.
 ///
-/// Like every step, `cargo-mutants` runs in the current folder and reads `DIFF_FILE` from
+/// `cargo-mutants` runs in the gate program's own working folder and reads `DIFF_FILE` from
 /// there. The gate program is started in the repository's top folder, which is `root`.
 ///
 /// Used by: `gate::run_gate`; public so the test cases can check a failing diff without

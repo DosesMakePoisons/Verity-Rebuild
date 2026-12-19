@@ -22,7 +22,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | .config/nextest.toml | 13 |
 | CLAUDE.md | 5 |
 | Cargo.toml | 43 |
-| README.md | 48 |
+| README.md | 52 |
 | _typos.toml | 43 |
 | clippy.toml | 8 |
 | crates/cli/Cargo.toml | 15 |
@@ -672,7 +672,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/window.rs | 161 |
 | desktop/src/window_tests.rs | 189 |
 | docs/AGENT_ROSTER.md | 208 |
-| docs/BUILD_GUIDE.md | 969 |
+| docs/BUILD_GUIDE.md | 972 |
 | docs/CAPTION_EXCHANGE.md | 72 |
 | docs/CODE_STANDARD.md | 261 |
 | docs/H9_REVIEWS.md | 19 |
@@ -911,8 +911,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/budget.rs | 61 |
 | xtask/src/error.rs | 36 |
 | xtask/src/exemptions.rs | 66 |
-| xtask/src/faults.rs | 164 |
-| xtask/src/gate.rs | 396 |
+| xtask/src/faults.rs | 167 |
+| xtask/src/gate.rs | 484 |
 | xtask/src/hook.rs | 298 |
 | xtask/src/hygiene/code.rs | 106 |
 | xtask/src/hygiene.rs | 179 |
@@ -923,11 +923,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/parts.rs | 270 |
 | xtask/src/proofs.rs | 116 |
 | xtask/src/report.rs | 25 |
-| xtask/src/steps.rs | 73 |
+| xtask/src/steps.rs | 93 |
 | xtask/src/walk.rs | 77 |
 | xtask/tests/cases/budget_cases.rs | 236 |
+| xtask/tests/cases/desktop_cases.rs | 476 |
 | xtask/tests/cases/exemption_cases.rs | 100 |
-| xtask/tests/cases/faults_cases.rs | 302 |
+| xtask/tests/cases/faults_cases.rs | 312 |
 | xtask/tests/cases/fixture.rs | 99 |
 | xtask/tests/cases/gate_cases.rs | 405 |
 | xtask/tests/cases/hook_cases.rs | 331 |
@@ -940,4 +941,4 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/tests/cases/shortcut_review_cases.rs | 137 |
 | xtask/tests/cases/test_use_cases.rs | 100 |
 | xtask/tests/cases/tree_cases.rs | 275 |
-| xtask/tests/cases.rs | 401 |
+| xtask/tests/cases.rs | 403 |

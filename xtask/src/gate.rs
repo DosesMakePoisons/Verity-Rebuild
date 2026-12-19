@@ -1,11 +1,12 @@
 //! The gate: the checks a change must pass (build guide, section 21).
 //!
 //! Quick checks layout, lints, spelling, hygiene, the parts table and the maps. Full adds the
-//! default and all-feature test runs and checks on outside code. Deep checks for known
-//! flaws over the network, runs the X10 and X11 cases in `proofs.rs` and plants faults
-//! in code changed since `main` (`faults.rs`).
+//! default and all-feature test runs and checks on outside code, and lints the Windows host
+//! in `desktop/`. Deep also runs the host's tests, checks for known flaws over the network,
+//! runs the X10 and X11 cases in `proofs.rs` and plants faults in code changed since `main`
+//! (`faults.rs`).
 //!
-//! Used by: `main.rs`, `budget.rs` (for `Level`).
+//! Used by: `main.rs`, `budget.rs` (for `Level`), and the gate cases.
 
 use std::fs;
 use std::path::Path;
@@ -83,19 +84,45 @@ impl Drop for GateLock {
 }
 
 /// One command the gate runs.
-struct Planned {
-    name: &'static str,
-    program: &'static str,
-    args: &'static [&'static str],
+///
+/// Used by: `commands`, `run_gate`, and the gate cases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Planned {
+    /// The step's name, as reported.
+    pub name: &'static str,
+    /// Folder under the repository root the command runs in; "" is the root itself.
+    pub folder: &'static str,
+    /// The program run.
+    pub program: &'static str,
+    /// Its arguments.
+    pub args: &'static [&'static str],
+    /// Whether the step fails unless it reports at least one passing test.
+    pub needs_tests: bool,
+}
+
+impl Planned {
+    /// Runs the step in `root.join(self.folder)`; when `needs_tests`, applies `require_tests`.
+    ///
+    /// Used by: `run_gate`, and the desktop cases.
+    pub fn run(&self, root: &Path) -> StepResult {
+        let mut step = steps::run_in(&root.join(self.folder), self.name, self.program, self.args);
+        if self.needs_tests {
+            require_tests(&mut step);
+        }
+        step
+    }
 }
 
 const LAYOUT: Planned = Planned {
     name: "layout",
+    folder: "",
     program: "cargo",
     args: &["fmt", "--all", "--check"],
+    needs_tests: false,
 };
 const LINTS: Planned = Planned {
     name: "lints",
+    folder: "",
     program: "cargo",
     args: &[
         "clippy",
@@ -105,39 +132,76 @@ const LINTS: Planned = Planned {
         "-D",
         "warnings",
     ],
+    needs_tests: false,
 };
 const SPELLING: Planned = Planned {
     name: "spelling",
+    folder: "",
     program: "typos",
     args: &[],
+    needs_tests: false,
 };
 const TESTS: Planned = Planned {
     name: "tests",
+    folder: "",
     program: "cargo",
     args: &["nextest", "run", "--workspace"],
+    needs_tests: false,
 };
 /// The same tests again with every feature on. Record's crash and rollback cases are built
 /// only with its fault points, so the plain run leaves them out; the plain run stays
 /// because it tests the build that ships.
 const FAULT_POINT_TESTS: Planned = Planned {
     name: "tests with fault points",
+    folder: "",
     program: "cargo",
     args: &["nextest", "run", "--workspace", "--all-features"],
+    needs_tests: false,
 };
 const UNUSED_OUTSIDE_CODE: Planned = Planned {
     name: "unused outside code",
+    folder: "",
     program: "cargo-machete",
     args: &[],
+    needs_tests: false,
 };
 const OUTSIDE_CODE: Planned = Planned {
     name: "outside code",
+    folder: "",
     program: "cargo",
     args: &["deny", "check", "licenses", "bans", "sources"],
+    needs_tests: false,
 };
 const KNOWN_FLAWS: Planned = Planned {
     name: "known flaws",
+    folder: "",
     program: "cargo",
     args: &["deny", "check", "advisories"],
+    needs_tests: false,
+};
+/// The Windows host is its own Cargo workspace, so the workspace steps above miss it.
+const DESKTOP_LINTS: Planned = Planned {
+    name: "desktop lints",
+    folder: "desktop",
+    program: "cargo",
+    args: &[
+        "clippy",
+        "--locked",
+        "--offline",
+        "--release",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings",
+    ],
+    needs_tests: false,
+};
+const DESKTOP_TESTS: Planned = Planned {
+    name: "desktop tests",
+    folder: "desktop",
+    program: "cargo",
+    args: &["test", "--locked", "--offline", "--release"],
+    needs_tests: true,
 };
 
 /// What the gate read from the repository.
@@ -171,7 +235,7 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
     });
     let mut results = Vec::new();
     for planned in commands(level) {
-        let step = steps::run(planned.name, planned.program, planned.args);
+        let step = planned.run(root);
         say_step(&step);
         results.push(step);
     }
@@ -240,6 +304,25 @@ pub fn step_failures(steps: &[StepResult]) -> Vec<String> {
         .collect()
 }
 
+/// Cargo can succeed with zero tests. Fails `step` unless its output has a line
+/// `test result: ok. N passed; ...` with N above zero; Cargo prints one such line per test
+/// program, and one is enough. A step that already failed stays failed. When no such line
+/// is found, appends "No passing test was reported." on a new line of `step.output`.
+///
+/// Used by: `Planned::run`, and the desktop cases.
+pub fn require_tests(step: &mut StepResult) {
+    let reported = step.output.lines().any(|line| {
+        line.strip_prefix("test result: ok. ")
+            .and_then(|rest| rest.split_once(" passed;"))
+            .and_then(|(count, _)| count.parse::<u64>().ok())
+            .is_some_and(|count| count > 0)
+    });
+    if !reported {
+        step.passed = false;
+        step.output.push_str("\nNo passing test was reported.");
+    }
+}
+
 /// Whether a gate that took `seconds` broke its budget of `limit` seconds (build guide B3).
 /// Taking exactly the budget is within it.
 ///
@@ -264,6 +347,39 @@ pub fn write_maps(root: &Path) -> Result<(), GateError> {
     Ok(())
 }
 
+/// The plain commands each level runs, in order. Deep's last step, fault planting, needs the
+/// change's diff written first, so `run_gate` runs it after these through
+/// `faults::plant_faults`.
+///
+/// Used by: `run_gate`, and the gate cases.
+pub fn commands(level: Level) -> Vec<Planned> {
+    match level {
+        Level::Quick => vec![LAYOUT, LINTS, SPELLING],
+        Level::Full => vec![
+            LAYOUT,
+            LINTS,
+            SPELLING,
+            TESTS,
+            FAULT_POINT_TESTS,
+            UNUSED_OUTSIDE_CODE,
+            OUTSIDE_CODE,
+            DESKTOP_LINTS,
+        ],
+        Level::Deep => vec![
+            LAYOUT,
+            LINTS,
+            SPELLING,
+            TESTS,
+            FAULT_POINT_TESTS,
+            UNUSED_OUTSIDE_CODE,
+            OUTSIDE_CODE,
+            KNOWN_FLAWS,
+            DESKTOP_LINTS,
+            DESKTOP_TESTS,
+        ],
+    }
+}
+
 fn verdict(passed: bool) -> &'static str {
     if passed { "passed" } else { "FAILED" }
 }
@@ -278,34 +394,6 @@ fn say_step(step: &StepResult) {
     ));
     if !step.passed {
         report::say(&step.output);
-    }
-}
-
-/// The plain commands each level runs, in order. Deep's last step, fault planting, needs the
-/// change's diff written first, so `run_gate` runs it after these through
-/// `faults::plant_faults`.
-fn commands(level: Level) -> Vec<Planned> {
-    match level {
-        Level::Quick => vec![LAYOUT, LINTS, SPELLING],
-        Level::Full => vec![
-            LAYOUT,
-            LINTS,
-            SPELLING,
-            TESTS,
-            FAULT_POINT_TESTS,
-            UNUSED_OUTSIDE_CODE,
-            OUTSIDE_CODE,
-        ],
-        Level::Deep => vec![
-            LAYOUT,
-            LINTS,
-            SPELLING,
-            TESTS,
-            FAULT_POINT_TESTS,
-            UNUSED_OUTSIDE_CODE,
-            OUTSIDE_CODE,
-            KNOWN_FLAWS,
-        ],
     }
 }
 
