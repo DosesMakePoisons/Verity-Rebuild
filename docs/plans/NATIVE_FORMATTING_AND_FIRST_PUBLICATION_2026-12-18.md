@@ -74,6 +74,8 @@ Extend the Studio reader and Numbers. Keep explicit source units, exact length, 
 
 **Steps 2–4 · Studio D** · Tasks 001, 002, 006, 010, 021, 066, 158, 159
 
+Start the [shared publishing actions](DOCKET_PAGE_DESIGN_2026-12-18.md#one-operation-for-each-publishing-action) as vocabulary and example trials alongside C8. Use the same operation for a button, gesture, Docket edit and eventual reviewed script. Distinguish persistent properties, one-time commands and layout questions. First compare proportional resize, compression and three crop choices with a second placement following at a locked gap. Test individual field locks, placement in thirds and conflicting anchors before enabling edits. Keep the live page and history work in its existing sequence.
+
 Give Document stable source IDs and separate uses for placements, ranges, terms, rows and samples. Reuse the same target lookup, style scope, preview and locks from the canvas and Docket. Start with one style and one selection. Add chapter and whole-publication scopes when their targets can be resolved.
 
 **First comparison**  Rename and reorder repeated labels. Two crops share one asset. Preview matching captions, inherited settings and protected exceptions. Replacing a block respects a lock. A frozen width detaches, a locked link follows. A deleted target stays unresolved. One accepted change survives Undo, reopen and Redo.
@@ -113,6 +115,8 @@ Use the text seam, font and real-engine trials for glyph runs, available width, 
 ### Placement and story flow
 
 **Steps 8–11** · Tasks 007, 008, 017, 042, 048, 050–054, 056–059, 061, 063, 095, 157
+
+Use the [caption fit trial](DOCKET_PAGE_DESIGN_2026-12-18.md#caption-fit-in-both-directions) to compare automatic height, reserved lines and a maximum line count. Measure a two-to-three-line change and offer explicit repairs. Exercise [overlap, stack order and wrapping](DOCKET_PAGE_DESIGN_2026-12-18.md#thirds-spacing-and-overlap) separately. Check the same preview, single history step and reopened result through each editing route.
 
 Connect one rectangular image and its caption to both allocation and final placement. Keep one story with views of the exact current frame ranges. Build shared available-space and intrinsic measurements for margins, columns, fitting and panels. Add multiple obstacles, rotation, drop caps, contours and multiple clear intervals in that order.
 

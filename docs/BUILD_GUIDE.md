@@ -489,6 +489,10 @@ C8b–e before C9 destinations. Before the four-page
 editing alpha, close the concurrent Save As and scaled CAD export checks
 in [the pre-alpha build order](plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md#before-the-four-page-editing-alpha).
 
+**Proposal for review.** [Private documents and personal software](plans/PRIVATE_DOCUMENTS_AND_PERSONAL_SOFTWARE_2026-12-18.md#proposed-build-order)
+maps privacy checks to D13, live references, the first script, external services and
+private saves. The existing build order and release requirements remain in force.
+
 Two proofs are built as early as their pieces exist, because they test the whole idea: the
 package return trip (X14) and the acceptance document (X13). A part is begun at its own
 step and extended by any later step that names something it holds. **(proposed)**
