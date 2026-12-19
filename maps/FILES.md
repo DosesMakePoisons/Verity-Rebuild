@@ -917,7 +917,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/budget.rs | 61 |
 | xtask/src/error.rs | 36 |
 | xtask/src/exemptions.rs | 66 |
-| xtask/src/faults.rs | 171 |
+| xtask/src/faults.rs | 175 |
 | xtask/src/gate.rs | 541 |
 | xtask/src/hook.rs | 320 |
 | xtask/src/hygiene/code.rs | 106 |
@@ -934,7 +934,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/tests/cases/budget_cases.rs | 236 |
 | xtask/tests/cases/desktop_cases.rs | 476 |
 | xtask/tests/cases/exemption_cases.rs | 100 |
-| xtask/tests/cases/faults_cases.rs | 371 |
+| xtask/tests/cases/faults_cases.rs | 386 |
 | xtask/tests/cases/fixture.rs | 99 |
 | xtask/tests/cases/gate_cases.rs | 406 |
 | xtask/tests/cases/guard_cases.rs | 383 |

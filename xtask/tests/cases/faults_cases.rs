@@ -114,25 +114,11 @@ fn fault_scope_cases() {
             "nextest",
             "--gitignore",
             "true",
+            "--cap-lints",
+            "true",
             "--in-diff",
             "target/gate-diff.txt",
         ],
-    );
-    expect(
-        &mut failures,
-        "B3 Deep budget: --gitignore is followed by true, so folders git ignores are not copied",
-        &FAULT_PLANTING_ARGS
-            .windows(2)
-            .any(|pair| pair == ["--gitignore", "true"]),
-        &true,
-    );
-    expect(
-        &mut failures,
-        "B3 ruled 2026-12-04: --in-diff is followed by the diff file the step writes",
-        &FAULT_PLANTING_ARGS
-            .windows(2)
-            .any(|pair| pair == ["--in-diff", DIFF_FILE]),
-        &true,
     );
     expect(
         &mut failures,
@@ -152,6 +138,35 @@ fn fault_scope_cases() {
         &faults::step_name(),
         &"fault planting (code changed since main)".to_owned(),
     );
+    finish(&failures);
+}
+
+#[test]
+fn flag_followed_by_value_cases() {
+    let mut failures = Vec::new();
+    let cases = [
+        (
+            "B3 Deep budget: --gitignore is followed by true, so folders git ignores are not copied",
+            "--gitignore",
+            "true",
+        ),
+        (
+            "X6 a planted fault must be built to be caught: --cap-lints is followed by true",
+            "--cap-lints",
+            "true",
+        ),
+        (
+            "B3 ruled 2026-12-04: --in-diff is followed by the diff file the step writes",
+            "--in-diff",
+            DIFF_FILE,
+        ),
+    ];
+    for (case, flag, value) in cases {
+        let held = FAULT_PLANTING_ARGS
+            .windows(2)
+            .any(|pair| pair == [flag, value]);
+        expect(&mut failures, case, &held, &true);
+    }
     finish(&failures);
 }
 

@@ -34,7 +34,9 @@ pub const DIFF_FILE: &str = "target/gate-diff.txt";
 /// The arguments given to `cargo` to plant faults in every crate of the workspace, but only
 /// in the lines the diff in `DIFF_FILE` touches. `cargo-mutants` writes its results under
 /// `target` and runs the tests with `cargo-nextest`. Build folders named in `.gitignore`, the
-/// Windows host's `desktop/target` included, are not copied into each scratch tree.
+/// Windows host's `desktop/target` included, are not copied into each scratch tree. Lints are
+/// turned off for the planted builds, so a fault that leaves a parameter or import unused is
+/// still built and tested rather than set aside.
 ///
 /// Used by: `plant_faults`; public so the test cases can check the step's scope without
 /// running `cargo-mutants`.
@@ -48,6 +50,8 @@ pub const FAULT_PLANTING_ARGS: &[&str] = &[
     "--test-tool",
     "nextest",
     "--gitignore",
+    "true",
+    "--cap-lints",
     "true",
     "--in-diff",
     DIFF_FILE,
