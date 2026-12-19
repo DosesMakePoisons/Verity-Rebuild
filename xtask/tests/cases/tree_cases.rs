@@ -1,11 +1,13 @@
 //! Named cases for reading the repository on disk and for the gate program's own commands:
-//! which files the gate reads, whether a crate takes the shared lints, and what the
-//! program's `maps` and `hook` commands do (build guide A2, B7, H9, M2; code standard s2).
+//! which files the gate reads, that it skips another checkout nested inside the repository,
+//! whether a crate takes the shared lints, and what the program's `maps` and `hook` commands
+//! do (build guide A2, B7, B8, H9, M2; code standard s2).
 
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use xtask::gate;
 use xtask::manifest::read_manifest;
 use xtask::walk;
 
@@ -40,6 +42,151 @@ fn text_file_cases() {
         "H13 the gate reads every text file in every folder, sorted, but never target or .git",
         &walk::text_files(fixture.root()),
         &Ok(want),
+    );
+    fixture.remove(&mut failures);
+    finish(&failures);
+}
+
+/// The files of one throwaway repository that has other checkouts inside it, each with the
+/// case it proves and whether the gate's walk lists it. A nested checkout is not part of the
+/// repository under test: its files belong to another worktree or another repository.
+const NESTED_FILES: [(&str, &str, bool); 11] = [
+    (
+        "M2 B8 the root is walked although it holds .git: its manifest is listed",
+        "Cargo.toml",
+        true,
+    ),
+    ("M2 B8 the root's own source is listed", "src/lib.rs", true),
+    (
+        "M2 B8 the root's own documents are listed",
+        "docs/a.md",
+        true,
+    ),
+    (
+        "M2 B8 nothing inside the root's own .git folder is listed",
+        ".git/notes.md",
+        false,
+    ),
+    (
+        "M2 B8 a folder holding a .git folder is a nested checkout: its manifest is skipped",
+        "inner/Cargo.toml",
+        false,
+    ),
+    (
+        "M2 B8 a folder holding a .git folder is a nested checkout: its source is skipped",
+        "inner/src/lib.rs",
+        false,
+    ),
+    (
+        "M2 B8 a .git file, as a git worktree has, marks a nested checkout: manifest skipped",
+        ".claude/worktrees/w1/Cargo.toml",
+        false,
+    ),
+    (
+        "M2 B8 a .git file, as a git worktree has, marks a nested checkout: documents skipped",
+        ".claude/worktrees/w1/docs/b.md",
+        false,
+    ),
+    (
+        "M2 B8 a folder with no .git entry is walked, even beside a worktree",
+        ".claude/notes/c.md",
+        true,
+    ),
+    (
+        "M2 B8 a checkout three folders down is a nested checkout too and is skipped",
+        "a/b/c/x.md",
+        false,
+    ),
+    (
+        "M2 B8 the folder above a deep nested checkout is still walked",
+        "a/b/y.md",
+        true,
+    ),
+];
+
+#[test]
+fn nested_checkout_cases() {
+    let mut failures = Vec::new();
+    let fixture = Fixture::new(&mut failures, "nested-checkouts");
+    for (_, relative, _) in NESTED_FILES {
+        fixture.write(&mut failures, relative, "text\n");
+    }
+    fixture.folder(&mut failures, "inner/.git");
+    fixture.folder(&mut failures, "a/b/c/.git");
+    fixture.write(
+        &mut failures,
+        ".claude/worktrees/w1/.git",
+        "gitdir: ../../../.git/worktrees/w1\n",
+    );
+    let walked = walk::text_files(fixture.root());
+    let listed: &[PathBuf] = match &walked {
+        Ok(paths) => paths,
+        Err(error) => {
+            failures.push(format!("text_files could not walk the fixture: {error:?}"));
+            &[]
+        }
+    };
+    for (case, relative, want) in NESTED_FILES {
+        let got = listed.contains(&fixture.at(relative));
+        expect(&mut failures, &format!("{case} ({relative})"), &got, &want);
+    }
+    let mut want: Vec<PathBuf> = NESTED_FILES
+        .iter()
+        .filter(|(_, _, is_listed)| *is_listed)
+        .map(|(_, relative, _)| fixture.at(relative))
+        .collect();
+    want.sort();
+    expect(
+        &mut failures,
+        "M2 B8 a nested checkout is not part of the repository under test: none of it is listed",
+        &walked,
+        &Ok(want),
+    );
+    fixture.remove(&mut failures);
+    finish(&failures);
+}
+
+/// The failure lines of the gate's tree check on `root`, or none when it cannot read it.
+fn tree_lines(failures: &mut Vec<String>, root: &Path) -> Vec<String> {
+    gate::check_tree(root).unwrap_or_else(|error| {
+        failures.push(format!("check_tree could not read the fixture: {error:?}"));
+        Vec::new()
+    })
+}
+
+#[test]
+fn nested_checkout_tree_cases() {
+    let mut failures = Vec::new();
+    let fixture = Fixture::repository(&mut failures, "nested-checkout-tree");
+    if let Err(error) = gate::write_maps(fixture.root()) {
+        failures.push(format!("write_maps failed on the fixture: {error:?}"));
+    }
+    let alone = tree_lines(&mut failures, fixture.root());
+    let nested = [
+        (
+            ".claude/worktrees/w1/.git",
+            "gitdir: ../../../.git/worktrees/w1\n",
+        ),
+        (
+            ".claude/worktrees/w1/Cargo.toml",
+            "[workspace]\nresolver = \"3\"\nmembers = [\"crates/numbers\"]\n",
+        ),
+        (
+            ".claude/worktrees/w1/crates/numbers/Cargo.toml",
+            "[package]\nname = \"verity-numbers\"\n",
+        ),
+    ];
+    for (relative, text) in nested {
+        fixture.write(&mut failures, relative, text);
+    }
+    // Equal lines mean the second workspace manifest, which names no package, and its crate,
+    // which takes no shared lints, added no lint, parts-table or stale-map failure.
+    let beside = tree_lines(&mut failures, fixture.root());
+    expect(
+        &mut failures,
+        "M2 B8 a nested checkout is not part of the repository under test: no new tree failure",
+        &beside,
+        &alone,
     );
     fixture.remove(&mut failures);
     finish(&failures);
