@@ -480,8 +480,12 @@ existing artwork history and magazine journal. When the Docket is visible, tint
 the active block and show the changing variable in gray during creation and editing.
 [D12](plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md) pairs C7f in the native editor
 with the first in-memory series for tables, graphs and reading output.
-[Share the chart scale before D12 review](plans/NATIVE_FORMATTING_AND_FIRST_PUBLICATION_2026-12-18.md#before-finishing-d12).
-Continue with C8a, finish C8, then settle C9 destinations. Before the four-page
+Its [shared chart scale](plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md#shared-graph-scale)
+serves both page and reading output.
+[D13](plans/D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md) pairs C8 with shared
+physical measurements. Start with read-only surplus decisions and exact Docket
+lengths. Make frame detachment reversible before removing any pages. Finish
+C8b–e before C9 destinations. Before the four-page
 editing alpha, close the concurrent Save As and scaled CAD export checks
 in [the pre-alpha build order](plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md#before-the-four-page-editing-alpha).
 

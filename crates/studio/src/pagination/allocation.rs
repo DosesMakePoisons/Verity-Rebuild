@@ -2,6 +2,7 @@
 mod linked;
 use super::{Error, Fragment, Limits};
 pub use linked::{Fit, LinkedRun, linked_flow};
+pub(super) use linked::{coverage, source as linked_source};
 use std::collections::BTreeSet;
 use verity_document::{
     Change, Contraction, DocketPagination, Document, Identity, Outcome, Overflow, Own, PageFacts,

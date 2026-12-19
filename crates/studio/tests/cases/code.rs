@@ -1,4 +1,6 @@
 //! Docket source acceptance on the six-part publication and exact grid limits.
+#[path = "code/physical.rs"]
+mod physical;
 use super::story;
 use std::collections::BTreeSet;
 use verity_document::fixtures::{book, done, length, start};

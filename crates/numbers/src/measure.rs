@@ -5,23 +5,23 @@
 //! bottom of 1. A child step is 1/1,000 of a unit, so each child measure is 1,000 times the
 //! unit's.
 //!
-//! Used by: none yet.
+//! Used by: the Studio physical length reader and display conversions.
 
 use crate::ratio::Ratio;
 
 /// Units to the point, which is 1/72 inch.
 ///
-/// Used by: none yet.
+/// Used by: Studio physical lengths.
 pub const UNITS_PER_POINT: Ratio = Ratio::whole(50_800);
 
 /// Units to the inch.
 ///
-/// Used by: none yet.
+/// Used by: Studio physical lengths.
 pub const UNITS_PER_INCH: Ratio = Ratio::whole(3_657_600);
 
 /// Units to the millimetre.
 ///
-/// Used by: none yet.
+/// Used by: Studio physical lengths.
 pub const UNITS_PER_MILLIMETRE: Ratio = Ratio::whole(144_000);
 
 /// Child steps to the point.

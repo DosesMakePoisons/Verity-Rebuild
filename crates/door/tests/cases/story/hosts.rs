@@ -127,3 +127,43 @@ fn check_reflow(
     ));
     Ok(())
 }
+
+#[test]
+fn a_reflow_requires_owned_pages_and_matching_capture_at_both_ends() -> Check {
+    let (cap, base) = open(&fixture("shared"))?;
+    let (peer, _) = open(&fixture("reordered"))?;
+    let docket = id(1)?;
+    let page = id(4)?;
+    let doc = Arc::new(with_story(&cap.publication_base(), 101, &[page])?);
+    let borrowed = ok(cap.story(base, docket, "old"))?;
+    let bound = ok(cap.linked_story(doc.clone(), id(101)?, "old"))?;
+    for source in [&borrowed, &bound] {
+        let proposal = ok(source.preview(&source.stamp(), []))?;
+        assert_eq!(
+            source.reflow(&proposal, &StandIn).err(),
+            Some(PlaceError::Page)
+        );
+    }
+    let source = ok(cap.publication_story(doc.clone(), docket, "live"))?;
+    let other = ok(peer.publication_story(doc, docket, ""))?;
+    let proposal = ok(source.preview(&source.stamp(), []))?;
+    let reflow = ok(source.reflow(&proposal, &StandIn))?;
+    let side = ok(Length::new(20_000_000))?;
+    let plan = ok(Plan::new(
+        vec![Frame {
+            key: NonZeroU64::MIN,
+            page,
+            origin: Point::new(Length::ZERO, Length::ZERO),
+            size: ok(Size::new(side, side))?,
+            obstacles: &[],
+        }],
+        Direction::LeftToRight,
+    ))?;
+    for target in [&borrowed, &other] {
+        assert_eq!(reflow.place(target, &plan).err(), Some(PlaceError::Stale));
+    }
+    let placed = ok(reflow.place(&source, &plan))?;
+    assert_eq!(placed.remainder(), None);
+    assert_eq!(ok(placed.line(0))?.text, "live");
+    Ok(())
+}

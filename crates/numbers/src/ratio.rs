@@ -45,7 +45,7 @@ impl Ratio {
     /// for no input: the bottom is not zero and takes its own sign, so it is above zero,
     /// and the cancelling, in 128 bits, cannot fail.
     ///
-    /// Used by: `Decimal::to_ratio`.
+    /// Used by: `Decimal::to_ratio` and Studio centimetre conversion.
     pub fn new(top: i64, bottom: i64) -> Result<Ratio, Refusal> {
         if bottom == 0 {
             return Err(Refusal::ZeroBottom);
@@ -64,7 +64,7 @@ impl Ratio {
     ///
     /// Used by: `Length::scale`, `Length::scale_to_child_steps`, `ChildSteps::scale`,
     /// `ChildSteps::scale_to_length`, `Fraction::scale`, `Decimal::times_measure`,
-    /// `Measured::new`.
+    /// `Measured::new` and Studio physical length display.
     pub fn top(self) -> i64 {
         self.top
     }
@@ -85,7 +85,7 @@ impl Ratio {
     /// no input: a ratio's bottom is above zero, so the cancelling cannot fail, and each
     /// product is of two numbers of at most 2^63 - 1 in size, so at most 126 bits.
     ///
-    /// Used by: none yet.
+    /// Used by: Studio centimetre conversion.
     pub fn multiply(self, other: Ratio) -> Result<Ratio, Refusal> {
         let fault = Refusal::WorkingFault;
         let one = Division {

@@ -1,4 +1,6 @@
 //! C6b acceptance on real Document stories in the six-docket book.
+#[path = "allocation/contraction.rs"]
+mod contraction;
 use super::story;
 use verity_document::fixtures::{book, done, length};
 use verity_document::{
@@ -77,18 +79,7 @@ fn growth_after_thirteen_pushes_the_protected_photo_to_fifteen() -> Test {
     assert_eq!(shrink.released, [photo]);
     assert!(shrink.surplus.is_empty() && shrink.changes.is_empty());
     // Release only the final generator frame, leaving its authored host.
-    let mut snapshot = source.snapshot();
-    let row = snapshot
-        .rows
-        .iter_mut()
-        .find(|r| matches!(r.own, Own::Story(_)))
-        .ok_or("story")?;
-    let Own::Story(story) = &mut row.own else {
-        return Err("kind".into());
-    };
-    let removed = story.frames.pop().ok_or("last")?;
-    snapshot.rows.retain(|r| r.id != removed);
-    let doc = Document::open(snapshot).map_err(|e| format!("{e:?}"))?;
+    let (doc, removed) = contraction::release_after(&source, 2)?;
     let before = doc.snapshot();
     let growth = plan(&doc, &[10, 20, 30])?;
     assert_eq!(growth, plan(&doc, &[10, 20, 30])?);

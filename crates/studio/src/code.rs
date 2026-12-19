@@ -4,9 +4,12 @@
 pub mod bindings;
 /// Active code block and field ranges. Used by: visual asset controls.
 pub mod focus;
+mod paper;
+pub use paper::{Paper, TrimComparison};
 mod parse;
 mod plan;
 mod units;
+pub use units::{Measurement, PhysicalUnit, measure};
 
 use crate::pages::{Row, dockets::ordered};
 use std::fmt::Write;

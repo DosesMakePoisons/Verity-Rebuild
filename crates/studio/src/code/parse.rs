@@ -32,6 +32,7 @@ pub(super) struct Draft {
     pub close: Range<usize>,
 }
 
+#[derive(Clone)]
 struct Parser<'a> {
     source: &'a str,
     rest: &'a str,
@@ -229,21 +230,63 @@ impl<'a> Parser<'a> {
             value: raw,
             mut span,
         } = self.token();
-        let mut number = raw;
-        let combined;
+        let mut probe = self.clone();
+        let unit = probe.token();
         if raw.ends_with(|c: char| c.is_ascii_digit())
-            && ["pt", "in", "mm"]
-                .iter()
-                .any(|unit| self.rest.trim_start().starts_with(unit))
+            && units::PhysicalUnit::parse(unit.value).is_some()
         {
-            let unit = self.token();
-            combined = format!("{}{}", raw, unit.value);
-            number = &combined;
             span.end = unit.span.end;
+            self.rest = probe.rest;
         }
+        let field = self
+            .source
+            .get(span.clone())
+            .ok_or_else(|| Diagnostic::at(self.source, span.clone(), "Invalid length range"))?;
         let value =
-            units::length(number).map_err(|e| Diagnostic::at(self.source, span.clone(), e))?;
+            units::length(field).map_err(|e| Diagnostic::at(self.source, span.clone(), e))?;
         Ok(Field { value, span })
+    }
+
+    fn paper(&mut self) -> Result<(Field<Length>, Field<Length>)> {
+        let mut probe = self.clone();
+        let first = probe.token();
+        let preset = match first.value {
+            "A4" => Some(super::Paper::A4),
+            "Letter" => Some(super::Paper::Letter),
+            "US" => {
+                probe.expect("Letter")?;
+                Some(super::Paper::Letter)
+            }
+            _ => None,
+        };
+        if let Some(paper) = preset {
+            self.rest = probe.rest;
+            let span = first.span.start..self.offset();
+            let size = paper
+                .size()
+                .map_err(|e| Diagnostic::at(self.source, span.clone(), e))?;
+            return Ok((
+                Field {
+                    value: size.width,
+                    span: span.clone(),
+                },
+                Field {
+                    value: size.height,
+                    span,
+                },
+            ));
+        }
+        let width = self.dimension()?;
+        let across = self.token();
+        if !matches!(across.value, "x" | "×") {
+            return Err(Diagnostic::at(
+                self.source,
+                across.span,
+                "Expected x or × between dimensions",
+            ));
+        }
+        let height = self.dimension()?;
+        Ok((width, height))
     }
 
     fn page(&mut self) -> Result<Page> {
@@ -256,9 +299,7 @@ impl<'a> Parser<'a> {
         self.expect("{")?;
         self.expect("size")?;
         self.expect(":")?;
-        let width = self.dimension()?;
-        self.expect("x")?;
-        let height = self.dimension()?;
+        let (width, height) = self.paper()?;
         self.expect(",")?;
         self.expect("format")?;
         self.expect(":")?;

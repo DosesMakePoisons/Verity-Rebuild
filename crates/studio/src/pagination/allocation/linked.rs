@@ -61,7 +61,7 @@ fn capacity(
     Ok((pages.pop().ok_or(Error::InvalidPlacement(tail))?, changes))
 }
 
-fn source(
+pub(in crate::pagination) fn source(
     doc: &Document,
     run: LinkedRun,
 ) -> Result<(&verity_document::publication::Story, DocketPagination), Error> {
@@ -81,7 +81,7 @@ fn source(
 
 // Verify each break against the authored bytes, including empty paragraph units.
 // The final boundary must equal the first unplaced position or the entire source.
-fn coverage(
+pub(in crate::pagination) fn coverage(
     doc: &Document,
     story: &verity_document::publication::Story,
     fit: &Fit,

@@ -689,7 +689,7 @@ The nine paragraph style entries already store composition, alignment, size, lea
 
 ### C7f. Native reuse candidate · 18 December 2026
 
-[D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md#repeatable-evidence) connects the live editor to the existing automatic chain. Keep the C7e allocation limits, generated frame release and stale publication guard. Use natural lines for a new trial and redo soft grouping across breaks. The comparison covers frame growth, local and cascading edits, accepted and cancelled resize and a fresh editor restored from the projected story. The measured counts belong to C12. They do not establish input latency. C8a is the next pagination task after review.
+[D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md#repeatable-evidence) connects the live editor to the existing automatic chain. Keep the C7e allocation limits, generated frame release and stale publication guard. Use natural lines for a new trial and redo soft grouping across breaks. The comparison covers frame growth, local and cascading edits, accepted and cancelled resize and a fresh editor restored from the projected story. The measured counts belong to C12. They do not establish input latency. [D13](D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md) starts C8a alongside shared measurements.
 
 ### C8. Release surplus pages without losing authored work
 

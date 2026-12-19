@@ -1,5 +1,7 @@
 //! Review pagination on detached revisions. Commit only a settled group.
 mod allocation;
+/// Read-only decisions after frame release.
+pub mod contraction;
 mod flow;
 pub use flow::flow;
 mod output;

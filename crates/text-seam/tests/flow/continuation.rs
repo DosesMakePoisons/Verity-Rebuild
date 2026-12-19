@@ -114,3 +114,23 @@ fn adding_and_removing_a_rule_rebuilds_balanced_rows() -> Check {
     assert_eq!(moved.remainder, Some(Position(1, 0)));
     Ok(())
 }
+
+#[test]
+fn editing_the_prefix_while_growing_the_chain_never_reuses_old_text() -> Check {
+    let doc = ok(Document::new(fixture()?))?;
+    let mut session = Session::new(source("abcdef", &doc)?);
+    let m = Meter::default();
+    let cache = Cache::default();
+    let first = room(1_828_800)?;
+    let before = m.compare(&cache, session.current(), &[first])?;
+    assert_eq!(before.remainder, Some(Position(0, 3)));
+    edit(
+        &mut session,
+        &[Action::Replace(Position(0, 0), Position(0, 1), "é")],
+    )?;
+    let after = m.compare(&cache, session.current(), &[first, first])?;
+    assert_eq!(after.remainder, None);
+    assert_eq!(after.rows.get(1).ok_or("second")?.start, Position(0, 2));
+    assert_eq!(m.lines.get(), 6);
+    Ok(())
+}

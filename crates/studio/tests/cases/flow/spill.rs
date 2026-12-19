@@ -1,31 +1,8 @@
 //! Cold flow refusals are atomic even after a continuation was staged.
 use super::*;
-use verity_document::{
-    publication::{ColorSpec, FormatSpan, Paragraph, ProvenanceSpan},
-    story::Position,
-};
+use story::paragraph;
+use verity_document::story::Position;
 use verity_studio::pagination::{Fit, LinkedRun, linked_flow};
-
-fn paragraph() -> Paragraph {
-    Paragraph {
-        text: "a\u{e9}b".into(),
-        rules: verity_document::story::ParagraphRules::default(),
-        style: [0; 9],
-        heights: vec![],
-        advances: vec![],
-        formats: vec![FormatSpan {
-            end: 4,
-            face: [0; 3],
-            tracking: 0,
-            color: ColorSpec::DeviceCmyk([0; 4]),
-        }],
-        provenance: vec![ProvenanceSpan {
-            origin: 1,
-            end: 4,
-            offset: 0,
-        }],
-    }
-}
 
 #[test]
 fn checked_source_replacement() -> Test {

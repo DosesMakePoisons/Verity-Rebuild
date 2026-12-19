@@ -59,7 +59,7 @@ impl Decimal {
 
     /// The digits, exactly as held: 120 for 1.20.
     ///
-    /// Used by: none yet.
+    /// Used by: Studio point formatting.
     pub fn digits(self) -> i64 {
         self.digits
     }
@@ -109,7 +109,7 @@ impl Decimal {
 
     /// Changes the sign, exactly, and keeps the places. Never refused. Zero has no sign.
     ///
-    /// Used by: `Decimal::minus`.
+    /// Used by: `Decimal::minus` and the Studio signed length reader.
     #[must_use]
     pub fn negate(self) -> Decimal {
         // The digits are at least -(10^18 - 1), so the change of sign is exact.
@@ -190,7 +190,7 @@ impl Decimal {
     /// `decimal_range` for `places` above 18, or when the rounded quotient needs more than
     /// 18 digits. `working_fault` for no input, as `recounted` and `rounded` say.
     ///
-    /// Used by: none yet.
+    /// Used by: Studio physical length display.
     pub fn divide(
         self,
         divisor: Decimal,
@@ -241,7 +241,7 @@ impl Decimal {
     /// `length_range` when the rounded result is outside a length's limits. `working_fault`
     /// for no input, as `times_measure` and `Division::round` say.
     ///
-    /// Used by: none yet.
+    /// Used by: the Studio physical length reader.
     pub fn to_length(self, measure: Ratio, rounding: Rounding) -> Result<Rounded<Length>, Refusal> {
         Length::rounded(self.times_measure(measure)?, rounding)
     }
