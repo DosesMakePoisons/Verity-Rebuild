@@ -1,10 +1,6 @@
-//! Named cases for the exact decimal at the edges of workings narrower than the brief's, for
-//! the product of two zeros, and for sums that cancel at equal places (brief 3.5, Dec 3 and
-//! Dec 4's exact multiply; guide N8, Gen 3, Gen 7). Each row is aimed at a described wrong
-//! build: one that works in 32 bits, or one that drops the places of a zero result. They sit
-//! beside `decimal_cases.rs`, which has 23 lines free under the standard's 400, too few for
-//! these rows. `cases.rs` takes this file in. Every expected result is written out by hand and
-//! uses no line of the rule in `decimal_scan.rs`.
+//! Decimal boundaries (brief 3.5, Dec 3 and Dec 4, guide N8, Gen 3, Gen 7).
+//! Exercise narrow intermediates and the places of zero after multiplication or
+//! cancellation. Each expected result is written by hand, independently of `decimal_scan.rs`.
 
 use verity_numbers::decimal::Decimal;
 use verity_numbers::refusal::Refusal;

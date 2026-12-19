@@ -27,6 +27,7 @@ A rule a tool can check is never left to a reviewer.
 | `rust-toolchain.toml`, `Cargo.lock` | One pinned compiler and one pinned set of outside code. |
 | `.editorconfig`, `.gitattributes` | Line endings, UTF-8, final newline. |
 | The parts test (guide H8) | Which part may use which. |
+| Quick, Full and Deep (guide H9) | Rust code lines, file explanations and independent exceptions under section 7. |
 | The map tool | File and function sizes, used-by lists, near-duplicate functions. |
 
 Reference texts, in order of authority: this standard; the Rust API Guidelines for naming;
@@ -144,7 +145,38 @@ that throws away extension data it does not understand while the artwork still l
 
 ## 7. Files and modules
 
-- One subject per file, at most 400 lines.
+**H9, ruled 2026-12-18.** Keep one subject per file. Aim for 400 code lines.
+Split by responsibility when that makes a change easier to follow. Keep a single
+cohesive operation together when a split would hide its invariants. Preserve useful
+names, spacing, explanations and tests.
+
+| Rust code lines | Quick, Full and Deep |
+| --- | --- |
+| Below 400 | No length message. Reviewers still check the subject. |
+| 400–500 | Warn and continue. Review the file's scope. |
+| 501–700 | Require a written explanation in the header. Warn and continue if present. |
+| Above 700 | Also require an [independently reviewed exception](H9_REVIEWS.md) covering this path and size. Warn and continue if both requirements pass. |
+
+A missing requirement fails the gate. The length warning is advisory. Compiler and
+Clippy warnings still fail. Put the reason among the opening line comments, before
+any Rust code or block comment. Explain what a split would make harder to check.
+
+```rust
+// H9 reason: Read the encoder and decoder together to compare field order.
+```
+
+The gate counts each nonblank line with Rust code once, including attributes, braces,
+test code and nonblank lines inside multiline literals. A trailing comment adds no
+line. Lines containing only ordinary comments, documentation or nested block comments
+are free. The file map continues to report physical lines for navigation.
+
+Keep large, purely textual test tables in `.cases` fixtures with one row per example.
+Load them with `include_str!` so edits rebuild the tests. Review their coverage and
+readability separately. They appear in the file map and receive the line-ending check.
+Rust fixtures, test helpers and assertions follow the same H9 rules as production.
+The 60-line function rule in section 5 and the change guidance in section 10 still apply.
+Earlier plans describing a 400-line file ceiling refer to the previous rule.
+
 - Order inside a file: the file's comment; public types; public functions; private helpers.
 - Tests live in the crate's one test program, not inside source files.
 - `pub(crate)` unless something outside the crate uses it.

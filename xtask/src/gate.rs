@@ -165,7 +165,10 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
     let started = Instant::now();
     require_root(root)?;
     let _lock = GateLock::take(root);
-    let mut failures = check_tree(root)?;
+    let tree = load(root)?;
+    let mut failures = static_failures(root, &tree, |note| {
+        report::say(&format!("WARNING: {note}"));
+    });
     let mut results = Vec::new();
     for planned in commands(level) {
         let step = steps::run(planned.name, planned.program, planned.args);
@@ -212,17 +215,17 @@ pub fn run_gate(root: &Path, level: Level) -> Result<bool, GateError> {
 ///
 /// Returns one line per failure, hygiene first, then the parts table, then every manifest
 /// line the manifest reader could not follow (`manifest::unread_lines`), then stale maps;
-/// an empty list means every check passed. It writes nothing.
+/// an empty list means every check passed. It writes nothing and omits H9 advisories.
 ///
 /// # Errors
 ///
 /// Returns `GateError::NotAtRoot` if `Cargo.toml` cannot be read or lacks the text
 /// `[workspace]`. Other repository read failures can return `GateError::Io`.
 ///
-/// Used by: `run_gate`, and the test cases in `tests/cases.rs`.
+/// Used by: repository fixture cases in `tests/cases.rs`.
 pub fn check_tree(root: &Path) -> Result<Vec<String>, GateError> {
     let tree = load(root)?;
-    Ok(static_failures(root, &tree))
+    Ok(static_failures(root, &tree, |_| {}))
 }
 
 /// The failure line for each step that did not pass, `"<name> failed"`, in the order the
@@ -358,14 +361,23 @@ fn load(root: &Path) -> Result<Tree, GateError> {
 }
 
 /// The checks the gate makes itself, without running a command.
-fn static_failures(root: &Path, tree: &Tree) -> Vec<String> {
+fn static_failures(root: &Path, tree: &Tree, mut warn: impl FnMut(&str)) -> Vec<String> {
     let mut failures = Vec::new();
-    for file in &tree.files {
-        failures.extend(
-            hygiene::check_file(&file.path, &file.text)
-                .iter()
-                .map(ToString::to_string),
-        );
+    let reviews = tree
+        .files
+        .iter()
+        .find(|file| file.path == hygiene::REVIEWS)
+        .map_or("", |file| file.text.as_str());
+    let findings = tree
+        .files
+        .iter()
+        .flat_map(|file| hygiene::check_with_reviews(&file.path, &file.text, reviews));
+    for finding in findings {
+        if matches!(finding, hygiene::Finding::ReviewLength { .. }) {
+            warn(&finding.to_string());
+        } else {
+            failures.push(finding.to_string());
+        }
     }
     for manifest in &tree.manifests {
         failures.extend(parts::check(manifest).iter().map(ToString::to_string));

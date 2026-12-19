@@ -12,7 +12,7 @@ use crate::error::GateError;
 const SKIPPED_FOLDERS: &[&str] = &["target", ".git"];
 
 /// The kinds of file the gate reads, by ending.
-const TEXT_KINDS: &[&str] = &["rs", "toml", "md"];
+const TEXT_KINDS: &[&str] = &["rs", "toml", "md", "cases"];
 
 /// Lists every text file under `root`, sorted, so two runs always agree.
 ///
@@ -71,7 +71,7 @@ fn sort_entry(path: PathBuf, waiting: &mut Vec<PathBuf>, found: &mut BTreeSet<Pa
         .extension()
         .and_then(|kind| kind.to_str())
         .unwrap_or_default();
-    if TEXT_KINDS.contains(&kind) {
+    if TEXT_KINDS.iter().any(|ext| kind.eq_ignore_ascii_case(ext)) {
         found.insert(path);
     }
 }

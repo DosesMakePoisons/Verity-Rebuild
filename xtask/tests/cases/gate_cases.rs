@@ -276,6 +276,12 @@ fn not_at_root_cases() {
         &gate::check_tree(fixture.root()),
         &Err(GateError::NotAtRoot),
     );
+    expect(
+        &mut failures,
+        "B2 a live gate also refuses to run outside a workspace",
+        &gate::run_gate(fixture.root(), Level::Quick),
+        &Err(GateError::NotAtRoot),
+    );
     fixture.write(
         &mut failures,
         "Cargo.toml",

@@ -20,6 +20,7 @@ fn text_file_cases() {
         "Cargo.toml",
         "README.md",
         "xtask/src/lib.rs",
+        "crates/numbers/tests/fixtures/angles.cases",
         "docs/proofs/deep/note.md",
     ];
     let skipped = [

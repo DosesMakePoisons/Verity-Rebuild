@@ -1,8 +1,6 @@
-//! More named cases for the exact sum and difference of decimals (brief 3.5, Dec 3; guide N8,
-//! Gen 3, Gen 7), kept apart from `decimal_cases.rs` only so that each file stays under the
-//! standard's 400 lines. `cases.rs` takes it in. The rows are aimed at described families of
-//! wrong build: zero shortcuts, the limits, lining up the places, and middling sizes. Every
-//! expected result is written out by hand, and none uses the scan's rule in `decimal_scan.rs`.
+//! Exact decimal sums and differences (brief 3.5, Dec 3, guide N8, Gen 3, Gen 7).
+//! The cases cover zero shortcuts, limits, alignment of places and middling sizes.
+//! Each expected result is written by hand, independently of `decimal_scan.rs`.
 //! A zero here is held to the ordinary rule of Dec 3, like any other value: the larger count of
 //! places is carried, and nothing is reduced.
 
