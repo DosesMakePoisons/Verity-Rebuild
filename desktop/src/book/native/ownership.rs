@@ -15,9 +15,9 @@ impl Source {
             document.pages().collect()
         };
         Ok(Self {
+            archive,
             document,
             slots,
-            archive,
         })
     }
 }

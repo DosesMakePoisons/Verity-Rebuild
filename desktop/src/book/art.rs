@@ -244,7 +244,9 @@ impl<'a> Book<'a> {
         step: &Step,
         (old_rank, select, redo): (usize, bool, bool),
     ) -> R<()> {
-        if step.before.sequence != step.after.sequence {
+        if step.before.sequence == step.after.sequence {
+            self.paginate();
+        } else {
             self.reset_order()?;
             let n = step
                 .insert
@@ -252,8 +254,6 @@ impl<'a> Book<'a> {
                 .map_or(self.order[old_rank.min(self.total() - 1)], |i| i.focus);
             self.go(e, n)?;
             self.transform.enabled = select;
-        } else {
-            self.paginate();
         }
         if let Some(insert) = &step.insert {
             insert.select(self, redo);

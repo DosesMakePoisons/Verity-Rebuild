@@ -33,8 +33,7 @@ impl<'a> App<'a> {
             let title = self
                 .book
                 .as_ref()
-                .map(|b| b.title())
-                .unwrap_or_else(|| "The last ferry - trial".into());
+                .map_or_else(|| "The last ferry - trial".into(), |b| b.title());
             w.set_title(&format!(
                 "Verity Studio   |   {title}   |   {}%   |   {note}",
                 self.view.scale

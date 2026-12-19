@@ -116,8 +116,8 @@ fn project(
     Ok(Issue {
         version,
         pages,
-        assets,
         stories,
+        assets,
     })
 }
 #[derive(Clone, Serialize, Deserialize)]
@@ -157,16 +157,15 @@ impl Live {
             document,
             slots,
             archive,
-        } = match source {
-            Some(source) => source,
-            None => {
-                let document = build(cap, issue)?;
-                let slots = document.pages().collect();
-                Source {
-                    document,
-                    slots,
-                    archive: Archive::default(),
-                }
+        } = if let Some(source) = source {
+            source
+        } else {
+            let document = build(cap, issue)?;
+            let slots = document.pages().collect();
+            Source {
+                document,
+                slots,
+                archive: Archive::default(),
             }
         };
         if slots.len() != issue.pages.len() {
@@ -207,18 +206,18 @@ impl Live {
         editors: &[Option<Editor>],
         active: &Editor,
     ) -> R<bool> {
-        let changed = issue.stories.iter().enumerate().filter(|(i, t)| {
+        let changed_stories = issue.stories.iter().enumerate().filter(|(i, t)| {
             self.versions.get(&t.id)
                 != Some(&editors[*i].as_ref().map_or(active.revision, |e| e.revision))
         });
         let count_changed = self.bases.len() != issue.stories.len();
-        if !count_changed && changed.clone().next().is_none() {
+        if !count_changed && changed_stories.clone().next().is_none() {
             return Ok(false);
         }
         // Ordinary typing never rebuilds the detached history projection.
         let include_archive = !self.archive.is_empty()
             && (count_changed
-                || changed
+                || changed_stories
                     .clone()
                     .flat_map(|(_, t)| &t.frames)
                     .filter_map(|frame| self.slots.get(frame.page))
@@ -241,7 +240,7 @@ impl Live {
             removed.push(key.clone());
             diff_rows(&full, *base, vec![], &mut edits)?;
         }
-        for (i, t) in changed {
+        for (i, t) in changed_stories {
             let rev = editors[i].as_ref().map_or(active.revision, |e| e.revision);
 
             let mut text = Text {
@@ -252,7 +251,7 @@ impl Live {
             match &editors[i] {
                 Some(e) => e.snapshot(&mut text)?,
                 None => active.snapshot(&mut text)?,
-            };
+            }
             let base = story_base(self.bases.get(&t.id), &mut next)?;
             diff_rows(&full, base, story_rows(&text, base, pages)?, &mut edits)?;
             changes.push((i, text, rev, base));
@@ -311,7 +310,7 @@ impl Live {
             match &editors[i] {
                 Some(e) => h.update(cap, t, e)?,
                 None => h.update(cap, t, active)?,
-            };
+            }
             let floor = editors[i]
                 .as_ref()
                 .map_or_else(|| active.fragment_floor(), Editor::fragment_floor);

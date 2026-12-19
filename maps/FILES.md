@@ -477,7 +477,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/window/tests/cases/input.rs | 211 |
 | crates/window/tests/cases.rs | 297 |
 | deny.toml | 24 |
-| desktop/Cargo.toml | 110 |
+| desktop/Cargo.toml | 93 |
 | desktop/DUOTONE.md | 24 |
 | desktop/IMAGE_CAPTION.md | 56 |
 | desktop/PUBLISH.md | 14 |
@@ -501,8 +501,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/docks/sheets.rs | 221 |
 | desktop/src/book/docks/tests.rs | 74 |
 | desktop/src/book/docks.rs | 393 |
-| desktop/src/book/fields/display.rs | 97 |
-| desktop/src/book/fields.rs | 390 |
+| desktop/src/book/fields/display.rs | 95 |
+| desktop/src/book/fields.rs | 389 |
 | desktop/src/book/form.rs | 61 |
 | desktop/src/book/insert/commands.rs | 188 |
 | desktop/src/book/insert/dialog.rs | 32 |
@@ -539,7 +539,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/native/release.rs | 172 |
 | desktop/src/book/native/rows.rs | 183 |
 | desktop/src/book/native/stacks.rs | 106 |
-| desktop/src/book/native.rs | 375 |
+| desktop/src/book/native.rs | 374 |
 | desktop/src/book/navigation.rs | 320 |
 | desktop/src/book/object.rs | 82 |
 | desktop/src/book/opening.rs | 286 |
@@ -549,7 +549,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/package/tests.rs | 392 |
 | desktop/src/book/package.rs | 245 |
 | desktop/src/book/pages.rs | 395 |
-| desktop/src/book/painting.rs | 220 |
+| desktop/src/book/painting.rs | 218 |
 | desktop/src/book/publication.rs | 141 |
 | desktop/src/book/reading/tests.rs | 381 |
 | desktop/src/book/reading.rs | 386 |
@@ -567,8 +567,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/fields_and_links.rs | 297 |
 | desktop/src/book/regression/front_matter.rs | 144 |
 | desktop/src/book/regression/growth/incremental.rs | 134 |
-| desktop/src/book/regression/growth/release/archive.rs | 335 |
-| desktop/src/book/regression/growth/release/branches.rs | 250 |
+| desktop/src/book/regression/growth/release/archive.rs | 334 |
+| desktop/src/book/regression/growth/release/branches.rs | 249 |
 | desktop/src/book/regression/growth/release/destinations.rs | 148 |
 | desktop/src/book/regression/growth/release/durable.rs | 313 |
 | desktop/src/book/regression/growth/release/evidence.rs | 304 |
@@ -626,12 +626,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/transform/render.rs | 77 |
 | desktop/src/book/transform/rotate.rs | 143 |
 | desktop/src/book/transform/ui/events.rs | 229 |
-| desktop/src/book/transform/ui.rs | 236 |
+| desktop/src/book/transform/ui.rs | 234 |
 | desktop/src/book/transform.rs | 338 |
 | desktop/src/book/verification.rs | 333 |
 | desktop/src/book/workspace/actions.rs | 120 |
 | desktop/src/book/workspace/menus.rs | 325 |
-| desktop/src/book/workspace/proof.rs | 91 |
+| desktop/src/book/workspace/proof.rs | 90 |
 | desktop/src/book/workspace/search/catalog.rs | 237 |
 | desktop/src/book/workspace/search.rs | 361 |
 | desktop/src/book/workspace.rs | 297 |
@@ -655,8 +655,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/tab_tests.rs | 74 |
 | desktop/src/editor/tests.rs | 244 |
 | desktop/src/editor/tools/gaps.rs | 106 |
-| desktop/src/editor/tools/snap.rs | 115 |
-| desktop/src/editor/tools.rs | 392 |
+| desktop/src/editor/tools/snap.rs | 113 |
+| desktop/src/editor/tools.rs | 391 |
 | desktop/src/editor/typography.rs | 132 |
 | desktop/src/editor.rs | 399 |
 | desktop/src/font/composition/breaks.rs | 126 |
@@ -669,7 +669,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/paper.rs | 51 |
 | desktop/src/pointer.rs | 304 |
 | desktop/src/view.rs | 213 |
-| desktop/src/window.rs | 161 |
+| desktop/src/window.rs | 160 |
 | desktop/src/window_tests.rs | 189 |
 | docs/AGENT_ROSTER.md | 208 |
 | docs/BUILD_GUIDE.md | 972 |

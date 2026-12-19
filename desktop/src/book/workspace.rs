@@ -186,7 +186,8 @@ impl Book<'_> {
     ) -> R<()> {
         let (w, h) = v.size;
         if let Some(number) = bar.proof {
-            return self.proof(e, (v, out), (number, bar.hover));
+            self.proof(e, (v, out), (number, bar.hover));
+            return Ok(());
         }
         let start = w as usize * bar::MAGAZINE_HEIGHT as usize;
         let page = &mut out[start..start + w as usize * h as usize];
@@ -209,7 +210,7 @@ impl Book<'_> {
         if self.transform.enabled {
             self.transform_bar(e, (ui, out));
         } else if let Some(i) = self.selected() {
-            draw_object(self, (e, bar), (ui, out), i)?;
+            draw_object(self, (e, bar), (ui, out), i);
         } else {
             bar.paint(e, v, out)?;
         }
@@ -230,7 +231,7 @@ fn draw_object(
     (e, bar): (&Editor, &Bar),
     (v, out): (View, &mut [u32]),
     i: usize,
-) -> R<()> {
+) {
     let o = &b.doc.pages[b.page].objects[i];
     let [x, y, w, h] = o.rect;
     let name = if o.asset.is_some() {
@@ -261,7 +262,6 @@ fn draw_object(
         (14, 1, false),
     );
     ui.row(object_row(b, i), 82);
-    Ok(())
 }
 impl Book<'_> {
     pub(super) fn frame_guides(

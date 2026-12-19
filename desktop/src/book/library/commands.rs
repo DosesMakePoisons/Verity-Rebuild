@@ -68,7 +68,7 @@ fn entry(
         .count()
         .saturating_sub(1);
     let ty = if l.style { "Style" } else { "Component" };
-    rows.push((format!("{ty}  /  {} linked", count), None));
+    rows.push((format!("{ty}  /  {count} linked"), None));
     rows.push(row(
         &format!("p{}   {}   >", b.number(n), l.name),
         Source(i),

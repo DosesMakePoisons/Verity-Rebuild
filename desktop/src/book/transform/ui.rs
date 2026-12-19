@@ -153,10 +153,8 @@ fn handle(v: View, (x, y): Pt, r: Rect) -> usize {
     let (u, z) = v.screen(r[0] + r[2], r[1] + r[3]);
     if x.abs_diff(l) < 10 && y.abs_diff(t) < 10 {
         2
-    } else if x.abs_diff(u) < 9 && y.abs_diff(z) < 9 {
-        1
     } else {
-        0
+        usize::from(x.abs_diff(u) < 9 && y.abs_diff(z) < 9)
     }
 }
 fn drag_op(d: &Drag, v: View, p: Pt) -> Edit {

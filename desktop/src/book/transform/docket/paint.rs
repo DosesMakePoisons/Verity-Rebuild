@@ -98,14 +98,14 @@ impl Surface<'_> {
         &mut self,
         y: i64,
         line: &str,
-        (mut live, edit): (Option<Range<usize>>, Option<&Entry>),
+        (mut live_range, edit): (Option<Range<usize>>, Option<&Entry>),
     ) {
         let style = (14, 10, 0);
         let mut text = line.to_owned();
         if let Some(entry) = edit {
-            live = Some(entry.project(&mut text, live));
+            live_range = Some(entry.project(&mut text, live_range));
         }
-        let Some(r) = live else {
+        let Some(r) = live_range else {
             self.text((16, y), &text, style);
             return;
         };

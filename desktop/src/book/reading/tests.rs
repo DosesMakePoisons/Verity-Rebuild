@@ -60,7 +60,7 @@ fn sample(path: &Path) -> R<()> {
 
 // These two plain CSV files are the complete, numeric output of one notebook cell.
 // Reproduce them with Python, then set VERITY_NOTEBOOK_CSV to their directory.
-const CELL: &str = r#"import csv
+const CELL: &str = r"import csv
 rho = 1000
 for edition, speeds in [('first', (1, 2, 3)), ('revised', (1, 2, 4))]:
     with open(edition + '.csv', 'w', newline='', encoding='utf-8') as stream:
@@ -68,7 +68,7 @@ for edition, speeds in [('first', (1, 2, 3)), ('revised', (1, 2, 4))]:
         rows.writerow(['Speed (m/s)', 'Dynamic pressure (Pa)'])
         for v in speeds:
             rows.writerow([v, rho * v**2 // 2])
-"#;
+";
 const FIRST: &str = "Speed (m/s),Dynamic pressure (Pa)\n1,500\n2,2000\n3,4500\n";
 const REVISED: &str = "Speed (m/s),Dynamic pressure (Pa)\n1,500\n2,2000\n4,8000\n";
 
@@ -350,8 +350,8 @@ fn x13_reading_bars_keep_signed_notebook_values() -> R<()> {
     let rows = [
         vec!["Trial".into(), "Change".into(), "Notes".into()],
         vec!["A".into(), "-1.50".into(), "a & b".into()],
-        vec!["B".into(), "0".into(), "".into()],
-        vec!["C".into(), "4.5e0".into(), "".into()],
+        vec!["B".into(), "0".into(), String::new()],
+        vec!["C".into(), "4.5e0".into(), String::new()],
     ];
     for header in [true, false] {
         let data = if header { &rows[..] } else { &rows[1..] };

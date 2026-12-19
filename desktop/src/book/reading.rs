@@ -36,7 +36,7 @@ table,.detail{break-inside:avoid}table{width:100%;border-collapse:collapse}capti
 </style></head><body><main>
 "#;
 
-const CONTROL: &str = r#"<script>
+const CONTROL: &str = r"<script>
 for (const box of document.querySelectorAll('aside[data-control]')) {
   const input = box.querySelector('input');
   let displayed = input.defaultValue;
@@ -63,7 +63,7 @@ for (const box of document.querySelectorAll('aside[data-control]')) {
   });
   box.hidden = false;
 }
-</script>"#;
+</script>";
 
 fn append_controls(body: &mut String, controls: BTreeMap<String, u32>) {
     if controls.is_empty() {

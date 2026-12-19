@@ -42,7 +42,7 @@ impl App<'_> {
             b.transform.field = None;
         }
         if b.transform.marquee.is_some() {
-            return self.box_event(event);
+            return Ok(self.box_event(event));
         }
         let Some(d) = b.transform.drag.as_mut() else {
             return Ok(false);

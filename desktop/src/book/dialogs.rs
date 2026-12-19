@@ -23,10 +23,10 @@ pub(super) fn dialog(mode: &str) -> R<String> {
         "image" => include_str!("assets/read.ps1"),
         "export" => "if($d.ShowDialog($owner) -eq 'OK'){$d.SelectedPath}",
         "remove" => {
-            r#"[Windows.Forms.MessageBox]::Show($owner,'Remove this object?','Verity','YesNo','Question','Button2').ToString()"#
+            r"[Windows.Forms.MessageBox]::Show($owner,'Remove this object?','Verity','YesNo','Question','Button2').ToString()"
         }
         "close" => {
-            r#"[Windows.Forms.MessageBox]::Show($owner,'Save changes to this magazine?','Verity','YesNoCancel','Question').ToString()"#
+            r"[Windows.Forms.MessageBox]::Show($owner,'Save changes to this magazine?','Verity','YesNoCancel','Question').ToString()"
         }
         "color" => "if($d.ShowDialog($owner) -eq 'OK'){($d.Color.ToArgb() -band 16777215)}",
         _ => "if($d.ShowDialog($owner) -eq 'OK'){$d.FileName}",

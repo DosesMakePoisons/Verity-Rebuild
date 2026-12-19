@@ -20,8 +20,8 @@ fn inline_range_and_history() -> Result<(), String> {
     for f in changes {
         e.format(f)?;
     }
-    let changed = e.image()?;
-    assert!(before != changed);
+    let after = e.image()?;
+    assert!(before != after);
     let p = ok(ok(e.story.read(&e.story.stamp()))?.paragraph(1))?;
     assert_eq!(
         p.ink()[0],
@@ -41,7 +41,7 @@ fn inline_range_and_history() -> Result<(), String> {
     for _ in changes {
         e.history(true)?;
     }
-    assert!(e.image()? == changed);
+    assert!(e.image()? == after);
     e.format(Clear)?;
     assert!(e.image()? == before);
     Ok(())

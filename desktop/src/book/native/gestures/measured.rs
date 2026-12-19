@@ -48,9 +48,9 @@ impl FlowHost<'_> {
         };
         let growth = growth_slots(&doc, &slots, self.slots.len())?;
         Ok(Staged {
-            growth,
             doc,
             slots,
+            growth,
             release,
         })
     }

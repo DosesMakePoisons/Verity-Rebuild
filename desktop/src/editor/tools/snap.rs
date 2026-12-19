@@ -104,10 +104,8 @@ pub(super) fn corner_axis([l, t, r, b]: [i64; 4], p: Axis) -> Axis {
     let side = |a, b, x| {
         if x < a + (b - a) / 3 {
             -1
-        } else if x > b - (b - a) / 3 {
-            1
         } else {
-            0
+            i64::from(x > b - (b - a) / 3)
         }
     };
     let a = (side(l, r, p.0), side(t, b, p.1));

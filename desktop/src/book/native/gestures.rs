@@ -251,7 +251,7 @@ impl<'a> Book<'a> {
         }
         if !additions.is_empty() {
             self.pagination = None;
-            self.order = sequence.pages.clone();
+            self.order.clone_from(&sequence.pages);
             self.doc.pages[0].sequence = Some(sequence);
             self.art.observed[0] = self.doc.pages[0].clone();
             self.art.observed.extend(additions.iter().cloned());

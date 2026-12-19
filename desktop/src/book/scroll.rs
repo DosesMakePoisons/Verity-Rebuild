@@ -103,10 +103,10 @@ impl Book<'_> {
         if old == self.page {
             return;
         }
-        if self.row(old) != self.row(self.page) {
-            self.center(v);
-        } else {
+        if self.row(old) == self.row(self.page) {
             v.offset.0 += self.dx(*v, self.page) - self.dx(*v, old);
+        } else {
+            self.center(v);
         }
     }
     fn horizontal(&self, v: &mut View, x: i64) {

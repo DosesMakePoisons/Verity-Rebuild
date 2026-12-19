@@ -93,7 +93,7 @@ fn timed(e: &mut Editor, step: usize, index: usize) -> R<(u128, usize)> {
     Ok((start.elapsed().as_micros(), e.font.calls.get()))
 }
 #[test]
-#[ignore]
+#[ignore = "compare and time incremental against full layout over a long story"]
 fn long_comparison() -> R<()> {
     let n = std::env::var("PARAS")
         .unwrap_or("900".into())
@@ -147,7 +147,7 @@ fn long_comparison() -> R<()> {
     Ok(())
 }
 #[test]
-#[ignore]
+#[ignore = "time trial placement while typing at frame boundaries of a long story"]
 fn long_single_request() -> R<()> {
     let (cap, ids) = fixture(134)?;
     let t = issue(900, 134);
@@ -243,7 +243,7 @@ fn sweep<'a>(hot: &mut Editor<'a>, full: &mut Editor<'a>, n: usize) -> R<()> {
     for page in 0..n {
         paint(hot, full, page)?;
     }
-    println!("narrowed sweep {} page pairs identical", n);
+    println!("narrowed sweep {n} page pairs identical");
     Ok(())
 }
 fn type_boundary(

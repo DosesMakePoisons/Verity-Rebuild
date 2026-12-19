@@ -171,8 +171,7 @@ impl Book<'_> {
         add("Page number   /   01".into(), Action::Number(false));
         let total = self
             .live_table()
-            .map(|t| t.side_count().to_string())
-            .unwrap_or_else(|_| "?".into());
+            .map_or_else(|_| "?".into(), |t| t.side_count().to_string());
         add(
             format!("Page number   /   Page 1 of {total}"),
             Action::Number(true),

@@ -54,14 +54,13 @@ pub(super) enum Edit {
 pub(super) fn control(cap: &Capture, path: &Path, action: Edit) -> R<()> {
     let live = path.with_extension("live.v11");
     let (mut b, mut e) = Book::load(cap, Some(live.clone()))?;
-    match action {
-        Edit::Replace(n) => replace(&mut b, &mut e, n)?,
-        _ => {
-            let redo = matches!(action, Edit::Redo);
-            b.story_history(&mut e, redo)?;
-            b.publish(&e)?;
-            b.follow(&mut e)?;
-        }
+    if let Edit::Replace(n) = action {
+        replace(&mut b, &mut e, n)?;
+    } else {
+        let redo = matches!(action, Edit::Redo);
+        b.story_history(&mut e, redo)?;
+        b.publish(&e)?;
+        b.follow(&mut e)?;
     }
     saved(&mut b, &e, &live)?;
     Ok(())

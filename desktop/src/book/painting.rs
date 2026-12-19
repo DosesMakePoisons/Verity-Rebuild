@@ -43,9 +43,7 @@ pub(super) fn paint_artwork(
     let (pw, ph) = v.screen(width, height);
     let pic = asset.as_ref().and_then(|k| images.get(k));
     let (dw, dh) = ((r - l).max(1) as f64, (b - t).max(1) as f64);
-    let (sw, sh) = pic
-        .map(|im| (im.width() as f64, im.height() as f64))
-        .unwrap_or((1., 1.));
+    let (sw, sh) = pic.map_or((1., 1.), |im| (im.width() as f64, im.height() as f64));
     let k = assets::scale((dw, dh), (sw, sh), fit);
     let (sin, cos) = (-f64::from(angle) / 10.).to_radians().sin_cos();
     let pad = if angle == 0 {

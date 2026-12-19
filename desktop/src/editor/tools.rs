@@ -144,8 +144,7 @@ impl Editor<'_> {
             let [l, t, r, b] = self.frame_rects(v).find(|f| f.0 == i).unwrap().1;
             self.handle(v, p)
                 .or_else(|| self.edge_at(v, p))
-                .map(|h| h.1)
-                .unwrap_or_else(|| corner_axis([l, t, r, b], p))
+                .map_or_else(|| corner_axis([l, t, r, b], p), |h| h.1)
         } else {
             (0, 0)
         };
@@ -308,7 +307,7 @@ mod tests {
             (8, (1, 0), [21, 0], [24, 0]),
             (16, (1, 0), [10, 0], [12, 0]),
         ] {
-            e.tools.disabled = 14 ^ enabled;
+            e.tools.disabled = 0b1110 ^ enabled;
             let mut d = delta;
             e.tools.snap(v, (frames, 1), (axis, &mut d));
             assert_eq!(d, expected);

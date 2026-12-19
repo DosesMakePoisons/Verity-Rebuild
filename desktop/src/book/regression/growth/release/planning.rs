@@ -55,7 +55,7 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
     let parts = saved(&mut book, &editor, &path)?;
     let bytes = ok(fs::read(&path))?;
     let backup = path.with_extension("v11.bak");
-    let older = ok(fs::read(&backup))?;
+    let backup_bytes = ok(fs::read(&backup))?;
     let measured = book.live.document.clone();
     let order = book.order.clone();
     let slots = book.live.slots.clone();
@@ -85,7 +85,7 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
     assert!(!book.dirty && !book.history_dirty);
     assert!(book.magazine_parts(&editor)? == parts);
     assert!(ok(fs::read(&path))? == bytes);
-    assert!(ok(fs::read(backup))? == older);
+    assert!(ok(fs::read(backup))? == backup_bytes);
     let (undo, redo) = plan.rehearse(&book)?.replay()?;
     assert_eq!(undo.document, before);
     assert_eq!(redo.order, [0, 1, 9, 2, 3, 4, 5, 6, 7]);

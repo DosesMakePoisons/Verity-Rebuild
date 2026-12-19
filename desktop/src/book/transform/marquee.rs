@@ -153,7 +153,7 @@ impl App<'_> {
         b.transform.tool = tool;
         self.refresh(tool.hint());
     }
-    pub(super) fn box_event(&mut self, event: &Event) -> R<bool> {
+    pub(super) fn box_event(&mut self, event: &Event) -> bool {
         let b = self.book.as_mut().unwrap();
         match event {
             Event::CursorMoved { position, .. } => {
@@ -176,13 +176,13 @@ impl App<'_> {
             _ if cancel_drag(event) => b.transform.ids = b.transform.marquee.take().unwrap().prior,
             Event::Focused(false) | Event::CursorLeft { .. } | Event::Resized(_) => {
                 b.transform.ids = b.transform.marquee.take().unwrap().prior;
-                return Ok(false);
+                return false;
             }
-            Event::ModifiersChanged(_) => return Ok(false),
+            Event::ModifiersChanged(_) => return false,
             _ => {}
         }
         self.refresh("Select frames");
-        Ok(true)
+        true
     }
 }
 fn tint(row: &mut [u32]) {

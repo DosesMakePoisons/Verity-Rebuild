@@ -161,7 +161,7 @@ fn combined_leaves_saved_links_picture_and_both_histories_intact() -> R<()> {
         assert_eq!(b.live.document, doc);
         assert_eq!(e.locations(), endpoints);
         let parts = saved(&mut b, &e, &path)?;
-        check_resources(&initial, &parts)?;
+        check_resources(&initial, &parts);
         drop(b);
         (b, e) = Book::load(&cap, Some(path.clone()))?;
         assert_eq!(b.live.document, doc);
@@ -176,7 +176,7 @@ fn combined_leaves_saved_links_picture_and_both_histories_intact() -> R<()> {
     Ok(())
 }
 
-pub(super) fn check_resources(initial: &magazine::Parts, current: &magazine::Parts) -> R<()> {
+pub(super) fn check_resources(initial: &magazine::Parts, current: &magazine::Parts) {
     for prefix in ["page/", "art/", "inline/", "asset/", "step/"] {
         let records: Vec<_> = initial
             .iter()
@@ -187,7 +187,6 @@ pub(super) fn check_resources(initial: &magazine::Parts, current: &magazine::Par
             assert!(current.get(key) == Some(bytes), "Changed record {key}");
         }
     }
-    Ok(())
 }
 
 #[test]

@@ -193,7 +193,7 @@ impl RemovalGroup {
         for &(page, decision) in decisions {
             match decision {
                 Decision::Eligible => hosts.push(Host::new(book, owner, page).ok()?),
-                Decision::Retain(_) => continue,
+                Decision::Retain(_) => (),
                 Decision::Unresolved(_) => return None,
             }
         }

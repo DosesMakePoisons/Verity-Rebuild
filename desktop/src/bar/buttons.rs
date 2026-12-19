@@ -177,7 +177,7 @@ fn mark_input(items: &mut [Button], id: u8, value: &str, selected: bool) {
         if matches!(b.action,Input(n) if n==id) || (id == 7 && matches!(b.action, Open(Menu::Size)))
         {
             b.active = true;
-            b.label = label.clone();
+            b.label.clone_from(&label);
         }
     }
 }

@@ -89,7 +89,7 @@ fn check_picture(cap: &Capture, picture: usize) -> R<()> {
                 (&original.0, original.1, after.1)
             );
             assert!(b.doc.pages == pages);
-            check_resources(&initial, &parts)?;
+            check_resources(&initial, &parts);
             let mut native = parts;
             native.retain(|k, _| !k.starts_with("trial-"));
             assert!(native == expected_undo);
@@ -169,14 +169,14 @@ fn durable_refuses_damaged_records_on_both_stacks_before_writing() -> R<()> {
             "art/",
             "asset/",
         ];
-        if !redo {
-            records.extend(["detached/", "detached-owner/"]);
-        } else {
+        if redo {
             assert!(
                 parts
                     .keys()
                     .any(|k| k.starts_with("step/") && k.ends_with("/1/0"))
             );
+        } else {
+            records.extend(["detached/", "detached-owner/"]);
         }
         let mut keys = records
             .into_iter()

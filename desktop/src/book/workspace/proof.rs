@@ -42,14 +42,14 @@ impl Book<'_> {
         e: &Editor,
         (v, out): (View, &mut [u32]),
         (n, hover): (usize, Option<(i64, i64)>),
-    ) -> R<()> {
+    ) {
         let (w, h) = v.size;
         let full = h + bar::MAGAZINE_HEIGHT + bar::FOOT;
         let preview = View::portrait((w, full - bar::STRIP - bar::FOOT));
         let page = &mut out[(w * bar::STRIP) as usize..(w * (full - bar::FOOT)) as usize];
         let proof = self
             .check_overflow()
-            .and_then(|_| self.proof_sheet(e, (preview, page), n));
+            .and_then(|()| self.proof_sheet(e, (preview, page), n));
         if proof.is_err() {
             page.fill(0xf8fafb);
         }
@@ -86,6 +86,5 @@ impl Book<'_> {
             );
         }
         ui.text("Click contents to jump   /   Click a folio to return   /   Arrow keys to navigate   /   Esc to edit",(20,y+26),(14,11,false));
-        Ok(())
     }
 }

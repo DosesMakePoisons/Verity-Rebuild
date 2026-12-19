@@ -140,7 +140,7 @@ pub(super) fn prepare(
 }
 pub(super) fn updated_page(old: &Page, items: &[Item]) -> R<Page> {
     let mut page = old.clone();
-    for it in items.iter() {
+    for it in items {
         valid_item(it.rect, it.key.text(), it.angle)?;
         if it.angle == 0 {
             page.angles.remove(&angle_key(&it.key));
