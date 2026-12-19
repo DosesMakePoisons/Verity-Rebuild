@@ -5,7 +5,90 @@ use threads::Dest;
 use verity_document::{NumberStyle, Numbering, Opening, Visibility};
 use verity_studio::pagination::protection::Target;
 
+mod restarts;
 mod widths;
+
+type Saved = (verity_document::Document, magazine::Parts);
+
+fn thread<'a>(
+    a: &mut App<'a>,
+    [page, next]: [usize; 2],
+    (width, top): (i64, i64),
+    text: &str,
+) -> R<usize> {
+    let b = a.book.as_mut().unwrap();
+    let mut t = overflow::frame(page, [40, top, width, 44], "Draft", 14);
+    t.frames.push(Room {
+        id: uid(),
+        page: next,
+        rect: [40, top, 500, 120],
+        anchor: None,
+    });
+    let editor = b.live.editor(b.cap, &t)?;
+    let i = b.doc.stories.len();
+    b.doc.stories.push(t);
+    b.editors.push(Some(editor));
+    b.focus(&mut a.editor, page, i)?;
+    a.editor.select_all()?;
+    a.editor.paste(text)?;
+    b.publish(&a.editor)?;
+    Ok(i)
+}
+
+fn reopen(a: &mut App, path: &Path) -> R<Saved> {
+    let b = a.book.as_mut().unwrap();
+    let parts = saved(b, &a.editor, path)?;
+    let doc = b.live.document.clone();
+    let old = (
+        b.active,
+        b.page,
+        a.editor.locations(),
+        a.editor.fragment_floor(),
+    );
+    let bytes = ok(fs::read(path))?;
+    let (mut book, editor) = Book::load(b.cap, Some(path.to_owned()))?;
+    assert_eq!(doc, book.live.document);
+    assert_eq!(b.live_table()?, book.live_table()?);
+    assert!(book.magazine_parts(&editor)? == parts);
+    assert_eq!(
+        old,
+        (
+            book.active,
+            book.page,
+            editor.locations(),
+            editor.fragment_floor()
+        )
+    );
+    assert!(!book.dirty && !book.history_dirty);
+    assert_eq!(ok(fs::read(path))?, bytes);
+    *b = book;
+    a.editor = editor;
+    Ok((doc, parts))
+}
+
+fn restored_backup(cap: &Capture, file: &Path, expected: &Saved) -> R<()> {
+    let backup = file.with_extension("v11.bak");
+    let (mut b, mut e) = Book::load(cap, Some(backup))?;
+    b.story_history(&mut e, true)?;
+    b.publish(&e)?;
+    b.follow(&mut e)?;
+    assert_eq!(b.live.document, expected.0);
+    assert!(b.magazine_parts(&e)? == expected.1);
+    Ok(())
+}
+
+fn history(a: &mut App, redo: bool) -> R<()> {
+    a.book.as_mut().unwrap().object_history(&mut a.editor, redo)
+}
+
+fn story_step(a: &mut App, redo: bool) -> R<()> {
+    let before = a.editor.slot_index();
+    a.book
+        .as_mut()
+        .unwrap()
+        .story_history(&mut a.editor, redo)?;
+    a.sync_page(before)
+}
 
 fn displayed(b: &Book, i: usize) -> R<String> {
     let mut text = b.doc.stories[i].clone();
@@ -177,12 +260,14 @@ fn a_suppressed_roman_number_remains_a_reference_on_both_sides_of_a_save() -> R<
     Ok(())
 }
 
-fn draw(b: &Book, e: &Editor) -> R<()> {
+fn draw(b: &Book, e: &Editor) -> R<Vec<u32>> {
     let v = View {
         offset: (0, 0),
         ..View::portrait((1280, 740))
     };
-    studio::navigator(b, e, (v, &mut vec![0; 1280 * 740]))
+    let mut pixels = vec![0; 1280 * 740];
+    studio::navigator(b, e, (v, &mut pixels))?;
+    Ok(pixels)
 }
 
 #[test]

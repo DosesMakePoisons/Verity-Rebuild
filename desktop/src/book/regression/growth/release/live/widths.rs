@@ -5,26 +5,6 @@ use pages::Action::Move;
 
 mod story;
 
-fn thread<'a>(a: &mut App<'a>, width: i64, top: i64, text: &str) -> R<usize> {
-    let b = a.book.as_mut().unwrap();
-    let mut t = overflow::frame(0, [40, top, width, 44], "Draft", 14);
-    t.frames.push(Room {
-        id: uid(),
-        page: 1,
-        rect: [40, top, 500, 120],
-        anchor: None,
-    });
-    let editor = b.live.editor(b.cap, &t)?;
-    let i = b.doc.stories.len();
-    b.doc.stories.push(t);
-    b.editors.push(Some(editor));
-    b.focus(&mut a.editor, 0, i)?;
-    a.editor.select_all()?;
-    a.editor.paste(text)?;
-    b.publish(&a.editor)?;
-    Ok(i)
-}
-
 fn link(a: &mut App, byte: usize, dest: Dest) -> R<()> {
     a.editor.place_test_caret(0, byte)?;
     a.insert_link(dest)
@@ -37,7 +17,7 @@ fn shorter_styled_number_keeps_the_next_character_intact() -> R<()> {
     update_policy(a.book.as_mut().unwrap(), |p| {
         p.numbering = Numbering::Start(100)
     })?;
-    let i = thread(&mut a, 268, 100, "é")?;
+    let i = thread(&mut a, [0, 1], (268, 100), "é")?;
     link(&mut a, 0, Dest(23, None))?;
     let b = a.book.as_ref().unwrap();
     let mut source = b.doc.stories[i].clone();
@@ -76,7 +56,7 @@ fn example(cap: &Capture) -> R<(App<'_>, usize)> {
     // the references pushes the marked paragraph into the next frame.
     // The last paragraph occupies the second frame even in the source.
     // Landing on it instead of the displayed heading would lose the caret.
-    let first = thread(&mut a, 268, 100, "é  /  / !\r\nLead\r\nTail")?;
+    let first = thread(&mut a, [0, 1], (268, 100), "é  /  / !\r\nLead\r\nTail")?;
     update_policy(a.book.as_mut().unwrap(), |p| {
         p.numbering = Numbering::Start(9);
         p.overflow = verity_document::Overflow::Automatic;
@@ -86,7 +66,7 @@ fn example(cap: &Capture) -> R<(App<'_>, usize)> {
     link(&mut a, 6, Dest(50, None))?;
     link(&mut a, 3, Dest(32, None))?;
     mark(&mut a)?;
-    let second = thread(&mut a, 151, 300, " / !\r\nEcho\r\nEnd")?;
+    let second = thread(&mut a, [0, 1], (151, 300), " / !\r\nEcho\r\nEnd")?;
     assert_eq!(second, first + 1);
     let lead = Dest(first, Some(1));
     link(&mut a, 3, lead)?;
@@ -118,8 +98,6 @@ fn removing_a_linked_heading_keeps_unrelated_pages_available() -> R<()> {
     shortcut(&mut a, "z")?;
     check(a.book.as_ref().unwrap(), first, Order::Start)
 }
-
-type Saved = (verity_document::Document, magazine::Parts);
 
 #[derive(Clone, Copy)]
 enum Order {
@@ -174,36 +152,6 @@ fn check(b: &Book, first: usize, order: Order) -> R<()> {
     Ok(())
 }
 
-fn reopen(a: &mut App, path: &Path) -> R<Saved> {
-    let b = a.book.as_mut().unwrap();
-    let parts = saved(b, &a.editor, path)?;
-    let doc = b.live.document.clone();
-    let old = (
-        b.active,
-        b.page,
-        a.editor.locations(),
-        a.editor.fragment_floor(),
-    );
-    let bytes = ok(fs::read(path))?;
-    let (mut book, editor) = Book::load(b.cap, Some(path.to_owned()))?;
-    assert_eq!(doc, book.live.document);
-    assert!(book.magazine_parts(&editor)? == parts);
-    assert_eq!(
-        old,
-        (
-            book.active,
-            book.page,
-            editor.locations(),
-            editor.fragment_floor()
-        )
-    );
-    assert!(!book.dirty && !book.history_dirty);
-    assert_eq!(ok(fs::read(path))?, bytes);
-    *b = book;
-    a.editor = editor;
-    Ok((doc, parts))
-}
-
 fn checkpoint(a: &mut App, file: &Path, first: usize, order: Order) -> R<Saved> {
     let b = a.book.as_ref().unwrap();
     check(b, first, order)?;
@@ -223,10 +171,6 @@ fn checkpoint(a: &mut App, file: &Path, first: usize, order: Order) -> R<Saved> 
 fn move_page(a: &mut App, slot: usize) -> R<()> {
     a.visit(slot)?;
     a.page_action(Move(slot, 2, false))
-}
-
-fn history(a: &mut App, redo: bool) -> R<()> {
-    a.book.as_mut().unwrap().object_history(&mut a.editor, redo)
 }
 
 #[test]
@@ -255,6 +199,7 @@ fn both_headings_follow_a_move_and_a_different_move_after_undo() -> R<()> {
     assert!(checkpoint(&mut a, &file, first, Order::Branch)? == branch);
     history(&mut a, false)?;
     let next = checkpoint(&mut a, &file, first, Order::Start)?;
+    assert_eq!(next.0, undo.0);
     assert_eq!(next.0, undo.0);
     assert!(next.1["art/1/0"] != undo.1["art/1/0"]);
     let common = |mut parts: magazine::Parts| {

@@ -1,6 +1,6 @@
 # D13 · Page contraction and shared measurements
 
-**19 December 2026 · [D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md) and C8a merged at `9e51eed`. This round covers native trials through C8e, the C9a table and C9b through changing link widths. Page deletion stays disabled.**
+**19 December 2026 · [D12](D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md) and C8a merged at `9e51eed`. Native trials through C8e, the C9a table and C9b through changing link widths merged at `340477f`. The next C9b tests cover numbering restarts. Page deletion stays disabled.**
 
 Run [C8a–e](STUDIO_SHARED_TOOLS_2026-12-17.md#c8-release-surplus-pages-without-losing-authored-work) alongside [physical measures](NATIVE_FORMATTING_AND_FIRST_PUBLICATION_2026-12-18.md#physical-measures). Use the same page identities, page facts and exact lengths across Studio and the native editor. Keep the two [pre-alpha checks](DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md#before-the-four-page-editing-alpha) in their existing positions.
 
@@ -263,6 +263,21 @@ The [story history test](../../desktop/src/book/regression/growth/release/live/w
 
 Two more [Windows tests](../../desktop/src/book/regression/growth/release/live/widths.rs) cover the integration review. When three styled digits shrink to one, the display keeps the following accented letter intact and preserves its style. If a heading disappears, the live layout measures the same question marks shown while editing. Other destinations still work. The missing link cannot be followed or published, and Undo restores it. Generated contents still use the earlier numbering loop until C9c through C9g.
 
+### C9b · Running headers after a numbering restart
+
+The [Windows cases](../../desktop/src/book/regression/growth/release/live/restarts.rs) start from `340477f`. Two sections each open on page 42 with a heading called “Harbor”. The second opens on the left after an implied blank. There are eight stored pages and nine output sides. The two headings occupy sides one and four. Both running headers appear on pages labelled 43.
+
+| Change | Expected result |
+| --- | --- |
+| Promote the second “Harbor” paragraph to heading 1 | The later header keeps its pixels and now leads to the second heading. The earlier header still leads to the first. The two “See page 42” fields keep their own targets. |
+| Undo and promote another article instead | Only the later running header changes among the fields being watched. The discarded promotion cannot return through Redo. |
+| Rename the active linked heading to “Beacon”, Undo, then type “Café” | The later header follows the new title. The previous backup can replay “Beacon” independently. The current file can only redo “Café” after Undo. |
+| Rename the second heading while it is level two | Its new words stay out of both running headers until promotion. Branch in both histories with the same previews in memory, then reopen. |
+
+The tests check which thumbnail buffers survive the edit before the next draw. They compare the Pages panel and all eight cached pictures with a fresh render, then follow the four proof links on both versions. The [shared checks](../../desktop/src/book/regression/growth/release/live.rs) compare every destination, document row and saved part, the active story, visible page, selection endpoints and reserved fragment numbers. The source of each generated field remains “Type here”.
+
+**Selection boundary.** A separate experiment edited a standalone heading, selected a different story to save, then reopened before replaying the edit. The inactive heading's range was absent from the open file. Redo restored the words and display, but the next Undo record held a caret at the start in place of the old range. The exact selection proof above keeps the linked story active. Retaining selections in inactive stories needs a separate storage and compatibility decision.
+
 ## Native measurements
 
 The [magazine version 1 adapter](../../desktop/src/paper.rs) shares raw 640 × 840 counts across new legacy pages, the portrait view, frame checks, measurement and editor replay. Existing page facts are preserved. The [edge test](../../desktop/src/book/tests.rs) reopens the stored page, fits a 48 × 28 frame at (592, 812) and refuses one more count on either axis. No physical scale is inferred. Studio still owns physical input and rounding.
@@ -271,7 +286,7 @@ The [magazine version 1 adapter](../../desktop/src/paper.rs) shares raw 640 × 8
 
 1. **C8b boundary.** The separate test journal now covers two linked stories, branching, blank and linked page growth, grouped table insertion and grouped photo moves. Keep deletion disabled. Arbitrary page rearrangement and other combinations of commands remain outside the proof. Check reader compatibility before adopting a live file format.
 2. **Shared measures.** Require an explicit physical scale before converting legacy counts. Check measured output and file reopening before connecting physical placement, muted hints and [neighbor warnings](DOCKET_PAGE_DESIGN_2026-12-18.md) to the native window.
-3. **Continue C9b.** Check preview reuse and running headers across numbering restarts when two targets have identical visible labels. Compare the live display with a fresh open after a branch. The existing contents loop remains for C9c through C9g. Leave page deletion disabled.
+3. **C9c.** Start with the two headings on page 42. Give each contents entry its own destination and use the settled label. Check which entry a click follows before and after moving a heading. Keep the earlier contents loop for comparison until C9g. Leave page deletion disabled.
 
 ## Verification and interface changes
 
@@ -320,3 +335,5 @@ For the first C9b slice, all 113 Studio tests and 350 Windows tests passed, incl
 Studio adds `Reading`, `confirm_sequence` and `Destinations::side_count`. The native adapter supplies the visible page identities and the numbering rules. The original document, stored inline markers and private page removal checks keep their existing formats.
 
 With changing reference widths and branching, all 113 Studio tests and 353 Windows tests passed with four threads, including 97 focused native cases. The three new cases cover page history, story history and selection across frames. Both long comparisons matched 129 page pairs. The isolated publication check measured 0.0421 ms at the 95th percentile with the keep policy and 4.0752 ms with private review, excluding disk writes. Artwork saves measured 52.373 ms at the 95th percentile. Both smoke checks passed. All 16 original and edited images matched the first C9b build. All eight edited pages matched after reopening and both backups matched their prior saves. The changes add no dependency, record or unit conversion.
+
+With repeated labels, 292 Studio tests and all 358 Windows tests passed with four threads, including 102 focused Windows cases. Each of the three new tests detected all three deliberate faults in a separate build. The faults used the printed number to choose a running header, left old previews on other pages or discarded every preview of a generated field. Both long comparisons matched 129 page pairs. Both smoke checks passed. All 16 original and edited page images matched the integrated build at `340477f`. All eight edited pages matched after reopening, and both backups matched their preceding saves. The isolated publication check measured 0.0261 ms at the 95th percentile with the keep policy and 3.6953 ms with private review, excluding disk writes. Artwork saves measured 49.873 ms at the 95th percentile. This slice changes tests, the file map and this plan. It adds no dependency or saved record.
