@@ -20,6 +20,11 @@ extend-ignore-re = [
     'index 0c9f819\.\.ee1ded3 100644',
     'index 6f2442f\.\.4c8ba45 100644',
     'index 21556ba\.\.86ab949 100644',
+    # Short commit, search term and original wording in the December audit.
+    '`7addd1a`',
+    '"angles" and "rotat"',
+    '[Mm]is-encoded dashes',
+    'after the mis-decoding',
     # French docket name in the independent Record foundation fixture.
     '"Amont"',
     "FALS-BROWSER\\.md",
