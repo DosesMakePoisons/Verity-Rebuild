@@ -7,7 +7,11 @@ pub mod focus;
 mod paper;
 pub use paper::{Paper, TrimComparison};
 mod parse;
+/// Private picture and shape properties and commands for Docket wording trials.
+/// Used by: Studio's visual and text comparisons.
+pub mod picture_trial;
 mod plan;
+mod tokens;
 mod units;
 pub use units::{Measurement, PhysicalUnit, measure};
 
