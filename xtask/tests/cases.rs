@@ -24,6 +24,8 @@ mod hook_cases;
 mod item_cases;
 #[path = "cases/lead_cases.rs"]
 mod lead_cases;
+#[path = "cases/length_cases.rs"]
+mod length_cases;
 #[path = "cases/manifest_cases.rs"]
 mod manifest_cases;
 #[path = "cases/quote_cases.rs"]
@@ -252,19 +254,22 @@ fn hygiene_cases() {
             vec![Finding::CarriageReturn { path: path.clone() }],
         ),
         (
-            "H9 a source file over 400 lines is found",
+            "H9 a source file over the target gets an advisory",
             "src/a.rs",
             long.clone(),
-            vec![Finding::TooLong {
+            vec![Finding::ReviewLength {
                 path: path.clone(),
                 lines: 401,
             }],
         ),
         (
-            "H9 a source file of exactly 400 lines is allowed",
+            "H9 review begins at exactly 400 lines",
             "src/a.rs",
             "fn a() {}\n".repeat(400),
-            vec![],
+            vec![Finding::ReviewLength {
+                path: path.clone(),
+                lines: 400,
+            }],
         ),
         (
             "H9 a long document is not a long source file",

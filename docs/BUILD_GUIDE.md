@@ -787,9 +787,12 @@ is confined instead: Typst to the text engine, the runtime to the script host.
 - **H6.** No unsafe code outside drawing and the window, and none there without a ruling.
 - **H7.** No panics in the core. Errors are values, and each crate has one error type.
 - **H8.** A test reads the workspace and fails on any use the table in section 9 does not allow.
-- **H9.** A file is at most 400 lines and covers one subject. A function is at most 60 lines
-  unless it is long but flat. The code standard (`docs/CODE_STANDARD.md`) holds
-  the full rules.
+- **H9. One subject per file.** Aim for 400 lines of Rust code. Quick, Full and Deep
+  warn at 400, require a written reason above 500 and require an independent exception
+  as well above 700. Skip blank lines and comment-only lines. Keep plain test tables
+  separate from executable test code. A function is at most 60 lines unless long and
+  flat with a written reason. See [the code standard](CODE_STANDARD.md#7-files-and-modules)
+  and [exception record](H9_REVIEWS.md). **(ruled 2026-12-18)**
 - **H10.** Names are plain words taken from section 2. A new term is added there first.
 - **H11.** Every public item has a comment and a used-by list. The owner writes or rewrites
   the comments. A tool checks the used-by lists are true. **(ruled)** See B10a for the
