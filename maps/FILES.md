@@ -790,6 +790,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/D11_NATIVE_DOCKET_2026-12-18.md | 37 |
 | docs/plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md | 40 |
 | docs/plans/D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md | 339 |
+| docs/plans/D14_HTML_PROJECTION_2026-12-18.md | 45 |
 | docs/plans/DOCKET_AUTHORING_2026-12-18.md | 162 |
 | docs/plans/DOCKET_GRAMMAR_2026-12-18.md | 210 |
 | docs/plans/DOCKET_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md | 40 |
