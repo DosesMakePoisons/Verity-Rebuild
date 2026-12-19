@@ -200,6 +200,13 @@ fn trig(angle: i64) -> (Band, Band) {
         let tail = remainder();
         s = s.plus(tail);
         c = c.plus(tail);
+        // Exact (N6). By Niven's theorem the halves are the only other rational
+        // sines in this range.
+        s = match rest {
+            30_000_000_000 => Band(0.5, 0.5),
+            -30_000_000_000 => Band(-0.5, -0.5),
+            _ => s,
+        };
     }
     match quadrant.rem_euclid(4) {
         0 => (s, c),
@@ -207,6 +214,22 @@ fn trig(angle: i64) -> (Band, Band) {
         2 => (s.neg(), c.neg()),
         _ => (c.neg(), s),
     }
+}
+
+// The tangent of a skew. At ±45 degrees it is exactly ±1 (N6).
+// Refused when the cosine band does not lie above zero.
+// Used by: `Matrix::then` and `reverse`.
+fn tangent(skew: i64) -> Result<Band, Failure> {
+    match skew {
+        45_000_000_000 => return Ok(Band::ONE),
+        -45_000_000_000 => return Ok(Band(-1.0, -1.0)),
+        _ => {}
+    }
+    let (sine, cosine) = trig(skew);
+    if cosine.0 <= 0.0 {
+        return Err(Failure::Range);
+    }
+    Ok(sine.div(cosine))
 }
 
 #[derive(Clone, Copy)]
@@ -238,12 +261,9 @@ impl Matrix {
     fn then(self, l: &Level, translate: bool) -> Result<Self, Failure> {
         let zero = Band::ZERO;
         let (sine, cos) = trig(l.angle.count());
-        let (slant, cosine) = trig(l.skew.count());
-        if cosine.0 <= 0.0 {
-            return Err(Failure::Range);
-        }
+        let slope = tangent(l.skew.count())?;
         let (sx, sy) = (Band::ratio(l.x), Band::ratio(l.y));
-        let shear = slant.div(cosine).mul(sy);
+        let shear = slope.mul(sy);
         let linear = Self {
             a: cos.mul(sx),
             b: sine.mul(sx),
@@ -319,16 +339,13 @@ pub(crate) fn reverse(
             return Err(Failure::Singular);
         }
         let (sin, cos) = trig(level.angle.count());
-        let (slope, base) = trig(level.skew.count());
-        if base.0 <= 0.0 {
-            return Err(Failure::Range);
-        }
+        let slope = tangent(level.skew.count())?;
         let dx = x.plus(Band::length(level.offset.0).neg());
         let dy = y.plus(Band::length(level.offset.1).neg());
         let u = cos.mul(dx).plus(sin.mul(dy));
         let v = cos.mul(dy).plus(sin.mul(dx).neg());
         x = u
-            .plus(slope.div(base).mul(v).neg())
+            .plus(slope.mul(v).neg())
             .mul(Band::ratio(level.x.turn_over()?))
             .check()?;
         y = v.mul(Band::ratio(level.y.turn_over()?)).check()?;

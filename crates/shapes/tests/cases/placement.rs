@@ -70,10 +70,14 @@ fn overflow_and_near_singular_skew() -> Result<(), Failure> {
         Chain::new(&[near])?.place(point(0, 1)?)?.point,
         page(57_295_779_513, 1)?
     );
-    assert!(matches!(
-        Chain::new(&[level(30_000_000_000)?])?.place(point(1, 0)?),
-        Err(Failure::Uncertain)
-    ));
+    // N6, ruled 2026-12-19: the sine of 30 degrees is exactly a half, which rounds away
+    // from zero.
+    assert_eq!(
+        Chain::new(&[level(30_000_000_000)?])?
+            .place(point(1, 0)?)
+            .map(|placed| placed.point),
+        Ok(page(1, 1)?)
+    );
     Ok(())
 }
 

@@ -246,7 +246,12 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   **(ruled 2026-12-10)**
 - **N6.** Right angles, half turns and flips are worked in whole numbers and are exact. A
   flip is a scale ratio with a negative top, and a pure flip is exact. A positive angle turns
-  the first axis toward the second. **(ruled 2026-12-10)**
+  the first axis toward the second. **(ruled 2026-12-10)** At an odd multiple of exactly
+  30 degrees the sine or the cosine is exactly plus or minus one half, and the tangent of a
+  skew of exactly 45 degrees is exactly plus or minus one. A result that is then exactly a
+  half rounds by the ruled tie rule and is not refused as uncertain. Apart from the right
+  angles above, no other angle in whole billionths of a degree has a sine or cosine of a
+  half, and no other skew has a tangent of one. **(ruled 2026-12-19)**
 - **N7.** A child page may use the child grid, which has 1,000 child steps to the unit; there
   is no other finer grid, at any depth. A count of child steps is its own type and is never
   mixed with a length. Each level keeps its numbers on its own grid, so depth never makes a

@@ -310,7 +310,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/shapes/src/compact.rs | 83 |
 | crates/shapes/src/exact.rs | 109 |
 | crates/shapes/src/grids.rs | 281 |
-| crates/shapes/src/interval.rs | 344 |
+| crates/shapes/src/interval.rs | 361 |
 | crates/shapes/src/lib.rs | 90 |
 | crates/shapes/src/obstacle.rs | 170 |
 | crates/shapes/src/path.rs | 87 |
@@ -318,12 +318,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/shapes/src/strict_bits.rs | 167 |
 | crates/shapes/src/strip.rs | 272 |
 | crates/shapes/src/transform.rs | 179 |
+| crates/shapes/tests/cases/exact_angles.rs | 178 |
 | crates/shapes/tests/cases/geometry.rs | 128 |
 | crates/shapes/tests/cases/paths.rs | 110 |
-| crates/shapes/tests/cases/placement.rs | 365 |
+| crates/shapes/tests/cases/placement.rs | 369 |
 | crates/shapes/tests/cases/reverse.rs | 70 |
 | crates/shapes/tests/cases/wrap.rs | 361 |
-| crates/shapes/tests/cases.rs | 13 |
+| crates/shapes/tests/cases.rs | 15 |
 | crates/shapes/tests/internal/bend.rs | 22 |
 | crates/shapes/tests/internal/bounds.rs | 16 |
 | crates/shapes/tests/internal/disjoint.rs | 18 |
@@ -672,7 +673,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/window.rs | 160 |
 | desktop/src/window_tests.rs | 189 |
 | docs/AGENT_ROSTER.md | 208 |
-| docs/BUILD_GUIDE.md | 972 |
+| docs/BUILD_GUIDE.md | 977 |
 | docs/CAPTION_EXCHANGE.md | 72 |
 | docs/CODE_STANDARD.md | 261 |
 | docs/H9_REVIEWS.md | 19 |
