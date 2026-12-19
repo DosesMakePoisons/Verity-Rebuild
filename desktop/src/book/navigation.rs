@@ -82,21 +82,48 @@ impl<'a> Book<'a> {
         all.into_iter()
             .map(|d| {
                 (
-                    format!(
-                        "Outline   /   {:02}   {}",
-                        self.reading(d).0 + 1,
-                        self.name_of(d)
-                    ),
+                    format!("Outline   /   {}   {}", self.link_label(d), self.name_of(d)),
                     d.1.map_or(Do::Outline(d.0), |_| Do::Jump(d)),
                 )
             })
             .collect()
     }
     pub(super) fn value(&self, t: &Text) -> Option<String> {
-        let link = links().get(&t.id)?;
+        self.default_field(t).ok().flatten()
+    }
+    fn default_field(&self, t: &Text) -> R<Option<String>> {
+        let Some(link) = links().get(&t.id) else {
+            return Ok(None);
+        };
         self.template(t, &t.id, &link.heading)
     }
-    pub(super) fn template(&self, t: &Text, id: &str, key: &str) -> Option<String> {
+    pub(super) fn template(&self, t: &Text, id: &str, key: &str) -> R<Option<String>> {
+        let Some(link) = links().get(id) else {
+            return Ok(None);
+        };
+        if t.paragraphs.len() != 1 || t.paragraphs[0].text != link.original || t.frames.len() != 1 {
+            return Ok(None);
+        }
+        let side = self.page_side(t.frames[0].page)?;
+        if link.kind == Kind::Folio && !side.visible {
+            return Ok(Some(" ".into()));
+        }
+        let index = self
+            .destination(key)
+            .ok_or("Missing template destination")?;
+        if self.order.contains(&self.doc.stories[index].frames[0].page) {
+            self.route(Dest(index, None))?;
+        }
+        Ok(self.template_with(t, (id, key, side.visible), |slot| {
+            self.page_side(slot).ok().map(fields::padded)
+        }))
+    }
+    pub(super) fn template_with(
+        &self,
+        t: &Text,
+        (id, key, visible): (&str, &str, bool),
+        number: impl Fn(usize) -> Option<String>,
+    ) -> Option<String> {
         let link = links().get(id)?;
         let [p] = t.paragraphs.as_slice() else {
             return None;
@@ -106,12 +133,13 @@ impl<'a> Book<'a> {
         }
         let target = &self.doc.stories[self.destination(key)?];
         let value = match link.kind {
-            Kind::Number if !self.order.contains(&target.frames[0].page) => "–".into(),
-            Kind::Number => format!("{:02}", self.number(target.frames[0].page)),
+            Kind::Number if !self.order.contains(&target.frames[0].page) => "â€“".into(),
+            Kind::Number => number(target.frames[0].page)?,
+            Kind::Folio if !visible => return None,
             Kind::Folio => format!(
-                "{}{:02}",
+                "{}{}",
                 link.original.trim_end_matches(|c: char| c.is_ascii_digit()),
-                self.number(t.frames[0].page)
+                number(t.frames[0].page)?
             ),
             Kind::Label | Kind::Subtitle if !self.order.contains(&target.frames[0].page) => {
                 " ".into()
@@ -126,10 +154,7 @@ impl<'a> Book<'a> {
         if self.shared_link(i).is_some() {
             return self.projection(i);
         }
-        let lines = match self.role(t) {
-            Some(r) => self.resolve(t, r)?,
-            None => self.value(t).into_iter().collect(),
-        };
+        let lines = self.field_lines(t)?;
         if lines.is_empty() {
             return self.inline_field(t);
         }
@@ -150,6 +175,12 @@ impl<'a> Book<'a> {
             )
         })?;
         Ok(Some(item))
+    }
+    pub(super) fn field_lines(&self, t: &Text) -> R<Vec<String>> {
+        match self.role(t) {
+            Some(r) => self.resolve(t, r),
+            None => Ok(self.default_field(t)?.into_iter().collect()),
+        }
     }
     fn link_at(&self, v: View, page: usize, pos: (i64, i64)) -> Option<Dest> {
         let (x, y) = v.pixel(pos)?;
@@ -216,7 +247,7 @@ impl App<'_> {
             page = z;
         }
         if let Some(i) = b.link_at(v, page, p) {
-            self.bar.proof = Some(b.location(i).0);
+            self.bar.proof = Some(b.destination_slot(i)?);
             self.redraw();
         }
         Ok(())

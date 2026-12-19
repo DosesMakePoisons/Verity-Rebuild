@@ -16,58 +16,30 @@ pub(super) struct Inline {
 
 impl<'a> Book<'a> {
     pub(super) fn refresh_positions(&mut self, e: &Editor) -> R<()> {
-        let had_positions = !self.positions.is_empty();
-        self.positions.clear();
-        for (i, t) in self
-            .doc
-            .stories
-            .iter()
-            .enumerate()
-            .filter(|(_, t)| self.doc.pages[t.frames[0].page].levels.contains_key(&t.id))
-        {
+        self.destinations.take();
+        self.positions = self.heading_positions(e)?;
+        Ok(())
+    }
+
+    pub(super) fn heading_positions(&self, e: &Editor) -> R<BTreeMap<(usize, u64), usize>> {
+        let mut positions = BTreeMap::new();
+        for (i, t) in self.doc.stories.iter().enumerate() {
             index_story(
-                &mut self.positions,
+                &mut positions,
                 (i, t),
                 &self.doc.pages[t.frames[0].page],
                 |j| slot_of(self.editors[i].as_ref(), e, j),
             )?;
         }
-        if had_positions || !self.positions.is_empty() || !self.inline.is_empty() {
-            self.invalidate_fields();
-        }
-        Ok(())
+        Ok(positions)
     }
-    pub(super) fn location(&self, d: Dest) -> (usize, i64, i64, usize) {
-        let t = &self.doc.stories[d.0];
-        let slot =
-            d.1.and_then(|j| self.positions.get(&(d.0, t.paragraphs[j].serial)))
-                .copied()
-                .unwrap_or(0);
-        let f = &t.frames[slot];
-        (f.page, f.rect[1], f.rect[0], d.1.unwrap_or(0))
-    }
+
     pub(super) fn name_of(&self, d: Dest) -> String {
         let t = &self.doc.stories[d.0];
         d.1.map_or_else(
             || navigation::headline(t),
             |i| t.paragraphs[i].text.trim().to_owned(),
         )
-    }
-    pub(super) fn entries(&self, depth: u8) -> Vec<(Dest, u8)> {
-        let mut list: Vec<_> = self
-            .headings(depth)
-            .into_iter()
-            .map(|i| (Dest(i, None), self.level(&self.doc.stories[i]).unwrap()))
-            .collect();
-        list.extend(self.positions.keys().filter_map(|&(i, serial)| {
-            let t = &self.doc.stories[i];
-            let n = self.doc.pages[t.frames[0].page].levels[&t.id][&serial];
-            let j = t.paragraphs.iter().position(|p| p.serial == serial)?;
-            (n <= depth).then_some((Dest(i, Some(j)), n))
-        }));
-        list.retain(|(d, _)| self.order.contains(&self.location(*d).0));
-        list.sort_by_key(|(d, _)| self.reading(*d));
-        list
     }
     pub(super) fn text_commands(&self, i: usize) -> Vec<(String, Do)> {
         let mut rows = vec![];
@@ -85,8 +57,8 @@ impl<'a> Book<'a> {
         for (d, _) in self.entries(3) {
             rows.push((
                 format!(
-                    "Inline cross-reference   /   {:02}  {}",
-                    self.reading(d).0 + 1,
+                    "Inline cross-reference   /   {}  {}",
+                    self.link_label(d),
                     self.name_of(d)
                 ),
                 Do::Inline(d),
@@ -102,6 +74,14 @@ impl<'a> Book<'a> {
     fn resolve_link(&self, l: &Inline) -> Option<Dest> {
         self.find_dest(&l.target, l.serial)
     }
+    pub(super) fn inline_targets_resolve(&self) -> bool {
+        self.inline.iter().all(|link| {
+            self.destination(&link.source)
+                .and_then(|i| find_link(&self.doc.stories[i], link))
+                .is_some()
+                && self.resolve_link(link).is_some()
+        })
+    }
     pub(super) fn find_dest(&self, key: &str, serial: Option<u64>) -> Option<Dest> {
         let i = self.destination(key)?;
         self.entries(3)
@@ -116,7 +96,9 @@ impl<'a> Book<'a> {
             .iter()
             .filter(|l| l.source == t.id)
             .find(|l| locate(l, p).is_some_and(|a| (a..a + 9 + l.digits).contains(&byte)))?;
-        self.resolve_link(link)
+        let dest = self.resolve_link(link)?;
+        self.route(dest).ok()?;
+        Some(dest)
     }
     pub(super) fn live_inline(&self, i: usize, source: &Editor) -> R<Option<Editor<'a>>> {
         let Some(mut ed) = self.project_inline(&self.doc.stories[i], true)? else {
@@ -129,10 +111,22 @@ impl<'a> Book<'a> {
     pub(super) fn inline_field(&self, t: &Text) -> R<Option<Editor<'a>>> {
         self.project_inline(t, false)
     }
-    pub(super) fn source_byte(&self, t: &Text, (j, at): (usize, usize)) -> Option<(usize, usize)> {
-        Some((j, translate(&self.replacements(t, true).ok()?, j, at, true)))
+    pub(super) fn inline_labels(&self, t: &Text) -> R<Vec<String>> {
+        Ok(self
+            .replacements(t, true)?
+            .into_iter()
+            .map(|r| r.new)
+            .collect())
     }
     fn replacements(&self, t: &Text, editing: bool) -> R<Vec<Replacement>> {
+        self.replacements_with(t, editing, |d| Ok(self.route(d)?.side.label.clone()))
+    }
+    fn replacements_with(
+        &self,
+        t: &Text,
+        editing: bool,
+        mut label: impl FnMut(Dest) -> R<String>,
+    ) -> R<Vec<Replacement>> {
         let mut changes = vec![];
         for (l, (j, start)) in self
             .inline
@@ -140,11 +134,11 @@ impl<'a> Book<'a> {
             .filter(|l| l.source == t.id)
             .filter_map(|l| Some((l, find_link(t, l)?)))
         {
-            let new = self
-                .resolve_link(l)
-                .map(|d| (self.reading(d).0 + 1).to_string())
-                .or_else(|| editing.then(|| "?".repeat(l.digits)))
-                .ok_or("Missing inline heading")?;
+            let new = match self.resolve_link(l) {
+                Some(d) => label(d)?,
+                None if editing => "?".repeat(l.digits),
+                None => return Err("Missing inline heading".into()),
+            };
             changes.push(Replacement {
                 j,
                 start: start + 9,
@@ -159,13 +153,9 @@ impl<'a> Book<'a> {
         self.project_inline(t, true).ok().flatten()
     }
     fn project_inline(&self, t: &Text, only_changed: bool) -> R<Option<Editor<'a>>> {
-        let mut copy = None;
-        for change in self.replacements(t, only_changed)?.iter().rev() {
-            let row = &mut copy.get_or_insert_with(|| t.clone()).paragraphs[change.j];
-            apply(change, row);
-        }
+        let copy = substituted(t, self.replacements(t, only_changed)?);
         if only_changed
-            && copy.as_ref().is_some_and(|doc: &Text| {
+            && copy.as_ref().is_some_and(|doc| {
                 doc.paragraphs
                     .iter()
                     .zip(&t.paragraphs)
@@ -174,20 +164,36 @@ impl<'a> Book<'a> {
         {
             return Ok(None);
         }
-        copy.map(|mut text| {
-            clear_origins(&mut text);
-            self.live.editor(self.cap, &text)
-        })
-        .transpose()
+        copy.map(|text| self.live.editor(self.cap, &text))
+            .transpose()
     }
+
+    pub(super) fn inline_copy(
+        &self,
+        t: &Text,
+        editing: bool,
+        label: impl FnMut(Dest) -> R<String>,
+    ) -> R<Option<Text>> {
+        let changes = self.replacements_with(t, editing, label)?;
+        Ok(substituted(t, changes))
+    }
+}
+
+fn substituted(t: &Text, changes: Vec<Replacement>) -> Option<Text> {
+    let mut copy = None;
+    for change in changes.iter().rev() {
+        let row = &mut copy.get_or_insert_with(|| t.clone()).paragraphs[change.j];
+        apply(change, row);
+    }
+    if let Some(text) = &mut copy {
+        clear_origins(text);
+    }
+    copy
 }
 impl App<'_> {
     pub(super) fn jump_dest(&mut self, d: Dest) -> R<()> {
         let b = self.book.as_mut().unwrap();
-        let page = b.location(d).0;
-        if !b.order.contains(&page) {
-            return Err("Target page was deleted".into());
-        }
+        let page = b.destination_slot(d)?;
         b.focus(&mut self.editor, page, d.0)?;
         if let Some(j) = d.1 {
             self.editor.jump_start(j)?;
@@ -225,11 +231,13 @@ impl App<'_> {
         }
         let b = self.book.as_mut().unwrap();
         b.check_local_text()?;
+        let folio = b.route(d)?.side.folio;
         let target = &b.doc.stories[d.0];
         let serial = d.1.map(|i| target.paragraphs[i].serial);
         let target = target.id.clone();
         let slot = self.editor.slot_index();
-        let label = format!("See page {}", b.reading(d).0 + 1);
+        // Keep the existing decimal source marker even for Roman displays.
+        let label = format!("See page {folio}");
         self.editor.edit(Command::Text(&label))?;
         self.sync_page(slot)?;
         let b = self.book.as_mut().unwrap();
@@ -259,6 +267,7 @@ impl App<'_> {
             serial,
         });
         b.history_dirty = true;
+        b.destinations.take();
         b.dirty = true;
         Ok(())
     }
@@ -299,7 +308,10 @@ fn index_story(
         .enumerate()
         .filter(|(_, p)| levels.contains_key(&p.serial))
     {
-        positions.insert((i, p.serial), slot(j).ok_or("Heading not placed")?);
+        let frame = slot(j)
+            .filter(|&n| n < t.frames.len())
+            .ok_or("Heading not placed")?;
+        positions.insert((i, p.serial), frame);
     }
     Ok(())
 }
@@ -339,6 +351,9 @@ fn apply(c: &Replacement, row: &mut ParagraphData) {
     let shift = |pos: &mut usize| {
         if *pos >= end {
             *pos = *pos - c.old + c.new.len();
+        } else {
+            // A style ending inside a removed digit must stop before the suffix.
+            *pos = (*pos).min(c.start + c.new.len());
         }
     };
     for r in &mut row.runs {
@@ -352,21 +367,8 @@ fn apply(c: &Replacement, row: &mut ParagraphData) {
         }
     }
 }
-fn translate(changes: &[Replacement], j: usize, at: usize, inverse: bool) -> usize {
-    let mut delta = 0isize;
-    for c in changes.iter().filter(|c| c.j == j) {
-        let (start, from, to) = if inverse {
-            (c.start.saturating_add_signed(-delta), c.new.len(), c.old)
-        } else {
-            (c.start, c.old, c.new.len())
-        };
-        if at < start + from {
-            break;
-        }
-        delta += to as isize - from as isize;
-    }
-    at.saturating_add_signed(delta)
-}
+mod offsets;
+use offsets::translate;
 
 impl Inline {
     pub(super) fn duplicate(&self, ids: &BTreeMap<String, String>) -> Option<Self> {

@@ -2,7 +2,10 @@
 use super::*;
 use navigation::headline;
 use threads::Dest;
+use verity_studio::pagination::Side;
 use workspace::Do;
+mod display;
+pub(super) use display::{Displays, number, padded};
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) enum Role {
     Plain,
@@ -63,18 +66,6 @@ impl Book<'_> {
     }
 }
 impl Book<'_> {
-    pub(super) fn invalidate_fields(&self) {
-        let mut previews = self.previews.borrow_mut();
-        for (i, _) in self
-            .doc
-            .pages
-            .iter()
-            .enumerate()
-            .filter(|(_, p)| !p.fields.is_empty())
-        {
-            previews[i] = None;
-        }
-    }
     pub(super) fn field_index(&self) -> R<usize> {
         let i = self
             .single_text()
@@ -161,12 +152,29 @@ impl Book<'_> {
                 Do::Assign(action),
             ));
         };
+        self.standard_fields(&mut add);
+        self.reference_fields(i, &mut add);
+        self.contents_fields(&mut add);
+        if matches!(
+            self.role(&self.doc.stories[i]),
+            None | Some(Role::Plain | Role::Heading(_))
+        ) {
+            rows.extend(self.text_commands(i));
+        }
+        rows
+    }
+
+    fn standard_fields(&self, add: &mut impl FnMut(String, Action)) {
         for n in 1..=3 {
             add(format!("Heading {n}"), Action::Heading(n))
         }
         add("Page number   /   01".into(), Action::Number(false));
+        let total = self
+            .live_table()
+            .map(|t| t.side_count().to_string())
+            .unwrap_or_else(|_| "?".into());
         add(
-            format!("Page number   /   Page 1 of {}", self.total()),
+            format!("Page number   /   Page 1 of {total}"),
             Action::Number(true),
         );
         add(
@@ -196,9 +204,12 @@ impl Book<'_> {
                 Action::Equation(fingerprint(key.as_bytes())),
             );
         }
+    }
+
+    fn reference_fields(&self, i: usize, add: &mut impl FnMut(String, Action)) {
         for j in self.headings(3).into_iter().filter(|j| *j != i) {
             let t = &self.doc.stories[j];
-            let target = format!("{:02}  {}", self.number(t.frames[0].page), headline(t));
+            let target = format!("{}  {}", self.link_label(Dest(j, None)), headline(t));
             add(
                 format!("Cross-reference   /   {target}"),
                 Action::Reference(j, false),
@@ -209,7 +220,7 @@ impl Book<'_> {
             );
         }
         for (d, _) in self.entries(3).into_iter().filter(|(d, _)| d.1.is_some()) {
-            let target = format!("{:02}  {}", self.reading(d).0 + 1, self.name_of(d));
+            let target = format!("{}  {}", self.link_label(d), self.name_of(d));
             add(
                 format!("Cross-reference   /   {target}"),
                 Action::Paragraph(d, false),
@@ -219,7 +230,10 @@ impl Book<'_> {
                 Action::Paragraph(d, true),
             );
         }
-        for (j, t) in self.doc.stories.iter().enumerate().filter(|(_, t)| {
+    }
+
+    fn contents_fields(&self, add: &mut impl FnMut(String, Action)) {
+        for (j, _) in self.doc.stories.iter().enumerate().filter(|(_, t)| {
             self.order.contains(&t.frames[0].page)
                 && self.rank(t.frames[0].page) < self.rank(self.page)
                 && matches!(self.role(t), Some(Role::Contents(_)))
@@ -227,7 +241,8 @@ impl Book<'_> {
             add(
                 format!(
                     "Continue contents from page {}",
-                    self.number(t.frames[0].page)
+                    self.route(Dest(j, None))
+                        .map_or("?", |d| d.side.label.as_str())
                 ),
                 Action::Continue(j),
             );
@@ -241,13 +256,6 @@ impl Book<'_> {
                 Action::Start(n),
             );
         }
-        if matches!(
-            self.role(&self.doc.stories[i]),
-            None | Some(Role::Plain | Role::Heading(_))
-        ) {
-            rows.extend(self.text_commands(i));
-        }
-        rows
     }
     fn binding(&self, a: Action) -> Option<Role> {
         Some(match a {
@@ -271,8 +279,8 @@ impl Book<'_> {
     pub(super) fn target(&self, t: &Text) -> Option<usize> {
         self.field_dest(t).map(|d| d.0)
     }
-    pub(super) fn field_dest(&self, t: &Text) -> Option<Dest> {
-        match self.role(t)? {
+    pub(super) fn bound_dest(&self, role: &Role) -> Option<Dest> {
+        match role {
             Role::Template(_, id) => self
                 .destination(id)
                 .filter(|i| self.order.contains(&self.doc.stories[*i].frames[0].page))
@@ -282,17 +290,11 @@ impl Book<'_> {
                 .filter(|i| self.headings(3).contains(i))
                 .map(|i| Dest(i, None)),
             Role::Paragraph(id, serial, _) => self.find_dest(id, Some(*serial)),
-            Role::Running => self
-                .entries(1)
-                .into_iter()
-                .map(|(d, _)| d)
-                .rev()
-                .find(|d| self.reading(*d).0 <= self.order(t).0),
             _ => None,
         }
     }
     pub(super) fn resolve(&self, t: &Text, role: &Role) -> R<Vec<String>> {
-        let page = self.order(t).0 + 1;
+        let page = self.number(t.frames[0].page);
         let text = match role {
             Role::Plain | Role::Heading(_) => return Ok(vec![]),
             Role::Measurement(name) => format!(
@@ -301,17 +303,19 @@ impl Book<'_> {
                     .ok_or("Missing named measurement")?
             ),
             Role::Equation(target) => format!("Equation {}", self.equation_number(target)?),
-            Role::Number(true) => format!("Page {page} of {}", self.total()),
-            Role::Template(id, target) => {
-                return Ok(self.template(t, id, target).into_iter().collect());
+            Role::Number(long) => {
+                let side = self.page_side(t.frames[0].page)?;
+                number(side, *long, self.live_table()?.side_count()).unwrap_or_else(|| " ".into())
             }
-            Role::Number(false) => format!("{page:02}"),
+            Role::Template(id, target) => {
+                return Ok(self.template(t, id, target)?.into_iter().collect());
+            }
             Role::Continue(_) | Role::Contents(_) => return self.partition(t).map(|p| p.0),
             Role::Running | Role::Reference(..) | Role::Paragraph(..) => {
                 let i = self
-                    .field_dest(t)
+                    .field_target(t, role)
                     .ok_or_else(|| format!("Missing heading for field on page {page}"))?;
-                reference(self, i, role)
+                reference(self, i, role, &self.route(i)?.side.label)
             }
         };
         if text.is_empty() {
@@ -351,7 +355,6 @@ impl App<'_> {
             b.doc.pages[b.page].fields = old;
             return Err(err);
         }
-        b.invalidate_fields();
         b.publish(&self.editor)?;
         self.bar.report = "Field applied   /   Preview to follow links".into();
         if !b.transform.enabled {
@@ -361,12 +364,12 @@ impl App<'_> {
     }
 }
 
-fn reference(book: &Book, d: Dest, role: &Role) -> String {
+pub(super) fn reference(book: &Book, d: Dest, role: &Role, label: &str) -> String {
     if matches!(
         role,
         Role::Reference(_, false) | Role::Paragraph(_, _, false)
     ) {
-        format!("See page {}", book.reading(d).0 + 1)
+        format!("See page {label}")
     } else {
         book.name_of(d)
     }

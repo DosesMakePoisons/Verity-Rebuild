@@ -70,8 +70,9 @@ pub(super) fn fixture(n: usize) -> R<(Capture, Vec<Identity>)> {
         unreachable!()
     };
     let path = std::env::temp_dir().join(format!(
-        "verity-long-{}-{}.verity",
+        "verity-long-{}-{:?}-{}.verity",
         std::process::id(),
+        std::thread::current().id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()

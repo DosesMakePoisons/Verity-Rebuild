@@ -37,11 +37,10 @@ impl Book<'_> {
         let temp = PathBuf::from(temp);
         let file = ok(fs::File::create_new(&temp))?;
         let result = verify(file, &temp, data).and_then(|()| self.install_copy(&temp, path, fresh));
-        // A successful hard link leaves the temporary name pointing at the new file.
         if fresh || result.is_err() {
-            let _ = fs::remove_file(&temp);
+            return finish_copy(&temp, path, result);
         }
-        result
+        Ok(())
     }
 
     fn install_copy(&self, temp: &Path, path: &Path, fresh: bool) -> R<()> {
@@ -62,6 +61,28 @@ impl Book<'_> {
             preserve_previous(path)?;
         }
         ok(fs::rename(temp, path))
+    }
+}
+
+// A fresh installation uses a hard link. Until the temporary name is
+// gone, Record cannot safely append to the new file.
+fn finish_copy(temp: &Path, destination: &Path, result: R<()>) -> R<()> {
+    match fs::remove_file(temp) {
+        Ok(()) => result,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => result,
+        Err(e) => {
+            let message = match result {
+                Ok(()) => format!(
+                    "The copy at {} was created. Save under another name before continuing.",
+                    destination.display()
+                ),
+                Err(reason) => reason,
+            };
+            Err(format!(
+                "{message} Could not remove {}. {e}",
+                temp.display()
+            ))
+        }
     }
 }
 
@@ -127,6 +148,42 @@ mod tests {
         assert_eq!(saved.optional["optional/probe"], [1]);
         assert!(ok(fs::read(&backup))? == good);
         assert!(ok(fs::read(&primary))? == torn);
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_locked_temporary_name_cannot_report_a_finished_recovery() -> R<()> {
+        use std::os::windows::fs::OpenOptionsExt;
+        let cap = capture()?;
+        let dir = std::env::temp_dir().join(uid());
+        ok(fs::create_dir(&dir))?;
+        let source = dir.join("original.v11");
+        let temp = dir.join("recovered.tmp");
+        let fresh = dir.join("recovered.v11");
+        let (mut book, editor) = Book::load(&cap, None)?;
+        book.write(&editor, &source)?;
+        let original = ok(fs::read(&source))?;
+        verify(ok(fs::File::create_new(&temp))?, &temp, &original)?;
+        book.install_copy(&temp, &fresh, true)?;
+        // Hold the temporary name open without sharing deletion.
+        let lock = ok(fs::OpenOptions::new().read(true).share_mode(1).open(&temp))?;
+        let error = finish_copy(&temp, &fresh, Ok(())).unwrap_err();
+        assert!(error.contains("was created"));
+        assert!(error.contains("recovered.tmp") && error.contains("recovered.v11"));
+        assert_eq!(ok(fs::read(&temp))?, original);
+        assert_eq!(ok(fs::read(&fresh))?, original);
+        drop(lock);
+        finish_copy(&temp, &fresh, Ok(()))?;
+        assert!(!ok(temp.try_exists())?);
+        let (mut restored, editor) = Book::load(&cap, Some(fresh.clone()))?;
+        restored.optional.insert("optional/probe".into(), vec![1]);
+        restored.write(&editor, &fresh)?;
+        drop(restored);
+        let (saved, _) = Book::load(&cap, Some(fresh.clone()))?;
+        assert_eq!(saved.optional["optional/probe"], [1]);
+        assert_eq!(ok(fs::read(fresh.with_extension("v11.bak")))?, original);
+        assert_eq!(ok(fs::read(source))?, original);
         Ok(())
     }
 

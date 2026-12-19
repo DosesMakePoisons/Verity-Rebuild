@@ -13,7 +13,7 @@ type Rect = [i64; 4];
 type Pt = (i64, i64);
 #[derive(Clone, Serialize, Deserialize)]
 pub(super) struct Change {
-    id: String,
+    pub(super) id: String,
     before: Rect,
     after: Rect,
 }
@@ -123,13 +123,9 @@ fn union(items: impl Iterator<Item = Rect>) -> Rect {
     }
     [l, t, (r - l).max(1), (b - t).max(1)]
 }
-fn valid([x, y, w, h]: Rect, text: bool) -> R<()> {
+fn valid(rect: Rect, text: bool) -> R<()> {
     let (mw, mh) = if text { (48, 28) } else { (1, 1) };
-    if !(mw..=640).contains(&w)
-        || !(mh..=840).contains(&h)
-        || !(0..=640 - w).contains(&x)
-        || !(0..=840 - h).contains(&y)
-    {
+    if !crate::paper::fits(rect, (mw, mh)) {
         return Err("Frame must fit the page. Minimum text size is 48 x 28.".into());
     }
     Ok(())

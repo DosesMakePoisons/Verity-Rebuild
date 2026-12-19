@@ -3,7 +3,7 @@ use crate::pages::commands;
 use verity_document::{Change, Document, Identity, Own, PageRole, Refusal};
 
 /// A persistent reference names either a page or content independent of its host.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Target {
     /// A particular live page.
     Page(Identity),

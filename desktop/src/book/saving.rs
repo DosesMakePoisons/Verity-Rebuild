@@ -3,27 +3,16 @@ use super::*;
 
 impl<'a> Book<'a> {
     pub(crate) fn publish(&mut self, e: &Editor) -> R<()> {
+        self.publish_reviewed(e).map(drop)
+    }
+
+    // Return this edit's advisory decisions only. Never keep a clearance for a later edit.
+    pub(super) fn publish_reviewed(&mut self, e: &Editor) -> R<native::PageReview> {
         let flowed = self.publish_flow(e)?;
         let changed = self.live.sync(&mut self.doc, &self.editors, e)? || flowed;
         if changed {
             self.refresh_positions(e)?;
             self.invalidate_shared_text();
-        }
-        if changed
-            && self.doc.pages.iter().any(|p| !p.fields.is_empty())
-            && self.live.invalidated.iter().any(|i| {
-                self.doc.pages[*i]
-                    .fields
-                    .values()
-                    .any(|r| matches!(r, fields::Role::Heading(_)))
-                    || self
-                        .doc
-                        .stories
-                        .iter()
-                        .any(|t| t.frames[0].page == *i && navigation::article(t))
-            })
-        {
-            self.invalidate_fields();
         }
         for i in self.live.invalidated.drain(..) {
             self.previews.borrow_mut()[i] = None;
@@ -34,11 +23,17 @@ impl<'a> Book<'a> {
             self.gesture.is_none() && self.art.capture(&mut self.doc.pages, self.page);
         self.history_dirty |= pages_changed;
         if changed || pages_changed {
+            self.destinations.take();
             self.paginate();
             self.live.sync(&mut self.doc, &self.editors, e)?;
+            self.invalidate_fields();
         }
         self.dirty = self.history_dirty || self.saved_pages != self.doc.pages;
-        Ok(())
+        Ok(if flowed {
+            self.review_release(e)
+        } else {
+            vec![]
+        })
     }
     pub(super) fn serialize(&mut self, e: &Editor) -> R<Vec<u8>> {
         self.publish(e)?;
@@ -49,6 +44,22 @@ impl<'a> Book<'a> {
         self.history_dirty = false;
         self.saved_pages = self.doc.pages.clone();
     }
+    // The journal and a private history replay must agree on all records,
+    // including cached story steps, original images and both artwork stacks.
+    pub(super) fn magazine_parts(&mut self, e: &Editor) -> R<magazine::Parts> {
+        let mut parts = self.live.parts(self.cap, &self.doc, (&self.editors, e))?;
+        if let Some(bytes) = self.linked_selection(e)? {
+            parts.insert("linked-selection".into(), bytes);
+        }
+        store_stack(&mut parts, "inline", &self.inline)?;
+        self.art.store(&mut parts)?;
+        parts.extend(self.optional.clone());
+        if self.extension_required {
+            parts.insert(package::FEATURE.into(), vec![1]);
+        }
+        Ok(parts)
+    }
+
     pub(super) fn write(&mut self, e: &Editor, path: &Path) -> R<()> {
         self.write_mode(e, path, self.recovering)
     }
@@ -61,16 +72,7 @@ impl<'a> Book<'a> {
             return Err("Finish the drag before saving".into());
         }
         self.publish(e)?;
-        let mut parts = self.live.parts(self.cap, &self.doc, (&self.editors, e))?;
-        if let Some(bytes) = self.linked_selection(e)? {
-            parts.insert("linked-selection".into(), bytes);
-        }
-        store_stack(&mut parts, "inline", &self.inline)?;
-        self.art.store(&mut parts)?;
-        parts.extend(self.optional.clone());
-        if self.extension_required {
-            parts.insert(package::FEATURE.into(), vec![1]);
-        }
+        let parts = self.magazine_parts(e)?;
         let same=self.file.as_deref()==Some(path) || self.file.as_ref().is_some_and(|previous|{
             matches!((fs::canonicalize(previous),fs::canonicalize(path)),(Ok(a),Ok(b)) if a==b)
         });
@@ -78,13 +80,7 @@ impl<'a> Book<'a> {
             return Err(recovery::FRESH.into());
         }
         if same && self.journal {
-            self.claim_writer(path)?;
-            let writer = self.writer.as_mut().ok_or("Missing writer")?;
-            let (hash, added) = ok(writer.replace_magazine_parts(&self.live.document, parts))?;
-            self.disk_hash = hash;
-            self.last_bytes = added;
-            self.mark_saved();
-            return Ok(());
+            return self.append_journal(path, parts);
         }
         let data = ok(magazine::base(&self.live.document, &parts))?;
         let hash = fingerprint(&data);
@@ -117,6 +113,18 @@ impl<'a> Book<'a> {
             self.page_name(self.visible_page())
         )
     }
+    // Record checks the opened revision and saves the previous generation
+    // before appending. Only a successful append can clear the dirty flags.
+    pub(super) fn append_journal(&mut self, path: &Path, parts: magazine::Parts) -> R<()> {
+        self.claim_writer(path)?;
+        let writer = self.writer.as_mut().ok_or("Missing writer")?;
+        let (hash, added) = ok(writer.replace_magazine_parts(&self.live.document, parts))?;
+        self.disk_hash = hash;
+        self.last_bytes = added;
+        self.mark_saved();
+        Ok(())
+    }
+
     pub(super) fn claim_writer(&mut self, path: &Path) -> R<()> {
         if self.writer.is_none() {
             self.writer = Some(ok(RecordSession::open_magazine(path, self.disk_hash))?);

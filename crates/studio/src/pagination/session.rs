@@ -107,12 +107,32 @@ impl Session {
         limits: Limits,
         measure: impl FnMut(Input<'_>) -> Result<Pass, Error>,
     ) -> Result<Review, Error> {
-        let (outcome, layout) = settle(&self.doc, edits, limits, measure)?;
+        let (outcome, layout) = settle((&self.doc, &self.doc), edits, limits, measure)?;
         Ok(Review {
             expected: self.revision.clone(),
             outcome,
             layout,
         })
+    }
+
+    /// Read destinations for a settled proposal, including a no-op.
+    /// Used by preview before applying a review.
+    ///
+    /// # Errors
+    /// Refuses a stale review, invalid output policy or inconsistent placements.
+    pub fn destinations(
+        &self,
+        review: &Review,
+        defaults: verity_document::DocketPagination,
+    ) -> Result<super::Destinations, Error> {
+        if !Arc::ptr_eq(&self.revision, &review.expected) {
+            return Err(Error::Stale);
+        }
+        let doc = match review.outcome() {
+            Outcome::Done(doc, ..) => doc,
+            Outcome::NothingToDo => &self.doc,
+        };
+        super::Destinations::build(doc, super::output_plan(doc, defaults)?, review.layout())
     }
 
     /// Install all changes and focus together. A net no-op preserves Redo.

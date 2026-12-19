@@ -277,17 +277,23 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
 }
 
 fn automatic(b: &mut Book) -> R<()> {
-    use verity_document::{Change, Outcome, Overflow, Own};
+    update_policy(b, |policy| {
+        policy.overflow = verity_document::Overflow::Automatic
+    })
+}
+
+fn update_policy(b: &mut Book, edit: impl FnOnce(&mut verity_document::DocketPagination)) -> R<()> {
+    use verity_document::{Change, Outcome, Own};
     let doc = &b.live.document;
     let docket = doc
-        .page_place(b.live.slots[0])
+        .page_place(b.live.slots[b.doc.stories[b.active].frames[0].page])
         .map_err(|e| e.sentence())?
         .docket;
     let Some(Own::Docket(d)) = doc.row(docket).map(|r| &r.own) else {
         return Err("Missing docket".into());
     };
     let mut policy = d.pagination;
-    policy.overflow = Overflow::Automatic;
+    edit(&mut policy);
     let Outcome::Done(revised, ..) = doc
         .apply(Change::SetPagination(docket, policy))
         .map_err(|e| e.sentence())?
@@ -299,3 +305,4 @@ fn automatic(b: &mut Book) -> R<()> {
 }
 
 mod incremental;
+mod release;

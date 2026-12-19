@@ -1,6 +1,14 @@
 //! Map magazine stories to Document rows and back.
 use super::*;
 
+pub(super) fn frame_id(base: u64, position: usize) -> R<Identity> {
+    let offset = u64::try_from(position).map_err(|_| "Frame position")?;
+    if offset >= FRAME {
+        return Err("Frame limit".into());
+    }
+    local(base, FRAME + offset)
+}
+
 pub(super) fn story_rows(t: &Text, base: u64, pages: &[Identity]) -> R<Vec<Row>> {
     let mut out = vec![];
     let mut story = model::Story {
@@ -44,7 +52,7 @@ pub(super) fn story_rows(t: &Text, base: u64, pages: &[Identity]) -> R<Vec<Row>>
         ));
     }
     for (n, f) in t.frames.iter().enumerate() {
-        let id = local(base, FRAME + n as u64)?;
+        let id = frame_id(base, n)?;
         story.frames.push(id);
         out.push(row(
             id,
@@ -169,10 +177,7 @@ pub(super) fn diff_rows(doc: &Document, base: u64, rows: Vec<Row>, edits: &mut V
         }
     }
     for id in old {
-        edits.push(Edit::Removed(row(
-            id,
-            doc.row(id).ok_or("Missing row")?.own.clone(),
-        )));
+        edits.push(Edit::Removed(doc.row(id).ok_or("Missing row")?.to_row()));
     }
     Ok(())
 }

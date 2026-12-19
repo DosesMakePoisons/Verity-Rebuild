@@ -3,6 +3,58 @@ use super::*;
 
 use fields::Role;
 impl Book<'_> {
+    pub(in crate::book) fn location(&self, d: Dest) -> (usize, i64, i64, usize) {
+        self.locate_heading(d, &self.positions)
+    }
+
+    pub(in crate::book) fn locate_heading(
+        &self,
+        d: Dest,
+        positions: &BTreeMap<(usize, u64), usize>,
+    ) -> (usize, i64, i64, usize) {
+        let t = &self.doc.stories[d.0];
+        let slot =
+            d.1.and_then(|j| positions.get(&(d.0, t.paragraphs[j].serial)))
+                .copied()
+                .unwrap_or(0);
+        let f = &t.frames[slot];
+        (f.page, f.rect[1], f.rect[0], d.1.unwrap_or(0))
+    }
+
+    pub(in crate::book) fn heading_order(
+        &self,
+        d: Dest,
+        positions: &BTreeMap<(usize, u64), usize>,
+    ) -> (usize, i64, i64, usize) {
+        let (slot, y, x, j) = self.locate_heading(d, positions);
+        (self.rank(slot), y, x, j)
+    }
+
+    pub(in crate::book) fn entries(&self, depth: u8) -> Vec<(Dest, u8)> {
+        self.entries_by(depth, |d| self.reading(d))
+    }
+
+    pub(in crate::book) fn entries_by(
+        &self,
+        depth: u8,
+        rank: impl Fn(Dest) -> (usize, i64, i64, usize),
+    ) -> Vec<(Dest, u8)> {
+        let mut list: Vec<_> = self
+            .headings(depth)
+            .into_iter()
+            .map(|i| (Dest(i, None), self.level(&self.doc.stories[i]).unwrap()))
+            .collect();
+        list.extend(self.positions.keys().filter_map(|&(i, serial)| {
+            let t = &self.doc.stories[i];
+            let n = self.doc.pages[t.frames[0].page].levels[&t.id][&serial];
+            let j = t.paragraphs.iter().position(|p| p.serial == serial)?;
+            (n <= depth).then_some((Dest(i, Some(j)), n))
+        }));
+        list.retain(|(d, _)| self.order.contains(&self.location(*d).0));
+        list.sort_by_key(|(d, _)| rank(*d));
+        list
+    }
+
     fn chain(&self, t: &Text) -> R<(Vec<usize>, u8)> {
         let key = match self.role(t) {
             Some(Role::Continue(k)) => k,
@@ -51,13 +103,25 @@ impl Book<'_> {
         Ok(lo)
     }
     pub(in crate::book) fn flow(&self, t: &Text) -> R<Flow> {
+        self.flow_with(
+            t,
+            |d| self.reading(d),
+            |d| Ok(format!("{:02}", self.reading(d).0 + 1)),
+        )
+    }
+    pub(in crate::book) fn flow_with(
+        &self,
+        t: &Text,
+        rank: impl Fn(Dest) -> (usize, i64, i64, usize),
+        mut label: impl FnMut(Dest) -> R<String>,
+    ) -> R<Flow> {
         let (chain, depth) = self.chain(t)?;
         let mut lines = vec![];
         let mut dests = vec![];
-        for (d, n) in self.entries(depth) {
+        for (d, n) in self.entries_by(depth, rank) {
             let title = nonempty(self.name_of(d))?;
             let indent = "   ".repeat(usize::from(n - 1));
-            lines.push(format!("{indent}{:02}    {title}", self.reading(d).0 + 1));
+            lines.push(format!("{indent}{}    {title}", label(d)?));
             dests.push(d);
         }
 

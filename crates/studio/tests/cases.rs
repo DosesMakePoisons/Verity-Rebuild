@@ -91,6 +91,8 @@ fn dock_heading_and_partially_clipped_row() {
 mod allocation;
 #[path = "cases/code.rs"]
 mod code;
+#[path = "cases/destinations.rs"]
+mod destinations;
 #[path = "cases/dockets.rs"]
 mod dockets;
 #[path = "cases/flow.rs"]

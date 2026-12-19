@@ -161,7 +161,22 @@ impl App<'_> {
 }
 
 impl Book<'_> {
+    // A page can have identical artwork and still show a different
+    // reference, heading or page number after a change in reading order.
+    pub(in crate::book) fn invalidate_page_order(&mut self) {
+        self.destinations.take();
+        let cache = self.previews.get_mut();
+        cache.resize_with(self.doc.pages.len(), || None);
+        cache.fill(None);
+    }
+
     pub(in crate::book) fn reveal_thumbnail(&mut self, v: View) {
+        self.reveal_from(v, self.docks.scroll[Pages as usize]);
+    }
+
+    // After replay, the previous scroll offset belongs to a different
+    // order. Derive the same visible tile as a fresh open of this order.
+    pub(in crate::book) fn reveal_from(&mut self, v: View, scroll: i64) {
         let Some(g) = self
             .docks
             .layout()
@@ -172,7 +187,7 @@ impl Book<'_> {
             return;
         };
         let a = g.area(v);
-        let (_, t) = g.origin(v, self.docks.scroll[Pages as usize], height(self));
+        let (_, t) = g.origin(v, scroll, height(self));
         let (_, y, _, h) = studio::tile(
             self.rank(self.visible_page()),
             g.source(v, height(self)),
@@ -182,5 +197,25 @@ impl Book<'_> {
         let max = (height(self) - a.h).max(0);
         let delta = (t + y + h + 22 - a.y - a.h).max(0) + (t + y - a.y - 84).min(0);
         self.docks.scroll[Pages as usize] = (a.y - t + delta).clamp(0, max);
+    }
+}
+
+#[cfg(test)]
+impl Book<'_> {
+    // Exercise the real scrolled hit path, including the fixed button bar.
+    pub(in crate::book) fn sheet_at(&self, v: View, rank: usize) -> R<(PageTarget, Pt)> {
+        let g = self
+            .docks
+            .layout()
+            .groups
+            .iter()
+            .find(|g| g.open == Some(Pages))
+            .ok_or("Open the Pages panel")?;
+        let (l, t) = g.origin(v, self.docks.scroll[Pages as usize], height(self));
+        let source = g.source(v, height(self));
+        let (x, y, w, h) = studio::tile(rank, source, self.facing, self.total());
+        let tile = (l + x + w / 2, t + y + h / 2);
+        let (target, _) = hit(self, v, tile).ok_or("No page at that tile")?;
+        Ok((target, (l + x + 6, t + y + h + 9)))
     }
 }

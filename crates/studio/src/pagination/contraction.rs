@@ -78,7 +78,7 @@ impl Allocation {
     /// Recheck candidates in allocation order on the draft after all frame edits.
     /// The host must inspect that draft and return `Evidence::Incomplete` if any evidence is missing.
     /// Remeasure after source edits. Valid byte boundaries alone cannot prove the layout is current.
-    /// Used by: Studio contraction tests.
+    /// Used by: desktop linked-frame release and Studio contraction tests.
     pub fn review_surplus(
         &self,
         draft: &Document,

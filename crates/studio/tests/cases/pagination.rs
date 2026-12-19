@@ -364,3 +364,6 @@ fn group_retains_format_dependencies_through_replay() -> Test {
     assert_eq!(live.document().page_definition(page), Ok(Some(variation)));
     Ok(())
 }
+
+#[path = "projection.rs"]
+mod projection;

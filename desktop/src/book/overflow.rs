@@ -47,8 +47,7 @@ impl Book<'_> {
         self.rank(page) + 1
     }
     pub(super) fn reading(&self, d: Dest) -> (usize, i64, i64, usize) {
-        let (page, y, x, j) = self.location(d);
-        (self.rank(page), y, x, j)
+        self.heading_order(d, &self.positions)
     }
     pub(super) fn page_name(&self, n: usize) -> &str {
         &self.doc.pages[n].name
@@ -207,7 +206,7 @@ fn settle(b: &mut Book) -> R<()> {
             return Ok(());
         }
         b.order = order;
-        b.previews.borrow_mut().fill(None);
+        b.invalidate_page_order();
     }
     Err("Contents page numbers did not stabilize. Resize the contents frame.".into())
 }

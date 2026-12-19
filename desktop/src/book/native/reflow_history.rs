@@ -5,12 +5,17 @@ impl<'a> Book<'a> {
     pub(in crate::book) fn story_history(&mut self, e: &mut Editor<'a>, redo: bool) -> R<()> {
         let added = e.page_step(redo).to_vec();
         if added.is_empty() {
+            self.check_frame_step(e, redo)?;
             return e.history(redo);
         }
         let mut live = self.live.clone();
         let mut order = self.sequence();
+        if !redo {
+            self.check_growth_undo(e, &order, &added)?;
+        }
         let t = &self.doc.stories[self.active];
-        let owner = local(live.bases[&t.id], 0)?;
+        let base = live.bases.get(&t.id).ok_or("Missing story identity")?;
+        let owner = local(*base, 0)?;
         restore_pages(&mut live, &mut order, &added, redo)?;
         check_pages(self, &live, &added, owner)?;
         e.history(redo)?;
@@ -50,11 +55,30 @@ impl<'a> Book<'a> {
         self.art.observed[0] = self.doc.pages[0].clone();
         self.history_dirty = true;
         self.invalidate_shared_text();
-        self.invalidate_fields();
         self.refresh_positions(e)?;
         self.reset_order()?;
         let page = self.doc.stories[self.active].frames[e.slot_index()].page;
         self.focus(e, page, self.active)
+    }
+}
+
+impl Book<'_> {
+    // A cover edit can still need this reading order. Check both artwork
+    // stacks before touching the live editor or consuming its Undo.
+    fn check_growth_undo(
+        &self,
+        e: &Editor,
+        order: &pages::Sequence,
+        added: &[(usize, usize)],
+    ) -> R<()> {
+        let kept: Vec<_> = order
+            .pages
+            .iter()
+            .copied()
+            .filter(|&i| !added.iter().any(|&(slot, _)| slot == i))
+            .collect();
+        self.check_art_order(e, &kept)
+            .map_err(|_| "Artwork history still needs this page order".into())
     }
 }
 
@@ -147,7 +171,16 @@ impl<'a> Book<'a> {
     ) -> R<()> {
         let (key, positions): (String, [crate::editor::history::Location; 2]) =
             ok(serde_json::from_slice(bytes))?;
-        let i = self.destination(&key).ok_or("Missing selection story")?;
+        self.resume_linked(e, &key, positions)
+    }
+
+    pub(in crate::book) fn resume_linked(
+        &mut self,
+        e: &mut Editor<'a>,
+        key: &str,
+        positions: [crate::editor::history::Location; 2],
+    ) -> R<()> {
+        let i = self.destination(key).ok_or("Missing selection story")?;
         let index = usize::try_from(positions[1].2)
             .ok()
             .and_then(|n| n.checked_sub(1))
@@ -160,6 +193,7 @@ impl<'a> Book<'a> {
         if self.order.contains(&page) {
             self.focus(e, page, i)?;
             e.resume(positions)?;
+            self.follow(e)?;
         }
         Ok(())
     }

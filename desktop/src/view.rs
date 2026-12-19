@@ -24,14 +24,15 @@ impl View {
         } else {
             size.0.saturating_sub(36)
         };
-        let scale = (size.1.saturating_sub(36) * 100 / 840)
-            .min(available * 100 / 640)
+        let (width, height) = crate::paper::SIZE;
+        let scale = (size.1.saturating_sub(36) * 100 / height)
+            .min(available * 100 / width)
             .clamp(35, 180);
         let mut v = Self {
             size,
             scale,
             offset: (0, 0),
-            paper_size: (640, 840),
+            paper_size: crate::paper::counts(),
         };
         v.limit();
         v
@@ -52,7 +53,11 @@ impl View {
     }
     pub fn zoom(&mut self, at: (i64, i64), up: bool) {
         let old = i64::from(self.scale);
-        let minimum = if self.paper_size.0 == 640 { 35 } else { 100 };
+        let minimum = if self.paper_size.0 == crate::paper::counts().0 {
+            35
+        } else {
+            100
+        };
         self.scale = if up {
             (self.scale + 10).min(600)
         } else {

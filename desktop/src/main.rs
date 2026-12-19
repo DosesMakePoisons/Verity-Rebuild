@@ -8,6 +8,7 @@ use bar::{Action as Tool, Bar, HEIGHT};
 use editor::{Format, Mode};
 mod font;
 mod keyboard;
+mod paper;
 mod view;
 use softbuffer::{Context, Surface};
 use std::time::{Duration, Instant};
