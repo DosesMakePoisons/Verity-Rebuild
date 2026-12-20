@@ -35,8 +35,8 @@ question the brief did not answer. A fault in a case is yours, so be exact.
 
 Your own worktree, and only there:
 `C:\Users\John\Desktop\Projects\verity-rebuild-worktrees\breaker-cases`, on the branch
-`breaker-cases`, at commit `__________` (the lead writes the commit here when the worktree is
-cut; `git log -1` in your worktree must show it). It has its own build folder (B5). A fresh
+`breaker-cases`, one commit after `57de4fd` (that last commit only writes this line;
+`git log -2` in your worktree must show `57de4fd` second). It has its own build folder (B5). A fresh
 worktree has no build of the gate's guard; the owner builds it before you start. If
 `cargo xtask` says it is missing, stop and tell the owner. The hooks guard the old code, a
 running gate and history; do not try to get round them. Never read the old Verity

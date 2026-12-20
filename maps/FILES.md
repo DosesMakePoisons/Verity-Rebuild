@@ -732,7 +732,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/AI_FAULT_AUDIT_HANDOFF.md | 116 |
 | docs/handoffs/BREAKER_BUILDER.md | 596 |
 | docs/handoffs/BREAKER_CASE_WRITER.md | 542 |
-| docs/handoffs/BREAKER_CHECKER.md | 354 |
+| docs/handoffs/BREAKER_CHECKER.md | 356 |
 | docs/handoffs/BREAKER_TWIN_BUILDER.md | 547 |
 | docs/handoffs/BRIEFS_SECOND_OPINIONS.md | 63 |
 | docs/handoffs/BUILD_RESTART_2026-12-11.md | 42 |

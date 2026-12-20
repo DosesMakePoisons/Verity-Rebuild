@@ -45,8 +45,8 @@ exactly can be compared; one that does not cannot.
 
 Your own worktree, and only there:
 `C:\Users\John\Desktop\Projects\verity-rebuild-worktrees\breaker-build`, on the branch
-`breaker-build`, at commit `__________` (the lead writes the commit here when the worktree is
-cut; `git log -1` in your worktree must show it). It has its own build folder (B5).
+`breaker-build`, one commit after `57de4fd` (that last commit only writes this line;
+`git log -2` in your worktree must show `57de4fd` second). It has its own build folder (B5).
 
 Do not read or write the worktrees `breaker-twin`, `breaker-cases` and `breaker-checker`, or
 the main checkout. Never read the old Verity repositories, and do not look for them. The

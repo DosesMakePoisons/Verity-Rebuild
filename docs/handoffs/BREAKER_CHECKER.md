@@ -2,7 +2,8 @@
 
 **For the writer of the checker, at high effort. Roster rule W1, ruled by the owner on
 2026-12-20: "The checker is written by the most capable model available." The model chosen:
-`__________` (the lead names it when this order is handed out). Written 2026-12-20 by the
+the most capable model the lead can start, as a fresh agent that is not the lead. Written
+2026-12-20 by the
 planner, on the lead's order, from the owner's word: "yes, remove all four worktrees, then
 start the breaker's orders." You do task T11 of
 `docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md` ("the task list"), the checker (step
@@ -44,8 +45,9 @@ checker, or one that borrows the builds' design, proves nothing.
 
 Your own worktree, and only there:
 `C:\Users\John\Desktop\Projects\verity-rebuild-worktrees\breaker-checker`, on the branch
-`breaker-checker`, at commit `__________` (the lead writes it when the worktree is cut;
-`git log -1` must show it). It has its own build folder. A fresh worktree has no build of the
+`breaker-checker`, one commit after `57de4fd` (that last commit only writes this line;
+`git log -2` must show `57de4fd` second). It has its own build folder. A fresh worktree has
+no build of the
 gate's guard; the owner builds it before you start. If `cargo xtask` says it is missing, stop
 and tell the owner. If you are a ChatGPT model, the guards of
 `docs/handoffs/GUARDS_FOR_CHATGPT.md` apply, under `.codex/`, once the owner has trusted them.

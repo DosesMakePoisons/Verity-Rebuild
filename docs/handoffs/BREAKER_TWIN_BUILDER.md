@@ -50,8 +50,8 @@ cannot. Whoever writes one build sits out the review of the other.
 
 Your own worktree, and only there:
 `C:\Users\John\Desktop\Projects\verity-rebuild-worktrees\breaker-twin`, on the branch
-`breaker-twin`, at commit `__________` (the lead writes the commit here when the worktree is
-cut; `git log -1` in your worktree must show it). Open Codex in that folder. It has its own
+`breaker-twin`, one commit after `57de4fd` (that last commit only writes this line;
+`git log -2` in your worktree must show `57de4fd` second). Open Codex in that folder. It has its own
 build folder.
 
 Do not read or write the main checkout, the worktrees `breaker-build`, `breaker-cases` and
