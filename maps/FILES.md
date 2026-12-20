@@ -683,7 +683,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 610 |
+| docs/TECH_DEBT.md | 661 |
 | docs/WORDS.md | 1016 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
@@ -745,6 +745,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/NUMBERS_DECIMAL_CASES_REVIEW_PART_D.md | 101 |
 | docs/handoffs/NUMBERS_LINE_BUILDER.md | 154 |
 | docs/handoffs/NUMBERS_LINE_CASE_WRITER.md | 154 |
+| docs/handoffs/NUMBERS_LINE_REVIEW.md | 216 |
 | docs/handoffs/NUMBERS_LINE_TWIN_BUILDER.md | 193 |
 | docs/handoffs/NUMBERS_REVIEW.md | 102 |
 | docs/handoffs/NUMBERS_TWIN_BUILDER.md | 118 |
@@ -823,6 +824,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/NUMBERS_BUILD_NOTES.md | 530 |
 | docs/plans/NUMBERS_DECIMAL_CASES_NOTES.md | 1687 |
 | docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md | 464 |
+| docs/plans/NUMBERS_LINE_TWIN_NOTES.md | 57 |
 | docs/plans/NUMBERS_OPEN_POINTS.md | 25 |
 | docs/plans/NUMBERS_PLAN.md | 1108 |
 | docs/plans/NUMBERS_TASKS.md | 985 |
@@ -842,6 +844,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/proofs/DOCUMENT_FAULTS.md | 107 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
 | docs/proofs/NUMBERS_FAULTS.md | 1006 |
+| docs/proofs/NUMBERS_LINE_FAULTS.md | 145 |
 | docs/proofs/NUMBERS_TWIN_COMPARISON.md | 307 |
 | docs/proofs/RECORD_FAULTS.md | 56 |
 | docs/proofs/XTASK_FAULTS.md | 63 |

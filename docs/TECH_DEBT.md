@@ -608,3 +608,54 @@ are told apart only by their setting. H10 says a name is a plain word from secti
 loosely than it reads. Revisit when the word keeper reads the kept build of the two
 operations: if a reader of the code mistakes one "place" for the other, rename one; and
 decide then whether H10 means every word of a name or only its terms of art.
+
+## One build of the line operations is kept on a close call
+
+The owner chose on December 20, 2026 to keep the Claude builder's build of `line::badness` and
+`line::share_by_weights`, and to throw the other family's twin away once the kept build is
+committed. His words: "yes, keep the Claude build, but tech debt it." He also ruled that no
+special handling is added for a list of places that cannot be given memory, and that no case
+pins the wording of the three new refusals' sentences until he has worded them.
+
+The two builds gave the same answer or refusal on 608,534 seeded inputs and passed the same
+cases, so the choice rests on how the code reads. A Claude reader preferred the Claude build
+at about 60 per cent and called the two close. The reader knew which build was which, and is
+of the builder's own family, so the preference is weak evidence. Four things are carried
+across from the twin: accurate used-by lines in `rounding.rs`; bound comments written beside
+the steps; constants kept local, with the limit written as two to the power 37; and the
+used-by lines both builds left stale in other files.
+
+Revisit at the review by the other model family (task T21): if it finds the kept build
+harder to follow or less safe than the twin was, say so to the owner before the step closes.
+The twin's worktree is kept until the kept build is committed.
+
+Two smaller debts from the same step. The planner's task list named three existing test
+files that needed lines where five did, and both builders worked round it the same way: a
+task list for a part with tables of its public names should be checked against those tables
+before the builders start. And the twin's checked-in hook points at the main checkout's guard
+launcher, not its own worktree's, so the twin's guard runs from `main`'s copy: mend the hook's
+path before the next twin build.
+
+## The proofs of the line operations have three soft spots
+
+The owner said on December 20, 2026 to put the record of the first build step on `main`
+before the review: the comparison of the two builds, the list of planted faults and the
+hand-off for the review. His words: "yes, commit and push, but tech debt it."
+
+Three things in that record are weaker than they read.
+
+- **Three sentences are unguarded.** The one-line sentences of `strain_range`, `no_weight` and
+  `weight_range` are proposed wording. No case reads them, so three planted faults that
+  changed them were caught by nothing. Pin them with a case once the owner has worded them.
+- **The comparison of the two builds lives outside the repository.** Each build wrote its
+  answers for 608,534 seeded inputs through a scratch program of the lead's, and the two files
+  were compared. The case writer's scans check answers against its own reckoning and write no
+  file. So the comparison cannot be run again from the repository. If a twin build is made
+  again, the program that writes the answers belongs with the cases.
+- **One gap was first reported closed when it was not.** A planted fault in the order of
+  sharing's checks was caught only by the seeded scan. The lead described the missing case
+  wrongly, and the first five rows added did not catch the fault. Four more did, and the lead
+  planted the fault again to prove it. A row added for a planted fault should be shown to
+  catch that fault before the list says so.
+
+Revisit when the review by the other model family is in, and before the step is closed.
