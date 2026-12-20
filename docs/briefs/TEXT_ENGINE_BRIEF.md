@@ -292,7 +292,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 6 | Who chooses the way of searching? | **Ruled, the owner, 2026-12-19: "first fit and whole paragraph first, User choice.".** The author, for each paragraph, as today | The program | A value already saved in every paragraph: 0, 1 or 2 |
 | 31 | What does the stored value 1, "balanced", mean from the first rules number on? | **Ruled, the owner, 2026-12-19: "A, but mark as tech debt to try balancing on headlines".** A whole-paragraph break with the paragraph's own numbers for unjustified text. A heading is evened by the Headline preset's charges. No mapping keeps today's quarter-empty last line. A true balancing search is to be tried on headlines (`docs/TECH_DEBT.md`, '"Balanced" does not yet balance'). *Changed in draft 7* | A search of its own; or a mapping that keeps today's free last line until the author moves the document | Every paragraph saved with that value. Existing headings may move |
 | 35 | How is spare room shared between spaces and letters? | **Ruled for spaces, the owner, 2026-12-19 ("A"):** among the spaces in proportion to each one's give, replacing the equal shares ruled 2026-12-10 (text seam questions 11 and 12). Numbers gains "share a length by weights". How letters join in is open: proposed, the smooth case of the rule the author of TeX suggested, applied to the steps where letters change only in steps (section 4). *Changed in draft 7* | Letters first and nearly free, as the thesis built it and called a guess; or spaces first, as the host does | Justified text |
-| 36 | What do the limits on searching count? | **Ruled, the owner, 2026-12-19: "yes, rule the three limits, but tech debt it".** Tech debt: "The search's limits are guesses" in `docs/TECH_DEBT.md`. Three published limits, kept apart: pieces in a paragraph, candidates kept, and work done. Work counts every line judged, every trial rejected, every extra try, every comparison of candidates and every scan a tab needs. Never time. Provisional starting numbers: work 2,000,000; pieces 100,000; ways kept 50,000; to be measured before rules number 1 is frozen (section 6). *Changed in draft 7* | One limit on break points, as today | Which paragraphs fall back. Today's limit of 300 counts every space, so a paragraph of about 300 words meets it |
+| 36 | What do the limits on searching count? | **Ruled, the owner, 2026-12-19: "yes, rule the three limits, but tech debt it".** Tech debt: "The search's limits are guesses" in `docs/TECH_DEBT.md`. Three published limits, kept apart: pieces in a paragraph, candidates kept, and work done. Work counts every line judged, every trial rejected, every extra try, every comparison of candidates and every scan a tab needs. Never time. Provisional starting numbers: work 2,000,000; pieces 100,000; candidates kept 50,000 (ruled as "ways kept"); to be measured before rules number 1 is frozen (section 6). *Changed in draft 7* | One limit on break points, as today | Which paragraphs fall back. Today's limit of 300 counts every space, so a paragraph of about 300 words meets it |
 | 7 | What may give, beside spaces? | Hyphens, and a little give in the letters, as a bounded adjustment of its own, never as glue (decision 55). Its limit is hard. Two parts in a hundred either way is a starting value only; it is not shown to be safe for every face and size. How that give is drawn moves no break. *Changed in draft 7* | Spaces only | Narrow and odd-shaped lines. The thesis found it helps little in the narrowest columns |
 | 8 | May the breaker leave a slot empty? | Yes, at a cost, when setting it would be worse than the gap. Skipping is a choice of its own in the search (section 6). Only where the next slot is wider; never in the repeating tail, never after the paragraph ends. Deferred until slivers are seen on a page. *Changed in draft 7* | No: every slot offered is filled | Slivers beside a picture or in an odd-shaped frame |
 | 9 | When the search gives up | **Ruled, the owner, 2026-12-19: "yes, first fit with the six states, but tech debt it".** Tech debt: "A failed search starts again where it might have kept its work" in `docs/TECH_DEBT.md`. It says so with a fixed name and sets the lines by a fully stated fallback (decision 58). The limits are decision 36's. *Changed in draft 7* | It gives up silently, as today | Whether an author can tell that a paragraph was not set as asked |
@@ -951,7 +951,8 @@ ruled in (2026-12-19); the wording of each is the scoring paper's.
    last line, reading only what question 7 says is remembered.
 6. **The tries and the fallback:** for each try, its threshold, which kinds of break point it
    allows, any give it adds to every line, and what counts as success; and, when the last try
-   fails, which of the search's named fallbacks runs.
+   fails, which of the ways the search provides then runs. Under Exact that is the fallback:
+   setting the lines by first fit (guide section 2, ruled 2026-12-20).
 7. **What is remembered about earlier lines,** and what is assumed before line one.
 8. **How exact ties are settled,** chosen from orders the search provides.
 
@@ -990,7 +991,8 @@ cost on that assumption.
 
 TeX's answers differ in nearly every row: whole-number steps for its score, class edges at 12 and
 99, signed and squared charges, up to three tries with emergency give, "keep the last start
-alive" as its fallback, a decent line assumed before line one, and its own tie order (the scoring
+alive" when its last try fails (which is not a fallback in the guide's ruled sense, since it sets
+no line by first fit), a decent line assumed before line one, and its own tie order (the scoring
 paper, sections B and C). Worked on examples C and D of `TEXT_ENGINE_PLAN_2026-12-19.md`, the two
 schemes choose the same breaks, for different reasons (the scoring paper, section H3). That is why
 the owner wanted a scheme to be swappable: so another typesetter's way of judging can be had
@@ -1202,9 +1204,9 @@ change to a number can be seen at once. The page saves nothing until the author 
 All four judge a line the same way. They differ only in how hard they look. In the ruled three
 layers (section 4a) these ways of searching belong to the search, and the judging belongs to the
 scheme: the search asks the scheme its questions and never judges a line itself. The limits, the
-rule for when the room ends and the fallbacks below are the search's, the same under every scheme;
-a scheme only chooses which fallback runs. The tie order is the scheme's (question 8, ruled in;
-decision 29 is the Exact scheme's order).
+rule for when the room ends and the fallback below are the search's, the same under every scheme;
+a scheme only chooses what runs when its last try fails. The tie order is the scheme's (question
+8, ruled in; decision 29 is the Exact scheme's order).
 
 **What exists today** is three stored values and no best fit. The value called balanced lets the
 last line be a quarter empty and does not even the lines (`TEXT_ENGINE_PLAN_2026-12-19.md`, section
@@ -1229,7 +1231,7 @@ Each row is proposed.
 | A line that one letter or one joined group is too wide for, by advance, after last-resort breaks are tried | An overrun: set and placed, and the excess reported |
 | Ink reaching outside a line's reach | Not an overrun. Reported by the distributor as ink beyond the reach, from the ink the answer carries (section 2a) |
 | A line looser than the settings like | Set and reported as loose. Never called an overrun |
-| A number outside its published range | A refusal with a fixed name, `width_range` |
+| A number outside its published range | A refusal with a fixed name: `piece_range` for a number a piece carries, `width_range` for a line's width (ruled 2026-12-20) or its standing give (the lead's reading) |
 
 **How a fallback finishes** (decisions 9 and 30). Ruled, the owner, 2026-12-19: "yes, first fit
 with the six states, but tech debt it" (`docs/TECH_DEBT.md`, "A failed search starts again where it
@@ -1276,6 +1278,23 @@ a scheme that declares a number outside what it said it would use. They replace 
 first ruled, `width_out_of_range` and `setting_out_of_range`, and the proposal
 `scheme_out_of_range`. A Numbers refusal is passed on under its own name.
 
+**A fifth refusal.** Ruled, the owner, 2026-12-20: "yes, rule piece_range, but tech debt it"
+(`docs/TECH_DEBT.md`, "A fifth refusal, `piece_range`, was ruled when the orders were written").
+`piece_range` is for any number a piece carries outside its range: a width, a stretch, a shrink,
+a break point's own charge, a piece's charge, a tab interval, and a letter give that is not
+nought while letters give nothing. `width_range` is now for a line's width outside its range,
+only. `setting_range`, `scheme_range` and `no_widths` stand as above.
+
+**A request in another step than its scheme's.** The lead's reading, not the owner's words: a
+declaration states its step (guide section 2), so the request states the step its numbers are
+counted in, and the breaker refuses a request whose step is not its scheme's. The refusal is
+ruled, the owner, 2026-12-20: "yes, rule step_differs, but tech debt it" (`docs/TECH_DEBT.md`, "A
+sixth refusal, `step_differs`, guards against a fault that cannot yet happen"). It is
+`step_differs`. The breaker's refusals are now six: `piece_range`, `width_range`,
+`setting_range`, `scheme_range`, `no_widths` and `step_differs`. A line's standing give comes
+in with the line's width, so a standing give outside its range is `width_range` (the lead's
+application of the ruling that `width_range` is for the widths of the lines).
+
 **The limits** (decision 36). Three published limits, kept apart, each named, and none of them
 time, since a clock would make the answer depend on the machine (S4):
 
@@ -1292,8 +1311,8 @@ width must never make an otherwise identical request fall back. Ruled, the owner
 2026-12-19: "yes, rule the three limits, but tech debt it" (`docs/TECH_DEBT.md`, "The search's
 limits are guesses"). Work is one unit for each line judged, rejected ones included, for each
 extra try, and for each comparison; the search stops at a fixed point in a fixed order. The
-starting numbers are provisional: work 2,000,000; pieces 100,000; ways kept at once 50,000; and
-enough held back for one first-fit pass. It is to be
+starting numbers are provisional: work 2,000,000; pieces 100,000; candidates kept at once 50,000
+(ruled as "ways kept at once"); and enough held back for one first-fit pass. It is to be
 set from timings of: the 300-break-point case, a deliberately broad search, a long word that cannot
 be broken, tabs, and a paragraph with many tied answers (P5). A limit can be raised later, but
 raising one can move a line, so each is under the rules number.

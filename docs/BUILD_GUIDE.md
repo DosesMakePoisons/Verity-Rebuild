@@ -78,8 +78,8 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 - **Piece:** one item in the list a paragraph is turned into for the breaker. There are four
   kinds: box, glue, break point and tab. **(ruled 2026-12-20)**
 - **Request:** what the breaker is asked for one paragraph: its pieces, the widths of its
-  lines, its settings and its scheme. The breaker refuses it by name or gives an answer.
-  **(ruled 2026-12-20)**
+  lines and the settings the search reads. The scheme is handed over beside it. The breaker
+  refuses the request by name or gives an answer. **(ruled 2026-12-20)**
 - **Answer:** what the breaker gives back for a request: the lines, and a fixed name saying
   how they were reached. A refusal is not an answer. **(ruled 2026-12-20)**
 - **Box:** a piece of fixed width that cannot be broken, such as a word or part of one.

@@ -6,7 +6,9 @@ efficient, yet dynamic and open way to layer and scaffold all of this code."** E
 proposed, except what section 1 quotes as ruled. Nothing was built, compiled, run or timed.
 Its words were brought in line the same day with the words the owner ruled then: the request
 (once "the question"), the standing give (once "the background") and line facts (once "the
-facts"), as guide section 2 defines them.
+facts"), as guide section 2 defines them. Later that day "fallback" was kept to its ruled sense
+alone, on the lead's order. Later still, on the lead's order, sections 4.3, 5 and 8 were brought
+in line with the task list's revised interface (its sections 4 and 9).
 
 For the breaker's builder and twin builder, the case writer and the owner. It sets the shape the
 breaker's own plan and task list (owed, W2) will fill in; the first build step has its own,
@@ -84,7 +86,7 @@ At most two levels of module (standard, section 7). Proposed files:
 |---|---|---|
 | `lib.rs` | The crate's comment, its modules, and the one way in: break a paragraph | All below |
 | `piece.rs` | The four kinds of piece; the request: pieces, the list of widths and what follows it, how it starts, the step it counts in, the way of searching, the work limit | Numbers |
-| `scheme.rs` | The join: the eight questions, the line facts handed over, the declaration, and the two lists the search offers (fallbacks, tie orders) | `piece.rs` |
+| `scheme.rs` | The join: the eight questions, the line facts handed over, the declaration, and the two lists the search offers (what runs when the last try fails, and tie orders) | `piece.rs` |
 | `exact.rs` | The Exact scheme's answers, and its settings: the preset's resolved numbers, made by a checked maker | `scheme.rs`, Numbers |
 | `search/line.rs` | Judging one line: its line facts from the running sums (one sum taken from another, except across a tab), checked against the scheme's ranges, the work counted, the scheme asked | `scheme.rs`, `limits.rs` |
 | `search/first_fit.rs` | First fit, and the fallback, which is a stated first fit from the paragraph's start | `search/line.rs` |
@@ -105,7 +107,7 @@ At most two levels of module (standard, section 7). Proposed files:
   class or a charge. So a scheme can be checked alone against its original, and swapped.
 - **The join apart from Exact.** `scheme.rs` names only questions and line facts. No file of the
   search names Exact.
-- **The limits apart from both.** The limits, the rule for when the room ends and the fallbacks
+- **The limits apart from both.** The limits, the rule for when the room ends and the fallback
   are the search's, the same under every scheme (brief, section 6).
 - **The answer apart from the search.** The window reads the answer, and later the seam does. Its
   names are published (`docs/TECH_DEBT.md`, "The names an author is told are fixed before any
@@ -149,7 +151,7 @@ From the scoring paper, E2:
 | 3 | Its class | Each line kept, and one refused but kept by the fallback | The line facts and the score | A class: a small whole number whose meaning is the scheme's |
 | 4 | How the score and the break's signed charge combine | Each line kept | The score, the charge, and whether the break is forced | The line's cost, a signed whole number (Exact: ten-thousandths) |
 | 5 | The charges for earlier lines and for the last line | Each line kept | The line facts, this line's class, and the memory | A signed charge to add |
-| 6 | The tries and the fallback | Once for each paragraph asked | Nothing beyond the scheme's own settings | The tries, each with its threshold, the kinds of break point it allows, any give it adds and what counts as success; and which named fallback runs when the last try fails |
+| 6 | The tries and the fallback | Once for each paragraph asked | Nothing beyond the scheme's own settings | The tries, each with its threshold, the kinds of break point it allows, any give it adds and what counts as success; and what runs when the last try fails, which under Exact is the fallback |
 | 7 | What is remembered about earlier lines | Once, then for each line kept | At first nothing; then the memory before, the line facts and the class | The memory before line one; then the memory after this line |
 | 8 | How exact ties are settled | Once for each paragraph asked | Nothing | One of the tie orders the search provides |
 
@@ -164,13 +166,17 @@ breaker's plan, before B1b.
 
 - **Its name and version.** The name is the value of the settings' field 0. The version says which
   rules number first listed it (decisions 64 and 67, proposed).
-- **Its step:** "any", or the one step it needs. Exact needs none, since its score depends only on
-  the strain, which is a ratio. TeX needs one scaled point (the scoring paper, D18).
+- **Its step:** the size of the step its numbers count, as an exact ratio of guide units, above
+  nought. Exact declares one unit; TeX will declare one scaled point, 3,175/4,096 of a unit (the
+  scoring paper, D18). The request states its own step, and the way in refuses a request whose
+  step is not its scheme's. This is the lead's reading of the ruled word "declaration", not the
+  owner's words; the refusal, `step_differs`, he ruled on 2026-12-20.
 - **Its ranges:** the published range of every number it takes and gives back. Exact's: a
   shortfall and a give each within 2^37 steps; charges from nought up to their caps; scores from
   0.00 to 10,000.00.
 - **Optionally, a bound** on how much a difference in memory can change any later cost, so that
-  the search may thin its candidates safely (the scoring paper, D15).
+  the search may thin its candidates safely (the scoring paper, D15). It is held now, as
+  `most_memory_difference`; Exact declares none, and no search thins by it before TeX.
 
 ### 4.4 What each side promises
 
@@ -199,9 +205,12 @@ When TeX is built (the plan, step BT):
 
 - A new file, `crates/breaker/src/tex.rs`, with the TeX scheme's answers and its own settings.
 - One entry in the list of schemes the program knows, under a new rules number (decision 67).
-- The search's two offered lists gain one entry each: TeX's fallback, which keeps the last start
-  alive (the scoring paper, D14), and TeX's tie order, which follows its walk (D16). This is the
-  one planned reopening of the search, and it is why TeX comes before rules number 1 is frozen.
+- The search's two offered lists gain one entry each: what TeX does when its last try fails,
+  which is to keep the last start alive (the scoring paper, D14), and TeX's tie order, which
+  follows its walk (D16). Keeping the last start alive is not a fallback: the guide's fallback
+  is setting the lines by first fit after the whole-paragraph search could not finish (ruled
+  2026-12-20). This is the one planned reopening of the search, and it is why TeX comes before
+  rules number 1 is frozen.
 - Numbers gains a rounding cause for TeX's whole-number steps. TeX divides and drops the
   remainder, and N3 makes that a named rounding. The cause's name is published, so it is ruled
   with the scheme.
@@ -209,9 +218,10 @@ When TeX is built (the plan, step BT):
 - The measurer makes TeX's pieces, such as its last-line glue of infinite order (D7). That is
   the window's work, not the breaker's.
 
-**What does not change:** `piece.rs`, `search/line.rs`, the walk of both searches, `limits.rs`,
-`answer.rs`, `exact.rs`, `set.rs`, the window's call, the seam, Placement, and Document's saved
-form, where the scheme's name is a value in a field that already exists.
+**What does not change:** `limits.rs`, `exact.rs`, the window's call, the seam, Placement, and
+Document's saved form, where the scheme's name is a value in a field that already exists. The
+task list's section 9 corrects the earlier list: `piece.rs`, `scheme.rs`, `answer.rs`, `set.rs`,
+and the walk with its proved stop, will change when TeX is built, in both builds together.
 
 A new preset changes no file: it is numbers in one scheme's settings.
 
@@ -264,11 +274,12 @@ not), the TeX scheme (BT) and the presets page (P1).
 fixtures' form and fixed seeds (X12); and the checker. **Never shared:** any code under `src/`,
 the builders' own checks, notes and reasoning, until both are done (roster A2 and W1).
 
-**The checker** (the plan, step BK) is written by a case writer, from the brief alone, in the
-breaker's tests. It lists every allowed set of breaks for paragraphs of up to about a dozen break
-points. It works each line's Exact cost itself, from the brief, with Numbers' badness, and picks
-the winner by the Exact tie order. So it checks the search and the Exact scheme together, and
-agrees with neither build by construction. The case writer's test scheme, with signed charges and
+**The checker** (the plan, step BK) is written by the most capable model available (roster W1,
+ruled 2026-12-20), from the brief alone, in the breaker's tests. It lists every allowed set of
+breaks for paragraphs of up to about a dozen break points. It works each line's Exact cost
+itself, from the brief, with Numbers' badness, and picks the winner by the Exact tie order. So
+it checks the search and the Exact scheme together, and agrees with neither build by
+construction. The case writer's test scheme, with signed charges and
 its own step, is run through each build's search to check the join.
 
 **The comparison.** Each build writes its answers for one seeded list in one plain text form, and

@@ -8,7 +8,12 @@ the window. Everything here is proposed, except what is quoted as ruled. Nothing
 compiled, run or timed. No gate and no git command was run. The names were brought in line the
 same day with the words the owner ruled then (guide section 2): `Request` (once `Question`), the
 standing give (once the background), `LineFacts` (once `Facts`) and the short refusal spellings;
-section 4's other renames follow the word keeper's read.
+section 4's other renames follow the word keeper's read. Later that day, on the lead's order, the
+planner renamed `Range<T>` to `DeclaredRange<T>`, since `Range` is also a common type of Rust's
+own library; used fallback only in its ruled sense; and made T48 agree with A4. Later still,
+on the lead's order, the planner revised the interface after the stub of task T7 and the walk of
+task T9 (sections 4.3 and 9), took in the owner's ruling of `piece_range` (A4), and ran the
+agreement check again (section 8.4).
 
 It is for the builder and the twin builder, the case writers, the fault planter, the word keeper,
 the clarity reader, the finding checker, the record keeper, the lead and the owner.
@@ -154,9 +159,10 @@ and `scheme_out_of_range` (this plan's), and a Numbers refusal passed on under i
 answer's names this milestone can produce are `first_fit`, `whole_paragraph`,
 `fell_back_out_of_budget`, `fell_back_no_legal_answer`, `last_resort_break` and `overrun`;
 `whole_paragraph_with_hyphens` and `forced` are spelled now and built with hyphens and with a line
-more or fewer. By the record of the ruling of 2026-12-19 (decision 74), the answer's spellings are
-the lead's to settle with the word keeper; they are put here so the owner sees every published name
-at once. The one-line sentences may wait, as in the first step. *A number?* No.
+more or fewer. This plan first read the record of decision 74 as leaving the answer's spellings to
+the lead and the word keeper; the brief's section 6 records the eight as ruled on 2026-12-19, and
+the ruling below confirms that. They are put here so the owner sees every published name at
+once. The one-line sentences may wait, as in the first step. *A number?* No.
 
 **Ruled, the owner, 2026-12-20: "yes, rule the four refusals, but tech debt it".**
 Tech debt: "The breaker's refusals are named before one has been given". The four:
@@ -169,6 +175,24 @@ under its own name. The answer's eight names stand as ruled on 2026-12-19.
 "The breaker's refusals were respelled the same day they were ruled". The four are `width_range`,
 `no_widths`, `setting_range` and `scheme_range`, in the short pattern Numbers uses. They replace
 the three long spellings above, and settle the fourth.
+
+**A fifth, ruled, the owner, 2026-12-20: "yes, rule piece_range, but tech debt it".** Tech debt:
+"A fifth refusal, `piece_range`, was ruled when the orders were written". `piece_range` is any
+number a piece carries outside its range: a width, a stretch, a shrink, a break point's own
+charge, a piece's charge, a tab interval, and a letter give that is not nought while letters
+give nothing. `width_range` is now a line's width outside its range, only. `setting_range`,
+`scheme_range` and `no_widths` stand as before.
+
+**A sixth, ruled, the owner, 2026-12-20: "yes, rule step_differs, but tech debt it".** Tech
+debt: "A sixth refusal, `step_differs`, guards against a fault that cannot yet happen".
+`step_differs` is for a request whose step differs from its scheme's declared step. That the
+breaker checks the step at all is the lead's reading of the ruled word "declaration" (section
+4.3). The breaker's refusals are now six: `piece_range`, `width_range`, `setting_range`,
+`scheme_range`, `no_widths` and `step_differs`.
+
+**A standing give** belongs to a line and comes in with the line's width, so a standing give
+outside its range is `width_range`, not `piece_range`. This is the lead's application of the
+owner's ruling that `width_range` is for the widths of the lines.
 
 **A5. The small rules the brief leaves to the planner.** *Question:* are these the rules for
 spaces, the caret, an empty paragraph and tabs? *Recommended,* the brief's section 4 table, and
@@ -311,7 +335,7 @@ ruled. "When" is the step that first leans on it.
 | 11 | The window's allowed list gains the breaker: `allowed_for` for `verity-c11` in `parts.rs`, the guide's sentence on what the host consumes, and `desktop/Cargo.toml`, in one commit | J1 (task T53) |
 | 2 | Section 2: Typst, text engine, breaker, measurer and stand-in engine reworded | B1b |
 | 24 | Section 2: "placer" retired, as the owner confirmed ("The rest look good") | B1b |
-| 3, second group | Section 2: the breaker's words, which H10 asks for before the names: scheme, line breaking preset, search, and those this interface uses that no entry lists: piece, box, glue, break point, tab, standing give, try, class, score, charge, cost, memory, candidate, fallback, overrun, last-resort break (task T4). Ruled 2026-12-20 and now in section 2, with request, line facts, declaration, way of searching and tie order; candidate and line breaking preset are not yet there | B1b |
+| 3, second group | Section 2: the breaker's words, which H10 asks for before the names: scheme, line breaking preset, search, and those this interface uses that no entry lists: piece, box, glue, break point, tab, standing give, try, class, score, charge, cost, memory, candidate, fallback, overrun, last-resort break (task T4). Ruled 2026-12-20 and now in section 2, with request, answer, line facts, declaration, way of searching, tie order, candidate, finding, start and line breaking preset | B1b |
 | 10 | F1 to F3: the breaker computes in whole numbers; "Typst version" goes from F3 | B1b |
 | 18 | Section 19's opening and H3: double arithmetic forbidden in the breaker; Typst confined to the host | B1b |
 | 14, S3 and S7 only | S3 would put Typst's pinned version inside the text engine's crate, and S7 says Typst breaks lines in strict doubles; both contradict the breaker. S1, S2, S8 and S10 wait for C3 | B1b |
@@ -328,9 +352,11 @@ the host to use it, go with the two `parts.rs` changes (tasks T18 and T53).
 
 ## 4. The public interface of the breaker's crate, for the first build
 
-**Not yet compiled.** Task T7 is the lead's compilation, as the first step's T5 was: a throwaway
-stub outside the repository, under the workspace's full lint list, with a caller that implements
-`Scheme` and calls the way in through `&dyn Scheme`.
+**Compiled 2026-12-20 as a stub** (task T7, the lead's, as the first step's T5 was): a throwaway
+stub outside the repository, under the workspace's full lint list, with a caller in another
+crate that implements `Scheme`, calls the way in through `&dyn Scheme` and matches on every
+enum, with no `_`. After this section's revision it builds and passes `cargo clippy --all-targets --
+-D warnings` and `cargo doc`.
 
 ### 4.1 The signatures
 
@@ -360,7 +386,7 @@ pub fn break_paragraph(
 
 ```rust
 // crates/breaker/src/piece.rs
-use verity_numbers::length::Length;
+use verity_numbers::{length::Length, ratio::Ratio};
 
 pub enum Piece {
     Box { width: Length, letters: LetterGive },
@@ -379,6 +405,7 @@ pub enum AfterWidths { LastRepeats, NoMoreRoom }
 pub enum WayOfSearching { FirstFit, WholeParagraph }
 
 pub struct RequestParts {
+    pub step: Ratio,             // the step its numbers are counted in, in guide units
     pub pieces: Vec<Piece>,
     pub widths: Vec<Width>,
     pub after: AfterWidths,
@@ -393,8 +420,14 @@ impl Request {
 }
 ```
 
+`Request` is the guide's request, ruled 2026-12-20: "what the breaker is asked for one
+paragraph: its pieces, the widths of its lines and the settings the search reads. The scheme is
+handed over beside it."
+
 ```rust
 // crates/breaker/src/scheme.rs
+use verity_numbers::{length::Length, ratio::Ratio};
+
 pub trait Scheme {
     fn declaration(&self) -> Declaration;
     fn tries(&self) -> &[Try];                                     // question 6
@@ -437,15 +470,17 @@ pub struct Try { pub allows: Vec<BreakKind>, pub added: Length }
 pub enum FallbackRun { FirstFitFromStart }
 pub enum TieOrder { Exact }
 pub struct WayOfBreaking<'a> { pub total: Cost, pub lines: u32, pub route: &'a [usize] }
-pub struct Range<T> { pub least: T, pub most: T } // the crate's own, not std::ops::Range
+pub struct DeclaredRange<T> { pub least: T, pub most: T } // a range a declaration states
 pub enum InfiniteStretch { Refused, Read }
 pub struct Declaration {
     pub name: &'static str,
+    pub step: Ratio,                    // the size of its step in guide units, above nought
     pub most_shortfall_or_give: Length, // the largest size of a shortfall or a give it takes
     pub infinite_stretch: InfiniteStretch,
-    pub charges: Range<Charge>,
-    pub scores: Range<Score>,
-    pub costs: Range<Cost>,
+    pub charges: DeclaredRange<Charge>,
+    pub scores: DeclaredRange<Score>,
+    pub costs: DeclaredRange<Cost>,
+    pub most_memory_difference: Option<Cost>, // the memory bound, below; None thins nothing
 }
 ```
 
@@ -461,11 +496,22 @@ pub struct ExactFields {
     pub last_line: LastLine,     // field 12
 }
 pub enum LastLine { Free, Judged }
-pub struct Exact { /* the checked fields and its one try, private */ }
+pub struct Exact { /* the checked fields, its one try and its declaration, private */ }
 impl Exact {
     pub fn new(fields: ExactFields) -> Result<Self, Refusal>;
 }
 impl Scheme for Exact { /* the twelve answers */ }
+
+// What Exact's declaration() states, the same for every Exact (cases read it through the trait):
+//   name                    "exact"
+//   step                    1/1, one guide unit
+//   most_shortfall_or_give  2^37 units, 137_438_953_472 (the brief, section 4)
+//   infinite_stretch        InfiniteStretch::Refused
+//   charges                 0 to 1_000_000: a break point's own charge (ruling A2)
+//   scores                  0 to 1_000_000: a badness of 0.00 to 10,000.00, in hundredths
+//   costs                   0 to 1_220_000_000_000: (100_000 + 1_000_000) squared, plus
+//                           10_000 x 1_000_000 for a break point's charge
+//   most_memory_difference  None: no thinning beyond what is proved
 ```
 
 ```rust
@@ -474,27 +520,42 @@ use verity_numbers::{length::Length, rounding::Rounded};
 
 #[must_use]
 pub struct Answer { /* private */ }
-// Answer is read by lines(), method(), fallback_reason(), total(), work() and rest().
-pub struct Line { /* private; read by first(), end(), places(), cost(), findings() */ }
-// Answer::rest() -> Option<usize>: the first piece not placed, when the room ended.
-// Line::places() -> &[Rounded<Length>]: where each piece from first() to the break
-// starts along the line, and one more for where the line ends.
+pub struct Line { /* private */ }
 pub enum LineEnd { Break(usize), ParagraphEnd }
-pub enum Method { FirstFit, WholeParagraph } // gains the with-hyphens and forced methods later
+pub enum Method { FirstFit, WholeParagraph } // gains more methods later
 pub enum FallbackReason { OutOfBudget, NoLegalAnswer }
 pub enum Finding { LastResortBreak, Overrun { excess: Length } }
 impl Method { pub fn name(self) -> &'static str; }
 impl FallbackReason { pub fn name(self) -> &'static str; }
 impl Finding { pub fn name(&self) -> &'static str; }
+
+// The readers, compiled at task T7 (2026-12-20):
+impl Answer {
+    pub fn lines(&self) -> &[Line];
+    pub fn method(&self) -> Method;
+    pub fn fallback_reason(&self) -> Option<FallbackReason>;
+    pub fn total(&self) -> Cost;   // scheme::Cost
+    pub fn work(&self) -> u64;
+    pub fn rest(&self) -> Option<usize>; // the first piece not placed, when the room ended
+}
+impl Line {
+    pub fn first(&self) -> usize;  // the first piece after the line's start
+    pub fn end(&self) -> LineEnd;
+    pub fn places(&self) -> &[Rounded<Length>];
+    pub fn cost(&self) -> Cost;    // all the line adds to the total: question 4 and question 5
+    pub fn findings(&self) -> &[Finding];
+}
 ```
 
 ```rust
 // crates/breaker/src/refusal.rs
 pub enum Refusal {
-    WidthRange,          // width_range
+    WidthRange,          // width_range: a line's width or standing give outside its range
+    PieceRange,          // piece_range: a number a piece carries outside its range
     NoWidths,            // no_widths
     SettingRange,        // setting_range
     SchemeRange,         // scheme_range
+    StepDiffers,         // step_differs: the request's step is not its scheme's
     Number(verity_numbers::refusal::Refusal), // passed on under its own name
 }
 impl Refusal { pub fn name(&self) -> &'static str; }
@@ -502,12 +563,46 @@ impl From<verity_numbers::refusal::Refusal> for Refusal;
 impl std::fmt::Display for Refusal; // the one-line sentence, proposed; the owner words it
 ```
 
+**Units.** `Score`, `Charge` and `Cost` are whole counts on the scheme's own scale. Under Exact
+a `Score` counts hundredths of a badness, so 10,000.00 is `Score(1_000_000)`; a `Charge` counts
+a charge as the settings state it, so 3,000 is `Charge(3_000)`; and a `Cost` counts
+ten-thousandths, so a line's cost is (100 x line charge + score) squared, and a charge c adds
+10,000 x c.
+
+**The step** (the lead's reading of the owner's ruling, not his words). Guide section 2 rules
+that a declaration states "its name, the size of its step and the ranges of its numbers". One
+scaled point is 3,175/4,096 of a guide unit, so a whole count of units cannot state TeX's step;
+the step is an exact `Ratio` of guide units, above nought. The request states the step its
+numbers are counted in, and `break_paragraph` refuses a request whose step differs from its
+scheme's declared step, by `step_differs` (ruled; above). With Exact alone every step is one
+unit, so the refusal guards against a fault that cannot yet happen. The answer's numbers are
+counted in the request's step, so the answer carries no step of its own.
+
+**The memory bound** (the brief, section 4a: "optionally, a bound on how much a difference in
+memory can change any later cost, so the search may safely thin its candidates"; the scoring
+paper, D15). `most_memory_difference` states it, as a cost. `None` means no thinning beyond
+what is proved. In this milestone the search thins by no bound, whatever is declared: it only
+checks that a bound given is not below nought (`scheme_range`). Thinning comes with the TeX
+scheme.
+
+**Enums that will grow.** `Settable`, `FallbackRun`, `TieOrder`, `Method`, `FallbackReason` and
+`Finding` will gain variants with the TeX scheme and later steps (section 9). None is marked
+`#[non_exhaustive]`: Verity is one workspace, so when a variant is added the compiler should stop
+at every match in every crate, which is the code standard's honest-match guard, and a `_` arm that
+silently takes a new variant is worse (the lead's decision, a build choice and not a ruling).
+
+**Lints the stub met** (task T7). Every public item, field and variant needs a one-line doc
+comment (`missing_docs` is denied). A function takes at most four arguments. No unchecked
+arithmetic: `+=`, `+`, `*` and the like on plain numbers fail `arithmetic_side_effects`, so use
+checked forms. Nesting is limited to three levels. `#[must_use]` may sit on `Answer` and on
+plain readers. It must not be put on `break_paragraph`, `Request::new`, `Exact::new`,
+`Scheme::score` or `Line::places` (clippy's `double_must_use`). Each private module needs an
+item that is used.
+
 Every type derives `Debug`; `Clone`, `Copy`, `PartialEq` and `Eq` where they mean something;
-`Charge`, `Score`, `Class`, `Cost` and `Memory` also `Ord`, since the search orders them. No
-`#[must_use]` goes on a function that returns `Result` (the first step's lesson:
-`double_must_use`); `Answer` carries it, since it reports losses (standard, section 6). The lead's
-compilation (T7) confirms both. Every public item gets a comment, an `# Errors` section where it
-can fail, and a used-by list (H11).
+`Charge`, `Score`, `Class`, `Cost` and `Memory` also `Ord`, since the search orders them. `Answer`
+carries `#[must_use]`, since it reports losses (standard, section 6). Every public item gets a
+comment, an `# Errors` section where it can fail, and a used-by list (H11).
 
 ### 4.2 Why each item is public
 
@@ -518,6 +613,8 @@ can fail, and a used-by list (H11).
 | `Request::new` | The request's numbers must be checked once against the published ranges (A2), so it is made by a checked maker (standard, section 4) |
 | `scheme::Scheme` and its types | The ruled seam between search and scheme (decision 63). Two users from the first build: Exact, and the case writer's test scheme |
 | `Declaration` | What the search checks every line against before asking (layering 4.4) |
+| `Declaration::step`, `RequestParts::step` | The ruled declaration states its step (guide section 2); the way in compares the two before any work |
+| `Declaration::most_memory_difference` | The brief's optional bound (section 4a), held now so that TeX does not reopen the declaration |
 | `Exact`, `ExactFields`, `LastLine` | The window makes Exact from its resolved numbers, through a checked maker |
 | `answer::*` | The window reads the answer; the case writer and the comparison of the two builds read its costs, method and work |
 | `Method`, `FallbackReason`, `Finding` and their names | Published names (decision 74); the seam carries the same spellings in its own types (C4a) |
@@ -527,19 +624,29 @@ Private: the search, the limits and the setting of a line. Nothing outside uses 
 
 ### 4.3 What this plan changes from the layering, and why
 
-- **No step in the request or the declaration.** The layering had the request name "the step it
-  counts in", and each scheme declare the step it needs. Only TeX needs one, and how TeX matches
-  real TeX while a step is a guide unit is an open ruling (merged 80). Building the step now would
-  presume its answer. The test scheme still proves that the search assumes no step size (task T14).
-- **No discretionary widths and no thinning bound.** "Carries on" and "adds if not taken" come with
-  hyphenation or TeX; Exact never states a bound. So when TeX is built, `piece.rs` and `scheme.rs`
-  are reopened in both builds, which the layering's section 5 said would not happen.
+- **The step is in the request and the declaration.** This is the lead's reading of the
+  owner's ruling, not his words. Guide section 2 rules that a declaration states "its name, the
+  size of its step and the ranges of its numbers", and an earlier draft of this section had
+  dropped the step. The stub found that a whole count of guide units cannot state TeX's step:
+  one scaled point is 50,800/65,536 = 3,175/4,096 of a guide unit. So the step is an exact
+  `Ratio` of guide units, above nought, and Exact declares one. The request states the step its
+  numbers are counted in, and the way in refuses a request whose step differs from its scheme's,
+  by `step_differs` (A4). The answer's numbers are counted in the request's step, so
+  it carries none. The test scheme declares a step of its own (task T14).
+- **The thinning bound is in; discretionary widths are not.** The brief's optional bound
+  (section 4a; the scoring paper, D15) is a cost, `most_memory_difference`; Exact declares
+  `None`, and in this milestone the search thins by no bound. "Carries on" and "adds if not
+  taken" come with hyphenation or TeX. So when TeX is built, `piece.rs` and `scheme.rs` are
+  reopened in both builds for what section 9 lists, which the layering's section 5 said would
+  not happen.
 - **Exact reads the standing give.** The layering said Exact is handed a standing give of nought.
   Here the window hands ragged text its give as the line's standing give (section 4.5), so Exact
   needs no rule of its own for alignment, and the setting of a line needs none either.
 - **The work limit is in the request,** so a case can make the fallback happen on a small
   paragraph. The limits on pieces (100,000) and on candidates kept (50,000) are constants in
-  `limits.rs`, as the brief says they are the program's, not the author's.
+  `limits.rs`, as the brief says they are the program's, not the author's. The pieces limit is
+  also what keeps `line::share_by_weights` from being handed a list too long to be given memory
+  (finding 1 of the Numbers step's review); it is not raised without looking at that again.
 - **The request has no "how it starts".** Every request starts at its first piece, with no
   memory carried in. Resuming (K2) adds it.
 
@@ -568,11 +675,14 @@ on and finds the perfect line. If a later build lets any of those fall, the proo
 1. A line starts after the last break taken, or at the paragraph's start.
 2. Its ends are walked in text order: each break point the try allows, and the paragraph's end. At
    each, its natural width is measured, one unit of work.
-3. The last end at which the natural width fits is remembered. The walk stops by the proved stop,
-   or at the paragraph's end.
+3. The last end at which the natural width fits, and whose line is within the scheme's declared
+   ranges, is remembered: a line past them is ruled out alone, as in the whole-paragraph search.
+   The walk stops by the proved stop, or at the paragraph's end.
 4. The line takes the remembered end. If none fits: the last last-resort end that fits, with the
    finding `last_resort_break`; if none fits either, the first end after the first box, with the
-   finding `overrun`. Every line takes at least one box, so the walk always ends.
+   finding `overrun`. Every line takes at least one box, so the walk always ends. That last line
+   is asked even when it is past the declared ranges, since nothing can take its place, and a
+   refusal the scheme gives is passed on under its own name.
 5. Each line chosen is then costed by questions 2 to 5 and 7, in that order.
 
 Chosen by the author, first fit counts its work against the limit and never falls back. As the
@@ -589,9 +699,10 @@ fallback, it runs from the paragraph's start with its work counted apart (readin
    end; on "stop considering this start", the walk from this candidate ends; on "yes", questions
    2, 3, 4, 5 and 7 are asked, in that order. The new candidate is compared with any at its key by
    the scheme's tie order, one unit of work however long the routes, and the winner kept.
-4. A line whose numbers go past the scheme's declared ranges is ruled out alone, after its unit of
-   work. A number the scheme gives back outside its ranges is the fourth refusal of A4,
-   `scheme_range`.
+4. Before question 1, a line whose numbers go past the scheme's declared ranges is ruled out
+   alone; its end still counts its one unit of work. This is the brief's "A candidate line past a
+   limit is ruled out on its own. It does not make the paragraph fail" (section 4). A number the
+   scheme gives back outside its ranges is `scheme_range`.
 5. The search falls back as out of budget when its work reaches the limit, or its candidates kept
    pass 50,000, or the request holds more than 100,000 pieces (reading 4).
 6. At the paragraph's end the scheme is asked whether the try succeeded. If it did, the winner
@@ -666,11 +777,12 @@ piece, class, try, charge and place). *Serves:* H10; roster section 4.
 roster section 4.
 
 **T6. The planner runs the agreement check again** after T1 to T3, and amends this file.
-*Serves:* W2.
+*Serves:* W2. Run on 2026-12-20 with the interface's revision; section 8.4 holds it.
 
 **T7. The lead compiles the interface,** as section 4 says, against `main`'s Numbers. *Done
 when:* the stub and its caller build clean under the full lint list, or each failure is recorded
-and section 4 amended. *Serves:* W2; standard, sections 1, 2 and 6.
+and section 4 amended. *Serves:* W2; standard, sections 1, 2 and 6. Done 2026-12-20: section 4
+holds what the stub found.
 
 **T8. The proved stop and the walk are checked on paper.** *Who:* the finding checker, and a
 person for the worked case (X7). *Reads:* section 4.4, the brief's section 4. *Writes:* confirmed,
@@ -681,7 +793,7 @@ is built with no early stop. *Serves:* decision 56; decision 36; X7.
 family, its strongest model. *Reads:* the scoring paper's sections D and E, section 4 here.
 *Writes:* each row the interface cannot hold, and what would change. *Done when:* every row of D
 is answered. *Serves:* decision 63 ("all eight questions with an exact TeX match"); the
-layering's risk 1.
+layering's risk 1. Done 2026-12-20: what it found is in section 4.3 and section 9.
 
 **T10. The lead sets up the work.** *Writes:* worktrees `breaker-build`, `breaker-twin`,
 `breaker-cases` and `breaker-checker`, from one commit of `main` after B1a has landed, each with
@@ -693,9 +805,12 @@ section 7.
 
 ### 5.2 The checker and the cases (beside the builds; never seen by a builder until both done)
 
-**T11. The try-everything checker (BK).** *Who:* a case writer of the other family; section 5.5
-says why. *Reads:* the guide, the brief, sections 2 and 4.1 to 4.3 here. *May not read:* section
-4.4, either build. *Writes:* `crates/breaker/tests/cases/checker.rs`, its rows in a `.cases`
+**T11. The try-everything checker (BK).** *Who:* the most capable model available (roster W1,
+ruled 2026-12-20: "The checker is written by the most capable model available"), as a fresh
+agent that is not the lead (the lead's reading); section 5.5 says more. *Reads:* the guide, the
+brief, section 2 here, and the plain input types copied into its order. *May not read:* the
+rest of this file, the layering, either build. It is told what a correct answer is, never how
+the builds find it. *Writes:* `crates/breaker/tests/cases/checker.rs`, its rows in a `.cases`
 fixture. It offers the cost of a given set of breaks, line by line and in total, by its own
 reading of Exact with Numbers' badness; and the cheapest set, by listing every allowed set for a
 paragraph of up to about a dozen break points, with the Exact tie order. *Done when:* the text
@@ -711,21 +826,27 @@ and its rule is written beside it. *Serves:* decisions 9 and 30; the correction 
 Numbers list: first fit is never checked against the cheapest answer.
 
 **T13. The named cases for B1b.** *Who:* the case writer. *Writes:* `crates/breaker/tests/cases/`
-files and `tests/cases.rs`. Among them: first fit's breaks equal T12's, and their costs T11's
-cost of the same breaks; example C, where first fit sets a b c / d e f / g h i at 2,697,443.3738
-and the cheapest is a b c d / e f g h / i at 11,812.6738; the box 9, the hyphen of 2 and the box
-1; a very loose first line charged nothing for a line before it; a line with no give that fits
-exactly; a lone word on a justified line; a squeezed last line; each class edge on the strain;
-each refusal caused, and the names table in full; a nonzero letter give refused; every number at
-its published limit and one past it; a running total near its bound. *Done when:* every case
-names its rule (X4) and every failing case is named (X2), using the public interface alone.
-*Serves:* decisions 1, 13, 28, 41, 42, 55, 57, 58, 59, 60, 74; X1, X2, X4, X5.
+files and `tests/cases.rs`. Among them: first fit's breaks equal T12's, and their costs T11's cost
+of the same breaks; example C, where first fit sets a b c / d e f / g h i at 2,697,443.3738 and the
+cheapest is a b c d / e f g h / i at 11,812.6738; the box 9, the hyphen of 2 and the box 1; a very
+loose first line charged nothing for a line before it; a line with no give that fits exactly; a
+lone word on a justified line; a squeezed last line, judged like any other line (reading 2.5.3),
+asked of Exact through the trait, since first fit never squeezes; each class edge on the strain;
+Exact's declaration, read through the trait; each refusal caused (`piece_range` for each kind of
+number a piece carries, `width_range` for a line's width and its standing give, `step_differs`
+through the test scheme or a request stating another step), and the names table in full; a nonzero
+letter give refused; a line past the declared ranges ruled out alone; every number at its published
+limit and one past it; a running total near its bound. *Done when:* every case names its rule (X4)
+and every failing case is named (X2), using the public interface alone. *Serves:* decisions 1, 13,
+28, 41, 42, 55, 57, 58, 59, 60, 74; X1, X2, X4, X5.
 
 **T14. The test scheme.** *Who:* the case writer. *Writes:* `tests/cases/test_scheme.rs`, a
 second `Scheme` with signed charges; a memory of its own (a hyphen count with a limit of two); an
-answer of "stop considering this start"; infinite orders read; and arithmetic that assumes a step
-of 1,000 units, run on a request whose numbers are 1,000 times another's, which must give the
-same breaks. *Done when:* run through the search, it shows the search assumes no unit, never
+answer of "stop considering this start"; infinite orders read; and a declared step of its own,
+1,000 units, with arithmetic that assumes it, run on a request counted in that step, which must
+give the same breaks as the same paragraph counted in units, its numbers 1,000 times as large,
+under the scheme declaring one unit; a request in another step than its scheme's gets
+`step_differs`. *Done when:* run through the search, it shows the search assumes no unit, never
 assumes a total does not fall, and keeps candidates apart by a memory it cannot read. *Serves:*
 decision 63; decisions 53 and 56; the layering, 4.4.
 
@@ -756,8 +877,9 @@ Each task: *Done when:* the Quick gate passes in `breaker-build`.
 section 3, in one commit with the guide's row, which the lead writes. *Serves:* entry 11; decision
 12; H7, H8, H14; standard, section 2.
 
-**T19. `piece.rs`: the pieces and the request's maker,** with every range of A2 checked once and
-the letter give held at nought. *Serves:* decisions 1, 13, 55, 60; A2; standard, section 4.
+**T19. `piece.rs`: the pieces and the request's maker,** with every range of A2 checked once
+under `piece_range` and `width_range` as A4 rules, and the letter give held at nought.
+*Serves:* decisions 1, 13, 55, 60; A2; standard, section 4.
 
 **T20. `scheme.rs`: the join,** its types and the trait, with no search. *Serves:* decision 63;
 the layering, section 4.
@@ -767,11 +889,14 @@ the readings of 2.5. *Serves:* decisions 28, 41, 42, 51, 52, 57, 58, 59; merged 
 A1, A3.
 
 **T22. `search/line.rs` and `limits.rs`:** the line facts from the running sums, the dropped
-glue, the tab's scan, the ranges checked before asking, and the count of work, as section 4.4.
+glue, the tab's scan, the ranges checked before asking (a line past them ruled out alone, in
+first fit as in the whole-paragraph search), and the count of work, as section 4.4.
 *Serves:* decisions 36, 55; A5; the layering, 4.4.
 
 **T23. `search/first_fit.rs`, `answer.rs` and the way in:** first fit as section 4.4, with its
-costs, its findings and the method `first_fit`. *Serves:* decisions 9, 30, 74.
+costs, its findings and the method `first_fit`; and the way in's checks before any work: the
+declaration (`scheme_range`), the step (`step_differs`), and the pieces against the
+declaration (`piece_range`). *Serves:* decisions 9, 30, 74.
 
 **T24. `set.rs`: setting a chosen line** by `line::share_by_weights` under `line_place`, as
 section 4.4. *Serves:* decision 35; the ruling on `line_place`; N3.
@@ -816,13 +941,12 @@ every difference is sorted as W1 says, and only questions the brief did not answ
 owner. Not on this milestone's path; agreement is needed before rules number 1 is frozen.
 *Serves:* decision 15; W1; X2.
 
-**Who writes the checker.** Both families build, so the checker shares a family with one builder
-whoever writes it. Its guards are its own: it is written from the brief alone, it enumerates where
-the builds search, and a person checks its worked examples (X7). It is proposed for the other
-family because everything else here (the layering, this plan, the first fit reckoning, the named
-cases, the on-path build) is Claude's, so the one reading of Exact most likely to share a Claude
-misreading is then checked by GPT. The roster gives the case writer's role to Opus 5.5, so this
-needs the lead's word, and the owner's if he counts it a change of role.
+**Who writes the checker.** Roster W1, ruled 2026-12-20: "The checker is written by the most
+capable model available." The lead reads that as a fresh agent that is not the lead. Both
+families build, so the checker shares a family with one builder whoever writes it. Its guards
+are its own: it is written from the brief alone; it is told what a correct answer is and never
+how the builds find it; it enumerates where the builds search; and a person checks its worked
+examples (X7).
 
 ### 5.6 Closing B1b and B2 (the on-path build)
 
@@ -861,9 +985,11 @@ planted kept answer unsound in structure, caught in release and missed by the na
 
 ### 5.8 C4a: reporting first (beside the breaker)
 
-**T48. The lead and the word keeper spell the eight names** (A4), and show the owner. The fourth
-refusal's spelling is settled: `scheme_range` (A4, respelled 2026-12-20). *Serves:* decision 74;
-merged 29 for those names.
+**T48. The lead and the word keeper check the eight names** against the seam's types, letter
+for letter, and show the owner. The eight are ruled (2026-12-19; A4 and the brief's section 6),
+so nothing is spelled anew. The fourth refusal's spelling is settled: `scheme_range` (A4,
+respelled 2026-12-20). A fifth, `piece_range`, and a sixth, `step_differs`, were ruled the same
+day. *Serves:* decision 74; merged 29 for those names.
 
 **T49. The builder: the seam's answer gains the method and the fallback.** `Run`
 (`crates/text-seam/src/flow.rs` 83-90) gains them, in the seam's own types with the same
@@ -960,7 +1086,8 @@ to T51) beside the breaker track; J1 waits for B2's close and C4a; J2 waits for 
 
 ### 5.11 What can go to the other family at once
 
-The twin build (T32, T33), by rule. The checker (T11), as recommended. The walk of table D (T9).
+The twin build (T32, T33), by rule. The checker (T11), if the most capable model available is the
+other family's (W1). The walk of table D (T9), done.
 C1's and C4a's builds (T45, T49, T50), under A3a, so that two parts move at once; the text seam
 is one of W1's three parts, and its twin is still an open question (the amendments, entry 21), so
 these are built once, as the plan has them. The ordinary reviews of every Claude build (T39).
@@ -980,7 +1107,7 @@ None of these needs the Numbers review or a further ruling, and none touches Num
 | T9 | The other family's reader | Paper only |
 | T10's mending of the twin's hook | The lead | A guard fix, owed already |
 | T45 to T47 (C1) | A builder, a case writer, the measurer | Ruled (merged 1); the seam alone; nothing of the breaker or Numbers |
-| T48, then T49 to T51 (C4a) | The lead and word keeper, then a builder and a case writer | The spellings are the lead's by the record; the seam and Placement alone |
+| T48, then T49 to T51 (C4a) | The lead and word keeper, then a builder and a case writer | The spellings are ruled (2026-12-19, A4); the seam and Placement alone |
 | T54's choice of paragraphs, and the count past 300 | The case writer | Reads the window's sample documents; builds nothing |
 
 T11 to T16 and T18 onward wait for T7 and B1a's landing. A1 to A5 are ruled.
@@ -1002,9 +1129,10 @@ T11 to T16 and T18 onward wait for T7 and B1a's landing. A1 to A5 are ruled.
    the walk or the count of work, the builds fall back at different points on hard paragraphs.
    *Shows early:* T15's answer files hold the work done, so a difference shows in its count before
    it shows in a break; and T8 reads the walk before either build.
-4. **The join is short for TeX.** This plan leaves the step, discretionary widths and the thinning
-   bound out, so TeX reopens `piece.rs` and `scheme.rs` in both builds. Something worse would be a
-   question or line fact the join lacks. *Shows early:* T9, before B1b is begun.
+4. **The join is short for TeX.** This plan now holds the step and the thinning bound, but
+   leaves out what section 9 lists, so TeX reopens `piece.rs` and `scheme.rs` in both builds.
+   Something worse would be a question or line fact the join lacks. *Shows early:* T9, done on
+   2026-12-20; section 9 holds what it found.
 
 ---
 
@@ -1047,6 +1175,8 @@ again after T1 to T3 (task T6).
 | Every rounding named (N3) | T24, T53 | T13; T55 |
 | No doubles in the breaker (H3, as entry 18 amends it) | T18 | The gate's lints |
 | The same breaks in debug and release (X11, as entry 19 extends it) | Nothing to build | T25, T30 |
+| Six refusals, each with a fixed name (A4, with `piece_range` and `step_differs`) | T18, T19, T23 | T13 (each caused; the names table); T38 |
+| A declaration states its name, its step and its ranges (guide section 2) | T20, T21, T23 | T13 (Exact's declaration; `step_differs`); T14 |
 
 **Ruled rows this milestone does not build,** and so have no task here: the state "found on the
 second try", since no hyphens are made; a line more or fewer (44) and the soft limits crossed when
@@ -1100,7 +1230,7 @@ not a task.
    brief, whose section 17 has eighteen points: the forcing limit is 2, the lone word's field 1,
    the TeX target 13, installing TeX 14, resuming 15, the pause 16, rise and fall 17, TeX's unit 18.
 9. **The layering's section 5** says `piece.rs` and `scheme.rs` do not change when TeX is built;
-   this plan leaves out what TeX needs, so they will (section 4.3).
+   this plan leaves out what TeX needs, so they will (section 9).
 10. **The layering's 4.5** has Exact handed a standing give of nought; here Exact reads it.
 11. **The brief says a loose line is reported** (sections 2a and 6), but no fixed name exists for
     it. Not in this milestone.
@@ -1113,3 +1243,56 @@ not a task.
 
 Nothing here contradicts the guide's ruled rules. Where this plan leans on an unruled passage of
 the guide (S3, S7, F1 to F3, H3, the parts table), section 3 lists the amendment it waits for.
+
+### 8.4 Run again, 2026-12-20, with the interface's revision (task T6)
+
+Run against the brief, the guide and the roster as they stand, after the stub (T7), the walk of
+table D (T9) and the ruling of `piece_range`.
+
+**A ruled rule with no task:** none found. The new or changed rows each have a task that builds
+them and one that proves them: `piece_range` (T19, T23; T13), the declaration's step (T20, T21,
+T23; T13, T14), and the brief's "a candidate line past a limit is ruled out on its own" (T22;
+T13), which had no case before.
+
+**A task with no rule:** none. Section 9 is a list, not tasks.
+
+**Against the guide and the standard,** for the lead:
+
+1. **The declaration.** Before this revision the interface left out the step, against guide
+   section 2's ruled "Declaration". It now holds it; how the step is checked is the lead's
+   reading, and its refusal, `step_differs`, was ruled the same day.
+2. **The request.** Answered: the owner ruled on 2026-12-20, "yes, rule the request's meaning,
+   but tech debt it" (`docs/TECH_DEBT.md`, "The meaning of "request" was changed to fit the
+   interface the day it was ruled"). Guide section 2's "Request" is now the pieces, the widths
+   and the settings the search reads, with the scheme handed over beside it, so the guide and
+   the type `Request` agree.
+3. **Honest matches.** The enums that will grow are not marked `#[non_exhaustive]` (the lead's
+   decision, a build choice), so standard section 2's guard, "adding a variant forces every
+   `match` on it to be visited", holds in every crate.
+4. **Reading 11 and the layering's 4.4.** The layering promises the search "checks every number
+   against the scheme's ranges before asking". The one line first fit must take when no end fits
+   is asked even past them, since nothing can take its place.
+5. **"Bound".** `docs/WORDS.md` proposes "bound" only for a rounded result; the brief says
+   "bound" for the memory bound. The field is named `most_memory_difference` to keep clear of it.
+
+## 9. What the TeX scheme will change in this interface
+
+The walk of the scoring paper's table D against this interface (task T9) found that these will
+need a change to the interface when the TeX scheme is built. The owner ruled that TeX is built
+once, after Milestone 1 (decision 69). **Both builds will be changed together at that time,**
+against one amended interface; neither is changed alone, so they stay comparable. Each row names
+the paper's row.
+
+| What changes | The paper's row | What is done now |
+|---|---|---|
+| `succeeded` answers only yes or no. TeX's looseness asks for a line more or fewer, and the end of a try must then choose among ways of different line counts, which a bool cannot say | D3 | Left as it is |
+| `BreakPoint` lacks TeX's three further fields: what the break carries on to the next line, what it adds if not taken, and what is dropped after it, since TeX drops more kinds than spaces | D9 | Left as it is |
+| Widths below nought are refused. TeX takes negative widths and glue whose shrink passes its width, so the piece ranges and the proved stop of section 4.4 change, and the proof is redone | D13 | Left as it is |
+| A forced break inside a paragraph. TeX's forced charge enters its own way, and `BreakKind` gains forced and other kinds; ruling A5's small rule on forced breaks changes | D11, D13; E2 | Left as it is |
+| `TieOrder` gains TeX's order, which follows TeX's walk of its open starts | D16 | Left as it is; the compiler stops at every match when a variant is added |
+| `FallbackRun` gains "keep the last start alive", which is not a fallback in the guide's ruled sense | D14 | Left as it is; the compiler stops at every match when a variant is added |
+| `Settable` may gain an answer for TeX's rescue of an overfull line; the paper names none yet | D13, D14 | Left as it is; the compiler stops at every match when a variant is added |
+| `Finding` gains a line reported as underfull, since emergency give is not drawn | D19 | Left as it is; the compiler stops at every match when a variant is added |
+| `FallbackReason` and `Method` gain the states and methods a second try and a line more or fewer bring: `whole_paragraph_with_hyphens` and `forced` are spelled already | D2, D3; the brief's section 6 | Left as it is; the compiler stops at every match when a variant is added |
+| The thinning of candidates by the memory bound, inside the search | D15 | The field is held now; Exact declares `None` and the search thins nothing |
+| The step. TeX declares one scaled point, 3,175/4,096 of a guide unit; Numbers' sharing still counts units, so `set.rs` and `Line::places` must convert or name no unit (the layering's risk 3), and Numbers gains a rounding cause for TeX's steps | D18 | The step is held now, with its refusal `step_differs` |

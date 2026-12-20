@@ -1226,3 +1226,59 @@ weakness and have not been looked for.
 Revisit if the badness formula, its cap or its factor of 100 ever changes: the argument must
 be made again for the new numbers, and the record will stop matching and fail the gate until
 it is. Look once, before the breaker's Deep gate, for other cases that start their own build.
+
+## A fifth refusal, `piece_range`, was ruled when the orders were written
+
+The owner ruled on December 20, 2026 a fifth refusal for the breaker. His words: "yes, rule
+piece_range, but tech debt it." `piece_range` is given for any number a piece carries outside
+its range: a width, a stretch, a shrink, a break point's own charge, a piece's charge, a tab
+interval, or a letter give that is not nought while letters give nothing. `width_range` keeps
+only the widths of the lines. The others stand: `setting_range`, `scheme_range` and
+`no_widths`.
+
+The planner had stretched `width_range` over a piece's charge and a letter give, which the
+ruling of that morning did not name. This is the third spelling of the breaker's refusals
+ruled in one day, each before a refusal had been given. Which of a piece's numbers is checked
+first, when two are out of range, is the planner's reading and not ruled. The letter give's
+refusal is a stopgap: it goes when letters are allowed to give.
+
+Revisit when the two builds are first compared: check that both give the same refusal for
+every out-of-range piece, and that no caller needs to know which number of the piece was out
+of range. Revisit again when letters give: decide what a letter give outside its range is
+called then.
+
+## A sixth refusal, `step_differs`, guards against a fault that cannot yet happen
+
+The owner ruled on December 20, 2026 a sixth refusal for the breaker. His words: "yes, rule
+step_differs, but tech debt it." `step_differs` is given when the step a request's numbers
+are counted in differs from the step the scheme declares.
+
+The step was put into the declaration and the request the same day, as an exact ratio of
+guide units, on the lead's reading of the owner's ruling that a declaration states "the size
+of its step". A whole count cannot state TeX's step: one scaled point is 3,175/4,096 of a
+guide unit. With one scheme, Exact, every step is one and the refusal can never be given. It
+is the first refusal of a third kind, two things that should match and do not, where the
+others say a number is out of range or missing. Nothing yet says how the window chooses the
+step it measures in when a paragraph's scheme changes.
+
+Revisit when the TeX scheme is built: prove the refusal is given when pieces measured for one
+scheme are handed to the other, and rule how the window measures a paragraph again when its
+scheme changes.
+
+## The meaning of "request" was changed to fit the interface the day it was ruled
+
+The owner ruled on December 20, 2026 a changed meaning for "request" in the guide's word
+list. His words: "yes, rule the request's meaning, but tech debt it." A request is now a
+paragraph's pieces, the widths of its lines and the settings the search reads; the scheme is
+handed over beside it. That morning's entry had the scheme and all its settings inside the
+request.
+
+The change follows the interface, where a scheme is a swappable part handed to the breaker
+beside the request, so one request can be tried under several schemes. So settings now live
+in two places: those the search reads, in the request, and those a scheme reads, in the
+scheme. Which setting is which is the plan's division and has not been put to the owner one
+by one. The entry for "line breaking settings" still speaks of one table of named fields.
+
+Revisit when line breaking settings are first shown to an author, and when the TeX scheme is
+built: check that an author sees one table whatever the split inside, and that no setting
+has to move from the request to a scheme or back.

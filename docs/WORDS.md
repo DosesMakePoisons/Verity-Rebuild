@@ -552,8 +552,13 @@ Used by: `Ratio` and its 8 methods, every `scale` and `scale_to_...`, `Decimal::
 1. The program declining to do something, with the reason given. Guide s2.
 
 No conflict. In Numbers a refusal carries its fixed name and no data.
+The breaker's six refusals, all ruled 2026-12-20: `piece_range`, any number a piece carries
+outside its range ("yes, rule piece_range, but tech debt it"); `width_range`, a line's width
+outside its range, and by the lead's reading its standing give; `setting_range`;
+`scheme_range`; `no_widths`; and `step_differs`, a request whose step differs from its scheme's
+declared step ("yes, rule step_differs, but tech debt it").
 Used by: `Refusal`, `Refusal::name`, and about 30 items whose comment says "refused" or names
-a refusal.
+a refusal. Not built: the breaker's `Refusal` (its plan, section 4.1).
 
 ### result
 1. The rounded number a named rounding gives. Guide s2 (Lost: "the result minus the exact
@@ -657,6 +662,9 @@ engine brief (decisions 8, 26 to 28, 62); the consolidated plan, the breaker lay
 2. One calculation in the code: "a checked step fails", "no step here passes 2^103", "a step
    that cannot be taken" (private files). Not defined.
 3. A step of the build: "build step 2" (module `lib`).
+
+The breaker's plan uses meaning 1 for a scheme's step and a request's step, each an exact ratio of
+guide units, since one scaled point is 3,175/4,096 of a unit.
 
 CONFLICT risk between 1 and 2: one comment of `fraction` uses both in three lines. Propose
 "checked calculation" for 2.
@@ -899,10 +907,11 @@ Used by: nothing built. Text engine brief, sections 4a and 6.
    planner's word, kept. Guide s2.
 
 No conflict. The text engine brief's two parts of a declaration (its arithmetic, and an optional
-bound on memory) are one declaration; the optional bound is not in the ruled meaning, and the
-breaker's plan leaves it out.
-Used by: nothing built. The breaker's plan (`Declaration`, `Scheme::declaration`); text engine
-brief, section 4a.
+bound on memory) are one declaration. Since the planner's revision of 2026-12-20 the breaker's
+plan holds both: the step, as an exact ratio of guide units (`Declaration::step`), and the
+optional bound (`Declaration::most_memory_difference`), which is not in the ruled meaning.
+Used by: nothing built. The breaker's plan (`Declaration`, `Declaration::step`,
+`Scheme::declaration`, `RequestParts::step`); text engine brief, section 4a.
 
 ### docket
 1. A run of pages together with the stories that flow through them. A docket may hold several
@@ -1037,13 +1046,16 @@ renaming such types; the builder owes it. Plain "when the letters reach it" is a
 Used by: nothing built under this meaning. Distributor brief, section 4.
 
 ### request
-1. What the breaker is asked for one paragraph: its pieces, the widths of its lines, its settings
-   and its scheme. The breaker refuses it by name or gives an answer. Ruled 2026-12-20 ("yes, rule
-   request, but tech debt it"), replacing the planner's "question". Guide s2.
+1. What the breaker is asked for one paragraph: its pieces, the widths of its lines and the
+   settings the search reads. The scheme is handed over beside it. The breaker refuses the
+   request by name or gives an answer. Ruled 2026-12-20 ("yes, rule request, but tech debt it"),
+   replacing the planner's "question"; the meaning ruled again the same day ("yes, rule the
+   request's meaning, but tech debt it"). Guide s2.
 
 No conflict. The eight questions a scheme answers keep that name. The guide also uses "request"
 in its ordinary sense for what is sent to the door; whether the two are one kind of thing in code
-is not said. The text engine brief now says "asked for" for a line more or fewer, and keeps
+is not said. The breaker's plan's type `Request` holds exactly the ruled meaning.
+The text engine brief now says "asked for" for a line more or fewer, and keeps
 "requests" for the owner's words that are not rulings. The distributor brief still says
 "paragraph question" for the same thing.
 Used by: nothing built. The breaker's plan (`Request`, `Request::new`, `RequestParts`,
