@@ -201,31 +201,32 @@ Decide whether the hard-link count can be checked once for each writer, or throu
 call, and whether a save can verify only what changed since the last verified save. Both change
 the save-safety design, so both need a brief and a ruling first.
 
-## Settling passes run for every document
+## Observation laps run for every document
 
-A layout needs a second pass only when a page shows something the layout itself decides: a page
-number in a reference or a contents list, or a footnote's room. A document with none of these is
-final after one pass.
+A layout needs an observation lap, an extra lap run only to see whether anything moved, only when
+a page shows something the layout itself decides: a page number in a reference or a contents
+list, or a footnote's room. A document with none of these is final after one lap.
 
 Today the window does not tell the two apart. It runs its settling loop for every document, with
-a limit of eight passes where the ruled limit is five, and it measures before it tests whether
+a limit of eight laps where the ruled limit is five, and it measures before it tests whether
 anything moved (`desktop/src/book/native/combined/settlement.rs` and
 `crates/studio/src/pagination/settle.rs`, read on December 19, 2026).
 
-The owner ruled on December 19, 2026 that a document is marked as needing page numbers, needing
-footnotes, or needing neither, and that one marked "neither" is laid out once with no settling
-check. The limit of five passes stays for the documents that need it. His words: "we should just
-be running extra passes for these use cases, I don't want to be doing it every time."
+The owner ruled on December 19, 2026 that a document's settling need is page numbers, footnotes,
+or neither, and that one whose need is "neither" is laid out once with no settling check. The
+limit of five laps stays for the documents that need it. His words: "we should just be running
+extra passes for these use cases, I don't want to be doing it every time." (He called a lap a
+pass and a run of them a round until his ruling of December 20, 2026.)
 
-Build the mark and skip the loop when it says "neither". Bring the loop to the ruled five passes
-and the ruled order of its stops at the same time. Until then, every document pays for a check
-that only a few need.
+Build the settling need and skip the loop when it says "neither". Bring the loop to the ruled
+five laps and the ruled order of its stops at the same time. Until then, every document pays for
+a check that only a few need.
 
 ## Two builds of the breaker
 
 The owner ruled on December 19, 2026 that the breaker's search and its Exact scheme are each
 built twice, once by each model family, and that a simple checker tries every possible set of
-breaks on small paragraphs. The two builds must agree before the first rules number is sealed.
+breaks on small paragraphs. The two builds must agree before the first rules number is frozen.
 He asked for this to be marked as debt "to revisit and possibly consolidate".
 
 Two builds are a cost that lasts. Every change to the search is made twice, and every scheme
@@ -233,7 +234,7 @@ added later raises the question again. The second build exists to test the brief
 the first build's answers. Once that is done, keeping both may not be worth what it costs.
 
 Revisit when the two builds first agree on every case, and again when the first rules number is
-sealed. Decide then whether one build is kept and the other retired, whether the second stays
+frozen. Decide then whether one build is kept and the other retired, whether the second stays
 only as a check that the gate runs, and whether a later scheme needs a second build at all when
 an outside program can check it, as real TeX can check a TeX scheme. Nothing is built yet.
 
@@ -272,21 +273,21 @@ If a wanted effect turns out to need one, such as one line printed over another 
 refusal should become a state with a warning. Decide that when display type is first tried on
 real pages. Nothing is built yet.
 
-## Indents beside a picture are settled without having been tried
+## Indents beside a picture are ruled without having been tried
 
 The owner ruled on December 19, 2026 that when a paragraph's indents leave too little room in
-a band, only the widest opening is considered; the band is passed over; the text goes on to
-the next linked frame when no band fits; and a line that can never fit is drawn with its
-indent cut down, and marked. He added: "revisit once we get the rest of the program going to
+a strip, only the widest band is considered; the strip is passed over; the text goes on to
+the next linked frame when no strip fits; and a line that can never fit is drawn with its
+indent cut down, and flagged. He added: "revisit once we get the rest of the program going to
 test use cases."
 
-The ruling was made on paper. The other choice was to try the band's next-widest opening
-before passing the band over, which uses more of the room but can put neighbouring lines on
+The ruling was made on paper. The other choice was to try the strip's next-widest band
+before passing the strip over, which uses more of the room but can put neighbouring lines on
 different sides of a picture. Try both on real pages with pictures of several widths once
-text wraps round pictures in the window. Decide then whether the choice of opening becomes a
-preset field. Nothing is built yet.
+text wraps round pictures in the window. Decide then whether the choice of band becomes a
+line breaking preset field. Nothing is built yet.
 
-## A frame's title is settled only as far as its tie to the frame
+## A frame's title is ruled only as far as its tie to the frame
 
 The owner ruled on December 19, 2026 that a title belonging to a frame is its own box, tied
 to that frame, and not part of the story's text. On whether the story's text wraps round the
@@ -299,7 +300,7 @@ machinery. Try it once frames and their titles can be moved about in the window.
 until then: whether a frame may have more than one title, and what moving, copying and
 deleting a frame does to its title. Nothing is built yet.
 
-## Running out of frames is settled without having been tried on headlines
+## Running out of frames is ruled without having been tried on headlines
 
 The owner ruled on December 19, 2026 that a paragraph which can only be partly placed is
 broken as a whole, and the lines that fit are placed, so that adding a frame never moves the
@@ -309,7 +310,7 @@ The cost shows in short display text. With room for one line 10 wide and words o
 the best whole paragraph puts the first word alone, so one word is placed where two would
 fit. A check on December 19 found this under the headline preset and not under the body
 preset. Try headlines on real pages. Decide then whether "fill the room" becomes a choice in
-a preset. Nothing is built yet.
+a line breaking preset. Nothing is built yet.
 
 ## "Balanced" does not yet balance
 
@@ -335,7 +336,7 @@ indesign, typst, all of them." He asked for it to be kept as an aspiration and n
 
 What is ruled that day: the search asks a scheme eight questions, so a scheme can match its
 original exactly; the TeX scheme matches real TeX on a stated subset, is built once before the
-first rules number is sealed, and is proved against real TeX.
+first rules number is frozen, and is proved against real TeX.
 
 What is proposed and not ruled:
 
@@ -402,7 +403,7 @@ Its cost while typing has not been measured. Measure it once the new breaker is 
 If it is too slow to run on every layout, run it at snapshots and at saves, as he suggested,
 and keep a shorter check between them. Until then it runs always.
 
-## The pieces of a paragraph are settled on paper
+## The pieces of a paragraph are ruled on paper
 
 The owner ruled on December 19, 2026 that a paragraph reaches the breaker as a row of four
 kinds of piece: a box, glue, a break point and a tab; that a line may end only at a break
@@ -410,7 +411,7 @@ point the measurer supplied, so glue alone never grants a break; and that the gi
 have is carried on the boxes. His words: "A, but we will revisit later, tech debt it."
 
 The four kinds are fixed into the first rules number, since they are what the search reads.
-Revisit them before that number is sealed, once the measurer has made pieces from real text.
+Revisit them before that number is frozen, once the measurer has made pieces from real text.
 Look at whether four kinds are enough for tabs, inline pictures, hanging punctuation and
 letter spacing; whether the TeX scheme's paragraphs can all be expressed in them; and whether
 anything had to be bent to fit. Nothing is built yet.
@@ -488,15 +489,16 @@ enough held back for one first-fit pass. None has been measured. They rest on ar
 the plan's earlier worst case was four times too low. A limit decides which paragraphs fall
 back, so it changes lines and belongs to the rules number. Measure all three on real and on
 deliberately hard paragraphs once the breaker is built, and settle the numbers before the
-first rules number is sealed.
+first rules number is frozen.
 
 ## Letters give nothing, and the firm limits are untried
 
-The owner ruled on December 19, 2026 that a breaking style has two kinds of limit. Firm ones
+The owner ruled on December 19, 2026 that the line breaking settings have two kinds of limit.
+Firm ones
 are never crossed in any state: how far spaces and letters may shrink, how far letters may be
 stretched, and the line's edge. Soft ones are crossed only in the ruled states, when no legal
-answer exists or the author asks "must": a space's stretch, and the loosest line the style
-allows. When one source of give reaches a firm limit, what is left is shared among the
+answer exists or the author asks "must": a space's stretch, and the loosest line the settings
+allow. When one source of give reaches a firm limit, what is left is shared among the
 sources that still have room, and the line is scored by what can be drawn. He also ruled that
 in the first build letters give nothing, so only spaces stretch and shrink. His words: "yes,
 rule both, but tech debt it."
@@ -505,7 +507,7 @@ The pieces keep a place for letter give, set to nought. The proposed limit on st
 letters, two in a hundred, comes from one study of readers and has not been tried on a page
 here. Without letter give, justified text in narrow columns shows wider gaps and more
 paragraphs reach the state of no legal answer. Try letter give on real pages, in narrow
-columns especially, before the first rules number is sealed, since switching it on changes
+columns especially, before the first rules number is frozen, since switching it on changes
 lines. Decide then its limit and whether tightening letters is firm at the same figure.
 
 ## The names an author is told are fixed before any state has been seen
@@ -522,4 +524,25 @@ resort; an overrun; forced. Their spellings are the lead's to settle with the wo
 published name is hard to change once it is in a saved proof. Revisit after the comparison of
 the old breaker with the new: check that every state met has a name, that no name went
 unused, and that an author understands each one. Settle them before the first rules number
-is sealed. Today Placement refuses an overrun and the answer has no field for a method.
+is frozen. Today Placement refuses an overrun and the answer has no field for a method.
+
+## The guide carries three of twenty-five owed amendments
+
+The owner ruled on December 20, 2026 that three amendments go into the guide for the first
+build step: five words in section 2 (shortfall, give, strain, badness, weight); two additions
+to N3 (`line_badness`, and sharing a length by weights under `line_place`); and one sentence in
+the build order, that Numbers is extended before the breaker is begun. His words: "yes, rule
+the three, but tech debt it."
+
+The other entries of `docs/briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md` are owed
+and not ruled. Until each is, the guide says things his rulings have outgrown: that the engine
+chooses a line's frame; that a docket has one text; the retired typesetter's name in S3, S7
+and S10; "round" and "pass" where he ruled lap and observation lap; and the roster's "one
+build is then kept" for twin builds. Bring each group to him before the step that first leans
+on it, as the draft's "When" lines say. Nothing may be built against a passage that a ruling
+has outgrown.
+
+One reading is the lead's own. The ruling of December 10, 2026 said a new rounding cause is
+ruled with the part that first uses it and built then. The lead reads the two Numbers
+operations as the first piece of the breaker's own work, so that ruling is kept. The owner
+was told this reading when he ruled the three.

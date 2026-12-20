@@ -32,7 +32,7 @@ In plain words:
   length by weights" (ruled sharing in proportion). Numbers is built twice under roster rule W1.
 - **The search and the Exact scheme are built twice,** once by each model family, as ruled, and
   a checker that tries every set of breaks on small paragraphs is built beside them (new step
-  BK). The two builds must agree before rules number 1 is sealed.
+  BK). The two builds must agree before rules number 1 is frozen.
 - **Reporting comes first.** The answer must carry the method used and any fallback, with fixed
   names, and an overrun must be placed instead of refused, before the step that promises the
   author is told (the review, finding 19). That small part of the old findings step is now step
@@ -47,15 +47,17 @@ In plain words:
   search resumes from the first change) and K3 (a provisional layout while typing).
 - **The full check proves less than revision 1 said.** It proves a landing is sound in
   structure. It does not catch a legal line that is no longer the best. K1's comparison does.
-- **Settling.** A document is marked as needing page numbers, footnotes or neither, as ruled.
-  Milestones 1 to 3 rely on no settled answer. Bringing the window's loop to five passes is tech
-  debt, step ST, before any saved proof, not a prerequisite of the milestones.
+- **Settling.** A document's settling need is page numbers, footnotes or neither, as ruled.
+  Milestones 1 to 3 rely on no settled answer. Bringing the window's loop to up to five laps is
+  tech debt, step ST, before any saved proof, not a prerequisite of the milestones. (The ruling of
+  2026-12-10 said "a round of five passes"; by his ruling of 2026-12-20 a round's pass is now a
+  lap.)
 - **Pictures in Milestone 3.** The window must read each font's rise and fall (new step H0). The
   door must describe a picture to Placement. Step H1 now names the live frame builders. A picture
   needs a saved wrap setting (new step H2), so Milestone 3 waits on the save design.
 - **Save and reopen.** The earlier design does not stand. It is requirements only. Every saved-file
   step is now blocked on a fresh design with the save safety watch (new step S0).
-- **The TeX scheme** is built once, after Milestone 1 and before rules number 1 is sealed, proved
+- **The TeX scheme** is built once, after Milestone 1 and before rules number 1 is frozen, proved
   against real TeX (new step BT). Whether TeX may be installed is not ruled.
 - **Proofs.** Each proof a wrong build would pass is replaced by one that would catch it (the
   review, finding 20).
@@ -149,7 +151,7 @@ The differences revision 1 settled itself:
 | # | The difference | Revision 1 | Revision 2 |
 |---|---|---|---|
 | a | Leading alone before or after the grade | Before | Kept: C6 before C7 |
-| b | An indent that leaves too little | Move down a band and report | Overtaken. Ruled otherwise: the band is passed over, the text goes on, and a line that can never fit is drawn with its indent cut down, and marked (distributor 16) |
+| b | An indent that leaves too little | Move down a strip and report | Overtaken. Ruled otherwise: the strip is passed over, the text goes on, and a line that can never fit is drawn with its indent cut down, and flagged (distributor 16) |
 | c | Overprinting lines | Refused when entered; old files placed and reported | Ruled, close to this, and no effect such as a stacked headline may be lost (distributor 9) |
 | d | Tall things, a lone line, a big mark | Wait until after Milestone 3 | A lone line by a picture is ruled: allowed and flagged (distributor 23); it is in C7. The other two still wait |
 | e | The estimate | A step after Milestone 3 | Kept: E1 |
@@ -159,7 +161,7 @@ The differences revision 1 settled itself:
 | i | Ragged text's own numbers | One number in the whole-paragraph step | Kept, proposed |
 | j | Letters' pool and hanging before the first rules number | Yes | Kept: L1 and L2 before S1 |
 | k | The breaker's twin build | Beside the search | Ruled (decision 11). Its interface is fixed before B1b is built, so the first build does not settle the answer by accident |
-| l | Keep-rule retries | Follow the ruled round of five | Overtaken. Set aside by the lead until page references or footnotes are built; proposed, inside one pass and capped (distributor 15) |
+| l | Keep-rule retries | Follow the ruled five laps | Overtaken. Set aside by the lead until page references or footnotes are built; proposed, inside one lap and capped (distributor 15) |
 | m | Count of decisions | 60 | 60 kept, and 61 to 85 added |
 
 ## 4. The steps
@@ -167,7 +169,7 @@ The differences revision 1 settled itself:
 **How to read the table.** "B" steps are the breaker track: Numbers and the new crate. "C" steps
 are the core track: Placement, the seam and shape work. "K" steps are kept answers. "J" steps
 join the tracks in the window and the stand-in. "H" steps bring pictures into the window. "P",
-"L", "E" and "G" steps come after the milestones. "ST" is the settling round. "S" steps touch a
+"L", "E" and "G" steps come after the milestones. "ST" is the observation laps. "S" steps touch a
 saved file. Decision numbers are section 7's. A step whose job is unchanged keeps its name; a step
 whose job is new has a new name. "Changed" means the same job with a changed content or proof.
 Every step leaves the gate green and the program working.
@@ -192,32 +194,32 @@ inside the code standard's limit of about 400 changed lines; the planner sizes t
 | C2-3 | The move, part 3. *New* | Move one working landing path into Placement with what uses it, including the door's use of the seam's flow and spacing types (`crates/door/src/story.rs` 200-239) | 16, 77 | C2-2 | All tests pass. Every changed public name of the door listed and read by a person | No | B track |
 | C2-4 | The move, part 4. *New* | Move the kept-answer code once the operations it needs (`cursor/composition.rs` 18, 39, 118, 168, 261) can be reached in Placement. The lock (`cache.rs` 33) goes, and the kept value is handed in and back, unless a ruling keeps it | 16, 77 | C2-3 | All tests pass. No lock in the core without a ruling (code standard, section 4) | No | B track |
 | C2-5 | The move, part 5. *New* | Move the remaining tests with their code, place `breaks.rs` (its method on `Question`, 53-64) and `spacing.rs` (the boundary sums and the `Ink` type apart), and remove the old paths | 16, 59, 77 | C2-4 | The same cases pass from their new homes. Used-by lines and maps updated | No | B track |
-| C3 | The paragraph question beside the old one. *Changed* | Seam: a list of widths, then "the last repeats" or "no more room". The answer's fields fixed now: each line's ink (empty until H0), the method, the fallback and where to resume. Placement works one story at a time and asks once per paragraph. Keep-rule retries happen inside one pass, capped. Everything is laid out once. Answered at first by a ready-made answer built from `line`. A paragraph with a set gap is still asked a line at a time | 17, 18, 20 (as proposed); ruled 17 (room ends), 63 | C2-5 | **A test engine whose answer depends on a later width,** so that resizing a later frame while a paragraph crosses into it changes an earlier line; an engine that answers a line at a time cannot show this. An empty list with "no more room" sets no line; with "the last repeats" it is refused. The first-line indent never on the repeating width. All tests pass. Each changed call count read by a person (X7) | No | B track |
+| C3 | The paragraph question beside the old one. *Changed* | Seam: a list of widths, then "the last repeats" or "no more room". The answer's fields fixed now: each line's ink (empty until H0), the method, the fallback and where to resume. Placement works one story at a time and asks once per paragraph. Keep-rule retries happen inside one lap, capped. Everything is laid out once. Answered at first by a ready-made answer built from `line`. A paragraph with a set gap is still asked a line at a time | 17, 18, 20 (as proposed); ruled 17 (room ends), 63 | C2-5 | **A test engine whose answer depends on a later width,** so that resizing a later frame while a paragraph crosses into it changes an earlier line; an engine that answers a line at a time cannot show this. An empty list with "no more room" sets no line; with "the last repeats" it is refused. The first-line indent never on the repeating width. All tests pass. Each changed call count read by a person (X7) | No | B track |
 | K1 | Kept answers by their full inputs. *New* | Placement and the seam: the three kinds of kept answer, each reused only when every one of its inputs is compared equal, item by item (text engine brief section 6; distributor brief section 6a). Never one fingerprint of a whole question, never sameness of objects in memory | Ruled 21 | C3 | After an edit, two separate frame resizes, adding a frame, removing a frame, changing tabs and changing a keep rule, the answer with kept work equals one made with nothing kept, in breaks, methods, findings and positions, in a release build too. A planted stale line that is legal (words 6, 3 and 3; widths 10 then 7, changed to 10 then 3) is caught by the comparison | No | J3 |
 | J4 | The window answers the paragraph question. *Changed proof* | The measurer hands the whole list of widths to the breaker. A kept answer is found by all of its inputs (K1) | Ruled 21 | J2, C3, K1 | The same paragraph set under constant widths and under changed later widths: the expected earlier break must change, and each answer names its method. A case that forces the fallback and sees it reported | No, but lines move | J3. **Milestone 2** |
 | J3 | The stand-in over the breaker | `crates/stand-in` makes pieces and calls the breaker. Its row in the guide's parts table and its entry in the gate change together | 30 | B2, C3 | Every seam case against the stand-in. Answers without a hyphen do not move; those with one are looked at and pinned again. The odd size: at size 11, two halves rounded apart give 6 and 6, while a running total gives 11; the expected answer is written before the run | No | J4 |
 | J5 | The old question retired. *Changed dependency* | `line` leaves the engine's trait. The seven test engines follow | None new | J3, J4, C6 | Every test, each changed count looked at (X7) | No | C track |
 | C4b | The rest of the findings. *Changed: was C4* | Seam, Placement, shape work: every refusal carries the part, the fixed name, what is in the way and a sentence. Shape refusals no longer flattened to `Clearance` | 29 | C4a, C2-5 | Seam row S, Placement row K and shape row 14d closed. Planted faults | No, but names are published | C5 |
-| C5 | The wrapping rule in one place. *Changed* | Placement: one function from a line's place and reach to the chosen opening. The reach is tested, not the band. Indents as ruled; the four states beside a picture as ruled; the least width one leading; the search down a frame bounded; paragraph spacing added once. Every rounding named, with a new one for the rise and fall. The inside of a shaped frame in tests only. Shape rows B and 14b fixed | 24; ruled 24 (indents), 68, 69 | C2-5 | The distributor plan's examples A to G worked again by hand with a stated rise and fall, checked by a person (X7), and used as independent coordinates. The review's hanging letter beside a picture, with a clearance of 2 and with none. An odd stroke. A fractional crossing. An indent too wide for one band, and for every band. A line that can never fit, drawn with its indent cut down and marked. A frame with its switch on; a frame with a border that ink crosses. Exact halves of both signs with a nonzero origin; 30 and 45 degrees tested apart (N6) | No, but row B moves an outline by one unit | C6, H0 |
-| C6 | Lines by the leading alone. *Changed* | Placement: the floor of one unit goes; the height in percent scales the letters and no longer moves the line. A set gap as ruled: it fixes the lines above it and the rest is broken afresh; a gap whose point no longer starts a line is kept, marked idle and never snapped. Line spacing as ruled: a pitch on or above the line before is refused in Document when entered; an old file holding one is placed and reported; a stacked headline still works | 22; ruled 22 (set gap), 23 | C2-5 | `tests/flow/mixed.rs`; the window's `dual_line_height_and_gap`. An idle gap kept and marked. A stacked headline set as today. A report of every stored gap or height that no longer falls on a line start, run on the owner's own files. Every sample page that uses the height shown to the owner before and after | No, but lines move | C5 |
-| C7 | The grade. *Changed* | Placement: the survey keeps the plain geometry and the edges of every blocked region, and the author's rules are applied after it. A kept stretch is known by all of its inputs, a frame's title among them. A lone line above or below a full-width picture is flagged on the landed text, never moved. The callback from the seam's old code goes | 25, 26; ruled 51 (lone line), 70 | C5, C6 | A grade compared with coordinates and openings worked by hand apart from the code, not only with a grade made with nothing kept. Two leadings in one frame. A moved obstacle spoils only the frames it touches. A lone line flagged, then confirmed by the author; a one-line paragraph never flagged | No | H0 |
+| C5 | The wrapping rule in one place. *Changed* | Placement: one function from a line's place and reach to the chosen band. The reach is tested, not the strip. Indents as ruled; the four states beside a picture as ruled; the least width one leading; the search down a frame bounded; paragraph spacing added once. Every rounding named, with a new one for the rise and fall. The inside of a shaped frame in tests only. Shape rows B and 14b fixed | 24; ruled 24 (indents), 68, 69 | C2-5 | The distributor plan's examples A to G worked again by hand with a stated rise and fall, checked by a person (X7), and used as independent coordinates. The review's hanging letter beside a picture, with a clearance of 2 and with none. An odd stroke. A fractional crossing. An indent too wide for one strip, and for every strip. A line that can never fit, drawn with its indent cut down and flagged. A frame with its switch on; a frame with a border that ink crosses. Exact halves of both signs with a nonzero origin; 30 and 45 degrees tested apart (N6) | No, but row B moves an outline by one unit | C6, H0 |
+| C6 | Lines by the leading alone. *Changed* | Placement: the floor of one unit goes; the height in percent scales the letters and no longer moves the line. A set gap as ruled: it fixes the lines above it and the rest is broken afresh; a gap whose point no longer starts a line is kept, flagged idle and never snapped. Line spacing as ruled: a pitch on or above the line before is refused in Document when entered; an old file holding one is placed and reported; a stacked headline still works | 22; ruled 22 (set gap), 23 | C2-5 | `tests/flow/mixed.rs`; the window's `dual_line_height_and_gap`. An idle gap kept and flagged. A stacked headline set as today. A report of every stored gap or height that no longer falls on a line start, run on the owner's own files. Every sample page that uses the height shown to the owner before and after | No, but lines move | C5 |
+| C7 | The grade. *Changed* | Placement: the survey keeps the plain geometry and the edges of every blocked region, and the author's rules are applied after it. A kept stretch is known by all of its inputs, a frame's title among them. A lone line above or below a full-width picture is flagged on the landed text, never moved. The callback from the seam's old code goes | 25, 26; ruled 51 (lone line), 70 | C5, C6 | A grade compared with coordinates and bands worked by hand apart from the code, not only with a grade made with nothing kept. Two leadings in one frame. A moved obstacle spoils only the frames it touches. A lone line flagged, then confirmed by the author; a one-line paragraph never flagged | No | H0 |
 | H0 | The rise, the fall and the ink. *New* | The window's measurer reads each font's stated rise and fall at the paragraph's size and hands them over before a paragraph is broken, each by a named rounding. The answer carries each line's actual ink above and below its baseline. Today no font's rise or fall is read anywhere; the window reads only a font's whole height | 82, 44 (the ink only); ruled 68 | J4 | Each figure checked by a person against the font file's own tables. A deep letter reported as ink beyond the reach. Planted faults in each rounding | No | C5, C7 |
 | S0 | Save and reopen, designed again. *New: documents only* | A fresh design for every saved form, from the requirements of the text engine brief, section 8.3, with the save safety watch, and the end-to-end watch on the reopening proofs | 81 | P0 | A ruled design. The save safety watch's sequences written as cases: save, open, edit, save, open; a crash between the records and the proof; the real recovery path; older readers tried, not assumed | No: a design | May start at once |
 | H2 | A saved "text avoids this" setting on a picture. *New; blocked on S0* | The window's artwork data gains the setting. Whether the clearance is saved with it (S3) is for the design | 78, 81 | S0 | The save safety watch's sequences for the new field. An older build's behaviour tried, not assumed | **Yes** | Nothing saved |
 | H1 | Pictures reach the frames. *Changed* | The door describes a picture to Placement as a rectangle, an angle and a clearance, and builds the obstacle. The live builders pass the pictures that overlap each frame: `paper::text_frame` (`desktop/src/paper.rs` 49), `native/gestures.rs::frame_plan`, `editor/publication.rs::restore_plan` and `editor/resize.rs::make`. The door owns the list for as long as the plan lives. Moving, rotating, deleting and undoing a picture refresh the text. Not `desktop/src/book/native/linked.rs`, which is test-only (`book/native.rs` 66-67) | 27, 78 | C7, H0, H2, K1 | The production paths traced. A picture at one side, in the middle and across the full width, matching the reworked examples by coordinates worked by hand. Moving, rotating, deleting and undoing a picture with text present. Neighbouring pages, unrelated frames and other stories unchanged. Shown to the owner | No, beyond H2 | **Milestone 3** |
 | K2 | The search resumes from the first change. *New* | The breaker keeps its candidates so a search can resume; the distributor hands over the line number from which the widths differ | Ruled 21; 83 | B2, K1 | A resumed answer equals a fresh one, earlier breaks included. Each unsafe case (a line more or fewer asked for, a forcing try, anything that looks ahead) searched from the start | No | K3 |
-| K3 | A provisional layout while typing. *New* | The window shows a provisional layout, marked so, that settles at a pause or on leaving the paragraph | Ruled 21; 83; guide P3 amended | K1, J4 | A change inside a line's range, W − N − T×Y ≤ d ≤ W − N + Z, moves no break. One outside it reflows by first fit from that line down, across frames. Lines above the caret never move. After the settle, the layout equals one made with nothing kept. A save or a print made while typing waits for, and holds, the true answer | No | K2 |
-| P1 | Presets, on a page that saves nothing. *Changed proof* | The breaking style as a table of fields; the shipped presets as data; a page showing the paragraph under the cursor set with a preset, with lines over or short and strained lines coloured | 31, 32, 76 (presets belong to one scheme) | J2 | For each preset, which field caused each difference from another, with breaks and costs worked out first. The owner sets the starting values by eye, on pages the owner chooses | No | C track |
+| K3 | A provisional layout while typing. *New* | The window shows a provisional layout, flagged so, that settles at a pause or on leaving the paragraph | Ruled 21; 83; guide P3 amended | K1, J4 | A change inside a line's range, W − N − T×Y ≤ d ≤ W − N + Z, moves no break. One outside it reflows by first fit from that line down, across frames. Lines above the caret never move. After the settle, the layout equals one made with nothing kept. A save or a print made while typing waits for, and holds, the true answer | No | K2 |
+| P1 | Presets, on a page that saves nothing. *Changed proof* | The line breaking settings as a table of fields; the shipped presets as data; a page showing the paragraph under the cursor set with a preset, with lines over or short and strained lines coloured | 31, 32, 76 (presets belong to one scheme) | J2 | For each preset, which field caused each difference from another, with breaks and costs worked out first. The owner sets the starting values by eye, on pages the owner chooses | No | C track |
 | L1 | The letters' own give | The letters' give carried on the boxes, never as glue, with its own hard limit. How the letters join the sharing is ruled first | 33 | J4 | Example E worked again where two in a hundred binds. A case where no space remains to take the rest | No, but lines move | L2 |
 | L2 | Hanging | Characters that hang past the edge, in the three settings | 34 | J4 | A comma that lets one more word onto a line, in the third setting only | No, but lines move | L1 |
-| E1 | The estimate. *Changed* | `measure()` is first built here, with its whole question, tabs included; with the grade it gives "about N lines over" on hold. Studio adds pages by the estimate | 35 | C7, B2 | Three words of 10 with spaces of 1: the estimate may say four lines, and the landing sets three. No text left out and no page removed on an estimate. A narrow opening, a forced break and a word wider than its line each get the stated answer. Ten pages grown in fewer turns, with today's progress check kept | No | L1, L2 |
+| E1 | The estimate. *Changed* | `measure()` is first built here, with its whole question, tabs included; with the grade it gives "about N lines over" on hold. Studio adds pages by the estimate | 35 | C7, B2 | Three words of 10 with spaces of 1: the estimate may say four lines, and the landing sets three. No text left out and no page removed on an estimate. A narrow band, a forced break and a word wider than its line each get the stated answer. Ten pages grown in fewer turns, with today's progress check kept | No | L1, L2 |
 | G1 | Glyphs and drawn positions in the answer. *New* | Each line's glyphs and where they stand, shaped once, handed on for drawing and for a proof | 44 | H0 | Drawing after a break matches breaking. The positions the distributor hands over (distributor brief section 7a) are complete | No | L1, L2 |
-| BT | The TeX scheme. *New: ruled* | Built once, after Milestone 1 and before rules number 1 is sealed | Ruled 62; 80 | J2, B2 | Fontless paragraphs fed to real TeX and to the scheme; their traces compared break by break: badness, class, demerits and totals. Examples C and D first, then seeded paragraphs (the scoring paper, section F). Needs a TeX installation, which is not ruled | No | Anything after Milestone 1 |
-| ST | The mark and the round of five. *New: tech debt* | The mark as ruled; the window's loop skipped for a document marked "neither"; the loop brought to five passes and the ruled order of stops, testing for a repeat before it measures; an unsettled round hands back its last layout, marked | 79, 84; ruled 64, 65 | None of the milestones | A "neither" document laid out once, with no second pass. A contents list settling on the third pass. A round that settles on pass five marked settled. A repeated question found before it is asked. A round stopped after five handing back its last layout, naming what keeps moving and the pages it moves between | Perhaps: whether the mark is stored is open | Before S1, and before any page reference or footnote work |
+| BT | The TeX scheme. *New: ruled* | Built once, after Milestone 1 and before rules number 1 is frozen | Ruled 62; 80 | J2, B2 | Fontless paragraphs fed to real TeX and to the scheme; their traces compared break by break: badness, class, demerits and totals. Examples C and D first, then seeded paragraphs (the scoring paper, section F). Needs a TeX installation, which is not ruled | No | Anything after Milestone 1 |
+| ST | The settling need and up to five laps. *New: tech debt* | The settling need as ruled; the window's loop skipped for a document whose need is "neither"; the loop brought to up to five laps and the ruled order of stops, testing for a repeat before it measures; unsettled laps hand back the last layout, flagged | 79, 84; ruled 64, 65 | None of the milestones | A "neither" document laid out once, with no second lap. A contents list settling on the third lap. Laps that settle on lap five flagged settled. A repeated question found before it is asked. Laps stopped after five handing back the last layout, naming what keeps moving and the pages it moves between | Perhaps: whether the settling need is stored is open | Before S1, and before any page reference or footnote work |
 | S1 | The rules number and the proof. *Blocked on S0* | As the design of S0 says. The earlier layout (a project value, a journal attachment, a native part) is withdrawn | 36 to 41, 76 | S0, ST, G1, B2w agreed, BT, L1, L2, P1's starting values, J5, C7, H1 | Save and open give the same proof across the suite. The proof catches a changed glyph offset, a moved frame origin and a different sharing of space, each changed on its own. Older readers tried, not assumed. The save inside Record's six-second limit, its added cost reported apart | **Yes**, the first | Nothing saved |
-| S2 | Presets saved. *Blocked on S0* | A breaking style in Document, saved field by field with which fields are set where | 42 | S1, P1 | A document with no style of its own writes the same bytes as an S1-format document without the optional style fields. A style past a limit refused by name | **Yes** | Nothing saved |
+| S2 | Presets saved. *Blocked on S0* | The line breaking settings in Document, saved field by field with which fields are set where | 42 | S1, P1 | A document with no style of its own writes the same bytes as an S1-format document without the optional style fields. A style past a limit refused by name | **Yes** | Nothing saved |
 | S3 | A clearance stored on the object. *Blocked on S0* | As the design says; it may join H2 | 43 | S2, or H2 | The artwork storage decision made first. A clearance saved, opened and undone; an older build tried | **Yes** | Nothing saved |
-| S4 | Hyphenation, and the second rules number. *Blocked on S0* | Patterns as data under the rules number; hyphens on a second try; the first sealed copy of the old rules | 45, 46 | S3, G1 | Pattern cases. Drawing after a hyphen matches breaking. A document saved under rules 1 opens with rules 1 and gives its saved proof | The rules number rises | Nothing saved |
+| S4 | Hyphenation, and the second rules number. *Blocked on S0* | Patterns as data under the rules number; hyphens on a second try; the first frozen copy of the old rules | 45, 46 | S3, G1 | Pattern cases. Drawing after a hyphen matches breaking. A document saved under rules 1 opens with rules 1 and gives its saved proof | The rules number rises | Nothing saved |
 
 **What runs side by side.**
 
@@ -303,7 +305,7 @@ release exists. J2 and C6 each run the report of stored gaps that no longer fall
 | Shape 14b | Causes not built; `parent_grid` stands in | C5 |
 | Seam B | The per-line height rounded with no name | C6. It goes if the height stops moving the line, or it gets a cause |
 | Shape D | Child steps made into a length | After this plan: wrapping never calls it |
-| Placement 5d | The round of shown words runs to eight passes, not five | ST, as tech debt. Milestones 1 to 3 rely on no settled answer |
+| Placement 5d | The laps of shown words run to eight, not five | ST, as tech debt. Milestones 1 to 3 rely on no settled answer |
 
 Three of the nine are plainly "refusals without fixed names": seam S, Placement K and shape 14d.
 The lead's earlier count of four is still unexplained.
@@ -325,22 +327,22 @@ Each with the owner's words and where the brief records it. All were ruled on 20
 | 3 | The cause is `line_badness`, in Numbers, not revision 1's `line_cost` | The same words | Text engine 52 |
 | 7, part | The Exact class edges, drawn on the strain with no rounding | "A" | Text engine 51, section 4a |
 | 8, part | The tie order for the Exact scheme: lower total; fewer lines; at the first differing break, the later one; the earlier place where a place may be empty; then space, typed hyphen, added hyphen, last resort. Not revision 1's wording | "yes, rule the tie order" | Text engine 29 |
-| 11 | The search and the Exact scheme built twice, once by each family, agreeing before rules number 1 is sealed, with a checker that tries every set of breaks on small paragraphs. Tech debt "Two builds of the breaker" | "yes, build it twice with the checker, but mark them as tech debt to revisit and possible consolidate" | Text engine 15 |
+| 11 | The search and the Exact scheme built twice, once by each family, agreeing before rules number 1 is frozen, with a checker that tries every set of breaks on small paragraphs. Tech debt "Two builds of the breaker" | "yes, build it twice with the checker, but mark them as tech debt to revisit and possible consolidate" | Text engine 15 |
 | 14, part | Spare room shared among the spaces in proportion to each one's give, replacing the equal shares of 2026-12-10. Numbers gains "share a length by weights" | "A" | Text engine 35 |
 | 15 | "Balanced" from rules number 1: a whole-paragraph break with the paragraph's own numbers for unjustified text; headings evened by the Headline preset's charges. Tech debt | "A, but mark as tech debt to try balancing on headlines" | Text engine 31 |
 | 17, part | When the room ends: the paragraph is broken as a whole and the lines that fit are placed, so adding a frame never moves lines already there. Tech debt | "A, but mark as tech debt to revisit on headlines" | Text engine 61; distributor 13 |
 | 21 | Three kept answers (the measured pieces, a paragraph's breaks, where its lines landed), each reused only when all its inputs are unchanged, the truth for what is saved, printed and proved, equal to a layout with nothing kept; the search resumes from the first break a change can affect; a provisional layout while typing | "yes, rule it with both softenings" | Text engine 27 and 71; distributor 26 |
-| 22, part | A set gap that takes effect fixes the lines above it; the rest is broken afresh; an idle gap is kept and marked, never snapped | "A" | Distributor 30 |
+| 22, part | A set gap that takes effect fixes the lines above it; the rest is broken afresh; an idle gap is kept and flagged, never snapped | "A" | Distributor 30 |
 | 23 | Line spacing: a pitch on or above the line before is refused when entered; close lines drawn as set with a quiet mark; an old file's refused value placed and reported; no effect such as a stacked headline lost. Tech debt | "A, but don't allow us to lose any functionality like the stacked headline, write states and keep it as tech debt to revisit later" | Distributor 9 |
-| 24, part | Indents taken off inside the chosen opening; only the widest opening; a band too narrow passed over; the text goes to the next linked frame; a line that can never fit drawn with its indent cut down, and marked. Tech debt | "B, but revisit once we get the rest of the program going to test use cases" | Distributor 16 |
+| 24, part | Indents taken off inside the chosen band; only the widest band; a strip too narrow passed over; the text goes to the next linked frame; a line that can never fit drawn with its indent cut down, and flagged. Tech debt | "B, but revisit once we get the rest of the program going to test use cases" | Distributor 16 |
 | 28 | The window's scale: one window count is one point, 50,800 guide units; everything new works in guide units; counts multiplied going in; answers kept fine and made pixels only when drawn. The window's full move is tech debt | "B now, A as the stated destination." | Text engine section 3; distributor section 2 |
 | 49, part | A line more or fewer, in two strengths, "if possible" and "must", saved with the paragraph | "yes, rule both strengths" | Text engine 44 |
 | 51, part | A lone line above or below a full-width picture is allowed, never moved, and flagged for the author (distributor 23) | "A but flagged for user confirmation" | Distributor 23 |
-| 61 | Three layers: preset, scheme and search; the search built with all eight scheme questions; Exact is the first scheme and the only one for Milestone 1 | "yes, rule the three layers and work TeX on paper now"; "yes, all eight questions with an exact TeX match" | Text engine 63, section 4a |
-| 62 | The TeX scheme built once, after Milestone 1 and before rules number 1 is sealed, proved against real TeX | "yes, build TeX once before sealing, proved against real TeX" | Text engine 69 |
+| 61 | Three layers: line breaking preset, scheme and search; the search built with all eight scheme questions; Exact is the first scheme and the only one for Milestone 1 | "yes, rule the three layers and work TeX on paper now"; "yes, all eight questions with an exact TeX match" | Text engine 63, section 4a |
+| 62 | The TeX scheme built once, after Milestone 1 and before rules number 1 is frozen, proved against real TeX | "yes, build TeX once before sealing, proved against real TeX" | Text engine 69 |
 | 63 | One docket can hold several stories, each with its own chain of frames; the word is "story" | "story, keep it as the code has it" | Text engine section 1; distributor 34 |
-| 64 | The mark: a document needs page numbers, footnotes or neither; one marked "neither" is laid out once, with no settling check, and is settled by definition. Tech debt | "Fine, but mark as tech debt because we should just be running extra passes for these use cases, I don't want to be doing it every time." | Text engine section 1; distributor 36 |
-| 65 | A round that does not settle hands back its last complete layout, marked not settled, naming what keeps moving and the pages it moves between | "yes, the last layout marked with what keeps moving" | Text engine 70; distributor 25 |
+| 64 | The settling need: a document needs page numbers, footnotes or neither; one whose need is "neither" is laid out once, with no settling check, and is settled by definition. Tech debt | "Fine, but mark as tech debt because we should just be running extra passes for these use cases, I don't want to be doing it every time." | Text engine section 1; distributor 36 |
+| 65 | Laps that do not settle hand back the last complete layout, flagged not settled, naming what keeps moving and the pages it moves between | "yes, the last layout marked with what keeps moving" | Text engine 70; distributor 25 |
 | 66 | In the Exact scheme, line one follows no line and gets no neighbour charge | "a" | Text engine 57 |
 | 67 | A single word alone on a justified line is allowed and is not a fault | "A" | Text engine 58 |
 | 68 | A line's reach against a picture is the font's stated rise and fall, never the actual letters; four states beside a picture | "C" | Distributor 27 and 29 |
@@ -348,8 +350,9 @@ Each with the owner's words and where the brief records it. All were ruled on 20
 | 70 | A title tied to a frame is its own box, tied to its frame; whether text wraps round it waits. A title tied to a story is part of its text | "B/C, I think this will be easier to play with when the pages are more editable"; "yes, that's right, add it to the briefs" | Distributor 35; text engine section 3 |
 
 The earlier rulings the briefs keep stand as before: the distributor lands the lines; halves round
-away from zero (N3); exact values at 30 and 45 degrees (N6); the round of five passes and its
-order of stops (2026-12-10); Record's six-second limit; Typst retired.
+away from zero (N3); exact values at 30 and 45 degrees (N6); up to five laps and its
+order of stops (2026-12-10, ruled as "a round of five passes"; a lap since 2026-12-20);
+Record's six-second limit; Typst retired.
 
 **Corrected from revision 1.** Decision 16 was marked "already his word". The distributor brief
 records only "the distributor lands the lines" as ruled; Placement as its home is proposed
@@ -393,11 +396,11 @@ last-resort charge (text engine 62), with every charge capped so a line costs at
 | 77 | The move by working interfaces; the lock in the kept-answer code goes. Replaces revision 1's 57, which touches the door's public names and so is not the lead's alone | C2-1 | Distributor 33 |
 | 17, rest | The paragraph question and what its answer carries | C3 | Distributor 3 |
 | 18 | A paragraph may be planned across a frame break | C3 | Distributor 14 |
-| 20 | The keep rules are the distributor's; retries inside one pass, capped. Their count toward five is set aside until page references or footnotes are built | C3 (as proposed); ST | Distributor 15 |
+| 20 | The keep rules are the distributor's; retries inside one lap, capped. Their count toward five is set aside until page references or footnotes are built | C3 (as proposed); ST | Distributor 15 |
 | 30 | Keep the stand-in, on the breaker; its parts change with the guide and gate | J3 | Text engine 14 |
 | 29, rest | Fixed refusal names beyond those of 74 | C4b | Seam sheet decision 6 |
-| 24, rest | The wrapping rule: the widest opening, a tie to the line's start; the least width one leading; a blocked line moves one leading, the search bounded; how an obstacle is grown | C5 | Distributor 4, 5, 17, 18, 19 |
-| 82 | The rise and fall: whose count on a line with more than one size; whether an author may set them; whether the fall covers an underline; the reach starting no lower than the band's top; the reading of "the next opening" | C5, H0 | Distributor section 15, points 2, 3, 7; text engine section 17, point 21 |
+| 24, rest | The wrapping rule: the widest band, a tie to the line's start; the least width one leading; a blocked line moves one leading, the search bounded; how an obstacle is grown | C5 | Distributor 4, 5, 17, 18, 19 |
+| 82 | The rise and fall: whose count on a line with more than one size; whether an author may set them; whether the fall covers an underline; the reach starting no lower than the strip's top; the reading of "the next band" | C5, H0 | Distributor section 15, points 2, 3, 7; text engine section 17, point 21 |
 | 22, rest | Lines stand by the leading alone; the height in percent scales the letters | C6 | Distributor 2 |
 | 25 | Grade frames ahead | C7 | Distributor 6 |
 | 26 | Nothing derived is saved | C7, S0 | Distributor 12; text engine 16, 22 |
@@ -413,8 +416,8 @@ last-resort charge (text engine 62), with every charge capped so a line costs at
 | 34 | Hanging, in three settings | L2 | Text engine 26 |
 | 35 | The estimate, shown "about" on hold only | E1 | Distributor 7 |
 | 44 | The answer carries the glyphs, and each line's ink (the ink is needed at H0) | H0, G1 | Text engine 11 |
-| 79 | One round for the project, in Studio; the window's loop brought to five | ST | Distributor 25 |
-| 84 | The mark: set by the author or worked out; whether it is stored; what happens when a document marked "neither" gains a page number or a footnote | ST | Distributor 36 |
+| 79 | One run of laps for the project, in Studio; the window's loop brought to five laps | ST | Distributor 25 |
+| 84 | The settling need: set by the author or worked out; whether it is stored; what happens when a document whose need is "neither" gains a page number or a footnote | ST | Distributor 36 |
 | 36 | The starting tables, set by the owner by eye, before rules 1 is written | S1 | Text engine plan, question 13 |
 | 37 | One rules number, the author's, covering the distributor's rules | S0, S1 | Text engine 18, 32 |
 | 38 | Compatibility, now with explicit version handling, since Record can open an earlier state | S0 | Text engine 37, 39 |
@@ -444,7 +447,7 @@ are needed before Milestone 1, with the two provisional numbers of 75.
 |---|---|
 | The distributor plan's step 7 | Replaced by J1 and J2. The old planner is deleted, never taught lists |
 | `measure()` | Not needed for Milestone 1; built in E1 with its whole question |
-| The window's loop brought to five passes | Tech debt (ST); the milestones rely on no settled answer |
+| The window's loop brought to five laps | Tech debt (ST); the milestones rely on no settled answer |
 | The window's full move to guide units | Tech debt, "The window has no stated scale"; before the save is promised outside |
 | Spill | A fourth stored word; pulls against the leading alone |
 | Filling a column to its bottom | Takes the text off its steps |
@@ -458,7 +461,7 @@ are needed before Milestone 1, with the two provisional numbers of 75.
 | Best fit | The brief defers it |
 | The measurer's move into the core | Needs a ruling on outside code (H14) |
 | Working pieces | Nothing needs them yet |
-| Sealed copies of old rules | Needed only when a second rules number exists |
+| Frozen copies of old rules | Needed only when a second rules number exists |
 | Ties between objects | Studio's, not the distributor's |
 | Wrapping round a frame's title | Waits for pages that can be edited (decision 70) |
 | Profiles for other programs | An aim, not a design (tech debt) |
@@ -470,14 +473,15 @@ In order. None of these is done.
 1. **The remaining rulings.** The sixteen of section 7.2, and the two provisional numbers of
    decision 75. Before C1 only decision 1 is needed; before B1a, decision 19.
 2. **The word keeper's list** (roster section 4), before either brief is ruled. Words new or
-   leaned on: band, opening, place, position, survey, stretch, grade, reach, rise, fall, ink,
+   leaned on: strip, band, place, position, survey, stretch, grade, reach, rise, fall, ink,
    landing, finding, story, chain, candidate, resolved paragraph question, hard and soft limit,
    unverified, stage, last-resort break, fallback, overrun, scheme, preset, breaker, measurer,
-   piece, glue, break point, shortfall, give, strain, badness, breaking style, rules number,
-   proof of the result, provisional layout, the mark, working piece. Clashes to settle: **box**,
+   piece, glue, break point, shortfall, give, strain, badness, line breaking settings, rules number,
+   proof of the result, provisional layout, settling need, lap, observation lap, working piece.
+   Clashes to settle: **box**,
    **measure** (a ratio in the guide; `measure()`; the measurer), **placer**, **stretch** (glue's
    give and a run of places), **piece** (one of four kinds, and a working piece), **place** and
-   **position**, **run** and **opening**, **mark**, **step**, **note**, **style**, **settled**,
+   **position**, **run** and **band**, **mark**, **step**, **note**, **style**, **settled**,
    **direction**, **placement**, the seam's `Ink` type, and whether "synthetic docket" still
    names the right thing. **Story** is ruled and goes in the list.
 3. **The guide and roster amendments.** The roster's W1 names only Numbers, Record and the seam;

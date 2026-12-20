@@ -47,14 +47,16 @@ built. Three checkers then tried to prove it wrong. These are the changes, in pl
   draft 4 removes, so it no longer holds. Decision 9.
 - **A set gap.** Where a gap is stored depends on where earlier lines broke. Draft 5 says what
   that costs. Decision 30.
-- **The round of five passes** matters only for a document marked as needing page numbers or
-  footnotes. Milestones 1 to 3 lay everything out once and need no round. Bringing the window's
-  loop to the ruled five passes is tech debt, "Settling passes run for every document", not a
-  prerequisite of Milestones 1 to 3. The five passes and the order of the stops are ruled; one
-  round for the project, its home and how retries count are proposed. Decisions 15 and 25.
+- **Up to five laps** matter only for a document whose settling need is page numbers or
+  footnotes. Milestones 1 to 3 lay everything out once and need no observation laps. Bringing the
+  window's loop to the ruled five laps is tech debt, "Observation laps run for every document",
+  not a prerequisite of Milestones 1 to 3. The five laps and the order of the stops are ruled;
+  one run of laps for the project, its home and how retries count are proposed. Decisions 15 and
+  25. (The owner ruled this on 2026-12-10 as "a round of five passes"; by his ruling of
+  2026-12-20 a round's pass is now called a lap.)
 - **The wrapping rule.** Draft 4 refused a narrow indent and the consolidated plan skipped it. As
-  ruled, a band that is too narrow is passed over, and a line that can never fit is drawn with its
-  indent cut down, and marked. Paragraph spacing is added once. The search down a frame is bounded.
+  ruled, a strip that is too narrow is passed over, and a line that can never fit is drawn with its
+  indent cut down, and flagged. Paragraph spacing is added once. The search down a frame is bounded.
   Section 5; decisions 16 and 18.
 - **The grade.** It now keeps the plain geometry apart from the author's rules for using it, and
   keeps the edges of blocked regions. No lone line is decided on landed text, not by dropping a
@@ -79,15 +81,15 @@ built. Three checkers then tried to prove it wrong. These are the changes, in pl
   picture (29), line spacing (9), a set gap (30), indents (16), a lone line by a picture (23),
   a frame's title (35) and running out of frames (13). Each is quoted in section 1 and its
   decision. Six carry a tech debt entry. The worked examples are owed again with the reach.
-- **Settling only where it is needed.** The owner ruled that a document is marked as needing
-  page numbers, footnotes, or neither, and one marked "neither" is laid out once. Milestones 1
-  to 3 lay everything out once. The round's paragraphs no longer read as routine laps.
+- **Settling only where it is needed.** The owner ruled that a document's settling need is
+  page numbers, footnotes, or neither, and one whose need is "neither" is laid out once.
+  Milestones 1 to 3 lay everything out once. Observation laps are not run for every document.
   Sections 1 and 7; decisions 25 and 36.
 - **Keep-rule retries.** Whether they count toward the five is set aside until page references
   or footnotes are built. Decision 15.
 - **The word "story".** The owner ruled that a story is one piece of text with its own chain,
   as the code has it. "Article" is gone from the brief.
-- **An unsettled layout** is handed back whole, marked, naming what keeps moving: ruled.
+- **An unsettled layout** is handed back whole, flagged, naming what keeps moving: ruled.
   Decision 25.
 - **Kept answers** are ruled, with two softenings: the search resumes from the first break a
   change can affect, and a provisional layout is shown while the author types. Section 6b;
@@ -158,16 +160,18 @@ widths.
   Verity's own.
 - **Halves round away from zero.** Ruled 2026-12-10 (N3). Every rounding in this brief
   follows it. N6, ruled 2026-12-19, adds exact values at 30 and 45 degrees.
-- **A round of five passes.** Ruled 2026-12-10 (question 4; the placement sheet, line 75): a
-  round ends when it has settled, on the fifth pass too; else before it asks a question already
-  asked; else after five passes. One round for the project, its home in Studio, and how keep
-  retries count are proposed (decisions 15 and 25). A round runs only for a document marked as
-  needing it (the mark, below).
-- **An unsettled layout is handed back, marked.** Ruled 2026-12-19: "yes, the last layout marked
-  with what keeps moving". For a document marked as needing page numbers or footnotes, when a round
-  stops unsettled the author gets the last complete layout, marked not settled, naming the reference
-  or footnote that keeps moving and the pages it moves between. So each pass is a whole usable
-  layout. Today's Studio code refuses instead (`crates/studio/src/pagination/settle.rs` 199-227).
+- **Up to five laps.** Ruled 2026-12-10 (question 4; the placement sheet, line 75) as "a round
+  of five passes"; by his ruling of 2026-12-20 a round's pass is now called a lap. The run ends
+  when it has settled, on the fifth lap too; else before it asks a question already asked; else
+  after five laps. One run of laps for the project, its home in Studio, and how keep retries
+  count are proposed (decisions 15 and 25). Observation laps run only for a document whose
+  settling need is page numbers or footnotes (the settling need, below).
+- **An unsettled layout is handed back, flagged.** Ruled 2026-12-19: "yes, the last layout marked
+  with what keeps moving". For a document whose settling need is page numbers or footnotes, when
+  the laps stop unsettled the author gets the last complete layout, flagged not settled, naming
+  the reference or footnote that keeps moving and the pages it moves between. So each lap is a
+  whole usable layout. Today's Studio code refuses instead
+  (`crates/studio/src/pagination/settle.rs` 199-227).
   This settles the placement work brief's decision 5e for this brief.
 - **Three kept answers, with two softenings.** Ruled 2026-12-19: "yes, rule it with both
   softenings". The measured pieces, a paragraph's breaks, and where its lines landed are kept
@@ -178,7 +182,7 @@ widths.
   decision 26.
 - **Ruled in the text engine brief the same day,** and touching this one (see that brief): a
   request for a line more or fewer has two strengths, "if possible" and "must", and a paragraph
-  forced to it is marked and listed, the distributor carrying the mark and the list; a single
+  forced to it is flagged and listed, the distributor carrying the flag and the list; a single
   word alone on a justified line is allowed and is not a fault; spare room is shared among
   spaces in proportion to their give; the breaker's search and its Exact scheme are built twice,
   with a checker, recorded as tech debt "Two builds of the breaker".
@@ -194,12 +198,12 @@ widths.
   heading and obeys the keep rules. A title tied to a frame is not part of the flow: it stays
   with that frame wherever the text goes, and the story's text is fitted around it. Whether the
   text wraps round it as round a picture is not ruled (decision 35).
-- **The mark.** Ruled 2026-12-19: a document is marked as needing page numbers, needing
-  footnotes, or needing neither. One marked "neither" is laid out once, with no settling check.
-  The limit of five passes stays for the documents that need it. The owner: "Fine, but mark as
-  tech debt because we should just be running extra passes for these use cases, I don't want to
-  be doing it every time." It is recorded in `docs/TECH_DEBT.md` as "Settling passes run for
-  every document". Decision 36.
+- **The settling need.** Ruled 2026-12-19 (then called "the mark"): a document's settling need
+  is page numbers, footnotes, or neither. One whose need is "neither" is laid out once, with no
+  settling check. The limit of five laps stays for the documents that need it. The owner: "Fine,
+  but mark as tech debt because we should just be running extra passes for these use cases, I
+  don't want to be doing it every time." It is recorded in `docs/TECH_DEBT.md` as "Observation
+  laps run for every document". Decision 36.
 - **Ink past a frame's edge.** Ruled 2026-12-19: "C, but we can also just make rules and
   error/warning states for this too. If there is a linked next frame then it overflows
   obviously, if its inside what can be absorbed. Mark as tech debt and see what we can make it
@@ -215,15 +219,15 @@ widths.
   spacing has a refusal where it should have states". Decision 9.
 - **A set gap.** Ruled 2026-12-19: "A". Decision 30.
 - **Indents.** Ruled 2026-12-19: "B, but revisit once we get the rest of the program going to
-  test use cases". Tech debt: "Indents beside a picture are settled without having been tried".
+  test use cases". Tech debt: "Indents beside a picture are ruled without having been tried".
   Decision 16.
 - **A lone line by a picture.** Ruled 2026-12-19: "A but flagged for user confirmation".
   Decision 23.
 - **A frame's title.** Ruled 2026-12-19: "B/C, I think this will be easier to play with when the
   pages are more editable". Its tie to its frame is ruled; wrapping round it waits. Tech debt:
-  "A frame's title is settled only as far as its tie to the frame". Decision 35.
+  "A frame's title is ruled only as far as its tie to the frame". Decision 35.
 - **When a story runs out of frames.** Ruled 2026-12-19: "A, but mark as tech debt to revisit on
-  headlines". Tech debt: "Running out of frames is settled without having been tried on
+  headlines". Tech debt: "Running out of frames is ruled without having been tried on
   headlines". Decision 13.
 - **The full check.** Ruled 2026-12-19: "A for now, possible run at snapshots and saves later."
   Tech debt: "The full check runs on every layout". Decision 10.
@@ -255,7 +259,7 @@ new in draft 2, 22 to 24 in draft 3, and 25 to 33 are new in draft 5.
 | 2 | What decides where a line stands, up and down? | Changed |
 | 3 | What is the engine asked? | Changed |
 | 4 | Is there one written rule for a line's width? | As draft 4 |
-| 5 | When a band has more than one opening, which is used? | As draft 4 |
+| 5 | When a strip has more than one band, which is used? | As draft 4 |
 | 6 | Is a frame graded before any text is asked about? | Changed |
 | 7 | How is the text that may fit worked out? | Changed |
 | 8 | An overrun line | Changed |
@@ -268,14 +272,14 @@ new in draft 2, 22 to 24 in draft 3, and 25 to 33 are new in draft 5.
 | 15 | Who owns the keep rules, and how are retries counted? | Changed |
 | 16 | Where are indents measured from? | Ruled 2026-12-19 |
 | 17 | The least width of a line | As draft 4 |
-| 18 | How far down a line moves when its band is blocked | Changed |
+| 18 | How far down a line moves when its strip is blocked | Changed |
 | 19 | How an obstacle is grown | Changed |
 | 20 | Does the file record which rules made a layout? | Struck in draft 4 |
 | 21 | Is an odd-shaped frame wanted soon? | As draft 4 |
 | 22 | How does something taller than a line stand? | Changed |
 | 23 | May one line be left alone above or below an obstacle? | Ruled 2026-12-19 |
 | 24 | A mark too big for the gap | Changed, in wording |
-| 25 | The round of five, for marked documents | New: 5e ruled 2026-12-19 |
+| 25 | Up to five laps, for documents that need them | New: 5e ruled 2026-12-19 |
 | 26 | Three kinds of kept answer | New: ruled 2026-12-19 |
 | 27 | A line's reach | New: its source ruled 2026-12-19 |
 | 28 | May ink pass the frame's outer edge? | New: ruled 2026-12-19 |
@@ -286,7 +290,7 @@ new in draft 2, 22 to 24 in draft 3, and 25 to 33 are new in draft 5.
 | 33 | How the landing code is moved | New |
 | 34 | The story as the distributor's unit | New: structure and word ruled |
 | 35 | A title tied to a frame | New: its tie ruled 2026-12-19; wrapping waits |
-| 36 | Which documents are settled at all: the mark | New: ruled |
+| 36 | Which documents are settled at all: the settling need | New: ruled |
 
 **1. Where does the distributor live?** Recommended: in placement work, as the guide says. The
 seam crate keeps only the question and the answer. Other choice: leave the landing code in the
@@ -296,7 +300,7 @@ is only that the distributor lands the lines (section 1).
 **2. What decides where a line stands, up and down?** *Changed in draft 5.* Recommended: the
 leading alone sets the pitch, the distance from one baseline to the next. The height in percent
 scales the letters and no longer moves the line. What a line may touch is decided by its reach
-(decision 27), not by its band. A set gap is decision 30. Other choice: each line's own rise and
+(decision 27), not by its strip. A set gap is decision 30. Other choice: each line's own rise and
 fall, from the letters in it. Touches: every baseline; the gap tool's two settings; whether
 widths can be known before the engine is asked.
 
@@ -310,8 +314,8 @@ interface; both engines and the seven test engines.
 section 5. Other choice: leave it to the code in three parts. Touches: text beside pictures, in
 odd-shaped frames, and in plain ones.
 
-**5. When a band has more than one opening, which is used?** Recommended: the widest; on a tie,
-the one nearest the start of the line. Other choice: every opening that is wide enough, so text
+**5. When a strip has more than one band, which is used?** Recommended: the widest; on a tie,
+the one nearest the start of the line. Other choice: every band that is wide enough, so text
 sets on both sides of a picture. Touches: how text looks beside a picture in the middle of a
 frame.
 
@@ -370,7 +374,7 @@ choice: save the lines as records. Touches: what a file holds.
 **13. What follows the list of widths?** *Ruled 2026-12-19,* as to running out of frames: "A, but
 mark as tech debt to revisit on headlines". A paragraph that can only be partly placed is broken as
 a whole, and the lines that fit are placed, so adding a frame never moves lines already there. Tech
-debt: "Running out of frames is settled without having been tried on headlines"
+debt: "Running out of frames is ruled without having been tried on headlines"
 (`docs/TECH_DEBT.md`). In detail: the question says one of two things: the last width repeats, or
 there is no more room. A whole-paragraph plan that meets "no more room" plans as if the last width
 repeated, hands back only the lines that fit, and says where to resume. The repeating width never
@@ -391,27 +395,27 @@ frame before it.
 **15. Who owns the keep rules, and how are retries counted?** *Changed in draft 5.* The lead has
 set the counting aside until page references or footnotes are built. It blocks nothing in
 Milestones 1 to 3, which lay everything out once (decision 36). Recommended: the distributor
-owns the keep rules. A keep-rule retry is not a pass of the round. It is part of making one
-pass's whole answer. A retry only takes places away at a frame's foot and never gives one back,
-so retries cannot ask the same question twice. They are capped by a published count for each
-pass. At the cap, the pass's answer is its last whole landing, with a finding. Only whole passes
-count toward the five. Other choice: each retry counts as a pass of the ruled round; a document
-with many keep rules then uses up its five passes before its page numbers settle. Touches: where
-a paragraph may break across frames; the work in one pass.
+owns the keep rules. A keep-rule retry is not a lap. It is part of making one lap's whole
+answer. A retry only takes places away at a frame's foot and never gives one back, so retries
+cannot ask the same question twice. They are capped by a published count for each lap. At the
+cap, the lap's answer is its last whole landing, with a finding. Only whole laps count toward
+the five. Other choice: each retry counts as a lap; a document with many keep rules then uses up
+its five laps before its page numbers settle. Touches: where a paragraph may break across
+frames; the work in one lap.
 
 **16. Where are indents measured from?** *Ruled 2026-12-19:* "B, but revisit once we get the rest
-of the program going to test use cases". Indents are taken off inside the chosen opening. Only the
-widest opening is considered. A band too narrow after its indents is passed over. The text goes to
-the next linked frame when no band fits. A line that can never fit is drawn with its indent cut
-down, and marked. Tech debt: "Indents beside a picture are settled without having been tried"
+of the program going to test use cases". Indents are taken off inside the chosen band. Only the
+widest band is considered. A strip too narrow after its indents is passed over. The text goes to
+the next linked frame when no strip fits. A line that can never fit is drawn with its indent cut
+down, and flagged. Tech debt: "Indents beside a picture are ruled without having been tried"
 (`docs/TECH_DEBT.md`). Touches: a paragraph beside a picture is indented from the picture.
 
 **17. The least width of a line.** Recommended: one leading, in every frame, plain or not. Other
 choice: a share of the full line; the written rules for setting Japanese leave the space empty at
-a quarter of the line or less. Touches: which openings count; known without text, which the
+a quarter of the line or less. Touches: which bands count; known without text, which the
 grade needs.
 
-**18. How far down a line moves when its band is blocked.** *Changed in draft 5.* Recommended:
+**18. How far down a line moves when its strip is blocked.** *Changed in draft 5.* Recommended:
 one leading, as today, and the search is bounded: paragraph spacing is added once, each try moves
 one leading, and the search ends at the frame's bottom. Other choice: one unit. Touches: whether
 lines stay on the steps the frame's first line set; a search that never ends.
@@ -424,7 +428,7 @@ on the object.
 
 **20. Does the file record which rules made a layout?** Struck in draft 4: see text engine 18 and
 32. Their one rules number covers the distributor's rules too, and the distributor hands back the
-values the proof of a result is made from (section 7a). A docket whose round ends "not settled"
+values the proof of a result is made from (section 7a). A docket whose laps end "not settled"
 gets no proof.
 
 **21. Is an odd-shaped frame wanted soon?** Recommended: not yet. Prove the rule's shaped case in
@@ -455,18 +459,20 @@ reported as a finding. The line does not move. Draft 5 makes this one case of in
 reach (decision 27). Other choice: the line moves to make room. Touches: raised figures, notes
 between lines, accents on capitals.
 
-**25. The round of five, for marked documents.** *New in draft 5.* A round is needed only by a
-document marked as needing page numbers or footnotes (decision 36). Milestones 1 to 3 lay everything
-out once and need no round. Ruled 2026-12-10 (question 4; the placement sheet, line 75): a round
-ends when it has settled, on the fifth pass too; else before it asks a question already asked; else
-after five passes. Bringing the window's loop to that rule is tech debt, "Settling passes run for
-every document" (`docs/TECH_DEBT.md`), to be paid before a marked document, or a proof of one,
-relies on a "settled" answer. Ruled 2026-12-19 ("yes, the last layout marked with what keeps
-moving"): when a round stops unsettled, the author gets the last complete layout, marked not
-settled, naming the reference or footnote that keeps moving and the pages it moves between. So each
-pass is a whole usable layout. This settles the placement work brief's decision 5e for this brief.
-Today's Studio code refuses instead. Proposed: there is one round for the project, and it lives in
-Studio. Today the window supplies eight passes (`desktop/src/book/native/combined/settlement.rs` 15,
+**25. Up to five laps, for documents that need them.** *New in draft 5.* Observation laps are
+needed only by a document whose settling need is page numbers or footnotes (decision 36).
+Milestones 1 to 3 lay everything out once and need none. Ruled 2026-12-10 (question 4; the
+placement sheet, line 75) as "a round of five passes", a round's pass being now a lap by his
+ruling of 2026-12-20: the run ends when it has settled, on the fifth lap too; else before it asks
+a question already asked; else after five laps. Bringing the window's loop to that rule is tech
+debt, "Observation laps run for every document" (`docs/TECH_DEBT.md`), to be paid before a
+document with a settling need, or a proof of one, relies on a "settled" answer. Ruled 2026-12-19
+("yes, the last layout marked with what keeps moving"): when the laps stop unsettled, the author
+gets the last complete layout, flagged not settled, naming the reference or footnote that keeps
+moving and the pages it moves between. So each lap is a whole usable layout. This settles the
+placement work brief's decision 5e for this brief. Today's Studio code refuses instead. Proposed:
+there is one run of laps for the project, and it lives in Studio. Today the window supplies eight
+laps (`desktop/src/book/native/combined/settlement.rs` 15,
 31, 69-78) and skips some single-frame stories when it measures (157-179). Studio measures before it
 tests for a repeat, and gives an error at a cycle and at the limit
 (`crates/studio/src/pagination/settle.rs` 199-227). The code has no "not settled" answer. Changing
@@ -489,9 +495,9 @@ crate.
 Each line has a stated reach: a rise above its baseline and a fall below it, known before the text
 is broken. Ruled: they are the font's stated rise and fall, never the actual letters on the line.
 Proposed: at the paragraph's size; whether an author may set them is open. The reach never starts
-below the top of the line's band. The reach, not the band, is tested against pictures, and against
+below the top of the line's strip. The reach, not the strip, is tested against pictures, and against
 the frame's edge if decision 28 says so. Ink found beyond the reach once the line is set, underlines
-and large marks included, is reported as a finding. Other choices: test the band alone, as draft 4,
+and large marks included, is reported as a finding. Other choices: test the strip alone, as draft 4,
 and let letters below the baseline enter a picture; or test each line's actual ink, which needs the
 text before its width is known. Touches: text beside pictures; what the answer must carry.
 
@@ -510,14 +516,14 @@ switch on.
 **29. May ink pass over a picture?** *Ruled 2026-12-19:* "C". A line is placed near a picture only
 if its reach, by the font's stated rise and fall and never the actual letters on the line, stays
 clear of the picture and its clearance. The states are four. Clear: the line is placed. The reach
-touches: the line takes the next opening or moves down one whole leading. Unusual ink still
+touches: the line takes the next band or moves down one whole leading. Unusual ink still
 touches: the author is warned, naming the line and the picture. Nowhere fits: the text goes to
 the next linked frame, or is reported held over. Touches: text beside pictures; the list of
 findings; the worked examples of section 5, which are owed again with the reach.
 
 **30. What a set gap costs.** *Ruled 2026-12-19:* "A". A set gap that takes effect fixes the
 lines above it, and the rest of the paragraph is broken afresh with the new widths. A gap whose
-point no longer starts a line does nothing, is kept, and is marked as idle; it is never snapped
+point no longer starts a line does nothing, is kept, and is flagged as idle; it is never snapped
 to a line. In a plain rectangular frame no break changes. This gives up the claim that the whole
 paragraph was chosen at the lowest cost. Touches: paragraphs with a set gap; the owner's files
 that use the gap tool.
@@ -570,23 +576,23 @@ frame, not part of the story's text. Whether the story's text wraps round an ove
 round a picture is not ruled, and waits for pages that can be edited. Draft 5's earlier proposal,
 that it reserves whole leadings at the top of the frame, is withdrawn as the answer and kept only
 as one of the choices to try. It is one of the grade's inputs either way. Tech debt: "A frame's
-title is settled only as far as its tie to the frame" (`docs/TECH_DEBT.md`). Touches: the grade;
+title is ruled only as far as its tie to the frame" (`docs/TECH_DEBT.md`). Touches: the grade;
 the first place of a frame.
 
-**36. Which documents are settled at all: the mark.** *New in draft 5.* Ruled 2026-12-19
-(section 1): a document is marked as needing page numbers, needing footnotes, or needing
-neither. One marked "neither" is laid out once, with no settling check. The round of five stays
-for the documents that need it. It is tech debt: the owner would rather extra passes ran only
-for these cases without anyone marking them. Proposed with it: the mark must change, or a
-finding must say it is wrong, when a document marked "neither" gains a shown page number or a
-footnote. Open: whether the author sets the mark or the program works it out from the
-document, and whether it is a stored field. Touches: every layout; the round; a possible new
-saved field.
+**36. Which documents are settled at all: the settling need.** *New in draft 5.* Ruled
+2026-12-19 (section 1; then called "the mark"): a document's settling need is page numbers,
+footnotes, or neither. One whose need is "neither" is laid out once, with no settling check. The
+five laps stay for the documents that need them. It is tech debt: the owner would rather
+observation laps ran only for these cases without anyone setting the need. Proposed with it: the
+settling need must change, or a finding must say it is wrong, when a document whose need is
+"neither" gains a shown page number or a footnote. Open: whether the author sets the settling
+need or the program works it out from the document, and whether it is a stored field. Touches:
+every layout; the laps; a possible new saved field.
 
 Decisions 2 and 3 carry the rest. If 2 is yes, the widths of the coming lines can be known before
 the engine is asked, and 3 is cheap. A set gap is the one exception (decision 30). If 2 is no, a
-line's width depends on the break chosen and the break on the width, and 3 needs a round of
-passes.
+line's width depends on the break chosen and the break on the width, and 3 needs repeated
+tries.
 
 **The window's scale** (ruled 2026-12-19: "B now, A as the stated destination"). A guide unit is
 1/50,800 of a point. The window stores plain counts in `Length`: a page of 640 by 840, a 14-point
@@ -635,8 +641,8 @@ asked, or I fell back, with a fixed name for why. The method and the fallback ar
 before any answer relies on them (decision 31).
 
 **Ruled in the text engine brief on 2026-12-19, and carried here.** A request for a line more or
-fewer has two strengths, "if possible" and "must"; a paragraph forced to it is marked and
-listed, and the distributor carries the mark and the list through the landing to the author. A
+fewer has two strengths, "if possible" and "must"; a paragraph forced to it is flagged and
+listed, and the distributor carries the flag and the list through the landing to the author. A
 single word alone on a justified line is allowed and is not a fault, so it gets no finding.
 Spare room is shared among the spaces in proportion to their give; that sharing is the
 engine's.
@@ -691,11 +697,11 @@ line `k` is known before any text is set, so its width is known too.
 **What it costs.** An author who wants a large letter inside a paragraph must add the room by a
 setting. The program will not make room unasked.
 
-**Where a line stands is not what it may touch** (decision 27). Draft 4 tested only the band
+**Where a line stands is not what it may touch** (decision 27). Draft 4 tested only the strip
 above the baseline. Letters that hang below the baseline were outside it, and draft 4 said the
 clearance kept them off a picture. That holds only when the clearance is at least as deep as the
 letters hang. The review's case: a baseline at 20; a letter hanging to 24; a picture whose top is
-at 22, with a clearance of 2, so its grown top is at 20. The band from 0 to 20 passes, and the
+at 22, with a clearance of 2, so its grown top is at 20. The strip from 0 to 20 passes, and the
 letter enters the picture by 2. With no clearance, a picture whose top is at 20 also passes, and
 the letter enters it by its whole depth, 4. An underline is drawn 2 to 3 below the baseline today
 (`desktop/src/font/raster.rs` 130-132).
@@ -768,7 +774,7 @@ text. Whether a line starts at that place depends on the breaks before it. A gap
 effect fixes the lines above it, and the rest of the paragraph is broken afresh with the new
 widths. That fixes an earlier choice that may have been made against the wrong later widths, so
 the paragraph as a whole is then no longer chosen at the lowest cost. A gap whose point no longer
-starts a line does nothing, is kept, and is marked as idle; it is never snapped to a line. In a
+starts a line does nothing, is kept, and is flagged as idle; it is never snapped to a line. In a
 plain rectangular frame no break changes, since a gap moves lines but changes no width.
 
 ## 5. The wrapping rule (decisions 4, 5, 16 to 19, 27 and 28)
@@ -776,46 +782,46 @@ plain rectangular frame no break changes, since a gap moves lines but changes no
 One rule gives the width of a line in a plain frame, an odd-shaped frame, and a frame with
 things in it. Everything is in whole units, measured from the frame's own top left corner.
 
-1. **The band.** A line with top `t` and leading `L` stands in the band from `t` up to, but not
-   including, `t + L`. Its baseline is the band's bottom. The band sets the pitch.
+1. **The strip.** A line with top `t` and leading `L` stands in the strip from `t` up to, but not
+   including, `t + L`. Its baseline is the strip's bottom. The strip sets the pitch.
 2. **The reach.** The line's reach runs from its baseline less its rise up to, but not
-   including, its baseline plus its fall. It never starts below the band's top (decision 27).
+   including, its baseline plus its fall. It never starts below the strip's top (decision 27).
 3. **The free space.** Take the inside of the frame. Take away every obstacle, grown as
    decision 19 says. A place is free only if it is free at every height of the reach. As ruled
    (decision 29), the reach is the font's stated rise and fall, never the actual letters, and it
    must stay clear of the picture and its clearance.
-4. **The openings.** What is free is a list of openings, left to right, sorted, apart from each
+4. **The bands.** What is free is a list of bands, left to right, sorted, apart from each
    other, and each as wide as it can be. Each includes its left edge and stops just short of
    its right edge. Two things that only touch do not block each other. Usable space is rounded
    inward.
-5. **The least width.** An opening narrower than one leading is dropped, in every frame.
-6. **The choice.** Take the widest opening. On a tie take the one nearest the start of the
+5. **The least width.** A band narrower than one leading is dropped, in every frame.
+6. **The choice.** Take the widest band. On a tie take the one nearest the start of the
    line, in the paragraph's own direction: the leftmost for text that runs left to right, the
    rightmost for right to left.
 7. **Indents** (decision 16, ruled 2026-12-19). The paragraph's indents are taken off inside the
-   chosen opening, not from the frame's edge. Only the widest opening is considered. If what is
-   left is narrower than the least width, the band is passed over: go to step 8. When no band of
+   chosen band, not from the frame's edge. Only the widest band is considered. If what is
+   left is narrower than the least width, the strip is passed over: go to step 8. When no strip of
    the frame fits, the text goes to the next linked frame. A line that can never fit is drawn
-   with its indent cut down, and marked.
-8. **No opening.** If nothing is left, no line stands in that band. Move the top down by one
+   with its indent cut down, and flagged.
+8. **No band.** If nothing is left, no line stands in that strip. Move the top down by one
    whole leading and try again. Paragraph spacing is added once, before the first try, and not
-   again after a blocked band. The search ends at the frame's bottom, and goes on in the next
+   again after a blocked strip. The search ends at the frame's bottom, and goes on in the next
    linked frame; if there is none, the text is reported held over (decision 29).
 9. **The end.** A line fits while its baseline is not below the frame's bottom. A baseline
    exactly on the bottom fits. Ink may pass the frame's top and bottom by default; a switch on
-   the frame keeps the whole reach inside (decision 28). A frame with no band that has an
-   opening holds no line.
+   the frame keeps the whole reach inside (decision 28). A frame with no strip that has a
+   band holds no line.
 
 **Beside a picture, four states** (decision 29, ruled 2026-12-19). Clear: the line is placed. The
-reach touches: the line takes the next opening or moves down one whole leading. Unusual ink still
+reach touches: the line takes the next band or moves down one whole leading. Unusual ink still
 touches: the author is warned, naming the line and the picture. Nowhere fits: the text goes to
-the next linked frame, or is reported held over. Read with step 6, "the next opening" is taken
-here as the widest opening left once the reach is tested; the lead should confirm that reading
+the next linked frame, or is reported held over. Read with step 6, "the next band" is taken
+here as the widest band left once the reach is tested; the lead should confirm that reading
 (section 15).
 
 **The search is bounded.** Each try moves one leading, and a frame has a bottom, so a frame
 needs at most its height divided by the leading tries. Today the seam stops at 65,536 blocked
-bands, counted over the whole text and never reset (the seam sheet, rows M and N). Under this
+strips, counted over the whole text and never reset (the seam sheet, rows M and N). Under this
 rule that count is not needed. When text grows, today's check that each turn makes progress
 stops a frame that can never take a line from making new pages for ever.
 
@@ -824,17 +830,17 @@ distance is rounded before its origin is added (N3). Four roundings have no name
 slanted edge, the curve, the half stroke, and the height of a line. A fifth is new: the rise and
 fall brought into units. Each needs a cause ruled with the part that first uses it.
 
-Shape work does the cutting of a shape by a band. The distributor owns the rule, as one function
-that takes a line's place and reach and gives the chosen opening. Nothing else decides a width.
+Shape work does the cutting of a shape by a strip. The distributor owns the rule, as one function
+that takes a line's place and reach and gives the chosen band. Nothing else decides a width.
 
-**What exists today.** Shape work can already cut the inside of a shape by a band, and only
+**What exists today.** Shape work can already cut the inside of a shape by a strip, and only
 tests call it that way. It grows an obstacle by a square, with half the stroke rounded up and a
-guard. Placement picks the widest opening. The seam moves down past blocked bands. None of these
+guard. Placement picks the widest band. The seam moves down past blocked strips. None of these
 has a ruling. The distributor plan, section 1.2, sets each step beside the code.
 
 **The worked examples are owed again.** The review worked all seven of the distributor plan's
-examples, A to G, through the band rule and got the distributor plan's widths. They were worked
-with the band, not the reach, and they do not exercise letters below the baseline, strokes,
+examples, A to G, through the strip rule and got the distributor plan's widths. They were worked
+with the strip, not the reach, and they do not exercise letters below the baseline, strokes,
 fractional crossings, indents or a change of leading. Each must be worked again with the reach,
 by the font's stated rise and fall, and checked by a person (X7). Until then they are not
 evidence for the ruled rule. Section 11 lists them as owed.
@@ -845,7 +851,7 @@ narrow text areas, not a rule that deletes any lone place. As ruled, such a line
 never moved by the program; it is flagged on the landed text for the author to confirm or fix.
 
 **Decision 5** is the one an author will see. Text on both sides of a picture is common in
-magazines and hard to read when the picture is wide. The recommendation is the widest opening
+magazines and hard to read when the picture is wide. The recommendation is the widest band
 only, with both sides left as a later setting.
 
 ## 6. Grading a frame (decisions 6 and 23)
@@ -856,28 +862,29 @@ One list of lines for a frame is not enough, because the top of the next line mo
 paragraph end and a heading has its own leading. So the grade is in three parts.
 
 - **The survey** is the frame with its obstacles made ready, once. It needs no leading and no
-  text. It holds the plain geometry: for any height, the free openings before any of the
+  text. It holds the plain geometry: for any height, the free bands before any of the
   author's rules are applied, and the edges of every blocked region. It knows the height at
-  which each obstacle starts and ends, so a band that meets nothing is answered without any
+  which each obstacle starts and ends, so a strip that meets nothing is answered without any
   cutting.
-- **A place** is where one line may stand: its top, its baseline, its reach, and its opening.
+- **A place** is where one line may stand: its top, its baseline, its reach, and its band.
 - **A stretch** is a list of places read off the survey for one leading, starting at one top,
-  going down to the frame's bottom. Blocked bands are left out of what the engine is given, but
+  going down to the frame's bottom. Blocked strips are left out of what the engine is given, but
   the stretch keeps where each blocked region begins and ends.
 
 **The grade** of a frame is its survey and the stretches read from it so far.
 
 **What a place depends on.** The survey; the top; the leading; the reach; the direction of the text;
 any title tied to the frame, as its own box (decision 35; how text meets it waits for pages that
-can be edited); and the author's rules for using openings: the least width, which opening is
-chosen, and the step down past a blocked band. A kept stretch is identified by all of these. Draft 4
+can be edited); and the author's rules for using bands: the least width, which band is
+chosen, and the step down past a blocked strip. A kept stretch is identified by all of these.
+Draft 4
 named only four of them. A place is worked out the first time it is asked for and kept. Body text
 shares one long stretch. A heading in the middle starts a second at its own top with its own
 leading. Nothing is graded once for every paragraph.
 
 **A plain frame** needs no list when it is an upright rectangle with no obstacle, wide enough
 for the least width, and the stretch starts at the right top with any spacing already counted.
-Then the count of lines is the height divided by the leading, rounded down, and every opening is
+Then the count of lines is the height divided by the leading, rounded down, and every band is
 the full width. A frame can be shaped without having an obstacle, and then it is not plain.
 
 A grade says how many lines the frame can hold at a leading, the width of each, where the widths
@@ -885,7 +892,7 @@ change, and their sum, which is how much text the frame can hold.
 
 A grade changes only when the frame, an obstacle, or one of the rules above changes. Typing does
 not change it. Two proofs are owed: a kept grade gives the same answer as a fresh one, and both
-agree with coordinates and openings worked out by hand, apart from the code.
+agree with coordinates and bands worked out by hand, apart from the code.
 
 **No lone line** (decision 23, ruled 2026-12-19) is not a rule on the grade. The grade keeps every
 place. The distributor looks at the landed text and flags a single line of a longer paragraph
@@ -931,7 +938,7 @@ equal values (the placement sheet, row 1c).
    frame in its chain, any title tied to a frame, each frame's place on
    its page, its size and outline; each obstacle's outline, transform, place, clearance and stroke;
    each paragraph's leading, rise, fall, spacing before and after, set gaps and heights, direction,
-   keep rules and forced starts; the least width, the choice of opening and the step down; the
+   keep rules and forced starts; the least width, the choice of band and the step down; the
    setting of decision 28; any mode such as keeping the first frame for the first paragraph (the
    placement sheet, row L); the overflow setting; the rules number; and the state the landing
    started from: the frame, the top, the space owed from the paragraph before, and the end of the
@@ -996,11 +1003,11 @@ give 10; 805 and six lines of 200 give 11. The sums are right. But neither figur
 words of width 10 with spaces of 1 have a natural length of 32. At width 10, three lines are enough,
 because a space where a line breaks takes no width, yet the division says four. Shrinking spaces can
 do the same. The larger count can reach a width of zero or less when the widest piece is as wide as
-an opening.
+a band.
 
 So the estimate needs a stated answer for four cases. Proposed:
 
-- **A narrow opening,** narrower than the widest piece that cannot be broken, counts as a width
+- **A narrow band,** narrower than the widest piece that cannot be broken, counts as a width
   of nothing in the larger count, never less than nothing.
 - **A forced break** ends a line, so the text between two forced breaks is counted on its own,
   each part rounded up to whole lines.
@@ -1019,31 +1026,32 @@ start. The word keeper should say whether "synthetic docket" still names the rig
 
 **The keep rules** (decision 15) are in the code today and in no ruling. Under this brief the
 distributor owns them. Where a rule forbids a break, the distributor takes those places from the
-list and asks again. A retry is part of one pass, not a pass of its own. It only ever takes
+list and asks again. A retry is part of one lap, not a lap of its own. It only ever takes
 places away, so it cannot repeat a question. Retries are capped by a published count for each
-pass. Whether retries count toward the five is set aside until page references or footnotes are
+lap. Whether retries count toward the five is set aside until page references or footnotes are
 built; it blocks nothing in Milestones 1 to 3.
 
-**Most documents are laid out once** (decision 36). A second pass is needed only where a
+**Most documents are laid out once** (decision 36). An observation lap is needed only where a
 layout shows something that the layout itself decides. There are two such things: a shown page
 number, in a reference ("see page 12") or in a contents list; and a footnote's room, which takes
-lines from the frame its mark lands in. A document marked as needing neither is laid out once,
-with no settling check. Milestones 1 to 3 need neither, so they lay everything out once.
+lines from the frame its mark lands in. A document whose settling need is neither is laid out
+once, with no settling check. Milestones 1 to 3 need neither, so they lay everything out once.
 
-**Why a contents list needs three passes.** The first pass lays the document out with the page
+**Why a contents list needs three laps.** The first lap lays the document out with the page
 numbers blank. The second fills them in; a wider number can push a line, and so a page, along.
-The third shows that filling them in moved nothing, and the round has settled. If the third
-still moves something, a fourth and a fifth may follow; after five the round stops, by the
-ruled order (section 1), and the author gets the last complete layout, marked not settled,
-naming the reference or footnote that keeps moving and the pages it moves between. Five is the
-limit, not the usual count.
+The third, an observation lap, shows that filling them in moved nothing, and the run has
+settled. If the third still moves something, a fourth and a fifth may follow; after five the
+laps stop, by the ruled order (section 1), and the author gets the last complete layout, flagged
+not settled, naming the reference or footnote that keeps moving and the pages it moves between.
+Five is the limit, not the usual count.
 
-**The round** (decision 25). Its five passes and the order of its stops are ruled (section 1); the
-rest of this paragraph is proposed. The round is Studio's, and it runs only for a document
-marked as needing it. There is one round for the project. Its passes are whole passes. Keep-rule
-retries and the restarts at a set gap happen inside a pass and do not count as passes. Several
-rounds of five never run one inside another. Running a round for every document is recorded as
-tech debt in `docs/TECH_DEBT.md`, "Settling passes run for every document".
+**The laps** (decision 25). Up to five laps and the order of their stops are ruled (section 1);
+the rest of this paragraph is proposed. The laps are Studio's, and they run only for a document
+whose settling need is page numbers or footnotes. There is one run of laps for the project. Its
+laps are whole laps. Keep-rule retries and the restarts at a set gap happen inside a lap and do
+not count as laps. Several runs of five never run one inside another. Running observation laps
+for every document is recorded as tech debt in `docs/TECH_DEBT.md`, "Observation laps run for
+every document".
 
 **When the text does not fit** (decision 11). The setting is stored on the docket today with
 three words: `manual`, `automatic`, and `inherit`, which takes the publication's default
@@ -1051,7 +1059,7 @@ three words: `manual`, `automatic`, and `inherit`, which takes the publication's
 found and reported for each story on its own (decision 34).
 
 - **Hold:** the distributor reports the first text that did not fit, as today, and adds an
-  estimate of about how many lines are over, marked "about".
+  estimate of about how many lines are over, flagged "about".
 - **Grow:** stays in Studio, since adding a page changes the document and placement work writes
   none. Studio may use only Numbers and Document (guide section 9), so it cannot ask the
   distributor. Proposed: the host hands Studio the estimate through the measuring operation it
@@ -1066,14 +1074,14 @@ found and reported for each story on its own (decision 34).
   It is not built now (decision 11).
 
 **What the distributor plan leaves to settle.** How good the estimate must be to be useful. Whether
-it is shown to the author. The distributor plan recommends yes on hold, marked "about", and nowhere
+it is shown to the author. The distributor plan recommends yes on hold, flagged "about", and nowhere
 else.
 
 ## 7a. What the distributor hands over for a proof (decisions 12 and 20)
 
 Saving and reopening are the text engine brief's subject. Its section 8.3, requirement 3,
-recommends a proof made from the finished positions actually drawn. For that, at the end of a
-round that settled, the distributor hands over:
+recommends a proof made from the finished positions actually drawn. For that, at the end of laps
+that settled, the distributor hands over:
 
 - the stable identities of each page, each story and each
   frame;
@@ -1084,7 +1092,7 @@ round that settled, the distributor hands over:
 - the drawing direction, and the transforms from each frame to its page;
 - for each story, the end of the placed text, which is where any held text begins.
 
-A kept landing is never saved. A round that ends "not settled" hands over nothing for a proof.
+A kept landing is never saved. Laps that end "not settled" hand over nothing for a proof.
 
 **Which part builds the proof** is open. Proposed: the door, from the answers handed to it, so
 that it never needs to use an engine (the review, finding 17, found this allowed).
@@ -1103,13 +1111,13 @@ that it never needs to use an engine (the review, finding 17, found this allowed
   other cause is ruled with the part that first uses it. The sharing of space inside a line is
   the engine's, by weights, and rounds under `line_place`.
 - **What shows before it settles.** The window may show a quick answer while a change is in hand
-  (P3). While the author types it shows the provisional layout of section 6b, marked as
+  (P3). While the author types it shows the provisional layout of section 6b, flagged as
   provisional, which is never saved, printed or proved. The distributor's true answers are
-  always whole: no part answer is handed out. A document marked as needing neither page numbers
-  nor footnotes is laid out once, and that one landing is its answer (decision 36). For a marked
-  document, a round that does not settle after five passes hands back its last complete layout,
-  marked not settled, naming what keeps moving and the pages it moves between (decision 25,
-  ruled 2026-12-19).
+  always whole: no part answer is handed out. A document whose settling need is neither page
+  numbers nor footnotes is laid out once, and that one landing is its answer (decision 36). For a
+  document with a settling need, laps that do not settle after five laps hand back the last
+  complete layout, flagged not settled, naming what keeps moving and the pages it moves between
+  (decision 25, ruled 2026-12-19).
 - **What its cache depends on.** The three kinds of kept answer, each on the full list of its
   own inputs (section 6a), and the grade, on the survey and the rules of section 6.
 
@@ -1118,17 +1126,17 @@ that it never needs to use an engine (the review, finding 17, found this allowed
 This walks the proposed behaviour, not today's. The author has a docket with two stories. The
 first runs through two linked frames on two pages, with a picture at the left of the first
 frame. The second is a short sidebar in a frame of its own on the second page, with a title tied
-to that frame. The document holds no shown page number and no footnote, so it is marked as
-needing neither.
+to that frame. The document holds no shown page number and no footnote, so its settling
+need is neither.
 
-1. **Opening.** Nothing kept was saved, so each story is landed afresh, once. The document is
-   marked "neither", so there is no second pass and no settling check. The author sees both
-   pages, with the first story's text kept off the picture by its reach, not only by its band,
+1. **Opening.** Nothing kept was saved, so each story is landed afresh, once. The document's
+   settling need is "neither", so there is no second lap and no settling check. The author sees both
+   pages, with the first story's text kept off the picture by its reach, not only by its strip,
    and the sidebar's title as its own box tied to its frame. Had the document held a contents
-   list, it would have taken three passes; if such a round does not settle in five, the author
+   list, it would have taken three laps; if such laps do not settle in five, the author
    sees the last whole answer and a note that page numbers may not have settled.
 2. **Typing a word** in a paragraph beside the picture. The door changes the text. While the
-   author types, the window shows the provisional layout (section 6b), marked as provisional:
+   author types, the window shows the provisional layout (section 6b), flagged as provisional:
    the lines above the caret stay still, a line that can absorb the change only respaces, and a
    change it cannot absorb reflows the lines below by first fit. At a pause, or on leaving the
    paragraph, the paragraph settles to its true best breaks, with any heading kept with it, and
@@ -1187,28 +1195,36 @@ These are needs this design places on the engine. The text engine brief is addin
   first uses it. None is put off without being listed here.
 - **An exact half rounds away from zero, and a local distance is rounded before its origin is
   added** (N3).
-- **The estimate** gives a stated answer for narrow openings, forced breaks and pieces that
+- **The estimate** gives a stated answer for narrow bands, forced breaks and pieces that
   cannot be broken (section 7). Tabs are listed as open (section 15).
 
 ## 8. Words this brief uses that the guide does not define
 
-These need entries in section 2 of the guide before the brief is ruled (H10): **band**,
-**opening**, **place**, **survey**, **stretch**, **grade**, **working piece**, **pitch**,
-**reach**, **rise**, **fall**, **ink**, **landing**, **finding**, **story** and **chain**.
+These need entries in section 2 of the guide before the brief is ruled (H10): **strip**,
+**band**, **place**, **survey**, **stretch**, **grade**, **working piece**, **pitch**,
+**reach**, **rise**, **fall**, **ink**, **landing**, **finding**, **story**, **chain**, **flag**,
+**settling need**, **lap** and **observation lap**.
+
+Ruled 2026-12-20: a **strip** is the strip across a frame that one line sits in; a **band** is a
+free stretch within a strip. They are the code's `Strip` and `Band`; this brief's earlier
+"band" and "opening" are now strip and band. A **lap** is one whole layout of the project; the
+**observation laps** are the extra ones, run only to see whether anything moved, for a document
+with a **settling need**. A **flag** is something shown to the author about a paragraph or a
+layout.
 
 A **story** is one piece of text with its own chain of frames inside a docket, as the code has
 it (ruled 2026-12-19). A **chain** is the frames one story is linked through, in order. The two
 kinds of title, one tied to a story and one tied to a frame, also need words of their own.
 
-The distributor plan calls an opening a "run". That word is taken twice already: the seam uses it
-for what a line holds, and shape work for a span across a strip. This brief says "opening" to keep
+The distributor plan calls a band a "run". That word is taken twice already: the seam uses it
+for what a line holds, and shape work for a span across a strip. This brief says "band" to keep
 the three apart. The word keeper should rule on it.
 
 The review names further words with more than one meaning here. **Stretch** is also the give of
 a space. **Mark** is a rounding mark, a format mark and a printed accent. **Direction** is a
 rounding direction and a reading direction. **Placement** is the guide's appearance of a source
 and also the landing of text. **Settled** must mean a finished, stable answer, apart from a usable
-answer handed out when a round stops. The seam crate already has a type named `Ink` in
+answer handed out when the laps stop. The seam crate already has a type named `Ink` in
 `spacing.rs`; the word keeper should check that it means what **ink** means here.
 
 **Stretch**, **place** and **piece** are also used differently in the text engine brief. There
@@ -1232,9 +1248,9 @@ the check of a landed result; what the distributor hands over for a proof.
 - **How the answer's glyphs are made.** That is the engine's. But glyphs are this design's
   concern: the proof needs their drawn positions, so the answer must carry them (section 7d;
   the seam sheet, decision 7). They do not change how lines are landed.
-- **Child pages, columns, footnotes and the round of shown words.** They are in the placement
-  work brief. The round matters only for a document marked as needing page numbers or footnotes
-  (decisions 25 and 36). Whether a table
+- **Child pages, columns, footnotes and the laps of shown words.** They are in the placement
+  work brief. Observation laps matter only for a document whose settling need is page numbers or
+  footnotes (decisions 25 and 36). Whether a table
   cell or a footnote asks the seam as a frame does is not known.
 - **Removing Typst from the desktop.** Saved files hold Typst maths source, so that needs its
   own brief.
@@ -1261,12 +1277,12 @@ the check of a landed result; what the distributor hands over for a proof.
   for chains (`Typesetting sources.txt`, lines 6526 and 7779). For Verity: refuse a tie that
   would close a circle, and work the ties out in order, in whole units. That is Studio's and not
   the distributor's, but a moved object changes a grade.
-- **The ruling on a round of passes** (2026-12-10, question 4). Five passes and the order of the
-  stops are ruled, and on 2026-12-19 the mark: a document needing neither page numbers nor footnotes
-  is laid out once (decision 36). That the round is Studio's is proposed. Bringing the window's
-  loop to it is tech debt, not a prerequisite of Milestones 1 to 3 (decision 25). If decision 2
-  is no, the distributor needs a round of
-  its own for line widths.
+- **The ruling on up to five laps** (2026-12-10, question 4, ruled as "a round of five passes"; a
+  lap since his ruling of 2026-12-20). Five laps and the order of the stops are ruled, and on
+  2026-12-19 the settling need: a document needing neither page numbers nor footnotes is laid out
+  once (decision 36). That the laps are Studio's is proposed. Bringing the window's loop to it is
+  tech debt, not a prerequisite of Milestones 1 to 3 (decision 25). If decision 2 is no, the
+  distributor needs repeated tries of its own for line widths.
 
 ## 10a. Parts and the move (decisions 32 and 33)
 
@@ -1309,15 +1325,15 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
 ## 11. Proofs this brief owes
 
 - **The wrapping rule, by cases.** A plain frame; a picture at one side, in the middle, and across
-  the full width; an odd-shaped frame; a band with two equal openings; a frame too small for one
+  the full width; an odd-shaped frame; a strip with two equal bands; a frame too small for one
   line. The distributor plan, section 1.4, works each by hand, and the review reworked all seven.
   Each is checked by a person before it is trusted (X7).
 - **Cases the examples do not cover.** A letter hanging below the baseline beside a picture: the
   review's case of section 4, with a clearance of 2 and with none. An odd stroke. A fractional
-  crossing. An indent too wide for one band, and one too wide for every band. A change of
+  crossing. An indent too wide for one strip, and one too wide for every strip. A change of
   leading in one frame. A frame with its switch on to keep ink inside, and a frame with a border
-  whose edge ink crosses (decision 28). An idle set gap, kept and marked, never snapped
-  (decision 30). A line that can never fit, drawn with its indent cut down and marked
+  whose edge ink crosses (decision 28). An idle set gap, kept and flagged, never snapped
+  (decision 30). A line that can never fit, drawn with its indent cut down and flagged
   (decision 16). A lone line by a full-width picture, flagged, then confirmed; a one-line
   paragraph, never flagged (decision 23). A stacked headline set as today (decision 9).
 - **The worked examples A to G again, with the reach** (decision 29). Owed: each worked by hand
@@ -1337,13 +1353,13 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
   work equals the answer with nothing kept, in breaks, methods, findings and positions. Run in a
   release build as well.
 - **A grade, two ways.** A grade with nothing kept gives the same answer as a grade with places
-  kept, and both agree with openings and coordinates worked by hand.
-- **Laid out once.** A document marked "neither" is laid out once, with no second pass and no
-  settling check.
-- **The round,** for a marked document. A contents list settles on the third pass. A round that
-  settles on pass five is marked settled. A repeated question is found before it is asked. A
-  round stopped after five hands back its last complete layout, marked not settled, naming the
-  reference or footnote that keeps moving and the pages it moves between.
+  kept, and both agree with bands and coordinates worked by hand.
+- **Laid out once.** A document whose settling need is "neither" is laid out once, with no
+  second lap and no settling check.
+- **The laps,** for a document with a settling need. A contents list settles on the third lap.
+  Laps that settle on lap five are flagged settled. A repeated question is found before it is
+  asked. Laps stopped after five hand back the last complete layout, flagged not settled, naming
+  the reference or footnote that keeps moving and the pages it moves between.
 - **The provisional layout.** A change inside a line's range, `W - N - T × Y ≤ d ≤ W - N + Z`,
   moves no break; one outside it reflows by first fit from that line down, across frames; lines
   above the caret never move; after the settle the layout equals one made with nothing kept; a
@@ -1356,7 +1372,7 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
   only that frame's grade; one taller than its frame gets the answer the owner rules.
 - **The estimate.** The review's case of three words of 10: the estimate may say four lines, and
   the landing must set three. No text is left out and no page removed on the estimate. A narrow
-  opening, a forced break and a word wider than its line each get section 7's stated answer.
+  band, a forced break and a word wider than its line each get section 7's stated answer.
 - **Reporting.** A forced fallback is named in the answer. A word too wide for its line is broken
   at a last-resort point. A letter wider than its line is placed and reported as an overrun, on
   the fresh path and on the kept one. Ink beyond the reach is reported as that, never as an
@@ -1368,7 +1384,7 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
 
 - **How much better the breaks would be.** Nobody has measured it.
 - **Any speed.** Nothing was built, run or timed. The distributor plan's section 2.5 reasons about
-  the cost of a grade from the code. The cost of cutting a heavily curved obstacle by many bands is
+  the cost of a grade from the code. The cost of cutting a heavily curved obstacle by many strips is
   not known. Nor is the cost of the full check while typing, or of asking whole paragraphs again.
 - **Size.** The distributor plan estimates by reading: about 1,270 lines and 36 tests move from the
   seam crate to Placement, and two engines and seven test engines take the new question.
@@ -1388,7 +1404,7 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
   frame in the window has an obstacle (sections 0 and 11). Three shape rows, not two
   (section 10). What an overrun line is (decision 8). Two engines and seven test engines
   (section 12).
-- **Made clear.** The gap and the height in percent (decision 2, section 4). The band's edges
+- **Made clear.** The gap and the height in percent (decision 2, section 4). The strip's edges
   and letters below the baseline, the size of one step, the least width, and how an obstacle is
   grown (section 5). What spill is (section 7). The grade as a survey, places and stretches
   (section 6).
@@ -1417,10 +1433,12 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
 
 **Draft 5,** from the second opinion and its three checkers: see "What changed in draft 5 and why"
 at the top. Decisions 2, 3, 6 to 16, 18, 19 and 22 to 24 changed. Decisions 25 to 36 are new; 34 to
-36 write in the owner's rulings of 2026-12-19 on stories, titles and the mark. Sections 6a, 7a to
-7e, 10a and 15 are new. After a cross-read against the text engine brief's draft 7, both briefs were
+36 write in the owner's rulings of 2026-12-19 on stories, titles and the settling need.
+Sections 6a, 7a to 7e, 10a and 15 are new. After a cross-read against the text engine brief's
+draft 7, both briefs
+were
 corrected to say one thing: what an overrun is; spill waits; the kept answers' lists; one word where
-two fit; the other choice when the room ends; what of the round is ruled; what the engine must
+two fit; the other choice when the room ends; what of the laps is ruled; what the engine must
 supply. The review's suggestion that the shape sheet overstated the fault with halves was disproved
 by a checker: the sheet already limits it to an uncertain place, so section 10 keeps it and asserts
 no shown fault with a turned picture.
@@ -1434,9 +1452,9 @@ no shown fault with a turned picture.
    ruled to land the lines. The steps named here are those of
    `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`, revision 2.
 2. The owner rules. In the order of the consolidated plan's steps:
-   - Milestones 1 to 3 lay everything out once and need no round (decision 36);
+   - Milestones 1 to 3 lay everything out once and need no observation laps (decision 36);
    - before C3: decision 34 is written into the landing, and decision 35 before C7;
-   - before page references, contents lists or footnotes: the round, decisions 15 and 25, and
+   - before page references, contents lists or footnotes: the laps, decisions 15 and 25, and
      its tech debt paid;
    - before C1, the full check: decision 10, ruled;
    - before C2a, the move: decisions 1 and 33;
@@ -1460,15 +1478,15 @@ the parts of 25, 27, 34, 35 and 36 marked ruled, and the window's scale were rul
 and are no longer open.
 
 1. **How keep-rule retries count** (decision 15). Set aside by the lead until page references or
-   footnotes are built; it blocks nothing in Milestones 1 to 3. Recommended: inside one pass,
+   footnotes are built; it blocks nothing in Milestones 1 to 3. Recommended: inside one lap,
    only ever taking places away, capped by a published count. The other reading counts each
-   retry as a pass. The size of the count is not proposed.
+   retry as a lap. The size of the count is not proposed.
 2. **The rise and fall** (decision 27). Ruled: the font's stated rise and fall. Still open:
    whether an author may set them; whether the fall must cover an underline at its drawn depth;
-   and whether the reach starts no lower than the band's top, as recommended, so that no line
+   and whether the reach starts no lower than the strip's top, as recommended, so that no line
    moves closer to a picture than it does today.
-3. **"The next opening"** (decision 29). Read here as the widest opening left once the reach is
-   tested, to agree with decision 16's "only the widest opening is considered". The lead should
+3. **"The next band"** (decision 29). Read here as the widest band left once the reach is
+   tested, to agree with decision 16's "only the widest band is considered". The lead should
    confirm that reading.
 4. **Keep rules and a frame's title in the provisional layout** (section 6b). Proposed: keep
    rules at the settle, not while typing; a frame's title is treated as in the true layout. The
@@ -1483,8 +1501,8 @@ and are no longer open.
    the paragraph, which is steady but wastes room. Today a line's height is taken from the
    paragraph's size and the settings at the line's first letter only.
 8. **Is "settled" judged per project, per docket or per story** for the purpose of a proof?
-   This brief's round is one for the project, which is proposed; the text engine brief works per
-   docket; the distributor lands per story.
+   This brief's run of laps is one for the project, which is proposed; the text engine brief
+   works per docket; the distributor lands per story.
 9. **Which part builds the proof** (section 7a). Proposed: the door, from answers handed to it.
 10. **How Studio gets the estimate** (section 7). Proposed: the host hands it over through the
     measuring operation it already hands Studio.
@@ -1493,8 +1511,9 @@ and are no longer open.
     round an overlapping title as round a picture waits for pages that can be edited; reserving
     whole leadings at the frame's top is one choice to try. What happens when a title is taller
     than its frame is open.
-13. **The mark** (decision 36): set by the author or worked out from the document; whether it
-    is stored; what happens when a document marked "neither" gains a page number or a footnote.
+13. **The settling need** (decision 36): set by the author or worked out from the document;
+    whether it is stored; what happens when a document whose need is "neither" gains a page
+    number or a footnote.
 14. **The fuller states for ink past a frame's edge** (decision 28), such as overflow into a
     linked next frame, are owed under the tech debt "Ink past a frame's edge has one rule where
     it needs several".

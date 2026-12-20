@@ -66,6 +66,14 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   millimetre.
 - **Turning over:** swapping a ratio's top and bottom.
 - **Negate:** change a number's sign.
+- **Shortfall:** how much narrower a line's natural width is than the width it must fill.
+  Below nought when the line is too wide. **(ruled 2026-12-20)**
+- **Give:** how far a line's spaces may stretch or shrink. **(ruled 2026-12-20)**
+- **Strain:** a line's shortfall over its give, as an exact ratio. **(ruled 2026-12-20)**
+- **Badness:** one hundred times the cube of a line's strain, to the nearest hundredth, never
+  more than 10,000. **(ruled 2026-12-19)**
+- **Weight:** one share's claim when a length is shared out in proportion. Equal shares are
+  the case of equal weights. **(ruled 2026-12-19)**
 - **Quarter turn:** a right angle, as a count: none, one, two or three.
 - **Bits:** a double's raw 64 bits, read as a whole number.
 - **Origin:** the place a level's or an object's own distances are measured from.
@@ -232,6 +240,13 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   A loss from a double that is too fine to state as a fraction is handed back as a mark,
   which says which side of the exact value the result lies on, and whether the loss is
   almost nothing or almost a whole step. **(ruled 2026-12-10)**
+  The badness of a line is worked in Numbers by the cause `line_badness`: one hundred times
+  the cube of its strain, rounded once to the nearest hundredth, and never more than 10,000.
+  A cubed ratio is never held as a ratio (N4). **(ruled 2026-12-19)**
+  A length is shared out by weights in Numbers. Equal shares are the case of equal weights.
+  This replaces the equal shares ruled for step 8 on 2026-12-10. Each place is taken once
+  from the running total, to nearest, by the cause `line_place`, so the units left over fall
+  where that rounding puts them and the whole length is used exactly. **(ruled 2026-12-19)**
 - **N4.** A scale is an exact ratio of two whole numbers, so 1:50 is exact. The ratio is
   kept in lowest terms, with a top from -(2^63 - 1) to 2^63 - 1 and a bottom from 1 to
   2^63 - 1, so changing a ratio's sign always fits and turning it over is refused for zero
@@ -528,6 +543,8 @@ step and extended by any later step that names something it holds. **(proposed)*
 9. Placement work and nesting, against the stand-in.
 10. Drawing and the window, against the stand-in, with the processor-only drawing path.
 11. The text engine. Steps 9 and 10 do not wait for it, so it can be built alongside them.
+    Numbers is extended with the badness of a line and sharing by weights before the breaker
+    is begun. **(ruled 2026-12-20)**
 12. The three importers the acceptance document needs: an equation, a plot from a notebook
     and a CAD detail. Refreshable figures.
 13. The exporters: XHTML with reader interactions, EPUB, print PDF and accessible PDF.

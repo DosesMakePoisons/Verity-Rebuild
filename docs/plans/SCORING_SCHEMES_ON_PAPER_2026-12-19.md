@@ -25,8 +25,8 @@ list of questions, Exact built first and TeX worked on paper now to test the lis
 answered: "yes, rule the three layers and work TeX on paper now". **When the TeX scheme is built
 is not ruled.**
 
-So the owner ruled today that line breaking has three layers. A **preset** is a set of numbers an
-author can change. A **scheme** is a part that can be swapped; it answers a fixed list of
+So the owner ruled today that line breaking has three layers. A **line breaking preset** is a set of
+numbers an author can change. A **scheme** is a part that can be swapped; it answers a fixed list of
 questions for the search. The **search** is fixed. The first scheme, "Exact", is the project's
 own. Its badness is 100 × strain³, rounded once to the nearest hundredth and capped at 10,000.
 That rounding is named `line_badness` (decisions 51 and 52). The owner wants other schemes, "TeX
@@ -200,7 +200,8 @@ The Exact column is taken from the brief, sections 4 to 6, and the plan, section
 ## D. The test: what TeX does that the six questions do not hold
 
 Each row says where the thing belongs: in the **scheme**, the **search**, the **pieces** the
-measurer makes, or the **preset**. It also says whether the list needs a new or changed question.
+measurer makes, or the **line breaking preset**. It also says whether the list needs a new or
+changed question.
 
 | # | What TeX does | Belongs to | Does the list hold it? |
 |---|---|---|---|
@@ -361,7 +362,8 @@ This needs a TeX installation, which is a download (section I).
   branch as fetched today; no release was checked. Settings for widows and orphans were not
   found in this file and are unverified.
 - **InDesign and QuarkXPress.** Their methods are not published, and none was checked here. Neither
-  can be a scheme that claims to match. Either could be imitated by eye as a **preset** of the
+  can be a scheme that claims to match. Either could be imitated by eye as a **line breaking
+  preset** of the
   Exact or TeX scheme, and it should be named as an imitation.
 
 ## H. Two worked examples, under both schemes
@@ -499,5 +501,5 @@ not agree for the same reasons:
    traces (section F)?
 9. Is adding a scheme a new rules number, with documents keeping the scheme they were set with
    (brief section 5a)?
-10. Should the scheme be a field of the breaking style, so that a preset names its scheme as well
-    as its numbers?
+10. Should the scheme be a field of the line breaking settings, so that a line breaking preset
+    names its scheme as well as its numbers?

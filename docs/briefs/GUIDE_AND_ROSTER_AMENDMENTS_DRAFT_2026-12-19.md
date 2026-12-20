@@ -32,7 +32,8 @@ placement sheet" are `docs/briefs/TEXT_SEAM_RULING_SHEET.md` and
 line, with the cause `line_badness`, and sharing a length by weights. Numbers is already one of
 roster rule W1's three parts, so they are built twice under W1 as it stands.
 
-Twenty-two entries follow. The two lists at the end sort them.
+Twenty-five entries follow (23 to 25 were added on 2026-12-20, on the owner's word that day). The
+two lists at the end sort them.
 
 ---
 
@@ -130,19 +131,21 @@ Only the Typst line is ruled. The rest is proposed.
 section 2. A new term is added there first."
 
 **Today.** None of these words is in section 2: badness, strain, shortfall, give, weight, story,
-chain, scheme, preset, search, rules number, reach, rise, fall, ink, provisional layout, landing.
+chain, scheme, line breaking preset, search, rules number, reach, rise, fall, ink, provisional
+layout, landing, strip, band, settling need, lap, observation lap, flag.
 
 **What outgrows it.** Ruled, 2026-12-19: "yes, the exact form with line_badness in Numbers"
 (engine brief, decisions 51 and 52). Ruled the same day, on sharing ("A", decision 35): Numbers
 gains "share a length by weights". Ruled the same day: "yes, rule the three layers and work TeX
-on paper now" (decision 63), which brings preset, scheme and search. The distributor brief's
+on paper now" (decision 63), which brings line breaking preset, scheme and search.
+The distributor brief's
 section 8 and the review's finding 25 list the rest.
 
 **A clash.** Section 2 already has **Mark** (line 54): "what stands for a loss too fine to state
-as a fraction." The ruled "mark" of 2026-12-19 is a different thing: a document marked as needing
+as a fraction." The "mark" ruled on 2026-12-19 is a different thing: whether a document needs
 page numbers, footnotes or neither (entry 17). Two meanings of one word may not conflict (roster,
-section 4). Proposed: call the new one the document's **settling mark**, or another word the word
-keeper chooses.
+section 4). **Ruled 2026-12-20:** the new one is the document's **settling need**, with those
+three values; something shown to the author about a paragraph or a layout is a **flag**.
 
 **Proposed new wording, first group (for the two Numbers operations).**
 
@@ -157,7 +160,8 @@ keeper chooses.
 
 **Second group (for the breaker and the distributor).** Story and chain (entry 1); preset, scheme
 and search (entry 15); rules number (entry 15); reach, rise, fall, ink and landing (distributor
-brief, section 8); provisional layout (entry 16); the settling mark (entry 17).
+brief, section 8); provisional layout (entry 16); the settling need, lap and observation lap
+(entries 17 and 23).
 
 **What else must change.** `docs/WORDS.md`, by the word keeper.
 
@@ -212,24 +216,25 @@ Numbers operations take counts of steps and do not depend on a step's size.
 > - **Settle:** to finish working something out exactly. Before that the window may show a
 >   **quick answer**.
 
-**What outgrows it.** Ruled, 2026-12-19: a document marked as needing neither page numbers nor
-footnotes is laid out once, "settled by definition" (engine brief, section 2a). Ruled the same
-day: "yes, the last layout marked with what keeps moving". So a round can stop and hand out a
-whole, usable layout that is **not** settled. Ruled the same day: "yes, rule it with both
+**What outgrows it.** Ruled, 2026-12-19: a document whose settling need is neither page numbers
+nor footnotes is laid out once, "settled by definition" (engine brief, section 2a). Ruled the
+same day: "yes, the last layout marked with what keeps moving". So the laps can stop and hand out
+a whole, usable layout that is **not** settled. Ruled the same day: "yes, rule it with both
 softenings", which brings a provisional layout while typing. The distributor brief (section 8)
-asks that "settled" mean a finished, stable answer, apart from a usable answer handed out when a
-round stops.
+asks that "settled" mean a finished, stable answer, apart from a usable answer handed out when
+the laps stop.
 
 **Proposed new wording.**
 
-- **Settle:** to finish working something out exactly. A layout is settled when another pass would
-  change nothing; a document marked as needing neither page numbers nor footnotes is settled once
-  it is laid out. Before that the window may show a **quick answer** or a **provisional layout**.
-  A layout handed out when a round stops without settling is **not settled**, and says so.
+- **Settle:** to finish working something out exactly. A layout is settled when another lap would
+  change nothing; a document whose settling need is neither page numbers nor footnotes is settled
+  once it is laid out. Before that the window may show a **quick answer** or a **provisional
+  layout**. A layout handed out when the laps stop without settling is **not settled**, and is
+  flagged so.
 
 **What else must change.** `docs/WORDS.md`.
 
-**When.** Can wait. Needed before the round is built (entry 17).
+**When.** Can wait. Needed before the laps are built (entry 17).
 
 ---
 
@@ -438,7 +443,7 @@ permitted list."
 
 | Part | Holds | Numbers | May use |
 |---|---|---|---|
-| Text breaker | Boxes, glue, break points, tabs, breaking styles, schemes, the searches | Whole | Numbers |
+| Text breaker | Boxes, glue, break points, tabs, line breaking settings, schemes, the searches | Whole | Numbers |
 | Text measurer | Fonts, shaping, hyphenation, making the pieces | Whole at its edge; whatever the outside code uses inside | Numbers, Document, Text seam, Text breaker |
 | Stand-in engine | A measurer that makes boxes of one width | Whole | Numbers, Document, Text seam, Text breaker |
 
@@ -448,7 +453,7 @@ permitted list."
   the text breaker and the outside package." **(the host's list ruled 2026-12-19; the breaker
   proposed)**
 - Placement and the door still never name an engine or the breaker. Document owns its own saved
-  form of a breaking style and never stores a breaker type (review, finding 17).
+  form of the line breaking settings and never stores a breaker type (review, finding 17).
 
 **Three points for his word.**
 
@@ -470,7 +475,7 @@ operations. Not needed for them.
 
 ---
 
-## 12. Section 9, the Studio row: the round's home
+## 12. Section 9, the Studio row: the laps' home
 
 **Where.** Line 449.
 
@@ -478,16 +483,16 @@ operations. Not needed for them.
 
 | Studio | Pages, docket code, selection, command availability and single-line field rules | Whole | Numbers, Document |
 
-**What bears on it.** Proposed, distributor brief decision 25: "there is one round for the
+**What bears on it.** Proposed, distributor brief decision 25: "there is one run of laps for the
 project, and it lives in Studio." Today Studio's `settle` does the job
 (`crates/studio/src/pagination/settle.rs` 180-228; the placement sheet, row 5d).
 
-**Proposed new wording,** if decision 25 is ruled: Studio's "Holds" gains "the round of passes
-that settles shown page numbers and footnotes". Its "May use" does not change.
+**Proposed new wording,** if decision 25 is ruled: Studio's "Holds" gains "the laps that settle
+shown page numbers and footnotes". Its "May use" does not change.
 
 **What else must change.** Nothing in the gate.
 
-**When.** Can wait. Needed before the round is brought to the ruled five passes (entry 17).
+**When.** Can wait. Needed before the laps are brought to the ruled five (entry 17).
 
 ---
 
@@ -519,7 +524,7 @@ consolidate" (decision 15) and "yes, build TeX once before sealing, proved again
 - **8.** The text seam and the stand-in engine. The seam is fixed once the distributor's question
   and answer are settled (entry 14, S10).
 - **11.** The text engine: the breaker, built twice with a checker (W1), with the Exact scheme;
-  then the TeX scheme, built once and proved against real TeX, before rules number 1 is sealed.
+  then the TeX scheme, built once and proved against real TeX, before rules number 1 is frozen.
   The measurer stays in the Windows host until a ruling moves it. Steps 9 and 10 do not wait for
   it. **(two builds and TeX once ruled 2026-12-19; the rest proposed)**
 - A sentence under the list: "Numbers is extended with the badness of a line and sharing by
@@ -588,7 +593,8 @@ S7 and S10 name it. S1 and S2 still need changing, for the reasons below.
   part to change. **(ruled)**" Only the name goes; the ruled sense stays.
 - **S1. The seam's question:** one paragraph of a story, with its formats as Document answers
   them, from a stated start; the inline objects in it, each with its width; a list of line widths
-  in order, then either "the last width repeats" or "no more room"; the breaking style; and any
+  in order, then either "the last width repeats" or "no more room"; the line
+  breaking settings; and any
   line breaks fixed in advance. **(proposed; open 6 for fixed breaks)**
 - **S2. The seam's answer:** lines. For each line: the shapes drawn, each with its position along
   the line in units and the range of the text it stands for; where each inline object sits; how
@@ -626,20 +632,23 @@ guide says otherwise.
 **What outgrows the silence.**
 
 - Ruled, 2026-12-19: "yes, rule the three layers and work TeX on paper now" (decision 63). A
-  preset is numbers an author changes. A scheme is a swappable part that answers a fixed list of
+  line breaking preset is numbers an author changes. A scheme is a swappable part that answers a
+  fixed list of
   questions for the search. The search is fixed. Exact is the first scheme.
 - Ruled the same day: "yes, all eight questions with an exact TeX match" (decision 63).
 - Proposed, engine brief: one rules number for the project, the author's, changed by a record and
   undone like any change (decision 32); every released set of Verity's own rules kept, so an old
   document keeps its lines (decision 20); a document names its scheme (decision 66); a new scheme
-  takes a new rules number (decision 67); a preset belongs to one scheme (decision 65); and "A
+  takes a new rules number (decision 67); a line breaking preset belongs
+  to one scheme (decision 65); and "A
   missing proof never changes an authored fact. Above all, it never changes the rules number"
   (section 8.1).
 
 **Proposed new wording.**
 
-- **S11. Line breaking has three layers.** A preset is a named set of numbers an author can
-  change. A scheme answers a fixed list of eight questions for the search, and so decides how a
+- **S11. Line breaking has three layers.** A line breaking preset is a named set of numbers an
+  author can change. A scheme answers a fixed list of eight questions for the search, and so decides
+  how a
   line is judged. The search is fixed and changes only with a new rules number. Exact is the
   first scheme. **(ruled 2026-12-19)**
   A project carries one rules number, which the author owns. It names everything that can move a
@@ -653,7 +662,7 @@ Record's version handling, decision 37). The save safety watch takes section 8.3
 brief.
 
 **When.** Can wait. Needed before the rules number is added to the save, and before rules number 1
-is sealed.
+is frozen.
 
 ---
 
@@ -694,10 +703,11 @@ proved", and says they "must equal a layout made with nothing kept".
 
 ---
 
-## 17. A new rule: the round of passes and the settling mark
+## 17. A new rule: up to five laps and the settling need
 
-**Where.** No rule in the guide today. The ruled round is in `docs/briefs/BRIEFS_RULING_SHEET.md`
-(2026-12-10, question 4) and on the placement sheet, line 75. Proposed as **P7**, since the
+**Where.** No rule in the guide today. The ruling (2026-12-10, question 4, "a round of five
+passes"; a lap since the owner's ruling of 2026-12-20) is in `docs/briefs/BRIEFS_RULING_SHEET.md`
+and on the placement sheet, line 75. Proposed as **P7**, since the
 placement work brief already proposes a P6 for scheduling (the placement sheet, row 14).
 
 **Today, on the placement sheet.**
@@ -711,38 +721,40 @@ desktop allows eight passes (`desktop/src/book/native/combined/settlement.rs` 15
 
 **What outgrows it.**
 
-- Ruled, 2026-12-19, the mark: "Fine, but mark as tech debt because we should just be running
-  extra passes for these use cases, I don't want to be doing it every time." A document is marked
-  as needing page numbers, needing footnotes, or needing neither. One marked "neither" is laid out
-  once, with no settling check. The limit of five passes stays for a document that needs them.
+- Ruled, 2026-12-19 (then called "the mark"): "Fine, but mark as tech debt because we should
+  just be running extra passes for these use cases, I don't want to be doing it every time." A
+  document's settling need is page numbers, footnotes, or neither. One whose need is "neither" is
+  laid out once, with no settling check. The limit of five laps stays for a document that needs
+  them.
 - Ruled, 2026-12-19: "yes, the last layout marked with what keeps moving" (engine brief decision
-  70; distributor brief decision 25). The author gets the last complete layout, marked not
+  70; distributor brief decision 25). The author gets the last complete layout, flagged not
   settled, naming the reference or footnote that keeps moving and the pages it moves between. So
-  each pass must be a whole usable layout.
-- Still proposed: one round for the project, its home in Studio, and how keep-rule retries count
-  (distributor brief, decisions 15 and 25); who sets the mark, whether it is stored, and what
-  happens when a document marked "neither" gains a page number or a footnote (decision 36).
-  Whether "settled" is judged per story, per docket or per project (engine brief, section 17,
-  point 13).
+  each lap must be a whole usable layout.
+- Still proposed: one run of laps for the project, its home in Studio, and how keep-rule retries
+  count (distributor brief, decisions 15 and 25); who sets the settling need, whether it is
+  stored, and what happens when a document whose need is "neither" gains a page number or a
+  footnote (decision 36). Whether "settled" is judged per story, per docket or per project
+  (engine brief, section 17, point 13).
 
 **Proposed new wording.**
 
-- **P7. A layout is settled by a round of passes only where it needs one.** A document is marked
-  as needing page numbers, needing footnotes, or neither. One marked neither is laid out once, and
-  that layout is settled. **(ruled 2026-12-19; recorded as debt)** For the others a round ends
-  when it has settled, on the fifth pass too; else before it asks a question already asked; else
-  after five passes. **(ruled 2026-12-10)** When it ends without settling, the author gets the last
-  complete layout, marked not settled, naming the reference or footnote that keeps moving and the
-  pages it moves between. It is never refused. **(ruled 2026-12-19)** There is one round for the
-  project, and Studio holds it. **(proposed)**
+- **P7. A layout is settled by observation laps only where it needs them.** A document's settling
+  need is page numbers, footnotes, or neither. One whose need is neither is laid out once, and
+  that layout is settled. **(ruled 2026-12-19; recorded as debt)** For the others, up to five
+  laps end when the layout has settled, on the fifth lap too; else before a question already
+  asked is asked again; else after five laps. **(ruled 2026-12-10, as "a round of five passes")**
+  When they end without settling, the author gets the last complete layout, flagged not settled,
+  naming the reference or footnote that keeps moving and the pages it moves between. It is never
+  refused. **(ruled 2026-12-19)** There is one run of laps for the project, and Studio holds it.
+  **(proposed)**
 
 **What else must change.** The placement sheet: row 5e is settled by the ruling, and its
-"Ruled already" table gains the mark. Row 5d stays against the ruling until the code changes. The
-Studio row of section 9 (entry 12). The word "settle" (entry 5) and the clash over "mark"
-(entry 3). `docs/TECH_DEBT.md` already holds "Settling passes run for every document".
+"Ruled already" table gains the settling need. Row 5d stays against the ruling until the code
+changes. The Studio row of section 9 (entry 12). The word "settle" (entry 5) and the clash over
+"mark" (entry 3). `docs/TECH_DEBT.md` already holds "Observation laps run for every document".
 
-**When.** Can wait. The distributor brief puts the mark first, "before anything is laid out once
-on the strength of the mark" (section 14), which is after the Numbers step.
+**When.** Can wait. The distributor brief puts the settling need first (its decision 36), before
+anything is laid out once on the strength of it, which is after the Numbers step.
 
 ---
 
@@ -846,7 +858,7 @@ I13 (line 661-662) keeps "(open 6)": fixed line breaks rest on the first half, w
 **What outgrows it.** Ruled, 2026-12-19: "yes, build it twice with the checker, but mark them as
 tech debt to revisit and possible consolidate" (engine brief, decision 15). The search and the
 Exact scheme are built twice, once by each model family, and must agree on every case before
-rules number 1 is sealed. A simple checker tries every set of breaks on small paragraphs. Later
+rules number 1 is frozen. A simple checker tries every set of breaks on small paragraphs. Later
 schemes are decided each time. Ruled the same day: "yes, build TeX once before sealing, proved
 against real TeX" (decision 69). The engine brief (section 14, item 7): the ruling "goes beyond"
 W1's three parts, "so the roster is owed an amendment". `docs/TECH_DEBT.md` holds "Two builds of
@@ -864,7 +876,7 @@ says the breaker's two builds are kept until that revisit.
   brief, without seeing each other's work. *(unchanged to the end, then:)* **The breaker's search
   and its Exact scheme are also built twice, once by each model family, with a checker that tries
   every set of breaks on small paragraphs. The two builds must agree on every case before rules
-  number 1 is sealed. Both are kept until the revisit recorded in `docs/TECH_DEBT.md`, which
+  number 1 is frozen. Both are kept until the revisit recorded in `docs/TECH_DEBT.md`, which
   decides whether one is retired. A later scheme is built twice or once as the owner rules for
   it; the TeX scheme is built once and proved against real TeX. (ruled 2026-12-19, as debt to
   revisit)**
@@ -920,6 +932,119 @@ section 10a, step 4).
 
 ---
 
+## 23. Guide section 2, Settle: lap and observation lap, and the words "round" and "pass"
+
+**Added 2026-12-20, on the owner's ruling of the same day** ("LineBreaking, round or rounding may
+want to be Lap or ObservationLap or something. The rest look good", then "yes, rule lap and
+observation lap").
+
+**Where.** `docs/BUILD_GUIDE.md` lines 163-164 (Settle), as the guide stands on 2026-12-20. The
+guide has no entry for "round" in the sense of five passes, and none for "pass"; its one "round"
+that is a noun about this is rule A6 (line 797), where "rounds" is Numbers' rounding. The ruled
+words "round" and "pass" live in the ruling sheets (`docs/briefs/BRIEFS_RULING_SHEET.md`, the
+placement sheet line 75) and, until now, in entries 5, 12 and 17 of this draft.
+
+**Today.**
+
+> - **Settle:** to finish working something out exactly. Before that the window may show a
+>   **quick answer**.
+
+**What outgrows it.** The ruling of 2026-12-10 (question 4) was "a round of five passes". By his
+ruling of 2026-12-20 a round's pass is a **lap**. Entries 5, 12 and 17 now use it.
+
+**Proposed new wording,** after Settle:
+
+- **Lap:** one whole layout of the project. **(ruled 2026-12-20)**
+- **Observation lap:** an extra lap, run only to see whether anything moved, for a document with a
+  settling need. At most five laps are run, ending when the layout has settled, on the fifth lap
+  too; else before a question already asked is asked again. **(ruled 2026-12-20; the limit of
+  five and the order of stopping ruled 2026-12-10)**
+- **Settling need:** whether a document needs page numbers, footnotes or neither. A document whose
+  need is neither is laid out once. **(ruled 2026-12-19, named 2026-12-20)**
+
+"Round" and "pass" are dropped from this meaning. The breaker's own attempts stay **tries**.
+"Rounding" stays Numbers'. Where an old ruling is quoted, the quotation is kept exact.
+
+**What else must change.** Entries 5, 12 and 17 (done in this draft); `docs/WORDS.md` (done).
+
+**When.** Can wait. Needed before the laps are built (entry 17).
+
+---
+
+## 24. Guide section 2, Docket, Linked text, Distributor and Placer: lines as they stand now
+
+**Added 2026-12-20.** Entries 1 and 2 hold the full proposals and give the line numbers the guide
+had on 2026-12-19. The guide has since gained other lines; these are the lines today, quoted
+exactly, for the two rulings the owner confirmed on 2026-12-20 ("The rest look good"): a docket
+holds several stories, and the guide retires "placer".
+
+**Where.** `docs/BUILD_GUIDE.md` lines 94-97 (Docket), 115 (Linked text), 116 (Distributor), 162
+(Placer), 581-583 (S7), 459 (the parts table's text engine row).
+
+**Today.**
+
+> - **Docket:** a run of pages together with the text that flows through them. A project has
+>   one or more peer dockets. Docket 1 starts the project and can be deleted once another exists.
+>   Its number stays spent. Derive the whole-project view from the dockets in project order.
+>   **(ruled 2026-12-11, Document 8)**
+
+> - **Linked text:** the text a docket owns. It flows through that docket's frames in order.
+> - **Distributor:** the part that sends linked text into frames.
+
+> - **Placer:** the last step inside the text engine. It sets every drawn shape in whole units.
+
+> - **S7. Inside the engine there are two steps.** Typst breaks the lines in strict doubles.
+>   The placer then sets every shape in units. The placer is the engine's one named rounding,
+>   and it also adds what Typst cannot express. **(ruled in outline; open 6)**
+
+> | Text engine | Typst, line breaking, the placer | Strict doubles | Numbers, Document, Shape work, Text seam |
+
+**What outgrows it.** The owner, 2026-12-19: "story, keep it as the code has it", and that one
+docket can hold several stories, each with its own text and its own chain of frames. Placing in
+frames is the distributor's; the breaker's setting of each piece along a line is `line_place`.
+
+**Proposed new wording.** As entry 1 for Docket, Story, Chain, Linked text and Distributor, and as
+entry 2 for Placer: **retired**. Its job is the distributor's landing and the breaker's setting of
+a line. In S7 and the parts table, "the placer" goes (entries 2, 11 and 14).
+
+**What else must change.** `docs/WORDS.md` (done for story and docket). The guide's own text is for
+the lead.
+
+**When.** Can wait. Needed before the landing is written per story and before the breaker's crate.
+
+---
+
+## 25. Guide section 2 and the text engine: a rules number is frozen, never "sealed"
+
+**Added 2026-12-20, on the owner's ruling** ("The rest look good", on the word keeper's question 7).
+
+**Where.** `docs/BUILD_GUIDE.md` line 158 (Text engine) and line 562 (the opening of section 11).
+The briefs and plans said "before rules number 1 is sealed"; that is now **frozen**.
+
+**Today.**
+
+> - **Text engine:** the sealed part that turns text and frame shapes into lines.
+
+> object. Text is neither. It is one sealed part, and the easiest part to change. **(ruled)**
+
+**What outgrows it.** "Seal" is Record's: "Snapshot: a sealed record of the whole state at one
+moment" (line 138), and the chained fingerprint of a record. A thing made unchangeable for a rules
+number is **frozen**, so the two cannot be confused. "Sealed block" keeps Record's meaning.
+
+**Proposed new wording.** Line 158: "the **frozen** part that turns text and frame shapes into
+lines" is **not** proposed as it stands, because the text engine is no longer one part (entry 2);
+the word that goes is "sealed" when it means "not to be changed", wherever it is used that way.
+Line 562: "It is one **frozen** part". Rule: **a rules number is frozen when its methods and tables
+are copied and no longer edited (engine brief, section 8); it is never "sealed".**
+**(the word ruled 2026-12-20; the wording proposed)**
+
+**What else must change.** The briefs and plans (done, 2026-12-20); `docs/TECH_DEBT.md` (done);
+`docs/WORDS.md` (done, entries "frozen" and "rules number").
+
+**When.** Can wait. Needed before rules number 1 is frozen.
+
+---
+
 ## Where two rulings, or a ruling and the guide, cannot both stand
 
 1. **S2 and "the distributor lands the lines".** S2 (proposed) has the engine say which frame a
@@ -939,8 +1064,8 @@ section 10a, step 4).
    touch the guide.
 5. **`line_place` and ruling 11 of 2026-12-10.** The ruled sharing leans on `line_place`; the seam
    sheet finds that cause unruled. Entry 7, point 1.
-6. **"Mark."** The ruled settling mark and section 2's rounding mark are one word with two
-   meanings. Entry 3.
+6. **"Mark."** The mark of 2026-12-19, now the settling need, and section 2's rounding mark were
+   one word with two meanings. Entry 3: ruled apart on 2026-12-20.
 
 ## Needed before the first build step (the two Numbers operations, built twice)
 
@@ -958,20 +1083,24 @@ section 10a, step 4).
 - Entry 2: Typst, text engine, breaker, measurer, placer, before the breaker's crate.
 - Entry 3, second group: the other new words, each before the step that uses it.
 - Entry 4: the window count, before the breaker's first work in units.
-- Entry 5: "settle", before the round is built.
+- Entry 5: "settle", before the laps are built.
 - Entry 6: G4 confirmed; nothing to do.
 - Entry 9: N6 confirmed; nothing to do.
 - Entry 10: F1 to F3, before the breaker is built.
 - Entry 11: the parts table and the gate's table, proposed and needing a ruling, before the
   breaker's crate.
-- Entry 12: Studio holds the round, before the round is brought to five.
+- Entry 12: Studio holds the laps, before the laps are brought to five.
 - Entry 13, the rest: steps 8 and 11, before step 11.
 - Entry 14: S1 to S3, S7, S8, S10, before the seam's new question; S2's landing sentence soon.
 - Entry 15: S11, the rules number and the three layers, before the rules number is saved.
 - Entry 16: P3 and kept answers, before the provisional layout is built.
-- Entry 17: P7, the round and the settling mark, before anything is laid out on the mark.
+- Entry 17: P7, the laps and the settling need, before anything is laid out on the settling need.
 - Entry 18: section 19's opening and H3, before the breaker's crate.
 - Entry 19: X11, before the breaker.
 - Entry 20: open rulings 6 and 8.
 - Entry 21: roster W1 and its rows, before the breaker is built.
 - Entry 22: the lock, a question, before the kept-answer code is moved.
+- Entry 23: lap, observation lap and settling need, before the laps are built.
+- Entry 24: docket, linked text, distributor and placer as the guide stands now, before the
+  landing is written per story.
+- Entry 25: "frozen" for "sealed", before rules number 1 is frozen.

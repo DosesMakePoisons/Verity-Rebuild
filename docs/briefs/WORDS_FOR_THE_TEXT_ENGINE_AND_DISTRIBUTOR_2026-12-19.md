@@ -216,34 +216,60 @@ agrees. "Used" gives one line where it is leaned on.
 1. **In the distributor brief, may "band" become "strip" and "opening" become "band", so the
    words match the code?** Recommended: yes. The code's `Band` is what the brief calls an
    opening. About 40 lines of the brief change, in two passes.
+   **Answered 2026-12-20: yes.** The owner: "The rest look good." Done in the briefs and the
+   consolidated plan: every old "band" became **strip**, then every old "opening" became
+   **band**. Document's `Opening` (the side the first page falls on) is untouched.
 2. **May "breaking style" become "breaking settings", leaving "style" for the guide's named
    formats?** Recommended: yes. It is about 90 lines of the text brief and the plans, by search
    and replace, and the guide's own meaning of "style" stays.
+   **Answered 2026-12-20: yes, with a longer name.** The owner: "LineBreaking, round or
+   rounding may want to be Lap or ObservationLap or something. The rest look good." So the
+   words are **line breaking settings**, with **line breaking preset** where the preset is
+   said in full; in code it is `LineBreaking`. Done in the briefs and the plans.
 3. **May the owner's "the mark" (page numbers, footnotes or neither) be called "the declared
    need"?** Recommended: yes. "Mark" already has seven other meanings, one of them Numbers'.
+   **Answered 2026-12-20: yes, under another name.** It is the document's **settling need**,
+   with the three values page numbers, footnotes and neither. Something shown to the author
+   about a paragraph or a layout is a **flag**. Numbers' `Mark` is unchanged.
 4. **May the three tech-debt titles and the briefs say "ruled without having been tried" rather
    than "settled"?** Recommended: yes. "Settled" is the guide's word for a finished answer.
+   **Answered 2026-12-20: yes.** Four titles in `docs/TECH_DEBT.md` now say "ruled", and every
+   citation of them in the briefs and the plan matches.
 5. **May the builder rename the code types that collide with the briefs' words** (Document's
    `Ink`; the seam's `Run`, `Reach`, `Clearance`, `Direction`; shapes' `Run` and `Placement`)?
    Recommended: yes, in one pass when the distributor leaves the seam crate, since the move
    renames types anyway.
+   **Answered 2026-12-20: yes** ("The rest look good"). Not done here: the code is the
+   builder's, and no word list entry may claim a rename that has not been made.
 6. **May the guide retire "placer", and change "docket" and "linked text" to say a docket holds
    several stories?** Recommended: yes. The old words describe the retired design and the
    one-text docket that the ruling of 2026-12-19 replaced.
+   **Answered 2026-12-20: yes.** Owed to the guide: see the amendments draft.
 7. **May "sealed part" and "rules number 1 is sealed" become "frozen"?** Recommended: yes.
    "Seal" is the record's fingerprint, and "sealed block" keeps that meaning.
+   **Answered 2026-12-20: yes.** A rules number is **frozen**. "Sealed block" and "seal" keep
+   Record's meaning. The guide's "sealed part" is owed to the guide.
 8. **Keep "round" (of five passes) and "rounding" (Numbers) as two words that are never used
    for each other?** Recommended: yes. They are the owner's own words, and the rule costs
    nothing to keep.
+   **Answered 2026-12-20: changed.** The owner asked for a different word. A **lap** is one
+   whole layout of the project; **observation laps** are the extra ones, run only to see
+   whether anything moved, for a document with a settling need. "Round" and "pass" are dropped
+   from that meaning; "up to five laps". The breaker's own attempts stay **tries**.
+   **Rounding** stays Numbers'. His 2026-12-10 words "a round of five passes" are kept exact
+   where quoted.
 9. **Keep "rules number" for the saved version of the text-setting rules?** Recommended: yes,
    and always say "rules number", never "rule", so it is not mistaken for a guide rule like N3.
+   **Answered 2026-12-20: yes.** Always in full.
 
 ---
 
 ## 5. Not done
 
-I did not change `docs/WORDS.md`: the owner has not ruled these words. When he rules, the word
-keeper adds each word to WORDS with its used-by list. The word list has no entry yet for any
-word of the two briefs, so the used-by lists will be built then, from the code as it stands.
+When I wrote this I did not change `docs/WORDS.md`, since the owner had not ruled. He has now
+(2026-12-20, answers above), and the ruled words are in WORDS, each with one meaning. Nothing
+is built for the words of the two briefs, so their used-by lines say so. Parts 1 to 3 above are
+kept as written: they are the record of what was proposed, and where an answer differs from a
+proposal the answer in part 4 governs.
 Ten of the 38 clashes (1, 6, 11, 12, 19, 20, 21, 22, 23, 28) name code types. The builder's
 change to them is owed only after the owner rules. No check has run on any line number here.

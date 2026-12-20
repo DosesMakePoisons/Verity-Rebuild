@@ -2,7 +2,8 @@
 
 This list holds every word the code, its comments and its descriptions lean on as if it had a
 fixed meaning, with each meaning and the public items that use the word. First pass: Numbers
-only (build step 1), read 2026-12-10 by the word keeper (roster section 4).
+only (build step 1), read 2026-12-10 by the word keeper (roster section 4). A second part, from
+2026-12-20, records the words the owner ruled for the text engine and the distributor.
 
 **The rule.** A word may have several meanings. No two meanings of one word may conflict. A
 word is defined in guide section 2 before code uses it (H10). This list records; it defines
@@ -737,6 +738,174 @@ Used by: module `length`.
 
 ---
 
+## Words ruled for the text engine and the distributor
+
+Added 2026-12-20 by the word keeper, from the owner's rulings of 2026-12-19 and 2026-12-20
+(`docs/briefs/WORDS_FOR_THE_TEXT_ENGINE_AND_DISTRIBUTOR_2026-12-19.md`, part 4, with his answers).
+Each word has one meaning here. "Ruled" means the owner ruled the word. None of these words is in
+guide section 2 yet: the owed entries are in
+`docs/briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md`, so under H10 the code may not lean
+on them until the guide has them. No crate for the text engine or the distributor exists, so
+"Used by" says what is built, which is little, and names the brief that uses the word. No gate
+check has run on this part.
+
+### band
+1. A free stretch within a strip: the part of a strip where text may stand, left over once
+   pictures and other obstacles are taken out. Ruled 2026-12-20 ("The rest look good"). It is
+   what the briefs called an opening. Not yet in guide s2.
+
+No conflict: the code's `Band` is the same thing. Document's `Opening` (the side a first page
+falls on) is a different word and stays.
+Used by: `Band` in `text-seam`; the distributor brief, in its place steps (sections 5 and 6).
+
+### docket
+1. A run of pages together with the stories that flow through them. A docket may hold several
+   stories. Ruled 2026-12-19 ("A docket may own the text and group it, but it doesn't
+   necessarily only have one"). Guide s2 says "the text that flows through them", which reads as
+   one text; amendments draft entries 1 and 24.
+
+CONFLICT with the guide's present wording until it is amended. No conflict between the ruled
+meaning and the code, which already has several stories.
+Used by: `Document` and the door (their stories belong to a docket); both briefs.
+
+### fall
+1. How far a font's stated depth reaches below the baseline, at the paragraph's size. Taken from
+   the font, never from the letters on a line. Ruled 2026-12-19 (distributor decisions 27 and
+   29, "C"). Not yet in guide s2.
+
+No conflict. Plain "fall short" and "fall back" are avoided in the briefs.
+Used by: nothing built. No font's rise or fall is read anywhere today. Distributor brief.
+
+### flag
+1. Something shown to the author about a paragraph or a layout: "flagged not settled", "flagged as
+   provisional", a lone line by a picture, an idle gap, a line drawn with its indent cut down.
+   Ruled 2026-12-20. Not yet in guide s2.
+
+No conflict. A rounding mark (`Mark`) and a format mark are different words and stay.
+Used by: nothing built. Both briefs.
+
+### frozen
+1. Of a rules number: its methods and tables are copied and no longer edited, so a document made
+   under it can come back as it was. Ruled 2026-12-20 ("before rules number 1 is frozen"). It
+   replaces "sealed" for this. "Seal" and "sealed block" keep Record's meaning (see "seal").
+
+No conflict.
+Used by: nothing built. Both briefs, the consolidated plan, `docs/TECH_DEBT.md`.
+
+### lap
+1. One whole layout of the project. Ruled 2026-12-20, replacing the owner's "pass" of 2026-12-10
+   ("a round of five passes", kept exact where quoted). Up to five laps are run for a document
+   with a settling need. Not yet in guide s2 (amendments draft entry 23).
+
+No conflict. The word "pass" is dropped from this meaning; the breaker's own attempts are tries.
+Used by: nothing built. Today Studio's `Pass` and the window's loop do this job under the old
+word. Both briefs.
+
+### line breaking preset
+1. A named set of numbers an author can change for line breaking, belonging to one scheme. Ruled
+   2026-12-20, where the phrase is said in full; "preset" alone is allowed where it is plain.
+   Not yet in guide s2.
+
+No conflict. A paper-size preset in Studio is a different thing and is not a line breaking one.
+Used by: nothing built. Text engine brief, sections 4a and 5a.
+
+### line breaking settings
+1. The small table of named fields that says how a paragraph is broken into lines: the scheme's
+   name, the limits, the charges and the rest (text engine brief, section 5). Ruled 2026-12-20,
+   replacing "breaking style". In code it will be `LineBreaking`. Not yet in guide s2.
+
+No conflict: "style" keeps the guide's meaning, a named set of formats.
+Used by: nothing built. Document will hold its saved form.
+
+### observation lap
+1. An extra lap, run only to see whether anything moved, for a document with a settling need.
+   Ruled 2026-12-20. Not yet in guide s2 (amendments draft entry 23).
+
+No conflict with "lap": it is one kind of lap.
+Used by: nothing built. Tech debt "Observation laps run for every document".
+
+### reach
+1. A line's rise above its baseline and its fall below it, taken from the font and not from the
+   letters. It is what is tested against pictures. Ruled 2026-12-19. Not yet in guide s2.
+
+CONFLICT in the code, not in the ruling: the seam's `Reach` (`text-seam/src/breaks.rs`) is a
+different thing, the extent of a proposed gap change. The owner answered yes on 2026-12-20 to
+renaming such types; the builder owes it. Plain "when the letters reach it" is avoided.
+Used by: nothing built under this meaning. Distributor brief, section 4.
+
+### rise
+1. How far a font's stated height reaches above the baseline, at the paragraph's size. Taken
+   from the font. Ruled 2026-12-19. Not yet in guide s2.
+
+No conflict. Document's `guide_height` is eight tenths of the size for every font, not a rise.
+Used by: nothing built. Distributor brief.
+
+### rules number
+1. The one number saved in the project that names which version of Verity's text-setting rules
+   laid the document out: the method of judging, the searches, the hyphenation patterns, the
+   measurer's way of making pieces, the distributor's rules and the published limits. It is the
+   author's, changed by a record. Ruled 2026-12-20: always said in full, never "rule" alone, so it
+   is not mistaken for a guide rule such as N3. Not yet in guide s2 (amendments draft entry 15).
+
+No conflict.
+Used by: nothing built. Text engine brief, decisions 18 and 32.
+
+### scheme
+1. A swappable part of line breaking that answers a fixed list of eight questions for the search.
+   The first scheme is Exact. Ruled 2026-12-19 ("yes, rule the three layers and work TeX on paper
+   now"). Not yet in guide s2.
+
+No conflict. A scheme and a line breaking preset are two layers, and the search is the third.
+Used by: nothing built. Text engine brief, section 4a.
+
+### search
+1. The fixed layer of line breaking: it walks the break points, keeps ways of reaching a break
+   apart, counts work against the limits, stops where the room ends and finishes a fallback. It
+   changes only with a new rules number. Ruled 2026-12-19. Not yet in guide s2.
+
+CONFLICT of use, not of ruling: the author's "way of searching" (first fit, whole paragraph) is
+kept as that full phrase, and placement's search for a size that fits is not "the search". Say
+"the search" only for this layer.
+Used by: nothing built. Text engine brief, sections 4a and 6.
+
+### settling need
+1. Whether a document needs page numbers, footnotes or neither to be laid out. A document whose
+   need is neither is laid out once and is settled by definition. Ruled 2026-12-19 (then called
+   "the mark") and named 2026-12-20. Not yet in guide s2 (amendments draft entries 3 and 23).
+
+No conflict: the old name clashed with Numbers' `Mark`, and is dropped.
+Used by: nothing built. Both briefs; tech debt "Observation laps run for every document".
+
+### story
+1. One piece of text with its own chain of linked frames inside a docket. A chain never joins
+   another story's chain. The distributor works one story at a time. Ruled 2026-12-19 ("story,
+   keep it as the code has it"). Not yet in guide s2 (amendments draft entry 1). "Article" is not
+   used.
+
+No conflict.
+Used by: `Story` in `document` (`publication.rs`) and `Story<'a>` in `door` (`story.rs`).
+
+### strip
+1. The strip across a frame that one line sits in: it runs from the line's top by one leading.
+   Ruled 2026-12-20 ("The rest look good"). It is what the briefs called a band. Not yet in
+   guide s2.
+
+No conflict with the code: shapes has a `Strip` too, for the same idea of a slice across a shape.
+The distributor brief's "the strip tested against pictures" in its section on the reach is now
+read as the reach itself (see "reach").
+Used by: `Strip` in `shapes`; the distributor brief, sections 5 and 6.
+
+### try
+1. One run of the search over a paragraph, with its own threshold. The first try is without
+   hyphens; the second allows them. The breaker's own attempts are tries; a whole layout of the
+   project is a lap. Ruled 2026-12-20 (laps versus tries). Not yet in guide s2.
+
+No conflict with "lap". The guide's "trial run" (asking the door what a change would do) is a
+different phrase. A keep-rule retry is the distributor's repeat of a landing and is not a try.
+Used by: nothing built. Text engine brief, sections 4 and 4a.
+
+---
+
 ## Defined in section 2, not used by Numbers
 
 Strict doubles, free doubles, transform, six parameters, matrix, baking, outer box, and every
@@ -744,4 +913,7 @@ word of the other blocks of section 2.
 
 ## Word count
 
-This pass holds 80 words.
+The Numbers pass holds 80 words. The part for the text engine and the distributor holds 18, all
+ruled by the owner on 2026-12-19 or 2026-12-20: band, docket, fall, flag, frozen, lap, line
+breaking preset, line breaking settings, observation lap, reach, rise, rules number, scheme,
+search, settling need, story, strip and try.
