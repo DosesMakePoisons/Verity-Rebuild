@@ -52,6 +52,15 @@ No conflict: one meaning.
 Used by: `Ratio::negate`, `QuarterTurns::turn_lengths` and its three siblings (as "first" and
 "second"); modules `angle`, `quarter_turn`.
 
+### badness
+1. One hundred times the cube of the size of a line's strain, to the nearest hundredth, never
+   more than 10,000. A squeezed line and a stretched one of the same strain have the same
+   badness. Guide s2 (ruled 2026-12-19; "of the size" ruled 2026-12-20); Numbers brief Lin 2.
+
+No conflict: one meaning. It uses "size" (see "size", meaning 1) and the guide's word is kept.
+Used by: nothing built (`line::badness`, the cause `line_badness`, Numbers brief 3.9; the text
+engine brief).
+
 ### bits
 1. A double's raw 64 bits, read as a whole number. Guide s2.
 2. How wide a whole number is, as a count of binary digits: "at most 116 bits", "128 bits".
@@ -92,6 +101,19 @@ CONFLICT: `Cause` is a type of this part, and meaning 2 uses the same word for a
 thing. Meaning 2 should read "reasons to refuse".
 Used by: `Cause`, `Cause::name`, `Rounding`, `Rounded`, `Rounded::cause` (meaning 1); module
 `refusal` (meaning 2).
+
+### ceiling
+1. The most a badness can be, which is 10,000. Guide s2 (ruled 2026-12-20). Numbers brief 3.9
+   (Lin 3, Lin 4: "the ceiling test": a strain at or past it, where the cube of its top is at
+   least 100 times the cube of its bottom, has the ceiling); the text engine brief uses it the
+   same way.
+2. A limit on a count of work or on a cost: "a published ceiling" (text engine brief, in its
+   section on the size of the search, and elsewhere). Not defined.
+
+CONFLICT risk between 1 and 2: both are caps, on a score and on work. Numbers' code uses the
+word only for 1; the others should read "limit", as "limits" does in this list. The builder
+and the lead should change 2.
+Used by: nothing built (Numbers brief 3.9; the text engine brief).
 
 ### change of grid
 1. Going from the unit grid to the child grid, or back. Guide N7 uses the phrase ("a scale and
@@ -269,6 +291,17 @@ Used by: `ExactLoss`, `ExactLoss::top`, `bottom`, `Loss`, `Mark`, `Direction`, `
 `UnroundedLength`, `UnroundedChildSteps` with their `round`, `double::length_from_bits`,
 `double::child_steps_from_bits`; 18 items.
 
+### give
+1. How far a line's spaces may stretch or shrink. Guide s2 (ruled 2026-12-20). A line with no
+   give has no strain (text engine brief, decision 58); Numbers cannot be asked a give of nought.
+2. The plain verb: "what it gives", "gives back" (Numbers brief Lin 2, Lin 7). Not a word of
+   this list. "Letter give": the stretch of letters, in the text engine brief (decision 59).
+
+No conflict: 2 is the plain verb and the guide's noun is a quantity. The two meet in one
+sentence in Lin 2 ("what it gives"). Proposed: the builder's comments say "hands back" for the
+verb in the `line` file.
+Used by: nothing built (the strain's bottom, the text engine brief).
+
 ### grid
 1. Not yet defined: proposed "Grid: the whole steps a point can be placed on. There are two,
    the unit grid and the child grid." Guide s2 defines "child grid" and "unit" ("the grid
@@ -433,16 +466,33 @@ No conflict: different kinds of thing.
 Used by: modules `lib`, `refusal`.
 
 ### place
-1. A position: "a point's exact place on one grid"; origin is "the place"; local distance is "a
-   place measured from its own origin". Guide s2.
-2. One decimal place: "the last place kept", "the place landed on". Guide s2 has only the
-   plural.
+Ruled 2026-12-20 ("yes, rule slot, size and the four words, but tech debt it"): "place" keeps two
+meanings only, and a place where a line may stand is now a "slot" (see "slot").
+1. A decimal's place: a decimal's places are its count of decimal places, 0 to 18. Guide s2
+   (Digits, places) and rule N8. See "places".
+2. Along a line: a position along a line, measured from the line's start. A decimal's places are
+   a different thing (rule N8). Guide s2 (ruled 2026-12-20). Place i of a length shared by
+   weights is the total times the sum of the first i weights over the sum of all of them, to the
+   nearest unit; `line_place` rounds it. Numbers brief 3.9; guide N3 ("Each place is taken once
+   from the running total").
 
-CONFLICT: a position against a decimal place, both in section 2 and both in the doc of
-`ExactLoss` ("one step of the grid or the place landed on"). Proposed: "position" for 1.
-Used by: `UnroundedLength`, `UnroundedChildSteps` (meaning 1); `ExactLoss`,
-`Decimal::multiply_to_places`, `to_places`, `divide`, `QuarterTurns::turn_lengths` (a
-position, meaning 1); 9 items.
+No conflict between the two as ruled: one is a count of figures in a decimal, one a position on
+a line. They are told apart by their setting; tech debt "Three meanings of "place", and words
+ruled into the guide in passing" says to rename one if a reader mistakes them.
+Used against the ruling, for the builder and the lead (each is a third sense, a position on a
+page's grid):
+- guide s2, Local distance: "a place measured from its own origin" (BUILD_GUIDE.md line 62);
+  and Unrounded count: "a point's exact place on one grid" (the line before it). Proposed
+  "position" for both.
+- Origin in guide s2 (the place a level's or an object's own distances are measured from; see
+  "origin") and `ExactLoss`'s doc ("the place landed on"), if it means a position and not a
+  decimal's place.
+- The text engine brief says "a place in the text" and "a place to break"; the briefs now keep
+  "position" for it and the remaining uses are ordinary English.
+Used by: meaning 1: `Decimal::multiply_to_places`, `to_places`, `divide`, and the items of
+"places". Meaning 2: nothing built (`line::share_by_weights`, the cause `line_place`).
+Positions on a grid, against the ruling: `UnroundedLength`, `UnroundedChildSteps`, `ExactLoss`,
+`QuarterTurns::turn_lengths`; 9 items.
 
 ### places
 1. A decimal's count of decimal places, 0 to 18. Guide s2 (Digits, places).
@@ -549,14 +599,33 @@ Used by: module `angle`.
 No conflict: one meaning.
 Used by: `Angle::quarter_turns` ("shape work's"), module `quarter_turn`.
 
+### share
+1. The part of a length that one weight receives when the length is shared out. Guide s2 (ruled
+   2026-12-20). In Numbers 3.9 (Lin 7) it is a place along the line less the place before it; the
+   first share is the first place.
+2. "Equal shares": the equal division ruled 2026-12-10, replaced by sharing by weights (guide N3
+   line 249). Same word, the same thing at equal weights.
+
+No conflict: one meaning. It uses "place" only in its along-a-line sense (see "place").
+Used by: nothing built (`line::share_by_weights`). Numbers brief 3.9.
+
+### shortfall
+1. How much narrower a line's natural width is than the width it must fill. Below nought when
+   the line is too wide. Guide s2 (ruled 2026-12-20).
+
+No conflict: one meaning.
+Used by: nothing built (the strain; the text engine brief).
+
 ### size
-1. How far a number is from zero, ignoring its sign: "past 2^127 - 1 in size". Not yet
-   defined.
+1. A number without its sign. Guide s2 (ruled 2026-12-20): "past 2^127 - 1 in size"; the size
+   of a line's strain in "badness". It stays in the meaning of badness.
 2. How big an object is: "a size or an offset" (`Cause::Scale`). Not defined.
 3. How much slant: "a slant has no finite size" (module `skew`).
-4. The private field `size` of `bits`: the magnitude of a numerator.
+4. The private field `size` of `bits`: the magnitude of a numerator (meaning 1 in a private
+   name).
 
-CONFLICT risk between 1 and 2 in one crate. Propose "absolute value" for 1.
+CONFLICT risk between 1 and 2 in one crate: a number's size and an object's size. They are told
+apart by what they are said of. Propose "scale or distance" or similar for 2 if a reader trips.
 Used by: `Ratio::new`, `Decimal::to_ratio`, `UnroundedLength` with `plus`, `scale`,
 `scale_to_child_steps`, `UnroundedChildSteps` with `plus`, `scale`, `scale_to_length`
 (meaning 1); `Cause::Scale` (2); module `skew` (3); 11 items.
@@ -568,6 +637,16 @@ Used by: `Ratio::new`, `Decimal::to_ratio`, `UnroundedLength` with `plus`, `scal
 No conflict: one meaning.
 Used by: `Skew` and its 3 methods, `Decimal::to_skew`, `double::skew_from_bits`,
 `NANODEGREES_PER_DEGREE`; 7 items.
+
+### slot
+1. Where one line may stand, in a frame: its top, its baseline, its reach and its band. Ruled
+   2026-12-20 ("yes, rule slot, size and the four words, but tech debt it"); the briefs and
+   plans said "place" before, and now say "slot". Not yet in guide s2.
+
+No conflict: one meaning. It is not a "place along a line" (that is a position measured from a
+line's start) and not a decimal's place; neither word is left in this sense.
+Used by: `Slot` in `text-seam` (`flow.rs`); the distributor brief and the text
+engine brief (decisions 8, 26 to 28, 62); the consolidated plan, the breaker layering.
 
 ### step
 1. One step of whatever a whole number counts: a unit, a child step, a nanodegree, or one of a
@@ -582,6 +661,14 @@ Used by: meaning 1: 31 items, among them `Mark`, `ExactLoss`, `Loss`, `Rounded`,
 `Rounded::result`, `ChildSteps`, `UnroundedChildSteps` and their methods, the three
 `CHILD_STEPS_PER_` constants, `Decimal::multiply_to_places`, `to_places`, `divide`. Meaning 3:
 module `lib`.
+
+### strain
+1. A line's shortfall over its give, as an exact ratio. Guide s2 (ruled 2026-12-20). Below
+   nought when the line is too wide; its top may be from -2^37 to 2^37 and its bottom from 1 to
+   2^37 (Numbers brief Lin 1).
+
+No conflict: one meaning. (The word is not used for stress on a material or for a font.)
+Used by: nothing built (`line::badness`, the refusal `strain_range`).
 
 ### top
 1. Not yet defined: proposed "The number above the line of a fraction or a ratio. It carries
@@ -678,6 +765,14 @@ Used by (meaning 2): `Decimal::to_places`, `Mark`, `ExactLoss`, `ExactLoss::top`
 
 No conflict: one meaning in Numbers. (Guide X1 uses "walks" for a test; another kind.)
 Used by: `Cause::WorkingLimit`; module `unrounded`.
+
+### weight
+1. One share's claim when a length is shared out in proportion. Equal shares are the case of
+   equal weights. Guide s2 (ruled 2026-12-19). In Numbers, a signed 64-bit whole number; one
+   below nought is refused (Numbers brief Lin 6, Lin 8).
+
+No conflict: one meaning. (Not a font's weight; no brief uses that sense so far.)
+Used by: nothing built (`line::share_by_weights`, the refusals `no_weight`, `weight_range`).
 
 ### whole number
 1. Not yet defined: proposed "Whole number: a number with no fraction part. It may be below
@@ -913,7 +1008,9 @@ word of the other blocks of section 2.
 
 ## Word count
 
-The Numbers pass holds 80 words. The part for the text engine and the distributor holds 18, all
-ruled by the owner on 2026-12-19 or 2026-12-20: band, docket, fall, flag, frozen, lap, line
+The Numbers pass holds 88 words (80, and from 2026-12-20: badness, ceiling, give, share,
+shortfall, strain, weight, and slot; "line" is an ordinary word with no entry; "place" is
+brought down to two meanings and "size" is defined by the guide). The part for the text engine
+and the distributor holds 18, all ruled by the owner on 2026-12-19 or 2026-12-20: band, docket, fall, flag, frozen, lap, line
 breaking preset, line breaking settings, observation lap, reach, rise, rules number, scheme,
 search, settling need, story, strip and try.

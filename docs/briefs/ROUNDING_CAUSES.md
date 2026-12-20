@@ -11,9 +11,10 @@ rounding in Verity carries one cause: a short fixed name for the reason the call
 N3). This file gathers what the briefs say each cause means and which one a rounding carries where
 two could both describe it. It adds no rule. Where the briefs' words differ, it says so and does
 not choose. No cause goes into Numbers before the part that first uses it is built, with one
-exception: `line_badness` and `line_place` go in with the two line operations, which the guide's
-build order (section 10, step 11, ruled 2026-12-20) extends Numbers with before the breaker is
-begun. Each of those two operations fixes its cause, so a caller never names it.
+exception: `line_badness` goes in with the two line operations, which the guide's build order
+(section 10, step 11, ruled 2026-12-20) extends Numbers with before the breaker is begun.
+`line_place` is already in Numbers. Each of those two operations fixes its cause, so a caller
+never names it.
 
 Short names: "Numbers" is `NUMBERS_BRIEF.md`, ruled; "Document", "shape work", "seam" and
 "placement" are those briefs as they stood on 2026-12-10 (drafts 4, 3, 2 and 2).
@@ -30,7 +31,7 @@ Short names: "Numbers" is `NUMBERS_BRIEF.md`, ruled; "Document", "shape work", "
 | `shown` | A rounding made only to show a value; the result is never stored | Document | 2 | Document decision 41, Val 13 | Proposed |
 | `outer_box` | One edge of the upright box round a thing, moved outward to a whole number | Shape work | 7 | Shape work decision 14(b), Cau 2, Cau 5 | Proposed |
 | `bake` | A number that a baking of shape work hands back to be stored | Shape work | 7 | Shape work decision 14(b), Cau 3, Cau 6 | Proposed |
-| `line_place` | A position along a line, rounded to the nearest, once from the running total: where a text engine sets a letter, a caret stop or the start of a centred line, and each place when Numbers shares a length by weights | Numbers (sharing by weights, before the breaker); then the text seam | Now (the first build step); the seam, 8 | Guide N3; Numbers Lin 7; seam decisions 10 and 23, Cau 1, Cau 2 | **Yes, 2026-12-19**; see below |
+| `line_place` | A position along a line, rounded to the nearest, once from the running total: where a text engine sets a letter, a caret stop or the start of a centred line, and each place when Numbers shares a length by weights | Already in Numbers, and in use by the text seam, the stand-in and the window (plan `NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`, 7.3); Numbers' sharing by weights is the new use | In use now; its ruling and wider meaning are of 2026-12-19 | Guide N3; Numbers Lin 7; seam decisions 10 and 23, Cau 1, Cau 2 | **Yes, 2026-12-19**; see below |
 | `line_badness` | The badness of a line: one hundred times the cube of the size of its strain, rounded once to the nearest hundredth, never more than 10,000 | The breaker, in the text engine; Numbers holds it first | 11 (Numbers is extended before it) | Guide N3; Numbers Lin 2, Lin 3 | **Yes, 2026-12-19** (the cause); the operation 2026-12-20 |
 | `room_size` | A size or a box edge brought from child steps to units, to ask the engine about text | Placement | 9 | Placement decision 17(b), Cau 1, Cau 3 | Proposed |
 | `grid_move` | A stored number restated in units when its object leaves the child grid | Placement | 9 | Placement decision 17(b), Cau 1, Cau 3 | Proposed |
@@ -99,9 +100,11 @@ are counted.
   guide N3; Numbers Lin 7). The seam's own meaning, a letter, a caret stop or the start of a
   centred line, is one use of it. The text seam's ruling sheet (`TEXT_SEAM_RULING_SHEET.md`,
   rows 11 and 12) had recorded `line_place` as waiting, to be ruled with that brief and built
-  with step 8, with nothing added to Numbers before. That is overtaken for the name and for
-  Numbers: both are ruled and are built with the first build step. The seam brief's pair rules
-  above stay as that brief states them.
+  with step 8, with nothing added to Numbers before. That is overtaken: `line_place` was already
+  in Numbers and in use by the text seam, the stand-in and the window (plan
+  `NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`, 7.3). What is new is its ruling and its widened
+  meaning, and sharing by weights as a use. The seam brief's pair rules above stay as that
+  brief states them.
 - **`line_badness` is new on this list (2026-12-20).** Its name is the text engine brief's
   decision 52, and guide N3 rules the cause. It is for no other rounding.
 - **No pair has two different winners, and no pair of the 66 is without an answer.**

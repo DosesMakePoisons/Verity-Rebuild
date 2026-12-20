@@ -46,8 +46,8 @@ worked example is named with the document it is in. "The seam sheet" is
 opinion. "The checkers" are the three finding checkers who tested it; their verdicts reached this
 writer in the lead's order of 2026-12-19 and are followed where they differ from the review.
 Decision numbers here are this brief's own; a merged decision is always marked so. This brief
-says **position** for a place in the text, and **place** for one slot where a line may stand, as
-the distributor brief does.
+says **position** for a place in the text, and **slot** for where a line may stand, as the
+distributor brief does (ruled 2026-12-20).
 
 Where this brief says what the code does today, the source is named beside it; most such facts
 in draft 7 come from the review, which read the code. This writer read no code and ran nothing.
@@ -294,7 +294,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 35 | How is spare room shared between spaces and letters? | **Ruled for spaces, the owner, 2026-12-19 ("A"):** among the spaces in proportion to each one's give, replacing the equal shares ruled 2026-12-10 (text seam questions 11 and 12). Numbers gains "share a length by weights". How letters join in is open: proposed, the smooth case of the rule the author of TeX suggested, applied to the steps where letters change only in steps (section 4). *Changed in draft 7* | Letters first and nearly free, as the thesis built it and called a guess; or spaces first, as the host does | Justified text |
 | 36 | What do the limits on searching count? | **Ruled, the owner, 2026-12-19: "yes, rule the three limits, but tech debt it".** Tech debt: "The search's limits are guesses" in `docs/TECH_DEBT.md`. Three published limits, kept apart: pieces in a paragraph, candidates kept, and work done. Work counts every line judged, every trial rejected, every extra try, every comparison of candidates and every scan a tab needs. Never time. Provisional starting numbers: work 2,000,000; pieces 100,000; ways kept 50,000; to be measured before rules number 1 is frozen (section 6). *Changed in draft 7* | One limit on break points, as today | Which paragraphs fall back. Today's limit of 300 counts every space, so a paragraph of about 300 words meets it |
 | 7 | What may give, beside spaces? | Hyphens, and a little give in the letters, as a bounded adjustment of its own, never as glue (decision 55). Its limit is hard. Two parts in a hundred either way is a starting value only; it is not shown to be safe for every face and size. How that give is drawn moves no break. *Changed in draft 7* | Spaces only | Narrow and odd-shaped lines. The thesis found it helps little in the narrowest columns |
-| 8 | May the breaker leave a place empty? | Yes, at a cost, when setting it would be worse than the gap. Skipping is a choice of its own in the search (section 6). Only where the next place is wider; never in the repeating tail, never after the paragraph ends. Deferred until slivers are seen on a page. *Changed in draft 7* | No: every place offered is filled | Slivers beside a picture or in an odd-shaped frame |
+| 8 | May the breaker leave a slot empty? | Yes, at a cost, when setting it would be worse than the gap. Skipping is a choice of its own in the search (section 6). Only where the next slot is wider; never in the repeating tail, never after the paragraph ends. Deferred until slivers are seen on a page. *Changed in draft 7* | No: every slot offered is filled | Slivers beside a picture or in an odd-shaped frame |
 | 9 | When the search gives up | **Ruled, the owner, 2026-12-19: "yes, first fit with the six states, but tech debt it".** Tech debt: "A failed search starts again where it might have kept its work" in `docs/TECH_DEBT.md`. It says so with a fixed name and sets the lines by a fully stated fallback (decision 58). The limits are decision 36's. *Changed in draft 7* | It gives up silently, as today | Whether an author can tell that a paragraph was not set as asked |
 | 10 | Which scripts first? | Latin, left to right, as the trial has it. Anything else is refused with a fixed name | Wait until more are built | What can be set on day one |
 | 25 | In what order is a line's give spent? | By a numbered list in the line breaking settings that says which kinds of give may be used, and each one's limit, hard or soft (decision 59). Within what is allowed, the room is shared as decision 35 says. *Changed in draft 7* | One sum of all the give, with no order | Whether a rule for fitting a line can be read and checked |
@@ -305,7 +305,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 44 | May the author ask for a line more or a line fewer? | **Ruled, the owner, 2026-12-19: "yes, rule both strengths".** Yes, saved with the paragraph, at one of two strengths, "if possible" or "must" (section 4). It is one more try. *Changed in draft 7* | No | A lone last line; a column that must end level; a heading that must fit |
 | 45 | Are hyphens tried at once, or only when a first try without them fails? | Only when a first try fails, and the first try's tolerance is a setting of quality. The answer is then the best of the try that succeeded, not of every try. *Changed in draft 7* | Always at once | How often a paragraph is hyphenated |
 | 28 | How is the last line of a paragraph judged? | **Ruled, the owner, 2026-12-19: "A".** Free to be short at no cost; scored as usual if it must be squeezed; and scored like any other line only where the author's alignment justifies the last line too. The last line that fits of a partly placed paragraph gets no free treatment. *Changed in draft 7* | Like any other line | Every paragraph's last line. TeX gets this from space that stretches without limit, which Verity will not have |
-| 29 | When two sets of breaks cost the same, which wins? | **Ruled for the Exact scheme, the owner, 2026-12-19: "yes, rule the tie order".** Lower total cost; then fewer lines; then, at the first break where the two differ, the one that breaks later in the text; then the earlier place when a place may be left empty; then the kind of break: space, typed hyphen, added hyphen, last resort (section 4). Used also when the search drops one of two equal candidates. *Changed in draft 7* | Whichever the search meets first; or draft 6's "fewer lines, then the longer first differing line", which can be read three ways | Whether two machines can ever differ |
+| 29 | When two sets of breaks cost the same, which wins? | **Ruled for the Exact scheme, the owner, 2026-12-19: "yes, rule the tie order".** Lower total cost; then fewer lines; then, at the first break where the two differ, the one that breaks later in the text; then the earlier slot when a slot may be left empty; then the kind of break: space, typed hyphen, added hyphen, last resort (section 4). Used also when the search drops one of two equal candidates. *Changed in draft 7* | Whichever the search meets first; or draft 6's "fewer lines, then the longer first differing line", which can be read three ways | Whether two machines can ever differ |
 | 30 | Is there always an answer? | **Ruled, the owner, 2026-12-19: "yes, first fit with the six states, but tech debt it".** Tech debt: "A failed search starts again where it might have kept its work" in `docs/TECH_DEBT.md`. Yes. A fallback always finishes (decision 58). An overrun, a line that one letter or one joined group is too wide for after last-resort breaks are tried, is set, placed and reported. Ink outside a line's reach is not an overrun; the distributor reports it as ink beyond the reach. A line that is only looser than the settings like is reported as loose, never as an overrun. *Changed in draft 7* | The paragraph is refused | Whether a paragraph can fail to set |
 | 11 | Does the answer carry what is needed to draw, and what the distributor needs? | Proposed: yes. Each line's glyphs and where they stand, shaped once; and each line's actual ink above and below its baseline. Before breaking, the measurer also gives the font's rise and fall, so the distributor can set a line's reach (section 2a). Needed before any proof of the result is written, since the recommended proof is made from them (section 8). *Changed in draft 7* | No: each part that draws shapes the text again | Whether the page, a selection and an export can disagree |
 
@@ -370,7 +370,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 59 | Which limits are hard? | **Ruled, the owner, 2026-12-19: "yes, rule both, but tech debt it".** Tech debt: "Letters give nothing, and the firm limits are untried" in `docs/TECH_DEBT.md`. As the table in section 4: a space's shrink, the letters' limit, hyphens in a row, the loosest strain when set, and the published limits are hard; a space's greatest width is soft | All soft | Whether a stated limit can be passed |
 | 60 | What gives between letters in the first build? | **Ruled, the owner, 2026-12-19: "yes, rule both, but tech debt it".** Tech debt: "Letters give nothing, and the firm limits are untried" in `docs/TECH_DEBT.md`. Nothing, until the letters' own adjustment is built. The loss is one of the differences listed before the host is switched | Build the letters' adjustment first | Narrow justified lines at Milestone 1 |
 | 61 | When the room ends | **Ruled, the owner, 2026-12-19: "A, but mark as tech debt to revisit on headlines".** A paragraph that can only be partly placed is broken as a whole, and the lines that fit are placed, so adding a frame never moves lines already there. This can set fewer words than would fit. The promise is the best within the question asked, never as much as fits (section 6). In `docs/TECH_DEBT.md`: "Running out of frames is ruled without having been tried on headlines" | Set as much as the room allows | The last frame of a held docket |
-| 62 | Does every charge have an upper limit? | Yes: the break point's own charge, a charge for the last-resort break, and a limit on places skipped before one line. Then one line costs at most 134,000,000 (section 4) | As `TEXT_ENGINE_PLAN_2026-12-19.md` has it, with some charges unbounded | Whether the total can be proved to fit |
+| 62 | Does every charge have an upper limit? | Yes: the break point's own charge, a charge for the last-resort break, and a limit on slots skipped before one line. Then one line costs at most 134,000,000 (section 4) | As `TEXT_ENGINE_PLAN_2026-12-19.md` has it, with some charges unbounded | Whether the total can be proved to fit |
 | 63 | How is line breaking divided? | **Ruled, the owner, 2026-12-19: "yes, rule the three layers and work TeX on paper now"; and the same day, "yes, all eight questions with an exact TeX match".** The search is built with all eight questions. Three layers: preset, scheme and search (section 4a). Exact is the first scheme and the only one built for Milestone 1. The eight questions of `docs/plans/SCORING_SCHEMES_ON_PAPER_2026-12-19.md`, which replaced the first six | One fixed way of judging | Whether another typesetter's way of judging can be added without touching the search |
 | 64 | Do the line breaking settings name their scheme? | Proposed: yes, a field naming it (section 5, field 0) | The scheme is fixed for the program | The saved line breaking settings |
 | 65 | May a preset be used with any scheme? | Proposed: no. Every preset belongs to one scheme, since its charges mean different things under each | Charges shared across schemes | The settings page; shared presets |
@@ -553,7 +553,7 @@ ruling are proposed.
 **Judging the paragraph.** A line's cost rises steeply with its strain, so one very loose line
 costs more than three slightly loose ones. To the lines' costs are added a charge for a hyphen,
 for hyphens on lines that follow each other, for a tight line beside a loose one, and for a
-place left empty (decision 8). The best set of breaks has the lowest total. "Best" always means
+slot left empty (decision 8). The best set of breaks has the lowest total. "Best" always means
 best within the question asked: the search that succeeded, its allowed breaks, the widths it was
 given, and its rules. It never means best of every possible setting (section 6).
 
@@ -576,7 +576,7 @@ after it or what it costs. Those differences are:
 
 - the break itself: its position in the text and, where two choices at one position add or
   carry different material, which choice;
-- the next place in the list of widths, which is the line number while the widths still differ;
+- the next slot in the list of widths, which is the line number while the widths still differ;
 - the class of the last line set; before line one there is none (decision 57);
 - how many lines in a row have ended in a hyphen. Where there is no limit on that (a limit of
   nought), the search must still know whether the last line ended in a hyphen, while there is a
@@ -605,7 +605,7 @@ more than today. While a line more or fewer is asked for, counts stay apart thro
 **The size of the search.** The paper says the number of candidates can "substantially exceed"
 the words in a line, that the tolerance should then be set low, and that set too low nothing fits
 the shape at all. Its text set in a circle needed a tolerance of two. The review gives a bound,
-which the checkers confirmed as a ceiling for a search with no early stop and no empty places.
+which the checkers confirmed as a ceiling for a search with no early stop and no empty slots.
 With `n` break points and `P` stages in the list of widths (a stage is a width that differs from
 the next; the repeating tail is one stage), the lines judged are at most `n` plus the sum, over
 each break point `i` before the last, of the smaller of `i` and `P`, times the break points after
@@ -695,14 +695,14 @@ most about 100 million. Its own limits (its section 3.1) allow more. With badnes
 a line charge at most 1,000, the square is at most 121,000,000. The break's own charge, the charge
 for hyphens on following lines and the neighbour charge add at most 1,000,000 each. A lone last word
 adds at most 10,000,000. So one line costs at most **134,000,000**, which is 1.34 million million
-ten-thousandths, and each place left empty before it at most 10,000,000 more. That holds only if
+ten-thousandths, and each slot left empty before it at most 10,000,000 more. That holds only if
 every charge has an upper limit, and `TEXT_ENGINE_PLAN_2026-12-19.md` leaves three gaps: a break
 point's own charge has no upper limit; the last-resort break has no charge field at all; and several
-empty places may be skipped before one line. Draft 7 closes all three: the break's own charge is
+empty slots may be skipped before one line. Draft 7 closes all three: the break's own charge is
 capped like the hyphen charge, the last-resort break gets a charge field with the same cap, and the
-settings limit how many places may be skipped before one line.
+settings limit how many slots may be skipped before one line.
 A paragraph's total is then bounded by
-its count of lines and of skipped places, each under a published limit; ten thousand lines fit in 64
+its count of lines and of skipped slots, each under a published limit; ten thousand lines fit in 64
 bits. The total is added with checked 128-bit adding. An overflow is never turned into a ceiling,
 since that would invent ties. The total is kept apart from Numbers' published 18-digit decimal
 limit.
@@ -765,7 +765,7 @@ the tie order". When two sets of breaks, or two candidates, are compared:
 1. the lower total cost wins;
 2. then the one with fewer lines;
 3. then, at the first break where they differ, the one that breaks later in the text;
-4. then the earlier place, when a place may be left empty;
+4. then the earlier slot, when a slot may be left empty;
 5. then the kind of break, in this order: a space, a typed hyphen, an added hyphen, a last-resort
    break.
 
@@ -1053,9 +1053,9 @@ section 3, item j). A field marked "waits" is deferred and is not shown as usabl
 | 23 | Which band beside a picture | The distributor's rule (decision 50) | The widest; a tie to the line's start | Both | | 1 |
 | 24 | Least width of a band | Leadings | One leading | Both | | 1 |
 | 25 | How far a blocked line moves | One leading or one unit | One leading | Both | | 1 |
-| 26 | Empty place charge | Whole, 0 to 10,000,000 (p) | 10,000 | WP | | Waits |
-| 27 | When a place may be left empty | Only where the next place is wider (d) | | WP | Hard | Waits |
-| 28 | Most places left empty before one line | Whole, to be set (d, decision 62) | | WP | Hard | Waits |
+| 26 | Empty slot charge | Whole, 0 to 10,000,000 (p) | 10,000 | WP | | Waits |
+| 27 | When a slot may be left empty | Only where the next slot is wider (d) | | WP | Hard | Waits |
+| 28 | Most slots left empty before one line | Whole, to be set (d, decision 62) | | WP | Hard | Waits |
 | 29 | Order of give | A numbered list of kinds of give, each with its limit | | Both | Each step's own | Waits |
 | 30 | A line more or fewer | Minus one, nought or one | Nought | WP | | Waits |
 
@@ -1106,7 +1106,7 @@ that is not usable yet as not usable, never as a field that silently does nothin
 30); spaces (2, 3); letters (5, 6, 7); hyphens (17 to 21), with the language shown from the base
 style and the project; hanging (14, 15); the last line (11, 12); ragged text (8); evenness (9,
 10); breaks inside a word (13); beside a picture (23, 24); when a line is blocked (25); and
-places left empty (26 to 28). When text does not fit is not in the preset: hold and grow stay on
+slots left empty (26 to 28). When text does not fit is not in the preset: hold and grow stay on
 the docket, and spill and filling a column wait (decision 50).
 
 The first group gives the starting way of searching. A paragraph may choose another, as
@@ -1285,7 +1285,7 @@ The distributor brief's decision 13 also settles the rest, and this brief follow
 line that fits is an ordinary line, not a free last line, unless the paragraph truly ends there;
 an empty list of widths with "no more room" sets no line, and with "the last width repeats" is
 refused, since nothing repeats; the answer says where the text stopped, so the next frame can go
-on after the last real place; and the repeating width never carries the first-line indent.
+on after the last real slot; and the repeating width never carries the first-line indent.
 
 **Keep rules and set gaps are the distributor's.** A keep-rule retry and a restart at a set gap
 happen between whole paragraph questions, inside the distributor's lap. The engine sees each as
@@ -1294,14 +1294,14 @@ above it and the rest is broken afresh, as the distributor brief ruled on 2026-1
 30), so the lines after it are the best within the question asked
 from there, not the best for the whole paragraph.
 
-**A place left empty** (decision 8). The review found that this does not of itself break the
-search, if skipping is a choice of its own: it moves to the next place, uses no text, adds its
+**A slot left empty** (decision 8). The review found that this does not of itself break the
+search, if skipping is a choice of its own: it moves to the next slot, uses no text, adds its
 charge, and keeps the class and hyphen count of the last line set. A search that kept only the
 cheapest candidate at each position in the text would otherwise drop the paid one, since no text
-moved. A case: widths 4 and 10, and one word 8 wide that cannot be broken. The first place cannot
+moved. A case: widths 4 and 10, and one word 8 wide that cannot be broken. The first slot cannot
 hold it; paying to skip it gives an answer. Skipping is allowed only where the settings say: only
-where the next place is wider, never again and again in the repeating tail, and never after the
-paragraph ends. The skipped places are named in the answer, and count as work. Example F of
+where the next slot is wider, never again and again in the repeating tail, and never after the
+paragraph ends. The skipped slots are named in the answer, and count as work. Example F of
 `TEXT_ENGINE_PLAN_2026-12-19.md` does not prove its conclusion: without the rest of the paragraph
 and its later widths, the cheapest whole answer is not known. This stays deferred (merged
 decision 50 in `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`).
@@ -1325,7 +1325,7 @@ each is used again only when every one of its own inputs is the same.
      widths it adds if taken, carries on, or adds if not taken;
    - the tab stops and where they are measured from;
    - the list of widths, in order; what follows it, "the last repeats" or "no more room"; and
-     where the real places end;
+     where the real slots end;
    - how the question starts: the position in the text it starts from, whether its first line is
      the paragraph's first line, what indent was taken off, and any class or hyphen count carried
      in;
@@ -1795,7 +1795,7 @@ saved proof must do; what happens on opening.
 - **Whether the Record alpha branches named for the two model families** are two complete, current
   builds. `TEXT_ENGINE_PLAN_2026-12-19.md` said no second Record build exists; the review says that
   needs qualifying.
-- **Whether leaving a place empty keeps the search sound** in every case. The review argues it
+- **Whether leaving a slot empty keeps the search sound** in every case. The review argues it
   does if skipping is a choice of its own; nobody has built it.
 - **Whether widened letters can be drawn** by every font and every exporter Verity will have.
 
@@ -1809,11 +1809,11 @@ saved proof must do; what happens on opening.
 4. The word keeper, on the words this draft adds or leans on: candidate, resolved paragraph
    question, hard limit, soft limit, unverified, stage, last-resort break, fallback, overrun, and
    the clashes the review lists (box, measure, placer, stretch, mark, step, note, style). Two words
-   are used differently in the two briefs: **stretch** is glue's give here and a run of places in
+   are used differently in the two briefs: **stretch** is glue's give here and a run of slots in
    the distributor brief; **piece** is a box, glue, break point or tab here, and a working piece of
    a long docket there. **Story** is one text with its own chain of frames inside a docket, as the
    code has it (ruled 2026-12-19); its meaning goes in the word list. This brief keeps "position"
-   for a place in the text and "place" for a line's slot, as the distributor brief does.
+   for a place in the text and "slot" for where a line may stand, as the distributor brief does.
 5. The lead writes each ruling into the guide: the parts table, S3, S7, S10, F3, the
    definition of the text engine, section 10, the host's allowed list, and open rulings 6 and 8.
 6. A ruling on the outside code for shaping (H14).
@@ -1857,7 +1857,7 @@ is rewritten as requirements. Section 16 is corrected, and section 17 lists what
 - **Softened.** Spacing between letters is one way of drawing the letters' give, not a thing
   apart. The promise for narrow lines.
 - **Decisions added.** 41 to 45. Decision 26 is now a setting of three.
-- **Said plainly.** Setting part of a paragraph, and leaving a place empty, are not in the
+- **Said plainly.** Setting part of a paragraph, and leaving a slot empty, are not in the
   paper.
 - **Added on the owner's word.** Section 5a and decisions 46 to 50: presets and a settings
   page.
@@ -1985,7 +1985,7 @@ provisional numbers are still to be measured before rules number 1 is frozen.
 7. **How old rules are kept and repaired** (decision 20): the versioned description and the
    controlled repair of an old copy.
 8. **The new limits of decision 62:** the cap on a break's own charge, the last-resort charge, and
-   how many places may be skipped before one line. Each has a provisional start, from
+   how many slots may be skipped before one line. Each has a provisional start, from
    `TEXT_ENGINE_PLAN_2026-12-19.md`, section 3.1, where it has one; none is ruled.
 9. **Is settled judged per project or per docket for the purpose of a proof** (decision 34)? The
    distributor brief has one run of laps for the project. Since a docket can hold several stories

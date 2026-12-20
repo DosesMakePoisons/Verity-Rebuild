@@ -60,7 +60,7 @@ built. Three checkers then tried to prove it wrong. These are the changes, in pl
   Section 5; decisions 16 and 18.
 - **The grade.** It now keeps the plain geometry apart from the author's rules for using it, and
   keeps the edges of blocked regions. No lone line is decided on landed text, not by dropping a
-  place. Section 6; decisions 6 and 23.
+  slot. Section 6; decisions 6 and 23.
 - **The estimate.** Both figures are estimates, not bounds. They never remove text or a page.
   Section 7; decision 7.
 - **Reporting first.** The answer must say how its breaks were chosen, and an overrun must be
@@ -396,7 +396,7 @@ frame before it.
 set the counting aside until page references or footnotes are built. It blocks nothing in
 Milestones 1 to 3, which lay everything out once (decision 36). Recommended: the distributor
 owns the keep rules. A keep-rule retry is not a lap. It is part of making one lap's whole
-answer. A retry only takes places away at a frame's foot and never gives one back, so retries
+answer. A retry only takes slots away at a frame's foot and never gives one back, so retries
 cannot ask the same question twice. They are capped by a published count for each lap. At the
 cap, the lap's answer is its last whole landing, with a finding. Only whole laps count toward
 the five. Other choice: each retry counts as a lap; a document with many keep rules then uses up
@@ -448,8 +448,8 @@ Touches: headings and large letters; columns that line up.
 for user confirmation". A single line of a longer paragraph stranded above or below a full-width
 picture is allowed, and the program never moves it. It is judged on the landed text and flagged
 for the author, who confirms it, which clears the flag, or fixes it by hand. A one-line paragraph,
-and a line beside a picture, are never flagged. The grade keeps every place: no stretch of one
-place is dropped. Draft 4's dropping would have taken away the line at baseline 20 in the
+and a line beside a picture, are never flagged. The grade keeps every slot: no slot is dropped
+from a stretch. Draft 4's dropping would have taken away the line at baseline 20 in the
 distributor plan's example D (its section 1.4). Touches: how text looks around a picture; one
 flag the author can clear.
 
@@ -577,7 +577,7 @@ round a picture is not ruled, and waits for pages that can be edited. Draft 5's 
 that it reserves whole leadings at the top of the frame, is withdrawn as the answer and kept only
 as one of the choices to try. It is one of the grade's inputs either way. Tech debt: "A frame's
 title is ruled only as far as its tie to the frame" (`docs/TECH_DEBT.md`). Touches: the grade;
-the first place of a frame.
+the first slot of a frame.
 
 **36. Which documents are settled at all: the settling need.** *New in draft 5.* Ruled
 2026-12-19 (section 1; then called "the mark"): a document's settling need is page numbers,
@@ -625,7 +625,7 @@ in section 7e.
    the lines that paragraph will stand on.
 4. **The engine chooses the breaks and the spacing** across all of those widths, and hands back
    the lines.
-5. **The distributor lands the lines** in their places and checks the result.
+5. **The distributor lands the lines** in their slots and checks the result.
 
 The seam is steps 3 and 4: one question and one answer. It holds no frames and lands nothing.
 
@@ -682,7 +682,7 @@ to guess later widths. That guess goes.
 The leading is the distance from one baseline to the next. In this brief it is also called the
 pitch. Decision 2 asks whether it is the only thing that sets where a line stands.
 
-- **By the leading alone:** the first line of a paragraph stands at a known place. Every later
+- **By the leading alone:** the first line of a paragraph stands in a known slot. Every later
   line stands one leading below the line before it. A tall letter, a large word or a raised
   figure does not move the line or its neighbours. Lines that are set too close overlap, and
   that is the author's setting to change.
@@ -691,7 +691,7 @@ pitch. Decision 2 asks whether it is the only thing that sets where a line stand
 
 The first is how a page is designed: a body text on a regular grid, facing columns that line up
 across the page, and a result that does not change when a font draws one letter a little taller.
-It is also what makes this brief work. If the leading alone sets a line's place, the place of
+It is also what makes this brief work. If the leading alone sets a line's slot, the slot of
 line `k` is known before any text is set, so its width is known too.
 
 **What it costs.** An author who wants a large letter inside a paragraph must add the room by a
@@ -787,7 +787,7 @@ things in it. Everything is in whole units, measured from the frame's own top le
 2. **The reach.** The line's reach runs from its baseline less its rise up to, but not
    including, its baseline plus its fall. It never starts below the strip's top (decision 27).
 3. **The free space.** Take the inside of the frame. Take away every obstacle, grown as
-   decision 19 says. A place is free only if it is free at every height of the reach. As ruled
+   decision 19 says. A slot is free only if it is free at every height of the reach. As ruled
    (decision 29), the reach is the font's stated rise and fall, never the actual letters, and it
    must stay clear of the picture and its clearance.
 4. **The bands.** What is free is a list of bands, left to right, sorted, apart from each
@@ -831,7 +831,7 @@ slanted edge, the curve, the half stroke, and the height of a line. A fifth is n
 fall brought into units. Each needs a cause ruled with the part that first uses it.
 
 Shape work does the cutting of a shape by a strip. The distributor owns the rule, as one function
-that takes a line's place and reach and gives the chosen band. Nothing else decides a width.
+that takes a line's slot and reach and gives the chosen band. Nothing else decides a width.
 
 **What exists today.** Shape work can already cut the inside of a shape by a strip, and only
 tests call it that way. It grows an obstacle by a square, with half the stroke rounded up and a
@@ -847,7 +847,7 @@ evidence for the ruled rule. Section 11 lists them as owed.
 
 **No line left alone** (decision 23, ruled 2026-12-19). The Japanese rules never leave a single
 line of text above or below a picture (line 20132). The review reads that passage as advice for
-narrow text areas, not a rule that deletes any lone place. As ruled, such a line is allowed and
+narrow text areas, not a rule that deletes any lone slot. As ruled, such a line is allowed and
 never moved by the program; it is flagged on the landed text for the author to confirm or fix.
 
 **Decision 5** is the one an author will see. Text on both sides of a picture is common in
@@ -866,19 +866,20 @@ paragraph end and a heading has its own leading. So the grade is in three parts.
   author's rules are applied, and the edges of every blocked region. It knows the height at
   which each obstacle starts and ends, so a strip that meets nothing is answered without any
   cutting.
-- **A place** is where one line may stand: its top, its baseline, its reach, and its band.
-- **A stretch** is a list of places read off the survey for one leading, starting at one top,
+- **A slot** is where one line may stand: its top, its baseline, its reach, and its band. **(ruled
+  2026-12-20: "yes, rule slot, size and the four words, but tech debt it")**
+- **A stretch** is a list of slots read off the survey for one leading, starting at one top,
   going down to the frame's bottom. Blocked strips are left out of what the engine is given, but
   the stretch keeps where each blocked region begins and ends.
 
 **The grade** of a frame is its survey and the stretches read from it so far.
 
-**What a place depends on.** The survey; the top; the leading; the reach; the direction of the text;
+**What a slot depends on.** The survey; the top; the leading; the reach; the direction of the text;
 any title tied to the frame, as its own box (decision 35; how text meets it waits for pages that
 can be edited); and the author's rules for using bands: the least width, which band is
 chosen, and the step down past a blocked strip. A kept stretch is identified by all of these.
 Draft 4
-named only four of them. A place is worked out the first time it is asked for and kept. Body text
+named only four of them. A slot is worked out the first time it is asked for and kept. Body text
 shares one long stretch. A heading in the middle starts a second at its own top with its own
 leading. Nothing is graded once for every paragraph.
 
@@ -895,7 +896,7 @@ not change it. Two proofs are owed: a kept grade gives the same answer as a fres
 agree with coordinates and bands worked out by hand, apart from the code.
 
 **No lone line** (decision 23, ruled 2026-12-19) is not a rule on the grade. The grade keeps every
-place. The distributor looks at the landed text and flags a single line of a longer paragraph
+slot. The distributor looks at the landed text and flags a single line of a longer paragraph
 stranded above or below a full-width picture. It never moves it. The author confirms the line,
 which clears the flag, or fixes it by hand. A one-line paragraph, and a line beside a picture,
 are never flagged.
@@ -909,7 +910,7 @@ and can rejoin the old answer after it (`cursor/composition.rs` 39-112 and 118-1
 `cursor.rs` 304-332 and 358-385); and it moves and balances text for keep rules (`cursor/rules.rs`
 54-163 and 190-287). These are safe only while the engine never sees a later width.
 
-**What the full check does not prove.** The full check replays the places and checks the answer
+**What the full check does not prove.** The full check replays the slots and checks the answer
 is sound in structure (`cursor/composition.rs` 162-257; `cursor.rs` 148-198). It takes no
 engine. So an old line that is legal, but no longer the best, passes it. The review's example:
 words of widths 6, 3 and 3; spaces of 1; ragged text. With widths 10 then 7, the best answer
@@ -1025,9 +1026,9 @@ since no chain joins another; only a long story needs cutting, and always at a p
 start. The word keeper should say whether "synthetic docket" still names the right thing.
 
 **The keep rules** (decision 15) are in the code today and in no ruling. Under this brief the
-distributor owns them. Where a rule forbids a break, the distributor takes those places from the
+distributor owns them. Where a rule forbids a break, the distributor takes those slots from the
 list and asks again. A retry is part of one lap, not a lap of its own. It only ever takes
-places away, so it cannot repeat a question. Retries are capped by a published count for each
+slots away, so it cannot repeat a question. Retries are capped by a published count for each
 lap. Whether retries count toward the five is set aside until page references or footnotes are
 built; it blocks nothing in Milestones 1 to 3.
 
@@ -1201,7 +1202,7 @@ These are needs this design places on the engine. The text engine brief is addin
 ## 8. Words this brief uses that the guide does not define
 
 These need entries in section 2 of the guide before the brief is ruled (H10): **strip**,
-**band**, **place**, **survey**, **stretch**, **grade**, **working piece**, **pitch**,
+**band**, **slot**, **survey**, **stretch**, **grade**, **working piece**, **pitch**,
 **reach**, **rise**, **fall**, **ink**, **landing**, **finding**, **story**, **chain**, **flag**,
 **settling need**, **lap** and **observation lap**.
 
@@ -1227,11 +1228,12 @@ and also the landing of text. **Settled** must mean a finished, stable answer, a
 answer handed out when the laps stop. The seam crate already has a type named `Ink` in
 `spacing.rs`; the word keeper should check that it means what **ink** means here.
 
-**Stretch**, **place** and **piece** are also used differently in the text engine brief. There
-"stretch" is a space's give, "piece" is one of the four kinds of thing a paragraph is made of,
-and "place" meant a position in the text. Its writer is changing that last word to "position".
-Here a **place** is where one line may stand, a **stretch** is a list of places, and a
-**working piece** is part of a long docket. The word keeper should rule on all three.
+**Stretch** and **piece** are also used differently in the text engine brief. There
+"stretch" is a space's give and "piece" is one of the four kinds of thing a paragraph is made of.
+"Place" there once meant a position in the text, and that brief now says "position" for it.
+Here a **slot** is where one line may stand (ruled 2026-12-20), a **stretch** is a list of
+slots, and a **working piece** is part of a long docket. The word keeper should rule on stretch
+and piece.
 
 ## 9. What this brief holds, and what it does not
 
@@ -1352,7 +1354,7 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
 - **Kept answers, by comparison.** After each change listed in section 6a, the answer with kept
   work equals the answer with nothing kept, in breaks, methods, findings and positions. Run in a
   release build as well.
-- **A grade, two ways.** A grade with nothing kept gives the same answer as a grade with places
+- **A grade, two ways.** A grade with nothing kept gives the same answer as a grade with slots
   kept, and both agree with bands and coordinates worked by hand.
 - **Laid out once.** A document whose settling need is "neither" is laid out once, with no
   second lap and no settling check.
@@ -1406,7 +1408,7 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
   (section 12).
 - **Made clear.** The gap and the height in percent (decision 2, section 4). The strip's edges
   and letters below the baseline, the size of one step, the least width, and how an obstacle is
-  grown (section 5). What spill is (section 7). The grade as a survey, places and stretches
+  grown (section 5). What spill is (section 7). The grade as a survey, slots and stretches
   (section 6).
 - **Decisions added.** 13 to 21, and the scale of the host's numbers under the list.
 - **Proofs added.** The four of section 11 that draft 1 did not have.
@@ -1479,7 +1481,7 @@ and are no longer open.
 
 1. **How keep-rule retries count** (decision 15). Set aside by the lead until page references or
    footnotes are built; it blocks nothing in Milestones 1 to 3. Recommended: inside one lap,
-   only ever taking places away, capped by a published count. The other reading counts each
+   only ever taking slots away, capped by a published count. The other reading counts each
    retry as a lap. The size of the count is not proposed.
 2. **The rise and fall** (decision 27). Ruled: the font's stated rise and fall. Still open:
    whether an author may set them; whether the fall must cover an underline at its drawn depth;

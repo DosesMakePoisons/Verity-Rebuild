@@ -245,7 +245,7 @@ the author's (brief, section 5).
 | Best fit | Ruled to wait until asked (decision 5) | The owner asks for it | One file under `search/`, on `search/line.rs` |
 | True balancing | Ruled tech debt, to be tried on headlines ('"Balanced" does not yet balance') | Headings still uneven under the Headline preset's charges | A search of its own, under `search/` |
 | Letter give | Ruled: nothing gives at first (decision 60). The box keeps a place for it, set to nought | Step L1, before rules number 1 is frozen | `exact.rs` and `set.rs`; the facts already carry it apart |
-| Leaving a place empty | Deferred until slivers are seen (decision 8) | Slivers beside a picture on a real page | A choice inside `search/whole_paragraph.rs`, one more fact, and a field in the answer; a new rules number |
+| Leaving a slot empty | Deferred until slivers are seen (decision 8) | Slivers beside a picture on a real page | A choice inside `search/whole_paragraph.rs`, one more fact, and a field in the answer; a new rules number |
 | Working pieces | Nothing needs them (the plan, section 8) | Step 16, synthetic dockets | Outside the breaker |
 | The measurer in the core | Ruled tech debt ("The measurer is still in the window") | A ruling on outside shaping code (H14), once the breaker works in the window | A crate of its own; the breaker unchanged |
 

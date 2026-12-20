@@ -30,9 +30,9 @@ breaker is begun (guide section 10, step 11), with two operations: the badness o
 length shared out by weights. Section 3.9 holds them as Lin 1 to Lin 8. Beside it, the same
 ruling changes these places: three refusal names join the first table of 3.1, so Gen 4's "every
 name" now counts fourteen; Gen 5 has two named exceptions; Gen 7's tables have the bounds of
-the new operations; Rnd 5 and decision 5 list two more causes, `line_badness` and `line_place`;
-sections 2, 4, 5, 6 and 8 carry the new operations where they list what the part holds or
-rounds; and the paragraph of section 7 on sharing a length is marked REPLACED. Nothing else in
+the new operations; Rnd 5 and decision 5 list one new cause, `line_badness`, and record
+`line_place`, already in Numbers, as ruled with a wider meaning; sections 2, 4, 5, 6 and 8
+carry the new operations where they list what the part holds or rounds; and the paragraph of section 7 on sharing a length is marked REPLACED. Nothing else in
 this brief changes, and no number in sections 1 to 3.8 is worked again. The debt for the ruling
 is in `docs/TECH_DEBT.md`, "The two line operations in Numbers are ruled before either is
 built". The plan and task list are
@@ -108,9 +108,9 @@ guide carries the rulings in G1, N1 to N8, section 2 and the table of section 6.
    `parent_grid` and nothing at step 1 says which. Cost: Numbers changes each time a part adds
    a cause, and the owner does not see every reason for rounding in one list at the start. Not
    taken: every cause the guide orders, named now (draft 2's list). The old free text is gone
-   (L8). **Amended 2026-12-20:** the list gains `line_badness` and `line_place`, ruled by guide
-   N3 and worked in 3.9 (Rnd 5). Each belongs to an operation that fixes it, so neither is
-   chosen by a caller.
+   (L8). **Amended 2026-12-20:** the list gains `line_badness`, ruled by guide N3 and worked in
+   3.9 (Rnd 5); `line_place`, already in Numbers, is ruled with its widened meaning. Each
+   belongs to an operation that fixes it, so neither is chosen by a caller.
 6. **Directions, and where halves go. Ruled 2026-12-10** (N3): nearest, down (toward minus
    infinity) and up (toward plus infinity), and no others; nearest sends an exact half away from
    zero; and a **local distance**, a place measured from its own origin, is rounded first, with
@@ -478,10 +478,13 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
   fallback and nothing else (Chi 12; decision 19), which under down or up also says that the
   walk's result is a bound. Numbers does not check that a cause suits the operation.
   A later brief proposes a new name and its rule; no name is ever reused or given a new meaning.
-  **Amended 2026-12-20:** two causes join the list, and neither overlaps the four. `line_badness`
-  is the rounding of a line's badness to the nearest hundredth, and nothing else (Lin 2).
-  `line_place` is the rounding of a position along a line, to the nearest, once from the
-  running total; sharing a length by weights rounds under it (Lin 7). Both are named by the
+  **Amended 2026-12-20:** one cause joins the list, and it overlaps none of the four.
+  `line_badness` is the rounding of a line's badness to the nearest hundredth, and nothing
+  else (Lin 2). `line_place` is already in Numbers and used by the stand-in, the seam and the
+  window, so the code holds five causes where this paragraph names four; what is new is its
+  ruling of 2026-12-19 and its widened meaning: the rounding of a position along a line, to the
+  nearest, once from the running total, under which sharing a length by weights rounds
+  (Lin 7). Both are named by the
   operation, not by a caller. The roundings the guide orders for later parts (C3, T4, T5, T7,
   S7, I5 to I7) have no name yet; each is named by its own part's brief.
 
@@ -822,14 +825,35 @@ below, "point 3" is its Q3. Each statement says which points it rests on. Nothin
 operation yet, so their used-by lists say "none yet" (H11).
 
 **The two public operations (point 1).** They are `line::badness` and `line::share_by_weights`,
-both in one new file, `line`. They are the only public items 3.9 adds, besides the causes and
+both in one new module, `verity_numbers::line` (file `src/line.rs`, with `pub mod line;` in
+`lib.rs`). They are the only public operations 3.9 adds, besides the one cause and the three
 refusals named below. Neither takes a direction or a cause, since the ruling fixes both: a
 parameter with one allowed value is code for later (standard, section 9). Badness takes a ratio
 and hands back a rounded decimal. Sharing takes a length and a list of signed 64-bit whole
-numbers, and hands back a list of rounded lengths. The exact types are fixed when task T5 of the
-plan has compiled the interface, and are then written into this section. (For the lead: the
-plan's draft puts `#[must_use]` on a function that returns a `Result`, which may trip the
-workspace's lint list; T5 shows whether it does.)
+numbers, and hands back a list of rounded lengths.
+
+The exact types, fixed on 2026-12-20 by a throwaway stub of the two signatures outside the
+repository, built with a separate test program under the workspace's full lint list against the
+real Numbers crate (task T5). They build clean in this form, and no other:
+
+```rust
+pub fn badness(strain: Ratio) -> Result<Rounded<Decimal>, Refusal>;
+pub fn share_by_weights(total: Length, weights: &[i64])
+    -> Result<Vec<Rounded<Length>>, Refusal>;
+```
+
+They use `verity_numbers::ratio::Ratio`, `verity_numbers::decimal::Decimal`,
+`verity_numbers::length::Length`, `verity_numbers::refusal::Refusal` and
+`verity_numbers::rounding::Rounded`. Neither carries `#[must_use]`: with it the lint list
+refuses under `double_must_use`, since `Result` and `Rounded` are must-use already.
+
+Two additions to Numbers' own lists could not be compiled outside Numbers, and are first
+compiled by the builders: the cause `LineBadness`, named `line_badness`; and the refusals
+`StrainRange`, `NoWeight` and `WeightRange`, named `strain_range`, `no_weight` and
+`weight_range`, placed after `SkewRange` and before `WorkingFault`. For the builders: Numbers'
+existing test program lists every cause and every refusal by name (the plan's section 7.3 names
+`general_cases.rs`, `support.rs` and `fault_cases.rs`), so adding the new ones stops it
+compiling until those lists are extended. That is part of tasks T10 and T11.
 
 **The badness of a strain**
 
@@ -1419,8 +1443,9 @@ behaviour and one new section; no number in sections 1 to 3.8 changed.
   a cause.
 - **Refusals.** Three names join the first table of 3.1: `strain_range`, `no_weight` and
   `weight_range`. Gen 4's count is fourteen; Gen 7's operand names and second table are widened.
-- **Causes.** Rnd 5 and decision 5 list `line_badness` and `line_place`. Gen 5 names the two
-  operations as its only exceptions.
+- **Causes.** Rnd 5 and decision 5 list the new cause `line_badness` and record `line_place`,
+  already in Numbers, as ruled with a wider meaning. Gen 5 names the two operations as its
+  only exceptions.
 - **Section 7.** The paragraph on sharing a length (ruled 2026-12-10, 4, 3, 3 by largest leftover
   fractions) is REPLACED by 3.9. Its two refusals and its fixed order given by the caller stand.
 - **Beside them.** The words of guide section 2; section 2's list of what the part holds;

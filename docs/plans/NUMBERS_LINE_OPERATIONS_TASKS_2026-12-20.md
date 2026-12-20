@@ -6,10 +6,14 @@
 "yes, commit and push, then start the planner. We are looking for the most economical and
 efficient, yet dynamic and open way to layer and scaffold all of this code."** This is the
 roster's plan and task list (W2) for step B1a of `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`:
-the two operations in Numbers, built twice under roster rule W1. Everything here is proposed,
-except what section 1 quotes. Nothing was compiled or run against Verity's code. Every figure in
-section 3 was worked by hand and then checked by this writer with a short script of its own; the
-case writer works each one again, apart (X7).
+the two operations in Numbers, built twice under roster rule W1.
+
+**Amended 2026-12-20, after tasks T1, T2 and T5.** The owner ruled Q1 to Q8 as recommended, and
+said yes to section 3.9 of `docs/briefs/NUMBERS_BRIEF.md` (on `main` at commit 25ed3a3). That
+section is now **the one source** for what the two operations do. Section 3 of this file points
+to it and no longer repeats it, so the case writer and the builders are given one version. The
+lead compiled the interface (T5). This writer reran the agreement check (T4, section 7). Nothing
+here says the step is done or right: the gate and the owner decide.
 
 It is for the builder (Fable 5.2, as the roster sets for Numbers), the twin builder (GPT-6.2
 Astra), the case writer, the fault planter, the clarity reader, the finding checker, the lead and
@@ -17,39 +21,39 @@ the owner. Where these operations sit in the breaker's layers is in
 `docs/plans/BREAKER_LAYERING_2026-12-20.md`.
 
 Short names: "the brief" is `docs/briefs/TEXT_ENGINE_BRIEF.md`, draft 7; "the Numbers brief" is
-`docs/briefs/NUMBERS_BRIEF.md`; "the guide" is `docs/BUILD_GUIDE.md`; "the standard" is
-`docs/CODE_STANDARD.md`; "the plan" is the consolidated plan, revision 2. Statements named Lin 1
-to Lin 8 are this file's, in section 3. They are proposed for the Numbers brief (task T2).
+`docs/briefs/NUMBERS_BRIEF.md`, and "3.9" is its section 3.9; "the guide" is
+`docs/BUILD_GUIDE.md`; "the standard" is `docs/CODE_STANDARD.md`; "the plan" is the consolidated
+plan, revision 2. Lin 1 to Lin 8 are the statements of 3.9.
 
 ## 1. What is ruled
 
-- **Guide N3** (ruled 2026-12-19, written into the guide 2026-12-20): "The badness of a line is
-  worked in Numbers by the cause `line_badness`: one hundred times the cube of its strain, rounded
-  once to the nearest hundredth, and never more than 10,000. A cubed ratio is never held as a
-  ratio (N4)." And: "A length is shared out by weights in Numbers. Equal shares are the case of
-  equal weights. ... Each place is taken once from the running total, to nearest, by the cause
-  `line_place`, so the units left over fall where that rounding puts them and the whole length is
-  used exactly."
-- **Guide section 2** (ruled 2026-12-20): the words shortfall, give, strain, badness and weight.
-- **The cause's name** `line_badness` (the brief, decision 52). **`line_place`** is the ruled name
-  for rounding a position along a line, and sharing by weights rounds under it ("yes, rule both,
-  but tech debt it", 2026-12-19; `docs/TECH_DEBT.md`, "The names an author is told are fixed
-  before any state has been seen").
-- **Sharing in proportion** replaces the equal shares ruled on 2026-12-10 (the brief, decision
-  35).
-- **Standing rules** that bind this step: 128-bit working (N2); an exact half away from zero (N3);
-  refusals are values with fixed names (H7; the Numbers brief, Gen 4); Numbers uses no outside code
-  (H14); Numbers is built twice (roster W1); Numbers is extended before the breaker is begun
-  (guide section 10, step 11, ruled 2026-12-20).
+- **Guide N3** (ruled 2026-12-19; "of the size" ruled 2026-12-20): the badness of a line is
+  worked in Numbers by the cause `line_badness`, one hundred times the cube of the size of its
+  strain, rounded once to the nearest hundredth, never more than 10,000; a length is shared out
+  by weights in Numbers, each place taken once from the running total, to nearest, by the cause
+  `line_place`.
+- **Guide section 2** (ruled 2026-12-20): shortfall, give, strain, badness and weight. A squeezed
+  line and a stretched one of the same strain have the same badness.
+- **Section 3.9 of the Numbers brief** (ruled 2026-12-20, "yes, rule the eight, commit and push,
+  but tech debt it"; then "yes, commit and push, but tech debt it" for the section with its
+  closing list of workings). The debt is in `docs/TECH_DEBT.md` as "Section 3.9 of the Numbers
+  brief carries workings the owner did not word".
+- **Section 7 of the Numbers brief:** its paragraph on sharing is marked replaced, keeping the
+  caller's fixed order, shares that add up to the whole, and the two refusals.
+- **`docs/briefs/ROUNDING_CAUSES.md`:** `line_badness` and `line_place` are ruled, and go in with
+  the two operations.
+- **Standing rules** that bind this step: 128-bit working (N2); refusals as values with fixed
+  names (H7; Gen 4); no outside code in Numbers (H14); Numbers built twice (roster W1); Numbers
+  extended before the breaker is begun (guide section 10, step 11).
 
-**Not ruled:** everything in sections 2 and 3 beyond these words, including every public name.
-Section 4 puts what is needed to the owner. The brief's range proof (section 4, "Does the exact
-cube fit?") is taken as the working of Lin 4; it is the brief's reasoning, not a ruling.
+**Not ruled:** the three refusals' one-line sentences, which the owner words (3.9, Lin 8), and
+the workings named in 3.9's closing list, which he accepted without wording them.
 
 ## 2. The public interface
 
-The signatures a builder copies. Each new item is public, and nothing else is. Not yet compiled:
-task T5 compiles them before anyone builds. The names wait on question Q1.
+Compiled on 2026-12-20 by the lead (task T5), in a throwaway stub outside the repository, against
+the real `verity-numbers` crate, under the workspace's full lint list, with a separate test
+program calling each function. The stub and its caller built clean, and the caller's test passed.
 
 ```rust
 // verity_numbers::rounding: one variant added
@@ -62,152 +66,59 @@ pub enum Cause { Typed, Scale, ParentGrid, WorkingLimit, LinePlace, LineBadness 
 //     WeightRange   // weight_range
 
 // verity_numbers::line: a new file, src/line.rs, and `pub mod line;` in lib.rs
-#[must_use]
 pub fn badness(strain: Ratio) -> Result<Rounded<Decimal>, Refusal>;
-#[must_use]
 pub fn share_by_weights(total: Length, weights: &[i64]) -> Result<Vec<Rounded<Length>>, Refusal>;
 ```
 
-Why so few: neither operation takes a direction or a cause from its caller, because the ruling
-fixes both (nearest; `line_badness`, and `line_place`). A parameter with one allowed value is
-code for later (standard, section 9). Badness hands back the guide's own decimal, with two places,
-so no new type is made. Both operations sit in one file of one subject, the arithmetic Numbers
-does for a line of text; the clarity reader may propose a split.
+- **No `#[must_use]` on either function.** Clippy refuses it there (`double_must_use`), because
+  `Result` and `Rounded<T>` are already marked must-use, so nothing is lost.
+- **The types resolve as written:** `verity_numbers::ratio::Ratio`,
+  `verity_numbers::decimal::Decimal`, `verity_numbers::length::Length`,
+  `verity_numbers::refusal::Refusal` and `verity_numbers::rounding::Rounded`.
+- **Not compiled:** the two enum additions (`Cause::LineBadness` and the three refusals), since
+  they cannot be added outside Numbers. They stay as written. The builders' first Quick gate
+  (T10, T12) is their first build.
+- **Owed by the lead:** the exact types above are now to be written into 3.9, which said they
+  would be fixed after T5. Until then, this section is the one place they are written.
+
+Neither function takes a direction or a cause from its caller, since the ruling fixes both
+(3.9, point 1). Both sit in one file of one subject; the clarity reader may propose a split.
 
 ## 3. The contract of each operation
 
-### 3.1 The badness of a strain
+**Section 3.9 of the Numbers brief is the one source.** The builders build from it, and the case
+writer writes cases from it. This file does not restate it. In particular, take from 3.9 alone:
 
-- **Lin 1. What it takes.** A strain: an exact ratio, the shortfall over the give. A ratio is held
-  in lowest terms with its bottom above nought (N4), so a give of nought cannot be asked; the
-  scheme deals with a line that has no give before it asks (the brief, decision 58). The top may be
-  from -2^37 to 2^37 and the bottom from 1 to 2^37, ends included. 2^37 is 137,438,953,472.
-- **Lin 2. What it gives.** A decimal with exactly two places: one hundred times the cube of the
-  strain's size, rounded once to the nearest hundredth, and never more than 10,000.00. A strain
-  below nought (a line being squeezed) has the badness of its size (question Q3). The cause handed
-  back is `line_badness`.
-- **Lin 3. What it hands back as lost.** The result minus the exact value, in hundredths, as an
-  exact fraction in lowest terms (N3; Rnd 2). Below the ceiling it lies strictly between -1/2 and
-  +1/2: no strain gives an exact half (proof below). At the ceiling, when the cube of the strain's
-  top is at least 100 times the cube of its bottom, the result is 10,000.00 and the loss is
-  1,000,000 minus 10,000 times top cubed over bottom cubed, which is below nought (question Q4).
-- **Lin 4. The working, so nothing passes 128 bits.** Let `a` be the size of the top and `b` the
-  bottom, each at most 2^37.
-  - The ceiling test is `a^3 >= 100 * b^3`. `a^3` is at most 2^111, and `100 * b^3` is below
-    2^118. It is never written as `10,000 * a^3` against `1,000,000 * b^3`: the second can pass
-    2^127 when `b` is near 2^37.
-  - Below the ceiling, the exact value in hundredths is `10,000 * a^3 / b^3`. `10,000 * a^3` is
-    below 2^125. It is rounded by the part's one rounding, nearest.
-  - At the ceiling, `b^3` is at most `a^3 / 100`, so `1,000,000 * b^3` is at most `10,000 * a^3`,
-    below 2^125. It is formed only after the test has passed.
-  - The answer's digits are from 0 to 1,000,000, inside a decimal's 18 digits.
-- **Lin 5. Refusals.** `strain_range` when the top's size or the bottom passes 2^37, checked before
-  any working. `working_fault` for no input (ruling C16).
+- Lin 1 to Lin 5, the badness of a strain, with the proof that no badness ends in an exact half;
+- the worked table for badness, with its row for 4,442/957 (just below the ceiling, 10,000.00
+  with a loss above nought) and its note on (2^37 - 1)/2^37;
+- Lin 6 to Lin 8, sharing by weights, and the worked table for sharing;
+- what the statements add to the proofs (X4, Gen 4, X8, X12);
+- the closing list of workings taken into the ruling.
 
-**No exact half.** In hundredths the value is `10,000 * a^3 / b^3`, with `a` and `b` sharing no
-factor. For it to end in exactly one half, `20,000 * a^3 / b^3` must be an odd whole number. Then
-`b^3` divides 20,000, so `b` is 1, 2, 5 or 10; and 20,000 over `b^3` is then 20,000, 2,500, 160 or
-20, each even. So the case writer need not look for a half here. The halves of both signs belong
-to sharing (3.2).
+This file's earlier draft of the contract differed from 3.9 in three places, and 3.9 is the one
+that stands: the new row for 4,442/957; "exactly two decimal places" in Lin 2; and the reworded
+note on (2^37 - 1)/2^37, whose bottom is the largest allowed, so that 1,000,000 times its cube
+passes 2^127.
 
-**Worked examples.** Each row is a case. "Lost" is in hundredths.
+**What this file adds, beside 3.9:**
 
-| Strain | One hundred times the cube of its size | Answer | Lost |
-|---|---|---|---|
-| 0 | 0 | 0.00 | 0 |
-| 1/2 | 12.5 | 12.50 | 0 |
-| -1/2 | 12.5 | 12.50 | 0 |
-| 3/8 | 5.2734375 | 5.27 | -11/32 |
-| -3/8 | 5.2734375 | 5.27 | -11/32 |
-| 13/6 | 1,017.1296... (100 times 2,197/216) | 1,017.13 | +1/27 |
-| 1 | 100 | 100.00 | 0 |
-| 9/2 | 9,112.5 | 9,112.50 | 0 |
-| 3 | 2,700 | 2,700.00 | 0 |
-| 4,641/1,000 | 9,996.1946721 | 9,996.19 | -46,721/100,000 |
-| 4,642/1,000 | 10,002.6577288, at the ceiling | 10,000.00 | -3,322,161/12,500 |
-| 5 | 12,500, at the ceiling | 10,000.00 | -250,000 |
-| 2^37 | at the ceiling | 10,000.00 | -25,961,484,292,674,138,142,652,481,646,099,480,000 |
-| -2^37 | at the ceiling | 10,000.00 | the same |
-| (2^37 - 1)/2^37 | just under 100, the largest bottom below the ceiling | 100.00 | above nought, worked by the case writer |
-| 2^37/(2^37 - 1) | just over 100 | 100.00 | below nought, worked by the case writer |
-| 1/2^37 | almost nought | 0.00 | -625/162,259,276,829,213,363,391,578,010,288,128 |
-| 2^37 + 1 | | refused | `strain_range` |
-| 1/(2^37 + 1) | | refused | `strain_range` |
-| -(2^37 + 1) | | refused | `strain_range` |
+- **The comment on `Cause::LinePlace`** is widened to its ruled meaning (`ROUNDING_CAUSES.md`):
+  a position along a line, rounded to the nearest, once from the running total, with sharing by
+  weights rounding under it. The variant and its name do not change.
+- **The existing tests match on every cause and every refusal.** `tests/cases/general_cases.rs`
+  holds a list of five causes and two matches on `Cause`; `tests/cases/support.rs` holds a list of
+  eleven refusals and a match on `Refusal`; `tests/cases/fault_cases.rs` holds a match on
+  `Refusal`. Once the new variants are added, the crate's test program does not build until each
+  of these takes them. Tasks T10 to T13 say who adds them.
+- **Every new public item** has a comment, an `# Errors` section and a used-by list, which reads
+  "none yet" (H11).
 
-The row for 2^37 over 1 is the brief's range limit. The rows for (2^37 - 1)/2^37 and its turning
-over catch a build that forms `1,000,000 * b^3` before the test. The pair 4,641/1,000 and
-4,642/1,000 stand either side of the ceiling. A strain made as 2^38 over 2 is held as 2^37 over 1
-and is taken: the limit is on the ratio as held.
+## 4. The questions put to the owner
 
-### 3.2 A length shared by weights
-
-- **Lin 6. What it takes.** A total, which is a length of either sign, and a list of weights in the
-  caller's order. Each weight is a whole number from nought up. At least one is above nought. Their
-  sum is at most 2^63 - 1.
-- **Lin 7. What it gives.** One place for each weight, in order. Place `i` is the total times the
-  sum of the first `i` weights, over the sum of all of them, rounded once to the nearest unit, an
-  exact half away from zero, by the cause `line_place`. Each place's loss is in units, from -1/2 to
-  +1/2. The last place is the total, with nothing lost. A share is a place less the place before
-  it; the first share is the first place. So the shares add up to the total exactly, a weight of
-  nought has a share of nought, and equal weights give equal shares wherever the total divides by
-  their count. Where it does not, the spare units fall where the running rounding puts them
-  (question Q6 asks that places, not shares, are handed back).
-  - The working: the total is at most 2^53 - 1 in size and each running sum of weights at most
-    2^63 - 1, so their product is below 2^116. Each place lies between nought and the total, so it
-    is always a length.
-- **Lin 8. Refusals.** While the weights are summed in order: `weight_range` for a weight below
-  nought, or a sum that passes 2^63 - 1. After them: `no_weight` for an empty list or a list whose
-  weights are all nought (question Q7). `working_fault` for no input.
-
-**Worked examples.** Each row is a case. Places are in units, with each place's loss in brackets.
-
-| Total | Weights | Places (lost) | Shares |
-|---|---|---|---|
-| 9 | 6, 3, 3 | 5 (+1/2), 7 (+1/4), 9 (0) | 5, 2, 2 |
-| -9 | 6, 3, 3 | -5 (-1/2), -7 (-1/4), -9 (0) | -5, -2, -2 |
-| 10 | 1, 1, 1 | 3 (-1/3), 7 (+1/3), 10 (0) | 3, 4, 3 |
-| -10 | 1, 1, 1 | -3 (+1/3), -7 (-1/3), -10 (0) | -3, -4, -3 |
-| 10 | 5, 5, 5 | the same as 1, 1, 1 | 3, 4, 3 |
-| 12 | 1, 1, 1 | 4, 8, 12, nothing lost | 4, 4, 4 |
-| 1 | 1, 1, 1 | 0 (-1/3), 1 (+1/3), 1 (0) | 0, 1, 0 |
-| 7 | 1, 1 | 4 (+1/2), 7 (0) | 4, 3 |
-| -7 | 1, 1 | -4 (-1/2), -7 (0) | -4, -3 |
-| 10 | 0, 1, 0, 1 | 0, 5, 5, 10, nothing lost | 0, 5, 0, 5 |
-| 10 | 0, 0, 1 | 0, 0, 10, nothing lost | 0, 0, 10 |
-| 0 | 2, 5 | 0, 0, nothing lost | 0, 0 |
-| 10 | 7 | 10 (0) | 10 |
-| 2^53 - 1 | 1, 2^63 - 2 | 0 (-9,007,199,254,740,991/9,223,372,036,854,775,807), 2^53 - 1 (0) | 0, 2^53 - 1 |
-| 10 | 2^62, 2^62 | | refused, `weight_range` |
-| 10 | 1, -1, 2 | | refused, `weight_range` |
-| 10 | (none) | | refused, `no_weight` |
-| 10 | 0, 0 | | refused, `no_weight` |
-| 0 | 0 | | refused, `no_weight` |
-
-The row "10 among 1, 1, 1" tells the ruled running rounding (3, 4, 3) from the rule of the Numbers
-brief's section 7, which gave the spare unit to the largest leftover and so 4, 3, 3 (question Q8).
-The rows for 9 and for 7 are exact halves of both signs.
-
-### 3.3 What changes beside them
-
-- `Cause::LineBadness` and its name `line_badness`, ruled.
-- The comment on `Cause::LinePlace` is widened to its ruled meaning: a position along a line, to
-  the nearest, taken once from the running total, with sharing by weights rounding under it. The
-  variant and its name do not change.
-- The three refusals of Lin 5 and Lin 8, each with a short fixed name and one plain sentence on
-  one line (standard, section 6). The wording is the owner's (cross-brief ruling 6). Proposed:
-  "the strain's top or bottom is past 2^37 in size"; "there is no weight to share by, or every
-  weight is nought"; "a weight is below nought, or the weights add up to more than 2^63 - 1".
-- Every new public item has a comment, an `# Errors` section and a used-by list, which reads
-  "none yet" (H11). The cause list's own comment, and the 2026-12-10 note in
-  `docs/briefs/ROUNDING_CAUSES.md` that `line_place` is proposed, are brought up to date (task T2).
-
-## 4. To be decided before the builder starts
-
-The owner ruled all eight as recommended on 2026-12-20, in the words "yes, rule the eight,
-commit and push, but tech debt it". Each recommendation below is therefore the ruling. The
-other choices are kept as the record of what was weighed. The debt is in `docs/TECH_DEBT.md`
-as "The two line operations in Numbers are ruled before either is built".
+**All eight ruled on 2026-12-20, as recommended** ("yes, rule the eight, commit and push, but
+tech debt it"), and written into 3.9 (task T2). They are kept here as the record, since 3.9 cites
+them as "points 1 to 8".
 
 - **Q1. The public names.** Recommended: `line::badness(strain)` and
   `line::share_by_weights(total, weights)`, in one new file, `src/line.rs`, with the refusals
@@ -249,40 +160,29 @@ as "The two line operations in Numbers are ruled before either is built".
 Each task is one subject, under about 400 changed lines (standard, section 10). "Done when" is how
 it is known to be finished. A gate that passes is the gate's word, not the agent's (roster A1).
 
-**T1. The owner answers Q1 to Q8.**
-- Reads: section 4. Writes: nothing; the lead records his words.
-- Done when: each question has his answer, in his words.
+**T1. The owner answers Q1 to Q8.** **Done 2026-12-20:** all eight as recommended.
 - Serves: N3; standard, section 9 (a published name needs a ruling); Gen 4.
 
-**T2. The lead writes the answers in.**
-- Reads: T1's answers. Writes: an amendment to `docs/briefs/NUMBERS_BRIEF.md` (a new section 3.9
-  holding Lin 1 to Lin 8 as ruled; section 7's paragraph on sharing marked replaced, as Q8 says);
-  `docs/briefs/ROUNDING_CAUSES.md` (`line_badness` added; `line_place` marked ruled with its
-  widened meaning); and sections 2 and 3 of this file, where an answer differs.
-- May not read: old code (guide A2).
-- Done when: the owner has read the amendment and said yes, so both builders build from one ruled
-  brief.
+**T2. The lead writes the answers in.** **Done 2026-12-20,** on `main` at commit 25ed3a3: 3.9
+added, with a closing list of workings; section 7's paragraph on sharing marked replaced;
+`ROUNDING_CAUSES.md` amended. A checker confirmed every row of 3.9 in exact fractions, and seven
+changes of wording were made, one of them the new row for 4,442/957. The owner said yes to 3.9.
 - Serves: W1 ("from the same brief"); A5; H10; N3.
 
-**T3. The word keeper reads the amendment.**
-- Reads: the amendment, guide section 2, `docs/WORDS.md`. Writes: `docs/WORDS.md`.
+**T3. The word keeper reads the amendment.** **Running** as of this amendment.
+- Reads: 3.9, guide section 2, `docs/WORDS.md`. Writes: `docs/WORDS.md`.
 - Done when: shortfall, give, strain, badness, weight, share and ceiling each have a written
   meaning there, and every clash is listed with its file and line. One is known already: "place" is
-  a position along a line in N3, a slot where a line may stand in the briefs, and a count of
-  decimal places in N8.
+  a position along a line in N3 and 3.9, a slot where a line may stand in the briefs, and a count
+  of decimal places in N8.
 - Serves: H10; roster section 4 (before a part is built on a brief).
 
-**T4. The planner runs the agreement check again.**
-- Reads: the amended brief, the guide, this file. Writes: section 7 of this file.
-- Done when: every statement of the amendment is in a task, every task serves a rule, and any
-  contradiction with the guide is listed for the lead.
+**T4. The planner runs the agreement check again.** **Done 2026-12-20:** section 7.
 - Serves: W2.
 
-**T5. The lead compiles the interface.**
-- Reads: section 2. Writes: a throwaway stub of the signatures alone, outside the repository, and a
-  separate test program that calls each one, as the step 1 plan did (`NUMBERS_PLAN.md`, section 10).
-- Done when: the stub and its caller build under the workspace's lint list, or section 2 is
-  corrected and T4 is run again.
+**T5. The lead compiles the interface.** **Done 2026-12-20:** see section 2. `#[must_use]` came
+off both functions (`double_must_use`); the two enum additions could not be compiled outside
+Numbers. Still owed by the lead: the exact types written into 3.9.
 - Serves: W2 (the plan fixes the interface); standard, sections 1 and 2.
 
 **T6. The lead sets up the work.**
@@ -295,20 +195,27 @@ it is known to be finished. A gate that passes is the gate's word, not the agent
 - Serves: A8, B5; A9; roster section 7 (written hand-offs).
 
 **T7. The case writer writes the badness cases.**
-- Reads: the guide, the amended brief, sections 2 and 3 of this file. May not read: either build.
+- Reads: the guide, 3.9, section 2 of this file. May not read: either build.
 - Writes: `crates/numbers/tests/cases/line_badness_cases.rs`, its rows in a `.cases` fixture where
   they are a plain table (standard, section 7), and its line in `tests/cases.rs`.
-- Done when: every row of 3.1's table is a named case citing its statement (X4); each refusal is
-  caused; the losses of the near-100 rows are worked out; the tests walk their lists and name every
-  failure (X1, X2); and they use the public interface of section 2 alone, and nothing but Numbers
-  (H14).
+- Beyond 3.9's table, also: a strain made as 2^38 over 2, which is taken as 2^37 over 1 (Lin 1);
+  a strain of (2^63 - 1)/1, which must be `strain_range` and never `working_fault`, showing the
+  check comes before any working (Lin 5); and `Ratio::new(1, 0)` refused as `zero_bottom`, showing
+  that a give of nought cannot be asked (Lin 1).
+- Done when: every row of 3.9's badness table, and each case above, is a named case citing its
+  statement (X4); each refusal is caused; the losses of the near-100 rows are worked out; the
+  tests walk their lists and name every failure (X1, X2); and they use the public interface of
+  section 2 alone, and nothing but Numbers (H14).
 - Serves: Lin 1 to Lin 5; N2; N3; X1, X2, X4, X5; A2; roster step 4.
 
 **T8. The case writer writes the sharing cases.**
-- As T7, in `crates/numbers/tests/cases/line_share_cases.rs`, for every row of 3.2's table, and
-  for these properties on each case: the shares add up to the total; the last place is the total
-  with nothing lost; a weight of nought has a share of nought; and equal weights of any size give
-  the same places as weights of one.
+- As T7, in `crates/numbers/tests/cases/line_share_cases.rs`, for every row of 3.9's sharing
+  table, and for these properties on each case: the shares add up to the total; the last place is
+  the total with nothing lost; a weight of nought has a share of nought; weights in one proportion
+  give the same places; and a negated total gives negated places and negated losses (Lin 7).
+- Beyond 3.9's table, also: weights 0, -1, 0, which must be `weight_range` and not `no_weight`
+  (Lin 8 and the closing list); and a total at each end of a length's range, whose places are
+  never refused (Lin 7).
 - Done when: as T7.
 - Serves: Lin 6 to Lin 8; N3; the brief, decision 35; X1, X2, X4.
 
@@ -316,45 +223,50 @@ it is known to be finished. A gate that passes is the gate's word, not the agent
 - Writes: one scan of strains and one of sharings from fixed seeds (X12), checked against the case
   writer's own reckoning. The reckoning checks the defining property of each answer (for badness,
   that twice the gap between the answer and the exact value is less than one hundredth, or that the
-  strain is past the ceiling; for sharing, the same for each place), rather than working it again
-  the same way. Also a short note of the method and three examples worked by hand, for a person to
-  review (X7).
+  strain is past the ceiling with a loss below nought; for sharing, the same for each place, and the
+  negated total's places), rather than working it again the same way. Also a short note of the
+  method and three examples worked by hand, for a person to review (X7), which also checks 3.9's
+  proof that no badness ends in an exact half.
 - Done when: the scans run with stated seeds and counts, and the method note exists.
-- Serves: X7, X12; Lin 2, Lin 3, Lin 7.
+- Serves: X7, X8 (as 3.9 says it is met), X12; Lin 2, Lin 3, Lin 7.
 
 **T10. The builder builds badness.**
-- Reads: the guide, the standard, the amended brief, this file, the existing Numbers code. May not
-  read: the twin's work, the cases.
-- Writes, in `numbers-line-build`: `Cause::LineBadness`; `Refusal::StrainRange`, its name and its
-  sentence; `src/line.rs` with `badness`; `pub mod line;` in `lib.rs`; comments with `# Errors`,
-  the bound of Lin 4 beside the working, and used-by lists; its own checks in
+- Reads: the guide, the standard, 3.9, this file, the existing Numbers code. May not read: the
+  twin's work, the case writer's new cases.
+- Writes, in `numbers-line-build`: `Cause::LineBadness`; `Refusal::StrainRange`, its name and a
+  proposed sentence; `src/line.rs` with `badness`; `pub mod line;` in `lib.rs`; comments with
+  `# Errors`, the bounds of Lin 4 beside the working, and used-by lists; its own checks in
   `tests/cases/build_cases.rs`; the maps (M2).
+- Also: the new variants added to the existing lists and matches in `general_cases.rs`,
+  `support.rs` and `fault_cases.rs` (section 3), so that the test program builds. Only the ruled
+  names go in, each in its stated place; the case writer checks these lines at T14.
 - Done when: the Quick gate passes in its worktree.
 - Serves: Lin 1 to Lin 5; N2; N3; H5, H7, H11, H12, H14; the brief, decisions 51 and 52; Gen 4,
   Gen 7; Rnd 2, Rnd 4; Dec 1.
 
 **T11. The builder builds sharing.**
-- Writes: `Refusal::NoWeight` and `Refusal::WeightRange`, with names and sentences;
-  `share_by_weights` in `src/line.rs`; the widened comment on `Cause::LinePlace`; its own checks;
-  the maps.
+- Writes: `Refusal::NoWeight` and `Refusal::WeightRange`, with names and proposed sentences, and
+  in the existing lists and matches as in T10; `share_by_weights` in `src/line.rs`; the widened
+  comment on `Cause::LinePlace`; its own checks; the maps.
 - Done when: the Quick gate passes.
 - Serves: Lin 6 to Lin 8; N3; the brief, decision 35; the `line_place` ruling of 2026-12-19; H5,
   H7, H11.
 
 **T12 and T13. The twin builder builds badness, then sharing.**
 - As T10 and T11, in `numbers-line-twin`, from the written hand-off. May not read: the builder's
-  work, the cases.
+  work, the case writer's new cases.
 - Done when: the Quick gate passes in its worktree after each.
 - Serves: as T10 and T11; W1; A3a.
 
 **T14. The lead runs the cases against both builds.**
 - Starts only when T7 to T13 are all done (roster step 4). Copies the case files unchanged into
   each build's worktree and runs them. Each build also writes its answers for the seeded lists in
-  one plain text form, and the two files are compared line by line.
+  one plain text form, and the two files are compared line by line. The case writer checks each
+  build's added lines in the existing test lists (T10, T11).
 - Writes: a dated record, `docs/plans/NUMBERS_LINE_TWIN_NOTES.md`, listing every difference and
   how it is sorted: a fault in one build, a faulty case, or a question the brief did not answer.
-  Only the last goes to the owner; his answer is written into the brief. A disputed sorting goes to
-  the supervisor.
+  Only the last goes to the owner; his answer is written into 3.9. A disputed sorting goes to the
+  supervisor.
 - Done when: every difference is sorted.
 - Serves: W1; X2; roster step 5.
 
@@ -364,8 +276,10 @@ it is known to be finished. A gate that passes is the gate's word, not the agent
 - Serves: W1; A2.
 
 **T16. The owner chooses the build to keep.**
-- Reads: the lead's proposal, with T14's record. The other build's worktree is kept until the
-  commit, then thrown away.
+- Reads: the lead's proposal, with T14's record.
+- **For the two Numbers operations, one build is kept and the other thrown away, as roster W1
+  says.** The other build's worktree is kept until the commit, then thrown away. The layering
+  file's section 8 sentence that both builds are kept is about the breaker alone, not this step.
 - Done when: his word is recorded.
 - Serves: W1 ("one build is then kept"); A3 (the reviewers then come from the other family).
 
@@ -391,10 +305,11 @@ it is known to be finished. A gate that passes is the gate's word, not the agent
 - Reads: the guide, the kept build, its tests. Works in a throwaway worktree only.
 - Plants at least one fault for each rule the cases cite. Among them: the cube made a square; the
   rounding sent down; a half sent toward zero in sharing; the ceiling test written the overflowing
-  way; `1,000,000 * b^3` formed before the test; the ceiling moved; the sign kept on a strain below
-  nought; the limit off by one either way; each share rounded alone; the spare unit given to the
-  largest leftover; the running sum taken one weight late; a weight of nought skipped; two refusal
-  names swapped; `line_place` handed back from badness; the sign of a loss turned.
+  way; 1,000,000 times b cubed formed before the test; the ceiling moved; the sign kept on a strain
+  below nought; the limit off by one either way; the range check moved after the working; each
+  share rounded alone; the spare unit given to the largest leftover; the running sum taken one
+  weight late; a weight of nought skipped; `no_weight` checked before a weight below nought; two
+  refusal names swapped; `line_place` handed back from badness; the sign of a loss turned.
 - Writes: the list of rule, fault, and the test that caught it or "nothing caught it". The lead
   keeps it as `docs/proofs/NUMBERS_LINE_FAULTS.md`.
 - Done when: every cited rule has a row, and each "nothing caught it" has gone back to the case
@@ -420,16 +335,17 @@ it is known to be finished. A gate that passes is the gate's word, not the agent
 - Serves: B10; W3.
 
 **T24. The record keeper checks the guide against the code.**
-- Reads: guide N3 and section 2, the amended Numbers brief, `ROUNDING_CAUSES.md`, the code's list
-  of causes and refusals. Writes: a proposed correction, or "no difference", naming what it checked.
+- Reads: guide N3 and section 2, 3.9, `ROUNDING_CAUSES.md`, the code's list of causes and
+  refusals. Writes: a proposed correction, or "no difference", naming what it checked.
 - Done when: its report exists.
 - Serves: roster section 4 (after any ruling); H10.
 
-**T25. The owner reads the new comments.**
-- He writes or rewrites the comments on the new public items (H11). The lead asks him first
-  whether the commit waits for this.
-- Done when: he says the comments stand, or that they wait.
-- Serves: H11.
+**T25. The owner reads the new comments and words the three sentences.**
+- He writes or rewrites the comments on the new public items (H11), and words the one-line
+  sentence of each new refusal (3.9, Lin 8; H7). The lead asks him first whether the commit waits
+  for this.
+- Done when: he says the comments and sentences stand, or that they wait.
+- Serves: H11; H7.
 
 **T26. The lead closes the step.**
 - Runs the Deep gate, which plants faults in the code changed since `main` (B2, B3), and reports
@@ -439,27 +355,68 @@ it is known to be finished. A gate that passes is the gate's word, not the agent
 - Done when: the owner has ruled on the report.
 - Serves: B2, B3, B11; M3, M4; A7; roster step 11.
 
-Twenty-six tasks. T7 to T9 and T10 to T13 run side by side; every other task waits for the one
-before it.
+Twenty-six tasks; T1 to T5 are done and T3 is running. T7 to T9 and T10 to T13 run side by side;
+every other task waits for the one before it.
 
 ## 6. What this step does not include
 
 - No breaker crate, no scheme, no class edges, no line cost and no tries. Nothing calls either
   operation yet; their used-by lists say "none yet".
 - No change to the window, the seam, Placement, Document or Record. Nothing is saved.
-- No guide change beyond the three ruled on 2026-12-20. The words "of its size" (Q3) and the word
-  clash of T3 are proposed amendments for the lead.
 - No TeX steps, no rounding cause for them, and no letters' share of spare room.
 - No sharing for other callers, such as column widths, which would carry another cause.
 - No new type for a strain, and no change to `Ratio`, `Decimal` or `Length`.
 - No ruling on the Deep gate's budget, and no amendment to roster W1 for the breaker's twin builds.
 
+**Carried forward to the breaker's planner: first fit is never checked against the cheapest
+answer.** A correction from the other model family's reviewer, recorded here so that the
+breaker's task list inherits it. First fit takes as much as fits on each line in turn; the
+try-everything checker finds the cheapest set of breaks, which is the whole-paragraph search's
+answer. The two differ by design, and the brief's own worked examples show it. So the
+whole-paragraph search is checked against the checker, case by case; first fit is checked against
+its own stated rule, line by line, and never against the cheapest answer. The plan's step B1b,
+which asks for "every case equal to BK's answer" while it builds first fit, must be read that way.
+
 ## 7. The agreement check (W2)
 
-Run on this file against the brief, the guide and the Numbers brief as they stand. T4 runs it
-again on the amended brief.
+Run on 2026-12-20 against 3.9 and section 7 of the Numbers brief, `ROUNDING_CAUSES.md`, and the
+guide's section 2 and N3, as amended.
 
-**Every rule the step cites, and the tasks that serve it.**
+### 7.1 Every statement of 3.9, the task that builds it, and the tasks whose cases prove it
+
+| Statement | Built by | Proved by |
+|---|---|---|
+| The two public operations, in one file, taking no direction or cause (point 1) | T5 (interface), T10 to T13 | T14: one set of cases builds and runs against both builds |
+| Lin 1. What badness takes | T10, T12 | T7: the limit rows, 2^38 over 2, and `Ratio::new(1, 0)` refused |
+| Lin 2. What it gives, of the size, two decimal places | T10, T12 | T7: the table's rows, both signs; T9: the scan |
+| Lin 3. The loss, and the true loss at the ceiling | T10, T12 | T7: the ceiling rows, and 4,442/957 with its loss above nought; T9 |
+| Lin 4. The working within 128 bits | T10, T12 | T7: the rows at 2^37 and (2^37 - 1)/2^37; T20: the overflowing test, and the early forming |
+| Lin 5. `strain_range`, checked first | T10, T12 | T7: the refused rows and (2^63 - 1)/1; T20: the check moved, the limit off by one |
+| No exact half below the ceiling | Nothing to build | T9: the method note, reviewed by a person (X7); T21 |
+| The badness table and its notes | Nothing to build | T7 |
+| Lin 6. What sharing takes | T11, T13 | T8: the negative totals and the weight below nought |
+| Lin 7. The places, their losses, and what follows | T11, T13 | T8: the table and its five properties; T9 |
+| Lin 8. The refusals, and the order of the checks | T11, T13 | T8: the refused rows and 0, -1, 0; T20: the order turned |
+| The sharing table and its notes | Nothing to build | T8 |
+| What the statements add to the proofs (X4, Gen 4, X8, X12) | Nothing to build | T7, T8, T9 |
+| Closing list: the limit on the ratio as held | T10, T12 | T7: 2^38 over 2 |
+| Closing list: `strain_range` before any working | T10, T12 | T7: (2^63 - 1)/1 |
+| Closing list: the bounds of Lin 4 and the form of the test | T10, T12 | T7; T20 |
+| Closing list: no exact half | Nothing to build | T9; T21 |
+| Closing list: the loss at the ceiling always below nought | T10, T12 | T7; T9 |
+| Closing list: a total of either sign; weights signed 64-bit | T11, T13 | T8 |
+| Closing list: one proportion, one set of places; a negated total, negated places and losses | T11, T13 | T8; T9 |
+| Closing list: no place ever refused | T11, T13 | T8: a total at each end of its range; T9 |
+| Closing list: a weight below nought is `weight_range` among noughts, and the order of checks | T11, T13 | T8: 0, -1, 0; T20 |
+| Closing list: the three sentences proposed, and worded by the owner | T10, T11 (proposed) | T25 (his wording) |
+| Closing list: the two rows added after review are worked rows | Nothing to build | T7 |
+
+**Every statement has a task that builds it and a task whose cases prove it.** Where nothing is
+built, the statement is a worked row or a piece of reasoning, and it has a proof task.
+
+### 7.2 Every task, and the rule it serves
+
+Each task in section 5 names the rules it serves. **No task is without one.** The rules in turn:
 
 | Rule | Tasks |
 |---|---|
@@ -472,7 +429,7 @@ again on the amended brief.
 | H9, H10 | T2, T3, T17, T19, T24 |
 | X1, X2, X4, X5 | T7, T8, T14 |
 | X6 | T20, T26 |
-| X7, X12 | T9 |
+| X7, X8, X12 | T9 |
 | A2, A3, A3a, A5, A7, A8, A9 | T2, T6, T7, T12, T16, T21, T26 |
 | B2, B3, B5 to B8, B10, B10a, B11 | T6, T19, T21, T23, T26 |
 | M2, M3, M4 | T10, T11, T19, T26 |
@@ -480,27 +437,28 @@ again on the amended brief.
 | Roster section 4 (word keeper, record keeper) | T3, T17, T24 |
 | Roster steps 4 to 11 | T7, T14, T18, T26 |
 
-**A rule with no full task: X8.** "A claim of never is checked against every item, not a sample."
-Two claims here are of that kind: the badness is never above 10,000.00, and the shares always add
-up to the total. Neither can be checked on every input. They rest on the bounds of Lin 4 and Lin
-7, the edge cases and the seeded scans, which are samples. The lead should say whether that
-satisfies X8 for an operation over numbers.
+**X8** ("a claim of never is checked against every item") is met as 3.9 says, by the bounds of
+Lin 4 and Lin 7, the edge rows and a fixed-seed sample. The guide's words still say "every item";
+whether 3.9's reading is enough for an operation over numbers is the lead's to put to the owner.
 
-**A task with no rule:** none.
+### 7.3 What does not agree, for the lead
 
-**What contradicts the guide or a ruled text.**
+1. **The existing tests will not build once the variants are added.** `general_cases.rs`,
+   `support.rs` and `fault_cases.rs` match on every cause or every refusal. That is not in 3.9;
+   section 3 and tasks T10, T11 and T14 now cover it.
+2. **`ROUNDING_CAUSES.md` says `line_place` is first used by Numbers' sharing, then by the text
+   seam at step 8.** The code already holds `Cause::LinePlace`, and the text seam
+   (`crates/text-seam/src/cursor.rs`), the stand-in (`crates/stand-in/src/lib.rs`) and the window
+   (`desktop/src/font/composition.rs`) use it today. The Numbers brief's Rnd 5 still lists four
+   causes at step 1 where the code has five. Neither is new, and neither changes what is built.
+3. **3.9's opening says the operations are the only public items it adds "besides the causes and
+   refusals named below".** Only one cause is added, `line_badness`; `line_place` already exists.
+4. **Guide N3 labels its badness sentence "(ruled 2026-12-19)" only,** though "of the size" was
+   ruled on 2026-12-20, as guide section 2's label says.
+5. **3.9 says the exact types are written in after T5.** T5 is done, so they are owed now
+   (section 2), with `#[must_use]` gone from both functions.
+6. **The plan's step B1b** asks first fit to equal the checker's answer. Section 6 records the
+   correction for the breaker's planner. It is outside this step.
 
-1. **The Numbers brief's section 7** (ruled 2026-12-10) gives spare units to the largest leftover,
-   "4, 3, 3"; N3 (ruled 2026-12-19) takes them from the running total, 3, 4, 3. N3 says it
-   replaces the earlier ruling. Question Q8; task T2.
-2. **The guide's wording of badness** is negative for a strain below nought. Question Q3.
-3. **`docs/briefs/ROUNDING_CAUSES.md`** still lists `line_place` as proposed, first used at step 8,
-   and does not list `line_badness`. Its rule that no cause goes into Numbers before its first user
-   is built is met by the lead's reading, told to the owner, that these two operations are the
-   breaker's first piece (`docs/TECH_DEBT.md`, "The guide carries three of twenty-five owed
-   amendments"). Task T2.
-4. **The code's comment on `Cause::LinePlace`**, "a text engine placing a glyph or a caret on the
-   line grid", is narrower than its ruled meaning. Section 3.3; task T11.
-5. **The word "place"** has three meanings (task T3).
-6. **The plan's step B1a asks for "exact halves of both signs".** None exists for badness (3.1);
-   the halves are sharing's.
+Nothing in 3.9 contradicts the guide's section 2 or N3 as amended. Nothing in this file now
+contradicts 3.9.

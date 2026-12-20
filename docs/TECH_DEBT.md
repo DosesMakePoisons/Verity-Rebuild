@@ -592,3 +592,19 @@ the guide has him word what an author reads. Revisit when both builds of the ope
 agree: if either builder had to decide something 3.9 does not say, 3.9 was loose there, and
 the point comes back to him. The exact types are written into 3.9 once the interface has
 been compiled, which is task T5 of `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`.
+
+## Three meanings of "place", and words ruled into the guide in passing
+
+The owner ruled on December 20, 2026 that a place where a line may stand is a **slot** in the
+briefs, as the code's `Slot` already has it; that "size" stays in the meaning of badness and
+is defined as a number without its sign; and that the guide's word list gains share, place
+along a line, ceiling and size. "Line" and "range" are left as ordinary words, though the
+word keeper found that six proposed names lean on them. His words: "yes, rule slot, size and
+the four words, but tech debt it."
+
+"Place" still has two meanings in Numbers: a decimal's places, and a place along a line. They
+are told apart only by their setting. H10 says a name is a plain word from section 2, and
+"line" and "range" are in ruled names without an entry there, so the rule is applied more
+loosely than it reads. Revisit when the word keeper reads the kept build of the two
+operations: if a reader of the code mistakes one "place" for the other, rename one; and
+decide then whether H10 means every word of a name or only its terms of art.

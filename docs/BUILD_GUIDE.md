@@ -75,6 +75,12 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   have the same badness. **(ruled 2026-12-19; "of the size" ruled 2026-12-20)**
 - **Weight:** one share's claim when a length is shared out in proportion. Equal shares are
   the case of equal weights. **(ruled 2026-12-19)**
+- **Share:** the part of a length that one weight receives when the length is shared out.
+  **(ruled 2026-12-20)**
+- **Place,** along a line: a position along a line, measured from the line's start. A
+  decimal's places are a different thing (rule N8). **(ruled 2026-12-20)**
+- **Ceiling:** the most a badness can be, which is 10,000. **(ruled 2026-12-20)**
+- **Size:** a number without its sign. **(ruled 2026-12-20)**
 - **Quarter turn:** a right angle, as a count: none, one, two or three.
 - **Bits:** a double's raw 64 bits, read as a whole number.
 - **Origin:** the place a level's or an object's own distances are measured from.
