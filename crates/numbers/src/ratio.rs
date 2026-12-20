@@ -6,7 +6,8 @@
 //! operation rounds; a result that will not fit is a refusal.
 //!
 //! Used by: `measure`, `length`, `child_steps`, `fraction`, `unrounded`, `decimal`, `bits`,
-//! `double`.
+//! `double`, `line`, and, outside Numbers, Document, Shapes, Studio, Text Seam, the stand-in
+//! and the desktop host.
 
 use std::cmp::Ordering;
 
@@ -23,7 +24,8 @@ use crate::working::{self, Division, Limit};
 /// `Decimal::to_ratio`, `Decimal::to_length`, `Decimal::to_child_steps`,
 /// `Decimal::to_angle`, `Decimal::to_skew`, `Decimal::times_measure`; `Measured::new`;
 /// `double::length_from_bits`, `double::child_steps_from_bits`, `double::angle_from_bits`,
-/// `double::skew_from_bits`.
+/// `double::skew_from_bits`; `line::badness`; and, outside Numbers, Document, Shapes, Studio,
+/// Text Seam, the stand-in and the desktop host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Ratio {
     top: i64,
@@ -45,7 +47,8 @@ impl Ratio {
     /// for no input: the bottom is not zero and takes its own sign, so it is above zero,
     /// and the cancelling, in 128 bits, cannot fail.
     ///
-    /// Used by: `Decimal::to_ratio` and Studio centimetre conversion.
+    /// Used by: `Decimal::to_ratio`, Shapes, Studio, Text Seam, the stand-in and the desktop
+    /// host.
     pub fn new(top: i64, bottom: i64) -> Result<Ratio, Refusal> {
         if bottom == 0 {
             return Err(Refusal::ZeroBottom);
@@ -64,14 +67,16 @@ impl Ratio {
     ///
     /// Used by: `Length::scale`, `Length::scale_to_child_steps`, `ChildSteps::scale`,
     /// `ChildSteps::scale_to_length`, `Fraction::scale`, `Decimal::times_measure`,
-    /// `Measured::new` and Studio physical length display.
+    /// `Measured::new`, `line::badness`, Document, Shapes, Studio physical length display,
+    /// cropping and area measuring, and the desktop host.
     pub fn top(self) -> i64 {
         self.top
     }
 
     /// The bottom, always above zero.
     ///
-    /// Used by: the same items as `top`.
+    /// Used by: the same items as `top`, except that Studio calls it only for physical length
+    /// display.
     pub fn bottom(self) -> i64 {
         self.bottom
     }
@@ -85,7 +90,8 @@ impl Ratio {
     /// no input: a ratio's bottom is above zero, so the cancelling cannot fail, and each
     /// product is of two numbers of at most 2^63 - 1 in size, so at most 126 bits.
     ///
-    /// Used by: Studio centimetre conversion.
+    /// Used by: Document, Shapes, Studio centimetre and metre conversion and cropping, and
+    /// the desktop host.
     pub fn multiply(self, other: Ratio) -> Result<Ratio, Refusal> {
         let fault = Refusal::WorkingFault;
         let one = Division {
@@ -109,7 +115,7 @@ impl Ratio {
     ///
     /// `divide_by_zero` for 0/1, its one refusal.
     ///
-    /// Used by: none yet.
+    /// Used by: Document, Shapes and Studio.
     pub fn turn_over(self) -> Result<Ratio, Refusal> {
         match self.top.cmp(&0) {
             Ordering::Equal => Err(Refusal::DivideByZero),
@@ -125,7 +131,7 @@ impl Ratio {
     /// Changes the ratio's sign, which flips an axis. Zero stays 0/1, and twice gives the
     /// same ratio back. Never refused.
     ///
-    /// Used by: `Ratio::turn_over`, `Ratio::minus`.
+    /// Used by: `Ratio::turn_over`, `Ratio::minus`, Document and the desktop host.
     #[must_use]
     pub fn negate(self) -> Ratio {
         // The top is at least -(2^63 - 1), so the change of sign is exact.
@@ -145,7 +151,7 @@ impl Ratio {
     /// 2^127; and the bottom is the product of two bottoms above zero, so the cancelling
     /// cannot fail.
     ///
-    /// Used by: `Ratio::minus`.
+    /// Used by: `Ratio::minus`, Document and Studio cropping.
     pub fn plus(self, other: Ratio) -> Result<Ratio, Refusal> {
         let top = working::wide_product(self.top, other.bottom)
             .checked_add(working::wide_product(other.top, self.bottom))
@@ -161,7 +167,7 @@ impl Ratio {
     /// `ratio_range` only when the difference in lowest terms does not fit. `working_fault`
     /// for no input, as in `plus`.
     ///
-    /// Used by: none yet.
+    /// Used by: Document and Studio cropping.
     pub fn minus(self, other: Ratio) -> Result<Ratio, Refusal> {
         self.plus(other.negate())
     }

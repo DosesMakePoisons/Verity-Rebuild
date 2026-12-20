@@ -11,7 +11,9 @@
 //! mistake must be named in a "could not compile" line, and every error in its own crate must
 //! be the one its rule expects (review finding 3), so a mistake that fails for another reason
 //! fails the case. The control must not be named, or the case proves nothing (X6). The folder
-//! is removed at the end. Task list group K-Build.
+//! is removed at the end. The child runs without inherited compiler flags, because the Deep
+//! gate's `--cap-lints` would turn the denied lint into a warning and the dropped rounding
+//! would build. Task list group K-Build.
 
 use std::fs;
 use std::path::Path;
@@ -223,6 +225,28 @@ fn check_said(said: &str, failures: &mut Vec<String>) {
     );
 }
 
+/// Takes from the child the target folder and every way compiler flags reach a child `cargo`:
+/// the general ones, and any `CARGO_TARGET_<triple>_RUSTFLAGS`.
+fn remove_inherited_settings(command: &mut Command) {
+    for name in [
+        "CARGO_TARGET_DIR",
+        "CARGO_BUILD_TARGET_DIR",
+        "RUSTFLAGS",
+        "CARGO_ENCODED_RUSTFLAGS",
+        "CARGO_BUILD_RUSTFLAGS",
+    ] {
+        command.env_remove(name);
+    }
+    for (name, _) in std::env::vars_os() {
+        let per_target = name
+            .to_str()
+            .is_some_and(|name| name.starts_with("CARGO_TARGET_") && name.ends_with("_RUSTFLAGS"));
+        if per_target {
+            command.env_remove(name);
+        }
+    }
+}
+
 #[test]
 fn build_failure_cases() {
     let mut failures = Vec::new();
@@ -236,7 +260,8 @@ fn build_failure_cases() {
         failures.push(format!("K-Build: an old folder was not removed: {error}"));
     }
     write_workspace(&root, &mut failures);
-    let run = Command::new(env!("CARGO"))
+    let mut command = Command::new(env!("CARGO"));
+    command
         .args([
             "check",
             "--workspace",
@@ -244,10 +269,9 @@ fn build_failure_cases() {
             "--offline",
             "--message-format=short",
         ])
-        .current_dir(&root)
-        .env_remove("CARGO_TARGET_DIR")
-        .env_remove("CARGO_BUILD_TARGET_DIR")
-        .output();
+        .current_dir(&root);
+    remove_inherited_settings(&mut command);
+    let run = command.output();
     match run {
         Ok(output) => {
             let said = format!(

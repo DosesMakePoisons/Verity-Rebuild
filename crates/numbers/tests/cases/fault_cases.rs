@@ -41,7 +41,10 @@ pub(crate) fn is_working_fault(refusal: Refusal) -> bool {
         | Refusal::ChildStepRange
         | Refusal::UnroundedRange
         | Refusal::AngleRange
-        | Refusal::SkewRange => false,
+        | Refusal::SkewRange
+        | Refusal::StrainRange
+        | Refusal::NoWeight
+        | Refusal::WeightRange => false,
         Refusal::WorkingFault => true,
     }
 }
@@ -61,6 +64,9 @@ fn refusal_declaration_order() {
         "UnroundedRange",
         "AngleRange",
         "SkewRange",
+        "StrainRange",
+        "NoWeight",
+        "WeightRange",
         "WorkingFault",
     ];
     assert_eq!(names, expected, "Gen 4 C16 declared refusal order");

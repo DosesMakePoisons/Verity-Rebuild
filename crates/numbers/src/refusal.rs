@@ -2,12 +2,15 @@
 //!
 //! A refusal is a returned value, never a panic. Each has a short fixed name that is
 //! published, so a name is never taken back or given a new meaning. The first ten variants
-//! are the causes of the brief's table, in its order. Where two of them hold, an operation
-//! names the one that stands earlier here; each operation's own order of checks does that,
-//! and its `# Errors` section says which comes first. The last, `WorkingFault`, is not a
-//! cause: it is what a step that no input can reach returns (ruling C16).
+//! are the causes of the brief's table, in its order; the next three, `StrainRange`,
+//! `NoWeight` and `WeightRange`, are those of the two line operations (brief, 3.9). Where
+//! two of them hold, an operation names the one that stands earlier here; each operation's
+//! own order of checks does that, and its `# Errors` section says which comes first. The
+//! last, `WorkingFault`, is not a cause: it is what a step that no input can reach returns
+//! (ruling C16).
 //!
-//! Used by: every function of the part that returns a `Result`, public or private.
+//! Used by: every function of the part that returns a `Result`, public or private; and,
+//! outside Numbers, Shapes, Studio and Text Seam.
 
 use std::error::Error;
 use std::fmt;
@@ -15,7 +18,8 @@ use std::fmt;
 /// Why an operation of Numbers declined to give a result. A refusal says what its name says
 /// and no more, so no variant carries data.
 ///
-/// Used by: every function of the part that returns a `Result`, public or private.
+/// Used by: every function of the part that returns a `Result`, public or private; and,
+/// outside Numbers, Shapes, Studio and Text Seam.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {
     /// 64 bits that stand for not-a-number or an infinity.
@@ -38,6 +42,18 @@ pub enum Refusal {
     AngleRange,
     /// A skew out of range.
     SkewRange,
+    /// A strain whose top, in size, or whose bottom, in lowest terms, is past 2^37.
+    ///
+    /// Used by: `line::badness`.
+    StrainRange,
+    /// No weight to share by, or every weight is nought.
+    ///
+    /// Used by: `line::sum_weights`.
+    NoWeight,
+    /// A weight below nought, or weights that add up to more than 2^63 - 1.
+    ///
+    /// Used by: `line::sum_weights`.
+    WeightRange,
     /// A fault in Numbers itself, not in what it was given: a step that a written bound
     /// shows cannot fail did fail. No input causes it. An operation returns it only where
     /// it has met none of the causes above, and never in place of one.
@@ -65,6 +81,9 @@ impl Refusal {
             Self::UnroundedRange => "unrounded_range",
             Self::AngleRange => "angle_range",
             Self::SkewRange => "skew_range",
+            Self::StrainRange => "strain_range",
+            Self::NoWeight => "no_weight",
+            Self::WeightRange => "weight_range",
             Self::WorkingFault => "working_fault",
         }
     }
@@ -87,6 +106,11 @@ impl fmt::Display for Refusal {
             Self::UnroundedRange => "the exact working value is too large to carry",
             Self::AngleRange => "the angle is not from -180 degrees up to but not including +180",
             Self::SkewRange => "the skew is not strictly between -90 and +90 degrees",
+            Self::StrainRange => "the strain's top or bottom is past 2^37 in size",
+            Self::NoWeight => "there is no weight to share by, or every weight is nought",
+            Self::WeightRange => {
+                "a weight is below nought, or the weights add up to more than 2^63 - 1"
+            }
             Self::WorkingFault => {
                 "a fault in Numbers itself: a step that no input can reach was reached"
             }

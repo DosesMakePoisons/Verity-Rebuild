@@ -642,6 +642,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub mod decimal`
 - `pub mod double`
 - `pub mod length`
+- `pub mod line`
 - `pub mod measure`
 - `pub mod quarter_turn`
 - `pub mod ratio`
@@ -649,6 +650,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub mod rounding`
 - `pub mod skew`
 - `pub mod unrounded`
+
+## crates/numbers/src/line.rs
+
+- `pub fn badness`
+- `pub fn share_by_weights`
 
 ## crates/numbers/src/measure.rs
 

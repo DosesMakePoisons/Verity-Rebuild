@@ -35,7 +35,7 @@ pub(crate) fn rounding(direction: Direction, cause: Cause) -> Rounding {
 /// Every refusal: the ten of the brief's first table in its order, then `working_fault`, the
 /// one no input causes (ruling C16; plan s3.1). `published_name` below matches on every
 /// variant with no wildcard, so a new refusal fails to build until this list is visited.
-pub(crate) const REFUSALS: [Refusal; 11] = [
+pub(crate) const REFUSALS: [Refusal; 14] = [
     Refusal::NotFinite,
     Refusal::ZeroBottom,
     Refusal::DivideByZero,
@@ -46,6 +46,9 @@ pub(crate) const REFUSALS: [Refusal; 11] = [
     Refusal::UnroundedRange,
     Refusal::AngleRange,
     Refusal::SkewRange,
+    Refusal::StrainRange,
+    Refusal::NoWeight,
+    Refusal::WeightRange,
     Refusal::WorkingFault,
 ];
 
@@ -63,6 +66,9 @@ pub(crate) fn published_name(refusal: Refusal) -> &'static str {
         Refusal::UnroundedRange => "unrounded_range",
         Refusal::AngleRange => "angle_range",
         Refusal::SkewRange => "skew_range",
+        Refusal::StrainRange => "strain_range",
+        Refusal::NoWeight => "no_weight",
+        Refusal::WeightRange => "weight_range",
         Refusal::WorkingFault => "working_fault",
     }
 }

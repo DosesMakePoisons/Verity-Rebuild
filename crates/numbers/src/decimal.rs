@@ -5,7 +5,7 @@
 //! multiplying to a count of places, and becoming whole steps are named roundings. A result
 //! that will not fit is a refusal.
 //!
-//! Used by: none yet.
+//! Used by: `line`, Document, Studio and the desktop host.
 
 use std::cmp::Ordering;
 
@@ -23,7 +23,7 @@ use crate::working::{self, Division, Limit};
 /// only with the same digits and the same places; `compare_amount` asks the other question.
 /// The order is by amount, then by places, fewer first: 1.2, then 1.20, then 1.3.
 ///
-/// Used by: none yet.
+/// Used by: `line::badness`, `line::make_badness`, Document, Studio and the desktop host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Decimal {
     digits: i64,
@@ -52,21 +52,22 @@ impl Decimal {
     ///
     /// `decimal_range` for digits of more than 18 digits, or for more than 18 places.
     ///
-    /// Used by: none yet.
+    /// Used by: `line::make_badness`, Studio length reading and display, and the desktop
+    /// host's docket input.
     pub fn new(digits: i64, places: u8) -> Result<Decimal, Refusal> {
         Decimal::from_wide(i128::from(digits), places)
     }
 
     /// The digits, exactly as held: 120 for 1.20.
     ///
-    /// Used by: Studio point formatting.
+    /// Used by: Document amount spelling and Studio point and millimetre formatting.
     pub fn digits(self) -> i64 {
         self.digits
     }
 
     /// The count of decimal places, exactly as held: 2 for 1.20.
     ///
-    /// Used by: none yet.
+    /// Used by: Document amount spelling.
     pub fn places(self) -> u8 {
         self.places
     }
@@ -86,7 +87,7 @@ impl Decimal {
     /// `decimal_range` when the sum needs more than 18 digits. `working_fault` for no
     /// input: each side is below 10^36, so the sum is below 2 x 10^36, which is 121 bits.
     ///
-    /// Used by: `Decimal::minus`.
+    /// Used by: `Decimal::minus`, Document and the desktop host's docket input.
     pub fn plus(self, other: Decimal) -> Result<Decimal, Refusal> {
         let places = self.places.max(other.places);
         let sum = self.digits_beside(other);
@@ -102,14 +103,15 @@ impl Decimal {
     /// `decimal_range` when the difference needs more than 18 digits. `working_fault` for
     /// no input, as in `plus`.
     ///
-    /// Used by: none yet.
+    /// Used by: Document.
     pub fn minus(self, other: Decimal) -> Result<Decimal, Refusal> {
         self.plus(other.negate())
     }
 
     /// Changes the sign, exactly, and keeps the places. Never refused. Zero has no sign.
     ///
-    /// Used by: `Decimal::minus` and the Studio signed length reader.
+    /// Used by: `Decimal::minus`, Document and the Studio signed length, angle and binding
+    /// readers.
     #[must_use]
     pub fn negate(self) -> Decimal {
         // The digits are at least -(10^18 - 1), so the change of sign is exact.
@@ -128,7 +130,7 @@ impl Decimal {
     /// even when it is zero. `working_fault` for no input: two counts of at most 18 places
     /// add up to at most 36.
     ///
-    /// Used by: none yet.
+    /// Used by: Document.
     pub fn multiply(self, other: Decimal) -> Result<Decimal, Refusal> {
         let places = self.places.checked_add(other.places);
         let product = working::wide_product(self.digits, other.digits);
@@ -224,7 +226,7 @@ impl Decimal {
     /// which is below 2^63; and digits and a bottom of at most 10^18 in size are inside a
     /// ratio's limits, so `Ratio::new` refuses none.
     ///
-    /// Used by: none yet.
+    /// Used by: Document, Studio condition thresholds and the desktop host's docket input.
     pub fn to_ratio(self) -> Result<Ratio, Refusal> {
         let fault = Refusal::WorkingFault;
         let bottom = 10_i64.checked_pow(u32::from(self.places)).ok_or(fault)?;
@@ -241,7 +243,7 @@ impl Decimal {
     /// `length_range` when the rounded result is outside a length's limits. `working_fault`
     /// for no input, as `times_measure` and `Division::round` say.
     ///
-    /// Used by: the Studio physical length reader.
+    /// Used by: the Studio physical length reader and metre reader.
     pub fn to_length(self, measure: Ratio, rounding: Rounding) -> Result<Rounded<Length>, Refusal> {
         Length::rounded(self.times_measure(measure)?, rounding)
     }
@@ -274,7 +276,7 @@ impl Decimal {
     /// as `times_measure` and `Division::round` say, and whole turns bring any whole count
     /// into range. Never `angle_range`.
     ///
-    /// Used by: none yet.
+    /// Used by: the Studio angle reader.
     pub fn to_angle(self, measure: Ratio, rounding: Rounding) -> Result<Rounded<Angle>, Refusal> {
         let (count, lost) = self.times_measure(measure)?.round(rounding.direction)?;
         let angle = Angle::from_wide(count)?;
