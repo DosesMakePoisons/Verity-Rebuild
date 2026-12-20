@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The distributor and the text engine: the plan in pictures</title>
+<style>
+:root{--bg:#f6f5f2;--card:#ffffff;--text:#222222;--muted:#666660;--line:#b4b4ae;--fill:#eceae5;--accent:#1f5f8b;--accent-soft:#dbe9f3;--amend:#b4541a;--amend-soft:#f9e6d8}
+@media (prefers-color-scheme:dark){:root{--bg:#151515;--card:#1f1f1f;--text:#e6e6e2;--muted:#a0a09a;--line:#585855;--fill:#2b2b2a;--accent:#7fb8e0;--accent-soft:#1f3442;--amend:#f0a468;--amend-soft:#3d2a1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;font-size:16px}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+.top{font-size:15px;color:var(--muted);border-left:4px solid var(--accent);padding:6px 14px;margin:0 0 22px;background:var(--card)}
+h1{font-size:30px;line-height:1.2;margin:8px 0 6px;font-weight:650}
+.lede{color:var(--muted);margin:0 0 18px;max-width:760px}
+.key{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:0 0 28px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--amend);border:1.5px solid var(--amend);background:var(--amend-soft);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px 20px;margin:0 0 28px}
+.card h2{font-size:21px;margin:0 0 4px;font-weight:650}
+.card h2 span.l{color:var(--accent);margin-right:8px}
+.cap{margin:12px 0 4px;color:var(--text);max-width:820px}
+.sub{margin:16px 0 6px;font-weight:600;font-size:15px}
+svg{width:100%;height:auto;display:block;color:var(--text);margin:12px 0 0}
+svg text{fill:var(--text);font-size:13.5px;font-family:inherit}
+svg text.b{font-weight:650}
+svg text.sm{font-size:12.5px}
+svg text.tm{fill:var(--muted)}
+svg text.ta{fill:var(--accent)}
+svg text.tx{fill:var(--amend)}
+svg text.ti{fill:var(--bg)}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .gr{fill:var(--fill);stroke:var(--line);stroke-width:1.5}
+svg .ac{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .acs{fill:var(--accent);stroke:var(--accent);stroke-width:1.5}
+svg .b3{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .am{fill:var(--amend-soft);stroke:var(--amend);stroke-width:1.5}
+svg .amd{fill:var(--amend);stroke:var(--amend);stroke-width:1.5}
+svg .ln{stroke:var(--line);stroke-width:1.5;fill:none}
+svg .lna{stroke:var(--accent);stroke-width:2;fill:none}
+svg .lnm{stroke:var(--amend);stroke-width:2;fill:none}
+svg .lnt{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg .dash{stroke-dasharray:6 4}
+svg .arw{fill:var(--muted)}
+svg .arwa{fill:var(--accent)}
+svg .arwm{fill:var(--amend)}
+.amend{border:1.5px solid var(--amend);background:var(--amend-soft);border-radius:8px;padding:12px 16px;margin:16px 0 4px}
+.amend p{margin:6px 0}
+.amend ul{margin:6px 0 4px 18px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips span{border:1.5px solid var(--amend);background:var(--card);border-radius:6px;padding:3px 10px;font-size:14px}
+.grid{display:grid;gap:12px;margin:14px 0 4px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mini{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--bg);font-size:14.5px}
+.mini h3{margin:0 0 4px;font-size:15.5px}
+.mini dl{margin:0}
+.mini dt{font-weight:600;float:left;clear:left;width:7.5em;color:var(--muted);font-size:13.5px}
+.mini dd{margin:0 0 3px 7.5em}
+.preset{border-top:4px solid var(--accent)}
+.ms{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg);font-size:14.5px}
+.ms h3{margin:0 0 2px;font-size:16px}
+.ms .n{color:var(--muted);font-size:13.5px;margin:0 0 6px}
+.ms ul{margin:6px 0 0 0;padding:0;list-style:none}
+.ms li{margin:2px 0}
+.ms code,.codes{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;color:var(--accent)}
+.m1{border-top:5px solid var(--accent)}
+.m2{border-top:5px solid var(--accent);border-top-style:double}
+.m3{border-top:5px dashed var(--accent)}
+.panel{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:14px}
+.panel div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg);font-size:14.5px}
+.panel h3{margin:0 0 6px;font-size:15.5px}
+.panel ul{margin:0;padding-left:18px}
+.panel .big{font-size:26px;font-weight:650;color:var(--accent);line-height:1.1}
+.panel .am2{border-color:var(--amend);background:var(--amend-soft)}
+.foot{color:var(--muted);font-size:13.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+
+<p class="top">Proposed. Nothing here is ruled or built. Drawn 2026-12-19 from the consolidated plan and the two briefs.</p>
+<h1>The distributor and the text engine, in pictures</h1>
+<p class="lede">Ten pictures of the design and the plan. Every number is taken from the plan and the two briefs. Where a picture is only a sketch, it says so.</p>
+<p class="key"><span class="tag">amendment</span> Orange marks a change <b>proposed after review, not yet in the briefs.</b> A reviewer from another model family kept the design and asked for four contracts to be rewritten before anything is built.</p>
+
+<!-- ============ A ============ -->
+<section class="card" id="a">
+<h2><span class="l">A</span>The idea in one picture</h2>
+<svg viewBox="0 0 900 530" role="img" aria-label="Five layers from the docket down to landing the lines, with the crate each lives in">
+ <rect class="box" x="20" y="20" width="470" height="56" rx="8"/>
+ <text class="b" x="36" y="44">1 · The docket owns the whole text</text>
+ <text class="sm tm" x="36" y="64">Nothing in the design changes that.</text>
+ <line class="lnt" x1="255" y1="76" x2="255" y2="100"/><polygon class="arw" points="249,100 261,100 255,110"/>
+
+ <rect class="box" x="20" y="110" width="470" height="56" rx="8"/>
+ <text class="b" x="36" y="134">2 · The distributor picks the paragraphs</text>
+ <text class="sm tm" x="36" y="154">and grades each frame (survey, places, stretches).</text>
+ <line class="lnt" x1="255" y1="166" x2="255" y2="190"/><polygon class="arw" points="249,190 261,190 255,200"/>
+
+ <rect class="ac" x="20" y="200" width="470" height="56" rx="8"/>
+ <text class="b" x="36" y="224">3 · It asks the engine for one paragraph</text>
+ <text class="sm tm" x="36" y="244">against a list of line widths, one for each coming line.</text>
+ <line class="lna" x1="255" y1="256" x2="255" y2="280"/><polygon class="arwa" points="249,280 261,280 255,290"/>
+ <text class="sm ta" x="270" y="277">the question</text>
+
+ <rect class="box dash" x="20" y="290" width="470" height="130" rx="8"/>
+ <text class="b" x="36" y="314">4 · The engine chooses the breaks and the spacing</text>
+ <rect class="box" x="36" y="330" width="215" height="78" rx="6"/>
+ <text class="b" x="48" y="352">The measurer</text>
+ <text class="sm" x="48" y="372">reads fonts, makes the pieces</text>
+ <text class="sm tm" x="48" y="392">boxes, glue and break points</text>
+ <rect class="ac" x="259" y="330" width="215" height="78" rx="6"/>
+ <text class="b" x="271" y="352">The breaker</text>
+ <text class="sm" x="271" y="372">chooses the breaks</text>
+ <text class="sm tm" x="271" y="392">never sees a letter</text>
+ <line class="lnt" x1="251" y1="369" x2="253" y2="369"/>
+ <polygon class="arw" points="244,364 244,374 258,369" />
+ <line class="lnt" x1="255" y1="420" x2="255" y2="440"/><polygon class="arw" points="249,440 261,440 255,450"/>
+ <text class="sm tm" x="270" y="440">the answer: the lines</text>
+
+ <rect class="box" x="20" y="450" width="470" height="56" rx="8"/>
+ <text class="b" x="36" y="474">5 · The distributor lands the lines</text>
+ <text class="sm tm" x="36" y="494">in real frames, then checks the result.</text>
+
+ <!-- crate tags -->
+ <line class="ln dash" x1="490" y1="48" x2="520" y2="48"/>
+ <rect class="gr" x="520" y="20" width="360" height="56" rx="8"/>
+ <text class="b" x="534" y="44">Crate: Document</text><text class="sm tm" x="534" y="64">holds the whole text</text>
+
+ <line class="ln dash" x1="490" y1="138" x2="520" y2="138"/>
+ <rect class="gr" x="520" y="110" width="360" height="56" rx="8"/>
+ <text class="b" x="534" y="134">Crate: Placement</text><text class="sm tm" x="534" y="154">the distributor lives here</text>
+
+ <line class="ln dash" x1="490" y1="228" x2="520" y2="228"/>
+ <rect class="gr" x="520" y="200" width="360" height="56" rx="8"/>
+ <text class="b" x="534" y="224">Text seam: the question and answer</text><text class="sm tm" x="534" y="244">holds no frames and lands nothing</text>
+
+ <line class="ln dash" x1="490" y1="355" x2="520" y2="355"/>
+ <rect class="gr" x="520" y="300" width="360" height="110" rx="8"/>
+ <text class="b" x="534" y="326">Two crates</text>
+ <text class="sm" x="534" y="350">Measurer: the Windows host, at first</text>
+ <text class="sm" x="534" y="372">Breaker: a new crate, on Numbers alone</text>
+ <text class="sm tm" x="534" y="394">so it can be proved with no font</text>
+
+ <line class="ln dash" x1="490" y1="478" x2="520" y2="478"/>
+ <rect class="gr" x="520" y="450" width="360" height="56" rx="8"/>
+ <text class="b" x="534" y="474">Crate: Placement</text><text class="sm tm" x="534" y="494">lands the lines and checks them</text>
+</svg>
+<p class="cap">The docket keeps the text. The distributor decides which paragraph to set and where, and asks the engine one question at a time. The engine answers with lines, and the distributor lands them and checks them.</p>
+</section>
+
+<!-- ============ B ============ -->
+<section class="card" id="b">
+<h2><span class="l">B</span>Where the code is today, and where it goes</h2>
+<svg viewBox="0 0 900 440" role="img" aria-label="Before and after: where the distributor's job sits">
+ <text class="b" x="20" y="24">Today</text>
+ <text class="b ta" x="470" y="24">Target</text>
+
+ <rect class="box" x="20" y="40" width="410" height="84" rx="8"/>
+ <text class="b" x="36" y="64">Text seam crate: lands the lines</text>
+ <text class="sm" x="36" y="85">cache, cursor, rules, flow, spacing, breaks</text>
+ <text class="sm tm" x="36" y="105">1,732 lines in eight files; 61 tests</text>
+
+ <rect class="box" x="20" y="140" width="410" height="84" rx="8"/>
+ <text class="b" x="36" y="164">Studio: grows the text</text>
+ <text class="sm" x="36" y="185">adds pages when text does not fit,</text>
+ <text class="sm tm" x="36" y="205">one page at a time (ten pages, ten turns)</text>
+
+ <rect class="box" x="20" y="240" width="410" height="84" rx="8"/>
+ <text class="b" x="36" y="264">Placement: a small crate</text>
+ <text class="sm tm" x="36" y="285">holds only a little of the job</text>
+
+ <rect class="gr" x="470" y="40" width="410" height="84" rx="8"/>
+ <text class="b" x="486" y="64">Text seam: the question and the answer</text>
+ <text class="sm" x="486" y="85">one question, one answer</text>
+ <text class="sm tm" x="486" y="105">no frames, nothing landed</text>
+
+ <rect class="gr" x="470" y="140" width="410" height="84" rx="8"/>
+ <text class="b" x="486" y="164">Studio: still grows the text</text>
+ <text class="sm" x="486" y="185">adds pages by the estimate,</text>
+ <text class="sm tm" x="486" y="205">all in one turn, then corrected by one</text>
+
+ <rect class="ac" x="470" y="240" width="410" height="132" rx="8"/>
+ <text class="b" x="486" y="264">Placement: the distributor</text>
+ <text class="sm" x="486" y="286">cache (about 183 lines) and cursor, rules,</text>
+ <text class="sm" x="486" y="304">composition, spacing (about 1,075 lines)</text>
+ <text class="sm" x="486" y="322">plus the wrapping rule, the grade, the keep rules</text>
+ <text class="sm tm" x="486" y="346">moved in three pure-move changes, so the</text>
+ <text class="sm tm" x="486" y="362">same 61 tests pass before and after</text>
+
+ <path class="lna" d="M430 82 C455 82 450 300 462 306"/>
+ <polygon class="arwa" points="460,299 460,313 470,306"/>
+ <line class="lnt" x1="430" y1="182" x2="460" y2="182"/><polygon class="arw" points="460,176 460,188 470,182"/>
+ <line class="lnt" x1="430" y1="282" x2="450" y2="282" style="display:none"/>
+ <text class="sm ta" x="438" y="398" text-anchor="middle" style="display:none">moves</text>
+
+ <rect class="box dash" x="470" y="388" width="410" height="40" rx="8"/>
+ <text class="b" x="486" y="413">New crate: the breaker, on Numbers alone</text>
+ <text class="sm tm" x="20" y="413">The line-landing code moves; the breaker is new.</text>
+</svg>
+<p class="cap">Today most of the distributor's job sits inside the text seam crate. Growing sits in Studio, and Placement is small. The target moves the landing code to Placement and leaves the seam as only the question and the answer. The move is split into three pure-move changes so each stays inside the code standard's size limit.</p>
+</section>
+
+<!-- ============ C ============ -->
+<section class="card" id="c">
+<h2><span class="l">C</span>A line and its strain</h2>
+<svg viewBox="0 0 900 330" role="img" aria-label="One line 200 wide, five words, four spaces, and a scale of strain">
+ <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--card)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--muted);stroke-width:2"/></pattern></defs>
+ <!-- line width bracket -->
+ <path class="lnt" d="M20 50 V44 H580 V50"/>
+ <text class="b" x="300" y="36" text-anchor="middle">line width 200</text>
+ <!-- bar -->
+ <rect class="ac" x="20" y="70" width="84" height="44"/><text x="62" y="97" text-anchor="middle">word</text>
+ <rect class="gr" x="104" y="70" width="28" height="44"/><text class="sm" x="118" y="97" text-anchor="middle">10</text>
+ <rect class="ac" x="132" y="70" width="84" height="44"/><text x="174" y="97" text-anchor="middle">word</text>
+ <rect class="gr" x="216" y="70" width="28" height="44"/><text class="sm" x="230" y="97" text-anchor="middle">10</text>
+ <rect class="ac" x="244" y="70" width="84" height="44"/><text x="286" y="97" text-anchor="middle">word</text>
+ <rect class="gr" x="328" y="70" width="28" height="44"/><text class="sm" x="342" y="97" text-anchor="middle">10</text>
+ <rect class="ac" x="356" y="70" width="84" height="44"/><text x="398" y="97" text-anchor="middle">word</text>
+ <rect class="gr" x="440" y="70" width="28" height="44"/><text class="sm" x="454" y="97" text-anchor="middle">10</text>
+ <rect class="ac" x="468" y="70" width="84" height="44"/><text x="510" y="97" text-anchor="middle">word</text>
+ <rect x="552" y="70" width="28" height="44" style="fill:url(#hatch);stroke:var(--line);stroke-width:1.5"/>
+ <text class="sm tx" x="118" y="64" text-anchor="middle" style="display:none"></text>
+ <text class="sm tm" x="118" y="64" text-anchor="middle">+5 −3</text>
+ <text class="sm tm" x="230" y="64" text-anchor="middle">+5 −3</text>
+ <text class="sm tm" x="342" y="64" text-anchor="middle">+5 −3</text>
+ <text class="sm tm" x="454" y="64" text-anchor="middle">+5 −3</text>
+ <!-- usual width bracket -->
+ <path class="lnt" d="M20 124 V132 H552 V124"/>
+ <text x="286" y="152" text-anchor="middle">usual width 190 = five words (150) + four spaces of 10</text>
+ <!-- shortfall -->
+ <path class="lna" d="M552 164 V172 H580 V164"/>
+ <text class="b ta" x="580" y="192" text-anchor="end">shortfall 10 (200 − 190)</text>
+ <text x="20" y="232">give = four spaces × stretch 5 = <tspan class="b">20</tspan></text>
+ <text x="20" y="256">strain = shortfall ÷ give = 10 ÷ 20 = <tspan class="b ta">one half</tspan></text>
+ <text class="sm tm" x="20" y="288">Each space may stretch 5 or shrink 3. The words are drawn equal; only their total, 150, is given.</text>
+
+ <!-- scale -->
+ <line class="lnt" x1="700" y1="50" x2="700" y2="272"/>
+ <line class="lnt" x1="700" y1="50" x2="700" y2="36"/><polygon class="arw" points="694,38 706,38 700,28"/>
+ <text class="sm tm" x="716" y="40">looser: no stop past 1</text>
+ <line class="ln" x1="690" y1="70" x2="710" y2="70"/><text x="716" y="75">1   a mark, not a stop</text>
+ <line class="ln" x1="690" y1="120" x2="710" y2="120"/><circle cx="700" cy="120" r="7" style="fill:var(--accent)"/><text class="b ta" x="716" y="125">1/2   this line</text>
+ <line class="ln" x1="690" y1="170" x2="710" y2="170"/><text x="716" y="175">0   a perfect line</text>
+ <line class="ln" x1="690" y1="270" x2="710" y2="270"/><text x="716" y="275">−1   fully shrunk</text>
+ <rect x="690" y="276" width="190" height="24" style="fill:url(#hatch);stroke:var(--line);stroke-width:1.5"/>
+ <text class="sm" x="700" y="320">below −1: cannot be set</text>
+</svg>
+<p class="cap">Take a line 200 wide that holds five words and four spaces. The usual width is 190, so the line is 10 short. The spaces can give 20 in all, so the strain is one half. Strain 0 is perfect, strain 1 is only a mark on the scale, and below −1 the line cannot be set.</p>
+</section>
+
+<!-- ============ D ============ -->
+<section class="card" id="d">
+<h2><span class="l">D</span>The wrapping rule</h2>
+<svg viewBox="0 0 900 222" role="img" aria-label="Three worked frames with the free opening chosen in each band">
+ <text class="b" x="20" y="28">Plain frame</text>
+ <text class="b" x="310" y="28">A picture at one side</text>
+ <text class="b" x="600" y="28">Frame with leaning sides</text>
+ <!-- frame 1 -->
+ <rect class="ac" x="20" y="50" width="276" height="23"/><rect class="ac" x="20" y="73" width="276" height="23"/><rect class="ac" x="20" y="96" width="276" height="23"/><rect class="ac" x="20" y="119" width="276" height="23"/><rect class="ac" x="20" y="142" width="276" height="23"/>
+ <text x="158" y="66" text-anchor="middle">240</text><text x="158" y="89" text-anchor="middle">240</text><text x="158" y="112" text-anchor="middle">240</text><text x="158" y="135" text-anchor="middle">240</text><text x="158" y="158" text-anchor="middle">240</text>
+ <rect class="ln" x="20" y="50" width="276" height="115"/>
+ <text class="sm tm" x="20" y="190">240 wide, 100 tall, leading 20</text>
+ <text class="sm tm" x="20" y="208">five lines of 240</text>
+ <!-- frame 2 -->
+ <rect class="ac" x="310" y="50" width="276" height="23"/>
+ <rect class="ac" x="384.75" y="73" width="201.25" height="23"/><rect class="ac" x="384.75" y="96" width="201.25" height="23"/><rect class="ac" x="384.75" y="119" width="201.25" height="23"/>
+ <rect class="ac" x="310" y="142" width="276" height="23"/>
+ <rect class="ln" x="310" y="50" width="276" height="115"/>
+ <rect class="ln dash" x="304.25" y="78.75" width="80.5" height="57.5"/>
+ <rect class="gr" x="310" y="84.5" width="69" height="46"/>
+ <text class="sm" x="344.5" y="111" text-anchor="middle">picture</text>
+ <text x="448" y="66" text-anchor="middle">240</text><text x="485.4" y="89" text-anchor="middle">175</text><text x="485.4" y="112" text-anchor="middle">175</text><text x="485.4" y="135" text-anchor="middle">175</text><text x="448" y="158" text-anchor="middle">240</text>
+ <text class="sm tm" x="310" y="190">picture x 0–60, y 30–70, clearance 5</text>
+ <text class="sm tm" x="310" y="208">widths 240, 175, 175, 175, 240</text>
+ <!-- frame 3 -->
+ <rect class="ac" x="613.8" y="50" width="248.4" height="23"/><rect class="ac" x="627.6" y="73" width="220.8" height="23"/><rect class="ac" x="641.4" y="96" width="193.2" height="23"/><rect class="ac" x="655.2" y="119" width="165.6" height="23"/><rect class="ac" x="669" y="142" width="138" height="23"/>
+ <polygon class="ln" points="600,50 876,50 807,165 669,165"/>
+ <text x="738" y="66" text-anchor="middle">216</text><text x="738" y="89" text-anchor="middle">192</text><text x="738" y="112" text-anchor="middle">168</text><text x="738" y="135" text-anchor="middle">144</text><text x="738" y="158" text-anchor="middle">120</text>
+ <text class="sm tm" x="600" y="190">sides lean in</text>
+ <text class="sm tm" x="600" y="208">widths 216, 192, 168, 144, 120</text>
+</svg>
+<p class="cap">Each frame is 240 wide and 100 tall, with leading 20, so there are five bands: 0–20, 20–40, 40–60, 60–80 and 80–100. The shaded part is the free opening chosen in each band, and its width is written on it. A band is free only if it is free at every height of the band, so the picture's 5 of clearance narrows the whole band 20–40 even though the picture starts at 30.</p>
+
+<div class="sub"><span class="tag">amendment 3</span> proposed after review, not yet in the briefs: test the ink, not only the band</div>
+<svg viewBox="0 0 900 270" role="img" aria-label="A descender reaching into a picture that the band test would pass">
+ <rect class="ac" x="60" y="30" width="460" height="140"/>
+ <text class="sm tm" x="70" y="48">band 0–20: what is tested today</text>
+ <rect class="gr" x="120" y="184" width="300" height="56"/>
+ <text class="sm tm" x="130" y="228">picture top 22, clearance 2</text>
+ <rect class="ln dash" x="106" y="170" width="328" height="84"/>
+ <line class="lnt" x1="60" y1="170" x2="520" y2="170" style="stroke-width:2.5"/>
+ <rect class="box" x="135" y="130" width="36" height="40"/>
+ <rect class="am" x="156" y="170" width="14" height="28"/>
+ <rect class="amd" x="156" y="184" width="14" height="14"/>
+ <text class="sm tm" x="52" y="34" text-anchor="end">0</text>
+ <text class="sm tm" x="52" y="174" text-anchor="end">20</text>
+ <text class="sm tm" x="52" y="202" text-anchor="end">24</text>
+ <!-- ink bracket -->
+ <path class="lnm" d="M505 30 H512 V198 H505"/>
+ <text class="sm tx" x="480" y="116" text-anchor="end">ink region</text>
+ <text class="sm tx" x="480" y="134" text-anchor="end">0 to 24</text>
+ <!-- right-hand notes -->
+ <text class="b" x="540" y="44">Today</text>
+ <text class="sm" x="540" y="62">only the band 0–20 is tested</text>
+ <text class="sm" x="540" y="80">against the grown picture. It passes.</text>
+ <text class="b tx" x="540" y="112">Proposed</text>
+ <text class="sm tx" x="540" y="130">test the whole ink region, 0 down to 24.</text>
+ <line class="ln dash" x1="520" y1="170" x2="536" y2="170"/>
+ <text class="sm" x="540" y="174">baseline 20 = grown picture top 20</text>
+ <text class="sm tm" x="540" y="192">(picture top 22 less clearance 2)</text>
+ <text class="b tx" x="540" y="226">Result: the descender enters the</text>
+ <text class="b tx" x="540" y="244">picture by 2.</text>
+</svg>
+<div class="amend"><p>The baseline pitch stays fixed: lines stand by the leading alone. But each line also has a stated region above and below its baseline where its printed letters may reach, and that region is what is tested against the frame and against pictures. Here: leading 20, baseline at 20, a descender reaching down to 24, and a picture starting at 22 with clearance 2, so its grown top is 20. The band 0 to 20 passes, yet the descender enters the picture by 2.</p></div>
+</section>
+
+<!-- ============ E ============ -->
+<section class="card" id="e">
+<h2><span class="l">E</span>Grading a frame</h2>
+<svg viewBox="0 0 900 360" role="img" aria-label="Survey, places and stretch, and the list of widths for the leaning frame">
+ <rect class="box" x="20" y="20" width="250" height="116" rx="8"/>
+ <text class="b" x="34" y="44">1 · The survey</text>
+ <text class="sm" x="34" y="66">the frame with its obstacles</text>
+ <text class="sm" x="34" y="84">made ready, once.</text>
+ <text class="sm tm" x="34" y="106">needs no leading and no text</text>
+ <line class="lnt" x1="270" y1="78" x2="315" y2="78"/><polygon class="arw" points="315,72 315,84 325,78"/>
+ <rect class="box" x="325" y="20" width="250" height="116" rx="8"/>
+ <text class="b" x="339" y="44">2 · Places</text>
+ <text class="sm" x="339" y="66">where one line may stand:</text>
+ <text class="sm" x="339" y="84">its top, baseline and opening.</text>
+ <text class="sm tm" x="339" y="106">kept by (top, leading)</text>
+ <line class="lnt" x1="575" y1="78" x2="620" y2="78"/><polygon class="arw" points="620,72 620,84 630,78"/>
+ <rect class="ac" x="630" y="20" width="250" height="116" rx="8"/>
+ <text class="b" x="644" y="44">3 · A stretch</text>
+ <text class="sm" x="644" y="66">a list of places for one leading,</text>
+ <text class="sm" x="644" y="84">from one top to the bottom,</text>
+ <text class="sm tm" x="644" y="106">blocked bands left out</text>
+
+ <text class="b" x="20" y="176">The list of widths handed to the engine for the leaning frame</text>
+ <text class="sm tm" x="20" y="204">line 1</text><rect class="ac" x="80" y="190" width="540" height="24"/><text x="610" y="207" text-anchor="end">216</text>
+ <text class="sm tm" x="20" y="234">line 2</text><rect class="ac" x="80" y="220" width="480" height="24"/><text x="550" y="237" text-anchor="end">192</text>
+ <text class="sm tm" x="20" y="264">line 3</text><rect class="ac" x="80" y="250" width="420" height="24"/><text x="490" y="267" text-anchor="end">168</text>
+ <text class="sm tm" x="20" y="294">line 4</text><rect class="ac" x="80" y="280" width="360" height="24"/><text x="430" y="297" text-anchor="end">144</text>
+ <text class="sm tm" x="20" y="324">line 5</text><rect class="ac" x="80" y="310" width="300" height="24"/><text x="370" y="327" text-anchor="end">120</text>
+ <text class="b ta" x="650" y="236">→ handed to the engine:</text>
+ <text class="b" x="650" y="258">216, 192, 168, 144, 120</text>
+ <text class="sm tm" x="650" y="282">then “no more room”, or the next</text>
+ <text class="sm tm" x="650" y="300">frame's widths follow.</text>
+ <text class="sm tm" x="20" y="352">A plain frame needs no list: height 100 ÷ leading 20 = 5 lines, all 240 wide.</text>
+</svg>
+<p class="cap">The survey is the frame with its obstacles made ready, once. A place is where one line may stand, and a stretch is the list of places for one leading. Body text shares one long stretch, and a heading with its own leading starts another. The engine is then given the widths, one for each coming line.</p>
+
+<div class="sub"><span class="tag">amendment 2</span> proposed after review, not yet in the briefs: three kept things, kept apart</div>
+<svg viewBox="0 0 900 280" role="img" aria-label="Three kinds of kept answer, each reused only when its own inputs agree">
+ <rect class="box" x="20" y="20" width="260" height="150" rx="8" style="stroke:var(--amend)"/>
+ <text class="b" x="34" y="44">1 · The measured pieces</text>
+ <text class="sm tm" x="34" y="64">reused only if ITS inputs agree:</text>
+ <text class="sm" x="34" y="90">• the text and its fonts</text>
+ <line class="lnm" x1="280" y1="95" x2="320" y2="95"/><polygon class="arwm" points="320,89 320,101 330,95"/>
+ <rect class="box" x="330" y="20" width="260" height="150" rx="8" style="stroke:var(--amend)"/>
+ <text class="b" x="344" y="44">2 · The breaker's answer</text>
+ <text class="sm" x="344" y="62">to one whole paragraph question</text>
+ <text class="sm tm" x="344" y="82">reused only if ITS inputs agree:</text>
+ <text class="sm" x="344" y="104">• the pieces</text><text class="sm" x="344" y="122">• the list of widths</text><text class="sm" x="344" y="140">• the breaking style</text><text class="sm" x="344" y="158">• the rules number</text>
+ <line class="lnm" x1="590" y1="95" x2="630" y2="95"/><polygon class="arwm" points="630,89 630,101 640,95"/>
+ <rect class="box" x="640" y="20" width="240" height="150" rx="8" style="stroke:var(--amend)"/>
+ <text class="b" x="654" y="44">3 · The distributor's</text>
+ <text class="b" x="654" y="62">landing</text>
+ <text class="sm" x="654" y="82">of that answer in real frames</text>
+ <text class="sm tm" x="654" y="102">reused only if ITS inputs agree:</text>
+ <text class="sm" x="654" y="126">• that answer</text><text class="sm" x="654" y="144">• the frames and their obstacles</text>
+ <text class="b tx" x="20" y="212">The full check proves a layout is valid, not that it is the best.</text>
+ <text class="b tx" x="20" y="236">The proof of reuse: compare with a fresh answer made with nothing kept.</text>
+ <text class="sm tm" x="20" y="262">The inputs for boxes 1 and 3 are read from the brief's own statements; the reviewer's exact lists may differ.</text>
+</svg>
+</section>
+
+<!-- ============ F ============ -->
+<section class="card" id="f">
+<h2><span class="l">F</span>Searching</h2>
+<svg viewBox="0 0 900 250" role="img" aria-label="The same paragraph set by first fit and by whole paragraph">
+ <text class="b" x="20" y="28">First fit</text>
+ <text class="b" x="480" y="28">Whole paragraph</text>
+ <line class="ln dash" x1="380" y1="40" x2="380" y2="196"/>
+ <line class="ln dash" x1="840" y1="40" x2="840" y2="196"/>
+ <!-- first fit row 1 -->
+ <rect class="ac" x="20" y="52" width="48" height="24"/><rect class="ac" x="75.2" y="52" width="60" height="24"/><rect class="ac" x="142.4" y="52" width="48" height="24"/><rect class="ac" x="197.6" y="52" width="60" height="24"/><rect class="ac" x="264.8" y="52" width="48" height="24"/><rect class="ac" x="320" y="52" width="60" height="24"/>
+ <text class="sm tm" x="20" y="92">tight</text>
+ <!-- row 2 loose -->
+ <rect class="ac" x="20" y="108" width="48" height="24"/><rect class="ac" x="100" y="108" width="60" height="24"/><rect class="ac" x="192" y="108" width="48" height="24"/><rect class="ac" x="272" y="108" width="108" height="24"/>
+ <rect x="68" y="108" width="32" height="24" style="fill:var(--amend-soft);display:none"/>
+ <text class="sm b ta" x="20" y="148">very loose: the gaps are wide</text>
+ <!-- row 3 last -->
+ <rect class="ac" x="20" y="164" width="96" height="24"/><rect class="ac" x="125.6" y="164" width="60" height="24"/><rect class="ac" x="195.2" y="164" width="48" height="24"/>
+ <text class="sm tm" x="252" y="181">last line</text>
+ <!-- whole row 1 -->
+ <rect class="ac" x="480" y="52" width="48" height="24"/><rect class="ac" x="552" y="52" width="60" height="24"/><rect class="ac" x="636" y="52" width="48" height="24"/><rect class="ac" x="708" y="52" width="60" height="24"/><rect class="ac" x="792" y="52" width="48" height="24"/>
+ <text class="sm tm" x="480" y="92">even</text>
+ <rect class="ac" x="480" y="108" width="60" height="24"/><rect class="ac" x="549" y="108" width="48" height="24"/><rect class="ac" x="606" y="108" width="60" height="24"/><rect class="ac" x="675" y="108" width="48" height="24"/><rect class="ac" x="732" y="108" width="108" height="24"/>
+ <text class="sm tm" x="480" y="148">even</text>
+ <rect class="ac" x="480" y="164" width="96" height="24"/><rect class="ac" x="585.6" y="164" width="60" height="24"/><rect class="ac" x="655.2" y="164" width="48" height="24"/>
+ <text class="sm tm" x="712" y="181">last line</text>
+ <text class="sm" x="20" y="216">Fills each line in turn; line 2 ends up very loose.</text>
+ <text class="sm" x="480" y="216">Looks at the whole paragraph; no line is very loose.</text>
+ <text class="sm tm" x="20" y="240">A sketch with invented word lengths, only to show the idea.</text>
+</svg>
+<p class="cap">Both searches judge a line the same way. First fit takes as much as fits on each line, in turn, so typing at the end never moves an earlier line. Whole paragraph picks the set of breaks with the lowest total cost, so one very loose line costs more than three slightly loose ones.</p>
+
+<div class="sub"><span class="tag">amendment 1</span> proposed after review, not yet in the briefs: how many lines may have to be judged</div>
+<svg viewBox="0 0 900 262" role="img" aria-label="Worst-case line judgements for a paragraph of 300 break points on a log scale">
+ <text class="b" x="20" y="24">Worst case for one paragraph of 300 break points: line judgements</text>
+ <text class="sm tm" x="20" y="42">Log scale: each gridline is ten times the one before.</text>
+ <line class="ln" x1="220" y1="52" x2="220" y2="222"/><line class="ln" x1="433.3" y1="52" x2="433.3" y2="222"/><line class="ln" x1="646.7" y1="52" x2="646.7" y2="222"/><line class="ln" x1="860" y1="52" x2="860" y2="222"/>
+ <text class="sm tm" x="220" y="244" text-anchor="middle">10,000</text><text class="sm tm" x="433.3" y="244" text-anchor="middle">100,000</text><text class="sm tm" x="646.7" y="244" text-anchor="middle">1,000,000</text><text class="sm tm" x="860" y="244" text-anchor="middle">10,000,000</text>
+ <text x="20" y="92">one width</text>
+ <rect class="am" x="220" y="70" width="139.4" height="34"/><text class="b" x="352" y="92" text-anchor="end">about 45,000</text>
+ <text x="20" y="152">25 different widths</text>
+ <rect class="am" x="220" y="130" width="426.7" height="34"/><text class="b" x="638" y="152" text-anchor="end">about 1,000,000</text>
+ <text x="20" y="212">every line different</text>
+ <rect class="am" x="220" y="190" width="566" height="34" /><text class="b" x="778" y="212" text-anchor="end">about 4,500,000</text>
+</svg>
+<div class="amend">
+<p><b>The search keeps a candidate break apart for every difference that can change what follows:</b></p>
+<div class="chips"><span>its place in the text</span><span>its place in the list of widths (the line number, until all remaining widths are the same)</span><span>the previous line's class of tightness</span><span>the count of hyphens in a row</span><span>any request for a line more or fewer</span></div>
+<ul>
+<li>A line may end <b>only</b> at a break point the measurer supplied. Glue alone never grants a break.</li>
+<li>Later ends are never given up early unless that is proved safe.</li>
+<li>Ties are broken by one written order.</li>
+</ul>
+</div>
+<p class="cap">The more the widths differ, the more candidates must be kept, and the work rises from tens of thousands of judgements to millions. A plain frame with one width stays at the low end. These are worst cases for 300 break points, not timings.</p>
+</section>
+
+<!-- ============ G ============ -->
+<section class="card" id="g">
+<h2><span class="l">G</span>Settings and presets</h2>
+<div class="sub">The fields, grouped as a settings page would show them</div>
+<div class="grid g3">
+<div class="mini"><h3>How breaks are found</h3>First fit or whole paragraph; the tolerance for a first try and for a try with hyphens; a line more or fewer.</div>
+<div class="mini"><h3>Spaces</h3>Least, usual and greatest width; whether the greatest is a true stop.</div>
+<div class="mini"><h3>Letters</h3>How much they may give each way; drawn by widening or by spacing.</div>
+<div class="mini"><h3>Hyphens</h3>Allowed or not; fewest letters before and after; most in a row; their cost; the language.</div>
+<div class="mini"><h3>Hanging</h3>Off, after breaking, or while breaking; the amount for each character and side.</div>
+<div class="mini"><h3>The last line</h3>Set short, set full, or no lone last word.</div>
+<div class="mini"><h3>Ragged text</h3>How much a line may give; how even the right edge should be.</div>
+<div class="mini"><h3>Evenness</h3>The charge for each line; the charge for a tight line beside a loose one.</div>
+<div class="mini"><h3>Beside a picture</h3>Which opening takes the text; the least width; no line left alone.</div>
+<div class="mini"><h3>When a line is blocked</h3>Move down by one leading, or by one unit.</div>
+<div class="mini"><h3>When text does not fit</h3>Not in the preset: hold and grow stay on the docket. Spill and filling a column wait.</div>
+<div class="mini"><h3>Limits</h3>How much work a search may do before it falls back.</div>
+</div>
+
+<div class="sub">The six presets to ship first</div>
+<div class="grid g3">
+<div class="mini preset"><h3>First fit</h3><dl><dt>Breaks</dt><dd>First fit</dd><dt>Hyphens</dt><dd>As the language allows</dd><dt>Letters</dt><dd>None</dd><dt>For</dt><dd>Fast; typing never moves an earlier line</dd></dl></div>
+<div class="mini preset"><h3>Book</h3><dl><dt>Breaks</dt><dd>Whole paragraph, two tries</dd><dt>Hyphens</dt><dd>Sparing, at most two in a row</dd><dt>Letters</dt><dd>A little give; hanging on</dd><dt>For</dt><dd>Long reading text</dd></dl></div>
+<div class="mini preset"><h3>Newspaper column</h3><dl><dt>Breaks</dt><dd>First fit, or whole paragraph with a loose tolerance</dd><dt>Hyphens</dt><dd>Freely</dd><dt>Letters</dt><dd>A little give</dd><dt>For</dt><dd>Narrow justified columns</dd></dl></div>
+<div class="mini preset"><h3>Magazine</h3><dl><dt>Breaks</dt><dd>Whole paragraph</dd><dt>Hyphens</dt><dd>Sparing</dd><dt>Letters</dt><dd>Give and hanging on; an opening chosen for each picture</dd><dt>For</dt><dd>Text round pictures and in shapes</dd></dl></div>
+<div class="mini preset"><h3>Headline</h3><dl><dt>Breaks</dt><dd>Whole paragraph, ragged or centred, lines evened</dd><dt>Hyphens</dt><dd>None</dd><dt>Letters</dt><dd>None</dd><dt>For</dt><dd>Headings and short display text</dd></dl></div>
+<div class="mini preset"><h3>Caption</h3><dl><dt>Breaks</dt><dd>First fit, ragged</dd><dt>Hyphens</dt><dd>Sparing</dd><dt>Letters</dt><dd>None</dd><dt>For</dt><dd>Short text beside a picture</dd></dl></div>
+</div>
+<p class="foot">The numbers in each preset are starting values only. None should be released under a rules number before the owner has looked at pages set with them.</p>
+
+<div class="sub">Layers: project, then paragraph</div>
+<svg viewBox="0 0 900 240" role="img" aria-label="A project preset, a paragraph's own fields, and the document's copy of the numbers">
+ <rect class="ac" x="20" y="20" width="250" height="84" rx="8"/>
+ <text class="b" x="34" y="44">The project: a preset</text>
+ <text class="sm" x="34" y="66">a table of named numbers,</text>
+ <text class="sm tm" x="34" y="84">the starting values</text>
+ <line class="lnt" x1="270" y1="62" x2="315" y2="62"/><polygon class="arw" points="315,56 315,68 325,62"/>
+ <rect class="box" x="325" y="20" width="250" height="84" rx="8"/>
+ <text class="b" x="339" y="44">One paragraph</text>
+ <text class="sm" x="339" y="66">may set some fields itself.</text>
+ <text class="sm tm" x="339" y="84">a field it leaves alone is not set</text>
+ <line class="lnt" x1="575" y1="62" x2="620" y2="62"/><polygon class="arw" points="620,56 620,68 630,62"/>
+ <rect class="gr" x="630" y="20" width="250" height="84" rx="8"/>
+ <text class="b" x="644" y="44">What the paragraph uses</text>
+ <text class="sm" x="644" y="66">its own fields, and the project's</text>
+ <text class="sm" x="644" y="84">value for every field not set</text>
+ <rect class="ac" x="20" y="132" width="560" height="84" rx="8"/>
+ <text class="b" x="34" y="156">The document holds a copy of the numbers</text>
+ <text class="sm" x="34" y="178">with the name of the preset they came from. It sets the same</text>
+ <text class="sm" x="34" y="196">on a machine that never saw the preset, and a preset changed next</text>
+ <text class="sm" x="34" y="212">year moves no old page.</text>
+ <rect class="box dash" x="610" y="132" width="270" height="84" rx="8"/>
+ <text class="b" x="624" y="156">Waits for later</text>
+ <text class="sm" x="624" y="178">layers for a named style, a docket</text>
+ <text class="sm" x="624" y="196">or a frame. Document refuses every</text>
+ <text class="sm" x="624" y="212">style but the base one today.</text>
+</svg>
+<p class="cap">An author who never opens the page gets the project's preset everywhere. Changing a preset never changes the rules number; a new method of searching does. The author's own preset is made by copying the nearest shipped one and changing numbers.</p>
+</section>
+
+<!-- ============ H ============ -->
+<section class="card" id="h">
+<h2><span class="l">H</span>Saving and reopening</h2>
+<svg viewBox="0 0 900 520" role="img" aria-label="What a file holds, and the four outcomes on opening it">
+ <text class="b" x="20" y="14" style="display:none"></text>
+ <rect class="ac" x="20" y="20" width="300" height="44" rx="6"/>
+ <text class="b ta" x="34" y="48">✓</text><text x="56" y="47">The text and the author's settings</text>
+ <rect class="ac" x="20" y="72" width="300" height="44" rx="6"/>
+ <text class="b ta" x="34" y="100">✓</text><text x="56" y="91">One rules number,</text><text x="56" y="108">the author's own setting</text>
+ <rect class="ac" x="20" y="124" width="300" height="44" rx="6"/>
+ <text class="b ta" x="34" y="152">✓</text><text x="56" y="151">A fingerprint of each font file</text>
+ <rect class="ac" x="20" y="176" width="300" height="44" rx="6"/>
+ <text class="b ta" x="34" y="204">✓</text><text x="56" y="195">A proof of the result</text><text class="sm tm" x="56" y="212">one per page, kept beside the records</text>
+ <rect class="am" x="236" y="181" width="76" height="18" rx="9"/><text class="sm tx" x="274" y="194" text-anchor="middle">amend. 4</text>
+ <rect class="gr" x="20" y="228" width="300" height="44" rx="6"/>
+ <text class="b" x="34" y="256">✗</text><text x="56" y="247">NOT the lines, the pieces,</text><text x="56" y="264">or any kept answer</text>
+
+ <line class="lnt" x1="320" y1="168" x2="340" y2="168"/><polygon class="arw" points="340,162 340,174 350,168"/>
+ <rect class="box" x="350" y="110" width="170" height="116" rx="8"/>
+ <text class="b" x="364" y="136">On opening</text>
+ <text class="sm" x="364" y="158">Verity sets the text</text>
+ <text class="sm" x="364" y="176">again and makes the</text>
+ <text class="sm" x="364" y="194">fingerprint again.</text>
+
+ <path class="lnt" d="M520 168 H540 V55 H550"/><polygon class="arw" points="550,49 550,61 560,55"/>
+ <path class="lnt" d="M540 168 V135 H550"/><polygon class="arw" points="550,129 550,141 560,135"/>
+ <path class="lnt" d="M520 168 H540 V215 H550"/><polygon class="arw" points="550,209 550,221 560,215"/>
+ <path class="lnt" d="M540 168 V295 H550"/><polygon class="arw" points="550,289 550,301 560,295"/>
+
+ <rect class="ac" x="560" y="20" width="320" height="70" rx="8"/>
+ <text class="b" x="574" y="44">Same rules, fonts and proof</text>
+ <text class="sm" x="574" y="64">Nothing moved. The usual case.</text>
+ <rect class="box" x="560" y="100" width="320" height="70" rx="8"/>
+ <text class="b" x="574" y="122">An older rules number</text>
+ <text class="sm" x="574" y="141">Set with the old rules. The author may move</text>
+ <text class="sm" x="574" y="158">it to the newest and sees what moves.</text>
+ <rect class="box" x="560" y="180" width="320" height="70" rx="8"/>
+ <text class="b" x="574" y="202">A font missing or changed</text>
+ <text class="sm" x="574" y="221">A stated substitute is used; the author is</text>
+ <text class="sm" x="574" y="238">told which pages are affected.</text>
+ <rect class="box" x="560" y="260" width="320" height="70" rx="8"/>
+ <text class="b" x="574" y="282">A file from a newer version</text>
+ <text class="sm" x="574" y="301">Opens for reading only,</text>
+ <text class="sm" x="574" y="318">and says why it cannot be edited.</text>
+ <text class="sm tm" x="330" y="352">A fifth case: same rules and fonts but a different proof is reported as a fault in Verity.</text>
+
+ <rect class="am" x="20" y="372" width="860" height="132" rx="8"/>
+ <text class="b tx" x="36" y="398">AMENDMENT 4 · proposed after review, not yet in the briefs</text>
+ <text x="36" y="424">• The proof is made from the finished positions actually drawn (each glyph and its place),</text>
+ <text x="36" y="442">  not only from where each line ends.</text>
+ <text x="36" y="466">• A missing proof means “unverified”. It never changes the author's rules number.</text>
+ <text x="36" y="490">• The saved note is designed so the next ordinary save still works.</text>
+</svg>
+<p class="cap">The file keeps the author's choices and a proof that the result came out as saved. It never keeps the lines, because saved lines would be a second authority on where text breaks. On opening, the program sets the text again and compares what it finds with what was saved.</p>
+</section>
+
+<!-- ============ I ============ -->
+<section class="card" id="i">
+<h2><span class="l">I</span>The plan</h2>
+<svg viewBox="0 0 900 384" role="img" aria-label="The core track and the breaker track side by side, joining in the host, then the saved-file steps">
+ <rect class="gr" x="10" y="36" width="880" height="146" rx="6" style="opacity:.55"/>
+ <rect class="gr" x="10" y="188" width="880" height="52" rx="6" style="opacity:.55"/>
+ <rect class="gr" x="10" y="246" width="880" height="64" rx="6" style="opacity:.55"/>
+ <rect class="gr" x="10" y="316" width="880" height="56" rx="6" style="opacity:.55"/>
+ <text class="b sm" x="20" y="58">Core track</text><text class="sm tm" x="20" y="76">Placement, the</text><text class="sm tm" x="20" y="92">seam, shape work</text>
+ <text class="b sm" x="20" y="208">Breaker track</text><text class="sm tm" x="20" y="226">Numbers + new crate</text>
+ <text class="b sm" x="20" y="268">Join (host)</text><text class="sm tm" x="20" y="286">needs both tracks</text>
+ <text class="b sm" x="20" y="338">Saved file</text><text class="sm tm" x="20" y="356">last, one at a time</text>
+
+ <!-- core row a -->
+ <rect class="acs" x="130" y="48" width="76" height="36" rx="5"/><text class="b ti" x="168" y="71" text-anchor="middle">C1</text>
+ <rect class="ac" x="230" y="48" width="76" height="36" rx="5"/><text class="b" x="268" y="71" text-anchor="middle">C2a</text>
+ <rect class="ac" x="330" y="48" width="76" height="36" rx="5"/><text class="b" x="368" y="71" text-anchor="middle">C2b</text>
+ <rect class="ac" x="430" y="48" width="76" height="36" rx="5"/><text class="b" x="468" y="71" text-anchor="middle">C2c</text>
+ <rect class="ac" x="530" y="48" width="76" height="36" rx="5"/><text class="b" x="568" y="71" text-anchor="middle">C3</text>
+ <line class="lnt" x1="206" y1="66" x2="221" y2="66"/><polygon class="arw" points="221,61 221,71 230,66"/>
+ <line class="lnt" x1="306" y1="66" x2="321" y2="66"/><polygon class="arw" points="321,61 321,71 330,66"/>
+ <line class="lnt" x1="406" y1="66" x2="421" y2="66"/><polygon class="arw" points="421,61 421,71 430,66"/>
+ <line class="lnt" x1="506" y1="66" x2="521" y2="66"/><polygon class="arw" points="521,61 521,71 530,66"/>
+ <!-- core rows b, c -->
+ <rect class="b3" x="530" y="92" width="76" height="36" rx="5"/><text class="b" x="568" y="115" text-anchor="middle">C5</text>
+ <rect class="b3" x="530" y="136" width="76" height="36" rx="5"/><text class="b" x="568" y="159" text-anchor="middle">C6</text>
+ <rect class="b3" x="630" y="92" width="76" height="36" rx="5"/><text class="b" x="668" y="115" text-anchor="middle">C7</text>
+ <line class="lnt" x1="606" y1="110" x2="621" y2="110"/><polygon class="arw" points="621,105 621,115 630,110"/>
+ <path class="lnt" d="M606 154 H618 V122 H622"/>
+ <!-- breaker -->
+ <rect class="acs" x="130" y="196" width="76" height="36" rx="5"/><text class="b ti" x="168" y="219" text-anchor="middle">B1a</text>
+ <rect class="acs" x="230" y="196" width="76" height="36" rx="5"/><text class="b ti" x="268" y="219" text-anchor="middle">B1b</text>
+ <rect class="acs" x="330" y="196" width="76" height="36" rx="5"/><text class="b ti" x="368" y="219" text-anchor="middle">B2</text>
+ <rect class="gr dash" x="630" y="196" width="76" height="36" rx="5"/><text class="b" x="668" y="219" text-anchor="middle">B2w</text>
+ <text class="sm tm" x="716" y="219">built twice, beside the rest</text>
+ <line class="lnt" x1="206" y1="214" x2="221" y2="214"/><polygon class="arw" points="221,209 221,219 230,214"/>
+ <line class="lnt" x1="306" y1="214" x2="321" y2="214"/><polygon class="arw" points="321,209 321,219 330,214"/>
+ <!-- join -->
+ <rect class="acs" x="430" y="270" width="76" height="36" rx="5"/><text class="b ti" x="468" y="293" text-anchor="middle">J1</text>
+ <rect class="acs" x="530" y="270" width="76" height="36" rx="5"/><text class="b ti" x="568" y="293" text-anchor="middle">J2</text>
+ <rect class="ac" x="630" y="270" width="76" height="36" rx="5"/><text class="b" x="668" y="293" text-anchor="middle">J4</text>
+ <rect class="b3" x="730" y="270" width="76" height="36" rx="5"/><text class="b" x="768" y="293" text-anchor="middle">H1</text>
+ <line class="lnt" x1="506" y1="288" x2="521" y2="288"/><polygon class="arw" points="521,283 521,293 530,288"/>
+ <line class="lnt" x1="606" y1="288" x2="621" y2="288"/><polygon class="arw" points="621,283 621,293 630,288"/>
+ <line class="lnt" x1="706" y1="288" x2="721" y2="288"/><polygon class="arw" points="721,283 721,293 730,288"/>
+ <path class="lnt" d="M406 214 H418 V288 H421"/><polygon class="arw" points="421,283 421,293 430,288"/>
+ <rect class="acs" x="530" y="249" width="76" height="17" rx="8"/><text class="sm b ti" x="568" y="262" text-anchor="middle">M1 · 6 steps</text>
+ <rect class="ac" x="630" y="249" width="76" height="17" rx="8"/><text class="sm b" x="668" y="262" text-anchor="middle">M2 · 11</text>
+ <rect class="b3" x="730" y="249" width="76" height="17" rx="8"/><text class="sm b" x="768" y="262" text-anchor="middle">M3 · 15</text>
+ <!-- saved -->
+ <rect class="gr" x="430" y="326" width="76" height="36" rx="5"/><text class="b" x="468" y="349" text-anchor="middle">S1</text>
+ <rect class="gr" x="530" y="326" width="76" height="36" rx="5"/><text class="b" x="568" y="349" text-anchor="middle">S2</text>
+ <rect class="gr" x="630" y="326" width="76" height="36" rx="5"/><text class="b" x="668" y="349" text-anchor="middle">S3</text>
+ <rect class="gr" x="730" y="326" width="76" height="36" rx="5"/><text class="b" x="768" y="349" text-anchor="middle">S4</text>
+ <line class="lnt" x1="506" y1="344" x2="521" y2="344"/><polygon class="arw" points="521,339 521,349 530,344"/>
+ <line class="lnt" x1="606" y1="344" x2="621" y2="344"/><polygon class="arw" points="621,339 621,349 630,344"/>
+ <line class="lnt" x1="706" y1="344" x2="721" y2="344"/><polygon class="arw" points="721,339 721,349 730,344"/>
+</svg>
+<p class="cap">The two tracks touch no common file until they join in the host at J1. Boxes further right come later; solid boxes are on the first milestone's path. Three milestones follow, in order, and the steps that touch a saved file come last, one at a time. P0, what the process owes, comes before everything.</p>
+
+<div class="grid g3">
+<div class="ms m1"><h3>Milestone 1</h3><p class="n">Six steps</p>
+<p><b>An author sees:</b> a long paragraph set through the new breaker. It no longer falls back silently at about 300 break points, breaks are the same on every machine, and a fallback is named.</p>
+<ul><li><code>C1</code> The full check in every build</li><li><code>B1a</code> One rounding and its operation</li><li><code>B1b</code> The breaker, first fit</li><li><code>B2</code> The breaker, whole paragraph</li><li><code>J1</code> The host runs the breaker in shadow</li><li><code>J2</code> The host answers <code>line</code> through the breaker</li></ul></div>
+<div class="ms m2"><h3>Milestone 2</h3><p class="n">Eleven steps: the six above and five more</p>
+<p><b>An author sees:</b> a paragraph that runs into a narrower linked frame planned across both widths, with fewer very loose lines at the change.</p>
+<ul><li><code>C2a</code> Move the cache</li><li><code>C2b</code> Move the cursor and its rules</li><li><code>C2c</code> Move the tests</li><li><code>C3</code> The paragraph question beside the old one</li><li><code>J4</code> The host answers the paragraph question</li></ul></div>
+<div class="ms m3"><h3>Milestone 3</h3><p class="n">Fifteen steps: the eleven above and four more</p>
+<p><b>An author sees:</b> text set round a picture, at one side, in the middle or across the full width. This is the owner's first stated priority.</p>
+<ul><li><code>C5</code> The wrapping rule in one place</li><li><code>C6</code> Lines by the leading alone</li><li><code>C7</code> The grade</li><li><code>H1</code> Obstacles in the window</li></ul></div>
+</div>
+<div class="ms" style="margin-top:12px"><h3>Then the saved-file steps, one at a time</h3>
+<ul><li><code>S1</code> The rules number and the proof</li><li><code>S2</code> Presets saved</li><li><code>S3</code> A clearance stored on the object</li><li><code>S4</code> Hyphenation, and the second rules number</li></ul>
+<p class="n" style="margin-top:8px">Also in the plan, off the milestone paths: P0 What the process owes; B2w The breaker built twice; J3 The stand-in over the breaker; J5 The old question retired; C4 Findings in place of refusals; P1 Presets, on a page that saves nothing; L1 The letters' own give; L2 Hanging; E1 The estimate.</p></div>
+</section>
+
+<!-- ============ J ============ -->
+<section class="card" id="j">
+<h2><span class="l">J</span>What is decided, what is not</h2>
+<div class="panel">
+<div><h3>The owner has ruled</h3><ul><li>The distributor lands the lines.</li><li>The outside typesetter is retired.</li><li>Halves round away from zero.</li><li>A round of five passes.</li></ul></div>
+<div><h3>Still open</h3><div class="big">60</div><p style="margin:2px 0 6px">merged decisions.</p><ul><li><b>15</b> are needed before Milestone 1.</li><li>21 before Milestone 2, 28 before Milestone 3.</li></ul></div>
+<div><h3>Built so far</h3><div class="big">Nothing</div><p style="margin:2px 0 0">No part of this plan is built, run or timed. Every figure is by reading.</p></div>
+<div class="am2"><h3>Under check</h3><div class="big" style="color:var(--amend)">4</div><p style="margin:2px 0 6px">amendments from the second opinion: the search, kept lines, ink, and save and reopen.</p></div>
+</div>
+<p class="cap">Still owed before building: second opinions from the other model family, the word keeper on three clashing words, the planner's task lists for each part, and rulings on which parts are built twice.</p>
+<p class="foot">Sources: docs/plans/CONSOLIDATED_PLAN_2026-12-19.md; docs/briefs/DISTRIBUTOR_BRIEF.md; docs/briefs/TEXT_ENGINE_BRIEF.md; docs/plans/DISTRIBUTOR_PLAN_2026-12-19.md section 1.4. The amendments come from a second opinion that is not yet in the briefs.</p>
+</section>
+
+</main>
+</body>
+</html>

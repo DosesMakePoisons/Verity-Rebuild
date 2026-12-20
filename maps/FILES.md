@@ -722,6 +722,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/BRIEFS_SECOND_OPINIONS.md | 63 |
 | docs/handoffs/BUILD_RESTART_2026-12-11.md | 42 |
 | docs/handoffs/CSS_AND_VISUAL_AUTHORING_RESEARCH_PROMPT.md | 40 |
+| docs/handoffs/DISTRIBUTOR_AND_TEXT_ENGINE_SECOND_OPINION.md | 154 |
 | docs/handoffs/DOCUMENT_TO_FOUR_PAGE_ALPHA.md | 39 |
 | docs/handoffs/DOOR_2A.md | 149 |
 | docs/handoffs/DOOR_2B.md | 43 |
