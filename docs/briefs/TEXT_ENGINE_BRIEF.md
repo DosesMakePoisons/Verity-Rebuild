@@ -1336,12 +1336,13 @@ room, 10 wide; three words of widths 6, 3 and 3; spaces of 1.
 | The headline preset's: ragged give the whole width, line charge 1, last line judged | `6`, then `3 3` | 68.45 | 1 |
 | The body preset's: ragged give 3/10, line charge 10 | `6`, then `3 3` | 64,128.76 | 2, since `6 3` then `3` costs 2,700 |
 
-How the body preset's 64,128.76 is made. The first line (`6`) has a shortfall of 4 and a give of
-3, so a strain of 4/3. Its badness is 100 x 64/27, which is 237.04 to the nearest hundredth. It is
-very loose, and costs (10 + 237.04) squared, 61,028.76. The free last line (`3 3`) is normal and
-costs 10 squared, 100. The two lines are more than one class apart, so the charge for uneven
-neighbours, 3,000, is added outside the square. The total is 61,028.76 + 100 + 3,000 = 64,128.76
-(ruled 2026-12-20). The conclusion is unchanged: the other split, 2,700, wins.
+How the body preset's 64,128.76 is made. The first line (`6`) has a shortfall of 4 and a give of 3,
+so a strain of 4/3. Its badness is 100 x 64/27, which is 237.04 to the nearest hundredth. It is
+very loose, and costs (10 + 237.04) squared, 61,028.76 (exactly 61,028.7616). The free last line
+(`3 3`) is normal and costs 10 squared, 100. The two lines are more than one class apart, so the
+charge for uneven neighbours, 3,000, is added outside the square. The total is 61,028.76 + 100 +
+3,000 = 64,128.76 (ruled 2026-12-20); exactly, 64,128.7616, which a cost counted in ten-thousandths
+holds as 641,287,616. The conclusion is unchanged: the other split, 2,700, wins.
 
 So with the review's numbers and the headline preset the search sets one word where two fit; with
 the body preset it sets two. The distributor brief accepts this trade on purpose, and the two

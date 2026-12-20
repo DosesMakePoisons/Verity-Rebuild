@@ -180,6 +180,7 @@ pub trait Scheme {
     fn cost(&self, line: &LineFacts, score: Score) -> Cost;        // question 4
     fn charges(&self, line: &LineFacts, class: Class) -> Cost;     // question 5
     fn remember(&self, line: &LineFacts, class: Class) -> Memory;  // question 7, after a line
+    fn is_set_at_natural_width(&self, line: &LineFacts) -> bool;   // setting; addendum 1
     fn succeeded(&self, attempt: &Try, ways: &[WayOfBreaking<'_>]) -> bool; // question 6
 }
 
@@ -192,6 +193,7 @@ pub struct LineFacts {
     pub stretch: Stretch,        // the standing give's included
     pub shrink: Length,
     pub letters: LetterGive,
+    pub glue_pieces: u32,        // the glue pieces on the line that take room; addendum 1
     pub added: Length,           // the give the try adds to every line
     pub end: EndKind,
     pub charge: Charge,
@@ -261,6 +263,10 @@ use verity_numbers::{length::Length, rounding::Rounded};
 #[must_use]
 pub struct Answer { /* private */ }
 pub struct Line { /* private */ }
+pub struct Place {                       // amended by addendum 2
+    pub natural: Length,                 // the natural length before the piece on the line
+    pub shared: Option<Rounded<Length>>, // the shortfall shared out before it; None: none
+}
 pub enum LineEnd { Break(usize), ParagraphEnd }
 pub enum Method { FirstFit, WholeParagraph } // gains more methods later
 pub enum FallbackReason { OutOfBudget, NoLegalAnswer }
@@ -281,7 +287,7 @@ impl Answer {
 impl Line {
     pub fn first(&self) -> usize;  // the first piece after the line's start
     pub fn end(&self) -> LineEnd;
-    pub fn places(&self) -> &[Rounded<Length>];
+    pub fn places(&self) -> &[Place];            // amended by addendum 2
     pub fn cost(&self) -> Cost;    // all the line adds to the total: question 4 and question 5
     pub fn findings(&self) -> &[Finding];
 }
@@ -352,9 +358,17 @@ plain readers. It must not be put on `break_paragraph`, `Request::new`, `Exact::
 `Scheme::score` or `Line::places` (clippy's `double_must_use`). Each private module needs an
 item that is used.
 
-`Line::places()` holds one place for each piece from `first()` up to and including the break
-point the line ends at (to the last piece, at the paragraph's end), then one for where the line
-ends. Each is a `Rounded<Length>` under the cause `line_place`.
+**Amended by addendum 1, 2026-12-20** (`docs/handoffs/BREAKER_ADDENDUM_1.md`; the lead's readings,
+not the owner's words). `glue_pieces` counts the glue pieces on the line, leaving out the glue that
+takes no room (reading 12); the standing give is not counted, and glue before the last tab is.
+`is_set_at_natural_width` is asked once for each line of the answer, after the breaks are chosen,
+and is not counted as work. Exact answers yes exactly when the line ends at the paragraph's end,
+field 12 is free, and the shortfall is above nought.
+
+`Line::places()` holds one place for each piece from `first()` up to and including the break point
+the line ends at (to the last piece, at the paragraph's end), then one for where the line ends.
+Each is a `Place`, natural length and shared room, as reading 16 says (amended by addendum 2,
+2026-12-20).
 
 ## The readings this hand-off fixes
 
@@ -378,7 +392,8 @@ and mark each in a comment as a reading, briefly.
    its range decides the refusal. `Exact::new` checks its fields in field order.
    `break_paragraph` then checks, before any work: the scheme's declaration against the
    breaker's published ranges (`scheme_range`; a step not above nought, a memory bound below
-   nought and a range whose least is above its most among them); then the request's step
+   nought and a range whose least is above its most among them, and only the causes of
+   reading 21); then the request's step
    against the declared step (`step_differs`); then every piece against the declaration
    (`piece_range`), and then every width's standing give against it (`width_range`; reading 4).
    Then it walks.
@@ -401,18 +416,23 @@ and mark each in a comment as a reading, briefly.
    that is not above nought.
 5. **A tab with an interval of nought** is accepted (A2's range starts at nought) and moves
    nothing: it takes no room. Every loop over tab stops must end.
-6. **A lone word, for scoring** (decision 58; reading 2.5.2): a line with no glue that takes
-   room, no give at all, and a shortfall above nought. It can be set; its score is the worst
-   the settings allow (10,000.00 when field 4 is none, else the badness of field 4's strain);
-   its class is very loose; it is set at its natural width.
-7. **A lone last word, for the charge of field 11:** the paragraph's last line holds no glue
+6. **A lone word, for scoring** (decision 58; reading 2.5.2): a line with no glue that takes room,
+   no give at all, and a shortfall above nought. It can be set; its score is the worst the settings
+   allow (10,000.00 when field 4 is none, else the badness of field 4's strain); its class is very
+   loose; it is set at its natural width. Under Exact, "no glue that takes room" is `glue_pieces`
+   of nought (amended by addendum 1, 2026-12-20).
+7. **A lone last word, for the charge of field 11** (whether a paragraph's only line pays it is held
+   for the owner, amended by addendum 3, 2026-12-20): the paragraph's last line holds no glue
    that takes room. The charge applies whether the last line is free or judged.
-8. **A free last line that falls short** is set at its natural width, so its spacing is
-   natural: badness nought, class normal (reading 2.5.3, which the brief's figure 64,128.76
-   follows). One that must be squeezed is judged like any other line.
+   Under Exact that is `glue_pieces` of nought (amended by addendum 1, 2026-12-20).
+8. **A free last line that falls short** is set at its natural width, so its spacing is natural:
+   badness nought, class normal (reading 2.5.3, which the brief's figure 64,128.76 follows). One
+   that must be squeezed is judged like any other line. The search sets it so because Exact answers
+   yes to `is_set_at_natural_width` (amended by addendum 1, 2026-12-20).
 9. **A line with no give, a shortfall above nought and some glue** (glue that cannot stretch)
    cannot be set in the try. If first fit keeps it, its score is 10,000.00 and its class very
    loose.
+   "Some glue" is `glue_pieces` above nought (amended by addendum 1, 2026-12-20).
 10. **Setting a line.** A line whose shortfall is nought, or whose weights are all nought, is
     set at its natural width: sharing is never asked with every weight nought, since Numbers
     refuses that as `no_weight`.
@@ -432,6 +452,69 @@ and mark each in a comment as a reading, briefly.
 14. **When the room ends** belongs to the second hand-off (task T29). In this build first fit
     sets lines while real slots remain and then stops; `rest()` names the first piece not
     placed, or is `None` when every piece was placed. No case pins it in this hand-off.
+16. **A line's places** (amended by addendum 2, 2026-12-20). Each `Place` is a piece's place in two
+    exact parts: `natural`, the natural length before the piece on the line, and `shared`, the
+    place `line::share_by_weights` gives under `line_place` for that piece's running weight. The
+    place is their sum, exact, and its loss is `shared`'s alone. On a line set at its natural width
+    every `shared` is `None`; on a line whose shortfall is shared every `shared` is `Some`, and the
+    last is the whole shortfall with nothing lost.
+17. **Exact's class numbers** (amended by addendum 2, 2026-12-20): tight `Class(0)`, normal
+    `Class(1)`, loose `Class(2)`, very loose `Class(3)`. "More than one class apart" is numbers
+    that differ by more than one.
+18. **Exact's memory** (amended by addendum 2, 2026-12-20): `Memory([0, 0, 0, 0])` before line one,
+    no class; `Memory([1, c, 0, 0])` after a line of class c.
+19. **The try first fit uses** (amended by addendum 2, 2026-12-20): the scheme's first try, its
+    allowed kinds and its added give, for the author's first fit and for the fallback alike. With
+    no tries, first fit's lines end only at the paragraph's end or by the last-resort and overrun
+    rules, and the whole-paragraph search makes no try and falls back as
+    `fell_back_no_legal_answer`.
+20. **The paragraph's end carries no charge** (amended by addendum 2, 2026-12-20): a line ending
+    there is handed `Charge(0)`.
+21. **What `scheme_range` covers, and nothing else** (amended by addendum 2, 2026-12-20). Before
+    any work: a step not above nought; a memory bound given and below nought; a range whose least
+    is above its most; `most_shortfall_or_give` below nought; a costs range past the bound of
+    reading 22. And, by reading 13, a score from question 2 or a cost from question 4 or 5 outside
+    its declared range.
+22. **No total passes 128 bits** (amended by addendum 2, 2026-12-20). A declared costs range must
+    lie within -850,705,917,302,346,158,658,436,518,579,420 to
+    850,705,917,302,346,158,658,436,518,579,420, which is (2^127 - 1) / 200,000 rounded down: at
+    most 100,000 lines of two costs each.
+23. **The first-fit walk counts every end in one pass** (amended by addendum 2, 2026-12-20; for the
+    two builders). From the first end after a line's first box, the walk visits in text order each
+    end the try allows, each last-resort end and the paragraph's end, one unit of work each, until
+    the proved stop or the paragraph's end. Step 4 of the walk takes its last-resort end or its
+    overrun from the ends already measured, at no further work.
+24. **A line holding a tab** (amended by addendum 2, 2026-12-20; for the two builders). An end
+    whose line holds a tab before it costs its one unit, and one more for each piece from the
+    line's first piece up to and including the end's break point (the last piece, at the
+    paragraph's end).
+25. **A line too wide with nothing to shrink** (amended by addendum 3, 2026-12-20), its shortfall
+    below nought and its shrink nought, cannot be set. If first fit keeps it as an overrun, its
+    score is 10,000.00 and its class tight.
+26. **A free last line that falls short can be set** (amended by addendum 3, 2026-12-20), whatever
+    field 4 says and whether or not it holds glue. It scores nought and is classed normal (reading
+    8), and it comes before readings 6 and 9, as example C's last line `i` at 100 + 2,500 shows.
+27. **The give tested against the declared ranges** (amended by addendum 3, 2026-12-20) is the one
+    the shortfall selects: the stretch when the shortfall is above nought, the shrink when it is
+    below, none at a shortfall of nought. It is tested even on a free last line.
+28. **The standing give stands after the line's last piece** (amended by addendum 3, 2026-12-20),
+    as its place as the last weight in sharing says. Its natural width moves no piece's place and
+    no tab's start; it is counted only in the place where the line ends.
+29. **Field 4 is an exact fraction above nought whose top and bottom are each at most 2^37**
+    (amended by addendum 3, 2026-12-20). `Exact::new` refuses a larger one with `setting_range`,
+    since no strain past 2^37 can be scored by Numbers. This narrows A3's ruled range at Numbers'
+    own limit; the owner is told.
+
+**Also amended by addendum 3, 2026-12-20** (`docs/handoffs/BREAKER_ADDENDUM_3.md`). The paragraph's
+end is a taken break, so glue at the end of the last line takes no room; glue at the paragraph's
+beginning takes room, since no taken break stands before it (ruling A5). "No give" in readings 6
+and 9 is the give the shortfall selects (the brief, section 4). Whether a line can be set does not
+depend on its break's kind (the brief, section 4a). A line that holds no box is not a line of any
+set, except the empty paragraph's one line (A5). With no widths and "no more room", the right
+answer is no lines and a total of nought. **Held for the owner:** whether a paragraph's only line,
+an empty paragraph's included, pays the lone-last-word charge; until he rules, reading 7 stands as
+written and no case pins such a total, the box 9 case's among them. And the headline preset's
+fields 10 and 11.
 
 ## What to build
 

@@ -440,6 +440,7 @@ pub trait Scheme {
     fn cost(&self, line: &LineFacts, score: Score) -> Cost;        // question 4
     fn charges(&self, line: &LineFacts, class: Class) -> Cost;     // question 5
     fn remember(&self, line: &LineFacts, class: Class) -> Memory;  // question 7, after a line
+    fn is_set_at_natural_width(&self, line: &LineFacts) -> bool;   // setting; addendum 1
     fn succeeded(&self, attempt: &Try, ways: &[WayOfBreaking<'_>]) -> bool; // question 6
 }
 
@@ -452,6 +453,7 @@ pub struct LineFacts {
     pub stretch: Stretch,        // the standing give's included
     pub shrink: Length,
     pub letters: LetterGive,
+    pub glue_pieces: u32,        // the glue pieces on the line that take room; addendum 1
     pub added: Length,           // the give the try adds to every line
     pub end: EndKind,
     pub charge: Charge,
@@ -521,6 +523,10 @@ use verity_numbers::{length::Length, rounding::Rounded};
 #[must_use]
 pub struct Answer { /* private */ }
 pub struct Line { /* private */ }
+pub struct Place {                       // amended by addendum 2
+    pub natural: Length,                 // the natural length before the piece on the line
+    pub shared: Option<Rounded<Length>>, // the shortfall shared out before it; None: none
+}
 pub enum LineEnd { Break(usize), ParagraphEnd }
 pub enum Method { FirstFit, WholeParagraph } // gains more methods later
 pub enum FallbackReason { OutOfBudget, NoLegalAnswer }
@@ -541,7 +547,7 @@ impl Answer {
 impl Line {
     pub fn first(&self) -> usize;  // the first piece after the line's start
     pub fn end(&self) -> LineEnd;
-    pub fn places(&self) -> &[Rounded<Length>];
+    pub fn places(&self) -> &[Place];            // amended by addendum 2
     pub fn cost(&self) -> Cost;    // all the line adds to the total: question 4 and question 5
     pub fn findings(&self) -> &[Finding];
 }
@@ -598,6 +604,34 @@ checked forms. Nesting is limited to three levels. `#[must_use]` may sit on `Ans
 plain readers. It must not be put on `break_paragraph`, `Request::new`, `Exact::new`,
 `Scheme::score` or `Line::places` (clippy's `double_must_use`). Each private module needs an
 item that is used.
+
+**Amended by addendum 1, 2026-12-20** (`docs/handoffs/BREAKER_ADDENDUM_1.md`; the lead's readings,
+not the owner's words). `glue_pieces` counts the glue pieces on the line, leaving out the glue that
+takes no room (reading 12); the standing give is not counted, and glue before the last tab is.
+`is_set_at_natural_width` is asked once for each line of the answer, after the breaks are chosen,
+and is not counted as work. Exact answers yes exactly when the line ends at the paragraph's end,
+field 12 is free, and the shortfall is above nought.
+
+**Amended by addendum 2, 2026-12-20** (`docs/handoffs/BREAKER_ADDENDUM_2.md`; the lead's readings,
+not the owner's words). A line's places come back as `Place`: the natural length before each piece,
+and the place `line::share_by_weights` gives for its running weight, or `None` on a line set at its
+natural width. Exact's classes are tight `Class(0)`, normal `Class(1)`, loose `Class(2)` and very
+loose `Class(3)`; its memory is `Memory([0, 0, 0, 0])` before line one and `Memory([1, c, 0, 0])`
+after a line of class c. First fit uses the scheme's first try. The paragraph's end carries
+`Charge(0)`. `scheme_range` covers exactly the causes the orders' reading 21 lists, among them a
+declared costs range past (2^127 - 1) / 200,000 rounded down, so no total passes 128 bits. The
+first-fit walk and the tab's scan count work as section 4.4 says.
+
+**Amended by addendum 3, 2026-12-20** (`docs/handoffs/BREAKER_ADDENDUM_3.md`). The paragraph's
+end is a taken break, so glue at the end of the last line takes no room; glue at the paragraph's
+beginning takes room, since no taken break stands before it (ruling A5). "No give" in readings 6
+and 9 is the give the shortfall selects (the brief, section 4). Whether a line can be set does not
+depend on its break's kind (the brief, section 4a). A line that holds no box is not a line of any
+set, except the empty paragraph's one line (A5). With no widths and "no more room", the right
+answer is no lines and a total of nought. **Held for the owner:** whether a paragraph's only line,
+an empty paragraph's included, pays the lone-last-word charge; until he rules, reading 7 stands as
+written and no case pins such a total, the box 9 case's among them. And the headline preset's
+fields 10 and 11.
 
 Every type derives `Debug`; `Clone`, `Copy`, `PartialEq` and `Eq` where they mean something;
 `Charge`, `Score`, `Class`, `Cost` and `Memory` also `Ord`, since the search orders them. `Answer`
@@ -659,8 +693,11 @@ left to each builder. The lead accepts this section after task T8 has checked it
 **Running sums.** From the paragraph's start the search keeps the sums of natural width, of stretch
 by order and of shrink. A line's totals are one sum taken from another, with the line's standing
 give and the break's own width added. Glue just before a taken break, and glue at the start of a
-line, takes no room (A5). A line holding a tab is measured by a scan from the line's start, one unit
-of work for each piece scanned; spaces before the last tab neither stretch nor shrink.
+line after a taken break, takes no room (A5); glue at the paragraph's beginning takes room (amended
+by addendum 3, 2026-12-20). A line holding a tab is measured by a scan from the line's start: the
+end's own unit, and one more for each piece from the line's first piece up to and including the
+end's break point (amended by addendum 2, 2026-12-20); spaces before the last tab neither stretch
+nor shrink.
 
 **The proved stop** (decision 56). After judging the end at break point j, the walk from the same
 start stops if the line's narrowest width through j, leaving out j's own width, is wider than the
@@ -673,16 +710,19 @@ on and finds the perfect line. If a later build lets any of those fall, the proo
 **First fit, and the fallback.**
 
 1. A line starts after the last break taken, or at the paragraph's start.
-2. Its ends are walked in text order: each break point the try allows, and the paragraph's end. At
-   each, its natural width is measured, one unit of work.
+2. Its ends are walked in one pass, in text order, from the first end after the line's first box:
+   each break point the scheme's first try allows, each last-resort break point, and the
+   paragraph's end. At each, its natural width is measured, one unit of work (amended by addendum
+   2, 2026-12-20).
 3. The last end at which the natural width fits, and whose line is within the scheme's declared
    ranges, is remembered: a line past them is ruled out alone, as in the whole-paragraph search.
    The walk stops by the proved stop, or at the paragraph's end.
 4. The line takes the remembered end. If none fits: the last last-resort end that fits, with the
    finding `last_resort_break`; if none fits either, the first end after the first box, with the
-   finding `overrun`. Every line takes at least one box, so the walk always ends. That last line
-   is asked even when it is past the declared ranges, since nothing can take its place, and a
-   refusal the scheme gives is passed on under its own name.
+   finding `overrun`, each taken from the ends already measured, at no further work. Every line
+   takes at least one box, so the walk always ends. That last line is asked even when it is past
+   the declared ranges, since nothing can take its place, and a refusal the scheme gives is passed
+   on under its own name.
 5. Each line chosen is then costed by questions 2 to 5 and 7, in that order.
 
 Chosen by the author, first fit counts its work against the limit and never falls back. As the
@@ -712,13 +752,16 @@ fallback, it runs from the paragraph's start with its work counted apart (readin
    real slots are handed back, with `rest()` naming the first piece not placed. An empty list with
    "no more room" sets no line; with "the last repeats" it is the refusal `no_widths`.
 
-**The setting of a chosen line.** A line whose shortfall is above nought and which is free (the
-paragraph's last line under a free last line), or which has no give (a lone word), or which
-overruns, is set at its natural width. Every other line shares its shortfall among its glue after
-the last tab, in proportion to each one's stretch, or to its shrink when the shortfall is below
-nought, by `line::share_by_weights` under `line_place`, with the standing give as the last
-weight. So the standing give's share never moves a piece, and a ragged line keeps its natural
-spaces.
+**The setting of a chosen line** (amended by addendum 1, 2026-12-20). A line for which the scheme
+answers yes to `is_set_at_natural_width` (under Exact, the paragraph's last line under a free last
+line, when it falls short), or which has no give (a lone word), or which overruns, is set at its
+natural width. Every other line shares its shortfall among its glue after the last tab, in
+proportion to each one's stretch, or to its shrink when the shortfall is below nought, by
+`line::share_by_weights` under `line_place`, with the standing give as the last weight. So the
+standing give's share never moves a piece, and a ragged line keeps its natural spaces. Each place
+is handed back as a `Place`: the natural length before the piece, and the place
+`line::share_by_weights` gives for its running weight, or `None` on a line set at its natural width
+(amended by addendum 2, 2026-12-20).
 
 ### 4.5 How the window uses it
 
@@ -836,9 +879,11 @@ Exact's declaration, read through the trait; each refusal caused (`piece_range` 
 number a piece carries, `width_range` for a line's width and its standing give, `step_differs`
 through the test scheme or a request stating another step), and the names table in full; a nonzero
 letter give refused; a line past the declared ranges ruled out alone; every number at its published
-limit and one past it; a running total near its bound. *Done when:* every case names its rule (X4)
-and every failing case is named (X2), using the public interface alone. *Serves:* decisions 1, 13,
-28, 41, 42, 55, 57, 58, 59, 60, 74; X1, X2, X4, X5.
+limit and one past it; a running total near its bound; the cases of addendum 1 (amended by addendum
+1, 2026-12-20); the cases of addendum 2 (amended by addendum 2, 2026-12-20); the cases of addendum
+3 (amended by addendum 3, 2026-12-20). *Done when:* every case names its rule (X4) and every
+failing case is named (X2), using the public interface alone. *Serves:* decisions 1, 13, 28, 41,
+42, 55, 57, 58, 59, 60, 74; X1, X2, X4, X5.
 
 **T14. The test scheme.** *Who:* the case writer. *Writes:* `tests/cases/test_scheme.rs`, a
 second `Scheme` with signed charges; a memory of its own (a hyphen count with a limit of two); an
@@ -881,10 +926,12 @@ section 3, in one commit with the guide's row, which the lead writes. *Serves:* 
 under `piece_range` and `width_range` as A4 rules, and the letter give held at nought.
 *Serves:* decisions 1, 13, 55, 60; A2; standard, section 4.
 
-**T20. `scheme.rs`: the join,** its types and the trait, with no search. *Serves:* decision 63;
+**T20. `scheme.rs`: the join,** its types and the trait, with no search, with addendum 1's
+glue count and setting question (amended by addendum 1, 2026-12-20). *Serves:* decision 63;
 the layering, section 4.
 
-**T21. `exact.rs`: Exact's settings maker and its twelve answers,** using `line::badness`, with
+**T21. `exact.rs`: Exact's settings maker and its twelve answers,** with addendum 2's class
+numbers and memory (amended by addendum 2, 2026-12-20), using `line::badness`, with
 the readings of 2.5. *Serves:* decisions 28, 41, 42, 51, 52, 57, 58, 59; merged 7 (class edges);
 A1, A3.
 
@@ -1272,7 +1319,10 @@ T13), which had no case before.
 4. **Reading 11 and the layering's 4.4.** The layering promises the search "checks every number
    against the scheme's ranges before asking". The one line first fit must take when no end fits
    is asked even past them, since nothing can take its place.
-5. **"Bound".** `docs/WORDS.md` proposes "bound" only for a rounded result; the brief says
+5. **Held for the owner (amended by addendum 3, 2026-12-20):** whether a paragraph's only line pays
+   the lone-last-word charge, and the headline preset's fields 10 and 11. Field 4's range is
+   narrowed at 2^37 (reading 29 of the orders), which he is told.
+6. **"Bound".** `docs/WORDS.md` proposes "bound" only for a rounded result; the brief says
    "bound" for the memory bound. The field is named `most_memory_difference` to keep clear of it.
 
 ## 9. What the TeX scheme will change in this interface

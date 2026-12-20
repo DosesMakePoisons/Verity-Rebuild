@@ -266,13 +266,14 @@ checker's alone in this round; the builders meet it in their second order.
    shortfall above nought. It can be set; its score is the worst the settings allow
    (10,000.00 when field 4 is none, else the badness of field 4's strain); its class is very
    loose.
-7. **A lone last word, for the charge of field 11:** the paragraph's last line holds no glue
+7. **A lone last word, for the charge of field 11** (whether a paragraph's only line pays it is held
+   for the owner, amended by addendum 3, 2026-12-20): the paragraph's last line holds no glue
    that takes room. The charge applies whether the last line is free or judged.
 8. **A free last line that falls short** is set at its natural width: badness nought, class
    normal (reading 2.5.3; the brief's figure 64,128.76 follows it). One that must be squeezed
    is judged like any other line.
-9. **A line with no give, a shortfall above nought and some glue** cannot be set in the try.
-   Costed anyway, by `cost_of_set`, its score is 10,000.00 and its class very loose.
+9. **A line with no give, a shortfall above nought and some glue** cannot be set in the try. Costed
+   anyway, by `cost_of_set`, its score is 10,000.00 and its class very loose.
 12. **The glue that takes no room** at a taken break: every glue piece in the unbroken run of
     glue and break points just before the break, and every glue piece after it up to the first
     box or tab.
@@ -280,6 +281,44 @@ checker's alone in this round; the builders meet it in their second order.
     are not break points, so break points with only break points between them share one
     position. Step 3 compares positions; step 5 then compares kinds; two break points of one
     kind at one position are settled by the later in the list.
+
+Amended by addendum 1, 2026-12-20 (`docs/handoffs/BREAKER_ADDENDUM_1.md`): nothing changes in
+these readings, nor in your interface. Amended by addendum 2, 2026-12-20
+(`docs/handoffs/BREAKER_ADDENDUM_2.md`): nothing changes either; your class order and the charge
+of nought at the paragraph's end already stand above.
+
+25. **A line too wide with nothing to shrink** (amended by addendum 3, 2026-12-20), its shortfall
+    below nought and its shrink nought, cannot be set. If first fit keeps it as an overrun, its
+    score is 10,000.00 and its class tight.
+26. **A free last line that falls short can be set** (amended by addendum 3, 2026-12-20), whatever
+    field 4 says and whether or not it holds glue. It scores nought and is classed normal (reading
+    8), and it comes before readings 6 and 9, as example C's last line `i` at 100 + 2,500 shows.
+27. **The give tested against the declared ranges** (amended by addendum 3, 2026-12-20) is the one
+    the shortfall selects: the stretch when the shortfall is above nought, the shrink when it is
+    below, none at a shortfall of nought. It is tested even on a free last line.
+28. **The standing give stands after the line's last piece** (amended by addendum 3, 2026-12-20),
+    as its place as the last weight in sharing says. Its natural width moves no piece's place and
+    no tab's start; it is counted only in the place where the line ends.
+29. **Field 4 is an exact fraction above nought whose top and bottom are each at most 2^37**
+    (amended by addendum 3, 2026-12-20). `Exact::new` refuses a larger one with `setting_range`,
+    since no strain past 2^37 can be scored by Numbers. This narrows A3's ruled range at Numbers'
+    own limit; the owner is told.
+
+**Also amended by addendum 3, 2026-12-20** (`docs/handoffs/BREAKER_ADDENDUM_3.md`). The paragraph's
+end is a taken break, so glue at the end of the last line takes no room; glue at the paragraph's
+beginning takes room, since no taken break stands before it (ruling A5). "No give" in readings 6
+and 9 is the give the shortfall selects (the brief, section 4). Whether a line can be set does not
+depend on its break's kind (the brief, section 4a). A line that holds no box is not a line of any
+set, except the empty paragraph's one line (A5). With no widths and "no more room", the right
+answer is no lines and a total of nought. **Held for the owner:** whether a paragraph's only line,
+an empty paragraph's included, pays the lone-last-word charge; until he rules, reading 7 stands as
+written and no case pins such a total, the box 9 case's among them. And the headline preset's
+fields 10 and 11.
+
+**Two changes to your checker** (amended by addendum 3, 2026-12-20): with no widths and "no more
+room", give a set of no lines and a total of nought, not a refusal; and refuse with `NotASet` a set
+holding a line with no box, other than the empty paragraph's one line. Keep 2,600 for the box 9
+case and your headline fields for now, marked as held.
 
 Anything else the brief leaves open, you do not decide alone: write the question down with
 what the brief says near it, give the checker the plainest reading, mark it in the code and
@@ -298,8 +337,8 @@ In your worktree, inside `crates/breaker/tests/` only (the crate itself is not t
 
 **The worked examples it must reproduce,** each worked by hand first (X7):
 
-- examples A and B of `TEXT_ENGINE_PLAN_2026-12-19.md`, section 2.6, each as a one-line
-  paragraph with the last line judged (free, it would cost only the line charge): 506.25 and
+- examples A and B of `TEXT_ENGINE_PLAN_2026-12-19.md`, section 2.6, each as a one-line paragraph
+  with the last line judged (free, it would cost the square of the line charge, 100): 506.25 and
   365.1921, and B's line that cannot be set;
 - example C: first fit's lines a b c / d e f / g h i at 2,697,443.3738 by `cost_of_set`, and
   the cheapest, a b c d / e f g h / i, at 11,812.6738;
@@ -307,11 +346,11 @@ In your worktree, inside `crates/breaker/tests/` only (the crate itself is not t
   best at 1,058,602.2869;
 - example E's spaces-only line (badness 2,700.00; cost 7,344,100); its letter give is outside
   this build's reading, so that half is refused, and the note says so;
-- the brief's compulsory cases that need no search of the builds: the box 9, the hyphen of 2
-  and the box 1 in a line 10 wide; the one line of room with words 6, 3 and 3 and spaces of 1,
-  under the review's numbers (368.96 and 2,700), the headline's (68.45) and the body's
-  (64,128.76 against 2,700), each set of numbers given as standing gives; a very loose first
-  line charged nothing for a line before it; a line with no give that fits exactly; and each
+- the brief's compulsory cases that need no search of the builds: the box 9, the hyphen of 2 and
+  the box 1 in a line 10 wide; the one line of room with words 6, 3 and 3 and spaces of 1, under
+  the review's numbers (368.96 and 2,700), the headline's (68.45) and the body's (64,128.76,
+  exactly 64,128.7616, against 2,700), each set of numbers given as standing gives; a very loose
+  first line charged nothing for a line before it; a line with no give that fits exactly; and each
   step of the tie order this build can reach (1, 2, 3 and 5).
 
 **How it is written.** Plain and slow is right: the code a person can check by eye beats the
