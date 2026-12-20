@@ -15,7 +15,9 @@ in proportion; a lone word on a justified line; the two strengths of a line more
 tie order; two builds of the breaker with a checker; the last layout marked when it does not
 settle; and the three kept answers with two softenings. Four last ones of that day: when the room
 ends (decision 61); what "balanced" means (decision 31); all eight scheme questions with an exact
-TeX match (decision 63); and the TeX scheme built once before sealing (decision 69).
+TeX match (decision 63); and the TeX scheme built once before sealing (decision 69). And the
+window's scale, ruled the same day: one window count is exactly one point, 50,800 guide units,
+and everything new works in the guide's unit (section 3).
 **Everything else here is proposed,** including the owner's requests of 2026-12-19 quoted below,
 which are requests and not rulings.
 It has had its second opinion from the other model family (W4), and three finding checkers then
@@ -104,6 +106,9 @@ In plain words, this draft:
 - **Records that a docket can hold several stories,** each with its own chain of frames, and
   that a frame's title never reaches the engine. Whether a proof covers a story, a docket or the
   project is open.
+- **Records the window's scale,** ruled the same day: the breaker's steps are guide units, the
+  measurer makes its pieces in guide units, and the window's own move to the guide's unit is tech
+  debt (section 3). It also records that no font's rise or fall is read anywhere today.
 - **Records four final rulings of the same day:** decisions 61, 31, 63 (all eight questions) and
   69 (TeX built once, before sealing). Profiles for other programs are recorded as an aim, not a
   design (section 4a). The roster and guide P3 are owed amendments (section 14).
@@ -201,6 +206,12 @@ document's lines when the rules for breaking them change.
      comparing its breaks with real TeX. A built second scheme tests the join of the eight
      questions before the search is frozen (decision 69).
 - **An aim, not a ruling:** profiles for other programs (section 4a).
+- **The window's scale** ("B now, A as the stated destination."): one window count is exactly one
+  point, which is 50,800 guide units. Everything new, the breaker first, works in the guide's
+  unit: counts are multiplied going in, which is exact, and answers are kept fine and turned into
+  pixels only when drawn. The window's full move to the guide's unit, with real paper sizes, is
+  the destination. It is tech debt, "The window has no stated scale" in `docs/TECH_DEBT.md`, to be
+  done before the save is promised to anyone outside (section 3).
 - **Ruled in the distributor brief the same day,** and touching this one: a line's reach against a
   picture uses the font's stated rise and fall, so the measurer must supply them (section 2a);
   a set gap that takes effect fixes the lines above it, and the rest is broken afresh (section 6);
@@ -340,7 +351,8 @@ record of a change, Undo never touches it, and it is never trusted.
 
 **Where it rounds.**
 
-- In the measurer: each advance, from the font's units to whole steps, once, by a named rounding.
+- In the measurer: each advance, from the font's units to whole guide units, once, by a named
+  rounding.
   Today the host cuts the fraction off with no name (`TEXT_ENGINE_PLAN_2026-12-19.md`, 1.1), which
   N3 forbids.
 - In the measurer: each space's and each box's give, from the style's fractions to whole steps,
@@ -351,8 +363,12 @@ record of a change, Undo never touches it, and it is never trusted.
 - In the breaker's setting of a line: where each piece stands along the line, worked from the
   running total by the cause `line_place`, so no error builds up and the last piece ends exactly
   on the width.
-- In the measurer: the font's rise and fall, and each line's ink above and below its baseline,
-  from the font's units to whole steps, by a named rounding.
+- In the measurer: each font's rise and fall, read from the font and handed over before a
+  paragraph is broken, and each line's ink above and below its baseline, from the font's units to
+  whole guide units, by a named rounding. No font's rise or fall is read anywhere today: the
+  window reads only a font's whole height.
+- In the measurer, carried over from the window: the tab stops and a title's width, each a
+  division with no name today, get named roundings (section 3).
 - When the host draws today it uses bare whole-number divisions (`desktop/src/font/raster.rs`
   93-101, as the review read it). Under N3 those are roundings with no name. They are owed names
   before the drawn positions become part of any proof (section 8).
@@ -418,10 +434,31 @@ is a box. Neither needs a new kind of piece.
 **A tab is a fourth kind.** Its width depends on where it falls on the line, which no box and
 no glue can say.
 
-**Steps.** Every number the breaker sees is a whole count of steps. The breaker does not know
-how big a step is. At the guide's scale a step is one unit. In the host today it is 1/10,240 of
-a page unit, since whole page units are far too coarse for type. This keeps the breaker clear
-of the unsettled matter of the host's scale.
+**Steps.** Every number the breaker sees is a whole count of steps, and under the window's scale
+ruled on 2026-12-19 ("B now, A as the stated destination.") a step is one guide unit. The breaker
+itself still does not depend on the size of a step.
+
+**What was found in the window today.** It stores plain counts in `Length`: a page is 640 by 840,
+and a 14-point font is 14. Its engine works in steps of 1/10,240 of a count and returns line stops
+by the named rounding `line_place`. A glyph's advance, the tab stops and a title's width are each
+worked by a division with no name. The old breaker scores lines in floating-point numbers.
+
+**What the ruling means here.** One window count is exactly one point, 50,800 guide units. So:
+
+- the measurer makes its pieces in guide units, and the window's 1/10,240 sub-step goes;
+- a window count going in is multiplied by 50,800, which is exact; answers are kept in guide
+  units and turned into pixels only when drawn;
+- each division with no name that is carried over, the advance, the tab stops and a title's
+  width among them, gets a name under N3;
+- the range proof for the exact cube is in guide units (section 4);
+- the comparison of the old breaker with the new must expect differences from the old one's
+  floating-point scoring and its coarser steps (section 10);
+- the window's own move to the guide's unit, with real paper sizes, is tech debt, "The window has
+  no stated scale" in `docs/TECH_DEBT.md`, to be done before the save is promised to anyone
+  outside.
+
+**Worked examples.** Every worked example in this brief counts in steps, read as guide units, not
+window counts. The examples of `TEXT_ENGINE_PLAN_2026-12-19.md` are owed the same statement.
 
 ## 4. Judging a line (decisions 2, 3, 7, 25, 26, 51 and 53 to 59)
 
@@ -580,8 +617,8 @@ form can tell the more even heading, the coarser one leaves it to the tie order.
 
 **Does the exact cube fit?** When the shortfall and the give are each at most 2 to the power 37
 steps, their cubes are at most 2 to the power 111, and 10,000 times the cube of the shortfall is
-below 2 to the power 125. That is inside Numbers' signed 128-bit working (N2). At the guide's
-scale 2 to the power 37 units is about 954 metres. Four things must be held:
+below 2 to the power 125. That is inside Numbers' signed 128-bit working (N2). The steps are
+guide units (section 3), so 2 to the power 37 steps is about 954 metres. Four things must be held:
 
 - **The ceiling test is written so it cannot overflow:** the badness is 10,000.00 when the cube
   of the shortfall is at least 100 times the cube of the give. Written instead as "10,000 times
@@ -1586,7 +1623,8 @@ rests on an open decision, it says so.
   over. The list includes, beside `TEXT_ENGINE_PLAN_2026-12-19.md`'s: several spaces becoming one
   break; tabs; each space's give rounded on its own; the host's least stretch of one step; the
   letters' give (decision 60); the first line's class (decision 57); the order of ties; and trailing
-  spaces and the caret's page unit. No catch-all such as "nearly tied" is allowed.
+  spaces and the caret's page unit; and, from the window's scale ruling, the old breaker's
+  floating-point scoring and its coarser steps. No catch-all such as "nearly tied" is allowed.
 - **Irregular widths.** The same paragraph under even widths and under changed later widths,
   where the earlier break must change, and each answer says how it was made.
 - **Kept answers.** The answer with every kept answer used is compared with a fresh one with
@@ -1829,8 +1867,8 @@ the badness formula and `line_badness`; the three layers; the word "story"; no c
 one; the Exact class edges; sharing spare room among spaces; a lone word on a justified line; the
 two strengths of a line more or fewer; the tie order; two builds with a checker; the last layout
 when a layout does not settle; the three kept answers with both softenings; when the room ends; what
-"balanced" means; all eight scheme questions with an exact TeX match; and building TeX once before
-sealing.
+"balanced" means; all eight scheme questions with an exact TeX match; building TeX once before
+sealing; and the window's scale.
 
 1. **The test of what is possible** (decision 41): the exact strain from minus one up to the
    tolerance. Proposed.
@@ -1867,7 +1905,7 @@ sealing.
     answers handed to it.
 15. **What else the engine hands the distributor** (decision 11): each line's ink in the answer,
     proposed. The font's stated rise and fall must be supplied, by the distributor brief's ruling
-    of 2026-12-19. Neither is in today's answer.
+    of 2026-12-19. Neither is in today's answer, and no font's rise or fall is read today.
 16. **The consequences of the three layers** (decisions 64 to 68): a scheme field, presets tied to
     one scheme, a document naming its scheme, a new rules number for each new scheme, and the
     cases every scheme must pass. The eight questions themselves are ruled (decision 63).
@@ -1878,3 +1916,9 @@ sealing.
 19. **The resume detail** of softening one (section 6): what is kept, and what makes a resume
     unsafe. Proposed.
 20. **The pause's length** before a provisional layout settles (decision 71): a setting to try.
+21. **On a line with more than one size, whose rise and fall count — the largest on the line or
+    the largest in the paragraph?** Today a line's height is taken from the paragraph's size and
+    the settings at the line's first letter only, though a size is kept for each letter.
+22. **The TeX scheme and the guide's unit.** The scoring paper finds the TeX scheme matches TeX
+    exactly only if a step is one scaled point, or while shortfalls stay small; the ruled step is
+    one guide unit. How the exact TeX match of decision 63 is kept under that is open.

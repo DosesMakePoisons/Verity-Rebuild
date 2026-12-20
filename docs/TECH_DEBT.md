@@ -371,11 +371,18 @@ whole counts by a named rounding, `line_place`. Other conversions there divide w
 a glyph's advance (`desktop/src/font/raster.rs` 93), tab stops, and a title's width. The old
 breaker in the window scores lines in floating-point numbers.
 
-Until the scale is ruled, the least width of a line, every clearance and every preset number
-are in a unit that is not defined, and a comparison of the old breaker with a new one will
-show differences that come from the arithmetic. Rule whether the window adopts the guide's
-unit or declares one count to be a stated size and converts at its edge. It is needed before
-the first comparison of the two breakers.
+The owner ruled on December 19, 2026, in the words "B now, A as the stated destination":
+one window count is exactly one point, which is 50,800 guide units; everything new, the
+breaker first, works in the guide's unit, with counts multiplied going in and answers kept
+fine and turned into pixels only when drawn; and the window's full move to the guide's unit,
+with real paper sizes, is the destination.
+
+That move is the debt. Do it before the save is promised to anyone outside. It touches page
+sizes, every frame and picture rectangle, font sizes and the test documents. Not yet read:
+whether saved documents hold counts in places the guide says are guide units. If they do, the
+move converts saved files, which costs little while there are no outside documents. The
+unnamed divisions above need names under N3 at the same time, and the old breaker's
+floating-point scoring goes when the new breaker replaces it.
 
 Two more findings of the same day, both for the step where text wraps round pictures. No font
 rise or fall is read anywhere: the window reads only a font's whole height, and Document's

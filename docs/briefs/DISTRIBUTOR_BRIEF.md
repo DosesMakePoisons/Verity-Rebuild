@@ -92,6 +92,10 @@ built. Three checkers then tried to prove it wrong. These are the changes, in pl
   change can affect, and a provisional layout is shown while the author types. Section 6b;
   decision 26.
 - **Rulings this brief must keep** are listed in one place. Section 7e.
+- **The window's scale is ruled:** one window count is one point. The brief's numbers now say
+  their unit, and the worked examples are in points. Readings of the code say what the ruled
+  reach needs (no rise or fall is read today) and how a picture could reach a frame. Sections 0,
+  2 and 4; decisions 27 and 32.
 - **Two sections the guide asks for** were missing: the four questions of A6 (section 7b) and
   one ordinary editing session (section 7c).
 - **Form.** The table of decisions is split into a short table and a list, so that no line is
@@ -116,14 +120,18 @@ The result, read from the code on 2026-12-19:
   line it was asked for. When the next line turns out to have another width, it plans the rest
   again at that width. It takes lines one at a time, first fit, only when it finds no plan. It
   reports none of this.
-- **Where that bites today.** No frame in the window is known to have an obstacle, so text does
-  not run around a shape there. The frame builders cited for this are `desktop/src/paper.rs` 49
-  and `desktop/src/editor/sample.rs` 19. Two more files the distributor plan and the placement
-  sheet cite, `desktop/src/book/native/linked.rs` and its child `linked/spill.rs`, are compiled
-  for tests only (`desktop/src/book/native.rs` 66-67). They are not the live path. The
-  production path that builds frames must be traced before step H1. The assumption fails today
-  where a paragraph crosses into a frame of another width. It will fail on every line beside a
-  picture once frames can hold one.
+- **Where that bites today.** No live code hands a picture to a frame. Every frame is built with
+  an empty list of obstacles (`desktop/src/paper.rs` 49). A reading of 2026-12-19 found the live
+  builders: `paper::text_frame`, `native/gestures.rs::frame_plan`,
+  `editor/publication.rs::restore_plan` and `editor/resize.rs::make`. The files the distributor
+  plan and the placement sheet cite, `desktop/src/book/native/linked.rs` and its children, are
+  test-only (`desktop/src/book/native.rs` 66-67). The window may not use shape work
+  (`xtask/src/parts.rs` 196-207), and the door offers nothing for building an obstacle. A
+  picture (`Object`, `desktop/src/book.rs` 70-85) has a rectangle in page counts, no wrap
+  setting and no clip; its angle is kept apart, in the page, and its unit is not established.
+  Deleting a picture refreshes the text; moving or rotating one was not confirmed to. So the
+  assumption fails today where a paragraph crosses into a frame of another width. It will fail
+  on every line beside a picture once frames can hold one (decision 32 gives the route).
 - **The rule for how much width a line has is nowhere written.** Its pieces are in shape work,
   the seam and Placement, each built without a ruling, and they reach each other through a
   callback.
@@ -211,6 +219,10 @@ widths.
 - **When a story runs out of frames.** Ruled 2026-12-19: "A, but mark as tech debt to revisit on
   headlines". Tech debt: "Running out of frames is settled without having been tried on
   headlines". Decision 13.
+- **The window's scale.** Ruled 2026-12-19: "B now, A as the stated destination". One window
+  count is exactly one point, 50,800 guide units; everything new works in the guide's unit; the
+  window's full move is tech debt, "The window has no stated scale". Section 2, after the
+  decisions.
 - **The old builds may not be a good record.** The owner, 2026-12-19: "some of these ideas and
   verbiage is from the previous builds, but they may not be a good record to consult." This
   brief uses the guide's words and asks for no look-backs.
@@ -504,14 +516,18 @@ overrun of more than one joined group (`crates/text-seam/src/cursor.rs` 179-188)
 last-resort break must agree with that or change it on purpose. Other choice: as the consolidated
 plan, where this work (step C4) is on no milestone's path. Touches: published names.
 
-**32. How the window hands a picture to the distributor.** *New in draft 5.* Recommended:
-Placement and the door supply an owned obstacle description that the window can fill in: an
-outline in units, its transform, its clearance and its stroke. The window may not use shape work,
-and it cannot build an obstacle today (`crates/placement/src/lib.rs` 9-28;
-`crates/shapes/src/obstacle.rs` 76-81). Who owns the obstacle lists after the window rebuilds its
-frames must also be said. Other choice: add shape work to the window's closed list of parts, by a
-ruling on the guide's section 9 and the gate together. Touches: the door's interface; the
-window's list of parts.
+**32. How the window hands a picture to the distributor.** *New in draft 5.* No live code hands a
+picture to a frame today (section 0). The window may not use shape work, and the door offers nothing
+for building an obstacle (`crates/placement/src/lib.rs` 9-28; `crates/shapes/src/obstacle.rs`
+76-81). Proposed, as the shortest route: the door describes a picture as a rectangle, an angle and a
+clearance, and builds the obstacle. The three live builders that make plans,
+`native/gestures.rs::frame_plan`, `editor/publication.rs::restore_plan` and
+`editor/resize.rs::make`, with `paper::text_frame` beneath them, pass the pictures that overlap each
+frame. The door owns the list for as long as the plan lives. A picture gains a saved "text avoids
+this" setting and a clearance. Moving and rotating a picture must refresh the text. Open: the saved
+wrap setting; the unit of the angle; who owns the list. Other choice: add shape work to the window's
+closed list of parts, by a ruling on the guide's section 9 and the gate together. Touches: the
+door's interface; the window's list of parts.
 
 **33. How the landing code is moved.** *New in draft 5.* Recommended: by working interfaces, in
 the order of section 10a, not as three renames. The engine's own failure type names frames, so it
@@ -554,11 +570,23 @@ the engine is asked, and 3 is cheap. A set gap is the one exception (decision 30
 line's width depends on the break chosen and the break on the width, and 3 needs a round of
 passes.
 
-**One thing must be settled before any of the numbers above can be ruled** (the distributor plan,
-section 7, item 18). A unit is 1/50,800 of a point. The Windows host hands frame boxes such as 40,
-60, 240 and 120 straight in as lengths, and its line gap is 8 to 96 raw units. Those make sense only
-at the host's own scale. A least width, a clearance, a leading, a rise and a fall cannot be given as
-numbers until the host's scale is settled.
+**The window's scale** (ruled 2026-12-19: "B now, A as the stated destination"). A guide unit is
+1/50,800 of a point. The window stores plain counts in `Length`: a page of 640 by 840, a 14-point
+font as 14, a frame 240 wide as 240. Its engine works in steps of 1/10,240 of a count and returns
+line stops by the named rounding `line_place`; other conversions there divide with no name. As
+ruled: one window count is exactly one point, which is 50,800 guide units. Everything new, the
+breaker first, works in the guide's unit. Counts are multiplied going in, which is exact, and
+answers are kept fine and turned into pixels only when drawn. The window's full move to the
+guide's unit, with real paper sizes, is the destination. It is tech debt, "The window has no
+stated scale" (`docs/TECH_DEBT.md`), to be done before the save is promised to anyone outside.
+
+So the numbers in this brief now have a unit. **The worked examples** of the distributor plan
+(section 1.4) are in window counts, that is points: a frame 240 points wide and 100 tall, a
+leading of 20 points, clearances of 5 points, and so on. In guide units the frame is 12,192,000
+by 5,080,000. **The least width** is one leading, so 20 points in those examples. **A
+clearance** is stated in points in the window and stored in guide units. **The line gap** of the
+window's gap tool, 8 to 96 counts, is 8 to 96 points. The unnamed divisions are the namings owed
+in section 7e.
 
 ## 3. The layers (decisions 1, 3, 13, 14 and 34)
 
@@ -650,11 +678,22 @@ the letter enters it by its whole depth, 4. An underline is drawn 2 to 3 below t
 So draft 5 gives each line a **reach**: a **rise** above its baseline and a **fall** below it.
 Both are known before the text is broken. As ruled on 2026-12-19 (decision 29), they are the
 font's stated rise and fall, never the actual letters on the line. The reach is what is tested
-against pictures. In the case above, with a fall of
-4, the reach runs to 24, meets the grown picture from 20, and the line moves down. **Ink**, the
-marks actually drawn, that goes beyond the reach once the line is set is reported. Whether the
-reach must stay inside the frame is decision 28. Whether ink may pass over a picture is
-decision 29.
+against pictures.
+
+**What the ruled reach needs.** A reading of 2026-12-19 found that no font's rise or fall is
+read anywhere today. The window reads only a font's whole height. Document's only rise-like
+figure is `guide_height`, eight tenths of the size for every font. The strip tested against
+pictures runs from the baseline up by one leading. Underlines are drawn at a fixed 2 below the
+baseline. So, for the ruled test: the window must read the rise and fall from each font; they
+must be handed across before a paragraph is broken; and the strip becomes the baseline less the
+rise down to the baseline plus the fall. Each conversion needs a named rounding (N3). On a line
+with more than one size, whose rise and fall count is open (section 15). Today a line's height
+is taken from the paragraph's size and the settings at the line's first letter only.
+
+In the case above, with a fall of 4, the reach runs to 24, meets the grown picture from 20, and the
+line moves down. **Ink**, the marks actually drawn, that goes beyond the reach once the line is set
+is reported. Whether the reach must stay inside the frame is decision 28. Whether ink may pass over
+a picture is decision 29.
 
 **Lines close to each other** (decision 9). Take a leading of 20, a rise of 17 and a fall of 5.
 Lines at baselines 20 and 40 overlap by 2: the first reaches down to 25 and the second up to 23.
@@ -1102,7 +1141,9 @@ These are needs this design places on the engine. The text engine brief is addin
 - **Each line's actual ink,** how far above and below its baseline it reaches, in the answer.
   Without it, ink beyond the reach cannot be reported (decisions 27 and 29).
 - **The font's rise and fall, from the measurer, before breaking.** The reach must be known
-  before the text is broken, so the grade can be read ahead (decision 27).
+  before the text is broken, so the grade can be read ahead (decision 27). Today no font's rise
+  or fall is read anywhere (section 4), so the window must read them from each font and hand
+  them across, each by a named rounding.
 - **The drawn positions of the glyphs in each line,** for the proof (section 7a). Glyphs are this
   design's concern for that reason, even though they do not change how lines are landed.
 - **The method used and any fallback, with fixed names,** before any answer relies on them
@@ -1300,9 +1341,9 @@ Each change stays within about 400 changed lines (code standard, section 10). Th
   not known. Nor is the cost of the full check while typing, or of asking whole paragraphs again.
 - **Size.** The distributor plan estimates by reading: about 1,270 lines and 36 tests move from the
   seam crate to Placement, and two engines and seven test engines take the new question.
-- **The rise and fall.** Where a font's ordinary rise and fall come from, and their numbers at
-  the host's scale, were not looked at.
-- **The production path that builds frames in the window.** Not traced (section 0).
+- **The rise and fall.** A reading of 2026-12-19 found that no font rise or fall is read
+  anywhere today (section 4). Their numbers for real fonts were not looked at.
+- **Moving or rotating a picture** was not confirmed to refresh the text (section 0).
 - **Two reports from the distributor plan's workers that nobody checked:** that drawing may go wrong
   after a word is cut inside, and that the host's looser lint list lets through what the core
   forbids.
@@ -1370,7 +1411,7 @@ no shown fault with a turned picture.
    - before C5, the wrapping rule: decisions 4, 5, 16 to 19, 27, 28 and 29;
    - before C6, the leading alone: decisions 2, 9, 22 and 30;
    - before C7, the grade: decisions 6, 12 and 23;
-   - before H1, the picture in the window: decision 32 and the host's scale;
+   - before H1, the picture in the window: decision 32 (the window's scale is ruled);
    - the rest can wait for the step that needs them: 7, 11, 21 and 24.
 3. The lead writes each ruling into the guide and into the seam and placement briefs.
 4. The planner fixes the public interface and the task list, and the agreement check runs (W2).
@@ -1381,8 +1422,8 @@ no shown fault with a turned picture.
 ## 15. Points this draft could not settle
 
 Each needs the owner's ruling. None is settled here. Decisions 9, 13, 16, 23, 26, 28, 29 and 30,
-and the parts of 25, 27, 34, 35 and 36 marked ruled, were ruled on 2026-12-19 and are no longer
-open.
+the parts of 25, 27, 34, 35 and 36 marked ruled, and the window's scale were ruled on 2026-12-19
+and are no longer open.
 
 1. **How keep-rule retries count** (decision 15). Set aside by the lead until page references or
    footnotes are built; it blocks nothing in Milestones 1 to 3. Recommended: inside one pass,
@@ -1400,10 +1441,13 @@ open.
    kept answers themselves are ruled (decision 26); their cost in typing speed is not measured.
 5. **The lock** in the kept-answer code (decision 33): a ruling for it, or its removal, as
    recommended.
-6. **The obstacle description** (decision 32): through Placement and the door, as recommended,
-   or by adding shape work to the window's list of parts.
-7. **The host's scale.** No least width, clearance, leading, rise or fall can be ruled as a
-   number until it is settled.
+6. **The obstacle description** (decision 32): through the door, as recommended, or by adding
+   shape work to the window's list of parts. Also open: the saved "text avoids this" setting; the
+   unit of a picture's angle; who owns the obstacle list.
+7. **Whose rise and fall count on a line with more than one size** (decision 27): the largest on
+   the line, which is unsteady since it depends on which letters land there; or the largest in
+   the paragraph, which is steady but wastes room. Today a line's height is taken from the
+   paragraph's size and the settings at the line's first letter only.
 8. **Is "settled" judged per project, per docket or per story** for the purpose of a proof?
    This brief's round is one for the project, which is proposed; the text engine brief works per
    docket; the distributor lands per story.

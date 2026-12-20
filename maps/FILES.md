@@ -683,11 +683,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 385 |
+| docs/TECH_DEBT.md | 392 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
-| docs/briefs/DISTRIBUTOR_BRIEF.md | 1422 |
+| docs/briefs/DISTRIBUTOR_BRIEF.md | 1466 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3071 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
@@ -714,7 +714,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
-| docs/briefs/TEXT_ENGINE_BRIEF.md | 1880 |
+| docs/briefs/TEXT_ENGINE_BRIEF.md | 1924 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
