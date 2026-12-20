@@ -546,3 +546,28 @@ One reading is the lead's own. The ruling of December 10, 2026 said a new roundi
 ruled with the part that first uses it and built then. The lead reads the two Numbers
 operations as the first piece of the breaker's own work, so that ruling is kept. The owner
 was told this reading when he ruled the three.
+
+## The two line operations in Numbers are ruled before either is built
+
+The owner ruled on December 20, 2026 the eight points the planner raised for the first build
+step, as recommended. His words: "yes, rule the eight, commit and push, but tech debt it."
+
+The operations are `line::badness` and `line::share_by_weights`. Badness takes the strain as
+an exact ratio, so a give of nought never reaches Numbers. A strain below nought is scored by
+its size. At the ceiling of 10,000 the true loss is handed back. The strain's top and bottom
+may reach 2^37 steps, refused past that as `strain_range`. Sharing hands back each place with
+its own loss. Weights that cannot share are refused as `no_weight` or `weight_range`. And the
+running total governs: ten among three equal weights is 3, 4, 3, where the Numbers brief's
+section 7, ruled on December 10, 2026, gave 4, 3, 3 by largest leftover fractions. That
+earlier contract is withdrawn and the brief is owed the amendment, which is the task list's
+task T2.
+
+He also accepted that the pieces carry TeX's kinds of stretch from the first build, since
+adding them later would reopen both builds of the search. That is built ahead of need.
+
+Revisit when both builds of the two operations agree. Check that the names read well in the
+breaker's code, that `strain_range` has never refused in practice, and that nothing in Numbers
+or the seam still relies on the withdrawn 4, 3, 3. Revisit the kinds of stretch when the TeX
+scheme is built: if it does not use them as built, take them out before the first rules
+number is frozen. The plans are `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md` and
+`docs/plans/BREAKER_LAYERING_2026-12-20.md`.

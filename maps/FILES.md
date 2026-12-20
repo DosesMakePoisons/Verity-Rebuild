@@ -675,7 +675,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/window.rs | 160 |
 | desktop/src/window_tests.rs | 189 |
 | docs/AGENT_ROSTER.md | 208 |
-| docs/BUILD_GUIDE.md | 994 |
+| docs/BUILD_GUIDE.md | 996 |
 | docs/CAPTION_EXCHANGE.md | 72 |
 | docs/CODE_STANDARD.md | 261 |
 | docs/H9_REVIEWS.md | 19 |
@@ -683,7 +683,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 548 |
+| docs/TECH_DEBT.md | 573 |
 | docs/WORDS.md | 919 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
@@ -798,6 +798,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_TEXT_4.md | 584 |
 | docs/lessons/LESSON_TEXT_5.md | 516 |
 | docs/lessons/LESSON_TEXT_6.md | 870 |
+| docs/plans/BREAKER_LAYERING_2026-12-20.md | 299 |
 | docs/plans/CONSOLIDATED_PLAN_2026-12-19.md | 549 |
 | docs/plans/D11_NATIVE_DOCKET_2026-12-18.md | 37 |
 | docs/plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md | 40 |
@@ -818,6 +819,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/NATIVE_FORMATTING_AND_FIRST_PUBLICATION_2026-12-18.md | 205 |
 | docs/plans/NUMBERS_BUILD_NOTES.md | 530 |
 | docs/plans/NUMBERS_DECIMAL_CASES_NOTES.md | 1687 |
+| docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md | 506 |
 | docs/plans/NUMBERS_OPEN_POINTS.md | 25 |
 | docs/plans/NUMBERS_PLAN.md | 1108 |
 | docs/plans/NUMBERS_TASKS.md | 985 |

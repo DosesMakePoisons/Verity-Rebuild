@@ -70,8 +70,9 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   Below nought when the line is too wide. **(ruled 2026-12-20)**
 - **Give:** how far a line's spaces may stretch or shrink. **(ruled 2026-12-20)**
 - **Strain:** a line's shortfall over its give, as an exact ratio. **(ruled 2026-12-20)**
-- **Badness:** one hundred times the cube of a line's strain, to the nearest hundredth, never
-  more than 10,000. **(ruled 2026-12-19)**
+- **Badness:** one hundred times the cube of the size of a line's strain, to the nearest
+  hundredth, never more than 10,000. A squeezed line and a stretched one of the same strain
+  have the same badness. **(ruled 2026-12-19; "of the size" ruled 2026-12-20)**
 - **Weight:** one share's claim when a length is shared out in proportion. Equal shares are
   the case of equal weights. **(ruled 2026-12-19)**
 - **Quarter turn:** a right angle, as a count: none, one, two or three.
@@ -241,7 +242,8 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   which says which side of the exact value the result lies on, and whether the loss is
   almost nothing or almost a whole step. **(ruled 2026-12-10)**
   The badness of a line is worked in Numbers by the cause `line_badness`: one hundred times
-  the cube of its strain, rounded once to the nearest hundredth, and never more than 10,000.
+  the cube of the size of its strain, rounded once to the nearest hundredth, and never more
+  than 10,000.
   A cubed ratio is never held as a ratio (N4). **(ruled 2026-12-19)**
   A length is shared out by weights in Numbers. Equal shares are the case of equal weights.
   This replaces the equal shares ruled for step 8 on 2026-12-10. Each place is taken once
