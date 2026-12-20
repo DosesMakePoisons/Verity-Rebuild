@@ -687,7 +687,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
-| docs/briefs/DISTRIBUTOR_BRIEF.md | 372 |
+| docs/briefs/DISTRIBUTOR_BRIEF.md | 413 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3071 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
@@ -714,7 +714,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
-| docs/briefs/TEXT_ENGINE_BRIEF.md | 330 |
+| docs/briefs/TEXT_ENGINE_BRIEF.md | 484 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
@@ -828,6 +828,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/STUDIO_SELECTION_2026-12-17.md | 7 |
 | docs/plans/STUDIO_SHARED_TOOLS_2026-12-17.md | 724 |
 | docs/plans/STUDIO_TECHNICAL_INSERTS_2026-12-17.md | 26 |
+| docs/plans/TEXT_ENGINE_PLAN_2026-12-19.md | 1602 |
 | docs/proofs/DOCUMENT_FAULTS.md | 107 |
 | docs/proofs/GUARD_TRIALS.md | 100 |
 | docs/proofs/NUMBERS_FAULTS.md | 1006 |

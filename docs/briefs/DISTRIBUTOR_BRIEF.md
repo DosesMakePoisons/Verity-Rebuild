@@ -1,6 +1,6 @@
 # The distributor: the brief
 
-**Draft 2, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
+**Draft 3, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
 three things marked "the owner, 2026-12-19".** It has had no second opinion (W4) and no blind
 read. Nothing is built from it before he rules.
 
@@ -9,7 +9,8 @@ chat with opus and sonnet workers to start planning out the cleanest way to get 
 including grading text frames by width per line and the prospective text that may fit into and
 how it may be distributed." Draft 2 takes in the nineteen changes that the planning session
 asked for; section 13 lists them. The owner's word for it: "yes, bring the plan over and revise
-the brief".
+the brief". Draft 3 takes in what four readers found in the sources the owner then supplied in
+one file (`Typesetting sources.txt`); section 13 lists that too.
 
 Rules are cited by their guide names. "The plan" is
 `docs/plans/DISTRIBUTOR_PLAN_2026-12-19.md`, which has the file and line for each statement
@@ -80,10 +81,13 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 14 | May a paragraph be planned across a frame break? | Yes | No: each frame's part of a paragraph is planned alone | Resizing a later frame can change the same paragraph's breaks in the frame before it; kept lines can be reused only from a paragraph's start |
 | 15 | Who owns the keep rules (lines kept together, a heading kept with what follows)? | The distributor: it removes the places a rule forbids and asks again, a bounded number of times | The engine | Where a paragraph may break across frames; the number of tries must not become a second unruled round |
 | 16 | Where are indents measured from? | From inside the chosen opening, not the frame's edge. An indent that leaves less than the least width is refused | From the frame's edge | A paragraph beside a picture is indented from the picture |
-| 17 | The least width of a line | One leading | A fixed number of units | Which openings count; known without text, which the grade needs |
+| 17 | The least width of a line | One leading | A share of the full line: the written rules for setting Japanese leave the space empty at a quarter of the line or less | Which openings count; known without text, which the grade needs |
 | 18 | How far down a line moves when its band is blocked | One leading, as today | One unit | Whether lines stay on the steps the frame's first line set |
 | 19 | How an obstacle is grown | By a square of its clearance on all four sides, with half its stroke added, as the code does. The clearance is stored on the object | By its true outline | A new saved field on the object |
 | 20 | Does the file record which rules made a layout? | Yes: the engine's name and rules number, as a new saved field | No. Strike it | Whether a page can be known to have shifted between versions |
+| 22 | How does something taller than a line stand on a fixed leading? | It takes a whole number of lines, and stands within that space. Headings, space between paragraphs, and anything set large are sized this way, so the text after them is back on its steps | It takes the room it needs, and what follows is off the steps | Headings and large letters; columns that line up |
+| 23 | May one line be left alone above or below an obstacle? | No. A single line stranded beside a picture is moved | Yes | How text looks around a picture |
+| 24 | What if a mark above or below a line is too big for the gap? | It is drawn and reported as a finding. The line does not move | The line moves to make room | Raised figures, notes between lines, accents on capitals |
 | 21 | Is an odd-shaped frame wanted soon? | Not yet. Prove the rule's shaped case in tests only | Yes: a Document decision, since nothing can store such a frame today | Whether Document changes now |
 
 Decisions 2 and 3 carry the rest. If 2 is yes, the widths of the coming lines can be known
@@ -150,6 +154,23 @@ place of line `k` is known before any text is set, so its width is known too.
 **What it costs.** An author who wants a large letter inside a paragraph must add the room by a
 setting. The program will not make room unasked.
 
+**Tall things take whole lines** (decision 22). The written rules for setting Japanese hold a
+page to a fixed pitch and still allow large headings: a heading is given a whole number of the
+page's lines and stands within that space, so the text after it is back on its steps. Space
+between paragraphs is given in whole lines for the same reason (`Typesetting sources.txt`,
+lines 15629, 19167 and 20891). One frame-based typesetter ships the same thing as a grid mode
+and calls the other way "fiddly" (lines 1949 and 2788).
+
+**Where those rules let lines leave the pitch.** Notes and quotations in smaller type, a
+paragraph whose size or gap is not the page's, and several pictures spaced evenly (lines 16155,
+20968, 20863 and 20950). So "by the leading alone" is a rule with named exceptions, and each
+exception is a paragraph with a leading of its own, which section 6 already allows.
+
+**What those rules leave unsaid** (decision 24). Marks above and below a line sit in the gap and
+may narrow it, but the gap must be made big enough for them, and the rules do not say what
+happens when it is not. This brief does: the mark is drawn, the overlap is reported, and the
+line stays. They also let ink reach outside the frame on a column's first and last lines.
+
 **The two settings of today.** The host's gap tool stores a line gap and a line height in
 percent. Both are stored against the place in the text where a line starts, so where a line
 stands depends on where the line before it broke. Under decision 2:
@@ -199,6 +220,10 @@ that takes a band and gives the chosen opening. Nothing else decides a width.
 tests call it that way. It grows an obstacle by a square. Placement picks the widest opening.
 The seam moves down past blocked bands. None of these has a ruling. The plan, section 1.2, sets
 each step beside the code.
+
+**No line left alone** (decision 23). The same rules never leave a single line of text above or
+below a picture (line 20132). In the grade that is a rule on stretches: a stretch of one place
+beside an obstacle is dropped.
 
 **Decision 5** is the one an author will see. Text on both sides of a picture is common in
 magazines and hard to read when the picture is wide. The recommendation is the widest opening
@@ -308,6 +333,11 @@ and a text that does not fit are handled; the check of a landed result.
   ruled. Three of them are in code the wrapping rule calls: a half sent toward minus infinity
   (B), causes that are not built (14b), and refusals without names (14d). The fourth, child
   steps taken as lengths (D), is not called by wrapping.
+- **Ties between objects,** such as "five millimetres right of that picture, locked". A
+  general solver for such ties works in real numbers and its authors say a simpler method is
+  far faster for chains (`Typesetting sources.txt`, lines 6526 and 7779). For Verity: refuse a
+  tie that would close a circle, and work the ties out in order, in whole units. That is
+  Studio's and not the distributor's, but a moved object changes a grade.
 - **The ruling on a round of passes** (2026-12-10, question 4). It is Studio's round and not the
   distributor's. If decision 2 is no, the distributor needs a round of its own for line widths.
 
@@ -340,7 +370,7 @@ and a text that does not fit are handled; the check of a landed result.
   word is cut inside, and that the host's looser lint list lets through what the core forbids.
 - **Other programs.** How other publishing programs wrap text is not relied on here.
 
-## 13. Changes from draft 1
+## 13. Changes from drafts 1 and 2
 
 All nineteen are from the plan, section 7.
 
@@ -355,6 +385,17 @@ All nineteen are from the plan, section 7.
 - **Decisions added.** 13 to 21, and the scale of the host's numbers under the table.
 - **Proofs added.** The four of section 11 that draft 1 did not have.
 - **Words.** Section 8 is new.
+
+**Draft 3,** from the sources the owner supplied:
+
+- **Decisions added.** 22, tall things take whole lines; 23, no line left alone beside an
+  obstacle; 24, a mark too big for the gap.
+- **Decision 17** has a second choice: a share of the line.
+- **Section 4** names where a fixed pitch is left, and what the Japanese rules leave unsaid.
+- **Section 10** notes how ties between objects should be worked out.
+- **Supported, not changed.** Decision 14: TeX's own page builder chooses the best break within
+  one page and never looks back, and fixes a paragraph's lines before it runs (lines 43651 and
+  43903). Planning a paragraph across a frame break is more than TeX attempts.
 
 ## 14. What follows
 
