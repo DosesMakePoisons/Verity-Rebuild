@@ -675,7 +675,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/window.rs | 160 |
 | desktop/src/window_tests.rs | 189 |
 | docs/AGENT_ROSTER.md | 208 |
-| docs/BUILD_GUIDE.md | 1002 |
+| docs/BUILD_GUIDE.md | 1007 |
 | docs/CAPTION_EXCHANGE.md | 72 |
 | docs/CODE_STANDARD.md | 261 |
 | docs/H9_REVIEWS.md | 19 |
@@ -683,7 +683,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 661 |
+| docs/TECH_DEBT.md | 934 |
 | docs/WORDS.md | 1016 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
@@ -715,7 +715,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
-| docs/briefs/TEXT_ENGINE_BRIEF.md | 2014 |
+| docs/briefs/TEXT_ENGINE_BRIEF.md | 2076 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
@@ -802,7 +802,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_TEXT_4.md | 584 |
 | docs/lessons/LESSON_TEXT_5.md | 516 |
 | docs/lessons/LESSON_TEXT_6.md | 870 |
+| docs/plans/ALPHA_DEFINITION_AND_EXIT_TESTS_2026-12-20.md | 520 |
 | docs/plans/BREAKER_LAYERING_2026-12-20.md | 299 |
+| docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md | 1105 |
 | docs/plans/CONSOLIDATED_PLAN_2026-12-19.md | 588 |
 | docs/plans/D11_NATIVE_DOCKET_2026-12-18.md | 37 |
 | docs/plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md | 40 |

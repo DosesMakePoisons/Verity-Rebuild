@@ -433,7 +433,12 @@ adding them later would change what is saved.
 - **R4.** An undo is refused only when a later record wrote the same thing, or stored a
   result that was worked out from it. A later record that merely looked at the thing does
   not block. The refusal names the later change in the way. **(proposed)**
-- **R5.** Typing is saved as bursts, with snapshots between. **(ruled; open 3 for the details)**
+- **R5.** Typing is saved as bursts, with snapshots between. **(ruled)**
+  A burst closes on a pause in typing, a move of the caret, a change in the kind of edit, a
+  new paragraph, any change that is not text, a save, or a limit on its size. One Undo takes
+  back one burst, in one order with every other kind of change. A key press is never saved on
+  its own. The burst still open is kept from a crash by a recovery note outside the journal.
+  The length of the pause and the size limit are set by trial. **(ruled 2026-12-20)**
 - **R6.** Shared work is one master copy and one slave copy. **(ruled; open 4 for two people
   on one page)**
 - **R7.** A grouped edit is one step to the user and to undo. **(proposed)**
@@ -976,7 +981,7 @@ against it.
 |---|---|---|
 | 1 | *Ruled 2026-12-03:* a ratio's limits are as written in N4. N4's limits were narrowed by ruling on 2026-12-10. | Nothing now |
 | 2 | *Ruled 2026-12-03:* nanodegree angles and skews apply to every object. | Nothing now |
-| 3 | What closes a burst, what protects typing from a crash, and how much one undo takes back. | Step 3 |
+| 3 | *Ruled 2026-12-20:* what closes a burst, what protects typing from a crash, and how much one undo takes back are as written in R5. | Nothing now |
 | 4 | How the master copy settles two people editing one page. | Step 17 |
 | 5 | Whether a snapshot at every upgrade (R8) is accepted. | Step 3 |
 | 6 | Whether the engine's lines are saved as records or only kept as rebuildable answers; and whether Typst is used as it is or changed to work in units. | Steps 3, 8 and 11 |
@@ -990,7 +995,7 @@ against it.
 | 14 | Whether rule R11 is accepted. No files saved by the old system exist outside tests. | Step 3 |
 | 15 | *Ruled 2026-12-18.* Verity owns the authoring language. Test its readability with non-programmers using C5. | Language chosen. Ruling 8 and H14 still govern execution. |
 | 16 | The form of a package file, and how its versions and needs are declared. | Step 6 |
-| 17 | Which print standard the handoff check of rule E5 targets. | Step 13 |
+| 17 | *Ruled 2026-12-20:* the handoff check of rule E5 targets PDF/X-4 for the alpha. PDF/X-1a, PDF/X-3 and all else come later. | Nothing now |
 
 ## 25. Before step 1
 

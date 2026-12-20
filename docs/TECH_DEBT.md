@@ -659,3 +659,276 @@ Three things in that record are weaker than they read.
   catch that fault before the list says so.
 
 Revisit when the review by the other model family is in, and before the step is closed.
+
+## One Undo, and bursts of typing, are ruled before either is built
+
+The owner ruled on December 20, 2026 that there is one Undo order across text, pictures,
+formats, values and scripts, with typing joined to it in chunks. His words: "We need to
+figure out how to group text undo into the main undo in chunks, which is probably just what
+the other programs do. I just dont want to be saving every letter press." He then ruled the
+details, which were the guide's open ruling 3: "yes, rule the burst rules, but tech debt it."
+They are now in R5.
+
+Today the window keeps two histories, one for text and one for artwork, so the one order does
+not exist. Merging them is the work, and it touches how history is saved, since Undo must
+still work after a reopen. Read how the two are kept before anyone plans it.
+
+Two numbers are provisional: the pause that closes a burst, started at one second, and the
+size limit, started at about 200 letters. Neither changes what must be kept for good. Set them
+once the owner has typed with them. The recovery note for an open burst is a new file written
+while a document is open, so the save-safety watch reads its design before it is built.
+
+## Where a script is run from is ruled before the Docket's part is known
+
+The owner ruled on December 20, 2026 that in the alpha the numbered captions script is run
+from the window, with a preview he accepts, after it has first been proved from the command
+line. His words: "yes, run it from the window, but tech debt it because part of it may live
+in the docket too."
+
+So the ruling fixes where he runs it, and not where every part of it lives. The Docket is
+where typed values, formulas and functions are written today. Some of a script, its inputs,
+its source or its preview, may belong there and not in a separate window panel. Nothing is
+designed, and no way of running a script has been chosen (guide open ruling 8).
+
+Revisit when the script host's brief is taken up: decide what of a script is written and
+shown in the Docket, what the window adds, and whether running one from the Docket is the
+same act as running it from the window. The plans put the window's preview at build-order
+step 10, so this ruling pulls that work forward.
+
+## The alpha has no speed number
+
+The owner ruled on December 20, 2026 that no speed number is set for the alpha now. Each
+speed test is measured at 4, 40, 400 and 4,000 pages and recorded, and budgets are set from
+those measurements afterward, as guide rule P5 says. His words: "yes, measure first, but tech
+debt it."
+
+So the alpha's speed tests pass by being run and written down, which a slow program also
+passes. Until budgets exist, the measurements are judged by him at the window. What is owed
+before anything can be measured: the November scorecard brought into the repository, since
+the comparison cannot be run again from here today; typing timed with the full check on every
+layout; a long paragraph timed through the new search once it is built; and a save of the
+alpha's document timed, where only a figure read from the code exists. Set the budgets when
+all four are recorded, and before the alpha is called ready.
+
+## The alpha's two import forms are chosen before either importer has a brief
+
+The owner ruled on December 20, 2026 that the alpha's CAD importer reads DXF and its notebook
+importer reads a Jupyter notebook. His words: "yes, DXF and Jupyter, but tech debt it." He had
+ruled just before that the CAD importer brings in editable flat geometry, with a view of a
+solid model open for later: "B and open to c later."
+
+Both forms were chosen on paper. No importer has a brief, and no DXF or notebook has been read
+by this code. DXF has many versions and programs write loose files, so what is refused by name
+is unsettled. DWG, which most drawings are kept in, is left out. A notebook whose plot was
+saved only as a picture of dots gives Verity only that picture, and other notebook forms would
+need Verity to run code, which waits on guide open ruling 8.
+
+Owed from editable geometry and not ruled: what happens to edits made in Verity when the CAD
+source is updated, whether a dimension comes in live or as lines and text, and which entities
+are mapped with which named rounding.
+
+Revisit when the importers' brief is drafted, and again once a real drawing and a real
+notebook of the owner's have been brought in: decide whether DWG and a second notebook form
+are needed, and what the solid model view would take.
+
+## An equation's source is LaTeX math before any equation has been laid out
+
+The owner ruled on December 20, 2026 that an equation's kept source is LaTeX math, read from a
+stated list of commands. His words: "yes, LaTeX math with a stated list, but tech debt it."
+
+The ruling fixes the written form and nothing past it. No list of commands exists. Laying an
+equation out is a part of its own that has no brief: the rules for fractions, roots and
+scripts, and a font made for mathematics. What the importer shows for a command outside the
+list is unsettled (guide rule I3). How an equation is tied to a value so its shown result
+follows waits on guide open ruling 8. MathML is expected as something written for readers, in
+the accessible PDF and the EPUB, and that is not ruled.
+
+Revisit when the equation part's brief is drafted: fix the list from the equations in the
+owner's own handouts, decide whether the layout follows TeX's rules exactly as the TeX scheme
+does for lines, and decide what is written for readers.
+
+## The first package is chosen before the rules for packages are ruled
+
+The owner ruled on December 20, 2026 that the package which makes the return trip of guide
+rule X14 is one that owns a plot's display options. His words: "yes, the plot's display
+options, but tech debt it."
+
+The package part's brief is unruled, and nothing of it is built. The choice was made because
+it is small, and it proves one thing: data a program cannot read comes through that program
+unharmed, beside a last-drawn picture. It does not prove that an importer can live outside
+the core, which guide rule G5 asks of formats and CAD import. The alpha's importers are
+therefore built before anything shows they can be packages. The owner also ruled the same day
+that alpha files always open later by converting, so a package's saved data must convert too,
+and the upgrade leg of the trip is the first proof of that.
+
+Revisit when the package part's brief is ruled, and again after the trip has passed: decide
+which importer becomes a package first, and what moving it out of the core takes.
+
+## Page deletion is ruled on before its checks have run on the real file
+
+The owner ruled on December 20, 2026 that deleting a page is switched on in the real file for
+the alpha, once its checks have been run against the real file. His words: "yes, switch page
+deletion on after the checks, but tech debt it."
+
+Today deletion is switched off in the real file and works only in the trial copy, where alone
+its checks (C8c) have run. The ruling says when it may be switched on, and not what "a page
+with authored work" means in every case: a page holding only a frame's title, a page number,
+or an empty frame the author drew is not settled. Whether an empty page is removed without
+asking, or only when the author deletes it, has not been tried. The owner ruled the same day
+that alpha files always convert, so a deleted page's identity must never be given to another
+page in a saved file.
+
+Revisit when the checks are moved to the real file, and again once pages are editable enough
+to try it on a handout: decide what counts as authored work on a page, and whether empty
+pages are removed as text shrinks.
+
+## The breaker's ranges are sizes chosen on paper
+
+The owner ruled on December 20, 2026 the four published ranges of the numbers the breaker
+takes, all provisional. His words: "yes, rule the four ranges, but tech debt it." A break
+point's own charge runs from 0 to 1,000,000. The last-resort charge runs from 0 to 1,000,000.
+A piece's charge runs from -1,000,000 to 1,000,000, so that a scheme may reward a break; the
+Exact scheme declares nought upward. Every width, stretch, shrink and tab interval runs from
+nought to 2^37 units, about 954 metres.
+
+Only the first came from the brief. The other three were the planner's proposals. None has
+met a real paragraph, and the proof that no sum can grow too large under these ranges and the
+limit of 100,000 pieces is owed with the build. The cap on empty slots is not set and waits
+on decision 8. No scheme yet rewards a break, so the range below nought is untried.
+
+A range may be widened later without changing an earlier answer. Narrowing one could refuse a
+file that once opened, and the owner ruled the same day that alpha files always convert.
+
+Revisit when the search has run on the owner's own documents, and again when the TeX scheme
+is built: confirm the proof, set the cap on empty slots, and decide whether the TeX scheme
+needs any range these do not give.
+
+## The first build's line breaking settings are starting values nobody has seen
+
+The owner ruled on December 20, 2026 the ten line breaking settings of the breaker's first
+build, with their ranges and starting values, all provisional. His words: "yes, rule the ten
+settings, but tech debt it." They are: the way of searching (whole paragraph, the paragraph's
+own stored choice winning); a space's least width, 2/3; its greatest width, 3/2; the loosest
+strain allowed, none; the line charge, 10; uneven neighbours, 3,000; a lone last word, 2,500;
+the last line, free; the last-resort charge, 1,000,000; the work limit, 2,000,000.
+
+None has been seen on a page. Two are the planner's proposals: the last-resort charge sits at
+its cap because the brief says it is "to be set by eye", and the work limit's ceiling equals
+its starting value so it can be lowered and not raised until it is timed. No setting is shown
+to the author or saved in this build, and the last line's third choice, free down to a
+fraction of the width, is left out.
+
+Revisit at the comparison of the old breaker with the new, when the numbers first act on real
+paragraphs: judge each by eye, set the last-resort charge, and time the work limit. Revisit
+again before presets are saved, since a starting value then becomes part of a rules number.
+
+## The breaker's refusals are named before one has been given
+
+The owner ruled on December 20, 2026 the breaker's four refusals. His words: "yes, rule the
+four refusals, but tech debt it." They are `width_out_of_range`, for a width, stretch, shrink
+or tab interval outside its range; `no_widths`, for a question that gives no line widths;
+`setting_out_of_range`, for a line breaking setting outside its range; and a fourth for a
+scheme that declares a number outside what it said it would use. A Numbers refusal is passed
+on under its own name.
+
+Only the first name came from the brief. The fourth's meaning is ruled and its spelling is
+not: the planner wrote `scheme_out_of_range`, and the word keeper has read none of the four.
+That fourth refusal marks a fault in Verity, not in a document, and nothing yet says how it
+is told apart from a refusal an author can act on. No sentence for an author is written for
+any of them.
+
+Revisit when the word keeper has read the breaker's names, before the crate is built, and
+again when the first refusal is shown in the window: settle the fourth spelling, write the
+sentences, and decide how a fault of Verity's own is shown.
+
+## The breaker's small rules leave out line breaks inside a paragraph and settable tabs
+
+The owner ruled on December 20, 2026 the small rules the brief left to the planner. His
+words: "yes, rule the small rules, but tech debt it." Several spaces in a row make one break
+point, after the last of them. Spaces at a break that is taken take no room, at the end of
+the line or the start of the next, and the window keeps where they are. No room is kept for
+the caret. An empty paragraph is one line with no pieces. A forced break stands only at the
+paragraph's end. A tab moves to the first stop strictly after where it starts, with stops
+every 48 points from the line's start; spaces before the last tab on a line neither stretch
+nor shrink; a line may break before any tab.
+
+Two things are taken away for now. A typed line break inside a paragraph does not exist, so
+an address or a poem needs a paragraph for each line. Tab stops cannot be set, and the 48
+points is the earlier build's number, where other programs use 36. A tab that lines up on a
+decimal point is not built. The caret drawn past a full line's edge has not been seen.
+
+Revisit when the window types into the new breaker: try the caret at a full line's end and
+spaces typed at a break. Revisit again when line breaking settings are shown to the author:
+add the typed line break and tab stops the author sets.
+
+## Ragged text is judged by a fraction nobody has seen
+
+The owner ruled on December 20, 2026 that a line which is not justified is judged by its
+shortfall over a fixed fraction of its width, with its spaces neither stretching nor
+shrinking, and that the fraction starts at 3/10. His words: "yes, rule ragged text at 3/10,
+but tech debt it." The setting runs from about 1/5 to 1 and is provisional.
+
+The 3/10 is the earlier build's number. It has not been judged on a page, and the lower end
+of the range is written "about". A smaller fraction holds the edge closer and takes odder
+breaks to do it; a larger one lets the edge wander. The meaning ruled for "balanced" is a
+separate matter and does not use this number.
+
+Revisit at the comparison of the old breaker with the new: look at ragged paragraphs of the
+owner's own at several fractions, fix the range's lower end, and decide whether headlines
+want a number of their own.
+
+## The comparison's list grew by three before the comparison has run
+
+The owner ruled on December 20, 2026 that the list of causes for the comparison of the old
+breaker with the new gains three, making seventeen. His words: "yes, add the three causes,
+but tech debt it." The three: letters give nothing in the first build; the stored value
+"balanced" has its ruled meaning, where the old breaker scores a line by its slack over its
+width; and the old breaker's silent limit of 300 break points. A cause is accepted for a
+paragraph only when it is shown to account for the difference. This adds to the entry "The
+comparison of the old breaker with the new rests on a list made on paper".
+
+The first cause touches nearly every justified paragraph, so it could hide a real fault. How
+a cause is shown to account for a difference is proposed and not built: for letters, the new
+breaker run a second time with the letter give allowed for. No such check is designed for the
+other two. The list was fixed beforehand and has now been changed once, on paper.
+
+Revisit when the comparison first runs: count how many paragraphs each cause explains, check
+that the first is never the only evidence for a paragraph, and bring any further cause to the
+owner by name before it is added.
+
+## The window's roundings borrow two causes that were named for other work
+
+The owner ruled on December 20, 2026 the causes of the window's three roundings. His words:
+"yes, rule scale and line_place, but tech debt it." A glyph's advance brought from the font's
+units to guide units is rounded under `scale`. A space's give and the ragged give, made whole
+from fractions, are rounded under `scale`. Places brought back from guide units to window
+counts are rounded under `line_place`, as today.
+
+No new cause was made, because a new cause reopens Numbers, which is built twice. The price
+is a coarser trace: a glyph's advance and a scaled picture share one name, so the cause alone
+cannot pick out every advance that was rounded. The advance is the rounding the match with
+TeX depends on, and its rule is to the nearest, once for each glyph, never on a running
+total. Nothing yet checks that rule. The third rounding should shrink when the window moves
+to guide units (entry "The window has no stated scale").
+
+Revisit when the measurer moves out of the window (entry "The measurer is still in the
+window"), since Numbers is opened then: decide whether a glyph's advance gets a cause of its
+own, and prove the advances against TeX's before the TeX scheme is built.
+
+## How a fallback and an overrun are shown is ruled before a mark has been drawn
+
+The owner ruled on December 20, 2026 that a fallback and an overrun are shown by a mark in
+the margin beside the paragraph. His words: "yes, rule the margin mark, but tech debt it."
+As put to him: the two fallbacks (`fell_back_out_of_budget`, `fell_back_no_legal_answer`) are
+quiet notes, and a last-resort break and an overrun are warnings, the overrun the stronger.
+Pointing at the mark shows one sentence. Nothing prints.
+
+The window draws no such mark today. Its look, its place when a paragraph crosses frames or
+pages, and what happens when one paragraph has several findings are not designed. The four
+sentences are the lead's proposals and the owner has not worded them. There is no list of
+findings to go with the marks. The mark will be the place later findings are shown too, an
+overflowing frame or a missing font, and that wider use has not been ruled.
+
+Revisit when the first mark can be seen on an editable page: settle its look and the four
+sentences by eye, decide whether a list of findings is wanted beside the marks, and rule what
+else may use the mark.

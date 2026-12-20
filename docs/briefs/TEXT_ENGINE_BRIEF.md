@@ -239,7 +239,7 @@ document's lines when the rules for breaking them change.
      the headline trial (decisions 5 and 6).
   8. **The comparison** ("yes, the list fixed beforehand, but tech debt it"): the fourteen causes
      of section 10. Debt: "The comparison of the old breaker with the new rests on a list made on
-     paper".
+     paper". On 2026-12-20 the list gained three causes, making seventeen (section 10).
   9. **The fallback** ("yes, first fit with the six states, but tech debt it") (decisions 9, 30
      and 58; section 6). Debt: "A failed search starts again where it might have kept its work".
   10. to 12. **The search contract** ("yes, rule the search contract, but tech debt it")
@@ -301,10 +301,10 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 26 | When are characters that hang past the edge counted? | A setting of three: not at all; after the breaks are chosen, which moves no break; or while they are chosen, which can. To start: while they are chosen | One fixed way | Whether hanging can change where a line breaks. The middle setting exists so an old document keeps its breaks |
 | 41 | Is a line possible? | **Ruled, the owner, 2026-12-19: "yes, rule the search contract, but tech debt it".** Tech debt: "The search contract is ruled before the search has run" in `docs/TECH_DEBT.md`. Judged on the exact strain: from minus one up to the paragraph's tolerance. A line with no give is judged by the cases of decision 58, since it has no strain to compare. *Changed in draft 7* | Judged through the badness, as TeX's code does | Which lines are allowed at all |
 | 42 | Does the charge for breaking at a place go inside the square or outside it? | **Ruled, the owner, 2026-12-19: "A".** Outside, added once and not squared. It is Verity's own scale of charges: a TeX penalty cannot be copied across, since TeX squares a positive penalty. *Changed in draft 7* | Inside, as the paper has it for a positive charge | How dear a hyphen is on a loose line |
-| 43 | Is ragged text judged in its own way? | Yes, by numbers of its own in the line breaking settings | By the same sums, using space that stretches backwards, as the paper does | Ragged and centred text |
+| 43 | Is ragged text judged in its own way? | **Ruled, provisional, the owner, 2026-12-20: "yes, rule ragged text at 3/10, but tech debt it".** Tech debt: "Ragged text is judged by a fraction nobody has seen" in `docs/TECH_DEBT.md`. Yes, by numbers of its own in the line breaking settings: a line that is not justified is judged by its shortfall over a fixed fraction of its width, its spaces neither stretching nor shrinking. Field 8, about 1/5 to 1, starting at 3/10 | By the same sums, using space that stretches backwards, as the paper does | Ragged and centred text |
 | 44 | May the author ask for a line more or a line fewer? | **Ruled, the owner, 2026-12-19: "yes, rule both strengths".** Yes, saved with the paragraph, at one of two strengths, "if possible" or "must" (section 4). It is one more try. *Changed in draft 7* | No | A lone last line; a column that must end level; a heading that must fit |
 | 45 | Are hyphens tried at once, or only when a first try without them fails? | Only when a first try fails, and the first try's tolerance is a setting of quality. The answer is then the best of the try that succeeded, not of every try. *Changed in draft 7* | Always at once | How often a paragraph is hyphenated |
-| 28 | How is the last line of a paragraph judged? | **Ruled, the owner, 2026-12-19: "A".** Free to be short at no cost; scored as usual if it must be squeezed; and scored like any other line only where the author's alignment justifies the last line too. The last line that fits of a partly placed paragraph gets no free treatment. *Changed in draft 7* | Like any other line | Every paragraph's last line. TeX gets this from space that stretches without limit, which Verity will not have |
+| 28 | How is the last line of a paragraph judged? | **Ruled, the owner, 2026-12-19: "A".** Free to be short at no cost; scored as usual if it must be squeezed; and scored like any other line only where the author's alignment justifies the last line too. The last line that fits of a partly placed paragraph gets no free treatment. **Ruled, the owner, 2026-12-20: "B".** "Free" means unscored for falling short only. The last line is still classed by its spacing, and the charge for uneven neighbours still applies to it. *Changed in draft 7* | Like any other line | Every paragraph's last line. TeX gets this from space that stretches without limit, which Verity will not have |
 | 29 | When two sets of breaks cost the same, which wins? | **Ruled for the Exact scheme, the owner, 2026-12-19: "yes, rule the tie order".** Lower total cost; then fewer lines; then, at the first break where the two differ, the one that breaks later in the text; then the earlier slot when a slot may be left empty; then the kind of break: space, typed hyphen, added hyphen, last resort (section 4). Used also when the search drops one of two equal candidates. *Changed in draft 7* | Whichever the search meets first; or draft 6's "fewer lines, then the longer first differing line", which can be read three ways | Whether two machines can ever differ |
 | 30 | Is there always an answer? | **Ruled, the owner, 2026-12-19: "yes, first fit with the six states, but tech debt it".** Tech debt: "A failed search starts again where it might have kept its work" in `docs/TECH_DEBT.md`. Yes. A fallback always finishes (decision 58). An overrun, a line that one letter or one joined group is too wide for after last-resort breaks are tried, is set, placed and reported. Ink outside a line's reach is not an overrun; the distributor reports it as ink beyond the reach. A line that is only looser than the settings like is reported as loose, never as an overrun. *Changed in draft 7* | The paragraph is refused | Whether a paragraph can fail to set |
 | 11 | Does the answer carry what is needed to draw, and what the distributor needs? | Proposed: yes. Each line's glyphs and where they stand, shaped once; and each line's actual ink above and below its baseline. Before breaking, the measurer also gives the font's rise and fall, so the distributor can set a line's reach (section 2a). Needed before any proof of the result is written, since the recommended proof is made from them (section 8). *Changed in draft 7* | No: each part that draws shapes the text again | Whether the page, a selection and an export can disagree |
@@ -370,7 +370,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 59 | Which limits are hard? | **Ruled, the owner, 2026-12-19: "yes, rule both, but tech debt it".** Tech debt: "Letters give nothing, and the firm limits are untried" in `docs/TECH_DEBT.md`. As the table in section 4: a space's shrink, the letters' limit, hyphens in a row, the loosest strain when set, and the published limits are hard; a space's greatest width is soft | All soft | Whether a stated limit can be passed |
 | 60 | What gives between letters in the first build? | **Ruled, the owner, 2026-12-19: "yes, rule both, but tech debt it".** Tech debt: "Letters give nothing, and the firm limits are untried" in `docs/TECH_DEBT.md`. Nothing, until the letters' own adjustment is built. The loss is one of the differences listed before the host is switched | Build the letters' adjustment first | Narrow justified lines at Milestone 1 |
 | 61 | When the room ends | **Ruled, the owner, 2026-12-19: "A, but mark as tech debt to revisit on headlines".** A paragraph that can only be partly placed is broken as a whole, and the lines that fit are placed, so adding a frame never moves lines already there. This can set fewer words than would fit. The promise is the best within the question asked, never as much as fits (section 6). In `docs/TECH_DEBT.md`: "Running out of frames is ruled without having been tried on headlines" | Set as much as the room allows | The last frame of a held docket |
-| 62 | Does every charge have an upper limit? | Yes: the break point's own charge, a charge for the last-resort break, and a limit on slots skipped before one line. Then one line costs at most 134,000,000 (section 4) | As `TEXT_ENGINE_PLAN_2026-12-19.md` has it, with some charges unbounded | Whether the total can be proved to fit |
+| 62 | Does every charge have an upper limit? | Yes: the break point's own charge, a charge for the last-resort break, and a limit on slots skipped before one line. Then one line costs at most 134,000,000 (section 4). **For the first build the last-resort charge starts at its cap, 1,000,000, until it is set by eye: ruled, provisional, the owner, 2026-12-20, "yes, rule the ten settings, but tech debt it" (field 13; `docs/TECH_DEBT.md`, "The first build's line breaking settings are starting values nobody has seen")** | As `TEXT_ENGINE_PLAN_2026-12-19.md` has it, with some charges unbounded | Whether the total can be proved to fit |
 | 63 | How is line breaking divided? | **Ruled, the owner, 2026-12-19: "yes, rule the three layers and work TeX on paper now"; and the same day, "yes, all eight questions with an exact TeX match".** The search is built with all eight questions. Three layers: preset, scheme and search (section 4a). Exact is the first scheme and the only one built for Milestone 1. The eight questions of `docs/plans/SCORING_SCHEMES_ON_PAPER_2026-12-19.md`, which replaced the first six | One fixed way of judging | Whether another typesetter's way of judging can be added without touching the search |
 | 64 | Do the line breaking settings name their scheme? | Proposed: yes, a field naming it (section 5, field 0) | The scheme is fixed for the program | The saved line breaking settings |
 | 65 | May a preset be used with any scheme? | Proposed: no. Every preset belongs to one scheme, since its charges mean different things under each | Charges shared across schemes | The settings page; shared presets |
@@ -403,6 +403,12 @@ record of a change, Undo never touches it, and it is never trusted.
   N3 forbids.
 - In the measurer: each space's and each box's give, from the settings' fractions to whole steps,
   once, by a named rounding, before the breaker sees it.
+- **The causes of those two roundings.** Ruled, the owner, 2026-12-20: "yes, rule scale and
+  line_place, but tech debt it" (`docs/TECH_DEBT.md`, "The window's roundings borrow two causes
+  that were named for other work"). A glyph's advance, from the font's units to guide units, and the
+  space's give and the ragged give, from fractions to whole units, are rounded under `scale`.
+  Places brought back from guide units to window counts are rounded under `line_place`. No new
+  cause is made.
 - In the breaker: the badness, to hundredths, nearest, an exact half away from zero. It is the one
   rounding in the judging. Its cause is `line_badness`, in Numbers (ruled 2026-12-19). The
   strain is never rounded.
@@ -437,7 +443,8 @@ settled, naming the reference or footnote that keeps moving and the pages it mov
 instead. While the author types, the window shows a provisional layout, flagged as provisional,
 until the paragraph settles
 at a pause or when he leaves it (decision 71, section 6). A fallback, a loose line
-and an overrun each show as a finding on the paragraph.
+and an overrun each show as a finding on the paragraph. How a fallback and an overrun are shown is
+ruled in section 9a.
 
 **What its kept answers depend on.** Section 6 gives the three kinds and every input of each. In
 short: a kept answer is used again only when every input it was made from is the same.
@@ -634,7 +641,7 @@ source that every copy must use precisely the same steps, because they decide wh
   and rounded. That is about 100 times the cube of the strain.
 - **Tightness.** A stretched line is very loose above a badness of 99, loose from 13 to 99, and
   decent up to 12. A squeezed line is tight above 12. A charge is added when neighbouring lines
-  are more than one class apart.
+  are more than one class apart. It is added outside the square, as TeX does (ruled 2026-12-20).
 - **A line's cost.** A fixed charge for each line is added to its badness and the sum is
   squared; if the sum reaches 10,000 the square is replaced by 100,000,000. The break's own
   charge is then added, squared if it is positive, and a charge for two hyphenated lines in a
@@ -693,7 +700,9 @@ published.
 **The size of a line's cost** (decision 62). `TEXT_ENGINE_PLAN_2026-12-19.md` said one line costs at
 most about 100 million. Its own limits (its section 3.1) allow more. With badness at most 10,000 and
 a line charge at most 1,000, the square is at most 121,000,000. The break's own charge, the charge
-for hyphens on following lines and the neighbour charge add at most 1,000,000 each. A lone last word
+for hyphens on following lines and the neighbour charge add at most 1,000,000 each. The neighbour
+charge, like the break's own charge, is added outside the square, as TeX does (ruled 2026-12-20).
+A lone last word
 adds at most 10,000,000. So one line costs at most **134,000,000**, which is 1.34 million million
 ten-thousandths, and each slot left empty before it at most 10,000,000 more. That holds only if
 every charge has an upper limit, and `TEXT_ENGINE_PLAN_2026-12-19.md` leaves three gaps: a break
@@ -735,6 +744,12 @@ The small rules the review asked to be stated. Each is a proposal for the planne
 | Where the caret may stand | At every place in the text, including after a dropped space. Drawing it is the window's affair. Today one page unit is kept for it, so a line that fits by that unit will break differently (`TEXT_ENGINE_PLAN_2026-12-19.md`, 1.4) |
 | An empty paragraph | One line with no pieces, ended by its forced break. To be confirmed by the planner |
 | A forced break | Always taken. At the end of a paragraph only, until Document allows a line separator; today it refuses one (`TEXT_ENGINE_PLAN_2026-12-19.md`, 1.3) |
+
+**Ruled, the owner, 2026-12-20: "yes, rule the small rules, but tech debt it".** Tech debt: "The
+breaker's small rules leave out line breaks inside a paragraph and settable tabs" in
+`docs/TECH_DEBT.md`. The rules are those of the table above, with no room kept for the caret and
+the empty paragraph confirmed. For tabs they are those of section 2.1, A5, of
+`docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md`.
 
 **May the search stop trying later ends early?** (decision 56). `TEXT_ENGINE_PLAN_2026-12-19.md`
 suggests trying ends from a start until a line becomes too long to shrink, then stopping. That is
@@ -962,7 +977,7 @@ cost on that assumption.
 | 2. Its score | Its badness: one hundred times the cube of the strain, to the nearest hundredth, never more than 10,000, by the cause `line_badness` in Numbers (decisions 51 and 52) | Ruled 2026-12-19 |
 | 3. Its class | Drawn on the strain itself, with no rounding: normal within half the allowance either way, edges included; loose above half up to the full allowance, so a strain of exactly 1 is loose; very loose beyond it; tight when squeezed by more than half. A refused line kept by the fallback is classed the same way. The edges are fixed in the scheme, not preset fields, for now | Ruled 2026-12-19 ("A") |
 | 4. Score and charge into one cost | The line charge plus the badness, squared, then the break's own charge, which is never below nought, added once and not squared (decision 42) | Proposed |
-| 5. Earlier lines and the last line | The neighbour charge when two lines are more than one class apart; the charge for hyphens on following lines, under the hard limit on hyphens in a row; the last line free, free down to a fraction, or judged, with the lone-last-word charge (decision 28) | Proposed |
+| 5. Earlier lines and the last line | The neighbour charge when two lines are more than one class apart; the charge for hyphens on following lines, under the hard limit on hyphens in a row; the last line free, free down to a fraction, or judged, with the lone-last-word charge (decision 28). The neighbour charge is added outside the square, as TeX does. "Free" means unscored for falling short only: the last line is still classed, and the neighbour charge still applies to it (ruled 2026-12-20) | Proposed; the last line's class and the place of the neighbour charge ruled 2026-12-20 |
 | 6. Tries and fallback | A first try without hyphens at the first-try tolerance, then a try with them (decision 45). No give added. On failure, the search's first-fit fallback, `fell_back_no_legal_answer` (decision 58) | Proposed |
 | 7. What is remembered | The class of the last line and the count of hyphens in a row. No class before line one (decision 57, ruled) | The memory proposed; no class before line one ruled 2026-12-19 |
 | 8. Ties | Decision 29's order | Ruled 2026-12-19 for the Exact scheme |
@@ -1028,22 +1043,22 @@ section 3, item j). A field marked "waits" is deferred and is not shown as usabl
 | # | Field | Unit and range | Starting value, body text | Applies to | Hard or soft | First rules |
 |---|---|---|---|---|---|---|
 | 0 | Scheme | The name of a scheme the rules number lists (section 4a). Every other field is read under it | Exact | Both | | 1 |
-| 1 | Way of searching to start | First fit or whole paragraph. The paragraph's own stored value overrides it (decision 6) | Whole paragraph | Both | | 1 |
-| 2 | Space, least width | A fraction of the font's own space, above 0 to 1 (p) | 2/3 (h) | Both | Hard | 1 |
-| 3 | Space, greatest width | A fraction, 1 to 10 (p). It marks a strain of one | 3/2 (h) | Both | Soft | 1 |
-| 4 | Loosest strain allowed | An exact fraction above 0, or none (p). Set to one, the greatest width becomes a true stop | None (h) | Both | Hard | 1 |
+| 1 | Way of searching to start | First fit or whole paragraph. The paragraph's own stored value overrides it (decision 6) | Whole paragraph (ruled 2026-12-20) | Both | | 1 |
+| 2 | Space, least width | A fraction of the font's own space, above 0 to 1 (p) | 2/3 (h; ruled 2026-12-20) | Both | Hard | 1 |
+| 3 | Space, greatest width | A fraction, 1 to 10 (p). It marks a strain of one | 3/2 (h; ruled 2026-12-20) | Both | Soft | 1 |
+| 4 | Loosest strain allowed | An exact fraction above 0, or none (p). Set to one, the greatest width becomes a true stop | None (h; ruled 2026-12-20) | Both | Hard | 1 |
 | 5 | Letters, how far they may widen and narrow | Whole thousandths of the font's average letter width, each way, 0 to 100 (d) | 20 and 20 (t) | Both | Hard | 1 |
 | 6 | Letters, the step | Whole thousandths, at least 1 (t) | 5 (t) | Both | | 1 |
 | 7 | Letters, how their give is drawn | Widening, or spacing. Moves no break | Spacing | Both | | 1 |
-| 8 | Ragged give | A fraction of the line's width, from about 1/5 to 1; below about 1/5 the badness goes flat (`TEXT_ENGINE_PLAN_2026-12-19.md`, 4.4) | 3/10 (h) | Both | | 1 |
-| 9 | Line charge | Whole, 0 to 1,000 (p) | 10 (h) | WP | | 1 |
-| 10 | Uneven neighbours | Whole, 0 to 1,000,000 (p) | 3,000 (h) | WP | | 1 |
-| 11 | Lone last word | Whole, 0 to 10,000,000 (p) | 2,500 (h) | WP | | 1 |
-| 12 | The last line | Free; free down to a fraction of the width; or judged like the rest (p) | Free (h) | WP | | 1 |
-| 13 | Last-resort break charge | Whole, 0 to 1,000,000 (d, decision 62) | To be set by eye | Both | | 1 |
+| 8 | Ragged give | A fraction of the line's width, from about 1/5 to 1; below about 1/5 the badness goes flat (`TEXT_ENGINE_PLAN_2026-12-19.md`, 4.4) | 3/10 (h; ruled 2026-12-20, decision 43) | Both | | 1 |
+| 9 | Line charge | Whole, 0 to 1,000 (p) | 10 (h; ruled 2026-12-20) | WP | | 1 |
+| 10 | Uneven neighbours | Whole, 0 to 1,000,000 (p) | 3,000 (h; ruled 2026-12-20) | WP | | 1 |
+| 11 | Lone last word | Whole, 0 to 10,000,000 (p) | 2,500 (h; ruled 2026-12-20) | WP | | 1 |
+| 12 | The last line | Free; free down to a fraction of the width; or judged like the rest (p). "Free" means unscored for falling short only; its class and the charge for uneven neighbours still apply (ruled 2026-12-20) | Free (h; ruled 2026-12-20, for the first build free or judged only) | WP | | 1 |
+| 13 | Last-resort break charge | Whole, 0 to 1,000,000 (d, decision 62) | To be set by eye; until then its cap, 1,000,000 (ruled 2026-12-20) | Both | | 1 |
 | 14 | Hanging, the setting | Off; after breaking; while breaking (decision 26) | While breaking | Both | | 1 |
 | 15 | Hanging, the amounts | Thousandths of the character's own width, left and right, may be below nought (t) | 700 for full stop, comma and hyphen; 50 for A, T, V, W (t) | Both | | 1 |
-| 16 | Work limit | A count of work, up to a published ceiling | 2,000,000, provisional (decision 36) | WP | Hard | 1 |
+| 16 | Work limit | A count of work, up to a published ceiling | 2,000,000, provisional (decision 36), with a ceiling of the same number (ruled 2026-12-20) | WP | Hard | 1 |
 | 17 | Hyphenation | Yes or no (p) | Yes | Both | | Later |
 | 18 | Fewest letters before and after a hyphen | Whole, 1 to 9 each (p) | 2 and 3 | Both | Hard | Later |
 | 19 | Most lines in a row ending in a hyphen | Whole, 0 to 9; nought for no limit (p) | 2 | Both | Hard | Later |
@@ -1058,6 +1073,19 @@ section 3, item j). A field marked "waits" is deferred and is not shown as usabl
 | 28 | Most slots left empty before one line | Whole, to be set (d, decision 62) | | WP | Hard | Waits |
 | 29 | Order of give | A numbered list of kinds of give, each with its limit | | Both | Each step's own | Waits |
 | 30 | A line more or fewer | Minus one, nought or one | Nought | WP | | Waits |
+
+**Ruled for the first build, provisional, the owner, 2026-12-20: "yes, rule the ten settings, but
+tech debt it".** Tech debt: "The first build's line breaking settings are starting values nobody
+has seen" in `docs/TECH_DEBT.md`. The ten are fields 1, 2, 3, 4, 9, 10, 11, 12, 13 and 16, at the
+starting values in the table: field 1 is whole paragraph, the paragraph's own stored value
+winning; field 4 is none; field 9 may run from 0 to 1,000; field 10 from 0 to 1,000,000; field 11
+from 0 to 10,000,000. Field 12 is free or judged; "free down to a fraction" waits. Field 13
+starts at its cap until it is set by eye. Field 16 has a ceiling equal to its starting value. None
+of the ten is shown to the author or saved in the first build.
+
+**Ruled the same day, provisional: "yes, rule ragged text at 3/10, but tech debt it"** (decision
+43). Field 8 is about 1/5 to 1, starting at 3/10. Tech debt: "Ragged text is judged by a fraction
+nobody has seen".
 
 **Not in the line breaking settings:** the language (decision 17: on the base style and the
 project); the tab stops (a paragraph setting in Document); the alignment (already stored);
@@ -1233,6 +1261,13 @@ proposed, for the lead to settle with the word keeper: `whole_paragraph`,
 `width_out_of_range` is published with the others (merged decision 29 in
 `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`).
 
+**The breaker's refusals.** Ruled, the owner, 2026-12-20: "yes, rule the four
+refusals, but tech debt it" (`docs/TECH_DEBT.md`, "The breaker's refusals are named before one has
+been given"). The four are `width_out_of_range`, `no_widths`, `setting_out_of_range`, and a fourth
+for a scheme that declares a number outside what it said it would use. The fourth's meaning is
+ruled and its spelling is left to the word keeper; `scheme_out_of_range` is a proposal. A Numbers
+refusal is passed on under its own name.
+
 **The limits** (decision 36). Three published limits, kept apart, each named, and none of them
 time, since a clock would make the answer depend on the machine (S4):
 
@@ -1272,7 +1307,14 @@ room, 10 wide; three words of widths 6, 3 and 3; spaces of 1.
 | The review's: ragged give the whole width, line charge 10, lone last word 2,500 | `6`, then `3 3` | 368.96 | 1 |
 | The same | `6 3`, then `3` | 2,700 | 2 |
 | The headline preset's: ragged give the whole width, line charge 1, last line judged | `6`, then `3 3` | 68.45 | 1 |
-| The body preset's: ragged give 3/10, line charge 10 | `6`, then `3 3` | 61,128.76 | 2, since `6 3` then `3` costs 2,700 |
+| The body preset's: ragged give 3/10, line charge 10 | `6`, then `3 3` | 64,128.76 | 2, since `6 3` then `3` costs 2,700 |
+
+How the body preset's 64,128.76 is made. The first line (`6`) has a shortfall of 4 and a give of
+3, so a strain of 4/3. Its badness is 100 x 64/27, which is 237.04 to the nearest hundredth. It is
+very loose, and costs (10 + 237.04) squared, 61,028.76. The free last line (`3 3`) is normal and
+costs 10 squared, 100. The two lines are more than one class apart, so the charge for uneven
+neighbours, 3,000, is added outside the square. The total is 61,028.76 + 100 + 3,000 = 64,128.76
+(ruled 2026-12-20). The conclusion is unchanged: the other split, 2,700, wins.
 
 So with the review's numbers and the headline preset the search sets one word where two fit; with
 the body preset it sets two. The distributor brief accepts this trade on purpose, and the two
@@ -1669,6 +1711,20 @@ rests on an open decision, it says so.
    names the overrun and its amount. A line that is only loose is flagged loose. A tall mark whose
    ink reaches outside the line's reach is reported by the distributor as ink beyond the reach,
    not as an overrun.
+
+**How a fallback and an overrun are shown** (steps 3 and 4). Ruled, the owner,
+2026-12-20: "yes, rule the margin mark, but tech debt it" (`docs/TECH_DEBT.md`, "How a fallback
+and an overrun are shown is ruled before a mark has been drawn"). A mark in the margin beside the
+paragraph; pointing at it shows one sentence; nothing prints. The two fallbacks are quiet notes. A
+last-resort break and an overrun are warnings, the overrun the stronger. The four sentences are
+the lead's proposals, not the owner's words:
+
+- `fell_back_out_of_budget`: "This paragraph was too long to search in full, so its lines were
+  set one at a time."
+- `fell_back_no_legal_answer`: "No way of breaking this paragraph kept every line within its
+  limits, so its lines were set one at a time."
+- `last_resort_break`: "A word was too long for its line and was broken inside."
+- `overrun`: "A line runs past the edge, because nothing in it could be broken."
 5. **He drags the edge of the second linked frame to make it narrower.** During the drag the
    window shows a quick answer and stores nothing (T4). On release there is one record. The
    paragraph that runs into that frame is planned again across both widths, so lines in the
@@ -1718,6 +1774,12 @@ rests on an open decision, it says so.
   before a tab; the old breaker's least stretch of one step; its giving letters no room when no
   space is left; the tie order; the free last line; a lone word on a justified line; and trailing
   spaces and the caret's room. No catch-all such as "nearly tied" is allowed.
+  **Three causes were added, the owner, 2026-12-20: "yes, add the three causes, but tech debt
+  it"** (`docs/TECH_DEBT.md`, "The comparison's list grew by three before the comparison has
+  run"). The fourteen become seventeen: letters give nothing in the first build (decision 60); the
+  stored value "balanced" given its ruled meaning (decision 31); and the old breaker's silent
+  limit of 300 break points. A cause is accepted for a paragraph only when it is shown to account
+  for the difference.
 - **Irregular widths.** The same paragraph under even widths and under changed later widths,
   where the earlier break must change, and each answer says how it was made.
 - **Kept answers.** The answer with every kept answer used is compared with a fresh one with
