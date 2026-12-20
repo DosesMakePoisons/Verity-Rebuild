@@ -200,3 +200,186 @@ The higher limit hides slowness that is real.
 Decide whether the hard-link count can be checked once for each writer, or through a Windows file
 call, and whether a save can verify only what changed since the last verified save. Both change
 the save-safety design, so both need a brief and a ruling first.
+
+## Settling passes run for every document
+
+A layout needs a second pass only when a page shows something the layout itself decides: a page
+number in a reference or a contents list, or a footnote's room. A document with none of these is
+final after one pass.
+
+Today the window does not tell the two apart. It runs its settling loop for every document, with
+a limit of eight passes where the ruled limit is five, and it measures before it tests whether
+anything moved (`desktop/src/book/native/combined/settlement.rs` and
+`crates/studio/src/pagination/settle.rs`, read on December 19, 2026).
+
+The owner ruled on December 19, 2026 that a document is marked as needing page numbers, needing
+footnotes, or needing neither, and that one marked "neither" is laid out once with no settling
+check. The limit of five passes stays for the documents that need it. His words: "we should just
+be running extra passes for these use cases, I don't want to be doing it every time."
+
+Build the mark and skip the loop when it says "neither". Bring the loop to the ruled five passes
+and the ruled order of its stops at the same time. Until then, every document pays for a check
+that only a few need.
+
+## Two builds of the breaker
+
+The owner ruled on December 19, 2026 that the breaker's search and its Exact scheme are each
+built twice, once by each model family, and that a simple checker tries every possible set of
+breaks on small paragraphs. The two builds must agree before the first rules number is sealed.
+He asked for this to be marked as debt "to revisit and possibly consolidate".
+
+Two builds are a cost that lasts. Every change to the search is made twice, and every scheme
+added later raises the question again. The second build exists to test the brief and to check
+the first build's answers. Once that is done, keeping both may not be worth what it costs.
+
+Revisit when the two builds first agree on every case, and again when the first rules number is
+sealed. Decide then whether one build is kept and the other retired, whether the second stays
+only as a check that the gate runs, and whether a later scheme needs a second build at all when
+an outside program can check it, as real TeX can check a TeX scheme. Nothing is built yet.
+
+## Ink past a frame's edge has one rule where it needs several
+
+The owner ruled on December 19, 2026 that printed letters may pass a frame's outer edge by
+default, that a frame has a switch to keep them inside at its top and bottom, and that the
+author is told when ink crosses the edge of a frame with a border or a background.
+
+He asked for more than that one rule. His words: "we can also just make rules and error/warning
+states for this too. If there is a linked next frame then it overflows obviously, if its inside
+what can be absorbed. Mark as tech debt and see what we can make it do for the best user
+experience."
+
+Design the states before the switch is built. The ones he named: where a linked next frame
+exists, a line whose ink will not fit goes on to it; where the excess is small enough to be
+absorbed, it is absorbed and nothing is said. Still to work out: what "can be absorbed" means
+for ink, as a stated amount; which cases are a warning and which an error; what happens in the
+last frame of a story, where there is no next frame; and how each state is shown. Nothing is
+built yet.
+
+## Line spacing has a refusal where it should have states
+
+The owner ruled on December 19, 2026 that a leading or a set gap which would put a line on or
+above the line before it is refused when it is entered; that lines merely close enough for
+their letters to overlap are drawn as set, with a quiet mark; and that an old file holding a
+refused value is placed and reported. His condition: "don't allow us to lose any functionality
+like the stacked headline, write states and keep it as tech debt to revisit later."
+
+So no effect a designer can get today may be lost. Tight leading with overlapping letters, as
+in a stacked headline, must keep working. Write the states out before this is built: ordinary;
+close; on top or backwards; and found in an old file. Say for each what the author sees.
+
+Revisit the refusal itself. A pitch of nought, or a negative one, is refused under this ruling.
+If a wanted effect turns out to need one, such as one line printed over another on purpose, the
+refusal should become a state with a warning. Decide that when display type is first tried on
+real pages. Nothing is built yet.
+
+## Indents beside a picture are settled without having been tried
+
+The owner ruled on December 19, 2026 that when a paragraph's indents leave too little room in
+a band, only the widest opening is considered; the band is passed over; the text goes on to
+the next linked frame when no band fits; and a line that can never fit is drawn with its
+indent cut down, and marked. He added: "revisit once we get the rest of the program going to
+test use cases."
+
+The ruling was made on paper. The other choice was to try the band's next-widest opening
+before passing the band over, which uses more of the room but can put neighbouring lines on
+different sides of a picture. Try both on real pages with pictures of several widths once
+text wraps round pictures in the window. Decide then whether the choice of opening becomes a
+preset field. Nothing is built yet.
+
+## A frame's title is settled only as far as its tie to the frame
+
+The owner ruled on December 19, 2026 that a title belonging to a frame is its own box, tied
+to that frame, and not part of the story's text. On whether the story's text wraps round the
+title where the two overlap, he said: "B/C, I think this will be easier to play with when the
+pages are more editable."
+
+So the tie is ruled and the wrapping is not. The proposal is that an overlapping title is an
+obstacle like a picture, under the same wrapping rule and the same states, which needs no new
+machinery. Try it once frames and their titles can be moved about in the window. Also open
+until then: whether a frame may have more than one title, and what moving, copying and
+deleting a frame does to its title. Nothing is built yet.
+
+## Running out of frames is settled without having been tried on headlines
+
+The owner ruled on December 19, 2026 that a paragraph which can only be partly placed is
+broken as a whole, and the lines that fit are placed, so that adding a frame never moves the
+lines already there. He added: "mark as tech debt to revisit on headlines."
+
+The cost shows in short display text. With room for one line 10 wide and words of 6, 3 and 3,
+the best whole paragraph puts the first word alone, so one word is placed where two would
+fit. A check on December 19 found this under the headline preset and not under the body
+preset. Try headlines on real pages. Decide then whether "fill the room" becomes a choice in
+a preset. Nothing is built yet.
+
+## "Balanced" does not yet balance
+
+Every paragraph saves one of three values for how it is broken. One is called balanced and is
+meant for headings. Today's code breaks the paragraph as a whole under that name and lets the
+last line be a quarter empty. It does not even the lines.
+
+The owner ruled on December 19, 2026 that from the first rules number the value means a
+whole-paragraph break with the paragraph's own numbers for unjustified text, and that a
+heading's lines are evened by the Headline preset's charges. He added: "mark as tech debt to
+try balancing on headlines."
+
+Charges alone do not promise even lines, so a heading may still come out uneven under a
+setting called balanced. Try headings on real pages, in the same trial as the entry above.
+If the preset does not even them, build a true balancing search, as InDesign's Balance Ragged
+Lines does. Nothing is built yet.
+
+## Profiles for other programs are an aim, not yet a design
+
+The owner's aim, in his words of December 19, 2026: "It's not just tex, we want to be able to
+make profiles for any typesetting language, so we can import and exactly copy them too.
+indesign, typst, all of them." He asked for it to be kept as an aspiration and not ruled.
+
+What is ruled that day: the search asks a scheme eight questions, so a scheme can match its
+original exactly; the TeX scheme matches real TeX on a stated subset, is built once before the
+first rules number is sealed, and is proved against real TeX.
+
+What is proposed and not ruled:
+
+- A profile names its target program and version, and states its level: exact and proved;
+  imitation by presets; or "as set", where import carries the original's line endings in as
+  fixed lines until the author edits the paragraph.
+- TeX can reach exact. Typst can reach exact one version at a time, but it appears to score in
+  floating-point numbers, which the core forbids, so matching it needs a ruling of its own.
+  InDesign and Quark do not publish their methods, so they can reach imitation and "as set"
+  only.
+- The TeX target is Knuth's original, as its source file defines it.
+- An exact profile is proved against the real program, run as a developer's tool, with its
+  answers saved in the repository so the gate never needs the tool. Whether such a tool may be
+  installed is not ruled, and any download is asked for at the time.
+- Each new profile starts with a paper like `docs/plans/SCORING_SCHEMES_ON_PAPER_2026-12-19.md`,
+  since the eight questions were found from TeX alone. Typst's paper has not been written.
+- Matching a page needs the same pieces as well as the same breaks, which is separate work on
+  the measurer for each program.
+
+Revisit when the TeX scheme is about to be built.
+
+## The window has no stated scale
+
+The guide's unit is the grid step, 50,800 to the point (`crates/numbers/src/length.rs`). The
+window does not use it. It stores plain counts in the same `Length` type and treats one count
+as about one screen pixel at full size: its page is 640 by 840, a 14-point font is stored as
+14, and a frame 240 wide is stored as 240. No code says what size one count is. Read by the
+guide's rule that frame is about five thousandths of a point across. Read on December 19, 2026
+from `desktop/src/paper.rs`, `desktop/src/display.rs` and `desktop/src/font/composition.rs`.
+
+The window's text engine works in steps of 1/10,240 of a count and brings line stops back to
+whole counts by a named rounding, `line_place`. Other conversions there divide with no name:
+a glyph's advance (`desktop/src/font/raster.rs` 93), tab stops, and a title's width. The old
+breaker in the window scores lines in floating-point numbers.
+
+Until the scale is ruled, the least width of a line, every clearance and every preset number
+are in a unit that is not defined, and a comparison of the old breaker with a new one will
+show differences that come from the arithmetic. Rule whether the window adopts the guide's
+unit or declares one count to be a stated size and converts at its edge. It is needed before
+the first comparison of the two breakers.
+
+Two more findings of the same day, both for the step where text wraps round pictures. No font
+rise or fall is read anywhere: the window reads only a font's whole height, and Document's
+only rise-like figure is eight tenths of the size for every font. And no live code hands a
+picture to a frame: every frame is built with an empty list of obstacles, the window may not
+use shape work, the door offers no way to describe a picture, and a picture has no saved
+setting that says text avoids it.

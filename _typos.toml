@@ -36,6 +36,8 @@ extend-ignore-re = [
     "unparseable_fill",
     "a_run_the_probe_mis_estimates_\\w+",
     "indent, first_byte, continu",
+    # TeX's third order of infinite stretch, spelled as TeX spells it.
+    '\bfilll\b',
 ]
 
 [default.extend-words]

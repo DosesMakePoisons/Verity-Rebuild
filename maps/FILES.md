@@ -23,7 +23,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | CLAUDE.md | 5 |
 | Cargo.toml | 43 |
 | README.md | 52 |
-| _typos.toml | 43 |
+| _typos.toml | 45 |
 | clippy.toml | 8 |
 | crates/cli/Cargo.toml | 15 |
 | crates/cli/src/exchange.rs | 82 |
@@ -683,11 +683,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 202 |
+| docs/TECH_DEBT.md | 385 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
-| docs/briefs/DISTRIBUTOR_BRIEF.md | 426 |
+| docs/briefs/DISTRIBUTOR_BRIEF.md | 1422 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3071 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
@@ -714,7 +714,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
-| docs/briefs/TEXT_ENGINE_BRIEF.md | 776 |
+| docs/briefs/TEXT_ENGINE_BRIEF.md | 1880 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
@@ -823,6 +823,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/plans/PRIVATE_DOCUMENTS_AND_PERSONAL_SOFTWARE_2026-12-18.md | 123 |
 | docs/plans/PRODUCTION_INTEGRATION_2026-12-17.md | 44 |
 | docs/plans/PUBLICATION_REVIEW_2026-12-17.md | 29 |
+| docs/plans/SCORING_SCHEMES_ON_PAPER_2026-12-19.md | 503 |
 | docs/plans/SHARED_LANGUAGE_AND_FIRST_PUBLICATION_2026-12-18.md | 57 |
 | docs/plans/STORE_READY_PRIVATE_DOCUMENTS_2026-12-19.md | 198 |
 | docs/plans/STUDIO_1A_2026-12-17.md | 13 |
@@ -846,6 +847,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/reviews/CODEX_NUMBERS_JOB_2_REPRESENTATION.md | 92 |
 | docs/reviews/CODEX_NUMBERS_PART_D_REVIEW.md | 92 |
 | docs/reviews/DECIMAL_REPRESENTATION_COMPARISON.md | 218 |
+| docs/reviews/DISTRIBUTOR_TEXT_ENGINE_SECOND_OPINION_2026-12-19.md | 1136 |
 | docs/reviews/DOCUMENT_BRIEF_BLIND_READ.md | 249 |
 | docs/reviews/DOCUMENT_BRIEF_DRAFT_2_BLIND_READ.md | 553 |
 | docs/reviews/DOCUMENT_BRIEF_SECOND_OPINION_REPLY.md | 110 |
