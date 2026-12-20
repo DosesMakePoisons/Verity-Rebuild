@@ -1,6 +1,6 @@
 # The text engine: the brief
 
-**Draft 4, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
+**Draft 5, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
 two things marked "the owner, 2026-12-19".** It has had no second opinion (W4) and no blind
 read. Nothing is built from it before he rules.
 
@@ -12,7 +12,9 @@ Draft 3 corrects the brief against the sources the owner then supplied in one fi
 takes in the twenty-six changes asked for by the plan,
 `docs/plans/TEXT_ENGINE_PLAN_2026-12-19.md`, which has the file and line for what the code does
 today. His word for it: "yes, fold the plan's corrections into the text engine brief".
-Section 15 says what changed in each draft.
+Draft 5 corrects the brief against the two originals the owner then supplied: the paper TeX's
+breaker came from, and the thesis on widening letters. Section 15 says what changed in each
+draft.
 
 It is the companion to `DISTRIBUTOR_BRIEF.md` (draft 2). That brief says who lands a line and
 how a line's width is found. This one says how a paragraph is broken into lines of those
@@ -68,14 +70,19 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 5 | Is the way of searching apart from the judging? | Yes. First fit and whole paragraph are searches under one way of judging. Best fit is not built at first | Each way of breaking has its own idea of good | Whether changing how hard it looks changes what good means |
 | 6 | Who chooses the way of searching? | The author, for each paragraph, as today | The program | A value already saved in every paragraph: 0, 1 or 2 |
 | 31 | What does the stored value 1, "balanced", mean from the first rules number on? | Whole paragraph, with the paragraph's own numbers for ragged text. A heading is evened by the headline style | A search of its own | Every paragraph saved with that value |
-| 35 | How is spare room shared between spaces and letters? | In proportion to the give each has, for the first build | Spaces first, and letters only past a point, as the host does | Justified text |
+| 35 | How is spare room shared between spaces and letters? | In proportion to the give each has. The author of TeX proposed this, and the thesis calls it desirable | Letters first and nearly free, as the thesis built it and called a guess; or spaces first, as the host does | Justified text. Decision 7 of draft 4 said letters first, against this row |
 | 36 | What does the limit on searching count? | Work done, by a published number. Never break points and never time | Break points, as today | Which paragraphs fall back. Today's limit of 300 counts every space, so a paragraph of about 300 words meets it |
-| 7 | What may give, beside spaces? | Hyphens, and a little widening or narrowing of the letters themselves, counted as a pool of its own and spent before the spaces: two parts in a hundred either way unless the author raises it. Spacing between letters is a matter of style and is not used to fit a line unless the breaking style says so | Spaces only | Narrow and odd-shaped lines |
+| 7 | What may give, beside spaces? | Hyphens, and a little give in the letters, counted as a pool of its own with its own limit: two parts in a hundred either way unless the author raises it. How that give is drawn, by widening the letters or by spacing them, is a choice that moves no break | Spaces only | Narrow and odd-shaped lines. The thesis found it helps little in the narrowest columns |
 | 8 | May the breaker leave a place empty? | Yes, at a cost, when setting it would be worse than the gap | No: every place offered is filled | Slivers beside a picture or in an odd-shaped frame |
 | 9 | When the search gives up | It sets the lines first fit and says so, with a fixed name for why. The limit on break points is a named, published limit | It gives up silently, as today | Whether an author can tell that a paragraph was not set as asked |
 | 10 | Which scripts first? | Latin, left to right, as the trial has it. Anything else is refused with a fixed name | Wait until more are built | What can be set on day one |
 | 25 | In what order is a line's give spent? | By a numbered list in the breaking style, each step with its own limit: what is squeezed first, then what is stretched | One sum of all the give, with no order | Whether a rule for fitting a line can be read and checked |
-| 26 | Is punctuation that hangs past the edge judged while breaking? | Yes: its overhang is part of the line's width when breaks are chosen | Added after the breaks are chosen | Whether hanging punctuation can change where a line breaks |
+| 26 | When are characters that hang past the edge counted? | A setting of three: not at all; after the breaks are chosen, which moves no break; or while they are chosen, which can. To start: while they are chosen | One fixed way | Whether hanging can change where a line breaks. The middle setting exists so an old document keeps its breaks |
+| 41 | Is a line possible? | Judged on the strain itself, compared exactly: from minus one up to the paragraph's tolerance | Judged through the badness, as TeX's code does | Which lines are allowed at all |
+| 42 | Does the charge for breaking at a place go inside the square or outside it? | Outside, as TeX's code has it | Inside, as the paper has it | How dear a hyphen is on a loose line |
+| 43 | Is ragged text judged in its own way? | Yes, by numbers of its own in the breaking style | By the same sums, using space that stretches backwards, as the paper does | Ragged and centred text |
+| 44 | May the author ask for a line more or a line fewer? | Yes: a setting on the paragraph | No | A lone last line; a column that must end level; a heading that must fit |
+| 45 | Are hyphens tried at once, or only when a first try without them fails? | Only when a first try fails, and the first try's tolerance is a setting of quality | Always at once | How often a paragraph is hyphenated |
 | 28 | How is the last line of a paragraph judged? | By a stated rule of its own: a short last line is not charged as a loose one | Like any other line | Every paragraph's last line. TeX gets this from space that stretches without limit, which Verity will not have |
 | 29 | When two sets of breaks cost the same, which wins? | A written rule, the same on every machine | Whichever the search meets first | Whether two machines can ever differ |
 | 30 | Is there always an answer? | Yes. On the last try the search keeps one candidate however bad, and the answer says the line overran | The paragraph is refused | Whether a paragraph can fail to set |
@@ -108,6 +115,16 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 21 | When a font is missing or has changed | The text is set with a stated substitute and the author is told, page by page. Never silently | Refuse to open | Opening a document on another machine |
 | 22 | Is the kept work of the breaker saved? | No. Kept answers are rebuilt | Yes | The file |
 | 27 | After an edit, what is broken again? | Only the paragraph that changed, and any paragraph whose line widths changed. A kept answer is found by what made it: the pieces, the widths, the breaking style and the rules number | Everything, every time | Speed while typing; whether a kept answer can ever be stale |
+
+**Presets and the settings page**
+
+| # | Question | Recommended | Other choice | What it touches |
+|---|---|---|---|---|
+| 46 | Is every rule for setting a text box a setting, with none fixed in the code? | Yes. The code holds the method; every number and every choice in section 5 is a field with a published range | Some rules stay in the code | Whether a new house style needs a programmer |
+| 47 | What is a preset? | A named set of those fields. The program ships some; an author can make, change, copy and share his own | Only the shipped ones | The settings page |
+| 48 | When a preset is used, what does the document hold? | A copy of its numbers, and the name it came from. A later change to the preset does not reach into old documents unless the author says so | A pointer to the preset | Whether a document opens the same on another machine or after a preset is changed |
+| 49 | Where is a preset chosen? | In layers: the project, a named style, a docket or frame, and a paragraph. Each field is either set there or taken from the layer above | On the paragraph only | How much an author must set by hand |
+| 50 | Do the distributor's choices sit in the same preset? | Yes: which opening beside a picture, the least width, how far a blocked line moves, hold, grow or spill, and filling a column | Two presets, one for breaking and one for fitting | Whether "the rules for this text box" is one thing to the author |
 
 **What it must serve**
 
@@ -168,9 +185,25 @@ costs more than three slightly loose ones. To the lines' costs are added a charg
 for hyphens on lines that follow each other, for a tight line beside a loose one, and for a
 place left empty (decision 8). The best set of breaks has the lowest total.
 
-**Irregular lines.** `W` is the width of that line, read from the distributor's list. Nothing
-else changes. The charge for a tight line beside a loose one is what keeps a paragraph even as
-its lines narrow and widen.
+**Irregular lines.** `W` is the width of that line, read from the distributor's list. The
+judging of a line does not change. The search does, and draft 4 was wrong to say nothing else
+changes. The paper says that with lines of different widths a candidate break must be kept
+apart for each line number it could fall on, or the best set of breaks can be missed (source
+10, lines 1878 to 1885). TeX's first version kept one candidate for each place and missed
+settings that were possible; it was written again for that reason (lines 3101 to 3111). So a
+candidate is known by its place in the text, its line number and its class of tightness.
+
+Once the list of widths has reached its last entry and that width repeats, all later line
+numbers count as one (lines 2191 to 2200). That is the distributor's "the last width repeats",
+and it is why a plain frame costs no more than today.
+
+The cost is real. The paper says the number of candidates can "substantially exceed" the words
+in a line, that the tolerance should then be set low, and that set too low nothing fits the
+shape at all. It gives no sum for the cost. Its text set in a circle needed a tolerance of two.
+
+The paper's own examples are text in a circle, in a triangle, and a magazine page set round a
+photograph. Two things in this brief are not in the paper and have no precedent in it: setting
+part of a paragraph and stopping when the room ends, and leaving a place empty (decision 8).
 
 Everything is in whole units. The strain is an exact ratio. The costs are whole numbers. So two
 machines cannot disagree about which set of breaks is best.
@@ -191,6 +224,21 @@ source that every copy must use precisely the same steps, because they decide wh
   charge is then added, squared, and a charge for two hyphenated lines in a row.
 - **Whether a line is possible is judged before those charges are added.**
 
+**Where the paper differs from TeX's code** (source 10). The paper judges whether a line is
+possible on the strain itself: from minus one up to a tolerance. It gives a line with no give
+no badness at all; such a line is simply not possible. It puts the charge for a break inside
+the square. Its classes of tightness are edges on the strain, at one half and at one; TeX's 12
+and 99 are those edges as whole numbers. This brief takes the paper's test of what is possible
+(decision 41) and TeX's place for the charge (decision 42), and the owner should rule on both.
+
+**Running sums.** The paper keeps the width, the stretch and the shrink as sums from the start
+of the paragraph, and finds a line's totals by taking one sum from another. This brief does the
+same. A tab breaks that: its width depends on where it lands, so a line with a tab cannot be
+summed by taking away. The planner must say how a tab is handled.
+
+**Where a line may break.** At a break point, or at glue that directly follows a box. Glue and
+break points at the start of a line are dropped (lines 331 to 349).
+
 This brief recommends starting from those steps. Three things in them must be changed or added:
 
 - **The running total has no guard in TeX.** Each line's cost is guarded; the sum is not. Verity
@@ -201,32 +249,73 @@ This brief recommends starting from those steps. Three things in them must be ch
 - **Ties** (decision 29). TeX has two rules in two places: among candidates at one point a later
   one wins, and at the very end the first one wins. Verity must write one rule.
 
-Two of TeX's habits are not recommended: it hyphenates only after a try without hyphens has
-failed, which is a saving of time, and it keeps its sums as differences between neighbours,
+One of TeX's habits is not recommended: it keeps its sums as differences between neighbours,
 which its author did for a 32-bit machine.
+
+**Hyphens only on a second try** (decision 45). Draft 4 called this a saving of time. The paper
+says otherwise: the first try's tolerance is a limit of quality, and hyphenating made no
+difference to the time worth counting. On one book of 5,526 paragraphs only one in twenty
+needed the second try, and 2.6 in a hundred lines ended in a hyphen (lines 2388 to 2452).
+
+**The charge for a tight line beside a loose one** is about the contrast between neighbours. It
+is not what keeps a paragraph even, as draft 4 said, and the paper's authors doubt its worth
+(lines 2023 to 2026). It stays as a number in the breaking style, which may be nought.
+
+**Ragged and centred text** (decision 43). The paper builds both from the same pieces by using
+space that stretches backwards, and then says ragged text really wants a way of judging a line
+of its own (lines 656 to 668 and 1280 to 1293). This brief gives it numbers of its own and
+does not ask the breaker to take stretch below nought.
+
+**A line more or a line fewer** (decision 44). The paper lets a paragraph be asked for one
+line more or fewer than the best, and uses it to cure a lone last line and to make columns end
+level (lines 2027 to 2048). It serves decisions 23 and 24. While it is in use, line numbers
+cannot be counted as one.
 
 **There is always an answer** (decision 30). On its last try TeX keeps one candidate alive
 however bad it is, and the line overruns. Its author warns in the source to think three times
 before changing that. It supports decision 8 of the distributor brief: an overrun line is set
 and reported, and never refused.
 
-**Widening the letters** (decision 7). A second engine, pdfTeX, lets the letters themselves
-widen or narrow a little. It keeps that give in running totals of its own and spends it before
-the spaces, so it is nearly free in the judging. Its usual limit is two parts in a hundred
-either way, in steps of one part in a thousand (section 16, sources 4 and 5). Its manual says
+**Give in the letters** (decisions 7 and 35). A second engine, pdfTeX, lets the letters
+themselves widen or narrow a little. Its author's thesis (source 11) keeps that give in running
+totals of its own, apart from the spaces', with its own limit. As built, the letters' give is
+spent first and costs nothing in the judging; the thesis calls that a guess. The author of TeX
+proposed sharing in proportion instead, and the thesis calls that desirable (lines 4194 to
+4219). This brief takes the pool and its limit from the thesis and the sharing from that
+proposal. Draft 4 said both at once, in decisions 7 and 35, and they disagreed. Its usual limit
+is two parts in a hundred
+either way (section 16, sources 4 and 5). The thesis reached that figure by showing samples to
+readers: most did not notice widening even when told of it, and eight in a hundred looked bad
+(source 11, lines 3993 to 4041). It reports no counts of hyphens or loose lines. The amount is
+in thousandths of a font's average letter width, so one letter may change more than another.
+The thesis used steps of five and ten thousandths; one is the least. Its manual says
 that more than two in a hundred "should be justified by a typographically trained eye", that the
 limits may not change inside one paragraph, and that widening is weighed while the paragraph is
 broken, so it changes where lines break. This brief takes the same shape: a third pool, counted
 apart, in whole thousandths, with its limit in the breaking style.
 
-**Spacing between letters is not give.** The same manual treats it as a matter of style, for
-capitals and small capitals, and says that spacing out lower-case letters is "held in
-abhorrence". So decision 7 leaves it out unless a breaking style asks for it.
+**Widening or spacing is a choice of drawing.** The thesis lets the same give be drawn two
+ways: by widening each letter, or by leaving the letter as it is and adding the room beside it.
+The breaks are the same either way (source 11, lines 2992 to 3020). The author of TeX preferred
+the second. Draft 3 said spacing between letters is never a way to fit a line; that came from a
+manual's remark about spacing used as a style, and was too strong.
+
+**What it does not do.** In the narrowest columns the thesis found it often changes nothing,
+and giving each letter its own factor gained little and made lines differ in darkness. This
+brief leaves letter-by-letter factors out.
 
 **Punctuation that hangs** (decision 26). The same engine adds a hanging mark's overhang to the
 line's width while it is choosing breaks, and only afterwards pushes the mark out. Judged that
-way, a hanging comma can let one more word onto a line. Each mark has a left and a right
-amount, in thousandths of that mark's own width, up to one em (source 5).
+way, a hanging comma can let one more word onto a line. Each character has a left and a right
+amount, in thousandths of its own width. Letters such as A, T, V and W hang a little as well as
+the marks, and an amount may be below nought. The thesis found its amounts by trial: the full
+stop, the comma and the hyphen at 700, the letters at 50, and never the whole width, since the
+line then looks long (source 11, lines 1367 to 1446).
+
+**Three settings for hanging** (decision 26). Not at all. After the breaks are chosen, which
+moves no break and loosens the spaces a little. Or while they are chosen, which can move a
+break and change the number of lines. The thesis keeps the middle one so that an old document
+keeps its breaks.
 
 **The order of give** (decision 25). The written rules for setting Japanese state how a line is
 fitted as two numbered lists, one for squeezing and one for stretching, each step with its own
@@ -251,7 +340,11 @@ A breaking style is a small table of named numbers:
 - when a place may be left empty, and not only what that costs;
 - the order in which give is spent, as a numbered list, each step with its limit;
 - how far the letters themselves may widen or narrow, and in what steps;
-- which marks may hang past the edge, and by how much.
+- which characters may hang past the edge, by how much on each side, and which of the three
+  settings of decision 26 is used;
+- whether the letters' give is drawn by widening them or by spacing them;
+- the tolerance for a first try without hyphens, and for the try with them;
+- whether the paragraph is asked for a line more or fewer.
 
 A newspaper, a magazine and a headline are three such tables. An author picks one, or changes a
 number. No number about spacing is typed into the code.
@@ -260,6 +353,66 @@ number. No number about spacing is typed into the code.
 and its alignment (`crates/document/src/publication.rs`, `valid_paragraph`;
 `crates/document/src/story.rs`, `Composition`). The host's engine holds its space limits as
 bare numbers. The catalogue of 2026-12-19 lists them among the numbers with no stated reason.
+
+## 5a. Presets and the settings page (decisions 46 to 50)
+
+The owner, 2026-12-19: "How could we make flexible settings so we could use any set of rules
+for the text boxes? Greedy, knuth plass, NYT/LAT, social media, magazine, so on. we can make it
+a user setting page and program in presets".
+
+**The rule that makes it possible.** The code holds the method: the pieces, the way of judging
+and the searches. Everything else is a field. If a house style can be written as a set of
+fields, no programmer is needed to add it.
+
+**The fields, as a settings page would group them.**
+
+| Group | Fields |
+|---|---|
+| How breaks are found | First fit or whole paragraph. The tolerance for a first try, and for a try with hyphens. A line more or fewer |
+| Spaces | Least, usual and greatest width. Whether the greatest is a true stop |
+| Letters | How much they may give each way. Whether that is drawn by widening or by spacing |
+| Hyphens | Allowed or not. Fewest letters before and after. Most in a row. Their cost. The language |
+| Hanging | Off, after breaking, or while breaking. The amount for each character and side |
+| The last line | Set short, set full, or no lone last word |
+| Ragged text | How much a line may give. How even the right edge should be |
+| Evenness | The charge for each line. The charge for a tight line beside a loose one |
+| Beside a picture | Which opening takes the text. The least width. No line left alone |
+| When a line is blocked | Move down by one leading, or by one unit |
+| When text does not fit | Hold, grow or spill. Whether a column is filled to its bottom, and from what |
+| Limits | How much work a search may do before it falls back |
+
+**Presets to ship first.** The numbers are starting values only. The plan's question 13 stands:
+none should be released under a rules number before the owner has looked at pages set with
+them.
+
+| Preset | Breaks | Hyphens | Letters and hanging | Meant for |
+|---|---|---|---|---|
+| First fit | First fit | As the language allows | None | Fast, and typing never moves an earlier line |
+| Book | Whole paragraph, two tries | Sparing, no more than two in a row | A little give; hanging on | Long reading text |
+| Newspaper column | First fit, or whole paragraph with a loose tolerance | Freely | A little give | Narrow justified columns; columns filled to the bottom |
+| Magazine | Whole paragraph | Sparing | Give and hanging on; openings chosen for each picture | Text round pictures and in shapes |
+| Headline | Whole paragraph, ragged or centred, lines evened | None | None | Headings and short display text; a size found to fit |
+| Caption | First fit, ragged | Sparing | None | Short text beside a picture |
+
+A newspaper's or a publisher's own house style is not shipped, since this brief does not know
+any of them. It is what an author's own preset is for: copy the nearest shipped one, change the
+numbers, name it, and share the file.
+
+**Layers** (decision 49). A project has a preset. A named style may set some fields. So may a
+docket or a frame, and so may one paragraph. A field that is not set takes the value from the
+layer above. An author who never opens the page gets the project's preset everywhere.
+
+**What the document holds** (decision 48). The numbers themselves, with the name of the preset
+they came from. So a document sets the same on a machine that has never seen that preset, and
+a preset changed next year does not move last year's pages.
+
+**Presets and the rules number.** A preset is numbers within one method. Changing a preset
+never changes the rules number. A new method, such as a new way of searching, is a new rules
+number, and old presets go on working under the old one.
+
+**What the page should show.** Each field's range. The paragraph under the cursor set with the
+preset as it stands. Lines over or short. And lines whose strain is past a mark, coloured, so a
+change to a number can be seen at once.
 
 ## 6. Searching (decisions 5, 6, 9 and 27)
 
@@ -486,9 +639,10 @@ breaking style; the searches; where the code lives; what is saved; what happens 
   it. The plan judges that the font's own fingerprint covers it, and says that is a judgment.
 - **The host's journal and its recovery.** The plan took them from a worker's reading.
 - **Cost and speed.** Nothing was built, run or timed.
-- **The paper TeX came from, and the thesis on widening letters.** Neither could be read; the
-  sources of TeX and pdfTeX were read in their place. What this brief says of them beyond
-  section 16 is the lead's own knowledge.
+- **How many more candidates an odd-shaped frame makes.** The paper warns of it and gives no
+  sum. It should be counted when the search exists.
+- **Whether leaving a place empty, and stopping part way through a paragraph, keep the search
+  sound.** Neither is in the paper.
 - **Whether widened letters can be drawn** by every font and every exporter Verity will have.
 
 ## 14. What follows
@@ -512,6 +666,20 @@ Five things, from sources read on 2026-12-19 by a research agent.
 - **Only what changed is broken again** (decision 27, section 6).
 
 Section 9 gained two facts about fitting copy. Section 13 says what was and was not read.
+
+**Draft 5,** from the paper and the thesis, each read whole.
+
+- **Corrected.** With lines of different widths the search does change: a candidate is kept for
+  each line number. Hyphenating on a second try is a matter of quality, not of time. The charge
+  for a tight line beside a loose one is not what keeps a paragraph even. Decisions 7 and 35 of
+  draft 4 disagreed on how letters and spaces share; decision 35 stands.
+- **Softened.** Spacing between letters is one way of drawing the letters' give, not a thing
+  apart. The promise for narrow lines.
+- **Decisions added.** 41 to 45. Decision 26 is now a setting of three.
+- **Said plainly.** Setting part of a paragraph, and leaving a place empty, are not in the
+  paper.
+- **Added on the owner's word.** Section 5a and decisions 46 to 50: presets and a settings
+  page.
 
 **Draft 4,** from the plan, section 8.
 
@@ -567,5 +735,12 @@ repository.
    In the owner's file, lines 6402 to 8350. It bears on ties between objects and not on this
    brief; see the distributor brief.
 
-Not read by anyone: the paper by Knuth and Plass that TeX's breaker came from, and the thesis
-on widening letters. Neither is in the owner's file.
+10. Knuth and Plass, "Breaking Paragraphs into Lines", Software: Practice and Experience 11
+    (1981), pages 1119 to 1184. Supplied by the owner as `1981 Knuth.txt`, 3,456 lines, read
+    whole. Its figures survive only as captions, and some signs in its code are garbled.
+11. Hàn Thế Thành, "Micro-typographic extensions to the TeX typesetting system", thesis,
+    Masaryk University, Brno, 2000. Supplied by the owner as `Micro-typographic
+    extensions.txt`, 5,075 lines, read whole. Its equations are partly garbled.
+
+Every source this brief rests on has now been read in the original. The files are on the
+owner's desktop and are not in the repository.

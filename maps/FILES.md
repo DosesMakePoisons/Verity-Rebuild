@@ -714,7 +714,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
-| docs/briefs/TEXT_ENGINE_BRIEF.md | 571 |
+| docs/briefs/TEXT_ENGINE_BRIEF.md | 746 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
