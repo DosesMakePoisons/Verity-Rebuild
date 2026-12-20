@@ -63,6 +63,16 @@ In plain words:
   review, finding 20).
 - **Decisions** are now three lists: ruled, still needed before Milestone 1, and later. Revision
   1's numbers are kept; new decisions are numbered from 61.
+- **Corrected after revision 2 was first written** (on the lead's order, from the other family's
+  reviewer). First fit's proof no longer compares it with the cheapest answer, which it is not
+  meant to find: it is checked against a first-fit reckoning written apart, and its cost against
+  the checker's cost of given breaks. The checker now offers both a cost for given breaks and the
+  cheapest set; only the whole-paragraph search is held to the cheapest. And the sixteen rulings
+  once listed as still needed are recorded as ruled, with the rulings of 2026-12-20: the words,
+  three guide amendments, and the eight points of the first build step, among them that badness
+  is taken of the strain's size and that the running total governs sharing (ten among three is
+  3, 4, 3). The breaker's layering is `docs/plans/BREAKER_LAYERING_2026-12-20.md`; the first
+  step's task list is `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`.
 - **Sizes are gone from the step table.** The review found the line counts could not be assumed,
   and this revision invents none.
 - **Words.** "Story" is ruled: one chain of frames in a docket. A docket can hold several.
@@ -83,8 +93,13 @@ In plain words:
    one of them a design on paper. It cannot finish before the save design (S0), because a
    picture needs a saved wrap setting.
 
-**Still needed before Milestone 1: sixteen rulings and two provisional numbers** (section 7.2).
-The lead counted nine; this revision finds seven more in the briefs.
+**Rulings.** The sixteen once listed as still needed before Milestone 1 were ruled on
+2026-12-19, and the words, three guide amendments and the eight points of the first build step
+on 2026-12-20 (section 7.1). Two unruled points are owed before B1b and B2 (section 9).
+
+**The first build step** is B1a, by its task list
+`docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`. Where it sits among the breaker's
+layers is `docs/plans/BREAKER_LAYERING_2026-12-20.md`.
 
 **The biggest risk.** A kept answer handed back stale. Today the code reuses lines by rules that
 are safe only because the engine never sees a later width. From step C3 it does. The full check
@@ -114,7 +129,7 @@ Each line says whether revision 2 keeps it.
 3. **The full check comes first.** Kept as C1, but what it proves is narrowed (C1 in section 4).
 4. **The move to Placement is three changes.** Overtaken: the review found it cannot be three
    renames. It is five steps by working interfaces (distributor 33).
-5. **The breaker is a crate on Numbers alone.** Kept, still proposed (decision 6).
+5. **The breaker is a crate on Numbers alone.** Kept, and ruled (decision 6).
 6. **One rules number.** Kept, still proposed (decision 37).
 7. **Nothing derived is saved.** Kept, still proposed (decision 26).
 8. **An overrun line is set, placed and reported.** Kept, and brought forward to C4a.
@@ -131,16 +146,16 @@ The lead's settlements of revision 1, with what has become of each:
 1. **Structure:** two tracks, then a join. Kept.
 2. **Three milestones,** in the same order. Kept.
 3. **The window may not use the breaker without a ruling** (`xtask/src/parts.rs` 196-207; its
-   tests may add only the stand-in, 236-250). Kept. Decision 12 is still needed before J1. The
+   tests may add only the stand-in, 236-250). Kept. Decision 12 is now ruled. The
    review adds that the door may not use the breaker either (`parts.rs` 103-106).
 4. **The letters' give waits until after Milestone 2,** with letters as ordinary glue meanwhile.
-   Overtaken: the letters' give may never be glue (text engine 55). Proposed now: nothing gives
+   Overtaken: the letters' give may never be glue (text engine 55). Ruled now: nothing gives
    between letters in the first build (text engine 60; decision 73).
 5. **Presets.** Kept: a page that saves nothing first, layers for named styles deferred.
 6. **One rules number.** Kept, proposed.
 7. **The badness formula is the owner's.** Now ruled: the exact form (decision 2).
-8. **When the search gives up, one candidate is kept alive.** Open again. The text engine brief
-   recommends a fully stated first fit instead (decision 8, its fallback part).
+8. **When the search gives up, one candidate is kept alive.** Overtaken. Ruled instead: the
+   paragraph is set afresh by first fit, with six states (decision 8, its fallback part).
 9. **The move includes `breaks.rs` and `spacing.rs`.** Overtaken by the working-interface move.
 10. **The nine older rows.** Kept (section 6), with row 5d's home changed.
 11. **Process.** Kept (section 9).
@@ -179,12 +194,12 @@ inside the code standard's limit of about 400 changed lines; the planner sizes t
 
 | Step | Name | What is built or changed, and where | Rulings first | Depends on | What proves it | Saved file | Runs beside |
 |---|---|---|---|---|---|---|---|
-| P0 | What the process owes | The remaining rulings, the word keeper, the guide and roster amendments, the planner's task lists (section 9) | Section 7.2 | Nothing | Ruled decisions; a word list with no clashes; ruled task lists with the agreement check passed | No | Nothing is built before it |
-| B1a | Numbers' two operations. *Changed* | `crates/numbers`: `line_badness`, one hundred times the cube of an exact ratio, rounded once to hundredths, an exact half away from zero, never above 10,000, handing back the value and its loss; and "share a length by weights", each place taken once from the running total by `line_place`, equal weights giving equal shares. Built twice, once by each family (W1) | 19, and the ruled 2, 3 and 14 | P0 | Cases written by a case writer apart from both builders, and both builds agree on every one. A shortfall and a give at 2 to the power 37. The ceiling test as the cube of the shortfall against 100 times the cube of the give, never the form that can pass 128 bits. A number past its range refused by name. Exact halves of both signs. Shares that sum exactly to the length; equal weights equal to equal sharing; a weight of nought. Planted faults: the cube made a square, the rounding sent down, the ceiling test written the overflowing way | No | C1 |
-| BK | The try-everything checker. *New* | In the breaker's tests: a small, plain program that lists every allowed set of breaks for a small paragraph and picks the cheapest by the Exact scheme and its tie order. Written by a case writer, not by either builder | 5, 7, 8 | B1a | Its own cases worked by hand and checked by a person (X7): the text engine plan's examples A to E, and the text engine brief's compulsory cases | No | B1b |
-| B1b | The search's frame, the Exact scheme, and first fit. *Changed* | A new crate on Numbers alone. The four kinds of piece; a line ends only at a break point the measurer supplied. The scheme's interface with all eight questions, and the Exact scheme's answers. The search assumes neither a step's size nor a running total that never falls. First fit; `set_line` by `line_place`; refusals with fixed names; the method in the answer. The gate's `verity-text-engine` row and the guide's parts table change together | 1, 4, 5, 6, 7, 8, 19, 71, 72, 73, 74, 75; ruled 61 | B1a, BK | Every case equal to BK's answer, cost and breaks. The case of the box 9, the hyphen of 2 and the box 1. A very loose first line charged nothing for a line before it. A line with no give that fits exactly. Each step of the tie order. Every class edge, on the strain. The same answers in a debug and a release build. A test scheme with signed charges and its own step size run through the same search. Planted faults: the cube made a square, a class edge moved, the shrink limit ignored, the first line seeded "normal" | No | C track, B2w |
-| B2 | The whole-paragraph search. *Changed* | Same crate. Candidates kept apart by every difference that can change what follows (text engine 53); line numbers counted as one only as text engine 54 says; no early stop without a proof (56); the three limits, with work for the fallback set aside before the search starts; the fallback finished as ruled; when the room ends, as ruled; ties by the scheme's order; one ragged number; the method and the fallback named. No `measure()`. No empty places | 9, 10, 8 (fallback), 71, 75; ruled 17 (room ends) | B1b | On small paragraphs, the winning cost and breaks equal BK's, case by case. The hyphens-in-a-row case, with typed hyphens. Widths 100, 100, 40, 100, where line three is told apart. The room of one line with words 6, 3 and 3, under the headline and the body numbers. The work limit passed and reported. The fallback always finishing. Another copy of the repeating width never causing a fallback. Planted faults: the hyphen count left out of a candidate; the early stop put back. A 300-break-point shaped case timed (P5) | No | C track, B2w |
-| B2w | The second build of the search and Exact. *Changed: ruled* | The same interface, built again from the brief by the other model family, without seeing B1b or B2 | Ruled 11 | The interface agreed before B1b is built | Agrees with B1b, B2 and BK on every case. Each difference sorted as W1 says: a fault in one build, a faulty case, or a question for the owner | No | Everything from B1b on. Agreement is needed before S1 |
+| P0 | What the process owes | The remaining rulings, the word keeper, the guide and roster amendments, the planner's task lists (section 9) | Section 9 | Nothing | Ruled decisions; a word list with no clashes; ruled task lists with the agreement check passed | No | Nothing is built before it |
+| B1a | Numbers' two operations. *Changed* | `crates/numbers`, as `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md` sets out: `line::badness`, one hundred times the cube of the strain's size, rounded once to hundredths by `line_badness`, never above 10,000, handing back the value and its true loss; and `line::share_by_weights`, each place taken once from the running total by `line_place`, so ten among three equal weights is 3, 4, 3. Built twice, once by each family (W1) | Ruled 2, 3, 14, 19, 86, 87, 88 | P0 | Cases written by a case writer apart from both builders, and both builds agree on every one. A shortfall and a give at 2 to the power 37. The ceiling test as the cube of the shortfall against 100 times the cube of the give, never the form that can pass 128 bits. A number past its range refused by name (`strain_range`, `no_weight`, `weight_range`). A strain below nought scored by its size. Exact halves of both signs in sharing; badness can meet none. Ten among three equal weights giving 3, 4, 3, never 4, 3, 3. Shares that sum exactly to the length; equal weights equal to equal sharing; a weight of nought. Planted faults: the cube made a square, the rounding sent down, the ceiling test written the overflowing way | No | C1 |
+| BK | The try-everything checker. *New* | In the breaker's tests: a small, plain program, written by a case writer and not by either builder, that offers two things. First, the cost of a given set of breaks, line by line and in total, by the Exact scheme. Second, the cheapest set, found by listing every allowed set of breaks for a small paragraph and costing each, with the tie order. The first serves first fit and the fallback; only the second serves the whole-paragraph search | Ruled 5, 7, 8 | B1a | Its own cases worked by hand and checked by a person (X7): the text engine plan's examples A to E, both the cost of each set of breaks shown there and the cheapest; and the text engine brief's compulsory cases | No | B1b |
+| B1b | The search's frame, the Exact scheme, and first fit. *Changed* | A new crate on Numbers alone. The four kinds of piece; a line ends only at a break point the measurer supplied. The scheme's interface with all eight questions, and the Exact scheme's answers. The search assumes neither a step's size nor a running total that never falls. First fit; `set_line` by `line_place`; refusals with fixed names; the method in the answer. The gate's `verity-text-engine` row and the guide's parts table change together Ruled 1, 4, 5, 6, 7, 8, 19, 61, 71, 72, 73, 74; owed 75 | B1a, BK | **First fit is not checked against the cheapest answer.** Its breaks equal a first-fit reckoning written apart by the case writer from the brief alone: on each line, the last supplied break point at which the line fits with nothing shrunk, as the brief and the text engine plan define first fit; a line always takes at least one piece. The cost of those breaks, line by line, equals BK's cost for the same given breaks. One case must show the two searches differ: the text engine plan's example C, where first fit sets a b c / d e f / g h i at 2,697,443.3738 and the cheapest set is a b c d / e f g h / i at 11,812.6738; first fit's cost is the higher. The case of the box 9, the hyphen of 2 and the box 1. A very loose first line charged nothing for a line before it. A line with no give that fits exactly. Each step of the tie order. Every class edge, on the strain. The same answers in a debug and a release build. A test scheme with signed charges and its own step size run through the same search. Planted faults: the cube made a square, a class edge moved, the shrink limit ignored, the first line seeded "normal" | No | C track, B2w |
+| B2 | The whole-paragraph search. *Changed* | Same crate. Candidates kept apart by every difference that can change what follows (text engine 53); line numbers counted as one only as text engine 54 says; no early stop without a proof (56); the three limits, with work for the fallback set aside before the search starts; the fallback finished as ruled; when the room ends, as ruled; ties by the scheme's order; one ragged number; the method and the fallback named. No `measure()`. No empty places Ruled 8 (fallback), 9, 10, 17 (room ends), 71; owed 75 and 43 (section 9) | B1b | On small paragraphs, the winning cost and breaks equal BK's cheapest set, case by case; this is the one step whose answer is checked against the cheapest. A paragraph that falls back is not: the fallback's breaks equal the case writer's first-fit reckoning, and their cost BK's cost for those breaks. The hyphens-in-a-row case, with typed hyphens. Widths 100, 100, 40, 100, where line three is told apart. The room of one line with words 6, 3 and 3, under the headline and the body numbers. The work limit passed and reported. The fallback always finishing. Another copy of the repeating width never causing a fallback. Planted faults: the hyphen count left out of a candidate; the early stop put back. A 300-break-point shaped case timed (P5) | No | C track, B2w |
+| B2w | The second build of the search and Exact. *Changed: ruled* | The same interface, built again from the brief by the other model family, without seeing B1b or B2 | Ruled 11 | The interface agreed before B1b is built | The two builds agree with each other on every case, breaks, costs and states. Each search is also checked as B1b and B2 are: first fit and the fallback against the first-fit reckoning and BK's cost of given breaks; the whole-paragraph search against BK's cheapest set. Each difference sorted as W1 says: a fault in one build, a faulty case, or a question for the owner | No | Everything from B1b on. Agreement is needed before S1 |
 | C1 | The full check in every build. *Changed proof* | The seam's reused path runs the full check always (`crates/text-seam/src/cache.rs` 96-99) | 1 | P0 | The 7 reuse and 4 continuation cases in a release build. A planted kept answer that is unsound in structure is caught in release and missed by the narrow check. Typing timed before and after. Not claimed: it cannot catch a legal line that is no longer the best; K1 proves that | No | B track |
 | C4a | Reporting first. *New: the part of C4 that Milestone 1 needs* | The seam's one-line answer gains the method and the fallback, with fixed names (`crates/text-seam/src/flow.rs` 83-90 and 126-141). Placement places an overrun and reports it, on the fresh and the kept path (`crates/placement/src/placed.rs` 40-42 and 285-287). The seam's refusal of an overrun of more than one joined group (`cursor.rs` 179-188) is made to agree with the last-resort rule, or changed on purpose. The seven test engines follow | 74, 8 (overrun) | P0 | One letter wider than its line, placed and reported, fresh and kept. A test engine's forced fallback named in the answer. Planted faults: the name dropped; the refusal put back | No, but the names are published | B track |
 | J1 | The window runs the breaker in shadow. *Changed* | `desktop/src/font/`: the window's counts become pieces in guide units, each count multiplied by 50,800, which is exact; the 1/10,240 sub-step goes; the advance, the tab stops and a title's width get named roundings. The breaker runs beside the old engine; the author sees no change. The gate's host list and the guide gain the breaker | 12, 13, 73; ruled 28 | B2, C4a | A written list of differences, each in a kind accepted before the run (decision 13 lists them). Any other kind fails, and no kind such as "nearly tied" is allowed. A small set pinned in the Deep gate; the large run by hand, dated | No | C track |
@@ -249,7 +264,7 @@ release exists. J2 and C6 each run the report of stored gaps that no longer fall
   them; then J1; then J2. B2w starts with B1b but is not on the path.
 - **C1 is on the path by choice.** The review found it is not a technical need of the breaker or
   of the shadow run. It is small and every later reuse leans on it, so it is done before J2.
-- **Rulings first:** the sixteen of section 7.2, and the two provisional numbers.
+- **Rulings first:** all ruled (section 7.1), except the two points owed in section 9.
 - **Why it is safe.** J2 still answers the old one-line question at one width. That is the case
   in which today's reuse rules are safe.
 - **What it does not give.** The planner still sees one width.
@@ -319,7 +334,9 @@ of a merged decision, the part is named, and the rest is listed where it still s
 
 ### 7.1 Ruled
 
-Each with the owner's words and where the brief records it. All were ruled on 2026-12-19.
+Each with the owner's words and where it is recorded. The first table holds the rulings of
+2026-12-19 that revision 2 first listed; the second, the sixteen that revision 2 listed as still
+needed, which the owner ruled the same day; the third, the rulings of 2026-12-20.
 
 | # | What is ruled | The owner's words | Recorded in |
 |---|---|---|---|
@@ -349,6 +366,36 @@ Each with the owner's words and where the brief records it. All were ruled on 20
 | 69 | Ink may pass a frame's edge by default; a switch keeps it inside at top and bottom; the author is told when ink crosses a frame with a border or background. Tech debt | "C, but we can also just make rules and error/warning states for this too. ..." | Distributor 28 |
 | 70 | A title tied to a frame is its own box, tied to its frame; whether text wraps round it waits. A title tied to a story is part of its text | "B/C, I think this will be easier to play with when the pages are more editable"; "yes, that's right, add it to the briefs" | Distributor 35; text engine section 3 |
 
+**The sixteen once listed as still needed before Milestone 1,** ruled 2026-12-19. The text engine
+brief lists them in its section 1; the tech debt headings are those of `docs/TECH_DEBT.md`.
+
+| # | What is ruled | The owner's words | Recorded in | Tech debt |
+|---|---|---|---|---|
+| 1 | The full check of a landed result in every build and on every path, the path handing back a whole kept answer included. It proves soundness of structure only | "A for now, possible run at snapshots and saves later." | Distributor 10 | "The full check runs on every layout" |
+| 5 | Four kinds of piece (box, glue, break point, tab); the breaker sees no letter; a line ends only at a break point the measurer supplied; letter give is carried on the boxes | "A, but we will revisit later, tech debt it" | Text engine 1, 13, 55 | "The pieces of a paragraph are ruled on paper" |
+| 6 | The breaker a new part on Numbers alone; the measurer stays in the window for now. Decision 4 (whole steps, exact ratios) goes with it, with the scale ruling | "A, but revisit later, tech debt it" | Text engine 12, 40 | "The measurer is still in the window" |
+| 12 | The window may use the breaker directly; the guide's rule and the gate's list change together in one commit, and the answer still goes through the seam's check before anything is landed | "A" | Text engine section 1, item 4; distributor section 1 | None |
+| 7, charge | In the Exact scheme a line's cost is the square of the score plus the per-line charge, with the break's charge added once outside the square | "A" | Text engine 42 | None |
+| 8, last line | The last line free to be short at no cost; scored as usual if squeezed; scored like any line only where the alignment justifies the last line too; the last line that fits of a partly placed paragraph gets no free treatment | "A" | Text engine 28 | None |
+| 9 | First fit and whole paragraph for Milestone 1, chosen by the author; best fit waits; true balancing waits for the headline trial. Ragged text's own numbers (text engine 43) are not in this ruling | "first fit and whole paragraph first, User choice." | Text engine 5, 6 | None |
+| 13 | The comparison of the old breaker with the new: every difference assigned to one of fourteen causes fixed beforehand (text engine section 10); one that fits none is a fault; dated results kept | "yes, the list fixed beforehand, but tech debt it" | Text engine section 1, item 8 | "The comparison of the old breaker with the new rests on a list made on paper" |
+| 8, fallback | When the search runs out of budget or finds no legal answer, the paragraph is set afresh by first fit, with six states: found; found on the second try; out of budget; no legal answer; a word broken by last resort; a single letter past the edge | "yes, first fit with the six states, but tech debt it" | Text engine 9, 30, 58 | "A failed search starts again where it might have kept its work" |
+| 7, test | A line is possible on the exact strain, from minus one up to the try's tolerance; one squeezed past its full allowance cannot be set | "yes, rule the search contract, but tech debt it" | Text engine 41 | "The search contract is ruled before the search has run" |
+| 71 | Ways of reaching a break kept apart by every difference that can change what follows; line numbers counted as one only when all remaining widths are equal; no early stop in Exact without a proof | "yes, rule the search contract, but tech debt it" | Text engine 53, 54, 56 | "The search contract is ruled before the search has run" |
+| 10 | Three limits (pieces in a paragraph, ways kept at once, work done), never time, stopping at a fixed point in a fixed order. Provisional starting numbers: work 2,000,000; pieces 100,000; ways kept 50,000; enough held back for one first-fit pass | "yes, rule the three limits, but tech debt it" | Text engine 36 | "The search's limits are guesses" |
+| 72 | Firm limits never crossed (how far spaces and letters may shrink, how far letters stretch, the line's edge); soft limits crossed only in the ruled states (a space's stretch, the loosest line allowed) | "yes, rule both, but tech debt it" | Text engine 59 | "Letters give nothing, and the firm limits are untried" |
+| 73 | In the first build letters give nothing; only spaces stretch and shrink | "yes, rule both, but tech debt it" | Text engine 60 | "Letters give nothing, and the firm limits are untried" |
+| 74 | The answer carries the method and any fallback reason under names fixed before any code uses them; an overrun is placed and reported, not refused. With it, decision 29 for those names | "yes, rule both, but tech debt it" | Distributor 31; text engine section 6 | "The names an author is told are fixed before any state has been seen" |
+| 19 | `line_place` is the ruled name for rounding a position along a line, to the nearest, taken once from the running total, with sharing by weights rounding under it | "yes, rule both, but tech debt it" | Text engine section 6 | "The names an author is told are fixed before any state has been seen" |
+
+**Ruled 2026-12-20.**
+
+| # | What is ruled | The owner's words | Recorded in | Tech debt |
+|---|---|---|---|---|
+| 86 | The words. "Strip" for the old "band" and "band" for the old "opening"; **line breaking settings** (in code `LineBreaking`) for "breaking style"; a document's **settling need** (page numbers, footnotes or neither) for "the mark", and a **flag** for what is shown to the author; a rules number is **frozen**, not sealed; a **lap** is one whole layout of the project and **observation laps** the extra ones run to see whether anything moved, "up to five laps"; "rules number" always in full | "LineBreaking, round or rounding may want to be Lap or ObservationLap or something. The rest look good."; "yes, rule lap and observation lap" | `docs/briefs/WORDS_FOR_THE_TEXT_ENGINE_AND_DISTRIBUTOR_2026-12-19.md`, section 4; `docs/WORDS.md`; `docs/briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md` | None |
+| 87 | Three guide amendments for the first build step: five words in section 2 (shortfall, give, strain, badness, weight); two additions to N3 (`line_badness`, and sharing a length by weights under `line_place`); and, in the build order, Numbers is extended before the breaker is begun | "yes, rule the three, but tech debt it" | `docs/BUILD_GUIDE.md` | "The guide carries three of twenty-five owed amendments" |
+| 88 | The eight points of the first build step, as recommended: the names `line::badness` and `line::share_by_weights`, with `strain_range`, `no_weight` and `weight_range`; badness takes the strain as an exact ratio; a strain below nought is scored by its **size**; the true loss handed back at the ceiling; the strain's top and bottom up to 2^37; places handed back, each with its loss; weights that cannot share refused; the running total governs sharing, so ten among three is 3, 4, 3, and the Numbers brief's 4, 3, 3 is withdrawn | "yes, rule the eight, commit and push, but tech debt it" | `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`, section 4 | "The two line operations in Numbers are ruled before either is built" |
+
 The earlier rulings the briefs keep stand as before: the distributor lands the lines; halves round
 away from zero (N3); exact values at 30 and 45 degrees (N6); up to five laps and its
 order of stops (2026-12-10, ruled as "a round of five passes"; a lap since 2026-12-20);
@@ -360,33 +407,12 @@ records only "the distributor lands the lines" as ruled; Placement as its home i
 
 ### 7.2 Still needed before Milestone 1
 
-Sixteen rulings and two provisional numbers. The lead counted nine; the first nine below are the
-lead's, and the last seven are what this revision found in the briefs. Each is proposed in the
-brief named.
-
-| # | What must be ruled | Recommended in the briefs | Before | Where |
-|---|---|---|---|---|
-| 1 | The full check in every build, on every path | Yes. It proves soundness of structure only | C1 | Distributor 10 |
-| 5 | Four kinds of piece; the breaker sees no letter; a line ends only at a break point the measurer supplied | Yes | B1b | Text engine 1, 13, 55 |
-| 6 | The breaker a new part on Numbers alone, whole numbers; the measurer stays in the window. With it, decision 4: whole steps and exact ratios. The scale ruling and decision 2 settle 4 in substance; what is left is the guide's "strict doubles" for the row, which goes with 6 | Yes; rename the gate's row to the breaker | B1b | Text engine 2, 12, 40 |
-| 12 | The window may use the breaker directly, with the guide's ruled host list and the gate changed together | Yes. The door is not a way round: it may use neither engine | J1 | Merged 12; the review, finding 17 |
-| 7, charge | A break's own charge added outside the square, once, never below nought in Exact | Outside | B1b | Text engine 42 |
-| 8, last line | The paragraph's true last line is free by default; the last line that fits in the room is an ordinary line | Free | B1b | Text engine 28 |
-| 9 | First fit and whole paragraph built first; the author picks per paragraph; ragged text has a number of its own. Best fit waits | Yes | B2 | Text engine 5, 6, 43 |
-| 13 | The list of expected differences for the comparison with the old breaker, accepted before the shadow run: the text engine plan's five; several spaces becoming one break; tabs and breaking before a tab; each space's give rounded on its own; the window's least stretch of one step; the letters giving nothing (73); the first line's class (66); the order of ties; trailing spaces and the caret's page unit; the old breaker's floating-point scoring and its coarser steps; sharing in proportion; the new meaning of "balanced". No "nearly tied" | Accept these and fail on any other, then see the list on pages before J2 | J1 | Text engine section 10; the review, finding 19 |
-| 8, fallback | How a fallback finishes: a fully stated first fit from the paragraph's start, work set aside for it, always moving forward; or TeX's "keep one candidate alive", which revision 1 chose but did not state | The stated first fit | B2 | Text engine 9, 30, 58 |
-| 7, test | Whether a line is possible: on the exact strain, from minus one up to the try's tolerance; a line with no give by the cases of decision 58 | As stated | B1b | Text engine 41 |
-| 71 | What keeps two candidates apart; when line numbers count as one; no early stop without a proved bound | As the brief lists | B1b | Text engine 53, 54, 56 |
-| 10 | Three published limits (pieces, candidates kept, work done), never time; the fallback named | Yes | B2 | Text engine 36 |
-| 72 | Which limits are hard and which soft | As the brief's table | B1b | Text engine 59 |
-| 73 | Nothing gives between letters in the first build; replaces revision 1's letters as glue | Yes | B1b | Text engine 60 |
-| 74 | Reporting before any answer relies on it: the method and fallback with fixed names, and an overrun placed, before J2; the fixed names the first build publishes (`too_much_work`, `no_set_of_breaks`, `width_out_of_range` and the overrun) ruled with them, as part of decision 29 | Yes | C4a | Distributor 3, 8, 31; text engine 9 |
-| 19 | Rule the cause `line_place`, already in Numbers. "Share a length by weights" places each share by it | Yes, as used | B1a | Seam sheet rows C and 23 |
-
-**Two provisional numbers** (decision 75): the work limit, where two million is only a number to
-try, to be set from timings (P5); and the caps on charges, the break's own charge and the
-last-resort charge (text engine 62), with every charge capped so a line costs at most
-134,000,000. The cap on places skipped waits with empty places.
+**Nothing is still needed before Milestone 1, except what section 9 lists as owed.** The sixteen
+rulings revision 2 listed here were all given on 2026-12-19 and are now in 7.1. Two points of the
+briefs that Milestone 1 leans on are not ruled, and section 9 lists them as owed: the caps on
+charges (decision 75; text engine 62), and ragged text's own numbers (text engine 43, which the
+ruling on decision 9 does not cover). The three limits' starting numbers are ruled as
+provisional (decision 10).
 
 ### 7.3 Later, in the order of the steps that need them
 
@@ -438,8 +464,9 @@ core), 55 (presets as files), 56 (working pieces).
 **The lead's:** 59 (internal names, which crate a module goes to), 60 (the design of cases).
 **Overtaken:** 57, by 77; 58, since the tie order is ruled. 14's letters part, by 73. 4, by 6.
 
-**The count.** Eighty-five numbers. Twenty-five entries in 7.1 are ruled, some in part. Sixteen
-are needed before Milestone 1, with the two provisional numbers of 75.
+**The count.** Eighty-eight numbers. Forty-four entries in 7.1 are ruled, some in part: the
+twenty-five first listed, the sixteen moved from 7.2, and three of 2026-12-20. None is listed as
+needed before Milestone 1; two unruled points are owed (section 9).
 
 ## 8. What is deferred, and why
 
@@ -468,12 +495,16 @@ are needed before Milestone 1, with the two provisional numbers of 75.
 
 ## 9. What is owed before the first build step
 
-In order. None of these is done.
+In order. Each says how far it has got.
 
-1. **The remaining rulings.** The sixteen of section 7.2, and the two provisional numbers of
-   decision 75. Before C1 only decision 1 is needed; before B1a, decision 19.
-2. **The word keeper's list** (roster section 4), before either brief is ruled. Words new or
-   leaned on: strip, band, place, position, survey, stretch, grade, reach, rise, fall, ink,
+1. **The remaining rulings.** The sixteen once listed in 7.2 are ruled, and so are the words,
+   the three guide amendments and the eight points of the first build step (7.1). Still owed,
+   neither needed by B1a: the caps on a break's own charge and on the last-resort charge
+   (decision 75; text engine 62), before B1b; and ragged text's own numbers (text engine 43),
+   before B2.
+2. **The word keeper's list** (roster section 4). The words ruled on 2026-12-20 (decision 86) are
+   in `docs/WORDS.md`; the guide's section 2 is still owed them. The list to keep current, words
+   new or leaned on: strip, band, place, position, survey, stretch, grade, reach, rise, fall, ink,
    landing, finding, story, chain, candidate, resolved paragraph question, hard and soft limit,
    unverified, stage, last-resort break, fallback, overrun, scheme, preset, breaker, measurer,
    piece, glue, break point, shortfall, give, strain, badness, line breaking settings, rules number,
@@ -484,20 +515,27 @@ In order. None of these is done.
    **position**, **run** and **band**, **mark**, **step**, **note**, **style**, **settled**,
    **direction**, **placement**, the seam's `Ink` type, and whether "synthetic docket" still
    names the right thing. **Story** is ruled and goes in the list.
-3. **The guide and roster amendments.** The roster's W1 names only Numbers, Record and the seam;
+3. **The guide and roster amendments.** Three are ruled and in the guide (decision 87); the rest
+   are owed, as `docs/briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md` lists, each before
+   the step that first leans on it. Among them: the words "of its size" for badness in section 2
+   and N3 (decision 88). The roster's W1 names only Numbers, Record and the seam;
    the ruled two builds of the search and the Exact scheme go beyond it. The guide: the parts
    table (the breaker on Numbers alone, in whole numbers; the measurer; the stand-in's row at
    J3), the window's ruled host list with the breaker (decision 12), the text engine's
    definition, S1 to S3, S7, S10, F3, section 10's step 11, open rulings 6 and 8, and P3 squared
    with the ruled provisional layout. The record keeper checks each against the code.
-4. **The planner's task lists (W2),** one for each part, each with the agreement check: Numbers
-   (B1a); the breaker (BK, B1b, B2, B2w, BT, K2); the seam (C1, C3, C4a, J5); Placement (C2-1
-   to C2-5, C4b, C5, C6, C7, K1); the stand-in (J3); the window (J1, J2, J4, H0, H1, K3, P1);
+4. **The planner's task lists (W2),** one for each part, each with the agreement check. The
+   layering of the breaker is `docs/plans/BREAKER_LAYERING_2026-12-20.md`. The first, for Numbers
+   (B1a), is written: `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`, twenty-six tasks,
+   its eight questions ruled. Still owed: the breaker (BK, B1b, B2, B2w, BT, K2); the seam (C1,
+   C3, C4a, J5); Placement (C2-1 to C2-5, C4b, C5, C6, C7, K1); the stand-in (J3); the window
+   (J1, J2, J4, H0, H1, K3, P1);
    Studio and the round (ST); Document and Record (H2, S1 to S4) once S0 is ruled. The planner
    sizes each task inside the code standard's limit.
-5. **The first build step: B1a,** the two Numbers operations, `line_badness` and "share a length
-   by weights", built twice, once by each model family (W1), with a case writer apart from both.
-   C1 may start beside it once decision 1 is ruled.
+5. **The first build step: B1a,** the two Numbers operations, `line::badness` and
+   `line::share_by_weights`, built twice, once by each model family (W1), with a case writer apart
+   from both, by that task list: the amendment to the Numbers brief (its T2) comes first. C1 may
+   start beside it; decision 1 is ruled.
 
 Also still owed, as the briefs say: a blind read of each brief, which neither has had; case
 writers apart from builders for every step, and every worked example checked by a person (X7);

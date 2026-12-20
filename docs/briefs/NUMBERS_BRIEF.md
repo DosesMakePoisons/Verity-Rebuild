@@ -24,6 +24,20 @@ by a case, `working_fault` is the exception: no input causes it, and the cases o
 that no operation returns it (the task list's group K-Fault). Plan section 3.12 lists every
 place that returns it.
 
+**Amended 2026-12-20 for the owner's ruling on the two line operations** ("yes, rule the eight,
+commit and push, but tech debt it"; guide N3, ruled 2026-12-19). Numbers is extended, before the
+breaker is begun (guide section 10, step 11), with two operations: the badness of a line and a
+length shared out by weights. Section 3.9 holds them as Lin 1 to Lin 8. Beside it, the same
+ruling changes these places: three refusal names join the first table of 3.1, so Gen 4's "every
+name" now counts fourteen; Gen 5 has two named exceptions; Gen 7's tables have the bounds of
+the new operations; Rnd 5 and decision 5 list two more causes, `line_badness` and `line_place`;
+sections 2, 4, 5, 6 and 8 carry the new operations where they list what the part holds or
+rounds; and the paragraph of section 7 on sharing a length is marked REPLACED. Nothing else in
+this brief changes, and no number in sections 1 to 3.8 is worked again. The debt for the ruling
+is in `docs/TECH_DEBT.md`, "The two line operations in Numbers are ruled before either is
+built". The plan and task list are
+`docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`.
+
 Rules are cited by their guide names; "standard" is `docs/CODE_STANDARD.md`; the roles and W1 to
 W4 are those of `docs/AGENT_ROSTER.md`. L1 to L35 are the look-backs in `NUMBERS_LOOKBACKS.md`,
 answered by cards A, B, B2, C and D in `docs/lessons/`. "The second opinion" is Part A of
@@ -36,7 +50,11 @@ and the words that follow are now in guide section 2 (H10), and each is also def
 it is first used: step (Dec 7), digits and places (Dec 1), amount (Dec 2), lost (decision 4),
 cause (decision 5), direction and local distance (decision 6), measure (Len 1), turning over
 (Rat 4), flip and the first and second axis (decision 7), level (Chi 12), mark (Dbl 3). A
-quarter turn is the guide's right angle.
+quarter turn is the guide's right angle. Added 2026-12-20, from guide section 2 and used in 3.9:
+a **shortfall**, a **give**, a **strain** (the shortfall over the give, an exact ratio), a
+**badness** and a **weight**. In 3.9 a **place** is a position along a line: the running
+position after each share. It is not a decimal's count of places (Dec 1), and not the place
+of a local distance (decision 6).
 
 ## 1. The decisions, as ruled
 
@@ -90,7 +108,9 @@ guide carries the rulings in G1, N1 to N8, section 2 and the table of section 6.
    `parent_grid` and nothing at step 1 says which. Cost: Numbers changes each time a part adds
    a cause, and the owner does not see every reason for rounding in one list at the start. Not
    taken: every cause the guide orders, named now (draft 2's list). The old free text is gone
-   (L8).
+   (L8). **Amended 2026-12-20:** the list gains `line_badness` and `line_place`, ruled by guide
+   N3 and worked in 3.9 (Rnd 5). Each belongs to an operation that fixes it, so neither is
+   chosen by a caller.
 6. **Directions, and where halves go. Ruled 2026-12-10** (N3): nearest, down (toward minus
    infinity) and up (toward plus infinity), and no others; nearest sends an exact half away from
    zero; and a **local distance**, a place measured from its own origin, is rounded first, with
@@ -262,8 +282,9 @@ guide carries the rulings in G1, N1 to N8, section 2 and the table of section 6.
 ## 2. What the part holds
 
 **Holds** (N1 to N8; G1; section 9): lengths; counts of child steps; unrounded counts; ratios;
-decimals; angles and skews; named rounding, the rounding from a double's bits among them; and
-the part's one list of refusals (H7). **Uses** no other part and no outside code (H8, H14), in
+decimals; angles and skews; named rounding, the rounding from a double's bits among them; the
+badness of a line and a length shared by weights (3.9, added 2026-12-20); and the part's one
+list of refusals (H7). **Uses** no other part and no outside code (H8, H14), in
 its tests too. That is how this brief reads H14, which does not say; the wording that would say
 so is proposed in `NUMBERS_GUIDE_CHANGES.md`, as is a fuller Numbers row for the table of
 section 9.
@@ -296,11 +317,14 @@ planner's; a new term goes into guide section 2 first (H10).
   unsaid. A result that will not fit is a refusal (N7, H7).
 - **Gen 4.** A refusal is a returned value with a short fixed name (R10, standard section 6).
   The name is published, so a change needs a ruling (standard section 9). The first table gives
-  every name at step 1; no two types share a range name. Where two causes hold,
+  every name at step 1 (three more from 2026-12-20: `strain_range`, `no_weight` and
+  `weight_range`, Lin 5 and Lin 8); no two types share a range name. Where two causes hold,
   the one higher in the table is named: an infinity times 0/1 is `not_finite`, and 1 divided by
   0 to 19 places is `divide_by_zero`.
 - **Gen 5.** Anything that can lose value is a named rounding: the caller gives the direction
-  and the cause every time. There is no default, no dividing sign, no short form (N3; L9).
+  and the cause every time. There is no default, no dividing sign, no short form (N3; L9). The
+  two operations of 3.9 are the only exceptions, ruled 2026-12-20: each takes neither, because
+  the ruling fixes both (nearest, and the cause `line_badness` or `line_place`).
 - **Gen 6.** A plain whole number becomes one of these types, or comes back out, only by a
   named, checked step (H5). No double type appears in the part: none comes in, none is handed
   out and none is used inside (decision 14; L10).
@@ -308,7 +332,9 @@ planner's; a new term goes into guide section 2 first (H10).
   (N2). A refusal says what its name says and no more. For operands that are themselves valid, a
   range refusal (`ratio_range`, `decimal_range`, `length_range`, `child_step_range`,
   `angle_range`, `skew_range`) means the result asked for is outside what its type allows.
-  `zero_bottom`, `divide_by_zero` and `not_finite` name an operand. `unrounded_range` alone
+  `zero_bottom`, `divide_by_zero` and `not_finite` name an operand, and so do `strain_range`,
+  `no_weight` and `weight_range` (3.9). `weight_range` names the weights as given, taken
+  together: one below nought, or a sum past 2^63 - 1. `unrounded_range` alone
   speaks of the working, and the ruled fallback follows it (Chi 12). No other operation is
   refused because a working value is large. The builder shows, for each operation, a bound or a
   method whose every step is bounded; the second table gives those this brief has worked.
@@ -326,6 +352,9 @@ planner's; a new term goes into guide section 2 first (H10).
 | `working_fault` | A step of Numbers' own working that no input can reach was reached | No statement; no input causes it (ruling C16) |
 | `angle_range` | An angle out of range | Ang 2 only (decision 16) |
 | `skew_range` | A skew out of range | Skw 1; Dec 7; Dbl 1 |
+| `strain_range` | A strain whose top, in size, or bottom is past 2^37 | Lin 5 only |
+| `no_weight` | No weights to share by, or every weight nought | Lin 8 only |
+| `weight_range` | A weight below nought, or weights that add to more than 2^63 - 1 | Lin 8 only |
 
 | Operation | The largest working value, or the method |
 |---|---|
@@ -346,6 +375,8 @@ planner's; a new term goes into guide section 2 first (H10).
 | Chi 11 | Top over bottom, each at most 2^127-1; the remainder is never doubled (Rnd 4) |
 | Ang 3 | A signed 64-bit count plus a half turn is 65 bits, so wider than 64 |
 | Dbl 1 | As Dbl 2 sets out |
+| Lin 2 to Lin 4, badness | The ceiling test: the top cubed, at most 2^111, against 100 times the bottom cubed, below 2^118. The value in hundredths: 10,000 times the top cubed over the bottom cubed, a top part below 2^125. At the ceiling: 1,000,000 times the bottom cubed, at most that top part, formed only after the test has passed |
+| Lin 7, a place | The total times the running sum of weights: below 2^116 |
 | Every other | No product; at most a sum of two values that are inside their own limits |
 
 The two methods for Chi 10. Each gives the test on the reduced result exactly, with the limit
@@ -447,8 +478,12 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
   fallback and nothing else (Chi 12; decision 19), which under down or up also says that the
   walk's result is a bound. Numbers does not check that a cause suits the operation.
   A later brief proposes a new name and its rule; no name is ever reused or given a new meaning.
-  The roundings the guide orders for later parts (C3, T4, T5, T7, S7, I5 to I7) have no name
-  yet; each is named by its own part's brief.
+  **Amended 2026-12-20:** two causes join the list, and neither overlaps the four. `line_badness`
+  is the rounding of a line's badness to the nearest hundredth, and nothing else (Lin 2).
+  `line_place` is the rounding of a position along a line, to the nearest, once from the
+  running total; sharing a length by weights rounds under it (Lin 7). Both are named by the
+  operation, not by a caller. The roundings the guide orders for later parts (C3, T4, T5, T7,
+  S7, I5 to I7) have no name yet; each is named by its own part's brief.
 
 | Exact value | Made by | Nearest | Down | Up |
 |---|---|---|---|---|
@@ -773,6 +808,207 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
   0/1 is `not_finite`. In degrees: 180.0, 0x4066800000000000, is stored as -180,000,000,000, and
   the double nearest 10^308 as -64,000,000,000, nothing lost.
 
+### 3.9 A line's badness, and a length shared by weights (N3)
+
+**Ruled 2026-12-20.** Guide N3 ruled on 2026-12-19 that the badness of a line is worked in
+Numbers by the cause `line_badness`, and that a length is shared out by weights in Numbers, each
+place taken once from the running total, to nearest, by the cause `line_place`. For
+`line_place` the owner's words were "yes, rule both, but tech debt it" (2026-12-19). On
+2026-12-20 he ruled the eight points the planner raised for the first build step, each as
+recommended: "yes, rule the eight, commit and push, but tech debt it." The five words (shortfall,
+give, strain, badness, weight) are in guide section 2, ruled the same day. The eight points are
+Q1 to Q8 in section 4 of `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`, the plan;
+below, "point 3" is its Q3. Each statement says which points it rests on. Nothing calls either
+operation yet, so their used-by lists say "none yet" (H11).
+
+**The two public operations (point 1).** They are `line::badness` and `line::share_by_weights`,
+both in one new file, `line`. They are the only public items 3.9 adds, besides the causes and
+refusals named below. Neither takes a direction or a cause, since the ruling fixes both: a
+parameter with one allowed value is code for later (standard, section 9). Badness takes a ratio
+and hands back a rounded decimal. Sharing takes a length and a list of signed 64-bit whole
+numbers, and hands back a list of rounded lengths. The exact types are fixed when task T5 of the
+plan has compiled the interface, and are then written into this section. (For the lead: the
+plan's draft puts `#[must_use]` on a function that returns a `Result`, which may trip the
+workspace's lint list; T5 shows whether it does.)
+
+**The badness of a strain**
+
+- **Lin 1. What badness takes. Ruled 2026-12-20** (points 1, 2 and 5). A strain: an exact ratio,
+  the shortfall over the give (guide section 2). A ratio has a bottom above nought (Rat 1), so
+  a give of nought cannot be asked of Numbers: the scheme settles a line that has no give before
+  it asks (the text engine brief, decision 58). The top may be from -2^37 to 2^37 in size and the
+  bottom from 1 to 2^37, ends included; 2^37 is 137,438,953,472. The limit is on the ratio as it
+  is held, in lowest terms: 2^38 over 2 is held as 2^37 over 1 and is taken (worked here, not a
+  separate ruling).
+- **Lin 2. What it gives. Ruled 2026-12-19** (guide N3) **and 2026-12-20** (point 3). A decimal
+  with exactly two decimal places (Dec 1): one hundred times the cube of the size of the
+  strain, rounded once to
+  the nearest hundredth, an exact half away from zero (N3), and never more than 10,000.00. A
+  strain below nought, a line being squeezed, has the badness of its size: -1/2 gives what 1/2
+  gives, 12.50. The cause handed back is `line_badness`. The cube is worked on the top and the
+  bottom apart and is never held as a ratio (N4).
+- **Lin 3. What it hands back as lost. Ruled 2026-12-20** (point 4). The result minus the exact
+  value, as Rnd 2 and decision 4 say, in steps of a hundredth, an exact fraction in lowest
+  terms. Below the ceiling it lies strictly between -1/2 and +1/2. At the ceiling, where the
+  cube of the strain's top is at least 100 times the cube of its bottom, the result is 10,000.00
+  and the loss is the true loss: 1,000,000 minus 10,000 times the top cubed over the bottom
+  cubed, in hundredths. It is below nought. (100 is not the cube of any ratio, so an exact
+  equality never arises.) No separate answer is made for the ceiling.
+- **Lin 4. The working, so that nothing passes 128 bits. Ruled 2026-12-20** (N2, with points 3
+  to 5). The bounds are this brief's own reasoning from N2, not separate rulings. Let a be the
+  size of the top and b the bottom, each at most 2^37.
+  - The ceiling test is that a cubed is at least 100 times b cubed. a cubed is at most 2^111 and
+    100 times b cubed is below 2^118. It is never made as 10,000 times a cubed against
+    1,000,000 times b cubed: the second can pass 2^127 when b is near 2^37.
+  - Below the ceiling, the exact value in hundredths is 10,000 times a cubed over b cubed. The
+    top part is below 2^125. It is rounded once, by Rnd 4's method, which never doubles a
+    remainder.
+  - At the ceiling, b cubed is at most a cubed over 100, so 1,000,000 times b cubed is at most
+    10,000 times a cubed, below 2^125. It is formed only after the test has passed.
+  - The answer's digits are from 0 to 1,000,000, inside a decimal's 18 digits.
+- **Lin 5. Refusals. Ruled 2026-12-20** (point 5). `strain_range` when the top's size, or the
+  bottom, is past 2^37, checked before any working (that order is worked here, not a separate
+  ruling). It is a new name (Gen 4); `unrounded_range`
+  is not reused, as it would not say what was wrong. `working_fault` for a step no input can
+  reach (ruling C16). No other refusal: a give of nought never arrives (Lin 1).
+
+**No exact half, below the ceiling (worked here, not a separate ruling).** In hundredths the
+value is 10,000 a cubed over b cubed, with a and b sharing no factor. For it to end in exactly
+one half, 20,000 a cubed over b cubed must be an odd whole number. Then b cubed divides 20,000,
+so b is 1, 2, 5 or 10; and 20,000 over b cubed is then 20,000, 2,500, 160 or 20, each even, so
+the product with a cubed is even. The cases need not look for a half in badness. The halves of
+both signs belong to sharing.
+
+**Worked, badness.** Each row is a case. "Lost" is in hundredths.
+
+| Strain | One hundred times the cube of its size | Answer | Lost |
+|---|---|---|---|
+| 0 | 0 | 0.00 | 0 |
+| 1/2 | 12.5 | 12.50 | 0 |
+| -1/2 | 12.5 | 12.50 | 0 |
+| 3/8 | 5.2734375 | 5.27 | -11/32 |
+| -3/8 | 5.2734375 | 5.27 | -11/32 |
+| 13/6 | 1,017.1296... (100 times 2,197/216) | 1,017.13 | +1/27 |
+| 1 | 100 | 100.00 | 0 |
+| 9/2 | 9,112.5 | 9,112.50 | 0 |
+| 3 | 2,700 | 2,700.00 | 0 |
+| 4,641/1,000 | 9,996.1946721 | 9,996.19 | -46,721/100,000 |
+| 4,642/1,000 | 10,002.6577288, at the ceiling | 10,000.00 | -3,322,161/12,500 |
+| 4,442/957 | 9,999.9965301622..., just below the ceiling (4,442 cubed is below 100 times 957 cubed) | 10,000.00 | +304,120,000/876,467,493 |
+| 5 | 12,500, at the ceiling | 10,000.00 | -250,000 |
+| 2^37 | at the ceiling | 10,000.00 | -25,961,484,292,674,138,142,652,481,646,099,480,000 |
+| -2^37 | at the ceiling | 10,000.00 | the same |
+| (2^37 - 1)/2^37 | just under 100; its bottom is the largest allowed, so 1,000,000 times b cubed passes 2^127 | 100.00 | above nought, worked by the case writer |
+| 2^37/(2^37 - 1) | just over 100 | 100.00 | below nought, worked by the case writer |
+| 1/2^37 | almost nought | 0.00 | -625/162,259,276,829,213,363,391,578,010,288,128 |
+| 2^37 + 1 | | refused | `strain_range` |
+| 1/(2^37 + 1) | | refused | `strain_range` |
+| -(2^37 + 1) | | refused | `strain_range` |
+
+4,642/1,000 is held as 2,321/500. The row for 2^37 over 1 is the limit of Lin 1. The rows for
+(2^37 - 1)/2^37 and its turning over catch a build that forms 1,000,000 times b cubed before the
+test. The pair 4,641/1,000 and 4,642/1,000 stand either side of the ceiling. The row for
+4,442/957 is below the ceiling by the test, so its answer is rounded, not capped: it also
+answers 10,000.00, but its loss is above nought, where every loss at the ceiling is below.
+
+**A length shared by weights**
+
+- **Lin 6. What sharing takes. Ruled 2026-12-20** (points 1 and 7). A total, which is a length
+  of either sign, and a list of weights in the order the caller gives. Each weight is a signed
+  64-bit whole number; one below nought can be asked, and is refused (Lin 8). (The total's
+  sign and the weights' type are worked here, not a separate ruling.) The order is the
+  caller's; Numbers neither sorts the weights nor looks at what they stand for.
+- **Lin 7. What it gives. Ruled 2026-12-19** (guide N3) **and 2026-12-20** (points 6 and 8). One
+  place for each weight, in order, each with its own loss. A place is a position along the
+  line: place i is the total times the sum of the first i weights, over the sum of all the
+  weights, taken once from that running total, to the nearest unit, an exact half away from
+  zero, by the cause `line_place`. Each place's loss is the result minus the exact value, in
+  units, an exact fraction in lowest terms, from -1/2 to +1/2. The last place is the total, with
+  nothing lost. A share is a place less the place before it, and the first share is the first
+  place; the caller makes that one subtraction. So:
+  - the shares add up to the total exactly;
+  - a weight of nought has a share of nought;
+  - equal weights give equal shares wherever the total divides by their count, and weights in
+    the same proportion give the same places (5, 5, 5 as 1, 1, 1; worked here, not a separate
+    ruling);
+  - where the total does not divide, the spare units fall where the running rounding puts them,
+    not at the largest leftover fractions: ten among three equal weights is places 3, 7 and 10
+    and shares 3, 4, 3, where section 7's contract of 2026-12-10 gave 4, 3, 3 (it is
+    REPLACED, section 7);
+  - the places of the negative of a total are the negatives of its places, and so are their
+    losses, since a half goes away from zero (worked here, not a separate ruling).
+  - The working: the total is at most 2^53 - 1 in size and each running sum of weights at most
+    2^63 - 1, so their product is below 2^116. Each place lies from nought to the total, so it
+    is always a length, and no place is refused.
+- **Lin 8. Refusals. Ruled 2026-12-20** (point 7). The weights are taken in order and summed,
+  with the sum checked at each step: `weight_range` for a weight below nought, or for a sum
+  that passes 2^63 - 1. After that: `no_weight` for no weights, or for weights that are all
+  nought. A list with a weight below nought is `weight_range` even where every other weight is
+  nought. (That order of the checks is worked here, not a separate ruling: the owner ruled the
+  two names and their causes.) A weight of nought, among others above nought, is taken and
+  has a share of nought.
+  `working_fault` for a step no input can reach (ruling C16). All three new names are
+  published names (Gen 4). The one plain sentence of each of the three new refusals (Lin 5,
+  Lin 8) is the owner's to word (H7). Proposed, not ruled: "the strain's top or bottom is past
+  2^37 in size";
+  "there is no weight to share by, or every weight is nought"; "a weight is below nought, or
+  the weights add up to more than 2^63 - 1".
+
+**Worked, sharing.** Each row is a case. Places are in units, with each place's loss in
+brackets.
+
+| Total | Weights | Places (lost) | Shares |
+|---|---|---|---|
+| 9 | 6, 3, 3 | 5 (+1/2), 7 (+1/4), 9 (0) | 5, 2, 2 |
+| -9 | 6, 3, 3 | -5 (-1/2), -7 (-1/4), -9 (0) | -5, -2, -2 |
+| 10 | 1, 1, 1 | 3 (-1/3), 7 (+1/3), 10 (0) | 3, 4, 3 |
+| -10 | 1, 1, 1 | -3 (+1/3), -7 (-1/3), -10 (0) | -3, -4, -3 |
+| 10 | 5, 5, 5 | the same as 1, 1, 1 | 3, 4, 3 |
+| 12 | 1, 1, 1 | 4, 8, 12, nothing lost | 4, 4, 4 |
+| 1 | 1, 1, 1 | 0 (-1/3), 1 (+1/3), 1 (0) | 0, 1, 0 |
+| 7 | 1, 1 | 4 (+1/2), 7 (0) | 4, 3 |
+| -7 | 1, 1 | -4 (-1/2), -7 (0) | -4, -3 |
+| 10 | 0, 1, 0, 1 | 0, 5, 5, 10, nothing lost | 0, 5, 0, 5 |
+| 10 | 0, 0, 1 | 0, 0, 10, nothing lost | 0, 0, 10 |
+| 0 | 2, 5 | 0, 0, nothing lost | 0, 0 |
+| 10 | 7 | 10 (0) | 10 |
+| 2^53 - 1 | 1, 2^63 - 2 | 0 (-9,007,199,254,740,991/9,223,372,036,854,775,807), 2^53 - 1 (0) | 0, 2^53 - 1 |
+| 10 | 2^62, 2^62 | | refused, `weight_range` |
+| 10 | 1, -1, 2 | | refused, `weight_range` |
+| 10 | (none) | | refused, `no_weight` |
+| 10 | 0, 0 | | refused, `no_weight` |
+| 0 | 0 | | refused, `no_weight` |
+
+The row "10 among 1, 1, 1" tells the ruled running rounding (3, 4, 3) from the contract of
+section 7, which gave the spare unit to the largest leftover and so 4, 3, 3. The rows for 9 and
+for 7 are exact halves of both signs.
+
+**What these statements add to the proofs of section 6.** Every row of both tables is a case,
+citing its statement (X4). Each new refusal name is caused by a case (Gen 4). A claim of "never"
+here, that the badness is never above 10,000.00 and that the shares always add up to the total,
+rests on the bounds of Lin 4 and Lin 7, the edge rows above and a fixed-seed sample (X8, X12).
+
+**Worked here, and taken into the ruling on 2026-12-20.** These are the planner's and the
+brief writer's workings, not the owner's own words. He was shown this list and said yes to 3.9
+with it: "yes, commit and push, but tech debt it". The debt is in `docs/TECH_DEBT.md` as
+"Section 3.9 of the Numbers brief carries workings the owner did not word".
+
+- The limit of Lin 1 is on the ratio as held, in lowest terms.
+- `strain_range` is checked before any working (Lin 5).
+- The bounds of Lin 4, and the form of the ceiling test, are reasoning from N2.
+- Below the ceiling no strain gives an exact half, so badness needs no half rule (the proof
+  after Lin 5).
+- At the ceiling the true loss is always below nought, as 100 is not the cube of a ratio (Lin 3).
+- The total of Lin 6 may be of either sign, and each weight is a signed 64-bit whole number.
+- Weights in the same proportion give the same places, and a negated total gives negated places
+  and losses (Lin 7).
+- No place is ever refused, as each lies from nought to the total (Lin 7).
+- A weight below nought is `weight_range` even where the others are nought, and the checks come
+  in the order of Lin 8.
+- The one-line sentences of the three new refusals are proposed, and the owner words them.
+- The two rows added after review, for 4,442/957 and the (2^37 - 1)/2^37 note, are worked rows,
+  not rulings.
+
 ## 4. The four questions (A6), and the author (A7)
 
 1. **What goes in the journal?** Nothing: Numbers writes no record. But every record holds these
@@ -780,7 +1016,8 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
    back is whole numbers and fixed names a later part may save as they stand (T5, I2). An
    unrounded count never reaches a record (Chi 9).
 2. **Where does it round?** Only in Len 5, Dec 4 to Dec 7, Chi 4, Chi 6, Chi 11 and Dbl 1, and
-   each is a named rounding. Everything else is exact or a refusal.
+   each is a named rounding; and, from 2026-12-20, in Lin 2 and Lin 7, each a rounding whose
+   direction and cause the ruling fixes. Everything else is exact or a refusal.
 3. **What shows before it settles?** Nothing. Each operation finishes at once. A quick answer
    (P3) is the window's own and never passes through Numbers; a drag reaches it at release (T4).
 4. **What does its cache depend on?** Nothing, because there is none. Every operation is worked
@@ -803,7 +1040,7 @@ Each line gives the old fact, the trap and the test that should catch it here, b
 - **A: L2, L3, L6.** A failed add came back as a bare "no value": Gen 4, and every refusal case
   checks the fixed name. Working values were 128 bits, as N2 keeps. A length was scaled only by
   a fraction of at most one; an even split had no rounding, its first parts taking one unit more
-  (section 7).
+  (section 7; replaced 2026-12-20 by 3.9, which takes each place once from the running total).
 - **A: L4, L5.** The old `Fraction` was a share in steps of 1/2^32, from zero to one. True
   ratios lived in a layout file, as three types. Trap: the type named for ratios could not hold
   1:50, so exact ratios grew up elsewhere, three times. Here: one ratio (3.3). Test: Len 6.
@@ -891,7 +1128,9 @@ The second opinion had checked draft 2's numbers and changed none. The second re
 4, Chi 7, Chi 13 and Dbl 4 as draft 3 had them and changed none. The rest of what draft 3 made
 new, and the cases this revision adds to Chi 13 and Dbl 4, have had the script's check and, for
 the second reply's own cases, the lead's; the agreement check (W2) or the case writer works them
-again before they are trusted.
+again before they are trusted. The numbers of 3.9 (added 2026-12-20) were worked again by the
+brief writer with exact fractions, in a script kept outside the repository, and agree with the
+planner's; the case writer works each row again, apart.
 
 **X8.** A "never" is checked against every item where items can be counted: each direction,
 count of places, quarter-turn count, cause of refusal, mark and public operation. A claim over
@@ -932,10 +1171,18 @@ minimum: the case writer adds one for any other rule a case cites. No case cites
   zero; read an exponent of 0 as an exponent of 1. I5: stop a huge double at the largest length;
   report nothing lost for the double 0.1; give `just_below` where `almost_step_above` is due;
   give a mark by the bottom before it is reduced; take a mark's side from the double's sign.
+- The line operations (3.9, added 2026-12-20; the plan's task T20 fills in the list). N2: make
+  the ceiling test as 10,000 times a cubed against 1,000,000 times b cubed, or form 1,000,000
+  times b cubed before the test. N3: square the strain instead of cubing it; round down; send a
+  half toward zero in sharing; keep the sign of a strain below nought; round each share alone;
+  give the spare unit to the largest leftover; hand back `line_place` from badness; turn the
+  sign of a loss. Lin 1, Lin 5: move the limit by one either way. Lin 7: take the running sum
+  one weight late; skip a weight of nought. Lin 8: swap two refusal names.
 
 **Worst-case numbers:** the limits in Len 1, Len 3, Len 7, Rat 2, Rat 3, Rat 5, Rat 6, Dec 1,
 Dec 3, Dec 4, Dec 6, Dec 7, Ang 2, Ang 3, Skw 1, Chi 3, Chi 13 and Dbl 4; every row of the
-table in 3.4 and of the table of marks in 3.8; Rnd 4.
+table in 3.4 and of the table of marks in 3.8, and of both tables of 3.9 (Lin 1 to Lin 8);
+Rnd 4.
 
 **X10, by repetition.** A repetition that ends at its start would also pass if nothing were
 done, so each has a single step checked beside it.
@@ -996,8 +1243,9 @@ gives the same, as halves go away from zero.
 
 **Not provable until a later part exists:** nesting to any depth, and that shape work's walk
 follows Chi 12, turns each fallback's direction as it must, and hands on every loss in order
-(step 7); that a caller which takes a rounded number also
-reports its loss (T5, I2); X10's zooms, undos and redos (steps 3, 4, 10); that I4's 20 mm
+(step 7); that the breaker uses badness and sharing as 3.9 rules (step 11); that a caller
+which takes a rounded number also reports its loss (T5, I2); X10's zooms, undos and redos
+(steps 3, 4, 10); that I4's 20 mm
 survives export (steps 12 to 14); that no other crate rounds for itself or casts a double (L9),
 which needs other crates; the used-by lists of later callers (H11); that the list of causes is
 the right one; T7's outward rounding of a box worked in doubles (step 7).
@@ -1005,15 +1253,26 @@ the right one; T7's outward rounding of a box worked in doubles (step 7).
 ## 7. Left out on purpose
 
 - **Absolute value, a length times a length, powers and roots.** No guide rule asks for them. A
-  later step adds what it names (section 10).
+  later step adds what it names (section 10). Except inside `line::badness` (Lin 2), which takes
+  the size of a strain and cubes its top and bottom; none is a public operation.
 - **Sharing a length among parts,** such as column widths or the space that justifies a line.
-  Three shares of 10, each rounded alone, come to 9, whatever is done with halves. It is added
-  with its first caller, at step 9 or the text step, and this is its contract, so it is not
-  asked again: the caller gives the parts in a fixed order; the parts always add up to the
-  whole exactly; equal shares of 10 among three are 4, 3, 3 in that order, as the old even split
-  did (L3), and of -10 are -4, -3, -3; shares by weight give the spare units to the largest
-  leftover fractions, ties going by the caller's order; no parts, or weights that add to zero,
-  are refusals. The arithmetic belongs in Numbers; the order is placement work's.
+  **REPLACED by the ruling of 2026-12-19 (guide N3) and 2026-12-20 ("yes, rule the eight,
+  commit and push, but tech debt it").** It is no longer left out: it is built at the first
+  build step, before any caller, as `line::share_by_weights`, in 3.9 (Lin 6 to Lin 8). Equal
+  shares are the case of equal weights. Each place is taken once from the running total, so
+  ten among three equal weights is 3, 4, 3 and not 4, 3, 3. What stands from this paragraph:
+  the caller gives the parts in a fixed order; the parts always add up to the whole exactly; no
+  parts, or weights that add to zero, are refusals (now `no_weight`, and `weight_range` for a
+  weight below nought or a sum past 2^63 - 1); the arithmetic belongs in Numbers and the order
+  is placement work's. What is withdrawn is struck through, and kept as the record.
+  Three shares of 10, each rounded alone, come to 9, whatever is done with halves.
+  ~~It is added with its first caller, at step 9 or the text step, and this is its contract,
+  so it is not asked again:~~ the caller gives the parts in a fixed order; the parts always
+  add up to the whole exactly; ~~equal shares of 10 among three are 4, 3, 3 in that order, as
+  the old even split did (L3), and of -10 are -4, -3, -3; shares by weight give the spare
+  units to the largest leftover fractions, ties going by the caller's order;~~ no parts, or
+  weights that add to zero, are refusals. The arithmetic belongs in Numbers; the order is
+  placement work's.
 - **An amount of ink, or an opacity.** Paint is not ruled, and nothing is built for it at step
   1. A bare decimal will not do for it: a decimal takes -0.1 and 1.1, and keeps 0.50 apart from
   0.5. When the paint brief comes, before step 10, it should ask for a type of its own, from
@@ -1150,3 +1409,22 @@ changed how the text reads:
   seen. Section 5 now says "in the copy the seer read" for L17, L19, L22 and L26. The
   corrections to card A (L9, where a line's height was rounded up) and card C (L28, how the old
   engine folded an angle) touch nothing this brief cites.
+
+**Amended 2026-12-20: the two line operations.** The owner ruled the eight points of the plan,
+each as recommended ("yes, rule the eight, commit and push, but tech debt it"). This pass added
+behaviour and one new section; no number in sections 1 to 3.8 changed.
+
+- **New: 3.9, Lin 1 to Lin 8.** The badness of a strain (`line::badness`) and a length shared
+  by weights (`line::share_by_weights`), each with its worked rows. Neither takes a direction or
+  a cause.
+- **Refusals.** Three names join the first table of 3.1: `strain_range`, `no_weight` and
+  `weight_range`. Gen 4's count is fourteen; Gen 7's operand names and second table are widened.
+- **Causes.** Rnd 5 and decision 5 list `line_badness` and `line_place`. Gen 5 names the two
+  operations as its only exceptions.
+- **Section 7.** The paragraph on sharing a length (ruled 2026-12-10, 4, 3, 3 by largest leftover
+  fractions) is REPLACED by 3.9. Its two refusals and its fixed order given by the caller stand.
+- **Beside them.** The words of guide section 2; section 2's list of what the part holds;
+  section 4, question 2; section 5, card A; section 6's X6, X7 and worst-case lists. The list
+  in `docs/briefs/ROUNDING_CAUSES.md` has the new cause and the ruled `line_place`.
+- **Debt.** `docs/TECH_DEBT.md`, "The two line operations in Numbers are ruled before either is
+  built": revisit when both builds agree, and check that nothing still relies on 4, 3, 3.

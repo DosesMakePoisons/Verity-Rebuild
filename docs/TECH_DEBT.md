@@ -571,3 +571,24 @@ or the seam still relies on the withdrawn 4, 3, 3. Revisit the kinds of stretch 
 scheme is built: if it does not use them as built, take them out before the first rules
 number is frozen. The plans are `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md` and
 `docs/plans/BREAKER_LAYERING_2026-12-20.md`.
+
+## Section 3.9 of the Numbers brief carries workings the owner did not word
+
+The owner said yes on December 20, 2026 to section 3.9 of `docs/briefs/NUMBERS_BRIEF.md`,
+which holds the two line operations as statements Lin 1 to Lin 8. His words: "yes, commit and
+push, but tech debt it." Both builders of the first build step work from it.
+
+Most of 3.9 is what he had ruled. Eleven points in its closing list are workings of the
+planner and the brief writer that he was shown and accepted without wording them: the limit
+is on the ratio in lowest terms; `strain_range` is checked first; the bounds and the form of
+the ceiling test; that badness never lands on an exact half; that the loss at the ceiling is
+always below nought; that a total may be of either sign; that weights in one proportion give
+the same places; that no place is refused; that a weight below nought is `weight_range` even
+where the others are nought; and two worked rows added after a check. A checker confirmed
+each by exact fractions, but nothing has been compiled or run.
+
+Still his to do: the one-line sentences of the three new refusals are proposed wording, and
+the guide has him word what an author reads. Revisit when both builds of the operations
+agree: if either builder had to decide something 3.9 does not say, 3.9 was loose there, and
+the point comes back to him. The exact types are written into 3.9 once the interface has
+been compiled, which is task T5 of `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`.

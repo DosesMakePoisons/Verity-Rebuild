@@ -1,18 +1,24 @@
 # The causes of rounding: one list
 
-**Drafted 2026-12-10 from the briefs' own rules. The four causes of step 1 are ruled; the other
-seven are proposed, and each is ruled with the part that first uses it.**
+**Drafted 2026-12-10 from the briefs' own rules. Six causes are ruled: the four of step 1,
+`line_badness` and `line_place` (see below). The other six are proposed, and each is ruled with
+the part that first uses it.** Amended 2026-12-20, when the owner ruled the two line operations
+in Numbers ("yes, rule the eight, commit and push, but tech debt it"; guide N3, ruled
+2026-12-19).
 
 The owner ruled for this list on 2026-12-10 (`BRIEFS_RULING_SHEET.md`, questions 11 and 12). Every
 rounding in Verity carries one cause: a short fixed name for the reason the caller rounded (guide
 N3). This file gathers what the briefs say each cause means and which one a rounding carries where
 two could both describe it. It adds no rule. Where the briefs' words differ, it says so and does
-not choose. No cause goes into Numbers before the part that first uses it is built.
+not choose. No cause goes into Numbers before the part that first uses it is built, with one
+exception: `line_badness` and `line_place` go in with the two line operations, which the guide's
+build order (section 10, step 11, ruled 2026-12-20) extends Numbers with before the breaker is
+begun. Each of those two operations fixes its cause, so a caller never names it.
 
 Short names: "Numbers" is `NUMBERS_BRIEF.md`, ruled; "Document", "shape work", "seam" and
 "placement" are those briefs as they stood on 2026-12-10 (drafts 4, 3, 2 and 2).
 
-## The eleven causes
+## The twelve causes
 
 | Cause | What it is for | First used by | Step | Where its rule is | Ruled? |
 |---|---|---|---|---|---|
@@ -24,7 +30,8 @@ Short names: "Numbers" is `NUMBERS_BRIEF.md`, ruled; "Document", "shape work", "
 | `shown` | A rounding made only to show a value; the result is never stored | Document | 2 | Document decision 41, Val 13 | Proposed |
 | `outer_box` | One edge of the upright box round a thing, moved outward to a whole number | Shape work | 7 | Shape work decision 14(b), Cau 2, Cau 5 | Proposed |
 | `bake` | A number that a baking of shape work hands back to be stored | Shape work | 7 | Shape work decision 14(b), Cau 3, Cau 6 | Proposed |
-| `line_place` | Where a text engine sets a letter, a caret stop or the start of a centred line | Text seam | 8 | Seam decisions 10 and 23, Cau 1, Cau 2 | Proposed |
+| `line_place` | A position along a line, rounded to the nearest, once from the running total: where a text engine sets a letter, a caret stop or the start of a centred line, and each place when Numbers shares a length by weights | Numbers (sharing by weights, before the breaker); then the text seam | Now (the first build step); the seam, 8 | Guide N3; Numbers Lin 7; seam decisions 10 and 23, Cau 1, Cau 2 | **Yes, 2026-12-19**; see below |
+| `line_badness` | The badness of a line: one hundred times the cube of the size of its strain, rounded once to the nearest hundredth, never more than 10,000 | The breaker, in the text engine; Numbers holds it first | 11 (Numbers is extended before it) | Guide N3; Numbers Lin 2, Lin 3 | **Yes, 2026-12-19** (the cause); the operation 2026-12-20 |
 | `room_size` | A size or a box edge brought from child steps to units, to ask the engine about text | Placement | 9 | Placement decision 17(b), Cau 1, Cau 3 | Proposed |
 | `grid_move` | A stored number restated in units when its object leaves the child grid | Placement | 9 | Placement decision 17(b), Cau 1, Cau 3 | Proposed |
 
@@ -70,22 +77,34 @@ Nine pairs. Each is two roundings, and neither wins.
 
 ## Pairs that never meet
 
-The other 34. No rounding could be called either, so no rule is needed; each is here so that all 55
+The other 45. No rounding could be called either, so no rule is needed; each is here so that all 66
 are counted.
 
 | Cause | Never meets | From |
 |---|---|---|
-| `typed` (10) | Any other. A typed number is rounded when it is typed, before anything is worked from it | Numbers Rnd 5 for the three of step 1; Document decision 41; shape work Cau 5, Cau 6; seam Cau 2; placement Cau 3 |
+| `typed` (11) | Any other. A typed number is rounded when it is typed, before anything is worked from it | Numbers Rnd 5 for the three of step 1; Document decision 41; shape work Cau 5, Cau 6; seam Cau 2; placement Cau 3; and `line_badness` below |
 | `formula` (8) | `scale`, `parent_grid`, `working_limit`, `outer_box`, `bake`, `line_place`, `room_size`, `grid_move` | Document decision 41, and each of the other three briefs for its own |
 | `shown` (7) | The same, but `line_place`, which is above | The same |
 | `outer_box` (3) | `bake`, `line_place`, `grid_move` | Shape work Cau 5; seam Cau 2 and placement Cau 3 agree |
 | `working_limit` (3) | `line_place`, `room_size`, `grid_move` | Seam Cau 2; placement Cau 3 |
 | `room_size` (2) | `bake`, `grid_move` | Shape work Cau 6; placement Cau 3 |
 | `line_place` (1) | `grid_move` | Seam Cau 2; placement Cau 3 |
+| `line_badness` (10) | Every other: `scale`, `parent_grid`, `working_limit`, `formula`, `shown`, `outer_box`, `bake`, `line_place`, `room_size`, `grid_move`. A badness is a score, not a length, and no brief has another cause rounding it | Guide N3; Numbers Lin 2. No other brief names a pair with it; the brief writer reads them as never meeting, and the owner has not ruled that reading |
 
 ## Where the briefs' words differ, or are silent
 
-- **No pair has two different winners, and no pair of the 55 is without an answer.**
+- **`line_place` is ruled, with a wider meaning (2026-12-19).** The owner ruled that it is the
+  name for rounding a position along a line, to the nearest, taken once from the running total,
+  and that sharing a length by weights rounds under it ("yes, rule both, but tech debt it";
+  guide N3; Numbers Lin 7). The seam's own meaning, a letter, a caret stop or the start of a
+  centred line, is one use of it. The text seam's ruling sheet (`TEXT_SEAM_RULING_SHEET.md`,
+  rows 11 and 12) had recorded `line_place` as waiting, to be ruled with that brief and built
+  with step 8, with nothing added to Numbers before. That is overtaken for the name and for
+  Numbers: both are ruled and are built with the first build step. The seam brief's pair rules
+  above stay as that brief states them.
+- **`line_badness` is new on this list (2026-12-20).** Its name is the text engine brief's
+  decision 52, and guide N3 rules the cause. It is for no other rounding.
+- **No pair has two different winners, and no pair of the 66 is without an answer.**
 - **Eight pairs were worded two ways, with one outcome, and the wording now agrees** (2026-12-10,
   after the second cross-read). They are `formula` and `shown` against each of `outer_box`, `bake`,
   `room_size` and `grid_move`. Document decision 41 had put the other cause in a column "Which
