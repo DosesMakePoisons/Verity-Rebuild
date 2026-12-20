@@ -1,6 +1,6 @@
 # The text engine: the brief
 
-**Draft 3, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
+**Draft 4, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
 two things marked "the owner, 2026-12-19".** It has had no second opinion (W4) and no blind
 read. Nothing is built from it before he rules.
 
@@ -8,8 +8,11 @@ The owner asked for this brief on 2026-12-19: "yes, write the text engine brief 
 should go and how it gets stored and considered and all that on saves and reopens." Draft 2
 takes in five things from primary sources read the same day; section 15 lists them and section
 16 gives the sources. His word for it: "yes, work those five into the text engine brief".
-Draft 3 corrects the brief against the sources the owner then supplied in one file; section 15
-says what changed.
+Draft 3 corrects the brief against the sources the owner then supplied in one file. Draft 4
+takes in the twenty-six changes asked for by the plan,
+`docs/plans/TEXT_ENGINE_PLAN_2026-12-19.md`, which has the file and line for what the code does
+today. His word for it: "yes, fold the plan's corrections into the text engine brief".
+Section 15 says what changed in each draft.
 
 It is the companion to `DISTRIBUTOR_BRIEF.md` (draft 2). That brief says who lands a line and
 how a line's width is found. This one says how a paragraph is broken into lines of those
@@ -28,8 +31,10 @@ lines" (section 2). It was to be Typst. No crate for it exists, and its two open
 
 - **Typst is retired.** The owner, 2026-12-19: "Typst is being retired for our own code. we are
   working it out of the program."
-- **The only real line breaker is in the Windows host.** It has three ways of breaking, spaces
-  that stretch and shrink, and limits typed in as bare numbers. It calls itself a Latin trial:
+- **The only real line breaker is in the Windows host.** It has three ways of breaking and
+  limits typed in as bare numbers. Only its whole-paragraph way lets spaces shrink, and only in
+  justified text. None of the three has a limit on how far a space may stretch. It calls
+  itself a Latin trial:
   left to right only, the basic Latin letters, a paragraph of at most 4,096 bytes
   (`desktop/src/font/composition.rs`).
 - **The core has only the stand-in,** which is simple on purpose.
@@ -56,12 +61,15 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 
 | # | Question | Recommended | Other choice | What it touches |
 |---|---|---|---|---|
-| 1 | What is a paragraph to the breaker? | A list of three kinds of piece: boxes, glue and break points (section 3) | Words and spaces | Whether languages without spaces, and anything set in a line, can ever be handled |
-| 2 | What numbers does it work in? | Whole units and exact ratios throughout. Every rounding named (N3) | Strict doubles, as the guide's parts table has it for the text engine | Whether the same paragraph breaks the same on every machine; the parts table |
+| 1 | What is a paragraph to the breaker? | A list of four kinds of piece: boxes, glue, break points and tabs (section 3) | Words and spaces | Whether languages without spaces, and anything set in a line, can ever be handled |
+| 2 | What numbers does it work in? | Whole steps and exact ratios throughout. The breaker counts steps and does not know their size; the measurer says. Every rounding named (N3) | Strict doubles, as the guide's parts table has it for the text engine | Whether the same paragraph breaks the same on every machine; the parts table |
 | 3 | How is a line judged? | By its strain: the shortfall over the give, as an exact ratio (section 4) | By a count of words or of spaces | Every line break |
 | 4 | Is what makes a paragraph good one table of named numbers? | Yes: a breaking style (section 5) | Numbers inside the code, as today | Whether a newspaper, a magazine and a headline can differ by settings alone |
-| 5 | Is the way of searching apart from the judging? | Yes. First fit, best fit and whole paragraph are three searches under one way of judging | Each way of breaking has its own idea of good | Whether changing how hard it looks changes what good means |
-| 6 | Who chooses the way of searching? | The author, for each paragraph, as today | The program | A value already saved in every paragraph |
+| 5 | Is the way of searching apart from the judging? | Yes. First fit and whole paragraph are searches under one way of judging. Best fit is not built at first | Each way of breaking has its own idea of good | Whether changing how hard it looks changes what good means |
+| 6 | Who chooses the way of searching? | The author, for each paragraph, as today | The program | A value already saved in every paragraph: 0, 1 or 2 |
+| 31 | What does the stored value 1, "balanced", mean from the first rules number on? | Whole paragraph, with the paragraph's own numbers for ragged text. A heading is evened by the headline style | A search of its own | Every paragraph saved with that value |
+| 35 | How is spare room shared between spaces and letters? | In proportion to the give each has, for the first build | Spaces first, and letters only past a point, as the host does | Justified text |
+| 36 | What does the limit on searching count? | Work done, by a published number. Never break points and never time | Break points, as today | Which paragraphs fall back. Today's limit of 300 counts every space, so a paragraph of about 300 words meets it |
 | 7 | What may give, beside spaces? | Hyphens, and a little widening or narrowing of the letters themselves, counted as a pool of its own and spent before the spaces: two parts in a hundred either way unless the author raises it. Spacing between letters is a matter of style and is not used to fit a line unless the breaking style says so | Spaces only | Narrow and odd-shaped lines |
 | 8 | May the breaker leave a place empty? | Yes, at a cost, when setting it would be worse than the gap | No: every place offered is filled | Slivers beside a picture or in an odd-shaped frame |
 | 9 | When the search gives up | It sets the lines first fit and says so, with a fixed name for why. The limit on break points is a named, published limit | It gives up silently, as today | Whether an author can tell that a paragraph was not set as asked |
@@ -77,7 +85,8 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 
 | # | Question | Recommended | Other choice | What it touches |
 |---|---|---|---|---|
-| 12 | One part or two? | Two crates. The breaker: whole numbers, no outside code, in the core. The measurer: reads fonts and may use outside code for shaping | One crate | Which lints and which rules on outside code apply to each |
+| 12 | One part or two? | Two crates. The breaker: whole numbers, no outside code, in the core, and it uses Numbers and nothing else. The measurer: reads fonts, uses the breaker, and may use outside code for shaping | One crate |
+| 40 | Where is the measurer at first? | It stays in the Windows host, so no outside code needs ruling into the core yet | Moved into the core now | When the ruling on outside shaping code is needed | Which lints and which rules on outside code apply to each |
 | 13 | Does the breaker ever see a letter or a font? | No. It sees boxes, glue and break points only | Yes | Whether the breaker can be proved without fonts |
 | 14 | Is the stand-in kept? | Yes, as the test engine. One set of cases runs against it and against the real engine (S8) | Dropped once the real engine exists | What the tests of the door, placement and the window lean on |
 | 15 | Is the engine built twice (W1)? | The breaker, yes: it decides every line. The measurer, no | Neither | Cost |
@@ -87,10 +96,15 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | # | Question | Recommended | Other choice | What it touches |
 |---|---|---|---|---|
 | 16 | Are the lines saved? | No. They are worked out again on opening | Yes, as records | What a file holds (open ruling 6, first half) |
-| 17 | Are the author's settings saved? | Yes: the way of searching, the alignment, the breaking style, the language, and any hyphen the author put in | Some only | The file |
-| 18 | Does the file record which rules set it? | Yes: the breaker's name and rules number, and for each font used, its name and a fingerprint of the font file | No | Whether a shift can be known |
-| 19 | Does the file hold a fingerprint of the result? | Yes: one fingerprint for each docket, made from where its lines end. Small, and no line is saved | No | Whether "nothing moved" can be proved on opening |
-| 20 | When a file was set with older rules | The program keeps every released set of rules. A document goes on being set with the rules it was made with, until the author says to move it | Set it with the newest rules and report what moved | Whether an old document can come back as it was; how much old code is kept |
+| 17 | Are the author's settings saved? | Yes: the way of searching, the alignment, the breaking style, and any hyphen the author put in. The language is on the base style and the project, as today, not on the paragraph | Some only | The file |
+| 18 | Does the file record which rules set it? | Yes: one rules number for how text is set, and for each font used, a fingerprint of the font file | No | Whether a shift can be known |
+| 32 | Whose is the rules number? | The author's. It is stored in the project, changed by a record, and undone like any change. One number for the project | A note the program keeps | Whether moving a document to newer rules is an edit that can be undone |
+| 37 | May the step that adds the rules number make older builds refuse newer files? | Yes, now, before any release to users. A file from before that step opens and says so once | No: older builds must open them | Every file saved after that step |
+| 19 | Does the file hold a proof of the result? | Yes: one fingerprint for each page of a docket, made from where each line breaks, how it ended, which frame it stands in, where it stands, and how much its spaces gave. No line is saved | One fingerprint for a docket, from line ends only | Whether "nothing moved" can be proved on opening, and which pages moved |
+| 33 | Where does the proof live? | Beside the records, never among them: a part of its own in the native save, and an optional attachment in the host's journal, which today's builds accept and ignore | Among the records | Whether an older build can open the file; whether Undo touches it |
+| 34 | What of a save made while a docket is not settled? | No proof is written for that docket, and the file says so | The last proof is kept | Whether a proof can ever be stale |
+| 20 | When a file was set with older rules | The program keeps every released set of Verity's own rules. A document goes on being set with the rules it was made with, until the author says to move it. Outside shaping code is held to a lesser promise: nothing moves without the author being told, page by page | Set it with the newest rules and report what moved; or keep every old version of the outside code too | Whether an old document can come back as it was; how much old code is kept |
+| 39 | A file from a newer Verity, whose rules this program lacks | It opens for reading, and says why it cannot be edited | It is refused | Sharing a file with someone on an older version |
 | 21 | When a font is missing or has changed | The text is set with a stated substitute and the author is told, page by page. Never silently | Refuse to open | Opening a document on another machine |
 | 22 | Is the kept work of the breaker saved? | No. Kept answers are rebuilt | Yes | The file |
 | 27 | After an edit, what is broken again? | Only the paragraph that changed, and any paragraph whose line widths changed. A kept answer is found by what made it: the pieces, the widths, the breaking style and the rules number | Everything, every time | Speed while typing; whether a kept answer can ever be stale |
@@ -120,6 +134,14 @@ neither: it is where a line may break, and how much give it has.
 A language with no spaces has break points and no glue between words. A picture set in a line
 is a box. Neither needs a new kind of piece.
 
+**A tab is a fourth kind.** Its width depends on where it falls on the line, which no box and
+no glue can say.
+
+**Steps.** Every number the breaker sees is a whole count of steps. The breaker does not know
+how big a step is. At the guide's scale a step is one unit. In the host today it is 1/10,240 of
+a page unit, since whole page units are far too coarse for type. This keeps the breaker clear
+of the unsettled matter of the host's scale.
+
 ## 4. Judging a line (decisions 2, 3, 7, 8, 25 and 26)
 
 For a line that must be `W` wide:
@@ -130,8 +152,10 @@ For a line that must be `W` wide:
   shrink if below;
 - its **strain** is the shortfall over the give.
 
-A strain of nought is a perfect line. A strain of one has its spaces stretched to their limit.
-A strain below minus one cannot be set and overruns.
+A strain of nought is a perfect line. A strain of one is a mark on the scale: the spaces are
+stretched by the whole of their stated give. It is not a stop. The host today has no limit on
+stretching, and if the greatest width of a space is to be a true limit, that is new behaviour
+and the breaking style must say so. A strain below minus one cannot be set and overruns.
 
 **An example.** A line 200 wide holds five words that come to 150, and four spaces of 10 that
 may each stretch 5 or shrink 3. Usual width 190. Shortfall 10. Give 20. Strain one half.
@@ -220,7 +244,11 @@ A breaking style is a small table of named numbers:
 - whether words may be hyphenated, the least length of the pieces, and how many lines in a row
   may end in a hyphen;
 - the cost of a hyphen, of a tight line beside a loose one, and of a place left empty;
-- how the last line of a paragraph is treated;
+- how the last line of a paragraph is treated: set short, set full, or kept from ending in one
+  lone word;
+- the charge for each line, and the loosest strain a line may have;
+- how much a ragged line may give;
+- when a place may be left empty, and not only what that costs;
 - the order in which give is spent, as a numbered list, each step with its limit;
 - how far the letters themselves may widen or narrow, and in what steps;
 - which marks may hang past the edge, and by how much.
@@ -245,10 +273,17 @@ bare numbers. The catalogue of 2026-12-19 lists them among the numbers with no s
 
 All four judge a line the same way. They differ only in how hard they look.
 
+**What exists today** is three stored values and no best fit. The value called balanced lets
+the last line be a quarter empty and does not even the lines (the plan, section 4.4). So this
+brief builds first fit and whole paragraph, gives the stored value 1 a stated meaning
+(decision 31), and leaves best fit until someone asks for it.
+
 **When the search gives up.** A whole-paragraph search over a very long paragraph has too many
-sets of breaks to try. Today the host's engine stops at 300 break points and sets the lines
-another way without saying so. Under decision 9 the limit has a name, it is published, and the
-answer says that the breaker fell back and why.
+sets of breaks to try. Today the host's engine stops at 300 and sets the lines another way
+without saying so. That 300 counts every space, so a paragraph of about 300 words meets it, and
+many ordinary paragraphs do. Under decision 36 the limit counts work done and never time. Under
+decision 9 the limit has a name, it is published, and the answer says that the breaker fell back
+and why.
 
 **After an edit** (decision 27). A paragraph's breaks depend on four things only: its pieces,
 the widths of its lines, its breaking style and the rules number. So an answer can be kept and
@@ -275,10 +310,13 @@ the placer", with strict doubles. Under this brief it becomes two rows:
 
 | Part | Holds | Numbers | May use |
 |---|---|---|---|
-| Text breaker | Boxes, glue, break points, breaking styles, the searches | Whole | Numbers, Document, Text seam |
-| Text measurer | Fonts, shaping, hyphenation, making the pieces | Whole at its edge; whatever the outside code uses inside | Numbers, Document, Text seam |
+| Text breaker | Boxes, glue, break points, tabs, breaking styles, the searches | Whole | Numbers |
+| Text measurer | Fonts, shaping, hyphenation, making the pieces | Whole at its edge; whatever the outside code uses inside | Numbers, Document, Text seam, Text breaker |
+| Stand-in engine | A measurer that makes boxes of one width | Whole | Numbers, Document, Text seam, Text breaker |
 
-"The placer" leaves the row: placing is the distributor's.
+"The placer" leaves the row: placing is the distributor's. Shape work leaves it too: neither
+part needs it. A breaker that uses Numbers and nothing else can be proved with no font, and a
+sealed copy of it for an old rules number depends on nothing that can change under it.
 
 **Guide rules that must change.** S3, S7 and S10 name Typst. S7 says Typst breaks the lines in
 strict doubles. F3 and section 10 name Typst. Open rulings 6 and 8 in section 24 are answered
@@ -303,28 +341,53 @@ step 7, where the host's engine is given a true answer.
 
 ## 8. Saving and opening (decisions 16 to 22)
 
+**There are three saved forms, not one** (the plan, section 6.1). The native save is Record's
+file, written by the door and the command-line tool. The host's journal is what the Windows
+host writes, and so what is saved with today. A third form is used by tests only. All three
+write a row the same way. Each has exactly one place where an older build ignores a thing it
+does not know; everywhere else a new thing makes an older build refuse the whole file.
+
 **What a file holds.**
 
 - **The text, and the author's settings:** for each paragraph, its way of searching, its
   alignment, its breaking style, its language, and any hyphen the author put in by hand.
-- **Which rules set it:** the breaker's name and rules number. For each font used, its name and
-  a fingerprint of the font file, by Verity's own SHA-256.
-- **A fingerprint of the result,** one for each docket, made from where each line ends.
+- **Which rules set it:** one rules number, in the project, as the author's setting. For each
+  font used, a fingerprint of the font file, by Verity's own SHA-256. A run of text stores a
+  font as a number today, not a name.
+- **A proof of the result:** for each page of a docket, one fingerprint, made from each line's
+  paragraph, where it starts and ends in the text, how it ended, which frame it stands in, its
+  baseline, where it starts along the line, and how much its spaces gave. Places left empty are
+  counted in. It lives beside the records and not among them (decision 33).
 - **Not the lines.** Not the pieces. Not any kept answer.
 
 **What a rules number covers.** Everything that can move a line when the text, the settings and
-the fonts are the same: the way of judging, the searches, the hyphenation patterns, and the
-measurer's way of turning text into pieces. It rises whenever any of those changes.
+the fonts are the same: the way of judging, the searches, the hyphenation patterns, the
+measurer's way of turning text into pieces, the distributor's rules (the wrapping rule, the
+least width, the step past a blocked band, the keep rules), the published limits, and the
+version of the outside shaping code. It is one number for how text is set, not a number for the
+breaker alone. It rises whenever any of those changes.
+
+**How old rules are kept.** A rules number names a sealed copy of the method and a set of
+tables. Most changes will be to tables: a limit, a set of patterns, a starting value. Those
+copy no code. When the method itself changes, its folder is copied, the copy becomes the new
+number, and the old folder is never edited again (the plan, section 6.6).
+
+**Why the proof is more than line ends.** Line ends alone miss a line that moves to the next
+frame and breaks at the same place, a line whose spacing shifts while its break holds, and a
+hyphen that appears where a line already ended. And one fingerprint for a docket can say that
+something moved but not where, while decisions 20 and 21 promise the author is told page by
+page. Each glyph's place is left out: it follows from the pieces and the give, by arithmetic
+that is under the rules number.
 
 **On opening.** The program sets the text again and makes the fingerprint again.
 
 | What it finds | What it does |
 |---|---|
 | Same rules number, same fonts, same fingerprint | Nothing. This is the usual case, and it is the proof that nothing moved |
-| Same rules and fonts, a different fingerprint | A fault in Verity. It is reported as one. It must never happen, and section 10 owes the proof |
+| Same rules and fonts, a different fingerprint | Reported as a fault. It is a fault in Verity, or something that moves lines was left outside the rules number, which is why that number is drawn wide. Section 10 owes the proof that it does not happen |
 | An older rules number | The document is set with those older rules, which the program still holds. The author may move it to the newest rules and is shown what moves |
 | A font missing, or its fingerprint changed | The text is set with a stated substitute. The author is told which pages are affected |
-| A rules number newer than the program knows | The file was made by a newer Verity. It opens for reading with a warning, or is refused; the owner rules which |
+| A rules number newer than the program knows | The file was made by a newer Verity. It opens for reading, and says why it cannot be edited (decision 39) |
 
 **Why keep old rules** (decision 20). The standard says a published thing is not removed without
 a ruling, because "Verity's promise that an older document or package can come back depends on
@@ -335,13 +398,20 @@ cost is real: every released set of rules stays in the program and keeps its cas
 the authority on where text breaks, and two authorities can disagree. A fingerprint is a few
 bytes, saves no line, and still lets the program prove that a document opened as it was saved.
 
-**Saving.** Nothing about lines is written into the journal. A change to the text or to a
-setting is recorded as today. The fingerprint and the rules number are written with the docket
-when it is saved.
+**Saving.** No line is written anywhere. A change to the text, to a setting or to the rules
+number is a record, as today, and is undone like any other. The proof is a worked-out note
+beside the records: it is in no chain of seals and Undo does not touch it. In the host's
+journal it would sit as an optional attachment inside the block of that save; it holds
+fingerprints and no line, so this brief counts that as keeping its own rule, and the owner
+should say if he reads it otherwise. A docket that is not settled when the file is saved gets
+no proof, and the file says so (decision 34).
 
 **The settings of today that this touches.** A line gap and a line height in percent are stored
 against a place in the text (`crates/document/src/publication.rs`, `valid_advance`,
-`valid_height`). What becomes of them is decision 2 of the distributor brief.
+`valid_height`), and are read only if a line happens to start there. What becomes of them is
+decision 2 of the distributor brief. When a document moves to newer rules and its lines break
+elsewhere, such a setting can be left pointing at the middle of a line and go dead. The author
+must be shown those too.
 
 **Printing and sending.** A layout that must never move is exported. This brief does not cover
 exporters.
@@ -364,8 +434,9 @@ exporters.
 
 - **The same breaks everywhere.** One set of paragraphs, widths and breaking styles gives the
   same breaks in a debug build and a release build, and the breaker uses no double (H3, X11).
-- **The same lines as today in a plain frame,** for each of the three ways of searching the
-  host has, or a written account of each difference.
+- **The same lines as today in a plain frame, for first fit.** For the other two ways the host
+  has, line for line cannot hold; every difference is listed and accepted before the host is
+  switched over.
 - **Opening proves itself.** A document saved and opened with the same rules and fonts gives the
   same fingerprint, across every case of the suite.
 - **Old rules still set old documents.** Once there is a second rules number, a document saved
@@ -407,11 +478,13 @@ breaking style; the searches; where the code lives; what is saved; what happens 
 
 ## 13. What this brief has not checked
 
-- **How the host's engine judges a line today.** This brief describes the usual way of judging;
-  it was not set beside the host's code line by line.
+- **How the host's engine judges a line today** is now set beside this brief, formula by
+  formula, in the plan's section 2.5. This brief has not been checked against that section
+  line by line.
 - **How much old code decision 20 would keep,** over years.
-- **Whether a fingerprint of line ends is enough,** or whether it must also cover the spacing
-  inside a line.
+- **Whether two glyphs inside a line could swap widths and cancel** without the proof seeing
+  it. The plan judges that the font's own fingerprint covers it, and says that is a judgment.
+- **The host's journal and its recovery.** The plan took them from a worker's reading.
 - **Cost and speed.** Nothing was built, run or timed.
 - **The paper TeX came from, and the thesis on widening letters.** Neither could be read; the
   sources of TeX and pdfTeX were read in their place. What this brief says of them beyond
@@ -439,6 +512,20 @@ Five things, from sources read on 2026-12-19 by a research agent.
 - **Only what changed is broken again** (decision 27, section 6).
 
 Section 9 gained two facts about fitting copy. Section 13 says what was and was not read.
+
+**Draft 4,** from the plan, section 8.
+
+- **Corrected.** What the host's spaces do. That a strain of one is not a stop. What the limit
+  of 300 counts. What the host's "balanced" does. That a paragraph has no language of its own
+  and a run stores a font as a number. That there are three saved forms.
+- **Changed.** Decision 1: a tab is a fourth kind of piece. Decision 2: steps. Decisions 12 and
+  the parts table: the breaker uses Numbers only. Decision 18: one rules number for how text is
+  set. Decision 19: a proof for each page, covering where a line stands and how its spaces
+  gave. Decision 20: what is promised of outside shaping code.
+- **Decisions added.** 31 to 37, 39 and 40.
+- **Confirmed.** The host shapes text once to break it and again to draw it, and pairs the two
+  one for one. A hyphen breaks that pairing. So decision 11 must be ruled before the host
+  hyphenates anything.
 
 **Draft 3.** The owner supplied six sources in one file, and four readers set this brief
 against them, with the code of TeX read as well as its prose.
