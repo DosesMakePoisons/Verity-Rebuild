@@ -47,10 +47,11 @@ built. Three checkers then tried to prove it wrong. These are the changes, in pl
   draft 4 removes, so it no longer holds. Decision 9.
 - **A set gap.** Where a gap is stored depends on where earlier lines broke. Draft 5 says what
   that costs. Decision 30.
-- **The round of five passes,** for the documents that need it, must be built before this brief
-  relies on a "settled" answer. It is now a prerequisite, and keep-rule retries are counted so that
-  they cannot become many passes. The five passes and the order of the stops are ruled; one round
-  for the project, its home and how retries count are proposed. Decisions 15 and 25.
+- **The round of five passes** matters only for a document marked as needing page numbers or
+  footnotes. Milestones 1 to 3 lay everything out once and need no round. Bringing the window's
+  loop to the ruled five passes is tech debt, "Settling passes run for every document", not a
+  prerequisite of Milestones 1 to 3. The five passes and the order of the stops are ruled; one
+  round for the project, its home and how retries count are proposed. Decisions 15 and 25.
 - **The wrapping rule.** Draft 4 refused a narrow indent and the consolidated plan skipped it. As
   ruled, a band that is too narrow is passed over, and a line that can never fit is drawn with its
   indent cut down, and marked. Paragraph spacing is added once. The search down a frame is bounded.
@@ -92,6 +93,11 @@ built. Three checkers then tried to prove it wrong. These are the changes, in pl
   change can affect, and a provisional layout is shown while the author types. Section 6b;
   decision 26.
 - **Rulings this brief must keep** are listed in one place. Section 7e.
+- **Further rulings of 2026-12-19:** the full check on every path (decision 10); the method,
+  the fallback reason and overrun placing (decision 31), with `line_place` the ruled name; the
+  window may use the breaker, which is a new part on Numbers alone, while the measurer stays in
+  the window (section 10a); and what the distributor does in each of the engine's states
+  (section 3). Each carries a tech debt entry.
 - **The window's scale is ruled:** one window count is one point. The brief's numbers now say
   their unit, and the worked examples are in points. Readings of the code say what the ruled
   reach needs (no rise or fall is read today) and how a picture could reach a frame. Sections 0,
@@ -219,6 +225,15 @@ widths.
 - **When a story runs out of frames.** Ruled 2026-12-19: "A, but mark as tech debt to revisit on
   headlines". Tech debt: "Running out of frames is settled without having been tried on
   headlines". Decision 13.
+- **The full check.** Ruled 2026-12-19: "A for now, possible run at snapshots and saves later."
+  Tech debt: "The full check runs on every layout". Decision 10.
+- **Reporting and overruns.** Ruled 2026-12-19: "yes, rule both, but tech debt it". Tech debt:
+  "The names an author is told are fixed before any state has been seen". Decision 31.
+- **The breaker in the window.** Ruled 2026-12-19: "A" (the window may use the breaker) and "A,
+  but revisit later, tech debt it" (a new part on Numbers alone; the measurer stays in the
+  window). Tech debt: "The measurer is still in the window". Section 10a.
+- **The engine's states.** Ruled 2026-12-19 in the text engine brief: "yes, first fit with the
+  six states, but tech debt it". Section 3.
 - **The window's scale.** Ruled 2026-12-19: "B now, A as the stated destination". One window
   count is exactly one point, 50,800 guide units; everything new works in the guide's unit; the
   window's full move is tech debt, "The window has no stated scale". Section 2, after the
@@ -245,7 +260,7 @@ new in draft 2, 22 to 24 in draft 3, and 25 to 33 are new in draft 5.
 | 7 | How is the text that may fit worked out? | Changed |
 | 8 | An overrun line | Changed |
 | 9 | Lines set very close, or overprinting | Ruled 2026-12-19 |
-| 10 | The check of a landed result | Changed |
+| 10 | The check of a landed result | Ruled 2026-12-19 |
 | 11 | When the text does not fit its frames | Changed: spill waits |
 | 12 | Is the grade or the landed result saved? | Changed |
 | 13 | What follows the list of widths? | Ruled 2026-12-19 |
@@ -260,13 +275,13 @@ new in draft 2, 22 to 24 in draft 3, and 25 to 33 are new in draft 5.
 | 22 | How does something taller than a line stand? | Changed |
 | 23 | May one line be left alone above or below an obstacle? | Ruled 2026-12-19 |
 | 24 | A mark too big for the gap | Changed, in wording |
-| 25 | The round of five, built before anything relies on it | New: 5e ruled 2026-12-19 |
+| 25 | The round of five, for marked documents | New: 5e ruled 2026-12-19 |
 | 26 | Three kinds of kept answer | New: ruled 2026-12-19 |
 | 27 | A line's reach | New: its source ruled 2026-12-19 |
 | 28 | May ink pass the frame's outer edge? | New: ruled 2026-12-19 |
 | 29 | May ink pass over a picture? | New: ruled 2026-12-19 |
 | 30 | What a set gap costs | New: ruled 2026-12-19 |
-| 31 | Reporting before any answer relies on it | New |
+| 31 | Reporting before any answer relies on it | New: ruled 2026-12-19 |
 | 32 | How the window hands a picture to the distributor | New |
 | 33 | How the landing code is moved | New |
 | 34 | The story as the distributor's unit | New: structure and word ruled |
@@ -331,12 +346,13 @@ is no longer refused, since the height no longer moves the line. Tech debt: "Lin
 refusal where it should have states" (`docs/TECH_DEBT.md`). Touches: two settings that are each
 allowed alone.
 
-**10. The check of a landed result.** *Changed in draft 5.* Recommended: the full check runs in
-every build and on every path, including the one that hands back a whole kept answer at once.
-The brief says plainly what the check proves: that a landing is sound in structure. It takes no
-engine, so it does not prove the breaks are still the best; decision 26's comparison proves
-that. Other choice: the narrower check on the reused path, as today. Touches: the build a user
-runs; typing speed.
+**10. The check of a landed result.** *Ruled 2026-12-19:* "A for now, possible run at snapshots
+and saves later." The full check runs in every build and on every path, including the one that
+hands back a whole kept answer at once. What the check proves: that a landing is sound in
+structure. It takes no engine, so it does not prove the breaks are still the best; decision 26's
+comparison proves that. Tech debt: "The full check runs on every layout" (`docs/TECH_DEBT.md`);
+running it only at snapshots and saves may come later. Touches: the build a user runs; typing
+speed.
 
 **11. When the text does not fit its frames.** *Changed in draft 5.* Recommended now: hold by
 default and grow as a setting, as today. Spill, meaning lines run on below the last frame,
@@ -439,22 +455,22 @@ reported as a finding. The line does not move. Draft 5 makes this one case of in
 reach (decision 27). Other choice: the line moves to make room. Touches: raised figures, notes
 between lines, accents on capitals.
 
-**25. The round of five, built before anything relies on it.** *New in draft 5.* A round is needed
-only by a document marked as needing page numbers or footnotes (decision 36). Ruled 2026-12-10
-(question 4; the placement sheet, line 75): a round ends when it has settled, on the fifth pass too;
-else before it asks a question already asked; else after five passes. Recommended, and proposed:
-bring the existing round to that rule before any marked document, the proof, or any keep rule relies
-on a "settled" answer. Ruled 2026-12-19 ("yes, the last layout marked with what keeps moving"):
-when a round stops unsettled, the author gets the last complete layout, marked not settled,
-naming the reference or footnote that keeps moving and the pages it moves between. So each pass
-is a whole usable layout. This settles the placement work brief's decision 5e for this brief.
-Today's Studio code refuses instead. Proposed: there is one round for the project, and it lives
-in Studio. Today the window supplies eight passes
-(`desktop/src/book/native/combined/settlement.rs` 15, 31, 69-78) and skips some single-frame stories
-when it measures (157-179). Studio measures before it tests for a repeat, and gives an error at a
-cycle and at the limit (`crates/studio/src/pagination/settle.rs` 199-227). The code has no "not
-settled" answer. Changing eight to five would fix only part of this (the placement sheet, rows 5d
-and 5e). Other choice: leave the round until after this brief, as both plans did. Touches: Studio,
+**25. The round of five, for marked documents.** *New in draft 5.* A round is needed only by a
+document marked as needing page numbers or footnotes (decision 36). Milestones 1 to 3 lay everything
+out once and need no round. Ruled 2026-12-10 (question 4; the placement sheet, line 75): a round
+ends when it has settled, on the fifth pass too; else before it asks a question already asked; else
+after five passes. Bringing the window's loop to that rule is tech debt, "Settling passes run for
+every document" (`docs/TECH_DEBT.md`), to be paid before a marked document, or a proof of one,
+relies on a "settled" answer. Ruled 2026-12-19 ("yes, the last layout marked with what keeps
+moving"): when a round stops unsettled, the author gets the last complete layout, marked not
+settled, naming the reference or footnote that keeps moving and the pages it moves between. So each
+pass is a whole usable layout. This settles the placement work brief's decision 5e for this brief.
+Today's Studio code refuses instead. Proposed: there is one round for the project, and it lives in
+Studio. Today the window supplies eight passes (`desktop/src/book/native/combined/settlement.rs` 15,
+31, 69-78) and skips some single-frame stories when it measures (157-179). Studio measures before it
+tests for a repeat, and gives an error at a cycle and at the limit
+(`crates/studio/src/pagination/settle.rs` 199-227). The code has no "not settled" answer. Changing
+eight to five would fix only part of this (the placement sheet, rows 5d and 5e). Touches: Studio,
 the window's settlement, every caller shown "settled"; two published names.
 
 **26. Three kinds of kept answer.** *Ruled 2026-12-19,* "yes, rule it with both softenings".
@@ -506,15 +522,17 @@ to a line. In a plain rectangular frame no break changes. This gives up the clai
 paragraph was chosen at the lowest cost. Touches: paragraphs with a set gap; the owner's files
 that use the gap tool.
 
-**31. Reporting before any answer relies on it.** *New in draft 5.* Recommended: the answer's
-method and fallback reason, with fixed names, and the placing of an overrun line in place of a
-refusal, are built before the first answer that relies on them: before step J2, where the window
-first answers through the new breaker and promises to name a fallback. Today's one-line answer has
-no field for either (`crates/text-seam/src/flow.rs` 83-90 and 126-141). Placement refuses any
-overrun, fresh or kept (`crates/placement/src/placed.rs` 40-42 and 285-287). The seam refuses an
-overrun of more than one joined group (`crates/text-seam/src/cursor.rs` 179-188); the rule for a
-last-resort break must agree with that or change it on purpose. Other choice: as the consolidated
-plan, where this work (step C4) is on no milestone's path. Touches: published names.
+**31. Reporting before any answer relies on it.** *Ruled 2026-12-19:* "yes, rule both, but tech debt
+it". The engine's answer carries the method used and any fallback reason, under names fixed before
+any code uses them. An overrun line is placed and reported, not refused. Both are built before the
+first answer that relies on them: before step J2, where the window first answers through the new
+breaker and promises to name a fallback. Tech debt: "The names an author is told are fixed before
+any state has been seen" (`docs/TECH_DEBT.md`). `line_place` is the ruled name for rounding a
+position along a line; sharing room by weights rounds under it. Today's one-line answer has no field
+for either (`crates/text-seam/src/flow.rs` 83-90 and 126-141). Placement refuses any overrun, fresh
+or kept (`crates/placement/src/placed.rs` 40-42 and 285-287). The seam refuses an overrun of more
+than one joined group (`crates/text-seam/src/cursor.rs` 179-188); the rule for a last-resort break
+must agree with that or change it on purpose. Touches: published names.
 
 **32. How the window hands a picture to the distributor.** *New in draft 5.* No live code hands a
 picture to a frame today (section 0). The window may not use shape work, and the door offers nothing
@@ -622,6 +640,13 @@ listed, and the distributor carries the mark and the list through the landing to
 single word alone on a justified line is allowed and is not a fault, so it gets no finding.
 Spare room is shared among the spaces in proportion to their give; that sharing is the
 engine's.
+
+**The engine's states, and what the distributor does in each.** Ruled 2026-12-19 in the text
+engine brief: "yes, first fit with the six states, but tech debt it" (see that brief, section 6).
+In every state the distributor lands whatever lines the engine returns; it never re-breaks them
+itself. It carries the engine's marks through the landing to the author: a paragraph set by
+first fit after a fallback; lines looser than the limit; a word broken at a last-resort point;
+and an overrun, which is placed and reported, never refused (decision 31).
 
 **Why the engine is given a list.** A breaker that plans a whole paragraph needs every line's
 width before it starts. Given one width it must assume the rest. That is the fault of
@@ -1073,9 +1098,10 @@ that it never needs to use an engine (the review, finding 17, found this allowed
 - **Where it rounds.** Only in the wrapping rule and in setting a line in its place. The slanted
   edge and the curve round usable space inward; half a stroke rounds up; an obstacle's points go
   through shape work's named roundings; the rise and fall come into units by a named rounding;
-  setting a line in place uses `line_place` (the seam sheet, row C). An exact half goes away
-  from zero (N3). Each cause is ruled with the part that first uses it. The sharing of space
-  inside a line is the engine's.
+  setting a line in place uses `line_place`, the ruled name for rounding a position along a
+  line (ruled 2026-12-19; the seam sheet, row C). An exact half goes away from zero (N3). Each
+  other cause is ruled with the part that first uses it. The sharing of space inside a line is
+  the engine's, by weights, and rounds under `line_place`.
 - **What shows before it settles.** The window may show a quick answer while a change is in hand
   (P3). While the author types it shows the provisional layout of section 6b, marked as
   provisional, which is never saved, printed or proved. The distributor's true answers are
@@ -1207,7 +1233,8 @@ the check of a landed result; what the distributor hands over for a proof.
   concern: the proof needs their drawn positions, so the answer must carry them (section 7d;
   the seam sheet, decision 7). They do not change how lines are landed.
 - **Child pages, columns, footnotes and the round of shown words.** They are in the placement
-  work brief. This brief needs the round brought to five passes first (decision 25). Whether a table
+  work brief. The round matters only for a document marked as needing page numbers or footnotes
+  (decisions 25 and 36). Whether a table
   cell or a footnote asks the seam as a frame does is not known.
 - **Removing Typst from the desktop.** Saved files hold Typst maths source, so that needs its
   own brief.
@@ -1236,18 +1263,22 @@ the check of a landed result; what the distributor hands over for a proof.
   the distributor's, but a moved object changes a grade.
 - **The ruling on a round of passes** (2026-12-10, question 4). Five passes and the order of the
   stops are ruled, and on 2026-12-19 the mark: a document needing neither page numbers nor footnotes
-  is laid out once (decision 36). That the round is Studio's is proposed. Draft 5 makes building it
-  a prerequisite of this brief (decision 25). If decision 2 is no, the distributor needs a round of
+  is laid out once (decision 36). That the round is Studio's is proposed. Bringing the window's
+  loop to it is tech debt, not a prerequisite of Milestones 1 to 3 (decision 25). If decision 2
+  is no, the distributor needs a round of
   its own for line widths.
 
 ## 10a. Parts and the move (decisions 32 and 33)
 
 **What each part may use.** The gate holds a closed list of what the Windows host may use
-(`xtask/src/parts.rs` 196-207), and its tests may add only the stand-in (236-250). The door may
-use neither engine (`parts.rs` 103-106). Studio may use only Numbers and Document. Placement asks
-its question through the seam and never names an engine. The host cannot build an obstacle under
-that list today, so Placement and the door must supply an owned description of one
-(decision 32).
+(`xtask/src/parts.rs` 196-207), and its tests may add only the stand-in (236-250). Two rulings
+of 2026-12-19 change it. The owner: "A": the window may use the breaker directly, and the
+guide and the gate's list change together in one commit. The owner: "A, but revisit later, tech
+debt it": the breaker is a new part on Numbers alone, and the measurer stays in the window. Tech
+debt: "The measurer is still in the window" (`docs/TECH_DEBT.md`). The door may use neither
+engine (`parts.rs` 103-106). Studio may use only Numbers and Document. Placement asks its
+question through the seam and never names an engine. The host cannot build an obstacle under
+that list today, so the door must supply an owned description of one (decision 32).
 
 **The move is not three renames.** The review found, and a checker confirmed:
 
@@ -1397,16 +1428,19 @@ no shown fault with a turned picture.
 ## 14. What follows
 
 1. The second opinion (W4) is taken, and its findings were checked on 2026-12-19. A blind read
-   and the word keeper (section 8) are still owed before the owner rules.
+   and the word keeper (section 8) are still owed before the owner rules. What the guide and the
+   roster owe is listed in `docs/briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md`,
+   including that the guide's S2 has the engine choose a line's frame, where the distributor is
+   ruled to land the lines. The steps named here are those of
+   `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`, revision 2.
 2. The owner rules. In the order of the consolidated plan's steps:
-   - before anything is laid out once on the strength of the mark: decision 36, already ruled,
-     is built first; Milestones 1 to 3 then need no round;
+   - Milestones 1 to 3 lay everything out once and need no round (decision 36);
    - before C3: decision 34 is written into the landing, and decision 35 before C7;
-   - before page references, contents lists or footnotes, and before S1: the round, decisions 15
-     and 25;
-   - before C1, the full check: decision 10;
+   - before page references, contents lists or footnotes: the round, decisions 15 and 25, and
+     its tech debt paid;
+   - before C1, the full check: decision 10, ruled;
    - before C2a, the move: decisions 1 and 33;
-   - before J2, the reporting: decisions 8 and 31;
+   - before J2, the reporting: decisions 8 and 31, 31 ruled;
    - before C3, the new question: decisions 3, 13, 14, 15 and 26, and the seam sheet's row C;
    - before C5, the wrapping rule: decisions 4, 5, 16 to 19, 27, 28 and 29;
    - before C6, the leading alone: decisions 2, 9, 22 and 30;

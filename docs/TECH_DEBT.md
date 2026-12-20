@@ -390,3 +390,136 @@ only rise-like figure is eight tenths of the size for every font. And no live co
 picture to a frame: every frame is built with an empty list of obstacles, the window may not
 use shape work, the door offers no way to describe a picture, and a picture has no saved
 setting that says text avoids it.
+
+## The full check runs on every layout
+
+The owner ruled on December 19, 2026 that the full check of a landed result runs in every
+build and on every path, including the one that hands back a whole kept answer at once. His
+words: "A for now, possible run at snapshots and saves later."
+
+The check proves a layout is sound in structure. It does not prove the breaks are the best.
+Its cost while typing has not been measured. Measure it once the new breaker is in the window.
+If it is too slow to run on every layout, run it at snapshots and at saves, as he suggested,
+and keep a shorter check between them. Until then it runs always.
+
+## The pieces of a paragraph are settled on paper
+
+The owner ruled on December 19, 2026 that a paragraph reaches the breaker as a row of four
+kinds of piece: a box, glue, a break point and a tab; that a line may end only at a break
+point the measurer supplied, so glue alone never grants a break; and that the give letters
+have is carried on the boxes. His words: "A, but we will revisit later, tech debt it."
+
+The four kinds are fixed into the first rules number, since they are what the search reads.
+Revisit them before that number is sealed, once the measurer has made pieces from real text.
+Look at whether four kinds are enough for tabs, inline pictures, hanging punctuation and
+letter spacing; whether the TeX scheme's paragraphs can all be expressed in them; and whether
+anything had to be bent to fit. Nothing is built yet.
+
+## The measurer is still in the window
+
+The owner ruled on December 19, 2026 that the breaker is a new part which may use Numbers
+alone, and that the measurer stays in the window for now. His words: "A, but revisit later,
+tech debt it."
+
+The breaker gives the same answer for the same pieces on every machine. The measurer does not
+yet carry that promise. It reads font files and uses outside shaping code, and it sits in the
+one part still outside the gate's stricter rules, so the pieces it makes can change when a
+library changes. Revisit when the breaker is working in the window. Decide then whether the
+measurer moves into the core, which is a ruling on outside code under H14, and whether the
+breaker's row in the parts table needs anything beyond Numbers. Nothing is built yet.
+
+## The comparison of the old breaker with the new rests on a list made on paper
+
+The owner ruled on December 19, 2026 that the old and new breakers are compared on the same
+paragraphs; that every difference is assigned to one cause on a list fixed beforehand; that a
+difference which fits none is a fault; and that the dated results are kept. His words: "yes,
+the list fixed beforehand, but tech debt it."
+
+The list has fourteen causes, each from a ruling or from what the readers found in the
+window's code. It was written before either breaker had been run against the other, so it may
+be wrong in both directions: a real cause may be missing, and a listed one may never occur.
+Revisit it after the first run. Strike causes that never appear, add any that the owner then
+rules, and say for each how many paragraphs it moved. When the old breaker is removed, the
+list and its results stay as the record of what changed. Nothing is built yet.
+
+## A failed search starts again where it might have kept its work
+
+The owner ruled on December 19, 2026 that when the whole-paragraph search runs out of budget
+or finds no legal answer, the paragraph is set afresh by first fit, with six states deciding
+what is relaxed and what the author is shown: found; found on the second try; out of budget;
+no legal answer; a word broken by last resort; a single letter running past the edge. His
+words: "yes, first fit with the six states, but tech debt it."
+
+Starting again throws away whatever the search had worked out. The other choice was to keep
+that work and finish the rest by first fit, which gives better lines at the top but is hard
+to state exactly, so two builds might differ. Revisit once the breaker is built and timed.
+Count how often a real paragraph falls back, and decide then whether keeping the search's work
+is worth stating. The budget's number, and how much of it is held back so the fallback can
+always run, are both provisional until then.
+
+## The search contract is ruled before the search has run
+
+The owner ruled on December 19, 2026 that ways of reaching a break are kept apart by every
+difference that can change what follows: the place in the text; which line it is, until all
+remaining lines are one width; how tight the previous line was; how many lines in a row have
+ended in a hyphen; anything the break carries onto the next line; and any request for a line
+more or fewer. Two ways may be merged only when everything open to one is open to the other at
+the same cost. The Exact scheme never stops early without proof. A line squeezed past its full
+allowance cannot be set. His words: "yes, rule the search contract, but tech debt it."
+
+The contract makes the search correct at the price of work. With a hyphen limit of nine and
+four classes, up to forty ways may be kept at one break. Nothing has been timed. Revisit when
+the breaker is built: measure the work on ordinary paragraphs and on hard ones, and see
+whether a proved early stop, or a tighter rule for merging, can be added without changing any
+answer. The try-everything checker and the second build are what would show a change of
+answer.
+
+## The search's limits are guesses
+
+The owner ruled on December 19, 2026 that the search has three separate limits: on the pieces
+in one paragraph, on the ways of reaching a break kept at once, and on the work done. Work is
+one unit for each line judged, counting those rejected, each extra try, and each comparison
+between two ways. The search stops at a fixed point in a fixed order, so the same paragraph
+falls back at the same moment on every machine. His words: "yes, rule the three limits, but
+tech debt it."
+
+The starting numbers are provisional: work 2,000,000; pieces 100,000; ways kept 50,000; and
+enough held back for one first-fit pass. None has been measured. They rest on arithmetic, and
+the plan's earlier worst case was four times too low. A limit decides which paragraphs fall
+back, so it changes lines and belongs to the rules number. Measure all three on real and on
+deliberately hard paragraphs once the breaker is built, and settle the numbers before the
+first rules number is sealed.
+
+## Letters give nothing, and the firm limits are untried
+
+The owner ruled on December 19, 2026 that a breaking style has two kinds of limit. Firm ones
+are never crossed in any state: how far spaces and letters may shrink, how far letters may be
+stretched, and the line's edge. Soft ones are crossed only in the ruled states, when no legal
+answer exists or the author asks "must": a space's stretch, and the loosest line the style
+allows. When one source of give reaches a firm limit, what is left is shared among the
+sources that still have room, and the line is scored by what can be drawn. He also ruled that
+in the first build letters give nothing, so only spaces stretch and shrink. His words: "yes,
+rule both, but tech debt it."
+
+The pieces keep a place for letter give, set to nought. The proposed limit on stretching
+letters, two in a hundred, comes from one study of readers and has not been tried on a page
+here. Without letter give, justified text in narrow columns shows wider gaps and more
+paragraphs reach the state of no legal answer. Try letter give on real pages, in narrow
+columns especially, before the first rules number is sealed, since switching it on changes
+lines. Decide then its limit and whether tightening letters is firm at the same figure.
+
+## The names an author is told are fixed before any state has been seen
+
+The owner ruled on December 19, 2026 that the engine's answer carries the method used and, if
+it fell back, the reason, each under a name fixed before any code uses it; that an overrun
+line is placed and reported, not refused; and that `line_place` is the ruled name for rounding
+a position along a line, to the nearest, taken once from the running total, with sharing by
+weights rounding under it. His words: "yes, rule both, but tech debt it."
+
+The names are for states that have only been described: the search found its answer; found
+on the second try; first fit by choice; out of budget; no legal answer; a word broken by last
+resort; an overrun; forced. Their spellings are the lead's to settle with the word keeper. A
+published name is hard to change once it is in a saved proof. Revisit after the comparison of
+the old breaker with the new: check that every state met has a name, that no name went
+unused, and that an author understands each one. Settle them before the first rules number
+is sealed. Today Placement refuses an overrun and the answer has no field for a method.

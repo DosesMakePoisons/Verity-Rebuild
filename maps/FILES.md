@@ -683,11 +683,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 392 |
+| docs/TECH_DEBT.md | 525 |
 | docs/WORDS.md | 747 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |
-| docs/briefs/DISTRIBUTOR_BRIEF.md | 1466 |
+| docs/briefs/DISTRIBUTOR_BRIEF.md | 1500 |
 | docs/briefs/DOCUMENT_BRIEF.md | 3071 |
 | docs/briefs/DOCUMENT_GUIDE_GAPS.md | 118 |
 | docs/briefs/DOCUMENT_LOOKBACKS.md | 186 |
@@ -695,6 +695,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/DOOR_BRIEF.md | 1999 |
 | docs/briefs/DOOR_GUIDE_GAPS.md | 257 |
 | docs/briefs/DOOR_LOOKBACKS.md | 166 |
+| docs/briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md | 977 |
 | docs/briefs/NUMBERS_BRIEF.md | 1152 |
 | docs/briefs/NUMBERS_GUIDE_CHANGES.md | 162 |
 | docs/briefs/NUMBERS_LOOKBACKS.md | 149 |
@@ -714,10 +715,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/briefs/SHAPE_WORK_GUIDE_GAPS.md | 291 |
 | docs/briefs/SHAPE_WORK_LOOKBACKS.md | 178 |
 | docs/briefs/SHAPE_WORK_RULING_SHEET.md | 218 |
-| docs/briefs/TEXT_ENGINE_BRIEF.md | 1924 |
+| docs/briefs/TEXT_ENGINE_BRIEF.md | 1995 |
 | docs/briefs/TEXT_SEAM_BRIEF.md | 908 |
 | docs/briefs/TEXT_SEAM_LOOKBACKS.md | 327 |
 | docs/briefs/TEXT_SEAM_RULING_SHEET.md | 196 |
+| docs/briefs/WORDS_FOR_THE_TEXT_ENGINE_AND_DISTRIBUTOR_2026-12-19.md | 249 |
 | docs/handoffs/AI_FAULT_AUDIT_HANDOFF.md | 116 |
 | docs/handoffs/BRIEFS_SECOND_OPINIONS.md | 63 |
 | docs/handoffs/BUILD_RESTART_2026-12-11.md | 42 |
@@ -796,7 +798,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/lessons/LESSON_TEXT_4.md | 584 |
 | docs/lessons/LESSON_TEXT_5.md | 516 |
 | docs/lessons/LESSON_TEXT_6.md | 870 |
-| docs/plans/CONSOLIDATED_PLAN_2026-12-19.md | 624 |
+| docs/plans/CONSOLIDATED_PLAN_2026-12-19.md | 545 |
 | docs/plans/D11_NATIVE_DOCKET_2026-12-18.md | 37 |
 | docs/plans/D12_NATIVE_LAYOUT_AND_SERIES_2026-12-18.md | 40 |
 | docs/plans/D13_CONTRACTION_AND_MEASUREMENT_2026-12-18.md | 339 |
