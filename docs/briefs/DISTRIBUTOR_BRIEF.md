@@ -1,6 +1,6 @@
 # The distributor: the brief
 
-**Draft 3, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
+**Draft 4, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
 three things marked "the owner, 2026-12-19".** It has had no second opinion (W4) and no blind
 read. Nothing is built from it before he rules.
 
@@ -10,7 +10,10 @@ including grading text frames by width per line and the prospective text that ma
 how it may be distributed." Draft 2 takes in the nineteen changes that the planning session
 asked for; section 13 lists them. The owner's word for it: "yes, bring the plan over and revise
 the brief". Draft 3 takes in what four readers found in the sources the owner then supplied in
-one file (`Typesetting sources.txt`); section 13 lists that too.
+one file (`Typesetting sources.txt`); section 13 lists that too. Draft 4 fixes what two reviews
+found, with `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`. His word for it: "lets do a blind
+review and a knowing reviewer to both look to consolidate the plan and then compare and
+consolidate that".
 
 Rules are cited by their guide names. "The plan" is
 `docs/plans/DISTRIBUTOR_PLAN_2026-12-19.md`, which has the file and line for each statement
@@ -75,7 +78,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 8 | An overrun line | Placed, and reported as a finding | The whole placement refused, as today | A line that one letter, or one joined pair, is too wide for; later, an object set in a line |
 | 9 | Lines that would overprint | Refused where the line is placed, with a fixed name | A floor of one unit, as today | Two settings that are each allowed alone |
 | 10 | The check of a landed result | The full check always runs, in every build | The narrower check on the reused path, as today | The build a user runs |
-| 11 | When the text does not fit its frames | Hold by default; grow as a setting; and spill, meaning lines run on below the last frame, as a second setting | Hold and grow only, as today | A third stored word beside `manual` and `automatic`; older builds would refuse a file that uses it |
+| 11 | When the text does not fit its frames | Hold by default; grow as a setting; and spill, meaning lines run on below the last frame, as a second setting | Hold and grow only, as today | A fourth stored word beside `inherit`, `manual` and `automatic`; older builds would refuse a file that uses it |
 | 12 | Is the grade or the landed result saved? | No. Both are worked out again on opening | Save the lines as records | What a file holds |
 | 13 | What follows the list of widths? | The question says one of two things: the last width repeats, or there is no more room. A whole-paragraph plan that meets "no more room" plans as if the last width repeated, and hands back only the lines that fit | The list simply ends, and each engine decides | Whether lines already set change when a frame is added |
 | 14 | May a paragraph be planned across a frame break? | Yes | No: each frame's part of a paragraph is planned alone | Resizing a later frame can change the same paragraph's breaks in the frame before it; kept lines can be reused only from a paragraph's start |
@@ -84,7 +87,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 17 | The least width of a line | One leading | A share of the full line: the written rules for setting Japanese leave the space empty at a quarter of the line or less | Which openings count; known without text, which the grade needs |
 | 18 | How far down a line moves when its band is blocked | One leading, as today | One unit | Whether lines stay on the steps the frame's first line set |
 | 19 | How an obstacle is grown | By a square of its clearance on all four sides, with half its stroke added, as the code does. The clearance is stored on the object | By its true outline | A new saved field on the object |
-| 20 | Does the file record which rules made a layout? | Yes: the engine's name and rules number, as a new saved field | No. Strike it | Whether a page can be known to have shifted between versions |
+| 20 | Does the file record which rules made a layout? | Struck: see text engine 18 and 32. Their one rules number covers the distributor's rules too, and the distributor hands back the values the proof of a result is made from. A docket whose round ends "not settled" gets no proof | — | — |
 | 22 | How does something taller than a line stand on a fixed leading? | It takes a whole number of lines, and stands within that space. Headings, space between paragraphs, and anything set large are sized this way, so the text after them is back on its steps | It takes the room it needs, and what follows is off the steps | Headings and large letters; columns that line up |
 | 23 | May one line be left alone above or below an obstacle? | No. A single line stranded beside a picture is moved | Yes | How text looks around a picture |
 | 24 | What if a mark above or below a line is too big for the gap? | It is drawn and reported as a finding. The line does not move | The line moves to make room | Raised figures, notes between lines, accents on capitals |
@@ -278,7 +281,8 @@ distributor owns them. Where a rule forbids a break, the distributor removes tho
 the list and asks again. The number of tries is bounded.
 
 **When the text does not fit** (decision 11). The setting is stored on the docket today with
-the words `manual` and `automatic`.
+three words: `manual`, `automatic`, and `inherit`, which takes the publication's default
+(`crates/document/src/pagination.rs` 84-96).
 
 - **Hold:** the distributor reports the first text that did not fit, as today, and adds an
   estimate of about how many lines are over.
@@ -286,7 +290,7 @@ the words `manual` and `automatic`.
   none. The estimate says about how many pages are needed, so they can be added in one turn
   and corrected by one, where today ten new pages are ten turns.
 - **Spill:** lines run on below the last frame's bottom. It writes nothing to the document. It
-  needs a third stored word, and an older build would refuse a file that holds it.
+  needs a fourth stored word, and an older build would refuse a file that holds it.
 
 Draft 1 described spill as running the text into another frame or a new page. That is grow.
 
@@ -312,7 +316,7 @@ and a text that does not fit are handled; the check of a landed result.
 **It does not hold:**
 
 - **The engine's inside.** How breaks are chosen, hyphenation, kerning, shaping, the scripts it
-  can set. That is the text engine's brief, which does not exist yet.
+  can set. That is the text engine's brief, `docs/briefs/TEXT_ENGINE_BRIEF.md`.
 - **What the answer carries for drawing.** Whether the answer holds glyphs and a caret place for
   every character (the seam sheet, decision 7). It is the next decision to put to the owner. It
   does not change how lines are landed.
@@ -396,6 +400,15 @@ All nineteen are from the plan, section 7.
 - **Supported, not changed.** Decision 14: TeX's own page builder chooses the best break within
   one page and never looks back, and fixes a paragraph's lines before it runs (lines 43651 and
   43903). Planning a paragraph across a frame break is more than TeX attempts.
+
+**Draft 4,** from two reviews and `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`:
+
+- **Corrected.** Section 9 points to the text engine brief, which now exists. The overflow
+  setting has three words today, with `inherit`, so spill would be a fourth (decision 11 and
+  section 7).
+- **Struck.** Decision 20. The text engine's one authored rules number (its decisions 18 and
+  32) covers the distributor's rules, and the distributor supplies the values the proof is made
+  from.
 
 ## 14. What follows
 

@@ -1,6 +1,6 @@
 # The text engine: the brief
 
-**Draft 5, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
+**Draft 6, 2026-12-19, written by the lead on the owner's word. Proposed; not ruled, except the
 two things marked "the owner, 2026-12-19".** It has had no second opinion (W4) and no blind
 read. Nothing is built from it before he rules.
 
@@ -13,15 +13,18 @@ takes in the twenty-six changes asked for by the plan,
 `docs/plans/TEXT_ENGINE_PLAN_2026-12-19.md`, which has the file and line for what the code does
 today. His word for it: "yes, fold the plan's corrections into the text engine brief".
 Draft 5 corrects the brief against the two originals the owner then supplied: the paper TeX's
-breaker came from, and the thesis on widening letters. Section 15 says what changed in each
-draft.
+breaker came from, and the thesis on widening letters. Draft 6 fixes the contradictions that two
+reviews found, with `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`. His word for it: "lets do a
+blind review and a knowing reviewer to both look to consolidate the plan and then compare and
+consolidate that". Section 15 says what changed in each draft.
 
-It is the companion to `DISTRIBUTOR_BRIEF.md` (draft 2). That brief says who lands a line and
+It is the companion to `DISTRIBUTOR_BRIEF.md` (draft 4). That brief says who lands a line and
 how a line's width is found. This one says how a paragraph is broken into lines of those
 widths, where the code for that lives, and what a saved file holds about it.
 
-Rules are cited by their guide names. "The plan" is
-`docs/plans/DISTRIBUTOR_PLAN_2026-12-19.md`. "The seam sheet" is `TEXT_SEAM_RULING_SHEET.md`.
+Rules are cited by their guide names. "The plan" is `docs/plans/TEXT_ENGINE_PLAN_2026-12-19.md`.
+"The distributor plan" is `docs/plans/DISTRIBUTOR_PLAN_2026-12-19.md`. "The seam sheet" is
+`TEXT_SEAM_RULING_SHEET.md`.
 Where this brief says what the code does today, the source is named beside it. Nothing was run
 for this brief.
 
@@ -41,7 +44,7 @@ lines" (section 2). It was to be Typst. No crate for it exists, and its two open
   (`desktop/src/font/composition.rs`).
 - **The core has only the stand-in,** which is simple on purpose.
 - **Nothing saved says which rules set a page.** An engine's name and rules number live only in
-  memory (the plan, section 7, item 17).
+  memory (the distributor plan, section 7, item 17).
 
 So Verity has no text engine of its own in the gated code, and no rule for what happens to a
 document's lines when the rules for breaking them change.
@@ -74,9 +77,9 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 36 | What does the limit on searching count? | Work done, by a published number. Never break points and never time | Break points, as today | Which paragraphs fall back. Today's limit of 300 counts every space, so a paragraph of about 300 words meets it |
 | 7 | What may give, beside spaces? | Hyphens, and a little give in the letters, counted as a pool of its own with its own limit: two parts in a hundred either way unless the author raises it. How that give is drawn, by widening the letters or by spacing them, is a choice that moves no break | Spaces only | Narrow and odd-shaped lines. The thesis found it helps little in the narrowest columns |
 | 8 | May the breaker leave a place empty? | Yes, at a cost, when setting it would be worse than the gap | No: every place offered is filled | Slivers beside a picture or in an odd-shaped frame |
-| 9 | When the search gives up | It sets the lines first fit and says so, with a fixed name for why. The limit on break points is a named, published limit | It gives up silently, as today | Whether an author can tell that a paragraph was not set as asked |
+| 9 | When the search gives up | It keeps one candidate alive (decision 30), sets the lines from it and says so, with a fixed name for why. The limit on searching is a named, published limit; what it counts is decision 36 | It gives up silently, as today | Whether an author can tell that a paragraph was not set as asked |
 | 10 | Which scripts first? | Latin, left to right, as the trial has it. Anything else is refused with a fixed name | Wait until more are built | What can be set on day one |
-| 25 | In what order is a line's give spent? | By a numbered list in the breaking style, each step with its own limit: what is squeezed first, then what is stretched | One sum of all the give, with no order | Whether a rule for fitting a line can be read and checked |
+| 25 | In what order is a line's give spent? | By a numbered list in the breaking style that says which kinds of give may be used, and each one's limit: what may be squeezed, then what may be stretched. Within what is allowed, the room is shared in proportion, as decision 35 says | One sum of all the give, with no order | Whether a rule for fitting a line can be read and checked |
 | 26 | When are characters that hang past the edge counted? | A setting of three: not at all; after the breaks are chosen, which moves no break; or while they are chosen, which can. To start: while they are chosen | One fixed way | Whether hanging can change where a line breaks. The middle setting exists so an old document keeps its breaks |
 | 41 | Is a line possible? | Judged on the strain itself, compared exactly: from minus one up to the paragraph's tolerance | Judged through the badness, as TeX's code does | Which lines are allowed at all |
 | 42 | Does the charge for breaking at a place go inside the square or outside it? | Outside, as TeX's code has it | Inside, as the paper has it | How dear a hyphen is on a loose line |
@@ -123,8 +126,8 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 46 | Is every rule for setting a text box a setting, with none fixed in the code? | Yes. The code holds the method; every number and every choice in section 5 is a field with a published range | Some rules stay in the code | Whether a new house style needs a programmer |
 | 47 | What is a preset? | A named set of those fields. The program ships some; an author can make, change, copy and share his own | Only the shipped ones | The settings page |
 | 48 | When a preset is used, what does the document hold? | A copy of its numbers, and the name it came from. A later change to the preset does not reach into old documents unless the author says so | A pointer to the preset | Whether a document opens the same on another machine or after a preset is changed |
-| 49 | Where is a preset chosen? | In layers: the project, a named style, a docket or frame, and a paragraph. Each field is either set there or taken from the layer above | On the paragraph only | How much an author must set by hand |
-| 50 | Do the distributor's choices sit in the same preset? | Yes: which opening beside a picture, the least width, how far a blocked line moves, hold, grow or spill, and filling a column | Two presets, one for breaking and one for fitting | Whether "the rules for this text box" is one thing to the author |
+| 49 | Where is a preset chosen? | To start, in two layers: the project, and a paragraph. Each field is either set there or taken from the project. A named style, a docket or a frame waits on a Document decision of its own, since Document allows only the base style today | On the paragraph only | How much an author must set by hand |
+| 50 | Do the distributor's choices sit in the same preset? | Yes: which opening beside a picture, the least width, and how far a blocked line moves. Hold and grow stay on the docket, as the published words they are. Spill and filling a column wait, since both pull against "by the leading alone" | Two presets, one for breaking and one for fitting | Whether "the rules for this text box" is one thing to the author |
 
 **What it must serve**
 
@@ -252,6 +255,11 @@ This brief recommends starting from those steps. Three things in them must be ch
 One of TeX's habits is not recommended: it keeps its sums as differences between neighbours,
 which its author did for a 32-bit machine.
 
+**The choice of formula is the owner's.** One choice is TeX's whole-number steps, above. The
+other is the paper's definition: one hundred times the exact cube of the strain, an exact ratio,
+rounded once. The plan, section 2, gives that form exactly and recommends it. It is the better
+choice only if every step can be shown to stay inside the limits of Numbers.
+
 **Hyphens only on a second try** (decision 45). Draft 4 called this a saving of time. The paper
 says otherwise: the first try's tolerance is a limit of quality, and hyphenating made no
 difference to the time worth counting. On one book of 5,526 paragraphs only one in twenty
@@ -371,15 +379,18 @@ fields, no programmer is needed to add it.
 | How breaks are found | First fit or whole paragraph. The tolerance for a first try, and for a try with hyphens. A line more or fewer |
 | Spaces | Least, usual and greatest width. Whether the greatest is a true stop |
 | Letters | How much they may give each way. Whether that is drawn by widening or by spacing |
-| Hyphens | Allowed or not. Fewest letters before and after. Most in a row. Their cost. The language |
+| Hyphens | Allowed or not. Fewest letters before and after. Most in a row. Their cost. The language, shown from the base style and the project (decision 17) |
 | Hanging | Off, after breaking, or while breaking. The amount for each character and side |
 | The last line | Set short, set full, or no lone last word |
 | Ragged text | How much a line may give. How even the right edge should be |
 | Evenness | The charge for each line. The charge for a tight line beside a loose one |
 | Beside a picture | Which opening takes the text. The least width. No line left alone |
 | When a line is blocked | Move down by one leading, or by one unit |
-| When text does not fit | Hold, grow or spill. Whether a column is filled to its bottom, and from what |
+| When text does not fit | Not in the preset: hold and grow stay on the docket. Spill and filling a column wait (decision 50) |
 | Limits | How much work a search may do before it falls back |
+
+The first group gives the starting way of searching. A paragraph may choose another, as
+decision 6 says; the preset does not take that choice away.
 
 **Presets to ship first.** The numbers are starting values only. The plan's question 13 stands:
 none should be released under a rules number before the owner has looked at pages set with
@@ -389,7 +400,7 @@ them.
 |---|---|---|---|---|
 | First fit | First fit | As the language allows | None | Fast, and typing never moves an earlier line |
 | Book | Whole paragraph, two tries | Sparing, no more than two in a row | A little give; hanging on | Long reading text |
-| Newspaper column | First fit, or whole paragraph with a loose tolerance | Freely | A little give | Narrow justified columns; columns filled to the bottom |
+| Newspaper column | First fit, or whole paragraph with a loose tolerance | Freely | A little give | Narrow justified columns; filling them to the bottom waits (decision 50) |
 | Magazine | Whole paragraph | Sparing | Give and hanging on; openings chosen for each picture | Text round pictures and in shapes |
 | Headline | Whole paragraph, ragged or centred, lines evened | None | None | Headings and short display text; a size found to fit |
 | Caption | First fit, ragged | Sparing | None | Short text beside a picture |
@@ -398,9 +409,11 @@ A newspaper's or a publisher's own house style is not shipped, since this brief 
 any of them. It is what an author's own preset is for: copy the nearest shipped one, change the
 numbers, name it, and share the file.
 
-**Layers** (decision 49). A project has a preset. A named style may set some fields. So may a
-docket or a frame, and so may one paragraph. A field that is not set takes the value from the
-layer above. An author who never opens the page gets the project's preset everywhere.
+**Layers** (decision 49). A project has a preset, and one paragraph may set some fields. A
+field that is not set takes the value from the project. An author who never opens the page gets
+the project's preset everywhere. Layers for a named style, a docket or a frame wait: Document
+refuses every style but the base one (`crates/document/src/validation.rs` 100-101), so they
+need a Document decision of their own.
 
 **What the document holds** (decision 48). The numbers themselves, with the name of the preset
 they came from. So a document sets the same on a machine that has never seen that preset, and
@@ -489,8 +502,9 @@ the fewest letters allowed before and after a hyphen; how letters are matched wi
 case; and what counts as a letter and as the edge of a word.
 
 **The build order.** The guide's step 11 is the text engine, and nothing of it is built. The
-plan's steps 1 to 6 can go ahead with today's engines. The breaker is needed at the plan's
-step 7, where the host's engine is given a true answer.
+distributor plan's steps 1 to 6 can go ahead with today's engines. The breaker is needed at
+that plan's step 7, where the host's engine is given a true answer; the consolidated plan
+replaces that step with the switch in the host.
 
 ## 8. Saving and opening (decisions 16 to 22)
 
@@ -503,7 +517,8 @@ does not know; everywhere else a new thing makes an older build refuse the whole
 **What a file holds.**
 
 - **The text, and the author's settings:** for each paragraph, its way of searching, its
-  alignment, its breaking style, its language, and any hyphen the author put in by hand.
+  alignment, its breaking style, and any hyphen the author put in by hand. The language is on
+  the base style and the project, as today (decision 17).
 - **Which rules set it:** one rules number, in the project, as the author's setting. For each
   font used, a fingerprint of the font file, by Verity's own SHA-256. A run of text stores a
   font as a number today, not a name.
@@ -617,16 +632,17 @@ breaking style; the searches; where the code lives; what is saved; what happens 
 
 ## 12. Where this brief meets its neighbours
 
-- **The distributor brief** (draft 2, unruled). Its decision 3 is the question this engine
-  answers. Its decision 12 is decision 16 here, and its decision 20 is decision 18 here; the
-  two briefs must be ruled alike.
+- **The distributor brief** (draft 4, unruled). Its decision 3 is the question this engine
+  answers. Its decision 12 is decision 16 here; the two must be ruled alike. Its decision 20 is
+  struck in its draft 4: the one rules number of decisions 18 and 32 here covers its rules too.
 - **The text seam brief** (unruled). Its decisions 18, 20 and 21 fall away with Typst. Its
   decision 7, on what the answer holds, is decision 11 here. Its decision 17(a), whether lines
   are saved, is decision 16 here.
 - **Record.** Decisions 18 and 19 add saved fields to a docket. Record's decision 16 and open
   ruling 6 are answered by decision 16 here.
-- **Document.** The breaking style and the language are values on a paragraph. Document's
-  limits, which are unruled, would gain the limits of a breaking style.
+- **Document.** The breaking style is a value on a paragraph; the language stays on the base
+  style and the project. Document's limits, which are unruled, would gain the limits of a
+  breaking style.
 - **The stand-in engine.** It stays, as a fake that makes boxes of one width.
 
 ## 13. What this brief has not checked
@@ -656,7 +672,21 @@ breaking style; the searches; where the code lives; what is saved; what happens 
 
 ## 15. Changes from drafts 1 and 2
 
-Five things, from sources read on 2026-12-19 by a research agent.
+**Draft 6,** from two reviews and `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`.
+
+- **Corrected.** "The plan" is the text engine plan; the distributor plan is named apart. The
+  distributor brief is draft 4. The language is on the base style and the project in sections 8
+  and 12, as in decision 17.
+- **Made to agree.** Decision 25 with decision 35: the order says which kinds of give may be
+  used and their limits, and the room is shared in proportion within them. Decision 9 with
+  decision 36: what the limit counts is 36's, and one candidate is kept alive, as decision 30
+  says. Section 5a with decision 6: a preset gives the starting way of searching, and a
+  paragraph may choose another.
+- **Narrowed.** Decision 49: two layers to start, the project and a paragraph. Decision 50 and
+  section 5a: hold and grow stay on the docket; spill and filling a column wait.
+- **Said plainly.** Section 4: the badness formula is the owner's choice.
+
+**Draft 2.** Five things, from sources read on 2026-12-19 by a research agent.
 
 - **A formula to start from** (section 4): TeX's whole-number way of judging a line.
 - **Widening the letters as a pool of its own** (decision 7, section 4). Draft 1 had only
