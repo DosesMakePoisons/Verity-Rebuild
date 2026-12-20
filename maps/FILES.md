@@ -743,6 +743,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/NUMBERS_DECIMAL_CASES.md | 174 |
 | docs/handoffs/NUMBERS_DECIMAL_CASES_REVIEW.md | 177 |
 | docs/handoffs/NUMBERS_DECIMAL_CASES_REVIEW_PART_D.md | 101 |
+| docs/handoffs/NUMBERS_LINE_BUILDER.md | 154 |
+| docs/handoffs/NUMBERS_LINE_CASE_WRITER.md | 154 |
+| docs/handoffs/NUMBERS_LINE_TWIN_BUILDER.md | 193 |
 | docs/handoffs/NUMBERS_REVIEW.md | 102 |
 | docs/handoffs/NUMBERS_TWIN_BUILDER.md | 118 |
 | docs/handoffs/PLACEMENT_GESTURES_2026-12-11.md | 38 |
