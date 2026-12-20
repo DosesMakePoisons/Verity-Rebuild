@@ -7,7 +7,7 @@
 //! C16). A failure that an input can cause is never mixed with one that no input can.
 //!
 //! Used by: `rounding`, `ratio`, `grid`, `length`, `child_steps`, `fraction`, `decimal`,
-//! `skew`, `bits`.
+//! `skew`, `bits`, `line`.
 
 use std::cmp::Ordering;
 
@@ -26,7 +26,8 @@ use crate::rounding::{Direction, ExactLoss};
 /// `Fraction::scale`, `Fraction::round`; `Decimal::multiply_to_places`,
 /// `Decimal::to_places`, `Decimal::divide`, `Decimal::times_measure`, `Decimal::rounded`,
 /// `decimal::recounted`; `bits::Worth`, `Measured::round`, `Measured::worth`,
-/// `Measured::with_power_on_top`, `Measured::with_power_on_bottom`.
+/// `Measured::with_power_on_top`, `Measured::with_power_on_bottom`, `line::badness`,
+/// `line::share_by_weights`.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Division {
     /// The number divided, which carries the sign.
@@ -74,7 +75,8 @@ impl Division {
     /// size. The loss keeps the same bottom, so its lowest terms cannot fail either.
     ///
     /// Used by: `Length::rounded`, `ChildSteps::rounded`, `Fraction::round`,
-    /// `Decimal::rounded`, `Decimal::to_angle`, `Decimal::to_skew`, `Measured::round`.
+    /// `Decimal::rounded`, `Decimal::to_angle`, `Decimal::to_skew`, `Measured::round`,
+    /// `line::badness`.
     pub(crate) fn round(self, direction: Direction) -> Result<(i128, ExactLoss), Refusal> {
         let fault = Refusal::WorkingFault;
         if self.bottom <= 0 {
@@ -116,7 +118,7 @@ impl Division {
 /// Used by: `Ratio::new`, `Ratio::plus`, `Ratio::cmp`, `Length::scale`,
 /// `Length::scale_to_child_steps`, `ChildSteps::scale`, `ChildSteps::scale_to_length`,
 /// `Decimal::multiply`, `Decimal::multiply_to_places`, `Decimal::divide`,
-/// `Decimal::times_measure`.
+/// `Decimal::times_measure`, `line::share_by_weights`.
 pub(crate) fn wide_product(first: i64, second: i64) -> i128 {
     i128::from(first).saturating_mul(i128::from(second))
 }
@@ -165,7 +167,7 @@ pub(crate) fn with_sign(size: i128, is_below_zero: bool) -> Result<i128, Refusal
 /// of zero. Every such limit of the part is checked by `holds`, so the check is written
 /// once.
 ///
-/// Used by: `ratio`, `grid`, `skew`, `decimal`, each for its own limit.
+/// Used by: `ratio`, `grid`, `skew`, `decimal`, `line`, each for its own limit.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Limit(pub(crate) i64);
 
@@ -173,7 +175,7 @@ impl Limit {
     /// Whether the count is no larger in size than the limit.
     ///
     /// Used by: `Ratio::from_lowest_terms`, `grid::count_in_range`, `Skew::new`,
-    /// `Decimal::from_wide`.
+    /// `Decimal::from_wide`, `line::badness`.
     pub(crate) fn holds(self, count: i64) -> bool {
         count.unsigned_abs() <= self.0.unsigned_abs()
     }

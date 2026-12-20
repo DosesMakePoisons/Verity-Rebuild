@@ -1,0 +1,55 @@
+# The rows of brief 3.9's table of sharing, then the rows the task file adds (0, -1, 0 and a
+# total at each end of a length's range) and a few more worked from Lin 6 to Lin 8.
+# One row per case: the rule and statement, then ` | `, then the total, ` by `, and the weights;
+# then ` => `, then each place with what it lost in units (`3 lost -1/3, 7 lost 1/3`) or a
+# refusal's fixed name; then, for a row that is shared, ` | shares ` and the shares, each a place
+# less the one before. Read by `line_share_cases.rs`.
+# Every answer was worked in exact fractions apart from the part (docs/proofs/NUMBERS_LINE_CASE_NOTES.md).
+N3 Lin 7 halves | 9 by 6 3 3 => 5 lost 1/2, 7 lost 1/4, 9 lost 0/1 | shares 5 2 2
+N3 Lin 7 halves | -9 by 6 3 3 => -5 lost -1/2, -7 lost -1/4, -9 lost 0/1 | shares -5 -2 -2
+N3 Lin 7 running rounding | 10 by 1 1 1 => 3 lost -1/3, 7 lost 1/3, 10 lost 0/1 | shares 3 4 3
+N3 Lin 7 running rounding | -10 by 1 1 1 => -3 lost 1/3, -7 lost -1/3, -10 lost 0/1 | shares -3 -4 -3
+N3 Lin 7 one proportion | 10 by 5 5 5 => 3 lost -1/3, 7 lost 1/3, 10 lost 0/1 | shares 3 4 3
+N3 Lin 7 equal weights divide | 12 by 1 1 1 => 4 lost 0/1, 8 lost 0/1, 12 lost 0/1 | shares 4 4 4
+N3 Lin 7 spare unit | 1 by 1 1 1 => 0 lost -1/3, 1 lost 1/3, 1 lost 0/1 | shares 0 1 0
+N3 Lin 7 halves | 7 by 1 1 => 4 lost 1/2, 7 lost 0/1 | shares 4 3
+N3 Lin 7 halves | -7 by 1 1 => -4 lost -1/2, -7 lost 0/1 | shares -4 -3
+N3 Lin 7 weight of nought | 10 by 0 1 0 1 => 0 lost 0/1, 5 lost 0/1, 5 lost 0/1, 10 lost 0/1 | shares 0 5 0 5
+N3 Lin 7 weight of nought | 10 by 0 0 1 => 0 lost 0/1, 0 lost 0/1, 10 lost 0/1 | shares 0 0 10
+N3 Lin 7 total of nought | 0 by 2 5 => 0 lost 0/1, 0 lost 0/1 | shares 0 0
+N3 Lin 7 one weight | 10 by 7 => 10 lost 0/1 | shares 10
+N3 Lin 7 end of the range | 9007199254740991 by 1 9223372036854775806 => 0 lost -9007199254740991/9223372036854775807, 9007199254740991 lost 0/1 | shares 0 9007199254740991
+N3 Lin 6 the caller's order | 9 by 3 3 6 => 2 lost -1/4, 5 lost 1/2, 9 lost 0/1 | shares 2 3 4
+N3 Lin 7 end of the range | 9007199254740991 by 1 1 => 4503599627370496 lost 1/2, 9007199254740991 lost 0/1 | shares 4503599627370496 4503599627370495
+N3 Lin 7 end of the range | -9007199254740991 by 1 1 => -4503599627370496 lost -1/2, -9007199254740991 lost 0/1 | shares -4503599627370496 -4503599627370495
+N3 Lin 7 end of the range | 9007199254740990 by 1 1 => 4503599627370495 lost 0/1, 9007199254740990 lost 0/1 | shares 4503599627370495 4503599627370495
+N3 Lin 7 end of the range | 9007199254740991 by 4611686018427387904 4611686018427387903 => 4503599627370496 lost 4607182418800017408/9223372036854775807, 9007199254740991 lost 0/1 | shares 4503599627370496 4503599627370495
+N3 Lin 7 end of the range | 9007199254740991 by 9223372036854775807 => 9007199254740991 lost 0/1 | shares 9007199254740991
+N3 Lin 7 end of the range | 9007199254740991 by 1 9223372036854775805 1 => 0 lost -9007199254740991/9223372036854775807, 9007199254740991 lost 9007199254740991/9223372036854775807, 9007199254740991 lost 0/1 | shares 0 9007199254740991 0
+N3 Lin 7 end of the range | -9007199254740991 by 1 9223372036854775806 => 0 lost 9007199254740991/9223372036854775807, -9007199254740991 lost 0/1 | shares 0 -9007199254740991
+N3 Lin 7 end of the range | -9007199254740991 by 4611686018427387904 4611686018427387903 => -4503599627370496 lost -4607182418800017408/9223372036854775807, -9007199254740991 lost 0/1 | shares -4503599627370496 -4503599627370495
+N3 Lin 7 end of the range | 9007199254740991 by 9223372036854775807 0 => 9007199254740991 lost 0/1, 9007199254740991 lost 0/1 | shares 9007199254740991 0
+N3 Lin 7 sum at the largest | 1 by 4611686018427387904 4611686018427387903 => 1 lost 4611686018427387903/9223372036854775807, 1 lost 0/1 | shares 1 0
+N3 Lin 8 | 10 by 4611686018427387904 4611686018427387904 => weight_range
+N3 Lin 8 | 10 by 1 -1 2 => weight_range
+N3 Lin 8 | 10 by => no_weight
+N3 Lin 8 | 10 by 0 0 => no_weight
+N3 Lin 8 | 0 by 0 => no_weight
+N3 Lin 8 | 10 by 0 -1 0 => weight_range
+N3 Lin 8 | 5 by 9223372036854775807 1 => weight_range
+N3 Lin 8 | 5 by -1 => weight_range
+N3 Lin 8 | -10 by 0 0 0 => no_weight
+N3 Lin 8 | 5 by 0 0 -1 => weight_range
+N3 Lin 8 closing list, a weight below nought among noughts | 10 by -1 0 0 => weight_range
+N3 Lin 8 closing list, a weight below nought among noughts | 0 by -1 0 0 => weight_range
+N3 Lin 8 closing list, a weight below nought among noughts | 10 by 0 -1 => weight_range
+N3 Lin 8 closing list, a single weight below nought | 10 by -1 => weight_range
+N3 Lin 8 closing list, weights all nought | 10 by 0 0 0 => no_weight
+N3 Lin 8 closing list, a weight below nought and a sum of nought | 10 by -1 1 => weight_range
+N3 Lin 8 closing list, a weight below nought and a sum of nought | 10 by 1 -1 => weight_range
+N3 Lin 8 closing list, a weight below nought and a sum of nought | 0 by -1 1 => weight_range
+N3 Lin 8 closing list, a weight below nought and a sum of nought | 10 by -2 1 1 => weight_range
+N3 Lin 7 running rounding | 10 by 1 1 1 1 1 1 1 => 1 lost -3/7, 3 lost 1/7, 4 lost -2/7, 6 lost 2/7, 7 lost -1/7, 9 lost 3/7, 10 lost 0/1 | shares 1 2 1 2 1 2 1
+N3 Lin 7 equal weights divide | 7 by 1 1 1 1 1 1 1 => 1 lost 0/1, 2 lost 0/1, 3 lost 0/1, 4 lost 0/1, 5 lost 0/1, 6 lost 0/1, 7 lost 0/1 | shares 1 1 1 1 1 1 1
+N3 Lin 8 a weight below nought, last of six | 10 by 1 1 1 1 1 1 -1 => weight_range
+N3 Lin 8 a weight below nought, last of seven | 10 by 1 1 1 1 1 1 1 -1 => weight_range

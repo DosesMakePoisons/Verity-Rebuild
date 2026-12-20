@@ -1203,3 +1203,26 @@ sharing should refuse by name when memory runs out is open with him too.
 Revisit when the owner studies the Numbers code: he rewrites the comments, rules "ceiling",
 and answers the memory question. Until then no later step should copy these comments'
 wording as a model.
+
+## One fault in the badness operation is approved as uncatchable
+
+The owner ruled on December 20, 2026 that one surviving fault in `line::badness` is approved.
+His words: "yes, approve the survivor, but tech debt it." The fault changes "less than" to
+"less than or equal" in the test that decides whether the cap applies
+(`crates/numbers/src/line.rs`, "replace < with <= in badness"). Its exact record is in
+`.cargo/approved-survivors.txt`, beside the seven ruled on December 11.
+
+The two forms differ only when the cube of the strain is exactly 100, which needs a fraction
+whose cube is 100, and there is none. So no test can tell them apart. The lead's fault
+planting found the same fault uncaught, and the review by the other family checked the
+argument on its own. The approval rests on that piece of arithmetic and nothing else.
+
+The same Deep gate run first failed for another reason, since mended: fault planting caps
+lints at warnings (the lead's change of December 19), and the Numbers case that proves a
+dropped rounding does not build inherited that cap. The case now starts its build with no
+inherited compiler flags. Other cases that start a build of their own may have the same
+weakness and have not been looked for.
+
+Revisit if the badness formula, its cap or its factor of 100 ever changes: the argument must
+be made again for the new numbers, and the record will stop matching and fail the gate until
+it is. Look once, before the breaker's Deep gate, for other cases that start their own build.

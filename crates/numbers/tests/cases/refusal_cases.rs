@@ -13,13 +13,14 @@ use verity_numbers::double::{
     angle_from_bits, child_steps_from_bits, length_from_bits, skew_from_bits,
 };
 use verity_numbers::length::Length;
+use verity_numbers::line;
 use verity_numbers::measure::{
     CHILD_STEPS_PER_MILLIMETRE, NANODEGREES_PER_DEGREE, UNITS_PER_MILLIMETRE,
 };
 use verity_numbers::ratio::Ratio;
 use verity_numbers::refusal::Refusal::{
-    self, AngleRange, ChildStepRange, DecimalRange, DivideByZero, LengthRange, NotFinite,
-    RatioRange, SkewRange, UnroundedRange, ZeroBottom,
+    self, AngleRange, ChildStepRange, DecimalRange, DivideByZero, LengthRange, NoWeight, NotFinite,
+    RatioRange, SkewRange, StrainRange, UnroundedRange, WeightRange, ZeroBottom,
 };
 use verity_numbers::rounding::Cause::Typed;
 use verity_numbers::rounding::Direction::Nearest;
@@ -31,7 +32,7 @@ use super::support::{LIMIT, Named, REFUSALS, named, published_name, refused, rou
 use super::{expect, finish};
 
 /// Every (refusal, statement) pair of the brief's first table, column "Met in".
-const PAIRS: [(Refusal, &str); 33] = [
+const PAIRS: [(Refusal, &str); 36] = [
     (NotFinite, "Dbl 1"),
     (NotFinite, "Dbl 2"),
     (ZeroBottom, "Rat 2"),
@@ -65,7 +66,14 @@ const PAIRS: [(Refusal, &str); 33] = [
     (SkewRange, "Skw 1"),
     (SkewRange, "Dec 7"),
     (SkewRange, "Dbl 1"),
+    // The three refusals brief 3.9 adds, from its Lin 5 and Lin 8 (task file, section 2).
+    (StrainRange, "Lin 5"),
+    (NoWeight, "Lin 8"),
+    (WeightRange, "Lin 8"),
 ];
+
+/// 2^37, the largest size of a strain's top or bottom (3.9, Lin 1).
+const STRAIN_LIMIT: i64 = 137_438_953_472;
 
 /// One call that must be refused, made so that only the statement's own operation refuses.
 type Call = fn() -> Result<(), Refusal>;
@@ -76,7 +84,7 @@ fn near() -> Rounding {
 }
 
 /// For each pair, the call that causes it.
-const CAUSED: [(Refusal, &str, Call); 34] = [
+const CAUSED: [(Refusal, &str, Call); 40] = [
     (NotFinite, "Dbl 1", || {
         length_from_bits(0x7FF0_0000_0000_0000, Ratio::new(1, 1)?, near()).map(drop)
     }),
@@ -205,6 +213,24 @@ const CAUSED: [(Refusal, &str, Call); 34] = [
     }),
     (NotFinite, "Dbl 2", || {
         skew_from_bits(0xFFF0_0000_0000_0000, Ratio::new(0, 1)?, near()).map(drop)
+    }),
+    (StrainRange, "Lin 5", || {
+        line::badness(Ratio::new(STRAIN_LIMIT + 1, 1)?).map(drop)
+    }),
+    (StrainRange, "Lin 5", || {
+        line::badness(Ratio::new(1, STRAIN_LIMIT + 1)?).map(drop)
+    }),
+    (NoWeight, "Lin 8", || {
+        line::share_by_weights(Length::new(10)?, &[]).map(drop)
+    }),
+    (NoWeight, "Lin 8", || {
+        line::share_by_weights(Length::new(10)?, &[0, 0]).map(drop)
+    }),
+    (WeightRange, "Lin 8", || {
+        line::share_by_weights(Length::new(10)?, &[1, -1, 2]).map(drop)
+    }),
+    (WeightRange, "Lin 8", || {
+        line::share_by_weights(Length::new(10)?, &[i64::MAX, 1]).map(drop)
     }),
 ];
 

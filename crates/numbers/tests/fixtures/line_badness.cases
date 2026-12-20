@@ -1,0 +1,39 @@
+# The rows of brief 3.9's table of badness, then the rows the task file adds and a few more.
+# One row per case: the rule and statement, then ` | `, then the strain as `top/bottom`, then
+# ` => `, then the answer with what it lost in hundredths (`5.27 lost -11/32`) or a refusal's
+# fixed name. Read by `line_badness_cases.rs`, which also asks for the negative of each strain.
+# Every answer was worked in exact fractions apart from the part (docs/proofs/NUMBERS_LINE_CASE_NOTES.md).
+N3 Lin 2 | 0/1 => 0.00 lost 0/1
+N3 Lin 2 | 1/2 => 12.50 lost 0/1
+N3 Lin 2 | -1/2 => 12.50 lost 0/1
+N3 Lin 3 | 3/8 => 5.27 lost -11/32
+N3 Lin 3 | -3/8 => 5.27 lost -11/32
+N3 Lin 3 | 13/6 => 1017.13 lost 1/27
+N3 Lin 2 | 1/1 => 100.00 lost 0/1
+N3 Lin 2 | 9/2 => 9112.50 lost 0/1
+N3 Lin 2 | 3/1 => 2700.00 lost 0/1
+N3 Lin 3 | 4641/1000 => 9996.19 lost -46721/100000
+N3 Lin 3 | 4642/1000 => 10000.00 lost -3322161/12500
+N3 Lin 3 | 4442/957 => 10000.00 lost 304120000/876467493
+N3 Lin 3 | 5/1 => 10000.00 lost -250000/1
+N3 Lin 1 Lin 3 | 137438953472/1 => 10000.00 lost -25961484292674138142652481646099480000/1
+N3 Lin 1 Lin 3 | -137438953472/1 => 10000.00 lost -25961484292674138142652481646099480000/1
+N3 Lin 4 | 137438953471/137438953472 => 100.00 lost 35417748621264641064960625/162259276829213363391578010288128
+N3 Lin 4 | 137438953472/137438953471 => 100.00 lost -566683977940234257039370000/2596148429210745416471224738906111
+N3 Lin 4 | 1/137438953472 => 0.00 lost -625/162259276829213363391578010288128
+N3 Lin 5 | 137438953473/1 => strain_range
+N3 Lin 5 | 1/137438953473 => strain_range
+N3 Lin 5 | -137438953473/1 => strain_range
+N3 Lin 1 | 274877906944/2 => 10000.00 lost -25961484292674138142652481646099480000/1
+N3 Lin 1 | 137438953473/2 => strain_range
+N3 Lin 1 | 274877906946/2 => strain_range
+N3 Lin 1 | 137438953472/137438953472 => 100.00 lost 0/1
+N3 Lin 5 | 9223372036854775807/1 => strain_range
+N3 Lin 1 | 1/0 => zero_bottom
+N3 Lin 2 | -3/1 => 2700.00 lost 0/1
+N3 Lin 3 | -4642/1000 => 10000.00 lost -3322161/12500
+N3 Lin 3 | -5/1 => 10000.00 lost -250000/1
+N3 Lin 1 | 137438953471/1 => 10000.00 lost -25961484292107454164712247389060110000/1
+N3 Lin 4 | 1/137438953471 => 0.00 lost -10000/2596148429210745416471224738906111
+N3 Lin 5 | 1/9223372036854775807 => strain_range
+N3 Lin 5 | -1/9223372036854775807 => strain_range

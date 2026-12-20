@@ -22,6 +22,11 @@
 //!   scan.
 //! - **`build_cases.rs` and `build_failure_cases.rs`** are the builders' own checks, not the
 //!   case writer's.
+//! - **The line operations** (brief 3.9). `line_badness_cases.rs` and `line_share_cases.rs`
+//!   read their rows from `fixtures/line_badness.cases` and `fixtures/line_share.cases`.
+//!   `line_scan.rs` holds the two seeded scans, with their draws in `line_draws.rs` and the
+//!   reckoning they are held to in `line_reckoning.rs`; `line_control_cases.rs` shows that
+//!   reckoning can fail. Their method is in `docs/proofs/NUMBERS_LINE_CASE_NOTES.md`.
 //!
 //! The record of who wrote which cases, and what each had seen, is in
 //! `docs/plans/NUMBERS_DECIMAL_CASES_NOTES.md` for the exact decimal files.
@@ -76,6 +81,18 @@ mod interface_cases;
 mod interface_scan;
 #[path = "cases/length_cases.rs"]
 mod length_cases;
+#[path = "cases/line_badness_cases.rs"]
+mod line_badness_cases;
+#[path = "cases/line_control_cases.rs"]
+mod line_control_cases;
+#[path = "cases/line_draws.rs"]
+mod line_draws;
+#[path = "cases/line_reckoning.rs"]
+mod line_reckoning;
+#[path = "cases/line_scan.rs"]
+mod line_scan;
+#[path = "cases/line_share_cases.rs"]
+mod line_share_cases;
 #[path = "cases/no_double_cases.rs"]
 mod no_double_cases;
 #[path = "cases/numeric_boundary_cases.rs"]

@@ -178,3 +178,29 @@ crates/numbers/src/working.rs:97:45: replace > with >= in Division::round
              (floor, above_floor.checked_neg().ok_or(fault)?)
          };
          let lost = Division {
+
+===
+crates/numbers/src/line.rs:69:18: replace < with <= in badness
+
+*** mutation diff:
+--- crates/numbers/src/line.rs
++++ replace < with <= in badness
+@@ -61,17 +61,17 @@
+     // below 2^118. It is never 10,000 times the one against 1,000,000 times the other: the
+     // second can pass 2^127 (Lin 4).
+     let cubed_top_at_ceiling = bottom_cubed.checked_mul(CEILING_OVER_FACTOR).ok_or(fault)?;
+     // The exact badness in hundredths is 10,000 times the cubed top over the cubed bottom;
+     // the top is below 2^125 (Lin 4).
+     let in_hundredths = top_cubed
+         .checked_mul(BADNESS_FACTOR * HUNDREDTHS_IN_ONE)
+         .ok_or(fault)?;
+-    if top_cubed < cubed_top_at_ceiling {
++    if top_cubed <= /* ~ changed by cargo-mutants ~ */ cubed_top_at_ceiling {
+         let exact = Division {
+             top: in_hundredths,
+             bottom: bottom_cubed,
+         };
+         let (digits, lost) = exact.round(Direction::Nearest)?;
+         return make_badness(digits, lost);
+     }
+     // Only now is 1,000,000 times the cubed bottom formed. The test has passed, so the cubed

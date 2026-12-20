@@ -5,7 +5,9 @@
 //! A count of child steps is a different type (`child_steps`), reached only by a named move
 //! between the grids.
 //!
-//! Used by: `child_steps`, `unrounded`, `quarter_turn`, `decimal`, `double`.
+//! Used by: `child_steps`, `unrounded`, `quarter_turn`, `decimal`, `double`, `line`, and,
+//! outside Numbers, Document, Record, Shapes, Studio, Text Seam, the stand-in and the desktop
+//! host directly, and Placement and Window through Text Seam.
 
 use crate::child_steps::ChildSteps;
 use crate::grid;
@@ -19,7 +21,9 @@ use crate::working::{self, Division};
 ///
 /// Used by: `ChildSteps::scale_to_length`, `ChildSteps::to_length`, `UnroundedLength::new`,
 /// `UnroundedLength::plus`, `UnroundedLength::round`, `QuarterTurns::turn_lengths`,
-/// `Decimal::to_length`, `double::length_from_bits`.
+/// `Decimal::to_length`, `double::length_from_bits`, `line::share_by_weights`, and, outside
+/// Numbers, Document, Record, Shapes, Studio, Text Seam, the stand-in and the desktop host
+/// directly, and Placement and Window through Text Seam.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Length {
     count: i64,
@@ -29,7 +33,7 @@ impl Length {
     /// No length at all. It is the origin to give `UnroundedLength::round` for a point that
     /// has no origin to add (Chi 11).
     ///
-    /// Used by: Placement, Shapes, the stand-in and Text Seam.
+    /// Used by: Placement, Shapes, Studio, Text Seam, the stand-in and the desktop host.
     pub const ZERO: Length = Length { count: 0 };
 
     /// Makes a length from a count of units.
@@ -38,14 +42,17 @@ impl Length {
     ///
     /// `length_range` when the count is outside a length's limits.
     ///
-    /// Used by: `Length::plus`, `Length::minus`.
+    /// Used by: `Length::plus`, `Length::minus`, Placement, Record, Shapes, Studio, Text Seam,
+    /// Window and the desktop host.
     pub fn new(count: i64) -> Result<Length, Refusal> {
         Length::from_wide(i128::from(count))
     }
 
     /// The count of units, exactly as held.
     ///
-    /// Used by: `UnroundedLength::new`, `UnroundedLength::plus`, `UnroundedLength::round`.
+    /// Used by: `UnroundedLength::new`, `UnroundedLength::plus`, `UnroundedLength::round`,
+    /// `line::share_by_weights`, Document, Placement, Record, Shapes, Studio, Text Seam,
+    /// Window, the stand-in and the desktop host.
     pub fn count(self) -> i64 {
         self.count
     }
@@ -57,7 +64,7 @@ impl Length {
     /// `length_range` when the sum is outside a length's limits. `working_fault` for no
     /// input: the sum of two counts is at most 54 bits.
     ///
-    /// Used by: Placement, Shapes, Text Seam and Window.
+    /// Used by: Placement, Shapes, Studio, Text Seam and Window.
     pub fn plus(self, other: Length) -> Result<Length, Refusal> {
         let sum = self.count.checked_add(other.count);
         Length::new(sum.ok_or(Refusal::WorkingFault)?)
@@ -70,7 +77,7 @@ impl Length {
     /// `length_range` when the difference is outside a length's limits. `working_fault` for
     /// no input: the difference of two counts is at most 54 bits.
     ///
-    /// Used by: Placement, the stand-in, Text Seam and Window.
+    /// Used by: Placement, Studio, Text Seam, Window, the stand-in and the desktop host.
     pub fn minus(self, other: Length) -> Result<Length, Refusal> {
         let difference = self.count.checked_sub(other.count);
         Length::new(difference.ok_or(Refusal::WorkingFault)?)
@@ -79,7 +86,7 @@ impl Length {
     /// Changes the sign, exactly. Never refused: the limits are the same on both sides of
     /// zero.
     ///
-    /// Used by: `QuarterTurns::turn_lengths`.
+    /// Used by: `QuarterTurns::turn_lengths`, Shapes and Studio.
     #[must_use]
     pub fn negate(self) -> Length {
         // The count is at least -(2^53 - 1), so the change of sign is exact.
@@ -98,7 +105,8 @@ impl Length {
     /// for no input: the count times the top is at most 116 bits, formed in 128, and a
     /// ratio's bottom is above zero, so the rounding cannot fail.
     ///
-    /// Used by: Text Seam alignment and the stand-in line breaker.
+    /// Used by: Studio, Text Seam alignment, the stand-in line breaker and the desktop host's
+    /// line breaker.
     pub fn scale(self, ratio: Ratio, rounding: Rounding) -> Result<Rounded<Length>, Refusal> {
         let exact = Division {
             top: working::wide_product(self.count, ratio.top()),
@@ -161,7 +169,7 @@ impl Length {
     /// above zero, which no caller passes.
     ///
     /// Used by: `Length::scale`, `ChildSteps::scale_to_length`, `ChildSteps::to_length`,
-    /// `Decimal::to_length`.
+    /// `Decimal::to_length`, `line::share_by_weights`.
     pub(crate) fn rounded(exact: Division, rounding: Rounding) -> Result<Rounded<Length>, Refusal> {
         let (whole, lost) = exact.round(rounding.direction)?;
         let length = Length::from_wide(whole)?;

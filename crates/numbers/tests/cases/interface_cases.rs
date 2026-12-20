@@ -20,13 +20,18 @@ use super::no_double_cases::source_files;
 use super::{expect, finish};
 
 /// The top-level public items of plan section 2: twelve modules, seventeen types, four
-/// functions and seven measures.
-const TOP_LEVEL: [&str; 40] = [
+/// functions and seven measures; and, from brief 3.9 and section 2 of
+/// `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`, the module `line` and its two
+/// functions. The scan names a top-level function by its name alone, whatever its module.
+/// The cause `LineBadness` and the refusals `StrainRange`, `NoWeight` and `WeightRange` are
+/// variants of enums already listed, which the scan does not read.
+const TOP_LEVEL: [&str; 43] = [
     "mod angle",
     "mod child_steps",
     "mod decimal",
     "mod double",
     "mod length",
+    "mod line",
     "mod measure",
     "mod quarter_turn",
     "mod ratio",
@@ -55,6 +60,8 @@ const TOP_LEVEL: [&str; 40] = [
     "fn child_steps_from_bits",
     "fn angle_from_bits",
     "fn skew_from_bits",
+    "fn badness",
+    "fn share_by_weights",
     "const UNITS_PER_POINT",
     "const UNITS_PER_INCH",
     "const UNITS_PER_MILLIMETRE",
