@@ -15,10 +15,11 @@ to it and no longer repeats it, so the case writer and the builders are given on
 lead compiled the interface (T5). This writer reran the agreement check (T4, section 7). Nothing
 here says the step is done or right: the gate and the owner decide.
 
-It is for the builder (Fable 5.2, as the roster sets for Numbers), the twin builder (GPT-6.2
-Astra), the case writer, the fault planter, the clarity reader, the finding checker, the lead and
-the owner. Where these operations sit in the breaker's layers is in
-`docs/plans/BREAKER_LAYERING_2026-12-20.md`.
+It is for the builder, the twin builder, the case writer, the fault planter, the clarity reader,
+the finding checker, the lead and the owner. (Added later by the lead: as built, the kept build
+was made by a Claude builder on a smaller model than the roster's table gives for Numbers, and
+the twin by a ChatGPT model. The plan was written before that choice was made.) Where these
+operations sit in the breaker's layers is in `docs/plans/BREAKER_LAYERING_2026-12-20.md`.
 
 Short names: "the brief" is `docs/briefs/TEXT_ENGINE_BRIEF.md`, draft 7; "the Numbers brief" is
 `docs/briefs/NUMBERS_BRIEF.md`, and "3.9" is its section 3.9; "the guide" is
@@ -355,8 +356,9 @@ Numbers. Still owed by the lead: the exact types written into 3.9.
 - Done when: the owner has ruled on the report.
 - Serves: B2, B3, B11; M3, M4; A7; roster step 11.
 
-Twenty-six tasks; T1 to T5 are done and T3 is running. T7 to T9 and T10 to T13 run side by side;
-every other task waits for the one before it.
+Twenty-six tasks; as of 2026-12-20, T1 to T24 are done. T25 (the owner reads the comments and
+words the three sentences) and T26 (the Deep gate, then the close on his word) remain. T7 to T9
+and T10 to T13 ran side by side; every other task waited for the one before it.
 
 ## 6. What this step does not include
 
@@ -454,11 +456,14 @@ whether 3.9's reading is enough for an operation over numbers is the lead's to p
 3. **3.9's opening says the operations are the only public items it adds "besides the causes and
    refusals named below".** Only one cause is added, `line_badness`; `line_place` already exists.
 4. **Guide N3 labels its badness sentence "(ruled 2026-12-19)" only,** though "of the size" was
-   ruled on 2026-12-20, as guide section 2's label says.
+   ruled on 2026-12-20, as guide section 2's label says. Mended on 2026-12-20: the label now
+   gives both dates.
 5. **3.9 says the exact types are written in after T5.** T5 is done, so they are owed now
    (section 2), with `#[must_use]` gone from both functions.
 6. **The plan's step B1b** asks first fit to equal the checker's answer. Section 6 records the
    correction for the breaker's planner. It is outside this step.
 
-Nothing in 3.9 contradicts the guide's section 2 or N3 as amended. Nothing in this file now
-contradicts 3.9.
+Items 2, 3 and 5 were mended in the brief, and item 4 in the guide, on 2026-12-20; item 1 is
+covered by tasks T10, T11 and T14; item 6 is outside this step (the lead's record). Nothing in
+3.9 contradicts the guide's section 2 or N3 as amended. Nothing in this file now contradicts
+3.9.

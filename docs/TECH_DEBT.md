@@ -562,8 +562,10 @@ section 7, ruled on December 10, 2026, gave 4, 3, 3 by largest leftover fraction
 earlier contract is withdrawn and the brief is owed the amendment, which is the task list's
 task T2.
 
-He also accepted that the pieces carry TeX's kinds of stretch from the first build, since
-adding them later would reopen both builds of the search. That is built ahead of need.
+The lead's recommendation, which he said yes to as a whole, also held that the pieces carry
+TeX's kinds of stretch from the first build, since adding them later would reopen both builds
+of the search. He did not speak of that point himself; this is the lead's statement of what the
+recommendation held. It is built ahead of need.
 
 Revisit when both builds of the two operations agree. Check that the names read well in the
 breaker's code, that `strain_range` has never refused in practice, and that nothing in Numbers
@@ -578,14 +580,16 @@ The owner said yes on December 20, 2026 to section 3.9 of `docs/briefs/NUMBERS_B
 which holds the two line operations as statements Lin 1 to Lin 8. His words: "yes, commit and
 push, but tech debt it." Both builders of the first build step work from it.
 
-Most of 3.9 is what he had ruled. Eleven points in its closing list are workings of the
-planner and the brief writer that he was shown and accepted without wording them: the limit
-is on the ratio in lowest terms; `strain_range` is checked first; the bounds and the form of
-the ceiling test; that badness never lands on an exact half; that the loss at the ceiling is
-always below nought; that a total may be of either sign; that weights in one proportion give
-the same places; that no place is refused; that a weight below nought is `weight_range` even
+Most of 3.9 is what he had ruled. Ten points in its closing list are workings of the
+planner and the brief writer that he did not word. That he was shown them is the lead's
+statement. They are: the limit is on the ratio in lowest terms; `strain_range` is checked
+first; the bounds and the form of the ceiling test; that badness never lands on an exact half;
+that the loss at the ceiling is always below nought; that a total may be of either sign; that
+weights in one proportion give the same places; that no place is refused; that a weight below nought is `weight_range` even
 where the others are nought; and two worked rows added after a check. A checker confirmed
-each by exact fractions, but nothing has been compiled or run.
+each by exact fractions. Both builds of the operations have since been compiled and run, and
+agreed on 608,534 seeded inputs. The closing list also holds an eleventh point, the proposed
+sentences of the three refusals, which the next paragraph covers.
 
 Still his to do: the one-line sentences of the three new refusals are proposed wording, and
 the guide has him word what an author reads. Revisit when both builds of the operations
@@ -613,9 +617,12 @@ decide then whether H10 means every word of a name or only its terms of art.
 
 The owner chose on December 20, 2026 to keep the Claude builder's build of `line::badness` and
 `line::share_by_weights`, and to throw the other family's twin away once the kept build is
-committed. His words: "yes, keep the Claude build, but tech debt it." He also ruled that no
-special handling is added for a list of places that cannot be given memory, and that no case
-pins the wording of the three new refusals' sentences until he has worded them.
+committed. His words: "yes, keep the Claude build, but tech debt it." That was a yes to the
+lead's recommendation as a whole, which also proposed that no special handling is added for
+a list of places that cannot be given memory, and that no case pins the wording of the three
+new refusals' sentences until he has worded them. He did not speak of either himself. The
+review by the other family raised the memory question again on its own; a checker found the
+planned use is held to about 100,000 weights by the breaker's limit on pieces.
 
 The two builds gave the same answer or refusal on 608,534 seeded inputs and passed the same
 cases, so the choice rests on how the code reads. A Claude reader preferred the Claude build
@@ -932,3 +939,267 @@ overflowing frame or a missing font, and that wider use has not been ruled.
 Revisit when the first mark can be seen on an editable page: settle its look and the four
 sentences by eye, decide whether a list of findings is wanted beside the marks, and rule what
 else may use the mark.
+
+## Sixteen of the breaker's words are ruled before the crate that uses them exists
+
+The owner ruled on December 20, 2026 sixteen words for the guide's word list, with the
+meanings put to him. His words: "yes, rule the sixteen words, but tech debt it." They are
+piece, box, break point, tab, class, charge, cost, scheme, search, way of searching, try,
+memory, tie order, fallback, last-resort break and overrun.
+
+The meanings were written by the lead from the brief and the word keeper's read, and the
+owner did not word them. No code uses them yet. "Charge" and "cost" are close in everyday
+speech and are kept apart only by their meanings: a charge is one item added, a cost is one
+line's whole sum. Four further matters were left for separate rulings: glue, score, the name
+for what the breaker is asked, and three words the planner coined. The word keeper also found
+names in the plan that use a ruled word in a second sense, and those are not yet renamed.
+
+Revisit when the breaker's interface is first compiled, and again when the owner reads the
+crate's comments: check that each word is used as defined, and that charge and cost have not
+run together.
+
+## "Glue" is a borrowed word in a guide that asks for plain ones
+
+The owner ruled on December 20, 2026 that the piece of space that may stretch or shrink is
+called glue. His words: "yes, rule glue, but tech debt it." It is entered in the guide's word
+list beside piece and box.
+
+The word is TeX's, and its own author thought "spring" would have been truer. It was kept
+because the sources and the ruled brief use it, and because the plain words collide: a space
+is also a character the author types, and "set gap" is a ruled word in the distributor. It is
+not yet entered in `docs/WORDS.md`. The settings "space, least width" and "space, greatest
+width" speak of the font's typed space and keep their names.
+
+Revisit when the owner reads the breaker's comments, and when line breaking settings are
+first shown to an author: decide whether glue stays a word for builders only, and what an
+author is shown in its place.
+
+## Score and badness are two words kept apart by one sentence
+
+The owner ruled on December 20, 2026 that score and badness are two words. His words: "yes,
+rule score and badness as two words, but tech debt it." Score is the general word: how a
+scheme rates one line on its own scale, before any charges. Badness is one particular score,
+the exact formula in the guide, which the Exact scheme uses. Every badness is a score, and
+not every score is a badness.
+
+People who write about this method say badness for any such rating, and TeX's own word for
+its rating is badness too. So the TeX scheme's score will be called "TeX's badness" by every
+source a builder reads, while the guide keeps badness for the Exact formula alone. Nothing
+yet names the TeX scheme's score, and no code has had to hold the two apart.
+
+Revisit when the TeX scheme is built: name its score, and check that no comment, test or
+finding says badness where it means another scheme's score.
+
+## "Request" is ruled for what the breaker is asked, and the plan still says "question"
+
+The owner ruled on December 20, 2026 that what the breaker is asked for one paragraph is
+called a request. His words: "yes, rule request, but tech debt it." It holds the paragraph's
+pieces, the widths of its lines, its settings and its scheme. The eight questions a scheme
+answers keep that name.
+
+The plan and the layering still call it the question, in names such as `Question`,
+`Question::new` and `QuestionParts`, and none is renamed yet. The guide also uses "request"
+in its ordinary sense for what is sent to the door. The two are the same sense, something
+asked of a part, but nothing says whether a request to the door and a request to the breaker
+are one kind of thing in code. "Answer" is used as a word and has no entry in the guide.
+
+Revisit when the planner renames the breaker's names, before any order is written: check
+that no "question" is left for the bundle, enter "answer" in the guide, and decide whether
+the door's requests and the breaker's share anything but the word.
+
+## Three builders' words replace three the planner coined
+
+The owner ruled on December 20, 2026 three words. His words: "yes, rule the three words, but
+tech debt it." Standing give is the give a line has of its own, whatever is set on it; the
+planner had called it the background. Line facts are what the search tells a scheme about one
+line; the planner had called them facts. Declaration, the planner's word, is kept for what a
+scheme states about itself before it is used.
+
+The plan and the layering still use the planner's names, such as `Width { width, background }`
+and `Facts`. Standing give has one case so far, ragged text, and it is not yet said whether a
+justified line may have one too, or how a standing give and the glue's give are added. What
+line facts hold is listed in the plan and not ruled item by item.
+
+Revisit when the planner renames the breaker's names, and when the breaker's interface is
+first compiled: rename the three, and rule what a standing give adds to when a line has glue
+that stretches as well.
+
+## The breaker's refusals were respelled the same day they were ruled
+
+The owner ruled on December 20, 2026 that the breaker's refusals follow the short pattern
+Numbers uses. His words: "yes, rule the short pattern, but tech debt it." They are
+`width_range`, `setting_range`, `scheme_range` and `no_widths`. This replaces the long
+spellings ruled earlier the same day and recorded in the entry "The breaker's refusals are
+named before one has been given", and it settles the fourth spelling that entry left open.
+
+The short form can be misread: `width_range` may be taken for the range of widths and not
+for a width outside it. Numbers carries the same small doubt, and its meanings are written
+beside each name. The plan, the layering and the brief still carry the long spellings.
+`no_widths` is plural where Numbers has `no_weight`, because one is a list.
+
+Revisit when the first refusal is shown in the window: check that the sentence an author
+reads leaves no doubt the name could, and that every document carries the short spellings.
+
+## The breaker's row in the parts table is ruled and not yet written
+
+The owner ruled on December 20, 2026 the breaker's row in the parts table of guide section 9,
+with the window and the stand-in engine each allowed to use the breaker. His words: "yes,
+rule the breaker's row, but tech debt it." The row: Text breaker; holds boxes, glue, break
+points, tabs, line breaking settings, schemes and the searches; whole numbers; may use
+Numbers. It replaces the text engine's row. A row for the measurer is added only when the
+measurer leaves the window.
+
+Nothing is changed yet. The guide's table and the gate's own table in `xtask/src/parts.rs`
+must change in one commit, with the crate, or the gate fails. The stand-in engine today has a
+line breaker of its own; making it a simple measurer on the real breaker is ruled and not
+planned as a task, and a fault in the breaker will then show in placement's tests. Whether
+the window's measurer also needs the seam's types is unconfirmed.
+
+Revisit when the crate is made: change the guide and the gate together. Revisit again before
+the stand-in is rebuilt: decide whether placement's tests should keep one fixed breaker of
+their own for telling a placement fault from a breaker fault.
+
+## The guide's words for the text engine are ahead of the rest of the guide
+
+The owner ruled on December 20, 2026 the word list's entries for Typst, text engine, breaker,
+measurer and stand-in engine, with "placer" struck. His words: "yes, rule the six entries,
+but tech debt it." The entries are in guide section 2. The wording is the draft writer's; the
+rulings behind it are the owner's of December 19.
+
+The word list now says things the rest of the guide does not. Other sections still speak of
+the placer and of Typst breaking lines: the parts table, the rules on doubles (F1 to F3), the
+seam rules (S1 to S10) and the build order. Until those are amended the guide disagrees with
+itself. The Typst entry carries a sentence about native inserts that is true today and must
+be struck when Typst is retired. The seam's entry still says "question and answer", while the
+breaker's bundle is now called a request.
+
+Revisit as each owed amendment is ruled, and again when Typst is retired: strike every
+"placer" outside the word list, and bring the seam's entry into line with the words ruled
+for the breaker.
+
+## "Candidate" and "answer" are ruled, and a refusal has no word beside the answer
+
+The owner ruled on December 20, 2026 two words. His words: "yes, rule candidate and answer,
+but tech debt it." A candidate is one way of breaking a paragraph as far as a given break
+point, which the search is still keeping. An answer is what the breaker gives back for a
+request: the lines, and a fixed name saying how they were reached. Both are in guide section
+2, with line breaking settings and line breaking preset, which were ruled earlier and had not
+been entered.
+
+The limit of 50,000 was ruled as "ways kept" and is now a limit on candidates kept; the
+documents still use both phrases. A refusal is not an answer, so the pair the breaker hands
+back has no single word, and the plan gives it none. The guide's seam entry still speaks of a
+"question and answer" in another sense.
+
+Revisit when the breaker's interface is first compiled: use one phrase for the limit, and
+decide whether what the breaker hands back, an answer or a refusal, needs a word of its own.
+
+## "Finding" has two senses, the breaker's and a reviewer's
+
+The owner ruled on December 20, 2026 two words. His words: "yes, rule finding and start, but
+tech debt it." A finding is something the breaker's answer reports about one line or one
+paragraph, under a fixed name. A start is the break point a line begins after. Both are in
+guide section 2, with "flag", which was ruled earlier and had not been entered.
+
+The reviews also use "finding", for what a reviewer reports about the code, and the roster
+has a finding checker. The two senses do not meet in one sentence today. The breaker makes a
+finding and the window shows it as a flag, and nothing yet says which findings become which
+flags, or whether every finding is shown.
+
+Revisit when the first margin mark is drawn: list each finding beside the flag it becomes,
+and decide whether the reviewers' word or the breaker's should change if the two are ever
+confused.
+
+## Doubles are ruled out of line breaking while the measurer still uses them
+
+The owner ruled on December 20, 2026 the new wording of guide rules F1, F2 and F3. His words:
+"yes, rule F1, F2 and F3, but tech debt it." The core computes in whole numbers except inside
+shape work, and that now covers the breaker. Strict doubles are used for exactly three jobs,
+and breaking text into lines is not one of them. "Typst version" in F3 became "shaping code
+version".
+
+The measurer reads fonts and shapes text with outside code that uses doubles inside. It lives
+in the window, outside the core, so F1 holds today. When it moves into the core, F1 and F2
+are visited again (entry "The measurer is still in the window"). Nothing in the gate yet
+refuses a double in the breaker; the rule is on paper. Other sections still say otherwise:
+the parts table gives the text engine strict doubles, rule H3 and section 19's opening speak
+of Typst, and open ruling 6 still asks about Typst.
+
+Revisit when the breaker's crate is made: add the check that refuses a double in it. Revisit
+again when the measurer leaves the window: rule where its doubles end and whole numbers
+begin, and prove a glyph's advance is the same on every machine.
+
+## Typst still draws every technical insert, and nothing of Verity's can replace it yet
+
+The owner ruled on December 20, 2026 the new wording of seam rules S3 and S7 and of section
+11's opening sentence. His words: "yes, rule S3 and S7, but tech debt it." Just before, he
+said: "WE have gotten to the point where we can stop relying on typst even more than before.
+We want to match its function, but we don't have to care about it using doubles and their
+exact data flow."
+
+A reader then listed what Typst does in the code today. It does not break Verity's lines; the
+window measures and breaks its own text. Typst does one job, in
+`desktop/src/book/insert/typeset.rs`: it lays out a technical insert, or the Docket's data
+proof, and draws each page as a picture. What it lays out, and Verity's own code cannot:
+tables (column widths, merged cells, a repeating header, rules); equations; code blocks,
+callouts and text blocks; charts, whose geometry Verity works out and Typst draws; and the
+breaking of an insert across pages. Verity reads fonts and draws glyphs for main text only.
+
+So "match its function" means those five kinds of layout, none of which has a brief. An
+insert today is a picture of dots: it cannot be selected, searched, read aloud or printed
+sharp, which the alpha's accessible PDF and print PDF both need. The equation was already
+owed by the ruling on LaTeX math. S3 keeps a sentence about the window's Typst that is struck
+when Typst goes. The lead reads the owner's words as also meaning a Typst profile need not
+match Typst's line ends exactly; he did not say that, and it is not ruled. S1, S2, S8 and
+S10 still carry the old wording, and S2 still has the engine choosing the frame.
+
+Revisit when the importers' and exporters' briefs are drafted: write a brief for each of the
+five kinds, decide the order they replace Typst in, and put to the owner what a Typst profile
+must match.
+
+## Record's twin check rests on a comparison made on December 12
+
+The owner ruled on December 20, 2026 that the comparison of the two Record builds made on
+December 12 is recorded as the Record twin check for the first save, and that a fresh twin is
+decided when the saving design is taken up. His words: "yes, record the December comparison,
+but tech debt it."
+
+Record was built twice on December 12, 2026, apart: by a ChatGPT model (called Astra in the
+reports) and by a Claude Fable session. The reports kept in
+`verity-rebuild-worktrees\record-alpha-night` say both wrote the same two example files byte
+for byte and each opened the other's files, at 4, 40, 400 and 4,000 pages. `MORNING.md` there
+recommends the ChatGPT build, and the Record on `main` descends from it (commit `4776dfe`,
+checked to be an ancestor of `main`). The Claude build passed 55 to 58 of 65 frozen cases and
+was not chosen. Both builders' worktrees are empty now, and whether the Claude build's source
+survives is not known. The lead told the owner earlier that only one Record build had ever
+existed; that was true of the repository and wrong about the history.
+
+What the comparison covers is the first save only. Title journalling, grouped changes and
+everything added to Record since have one build behind them. The reports sit outside the
+repository and their figures have not been run again. The owner ruled the same day that
+alpha files always open later by converting, which leans on the saved form more than before.
+
+Revisit when the saving design is taken up, and before any alpha file is kept: decide whether
+Record is built a second time from the brief as it then stands (roster rule W1), bring the
+December reports into the repository or state where they are kept, and write the twin check
+as a case the gate can run.
+
+## The line operations are committed before the owner has read their comments
+
+The owner ruled on December 20, 2026 that the kept build of `line::badness` and
+`line::share_by_weights` is committed before he reads its comments. His words: "yes, commit
+the Numbers build first, but tech debt it." Code standard rule H11 has the owner write the
+comments.
+
+The comments on `main` are therefore the builder's, corrected three times for accuracy and
+not for wording: once after the clarity read, once after the review by the other family, and
+once when every "Used by" line in the eight changed source files was checked against the
+code. Two words are known to be loose and were left for him: "answer" for a computed badness
+in `line.rs`, and "a position along a line" in `rounding.rs`, where the guide says place.
+"Ceiling" is used in the brief both for the number 10,000 and for the test that decides
+whether the cap applies; the code's comment tells them apart and the brief does not. Whether
+sharing should refuse by name when memory runs out is open with him too.
+
+Revisit when the owner studies the Numbers code: he rewrites the comments, rules "ceiling",
+and answers the memory question. Until then no later step should copy these comments'
+wording as a model.

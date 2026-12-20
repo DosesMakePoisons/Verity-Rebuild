@@ -17,8 +17,9 @@ alone; no code was read.
   No state was moved: W stays 9 and NB stays 36; NR rose from 26 to 30, the four new rows.
 - Guide open ruling 17 is now ruled in the guide (PDF/X-4 for the alpha); this document no
   longer calls it open.
-- A finding: only one build of Record exists in the repository, so the twin check (E10) cannot
-  be written as things stand (sections 3, 5 and 7).
+- A finding, corrected the same day: Record was built twice on 2026-12-12, and only the build
+  that was chosen is in the repository. The owner ruled that December's comparison stands as
+  the twin check (E10) for the first save (sections 3, 5 and 7).
 
 **The alpha is now much larger than revision 1 proposed.** Revision 1 described one sitting on a
 cut-down handout, with importers, PDF, wrapping, outside programs and most later text work left
@@ -67,7 +68,8 @@ and authoring plans); "tech debt" (`docs/TECH_DEBT.md`, cited by heading).
 8. **Speed.** "yes, measure first, but tech debt it": no number now; each speed test measured at
    4, 40, 400 and 4,000 pages and recorded; budgets set afterward. Tech debt: "The alpha has no
    speed number".
-9. **Record's twin check.** "In for now". See E10: as things stand it cannot be written.
+9. **Record's twin check.** "In for now". Ruled later on 2026-12-20: "yes, record the December
+   comparison, but tech debt it". See E10.
 
 **Ruled 2026-12-20, on revision 2's fourteen decisions:** see section 6, which quotes each
 answer and lists what it leaves owed.
@@ -285,7 +287,7 @@ No state was inferred from a file existing.
 | E7 | Save while another program holds the file: edit and history kept; retry succeeds. | C8e | W: D13 |
 | E8 | Cut a save partway: reopen at the last verified state, saying what was recovered. | R9 | W: D13, C8e; "do not simulate a power cut" |
 | E9 | Save As against a competing writer: both kept, or refused overwriting nothing. | Rev 4, pre-alpha item 1 | NB |
-| E10 | Twin check: two Record builds write identical bytes and open each other's files. | Guide step 3; ruling 9 | NB: "has no case" (`docs/reviews/RECORD_REVIEW_4776dfe.md`, G5). Cannot be written as things stand: only one build of Record exists in the repository (a reader's finding; section 7) |
+| E10 | Twin check: two Record builds write identical bytes and open each other's files. | Guide step 3; ruling 9 | NB: "has no case" (`docs/reviews/RECORD_REVIEW_4776dfe.md`, G5). The comparison of 2026-12-12 stands as the twin check for the first save (ruled 2026-12-20); its reports are outside the repository, and no case the gate can run exists. A fresh twin is decided with the saving design (tech debt "Record's twin check rests on a comparison made on December 12") |
 | E11 | Compatibility: a later version always opens the kept alpha file, by converting it. | Record ruling sheet "Native alpha saves"; section 6, decision 9 | NR |
 | E12 | Privacy inventory: every Windows copy of this one handout (save, backup, temporary, thumbnails, clipboard, crash) listed and checked; nothing about encryption. | Private documents plan; section 6, decision 14 | NR: D13 lists copies for one example |
 
@@ -400,9 +402,9 @@ the text engine (draft 7) and the distributor (draft 5) are ruled only in part.
   preview (step 10, pulled forward by ruling 6).
 - **Editing safety.** Owed: merging the two histories into one order with bursts, and the recovery
   note's design read by the save-safety watch (tech debt "One Undo..."); the Save As race; a
-  second build of Record, before the twin check's case can be written; the conversion that lets a
-  later version open the kept alpha file, and the questions decision 9 leaves owed; the privacy
-  inventory. Open ruling 5 (a snapshot at each upgrade) touches compatibility.
+  decision on a fresh second build of Record, taken with the saving design; the conversion that
+  lets a later version open the kept alpha file, and the questions decision 9 leaves owed; the
+  privacy inventory. Open ruling 5 (a snapshot at each upgrade) touches compatibility.
 - **What the reader gets.** Owed: an exporter brief; the reader interactions; formulas out as
   script (guide E6); the print PDF and its PDF/X-4 check (guide ruling 17, now ruled); the
   PDF/UA-2 reading PDF, with PDF 2.0 and MathML owed.
@@ -500,10 +502,10 @@ words say, or what the option letter he chose meant. Everything else is **owed**
 
 - **"Synthetic documents."** Read as the guide's synthetic dockets (step 16); he did not use the
   guide's word.
-- **Only one build of Record exists, so the twin check cannot be written.** A reader found that
-  the six record branches are all contained in `main`, and five point at a commit with no
-  `crates/record`. The twin check, ruled "In for now", needs two builds. This draft did not check
-  the branches itself.
+- **Whether the second Record build's source survives.** Record was built twice on 2026-12-12.
+  The build on `main` descends from the one chosen then. The other builder's worktree is
+  empty, and its source was not found. The comparison's reports are kept outside the
+  repository and their figures were not run again.
 - **Which save path the session uses.** The reader found that the window's Save uses the
   publication session and journal. That is probably not the "native alpha save" the twin-check
   ruling covers; whether it is was not established.

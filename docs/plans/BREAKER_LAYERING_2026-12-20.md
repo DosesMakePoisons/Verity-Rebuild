@@ -4,6 +4,9 @@
 "yes, commit and push, then start the planner. We are looking for the most economical and
 efficient, yet dynamic and open way to layer and scaffold all of this code."** Everything here is
 proposed, except what section 1 quotes as ruled. Nothing was built, compiled, run or timed.
+Its words were brought in line the same day with the words the owner ruled then: the request
+(once "the question"), the standing give (once "the background") and line facts (once "the
+facts"), as guide section 2 defines them.
 
 For the breaker's builder and twin builder, the case writer and the owner. It sets the shape the
 breaker's own plan and task list (owed, W2) will fill in; the first build step has its own,
@@ -43,7 +46,7 @@ scheme declares its own step and ranges, and charges may be rewards (section 4a)
     measurer: fonts, shaping, pieces in guide units (window counts x 50,800)
     resolves one paragraph's line breaking settings
     calls the breaker; hands its answer to the seam's check; then lands it
-          |  a question and a scheme
+          |  a request and a scheme
           v
   breaker (new crate, in the core, whole numbers, uses Numbers alone)
           |  the badness of a strain; a length shared by weights
@@ -80,10 +83,10 @@ At most two levels of module (standard, section 7). Proposed files:
 | File | Holds | Uses |
 |---|---|---|
 | `lib.rs` | The crate's comment, its modules, and the one way in: break a paragraph | All below |
-| `piece.rs` | The four kinds of piece; the question: pieces, the list of widths and what follows it, how it starts, the step it counts in, the way of searching, the work limit | Numbers |
-| `scheme.rs` | The join: the eight questions, the facts handed over, the declaration, and the two lists the search offers (fallbacks, tie orders) | `piece.rs` |
+| `piece.rs` | The four kinds of piece; the request: pieces, the list of widths and what follows it, how it starts, the step it counts in, the way of searching, the work limit | Numbers |
+| `scheme.rs` | The join: the eight questions, the line facts handed over, the declaration, and the two lists the search offers (fallbacks, tie orders) | `piece.rs` |
 | `exact.rs` | The Exact scheme's answers, and its settings: the preset's resolved numbers, made by a checked maker | `scheme.rs`, Numbers |
-| `search/line.rs` | Judging one line: its facts from the running sums (one sum taken from another, except across a tab), checked against the scheme's ranges, the work counted, the scheme asked | `scheme.rs`, `limits.rs` |
+| `search/line.rs` | Judging one line: its line facts from the running sums (one sum taken from another, except across a tab), checked against the scheme's ranges, the work counted, the scheme asked | `scheme.rs`, `limits.rs` |
 | `search/first_fit.rs` | First fit, and the fallback, which is a stated first fit from the paragraph's start | `search/line.rs` |
 | `search/whole_paragraph.rs` | Candidates kept apart (decision 53), line numbers counted as one (54), ties by the scheme's order, when the room ends (61) | `search/line.rs` |
 | `limits.rs` | The three limits and the count of work, with work set aside for the fallback | Nothing |
@@ -97,11 +100,11 @@ At most two levels of module (standard, section 7). Proposed files:
   They are fixed into rules number 1 (`docs/TECH_DEBT.md`, "The pieces of a paragraph are ruled on
   paper"). The search reads them, and nothing in the breaker makes them.
 - **The search apart from the scheme.** The search walks, sums, keeps candidates, counts work and
-  runs the fallback. The scheme judges one line from the facts it is handed. The scheme never sees
-  the paragraph, the candidates or the work count. The search never works out a score, a class or
-  a charge. So a scheme can be checked alone against its original, and swapped.
-- **The join apart from Exact.** `scheme.rs` names only questions and facts. No file of the search
-  names Exact.
+  runs the fallback. The scheme judges one line from the line facts it is handed. The scheme never
+  sees the paragraph, the candidates or the work count. The search never works out a score, a
+  class or a charge. So a scheme can be checked alone against its original, and swapped.
+- **The join apart from Exact.** `scheme.rs` names only questions and line facts. No file of the
+  search names Exact.
 - **The limits apart from both.** The limits, the rule for when the room ends and the fallbacks
   are the search's, the same under every scheme (brief, section 6).
 - **The answer apart from the search.** The window reads the answer, and later the seam does. Its
@@ -110,8 +113,8 @@ At most two levels of module (standard, section 7). Proposed files:
 - **Setting a line apart from breaking.** It runs after the breaks are chosen, for the chosen
   lines only, and it moves no break.
 
-**One way in.** The window calls one function with a question and a scheme. A new way of
-searching is one file under `search/` and one value in the question; the call does not change.
+**One way in.** The window calls one function with a request and a scheme. A new way of
+searching is one file under `search/` and one value in the request; the call does not change.
 
 **A trait for the join, used through a reference.** The standard allows a trait only at a seam
 (section 5). This is the ruled seam, and it has two users from the first build: Exact, and the
@@ -129,7 +132,7 @@ From the scoring paper, E2:
 - the try number;
 - the line's number, and whether the widths still differ from here on;
 - the line's width;
-- its usual width, including the background and what the break adds if taken;
+- its natural width, including the standing give and what the break adds if taken;
 - its stretch by order (finite, fil, fill, filll), its shrink, and the letters' give, kept apart;
 - any give the try adds to every line;
 - the break point: its kind (space, hyphen made by the measurer, hyphen in the text, last resort,
@@ -141,13 +144,13 @@ From the scoring paper, E2:
 
 | # | The question (ruled wording) | When it is asked | The search hands over | What comes back |
 |---|---|---|---|---|
-| 1 | Can this line be set on this try? | Each line tried | The facts of 4.1 | Yes; no; or no, and stop considering this start |
-| 2 | Its score | Each line tried | The facts, with any give the try adds | A score, a whole number in the scheme's declared range (Exact: hundredths, from Numbers' badness) |
-| 3 | Its class | Each line kept, and one refused but kept by the fallback | The facts and the score | A class: a small whole number whose meaning is the scheme's |
+| 1 | Can this line be set on this try? | Each line tried | The line facts of 4.1 | Yes; no; or no, and stop considering this start |
+| 2 | Its score | Each line tried | The line facts, with any give the try adds | A score, a whole number in the scheme's declared range (Exact: hundredths, from Numbers' badness) |
+| 3 | Its class | Each line kept, and one refused but kept by the fallback | The line facts and the score | A class: a small whole number whose meaning is the scheme's |
 | 4 | How the score and the break's signed charge combine | Each line kept | The score, the charge, and whether the break is forced | The line's cost, a signed whole number (Exact: ten-thousandths) |
-| 5 | The charges for earlier lines and for the last line | Each line kept | The facts, this line's class, and the memory | A signed charge to add |
+| 5 | The charges for earlier lines and for the last line | Each line kept | The line facts, this line's class, and the memory | A signed charge to add |
 | 6 | The tries and the fallback | Once for each paragraph asked | Nothing beyond the scheme's own settings | The tries, each with its threshold, the kinds of break point it allows, any give it adds and what counts as success; and which named fallback runs when the last try fails |
-| 7 | What is remembered about earlier lines | Once, then for each line kept | At first nothing; then the memory before, the facts and the class | The memory before line one; then the memory after this line |
+| 7 | What is remembered about earlier lines | Once, then for each line kept | At first nothing; then the memory before, the line facts and the class | The memory before line one; then the memory after this line |
 | 8 | How exact ties are settled | Once for each paragraph asked | Nothing | One of the tie orders the search provides |
 
 At the end of each try the search also hands the scheme the open ways to the end, each with its
@@ -182,10 +185,11 @@ proposed).
 
 ### 4.5 Built now, though Exact does not need it
 
-Stretch by order, and the background, change the running sums and every line's facts. Reopening
-them later would reopen both builds of the search. So they are built now. Exact is handed a
-background of nought and reads only the finite order. The other choice, building only what Exact
-needs, is less code at B1b, at the price of reopening the sums in both builds at BT.
+Stretch by order, and the standing give, change the running sums and the line facts of every
+line. Reopening them later would reopen both builds of the search. So they are built now. Exact
+is handed a standing give of nought and reads only the finite order. The other choice, building
+only what Exact needs, is less code at B1b, at the price of reopening the sums in both builds at
+BT.
 
 ## 5. How a second scheme is added
 
@@ -219,8 +223,8 @@ A new preset changes no file: it is numbers in one scheme's settings.
      -> the scheme named in field 0 makes its settings, by a checked maker
      -> the scheme, holding its settings
   the window's measurer
-     -> the question (pieces, widths, start, step, way of searching, work limit)
-  break a paragraph (question, scheme)  ->  the answer
+     -> the request (pieces, widths, start, step, way of searching, work limit)
+  break a paragraph (request, scheme)  ->  the answer
 ```
 
 The search reads only two of the preset's numbers itself: the way of searching (field 1, which
@@ -232,8 +236,8 @@ the author's (brief, section 5).
 |---|---|---|
 | Each field within its range | The scheme's settings maker | Once, when the settings are made |
 | Field 0 names a scheme this program knows | The window, when it picks the scheme | Once |
-| The count of pieces, and every piece's numbers, within the breaker's published ranges | The question's maker | Once |
-| The question's step is the step the scheme needs | The way in, before any work | Once |
+| The count of pieces, and every piece's numbers, within the breaker's published ranges | The request's maker | Once |
+| The request's step is the step the scheme needs | The way in, before any work | Once |
 | A line's numbers within the scheme's ranges | `search/line.rs` | Each line; a line past them is ruled out alone |
 | A strain within 2^37 steps | Numbers' badness | Each call; a second guard, never expected to refuse |
 | Work done, and candidates kept | `limits.rs` | Throughout the search |
@@ -244,13 +248,13 @@ the author's (brief, section 5).
 |---|---|---|---|
 | Best fit | Ruled to wait until asked (decision 5) | The owner asks for it | One file under `search/`, on `search/line.rs` |
 | True balancing | Ruled tech debt, to be tried on headlines ('"Balanced" does not yet balance') | Headings still uneven under the Headline preset's charges | A search of its own, under `search/` |
-| Letter give | Ruled: nothing gives at first (decision 60). The box keeps a place for it, set to nought | Step L1, before rules number 1 is frozen | `exact.rs` and `set.rs`; the facts already carry it apart |
-| Leaving a slot empty | Deferred until slivers are seen (decision 8) | Slivers beside a picture on a real page | A choice inside `search/whole_paragraph.rs`, one more fact, and a field in the answer; a new rules number |
+| Letter give | Ruled: nothing gives at first (decision 60). The box keeps a place for it, set to nought | Step L1, before rules number 1 is frozen | `exact.rs` and `set.rs`; the line facts already carry it apart |
+| Leaving a slot empty | Deferred until slivers are seen (decision 8) | Slivers beside a picture on a real page | A choice inside `search/whole_paragraph.rs`, one more line fact, and a field in the answer; a new rules number |
 | Working pieces | Nothing needs them (the plan, section 8) | Step 16, synthetic dockets | Outside the breaker |
 | The measurer in the core | Ruled tech debt ("The measurer is still in the window") | A ruling on outside shaping code (H14), once the breaker works in the window | A crate of its own; the breaker unchanged |
 
 Each with a later step of its own in the plan: resuming (K2), kept answers (K1), the estimate
-(E1), hyphenation (S4), hanging (L2), a line more or fewer (the tries exist, the request does
+(E1), hyphenation (S4), hanging (L2), a line more or fewer (the tries exist, asking for one does
 not), the TeX scheme (BT) and the presets page (P1).
 
 ## 8. The twin builds and the checker
@@ -279,15 +283,15 @@ amendments").
 
 ## 9. Where this layering could turn out wrong
 
-1. **The join is short of a question or a fact.** It would show when TeX is built, which is late.
-   To see it early and cheaply: before the interface is fixed, walk the scoring paper's table D,
-   row by row, against the fixed join, on paper; and run B1b's test scheme, with signed charges, a
-   step of its own and a different memory, through the search.
+1. **The join is short of a question or a line fact.** It would show when TeX is built, which is
+   late. To see it early and cheaply: before the interface is fixed, walk the scoring paper's table
+   D, row by row, against the fixed join, on paper; and run B1b's test scheme, with signed charges,
+   a step of its own and a different memory, through the search.
 2. **The memory makes too many candidates.** With a hyphen limit of nine and four classes, up to
    forty may be kept at one break ("The search contract is ruled before the search has run"). It
    would show in B2's timed case of 300 break points, and in its counts of work (P5). The cure is
    inside the search, through the optional bound of 4.3. The layers would not change.
-3. **The step.** The breaker counts steps of the question's own step; Numbers' sharing counts
+3. **The step.** The breaker counts steps of the request's own step; Numbers' sharing counts
    units. For Exact in the window one step is one unit, so the two agree. For a scheme in scaled
    points the arithmetic is the same but the label is wrong, when its lines are set. It would show
    on BT's paper, beside the brief's open point 18. The cure then is a ruling: convert in `set.rs`,

@@ -87,6 +87,14 @@ neither itself. Its model and effort are the lead's proposal until the owner rul
   three things: a fault in one build, a faulty case, or a product question the brief did not
   answer. Only the last goes to the owner, and his answer is written into the brief. One
   build is then kept and the other thrown away.
+  The breaker's search and its Exact scheme are also built twice, once by each model family,
+  with a checker that tries every set of breaks on small paragraphs. The two builds must
+  agree on every case before rules number 1 is frozen. Both are kept until the revisit
+  recorded in `docs/TECH_DEBT.md`, which decides whether one is retired. A later scheme is
+  built twice or once as the owner rules for it; the TeX scheme is built once and proved
+  against real TeX. **(ruled 2026-12-19, as debt to revisit; worded 2026-12-20)**
+  The checker is written by the most capable model available.
+  **(ruled 2026-12-20)**
 - **W2. A plan and a task list stand between the brief and the build.** The planner writes
   them. Before any code is written, an agreement check confirms that every rule the brief
   cites appears in a task, every task serves a rule, and nothing in the plan contradicts the

@@ -54,7 +54,7 @@ in draft 7 come from the review, which read the code. This writer read no code a
 
 ## What changed in draft 7 and why
 
-The second opinion kept the design: the distributor in Placement, the paragraph question with
+The second opinion kept the design: the distributor in Placement, the paragraph request with
 its list of widths, and a breaker that works in whole numbers and never sees a font. It asked
 for four contracts to be rewritten before anything is built: the search, the kept answers, the
 ink rule (the distributor brief's), and saving and reopening. The checkers confirmed most of it.
@@ -72,7 +72,7 @@ In plain words, this draft:
   wrong. The work limit is now said to be unmeasured, and there are three limits, not one (decision
   36).
 - **States the cost of stopping where the room ends.** The rule can set one word where two fit.
-  That is on purpose, and the promise is now "the best within the question asked", never "the best"
+  That is on purpose, and the promise is now "the best within the request made", never "the best"
   (decision 61).
 - **Bounds every number.** `TEXT_ENGINE_PLAN_2026-12-19.md` said a line costs at most about 100
   million. Its own limits allow 134 million, and some charges had no limit at all (decision 62). The
@@ -112,8 +112,8 @@ In plain words, this draft:
   project is open.
 - **Records the sixteen rulings needed before Milestone 1** (section 1): decisions 1, 5, 6, 9,
   12, 13, 28, 30, 36, 40, 41, 42, 53 to 56, 58, 59 and 60 are marked ruled, each with its tech debt
-  entry. The fallback names are now the proposed spellings of the sixteenth ruling, and section
-  10's list of differences is the ruled fourteen causes.
+  entry. The fallback names are now the ruled spellings of the sixteenth ruling, and section
+  10's list of differences is the ruled causes, fourteen then and seventeen since 2026-12-20.
 - **Records the window's scale,** ruled the same day: the breaker's steps are guide units, the
   measurer makes its pieces in guide units, and the window's own move to the guide's unit is tech
   debt (section 3). It also records that no font's rise or fall is read anywhere today.
@@ -237,9 +237,9 @@ document's lines when the rules for breaking them change.
   7. **The searches** ("first fit and whole paragraph first, User choice."): those two for
      Milestone 1, chosen by the author; best fit waits until asked for; true balancing waits for
      the headline trial (decisions 5 and 6).
-  8. **The comparison** ("yes, the list fixed beforehand, but tech debt it"): the fourteen causes
-     of section 10. Debt: "The comparison of the old breaker with the new rests on a list made on
-     paper". On 2026-12-20 the list gained three causes, making seventeen (section 10).
+  8. **The comparison** ("yes, the list fixed beforehand, but tech debt it"): the causes of
+     section 10, then fourteen. Debt: "The comparison of the old breaker with the new rests on a
+     list made on paper". On 2026-12-20 the list gained three causes, making seventeen (section 10).
   9. **The fallback** ("yes, first fit with the six states, but tech debt it") (decisions 9, 30
      and 58; section 6). Debt: "A failed search starts again where it might have kept its work".
   10. to 12. **The search contract** ("yes, rule the search contract, but tech debt it")
@@ -299,7 +299,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 10 | Which scripts first? | Latin, left to right, as the trial has it. Anything else is refused with a fixed name | Wait until more are built | What can be set on day one |
 | 25 | In what order is a line's give spent? | By a numbered list in the line breaking settings that says which kinds of give may be used, and each one's limit, hard or soft (decision 59). Within what is allowed, the room is shared as decision 35 says. *Changed in draft 7* | One sum of all the give, with no order | Whether a rule for fitting a line can be read and checked |
 | 26 | When are characters that hang past the edge counted? | A setting of three: not at all; after the breaks are chosen, which moves no break; or while they are chosen, which can. To start: while they are chosen | One fixed way | Whether hanging can change where a line breaks. The middle setting exists so an old document keeps its breaks |
-| 41 | Is a line possible? | **Ruled, the owner, 2026-12-19: "yes, rule the search contract, but tech debt it".** Tech debt: "The search contract is ruled before the search has run" in `docs/TECH_DEBT.md`. Judged on the exact strain: from minus one up to the paragraph's tolerance. A line with no give is judged by the cases of decision 58, since it has no strain to compare. *Changed in draft 7* | Judged through the badness, as TeX's code does | Which lines are allowed at all |
+| 41 | Is a line possible? | **Ruled, the owner, 2026-12-19: "yes, rule the search contract, but tech debt it".** Tech debt: "The search contract is ruled before the search has run" in `docs/TECH_DEBT.md`. Judged on the exact strain: from minus one up to the paragraph's tolerance. A line with no give is judged by the cases of decision 58, since it has no strain to compare. *Changed in draft 7* | Judged through the score, as TeX's code does | Which lines are allowed at all |
 | 42 | Does the charge for breaking at a place go inside the square or outside it? | **Ruled, the owner, 2026-12-19: "A".** Outside, added once and not squared. It is Verity's own scale of charges: a TeX penalty cannot be copied across, since TeX squares a positive penalty. *Changed in draft 7* | Inside, as the paper has it for a positive charge | How dear a hyphen is on a loose line |
 | 43 | Is ragged text judged in its own way? | **Ruled, provisional, the owner, 2026-12-20: "yes, rule ragged text at 3/10, but tech debt it".** Tech debt: "Ragged text is judged by a fraction nobody has seen" in `docs/TECH_DEBT.md`. Yes, by numbers of its own in the line breaking settings: a line that is not justified is judged by its shortfall over a fixed fraction of its width, its spaces neither stretching nor shrinking. Field 8, about 1/5 to 1, starting at 3/10 | By the same sums, using space that stretches backwards, as the paper does | Ragged and centred text |
 | 44 | May the author ask for a line more or a line fewer? | **Ruled, the owner, 2026-12-19: "yes, rule both strengths".** Yes, saved with the paragraph, at one of two strengths, "if possible" or "must" (section 4). It is one more try. *Changed in draft 7* | No | A lone last line; a column that must end level; a heading that must fit |
@@ -329,7 +329,7 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 32 | Whose is the rules number? | The author's. It is stored in the project, changed by a record, and undone like any change. One number for the project. A missing or damaged proof never changes it. *Changed in draft 7* | A note the program keeps | Whether moving a document to newer rules is an edit that can be undone |
 | 37 | May the step that adds the rules number make older builds refuse newer files? | Yes, now, before any release to users. But today's readers do not all refuse cleanly: Record can open an earlier readable state instead (section 8). So that step must add explicit version handling, and no refusal name is promised until an older reader is shown to give it. A file from before that step opens and says so once. *Changed in draft 7* | No: older builds must open them | Every file saved after that step |
 | 38 | *Unused.* No decision was ever given this number. It is kept empty so that no other number moves | | | |
-| 19 | Does the file hold a proof of the result? | Recommended: yes, made from the finished positions actually drawn, page by page. No line and no glyph is saved. Draft 6's seven line facts cannot prove that nothing moved. *Changed in draft 7* | Keep the seven line facts, and narrow the promise to "the recorded line facts agree" | Whether "nothing moved" can be proved on opening, and which pages moved |
+| 19 | Does the file hold a proof of the result? | Recommended: yes, made from the finished positions actually drawn, page by page. No line and no glyph is saved. Draft 6's seven recorded facts of each line cannot prove that nothing moved. *Changed in draft 7* | Keep the seven recorded facts, and narrow the promise to "the recorded facts of each line agree" | Whether "nothing moved" can be proved on opening, and which pages moved |
 | 33 | Where does the proof live? | **Open.** Section 8 gives what any place must do; the place is for the owner and the save safety watch. Draft 6's answer is withdrawn: in the native save it would break every later ordinary save, and in the host's journal it sits inside a sealed block and can be carried forward stale. *Changed in draft 7* | Among the records | Whether an older build can open the file; whether every later save still works |
 | 34 | What of a save made while the layout is not settled? | No proof is written for what is not settled, any older proof of it is removed and never carried forward, and on opening it reads as unverified. Whether "settled", and the proof itself, are judged per story, per docket or per project is open (section 17). A document whose settling need is neither page numbers nor footnotes is settled by definition. *Changed in draft 7* | The last proof is kept | Whether a proof can ever be stale |
 | 20 | When a file was set with older rules | The program keeps every released set of Verity's own rules, as a versioned description of the whole set with permanent cases for each number (section 8). A document goes on being set with the rules it was made with, until the author says to move it. Outside shaping code is held to a lesser promise: nothing moves without the author being told, page by page, and a changed shaping program is reported even when the lines agree. *Changed in draft 7* | Set it with the newest rules and report what moved; or keep every old version of the outside code too | Whether an old document can come back as it was; how much old code is kept |
@@ -369,8 +369,8 @@ Each line gives the recommended answer and the other choice. The reasons are in 
 | 58 | Zero give, giving up, and overrunning | **Ruled, the owner, 2026-12-19: "yes, first fit with the six states, but tech debt it".** Tech debt: "A failed search starts again where it might have kept its work" in `docs/TECH_DEBT.md`. Kept apart, each with its own result, as the table in section 6. **Its lone-word row is ruled, the owner, 2026-12-19 ("A"):** a single word alone on a justified line is allowed. The other rows are proposed | One event, as draft 6 had it | What an author is told, and how a fallback finishes |
 | 59 | Which limits are hard? | **Ruled, the owner, 2026-12-19: "yes, rule both, but tech debt it".** Tech debt: "Letters give nothing, and the firm limits are untried" in `docs/TECH_DEBT.md`. As the table in section 4: a space's shrink, the letters' limit, hyphens in a row, the loosest strain when set, and the published limits are hard; a space's greatest width is soft | All soft | Whether a stated limit can be passed |
 | 60 | What gives between letters in the first build? | **Ruled, the owner, 2026-12-19: "yes, rule both, but tech debt it".** Tech debt: "Letters give nothing, and the firm limits are untried" in `docs/TECH_DEBT.md`. Nothing, until the letters' own adjustment is built. The loss is one of the differences listed before the host is switched | Build the letters' adjustment first | Narrow justified lines at Milestone 1 |
-| 61 | When the room ends | **Ruled, the owner, 2026-12-19: "A, but mark as tech debt to revisit on headlines".** A paragraph that can only be partly placed is broken as a whole, and the lines that fit are placed, so adding a frame never moves lines already there. This can set fewer words than would fit. The promise is the best within the question asked, never as much as fits (section 6). In `docs/TECH_DEBT.md`: "Running out of frames is ruled without having been tried on headlines" | Set as much as the room allows | The last frame of a held docket |
-| 62 | Does every charge have an upper limit? | Yes: the break point's own charge, a charge for the last-resort break, and a limit on slots skipped before one line. Then one line costs at most 134,000,000 (section 4). **For the first build the last-resort charge starts at its cap, 1,000,000, until it is set by eye: ruled, provisional, the owner, 2026-12-20, "yes, rule the ten settings, but tech debt it" (field 13; `docs/TECH_DEBT.md`, "The first build's line breaking settings are starting values nobody has seen")** | As `TEXT_ENGINE_PLAN_2026-12-19.md` has it, with some charges unbounded | Whether the total can be proved to fit |
+| 61 | When the room ends | **Ruled, the owner, 2026-12-19: "A, but mark as tech debt to revisit on headlines".** A paragraph that can only be partly placed is broken as a whole, and the lines that fit are placed, so adding a frame never moves lines already there. This can set fewer words than would fit. The promise is the best within the request made, never as much as fits (section 6). In `docs/TECH_DEBT.md`: "Running out of frames is ruled without having been tried on headlines" | Set as much as the room allows | The last frame of a held docket |
+| 62 | Does every charge have an upper limit? | Yes: the break point's own charge, a charge for the last-resort break, and a limit on slots skipped before one line. Then one line costs at most 134,000,000 (section 4). **The ranges are ruled, provisional, the owner, 2026-12-20: "yes, rule the four ranges, but tech debt it"** (`docs/TECH_DEBT.md`, "The breaker's ranges are sizes chosen on paper"): a break point's own charge, 0 to 1,000,000; the last-resort charge, 0 to 1,000,000; a piece's charge, -1,000,000 to 1,000,000; every width, stretch, shrink and tab interval, nought to 2^37 units. The limit on slots skipped waits on decision 8. **For the first build the last-resort charge starts at its cap, 1,000,000, until it is set by eye: ruled, provisional, the owner, 2026-12-20, "yes, rule the ten settings, but tech debt it" (field 13; `docs/TECH_DEBT.md`, "The first build's line breaking settings are starting values nobody has seen")** | As `TEXT_ENGINE_PLAN_2026-12-19.md` has it, with some charges unbounded | Whether the total can be proved to fit |
 | 63 | How is line breaking divided? | **Ruled, the owner, 2026-12-19: "yes, rule the three layers and work TeX on paper now"; and the same day, "yes, all eight questions with an exact TeX match".** The search is built with all eight questions. Three layers: preset, scheme and search (section 4a). Exact is the first scheme and the only one built for Milestone 1. The eight questions of `docs/plans/SCORING_SCHEMES_ON_PAPER_2026-12-19.md`, which replaced the first six | One fixed way of judging | Whether another typesetter's way of judging can be added without touching the search |
 | 64 | Do the line breaking settings name their scheme? | Proposed: yes, a field naming it (section 5, field 0) | The scheme is fixed for the program | The saved line breaking settings |
 | 65 | May a preset be used with any scheme? | Proposed: no. Every preset belongs to one scheme, since its charges mean different things under each | Charges shared across schemes | The settings page; shared presets |
@@ -466,7 +466,7 @@ None of the three changes where a line breaks.
 - **A box** cannot be split. A word, or a piece of one. It may carry a small, bounded give of its
   own letters (decision 7): how far its letters may widen and narrow in all. That give never
   makes a position to break.
-- **Glue** is a space with three numbers: its usual width, how far it may stretch, and how far
+- **Glue** is a space with three numbers: its natural width, how far it may stretch, and how far
   it may shrink. It never closes up past nought.
 - **A break point** is a position where a line may end, with a cost. Free at a space. Dear at a
   hyphen, which also adds the hyphen's width. Forced at the end of a paragraph. It is the only
@@ -518,9 +518,9 @@ window counts. The examples of `TEXT_ENGINE_PLAN_2026-12-19.md` are owed the sam
 
 For a line that must be `W` wide:
 
-- its **usual width** is the sum of its boxes, the usual width of its glue, and the width a break
-  adds if taken there;
-- its **shortfall** is `W` less the usual width;
+- its **natural width** is the sum of its boxes, the natural width of its glue, and the width a
+  break adds if taken there;
+- its **shortfall** is `W` less the natural width;
 - its **give** is the sum of its glue's stretch if the shortfall is above zero, or of its glue's
   shrink if below, together with its letters' give, each pool counted at no more than its hard
   limit;
@@ -531,7 +531,7 @@ stretched by the whole of their stated give. It is not a stop. A strain below mi
 be set: the line is too long to shrink.
 
 **An example.** A line 200 wide holds five words that come to 150, and four spaces of 10 that
-may each stretch 5 or shrink 3. Usual width 190. Shortfall 10. Give 20. Strain one half.
+may each stretch 5 or shrink 3. Natural width 190. Shortfall 10. Give 20. Strain one half.
 
 A line with one space must take the whole shortfall in that one space. That is why narrow lines
 set badly, and why decision 7 allows other things to give.
@@ -561,7 +561,7 @@ ruling are proposed.
 costs more than three slightly loose ones. To the lines' costs are added a charge for a hyphen,
 for hyphens on lines that follow each other, for a tight line beside a loose one, and for a
 slot left empty (decision 8). The best set of breaks has the lowest total. "Best" always means
-best within the question asked: the search that succeeded, its allowed breaks, the widths it was
+best within the request made: the search that succeeded, its allowed breaks, the widths it was
 given, and its rules. It never means best of every possible setting (section 6).
 
 **An overrun** is a line that one letter, or one joined group of letters, is too wide for,
@@ -589,7 +589,7 @@ after it or what it costs. Those differences are:
   nought), the search must still know whether the last line ended in a hyphen, while there is a
   charge for hyphens on following lines;
 - anything the break carries onto the next line;
-- any request still open about the number of lines (decision 44).
+- whether a line more or fewer is still asked for (decision 44).
 
 Two candidates may be counted as one only when every way on that is open to one is open to the
 other at the same added cost. Each candidate also keeps its count of lines and its route, since
@@ -635,14 +635,14 @@ timed. The work limit's number has only a provisional start, 2,000,000 (section 
 source that every copy must use precisely the same steps, because they decide where lines break
 (source 1, file lines 27115 to 27146). Read from that source:
 
-- **Badness.** Take the shortfall and the give, both whole numbers. No shortfall: 0. No give:
+- **TeX's badness.** Take the shortfall and the give, both whole numbers. No shortfall: 0. No give:
   10,000. Otherwise form a ratio scaled by 297, with two guards so that no product overflows.
   A ratio above 1,290 gives 10,000. Otherwise the answer is the ratio cubed, divided by 262,144
   and rounded. That is about 100 times the cube of the strain.
-- **Tightness.** A stretched line is very loose above a badness of 99, loose from 13 to 99, and
+- **Tightness.** A stretched line is very loose above a TeX badness of 99, loose from 13 to 99, and
   decent up to 12. A squeezed line is tight above 12. A charge is added when neighbouring lines
   are more than one class apart. It is added outside the square, as TeX does (ruled 2026-12-20).
-- **A line's cost.** A fixed charge for each line is added to its badness and the sum is
+- **A line's cost.** A fixed charge for each line is added to that badness and the sum is
   squared; if the sum reaches 10,000 the square is replaced by 100,000,000. The break's own
   charge is then added, squared if it is positive, and a charge for two hyphenated lines in a
   row.
@@ -653,14 +653,14 @@ than this summary. Verity's choices below are its own and are named as such.
 
 **Where the paper differs from TeX's code** (source 10). The paper judges whether a line is
 possible on the strain itself: from minus one up to a tolerance. Where a line has no give, its
-strain has no value, and the paper gives it an infinite badness (lines 428 to 430); Verity's own
+strain has no value, and the paper scores it as infinitely bad (lines 428 to 430); Verity's own
 treatment of that case is decision 58. The paper puts a positive charge for a break inside the
 square; a charge below nought has a different formula (lines 494 to 504). Its classes of
 tightness are edges on the strain, at one half and at one. TeX's 12 and 99 come near those edges
 but are not the same: at a strain of exactly one the paper's edge calls a line loose, while TeX
-gives it a badness of 100 and calls it very loose; and a strain just over one half can still get
+gives it a TeX badness of 100 and calls it very loose; and a strain just over one half can still get
 TeX's badness of 12. A change of class can add the neighbour charge, 3,000 at its starting
-value, which matters far more than the small difference in badness.
+value, which matters far more than the small difference in score.
 
 **The formula is ruled** (decision 51). The owner, 2026-12-19: "yes, the exact form with
 line_badness in Numbers". It is the paper's definition, not TeX's whole-number steps above: one
@@ -709,7 +709,13 @@ every charge has an upper limit, and `TEXT_ENGINE_PLAN_2026-12-19.md` leaves thr
 point's own charge has no upper limit; the last-resort break has no charge field at all; and several
 empty slots may be skipped before one line. Draft 7 closes all three: the break's own charge is
 capped like the hyphen charge, the last-resort break gets a charge field with the same cap, and the
-settings limit how many slots may be skipped before one line.
+settings limit how many slots may be skipped before one line. **Ruled, provisional, the owner,
+2026-12-20: "yes, rule the four ranges, but tech debt it"** (`docs/TECH_DEBT.md`, "The breaker's
+ranges are sizes chosen on paper"). A break point's own charge runs from 0 to 1,000,000, and so
+does the last-resort charge. A piece's charge runs from -1,000,000 to 1,000,000, so that a scheme
+may reward a break; the Exact scheme declares nought upward. Every width, stretch, shrink and tab
+interval runs from nought to 2^37 units. The cap on slots skipped is not set and waits on
+decision 8.
 A paragraph's total is then bounded by
 its count of lines and of skipped slots, each under a published limit; ten thousand lines fit in 64
 bits. The total is added with checked 128-bit adding. An overflow is never turned into a ceiling,
@@ -728,21 +734,21 @@ supplied. Glue alone never grants a break. The paper lets a line end at glue tha
 break placed wherever one is not wanted. Verity's pieces are laid out differently: a no-break
 space is glue with no break point after it, and must stay unbreakable.
 
-The letters' give is not glue either. `TEXT_ENGINE_PLAN_2026-12-19.md` made it glue of no usual
+The letters' give is not glue either. `TEXT_ENGINE_PLAN_2026-12-19.md` made it glue of no natural
 width that could shrink (its section 1.3), but its own section 1.2 lets glue shrink only down to
 nought, so such glue could not shrink at all. And a gap between every pair of letters would be a
 candidate place, which multiplies the work. So the letters' give is carried on the boxes, as section
 3 says.
 
-The small rules the review asked to be stated. Each is a proposal for the planner to fix.
+The small rules the review asked to be stated, left to the planner and now ruled (below).
 
-| Case | Proposed |
+| Case | The rule |
 |---|---|
 | Several spaces in a row | One break point, after the last of them (`TEXT_ENGINE_PLAN_2026-12-19.md`, 1.3). Today two spaces in a row can be parted across lines |
 | Spaces on either side of a break that is taken | They take no room: dropped at the end of the line and at the start of the next (`TEXT_ENGINE_PLAN_2026-12-19.md`, 1.2) |
 | Where the dropped spaces are in the text | The measurer keeps their byte ranges, so selecting, copying and reading aloud still find them (S2) |
 | Where the caret may stand | At every place in the text, including after a dropped space. Drawing it is the window's affair. Today one page unit is kept for it, so a line that fits by that unit will break differently (`TEXT_ENGINE_PLAN_2026-12-19.md`, 1.4) |
-| An empty paragraph | One line with no pieces, ended by its forced break. To be confirmed by the planner |
+| An empty paragraph | One line with no pieces, ended by its forced break. Confirmed by the ruling below |
 | A forced break | Always taken. At the end of a paragraph only, until Document allows a line separator; today it refuses one (`TEXT_ENGINE_PLAN_2026-12-19.md`, 1.3) |
 
 **Ruled, the owner, 2026-12-20: "yes, rule the small rules, but tech debt it".** Tech debt: "The
@@ -786,9 +792,9 @@ the tie order". When two sets of breaks, or two candidates, are compared:
 
 The same order is used when the search drops one of two candidates of equal cost. Draft 6,
 `TEXT_ENGINE_PLAN_2026-12-19.md` and `CONSOLIDATED_PLAN_2026-12-19.md` said "the longer first
-differing line", which could mean more text, a greater usual width or a greater width once set, and
-justified lines can all end the same width. Comparing two long routes can itself be costly; it is
-counted as work.
+differing line", which could mean more text, a greater natural width or a greater width once set,
+and justified lines can all end the same width. Comparing two long routes can itself be costly; it
+is counted as work.
 
 One of TeX's habits is not recommended: it keeps its sums as differences between neighbours,
 which its author did for a 32-bit machine.
@@ -817,7 +823,7 @@ does not ask the breaker to take stretch below nought.
 **A line more or a line fewer** (decision 44). The paper lets a paragraph be asked for one line
 more or fewer than the best, and uses it to cure a lone last line and to make columns end level
 (lines 2027 to 2048). It serves decisions 23 and 24. Ruled, the owner, 2026-12-19: "yes, rule
-both strengths". The request has two strengths, and the strength is saved with the paragraph.
+both strengths". Asking for one has two strengths, and the strength is saved with the paragraph.
 
 - **"If possible."** When the asked count cannot be had within the settings' limits, the paragraph
   keeps its ordinary breaks, and the author is told at the paragraph.
@@ -956,7 +962,7 @@ the orders a scheme may choose from, and the ruled tie order of decision 29 is t
 answer to question 8. The TeX scheme is to match real TeX's breaks on a stated subset of ordinary
 paragraphs.
 
-**Two declarations go with each scheme,** besides its answers:
+**Each scheme makes a declaration,** besides its answers, in two parts:
 
 - **its arithmetic:** the size of step it needs, if any, and the published range of every number
   it takes and gives back. TeX's badness depends on absolute size above about 110 points of
@@ -1009,7 +1015,7 @@ deterministically, without touching the search.
 **What a scheme cannot do.**
 
 - **Use information the breaker is not given,** such as where a page turns (section 5a). That is
-  a new kind of rule, and the question must change first.
+  a new kind of rule, and the request must change first.
 - **Search in another way.** The search is one layer, and changes only with a new rules number.
 - **Use a method that is not published.** A scheme is described as fully as the Exact scheme
   above, or it is not a scheme.
@@ -1223,7 +1229,7 @@ Each row is proposed.
 | A line that one letter or one joined group is too wide for, by advance, after last-resort breaks are tried | An overrun: set and placed, and the excess reported |
 | Ink reaching outside a line's reach | Not an overrun. Reported by the distributor as ink beyond the reach, from the ink the answer carries (section 2a) |
 | A line looser than the settings like | Set and reported as loose. Never called an overrun |
-| A number outside its published range | A refusal with a fixed name, `width_out_of_range` |
+| A number outside its published range | A refusal with a fixed name, `width_range` |
 
 **How a fallback finishes** (decisions 9 and 30). Ruled, the owner, 2026-12-19: "yes, first fit
 with the six states, but tech debt it" (`docs/TECH_DEBT.md`, "A failed search starts again where it
@@ -1254,19 +1260,21 @@ debt it" (`docs/TECH_DEBT.md`, "The names an author is told are fixed before any
 seen"). The engine's answer carries the method used and any fallback reason, under names fixed
 before any code uses them. An overrun line is placed and reported. `line_place` is the ruled name
 for rounding a position along a line, to the nearest, once from the running total, and sharing by
-weights rounds under it, which settles which share takes leftover units. The spellings are
-proposed, for the lead to settle with the word keeper: `whole_paragraph`,
-`whole_paragraph_with_hyphens`, `first_fit`, `fell_back_out_of_budget`,
-`fell_back_no_legal_answer`, `last_resort_break`, `overrun`, `forced`. The refusal
-`width_out_of_range` is published with the others (merged decision 29 in
-`docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`).
+weights rounds under it, which settles which share takes leftover units. The spellings are ruled
+(2026-12-19): `whole_paragraph`, `whole_paragraph_with_hyphens`, `first_fit`,
+`fell_back_out_of_budget`, `fell_back_no_legal_answer`, `last_resort_break`, `overrun`, `forced`.
+The refusal for a width outside its range, now `width_range`, is published with the others (merged
+decision 29 in `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`).
 
-**The breaker's refusals.** Ruled, the owner, 2026-12-20: "yes, rule the four
-refusals, but tech debt it" (`docs/TECH_DEBT.md`, "The breaker's refusals are named before one has
-been given"). The four are `width_out_of_range`, `no_widths`, `setting_out_of_range`, and a fourth
-for a scheme that declares a number outside what it said it would use. The fourth's meaning is
-ruled and its spelling is left to the word keeper; `scheme_out_of_range` is a proposal. A Numbers
-refusal is passed on under its own name.
+**The breaker's refusals.** Ruled, the owner, 2026-12-20: "yes, rule the four refusals, but tech
+debt it" (`docs/TECH_DEBT.md`, "The breaker's refusals are named before one has been given").
+Respelled the same day: "yes, rule the short pattern, but tech debt it" (`docs/TECH_DEBT.md`, "The
+breaker's refusals were respelled the same day they were ruled"). The four are `width_range`, for a
+width, stretch, shrink or tab interval outside its range; `no_widths`, for a request that gives no
+line widths; `setting_range`, for a line breaking setting outside its range; and `scheme_range`, for
+a scheme that declares a number outside what it said it would use. They replace the long spellings
+first ruled, `width_out_of_range` and `setting_out_of_range`, and the proposal
+`scheme_out_of_range`. A Numbers refusal is passed on under its own name.
 
 **The limits** (decision 36). Three published limits, kept apart, each named, and none of them
 time, since a clock would make the answer depend on the machine (S4):
@@ -1280,7 +1288,7 @@ time, since a clock would make the answer depend on the machine (S4):
 The order in which the search walks, and the point at which a limit stops it, are fixed, so two
 machines stop at the same position. Width lists that mean the same, such as one that repeats its
 last width once more, are made the same before work is counted: adding another copy of the repeating
-width must never make an otherwise identical question fall back. Ruled, the owner,
+width must never make an otherwise identical request fall back. Ruled, the owner,
 2026-12-19: "yes, rule the three limits, but tech debt it" (`docs/TECH_DEBT.md`, "The search's
 limits are guesses"). Work is one unit for each line judged, rejected ones included, for each
 extra try, and for each comparison; the search stops at a fixed point in a fixed order. The
@@ -1319,7 +1327,7 @@ neighbours, 3,000, is added outside the square. The total is 61,028.76 + 100 + 3
 So with the review's numbers and the headline preset the search sets one word where two fit; with
 the body preset it sets two. The distributor brief accepts this trade on purpose, and the two
 briefs must be ruled alike. The other choice, in both briefs, is: set as much as the room
-allows. The promise is: the best within the question asked, that is, the search that succeeded,
+allows. The promise is: the best within the request made, that is, the search that succeeded,
 its allowed breaks, the widths it was given and its rules. Never "as much as the room holds", and
 never best of every possible setting.
 
@@ -1330,10 +1338,10 @@ refused, since nothing repeats; the answer says where the text stopped, so the n
 on after the last real slot; and the repeating width never carries the first-line indent.
 
 **Keep rules and set gaps are the distributor's.** A keep-rule retry and a restart at a set gap
-happen between whole paragraph questions, inside the distributor's lap. The engine sees each as
-a fresh question and keeps nothing between them. A set gap that takes effect fixes the lines
+happen between whole-paragraph requests, inside the distributor's lap. The engine sees each as
+a fresh request and keeps nothing between them. A set gap that takes effect fixes the lines
 above it and the rest is broken afresh, as the distributor brief ruled on 2026-12-19 (its decision
-30), so the lines after it are the best within the question asked
+30), so the lines after it are the best within the request made
 from there, not the best for the whole paragraph.
 
 **A slot left empty** (decision 8). The review found that this does not of itself break the
@@ -1351,7 +1359,7 @@ decision 50 in `docs/plans/CONSOLIDATED_PLAN_2026-12-19.md`).
 **After an edit: kept answers** (decision 27). Draft 6 said a paragraph's breaks depend on four
 things only: its pieces, its widths, its line breaking settings and the rules number.
 That is enough only
-if those four hold the whole question, and they do not. There are three kinds of kept answer, and
+if those four hold the whole request, and they do not. There are three kinds of kept answer, and
 each is used again only when every one of its own inputs is the same.
 
 1. **The measured pieces,** and how they map back to the author's text, with the font's rise and
@@ -1360,15 +1368,15 @@ each is used again only when every one of its own inputs is the same.
    tracking; the shaping features; how letters are joined into groups; the widths of objects set
    in the line; the language and its hyphenation patterns and exceptions; the version of the
    outside shaping code; the settings' fractions for space and letter give; and the rules number.
-2. **The breaker's answer to a whole resolved paragraph question.** The **resolved paragraph
-   question** is everything that can change where the lines break, after every layer of settings
+2. **The breaker's answer to a whole resolved paragraph request.** The **resolved paragraph
+   request** is everything that can change where the lines break, after every layer of settings
    has been applied:
    - the pieces, with every number of each, including each break point's kind, charge, and the
      widths it adds if taken, carries on, or adds if not taken;
    - the tab stops and where they are measured from;
    - the list of widths, in order; what follows it, "the last repeats" or "no more room"; and
      where the real slots end;
-   - how the question starts: the position in the text it starts from, whether its first line is
+   - how the request starts: the position in the text it starts from, whether its first line is
      the paragraph's first line, what indent was taken off, and any class or hyphen count carried
      in;
    - the way of searching chosen by the author;
@@ -1400,8 +1408,8 @@ nothing kept. Two softenings make typing cheap.
 So after a change the search resumes from the first break the change can affect. Proposed detail:
 to resume, the candidates kept at each break before that point must be kept, with everything
 decision 53 keeps apart. A resume is unsafe, and the paragraph is searched from its start, when a
-request for a line more or fewer is outstanding, when a forcing try ran, or when anything in the
-question looks ahead.
+line more or fewer is still asked for, when a forcing try ran, or when anything in the
+request looks ahead.
 
 **Softening two: a provisional layout while typing.** A line of width W, natural width N, total
 stretch Y, total shrink Z and allowed strain T absorbs a change d in its natural width when
@@ -1549,20 +1557,20 @@ These are requirements, whatever form is ruled.
 1. **The document is built from the records alone** (G4, V4). A proof is never loaded and never
    trusted. It is only compared, and it changes nothing.
 2. **A proof never overrules an authored fact** (8.1).
-3. **What it proves is stated honestly** (decision 19). The seven line facts of draft 6 (paragraph,
-   start and end in the text, how the line ended, frame, baseline, start along the line, total
-   give) cannot prove that nothing moved. **A case, confirmed by the checkers:** two letters of
-   advances 5 and 7 become 6 and 6 under a changed shaping library, with the same font file. The
-   line is still 12 wide, and all seven facts are the same, yet the second letter has moved one
-   unit. Others the seven miss: the same total give shared differently over three spaces; an
-   accent or offset moved; a ligature or glyph swapped at the same advance; a widened letter
+3. **What it proves is stated honestly** (decision 19). The seven recorded facts of each line in
+   draft 6 (paragraph, start and end in the text, how the line ended, frame, baseline, start along
+   the line, total give) cannot prove that nothing moved. **A case, confirmed by the checkers:** two
+   letters of advances 5 and 7 become 6 and 6 under a changed shaping library, with the same font
+   file. The line is still 12 wide, and all seven facts are the same, yet the second letter has
+   moved one unit. Others the seven miss: the same total give shared differently over three spaces;
+   an accent or offset moved; a ligature or glyph swapped at the same advance; a widened letter
    drawn differently; a frame moved on its page; an inline object moved. **Recommended:** make the
-   proof from the finished positions actually drawn: stable page, story and frame identities,
-   final page positions, glyph identities and faces, text ranges, offsets, advances, scales, any
+   proof from the finished positions actually drawn: stable page, story and frame identities, final
+   page positions, glyph identities and faces, text ranges, offsets, advances, scales, any
    replacement material at a break, inline objects, where the placed text ends, the drawing
-   direction and the transforms. This can be gathered while visiting the finished layout; it
-   saves no glyph. **The other choice:** keep fewer facts and narrow the promise to "the recorded
-   line facts agree".
+   direction and the transforms. This can be gathered while visiting the finished layout; it saves
+   no glyph. **The other choice:** keep fewer facts and narrow the promise to "the recorded facts of
+   each line agree".
 4. **It is bound to what it is a proof of, without containing itself.** In the host's journal a
    note inside a block cannot hold the seal of that same block, since the seal covers the note.
    So a proof is bound to a fingerprint, defined on its own, of the authored state used for the
@@ -1768,12 +1776,13 @@ the lead's proposals, not the owner's words:
   beforehand, but tech debt it" (`docs/TECH_DEBT.md`, "The comparison of the old breaker with the
   new rests on a list made on paper"). Both are run on the same paragraphs. Every difference is
   assigned to one cause on a list fixed beforehand; a difference that fits none is a fault; the
-  dated results are kept. The fourteen causes: no class before the first line; class edges on
-  the strain; the exact score against floating-point; finer steps; sharing in proportion; a line
-  ending only at a supplied break point; several spaces as one place to break; tabs and a break
-  before a tab; the old breaker's least stretch of one step; its giving letters no room when no
-  space is left; the tie order; the free last line; a lone word on a justified line; and trailing
-  spaces and the caret's room. No catch-all such as "nearly tied" is allowed.
+  dated results are kept. The list holds seventeen causes. The fourteen first ruled: no class before
+  the first line; class edges on the strain; the exact score against floating-point; finer steps;
+  sharing in proportion; a line ending only at a supplied break point; several spaces as one place
+  to break; tabs and a break before a tab; the old breaker's least stretch of one step; its giving
+  letters no room when no space is left; the tie order; the free last line; a lone word on a
+  justified line; and trailing spaces and the caret's room. No catch-all such as "nearly tied" is
+  allowed.
   **Three causes were added, the owner, 2026-12-20: "yes, add the three causes, but tech debt
   it"** (`docs/TECH_DEBT.md`, "The comparison's list grew by three before the comparison has
   run"). The fourteen become seventeen: letters give nothing in the first build (decision 60); the
@@ -1819,10 +1828,11 @@ saved proof must do; what happens on opening.
 ## 12. Where this brief meets its neighbours
 
 - **The distributor brief** (being redrafted beside this one). Its paragraph question is the
-  question this engine answers, and its rule for when room ends is decision 61 here; the two
-  must be ruled alike. Its decision on saved lines is decision 16 here. Its engine-name decision
-  was struck in its draft 4: the one rules number of decisions 18 and 32 here covers its rules
-  too. The third kind of kept answer, the landing, is its.
+  request this engine answers (that brief does not yet use the ruled word), and its rule for
+  when room ends is decision 61 here; the two must be ruled alike. Its decision on saved lines is
+  decision 16 here. Its engine-name decision was struck in its draft 4: the one rules number of
+  decisions 18 and 32 here covers its rules too. The third kind of kept answer, the landing, is
+  its.
 - **The text seam brief** (unruled). Its decisions 18, 20 and 21 fall away with Typst. Its
   decision 7, on what the answer holds, is decision 11 here. Its decision 17(a), whether lines
   are saved, is decision 16 here. The seam's answer must gain the method and the fallback name
@@ -1869,7 +1879,7 @@ saved proof must do; what happens on opening.
    watch on the reopening proofs.
 3. A blind read of this brief, which it has not had.
 4. The word keeper, on the words this draft adds or leans on: candidate, resolved paragraph
-   question, hard limit, soft limit, unverified, stage, last-resort break, fallback, overrun, and
+   request, hard limit, soft limit, unverified, stage, last-resort break, fallback, overrun, and
    the clashes the review lists (box, measure, placer, stretch, mark, step, note, style). Two words
    are used differently in the two briefs: **stretch** is glue's give here and a run of slots in
    the distributor brief; **piece** is a box, glue, break point or tab here, and a working piece of
@@ -1995,8 +2005,8 @@ for sources 10 and 11. Those files are on the owner's desktop and are not in the
 
 **Corrected in draft 7, from the review's check of the sources** (its finding 24):
 
-- Source 10, lines 428 to 430: a line with no give has an infinite badness in the paper, not "no
-  badness at all", as draft 6 said.
+- Source 10, lines 428 to 430: a line with no give is scored as infinitely bad in the paper, not
+  "no badness at all", as draft 6 said.
 - Source 10, lines 494 to 504: a positive and a negative charge have different formulas; "inside
   the square" is the positive case.
 - Source 10, lines 2075 to 2088 and 2303 to 2309: the limit on narrowest widths that the paper
@@ -2030,7 +2040,7 @@ Their
 provisional numbers are still to be measured before rules number 1 is frozen.
 
 1. **A preset field for how the lone word is set** (decision 58), left for later by the ruling.
-2. **The forcing limit's fields and numbers** for a "must" request (decision 44), and the limits of
+2. **The forcing limit's fields and numbers** for asking "must" (decision 44), and the limits of
    letter spacing it waits on.
 3. **How the letters join in the sharing of spare room** (decision 35), once the letters' own
    adjustment exists (in the first build they give nothing, decision 60); whether two in a hundred
@@ -2046,9 +2056,9 @@ provisional numbers are still to be measured before rules number 1 is frozen.
    already decides.
 7. **How old rules are kept and repaired** (decision 20): the versioned description and the
    controlled repair of an old copy.
-8. **The new limits of decision 62:** the cap on a break's own charge, the last-resort charge, and
-   how many slots may be skipped before one line. Each has a provisional start, from
-   `TEXT_ENGINE_PLAN_2026-12-19.md`, section 3.1, where it has one; none is ruled.
+8. **The new limits of decision 62:** how many slots may be skipped before one line. The cap on a
+   break's own charge and the last-resort charge are ruled, provisional, with the breaker's other
+   ranges (2026-12-20, "yes, rule the four ranges, but tech debt it"; section 4).
 9. **Is settled judged per project or per docket for the purpose of a proof** (decision 34)? The
    distributor brief has one run of laps for the project. Since a docket can hold several stories
    there is a third reading, per story, and the same question stands for the proof itself: per

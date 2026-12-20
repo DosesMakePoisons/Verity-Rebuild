@@ -349,12 +349,12 @@ planner's; a new term goes into guide section 2 first (H10).
 | `length_range` | A length out of range | Len 2, 3, 5; Chi 6; Chi 11; Dec 7; Dbl 1 |
 | `child_step_range` | A child-step count out of range | Chi 2, 3, 6; Chi 11; Dec 7; Dbl 1 |
 | `unrounded_range` | An unrounded count with a top or bottom past 2^127 - 1 | Chi 10 only |
-| `working_fault` | A step of Numbers' own working that no input can reach was reached | No statement; no input causes it (ruling C16) |
 | `angle_range` | An angle out of range | Ang 2 only (decision 16) |
 | `skew_range` | A skew out of range | Skw 1; Dec 7; Dbl 1 |
 | `strain_range` | A strain whose top, in size, or bottom is past 2^37 | Lin 5 only |
 | `no_weight` | No weights to share by, or every weight nought | Lin 8 only |
 | `weight_range` | A weight below nought, or weights that add to more than 2^63 - 1 | Lin 8 only |
+| `working_fault` | A step of Numbers' own working that no input can reach was reached | No statement; no input causes it (ruling C16) |
 
 | Operation | The largest working value, or the method |
 |---|---|
@@ -460,9 +460,13 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
 - **Rnd 2.** It hands back three things: the whole number; what was lost, in the form of
   decision 4, its two numbers held in 128 bits, or from a double alone a mark (Dbl 3); and the
   cause it was given, unchanged (decision 5). The direction is not handed back: the caller named
-  it, and keeps it if its record must say which rounding was used.
+  it, and keeps it if its record must say which rounding was used. (Clarified by the lead
+  2026-12-20; Gen 5 and Lin 3 are the ruled statements.) The two line operations name their own
+  cause; they are not given one (Gen 5).
 - **Rnd 3.** Lost is 0/1 exactly when nothing was lost. Nearest keeps it from -1/2 to +1/2; down
-  keeps it above -1 and at most 0; up keeps it at least 0 and below 1.
+  keeps it above -1 and at most 0; up keeps it at least 0 and below 1. (Clarified by the lead
+  2026-12-20; Gen 5 and Lin 3 are the ruled statements.) A badness at its cap of 10,000.00
+  carries its true loss, which may be far larger than a half (Lin 3).
 - **Rnd 4.** Finding a half must not overflow (L12): the remainder is compared with what is left
   of the divisor and is never doubled. In the length and decimal operations the largest divisor
   is 10^18 times (2^63-1), a 123-bit number. A bottom may come up to 2^127 - 1 in two places,
@@ -816,7 +820,9 @@ In Chi 11 the origin is added to the rounded whole number with a check; a sum th
 **Ruled 2026-12-20.** Guide N3 ruled on 2026-12-19 that the badness of a line is worked in
 Numbers by the cause `line_badness`, and that a length is shared out by weights in Numbers, each
 place taken once from the running total, to nearest, by the cause `line_place`. For
-`line_place` the owner's words were "yes, rule both, but tech debt it" (2026-12-19). On
+`line_place` the owner's words were "yes, rule both, but tech debt it" (2026-12-19). For
+`line_badness` and the formula his words were "yes, the exact form with line_badness in
+Numbers" (2026-12-19). On
 2026-12-20 he ruled the eight points the planner raised for the first build step, each as
 recommended: "yes, rule the eight, commit and push, but tech debt it." The five words (shortfall,
 give, strain, badness, weight) are in guide section 2, ruled the same day. The eight points are
@@ -864,7 +870,8 @@ compiling until those lists are extended. That is part of tasks T10 and T11.
   bottom from 1 to 2^37, ends included; 2^37 is 137,438,953,472. The limit is on the ratio as it
   is held, in lowest terms: 2^38 over 2 is held as 2^37 over 1 and is taken (worked here, not a
   separate ruling).
-- **Lin 2. What it gives. Ruled 2026-12-19** (guide N3) **and 2026-12-20** (point 3). A decimal
+- **Lin 2. What it gives. Ruled 2026-12-19** (guide N3; "yes, the exact form with line_badness
+  in Numbers") **and 2026-12-20** (point 3). A decimal
   with exactly two decimal places (Dec 1): one hundred times the cube of the size of the
   strain, rounded once to
   the nearest hundredth, an exact half away from zero (N3), and never more than 10,000.00. A
@@ -1013,8 +1020,9 @@ here, that the badness is never above 10,000.00 and that the shares always add u
 rests on the bounds of Lin 4 and Lin 7, the edge rows above and a fixed-seed sample (X8, X12).
 
 **Worked here, and taken into the ruling on 2026-12-20.** These are the planner's and the
-brief writer's workings, not the owner's own words. He was shown this list and said yes to 3.9
-with it: "yes, commit and push, but tech debt it". The debt is in `docs/TECH_DEBT.md` as
+brief writer's workings, not the owner's own words. He said "yes, commit and push, but tech
+debt it" to committing 3.9. That he read each working in this list is the lead's statement; he
+did not say so himself. The debt is in `docs/TECH_DEBT.md` as
 "Section 3.9 of the Numbers brief carries workings the owner did not word".
 
 - The limit of Lin 1 is on the ratio as held, in lowest terms.

@@ -143,3 +143,15 @@ weights do not add up to nought; they stay as rows of their own.
 The four faults nothing caught are b04b, which changes no answer, and r10, r11 and r12, which
 change the wording of a new refusal's sentence. No case reads those sentences until the owner
 has worded them (ruled 2026-12-20).
+
+## Addendum of 2026-12-20, after the review (the lead's record)
+
+The line numbers in this record refer to the build as it stood when the faults were planted.
+Mends made after the review have moved them, so they no longer match the code.
+
+This planting never tried a reordered range check, though the plan's task T20 names "the range
+check moved", and it never tried a loop cut short. The review by the other model family found
+both gaps (its findings 2 and 3, in `docs/plans/NUMBERS_LINE_TWIN_NOTES.md`). Six fixture rows
+now cover them: two in `line_badness.cases` and four in `line_share.cases`. These two faults
+have still not been planted and confirmed caught. Until they are, the six rows are a proposed
+cover and nothing more.

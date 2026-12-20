@@ -58,6 +58,9 @@ Used by: `Ratio::negate`, `QuarterTurns::turn_lengths` and its three siblings (a
    badness. Guide s2 (ruled 2026-12-19; "of the size" ruled 2026-12-20); Numbers brief Lin 2.
 
 No conflict: one meaning. It uses "size" (see "size", meaning 1) and the guide's word is kept.
+Badness is the Exact scheme's score, and only that (ruled 2026-12-20, "yes, rule score and
+badness as two words, but tech debt it"; see "score"). TeX's own rating is a score, called
+"TeX's badness" where TeX is meant.
 Used by: nothing built (`line::badness`, the cause `line_badness`, Numbers brief 3.9; the text
 engine brief).
 
@@ -837,8 +840,8 @@ Used by: module `length`.
 
 Added 2026-12-20 by the word keeper, from the owner's rulings of 2026-12-19 and 2026-12-20
 (`docs/briefs/WORDS_FOR_THE_TEXT_ENGINE_AND_DISTRIBUTOR_2026-12-19.md`, part 4, with his answers).
-Each word has one meaning here. "Ruled" means the owner ruled the word. None of these words is in
-guide section 2 yet: the owed entries are in
+Each word has one meaning here. "Ruled" means the owner ruled the word. An entry marked "Guide
+s2" is in guide section 2. For the rest the owed entries are in
 `docs/briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md`, so under H10 the code may not lean
 on them until the guide has them. No crate for the text engine or the distributor exists, so
 "Used by" says what is built, which is little, and names the brief that uses the word. No gate
@@ -852,6 +855,54 @@ check has run on this part.
 No conflict: the code's `Band` is the same thing. Document's `Opening` (the side a first page
 falls on) is a different word and stays.
 Used by: `Band` in `text-seam`; the distributor brief, in its place steps (sections 5 and 6).
+
+### box
+1. A piece of fixed width that cannot be broken, such as a word or part of one. Ruled 2026-12-20.
+   Guide s2.
+
+No conflict. The guide's "outer box" is the smallest upright rectangle round an object, a
+different phrase.
+Used by: nothing built. Text engine brief, section 4a.
+
+### break point
+1. A piece that marks where a line may end. It may carry a charge. Ruled 2026-12-20. Guide s2.
+
+No conflict. The search walks the break points; a last-resort break is one kind of break.
+Used by: nothing built. Text engine brief, sections 4a and 6.
+
+### charge
+1. A number added to the cost for something disliked, such as an uneven neighbour. Below nought,
+   it rewards. Ruled 2026-12-20. Guide s2.
+
+No conflict. It is not a fee or an electrical charge; no part of Verity uses those senses.
+Used by: nothing built. Text engine brief, section 5 (the line breaking settings).
+
+### class
+1. Which of four kinds a line's spacing is: tight, normal, loose or very loose. Ruled 2026-12-20.
+   Guide s2.
+
+No conflict in section 2. Rust has no "class"; the word is not used for a style or a role (see
+guide "style" and "role").
+Used by: nothing built. Text engine brief, section 4a (the memory of a scheme).
+
+### cost
+1. What one line adds to a paragraph's total. The search picks the lowest total. Ruled
+   2026-12-20. Guide s2.
+
+No conflict. It is not a price or an amount of work; work is counted against the limits and is
+not called cost.
+Used by: nothing built. Text engine brief, sections 4a and 6.
+
+### declaration
+1. What a scheme states about itself before it is used: its name, the size of its step and the
+   ranges of its numbers. Ruled 2026-12-20 ("yes, rule the three words, but tech debt it"); the
+   planner's word, kept. Guide s2.
+
+No conflict. The text engine brief's two parts of a declaration (its arithmetic, and an optional
+bound on memory) are one declaration; the optional bound is not in the ruled meaning, and the
+breaker's plan leaves it out.
+Used by: nothing built. The breaker's plan (`Declaration`, `Scheme::declaration`); text engine
+brief, section 4a.
 
 ### docket
 1. A run of pages together with the stories that flow through them. A docket may hold several
@@ -871,6 +922,13 @@ Used by: `Document` and the door (their stories belong to a docket); both briefs
 No conflict. Plain "fall short" and "fall back" are avoided in the briefs.
 Used by: nothing built. No font's rise or fall is read anywhere today. Distributor brief.
 
+### fallback
+1. Setting the lines by first fit, after the whole-paragraph search could not finish. Ruled
+   2026-12-20. Guide s2.
+
+No conflict. It is flagged to the author (see "flag").
+Used by: nothing built. Text engine brief, section 6.
+
 ### flag
 1. Something shown to the author about a paragraph or a layout: "flagged not settled", "flagged as
    provisional", a lone line by a picture, an idle gap, a line drawn with its indent cut down.
@@ -887,6 +945,17 @@ Used by: nothing built. Both briefs.
 No conflict.
 Used by: nothing built. Both briefs, the consolidated plan, `docs/TECH_DEBT.md`.
 
+### glue
+1. A piece of space that may stretch or shrink. It has a natural width, a stretch and a shrink.
+   The word is TeX's. Ruled 2026-12-20 ("yes, rule glue, but tech debt it"). Guide s2.
+
+No conflict. A space is also a character the author types; the settings "space, least width" and
+"space, greatest width" speak of that typed space and keep their names. Its width is "natural",
+as in "shortfall": the breaker's plan and the text engine brief now say natural width where they
+said usual width.
+Used by: nothing built. The breaker's plan (`Piece::Glue`, `Glue`); text engine brief, sections 3
+and 4.
+
 ### lap
 1. One whole layout of the project. Ruled 2026-12-20, replacing the owner's "pass" of 2026-12-10
    ("a round of five passes", kept exact where quoted). Up to five laps are run for a document
@@ -895,6 +964,12 @@ Used by: nothing built. Both briefs, the consolidated plan, `docs/TECH_DEBT.md`.
 No conflict. The word "pass" is dropped from this meaning; the breaker's own attempts are tries.
 Used by: nothing built. Today Studio's `Pass` and the window's loop do this job under the old
 word. Both briefs.
+
+### last-resort break
+1. A break inside a word, taken only when nothing else fits. Ruled 2026-12-20. Guide s2.
+
+No conflict. It is the case that leaves no overrun (see "overrun").
+Used by: nothing built. Text engine brief, section 6.
 
 ### line breaking preset
 1. A named set of numbers an author can change for line breaking, belonging to one scheme. Ruled
@@ -912,12 +987,45 @@ Used by: nothing built. Text engine brief, sections 4a and 5a.
 No conflict: "style" keeps the guide's meaning, a named set of formats.
 Used by: nothing built. Document will hold its saved form.
 
+### line facts
+1. What the search tells a scheme about one line: its width, the natural length of what is on it,
+   and how far that may stretch and shrink. Ruled 2026-12-20 ("yes, rule the three words, but
+   tech debt it"), replacing the planner's "facts". Guide s2.
+
+No conflict. Draft 6's seven saved facts about a line, in the text engine brief's account of
+proofs, are now "the seven recorded facts of each line", so "line facts" has this meaning only.
+What line facts hold is listed in the breaker's plan and not ruled item by item.
+Used by: nothing built. The breaker's plan (`LineFacts`, the questions of `Scheme`).
+
+### memory
+1. What a scheme carries from one line to the next, such as the previous line's class. Ruled
+   2026-12-20. Guide s2.
+
+No conflict. It is not the computer's memory; Numbers' comments use "held" and "stored" for
+that (see "held").
+Used by: nothing built. Text engine brief, section 4a.
+
 ### observation lap
 1. An extra lap, run only to see whether anything moved, for a document with a settling need.
    Ruled 2026-12-20. Not yet in guide s2 (amendments draft entry 23).
 
 No conflict with "lap": it is one kind of lap.
 Used by: nothing built. Tech debt "Observation laps run for every document".
+
+### overrun
+1. A line that runs past its edge because nothing in it could be broken. Ruled 2026-12-20.
+   Guide s2.
+
+No conflict. It is flagged to the author (see "flag").
+Used by: nothing built. Text engine brief, section 6.
+
+### piece
+1. One item in the list a paragraph is turned into for the breaker. There are four kinds: box,
+   glue, break point and tab. Ruled 2026-12-20. Guide s2.
+
+No conflict. Plain "piece of text" and "piece" for a small working part (guide "synthetic
+docket") are ordinary English and are avoided where the list is meant.
+Used by: nothing built. Text engine brief, section 4a.
 
 ### reach
 1. A line's rise above its baseline and its fall below it, taken from the font and not from the
@@ -927,6 +1035,19 @@ CONFLICT in the code, not in the ruling: the seam's `Reach` (`text-seam/src/brea
 different thing, the extent of a proposed gap change. The owner answered yes on 2026-12-20 to
 renaming such types; the builder owes it. Plain "when the letters reach it" is avoided.
 Used by: nothing built under this meaning. Distributor brief, section 4.
+
+### request
+1. What the breaker is asked for one paragraph: its pieces, the widths of its lines, its settings
+   and its scheme. The breaker refuses it by name or gives an answer. Ruled 2026-12-20 ("yes, rule
+   request, but tech debt it"), replacing the planner's "question". Guide s2.
+
+No conflict. The eight questions a scheme answers keep that name. The guide also uses "request"
+in its ordinary sense for what is sent to the door; whether the two are one kind of thing in code
+is not said. The text engine brief now says "asked for" for a line more or fewer, and keeps
+"requests" for the owner's words that are not rulings. The distributor brief still says
+"paragraph question" for the same thing.
+Used by: nothing built. The breaker's plan (`Request`, `Request::new`, `RequestParts`,
+`break_paragraph`); text engine brief, sections 6 and 12.
 
 ### rise
 1. How far a font's stated height reaches above the baseline, at the paragraph's size. Taken
@@ -946,21 +1067,30 @@ No conflict.
 Used by: nothing built. Text engine brief, decisions 18 and 32.
 
 ### scheme
-1. A swappable part of line breaking that answers a fixed list of eight questions for the search.
-   The first scheme is Exact. Ruled 2026-12-19 ("yes, rule the three layers and work TeX on paper
-   now"). Not yet in guide s2.
+1. The swappable set of answers to the eight questions, such as Exact or TeX. Ruled 2026-12-19
+   ("yes, rule the three layers and work TeX on paper now"); meaning fitted 2026-12-20. Guide s2.
 
 No conflict. A scheme and a line breaking preset are two layers, and the search is the third.
 Used by: nothing built. Text engine brief, section 4a.
 
+### score
+1. How a scheme rates one line on its own scale, before any charges. Badness is one particular
+   score, the one the Exact scheme uses. Ruled 2026-12-20 ("yes, rule score and badness as two
+   words, but tech debt it"). Guide s2.
+
+No conflict with "badness": every badness is a score, and not every score is a badness. Sources
+on TeX say badness for TeX's score; the brief writes "TeX's badness" there.
+Used by: nothing built. The breaker's plan (`Score`, `Scheme::score`, question 2); text engine
+brief, section 4a.
+
 ### search
-1. The fixed layer of line breaking: it walks the break points, keeps ways of reaching a break
-   apart, counts work against the limits, stops where the room ends and finishes a fallback. It
-   changes only with a new rules number. Ruled 2026-12-19. Not yet in guide s2.
+1. The fixed part that tries the ways of breaking a paragraph and keeps the cheapest. It
+   changes only with a new rules number. Ruled 2026-12-19; meaning fitted 2026-12-20. Guide s2.
 
 CONFLICT of use, not of ruling: the author's "way of searching" (first fit, whole paragraph) is
 kept as that full phrase, and placement's search for a size that fits is not "the search". Say
-"the search" only for this layer.
+"the search" only for this layer. The breaker's plan names the author's choice `WayOfSearching`,
+not `Search`.
 Used by: nothing built. Text engine brief, sections 4a and 6.
 
 ### settling need
@@ -970,6 +1100,15 @@ Used by: nothing built. Text engine brief, sections 4a and 6.
 
 No conflict: the old name clashed with Numbers' `Mark`, and is dropped.
 Used by: nothing built. Both briefs; tech debt "Observation laps run for every document".
+
+### standing give
+1. The give a line has of its own, whatever is set on it, counted in the same units as any other
+   give. Ragged text's give is one. Ruled 2026-12-20 ("yes, rule the three words, but tech debt
+   it"), replacing the planner's "background". Guide s2.
+
+No conflict. "Background" was dropped because the guide's "background work" is work on spare
+processor cores. How a standing give and the glue's give are added is not yet ruled.
+Used by: nothing built. The breaker's plan (`Width::standing_give`; the setting of a line).
 
 ### story
 1. One piece of text with its own chain of linked frames inside a docket. A chain never joins
@@ -990,14 +1129,33 @@ The distributor brief's "the strip tested against pictures" in its section on th
 read as the reach itself (see "reach").
 Used by: `Strip` in `shapes`; the distributor brief, sections 5 and 6.
 
+### tab
+1. A piece that moves the line on to the next tab stop. Ruled 2026-12-20. Guide s2.
+
+No conflict in section 2, which has no other "tab". A window tab (Studio) is a different thing
+and is said in full.
+Used by: nothing built. Text engine brief, section 4a.
+
+### tie order
+1. The fixed order that settles two answers of equal cost. Ruled 2026-12-20. Guide s2.
+
+No conflict.
+Used by: nothing built. Text engine brief, section 6.
+
 ### try
-1. One run of the search over a paragraph, with its own threshold. The first try is without
-   hyphens; the second allows them. The breaker's own attempts are tries; a whole layout of the
-   project is a lap. Ruled 2026-12-20 (laps versus tries). Not yet in guide s2.
+1. One run of the search over a paragraph, under one set of allowances. The breaker's own
+   attempts are tries; a whole layout of the project is a lap. Ruled 2026-12-20 (laps versus
+   tries; meaning fitted the same day). Guide s2.
 
 No conflict with "lap". The guide's "trial run" (asking the door what a change would do) is a
 different phrase. A keep-rule retry is the distributor's repeat of a landing and is not a try.
 Used by: nothing built. Text engine brief, sections 4 and 4a.
+
+### way of searching
+1. The choice between first fit and whole paragraph. Ruled 2026-12-20. Guide s2.
+
+No conflict. It is always said in full; "the search" is the fixed part (see "search").
+Used by: nothing built. Text engine brief, sections 4a and 6.
 
 ---
 
@@ -1011,6 +1169,10 @@ word of the other blocks of section 2.
 The Numbers pass holds 88 words (80, and from 2026-12-20: badness, ceiling, give, share,
 shortfall, strain, weight, and slot; "line" is an ordinary word with no entry; "place" is
 brought down to two meanings and "size" is defined by the guide). The part for the text engine
-and the distributor holds 18, all ruled by the owner on 2026-12-19 or 2026-12-20: band, docket, fall, flag, frozen, lap, line
-breaking preset, line breaking settings, observation lap, reach, rise, rules number, scheme,
-search, settling need, story, strip and try.
+and the distributor holds 37, all ruled by the owner on 2026-12-19 or 2026-12-20: band, box,
+break point, charge, class, cost, declaration, docket, fall, fallback, flag, frozen, glue, lap,
+last-resort break, line breaking preset, line breaking settings, line facts, memory, observation
+lap, overrun, piece, reach, request, rise, rules number, scheme, score, search, settling need,
+standing give, story, strip, tab, tie order, try and way of searching. Twenty-two of these are in
+guide s2: the sixteen words ruled together (thirteen new, with scheme, search and try), and the
+six of the later rulings that day (glue, score, request, standing give, line facts, declaration).

@@ -5,7 +5,10 @@ let's work on getting our type there ready then".** His standing aim for this co
 for the most economical and efficient, yet dynamic and open way to layer and scaffold all of this
 code." This is the roster's plan and task list (W2) for the breaker and the steps that take it into
 the window. Everything here is proposed, except what is quoted as ruled. Nothing was built,
-compiled, run or timed. No gate and no git command was run.
+compiled, run or timed. No gate and no git command was run. The names were brought in line the
+same day with the words the owner ruled then (guide section 2): `Request` (once `Question`), the
+standing give (once the background), `LineFacts` (once `Facts`) and the short refusal spellings;
+section 4's other renames follow the word keeper's read.
 
 It is for the builder and the twin builder, the case writers, the fault planter, the word keeper,
 the clarity reader, the finding checker, the record keeper, the lead and the owner.
@@ -80,7 +83,7 @@ what was on screen".
 | Move a page | Touched only if the move changes a frame's width; then as above |
 | Undo | Touched only as above. The breaker keeps nothing, so Undo needs nothing new |
 | Save | Not touched. Lines are not saved |
-| Quit and reopen | Touched. Lines are worked out again by the new breaker, and come out the same as before the save, since it gives one answer for one question |
+| Quit and reopen | Touched. Lines are worked out again by the new breaker, and come out the same as before the save, since it gives one answer for one request |
 | Export what was on screen | If the export asks the window's engine for its lines, it gets the new breaker's. Whether it does was not read here, so this is not checked |
 
 ---
@@ -162,6 +165,11 @@ a number outside what it said it would use. The fourth's meaning is ruled; its s
 the word keeper, and `scheme_out_of_range` is this plan's proposal. A Numbers refusal is passed on
 under its own name. The answer's eight names stand as ruled on 2026-12-19.
 
+**Respelled, the owner, 2026-12-20: "yes, rule the short pattern, but tech debt it".** Tech debt:
+"The breaker's refusals were respelled the same day they were ruled". The four are `width_range`,
+`no_widths`, `setting_range` and `scheme_range`, in the short pattern Numbers uses. They replace
+the three long spellings above, and settle the fourth.
+
 **A5. The small rules the brief leaves to the planner.** *Question:* are these the rules for
 spaces, the caret, an empty paragraph and tabs? *Recommended,* the brief's section 4 table, and
 today's behaviour for tabs: several spaces in a row make one break point, after the last of them;
@@ -180,7 +188,7 @@ rules are as listed above.
 Everything B2 builds is ruled: the search contract (decisions 53, 54, 56), the three limits with
 their provisional numbers (36), the fallback (9, 30, 58), when the room ends (61) and the tie order
 (29). The plan listed ragged text's numbers (decision 43) as owed before B2. Under this plan the
-window hands ragged text its give as the line's background (section 4.5), so the breaker never
+window hands ragged text its give as the line's standing give (section 4.5), so the breaker never
 needs decision 43; it moves to J1. The proof of the early stop (task T8) is design, for the lead.
 
 ### 2.3 Needed before J1 or J2 (the comparison and the switch): four, all ruled
@@ -303,7 +311,7 @@ ruled. "When" is the step that first leans on it.
 | 11 | The window's allowed list gains the breaker: `allowed_for` for `verity-c11` in `parts.rs`, the guide's sentence on what the host consumes, and `desktop/Cargo.toml`, in one commit | J1 (task T53) |
 | 2 | Section 2: Typst, text engine, breaker, measurer and stand-in engine reworded | B1b |
 | 24 | Section 2: "placer" retired, as the owner confirmed ("The rest look good") | B1b |
-| 3, second group | Section 2: the breaker's words, which H10 asks for before the names: scheme, line breaking preset, search, and those this interface uses that no entry lists: piece, box, glue, break point, tab, background, try, class, score, charge, cost, memory, candidate, fallback, overrun, last-resort break (task T4) | B1b |
+| 3, second group | Section 2: the breaker's words, which H10 asks for before the names: scheme, line breaking preset, search, and those this interface uses that no entry lists: piece, box, glue, break point, tab, standing give, try, class, score, charge, cost, memory, candidate, fallback, overrun, last-resort break (task T4). Ruled 2026-12-20 and now in section 2, with request, line facts, declaration, way of searching and tie order; candidate and line breaking preset are not yet there | B1b |
 | 10 | F1 to F3: the breaker computes in whole numbers; "Typst version" goes from F3 | B1b |
 | 18 | Section 19's opening and H3: double arithmetic forbidden in the breaker; Typst confined to the host | B1b |
 | 14, S3 and S7 only | S3 would put Typst's pinned version inside the text engine's crate, and S7 says Typst breaks lines in strict doubles; both contradict the breaker. S1, S2, S8 and S10 wait for C3 | B1b |
@@ -345,7 +353,7 @@ mod search; // search/line.rs, search/first_fit.rs, search/whole_paragraph.rs
 mod set;
 
 pub fn break_paragraph(
-    question: &piece::Question,
+    request: &piece::Request,
     scheme: &dyn scheme::Scheme,
 ) -> Result<answer::Answer, refusal::Refusal>;
 ```
@@ -357,30 +365,30 @@ use verity_numbers::length::Length;
 pub enum Piece {
     Box { width: Length, letters: LetterGive },
     Glue(Glue),
-    Break(BreakPoint),
+    BreakPoint(BreakPoint),
     Tab,
 }
 pub struct LetterGive { pub widen: Length, pub narrow: Length } // nought in this build
-pub struct Glue { pub usual: Length, pub stretch: Stretch, pub shrink: Length }
+pub struct Glue { pub natural: Length, pub stretch: Stretch, pub shrink: Length }
 pub struct Stretch { pub finite: Length, pub fil: Length, pub fill: Length, pub filll: Length }
 pub struct BreakPoint { pub kind: BreakKind, pub charge: Charge, pub adds: Length }
 pub enum BreakKind { Space, TypedHyphen, AddedHyphen, LastResort }
 pub struct Charge(pub i64);
-pub struct Width { pub width: Length, pub background: Glue }
+pub struct Width { pub width: Length, pub standing_give: Glue }
 pub enum AfterWidths { LastRepeats, NoMoreRoom }
-pub enum Search { FirstFit, WholeParagraph }
+pub enum WayOfSearching { FirstFit, WholeParagraph }
 
-pub struct QuestionParts {
+pub struct RequestParts {
     pub pieces: Vec<Piece>,
     pub widths: Vec<Width>,
     pub after: AfterWidths,
     pub tab_every: Length,
-    pub search: Search,
+    pub way_of_searching: WayOfSearching,
     pub work_limit: u64,
 }
-pub struct Question { /* the checked parts, private */ }
-impl Question {
-    pub fn new(parts: QuestionParts) -> Result<Self, Refusal>;
+pub struct Request { /* the checked parts, private */ }
+impl Request {
+    pub fn new(parts: RequestParts) -> Result<Self, Refusal>;
     pub fn pieces(&self) -> &[Piece];
 }
 ```
@@ -389,36 +397,36 @@ impl Question {
 // crates/breaker/src/scheme.rs
 pub trait Scheme {
     fn declaration(&self) -> Declaration;
-    fn tries(&self) -> &[Try];                                 // question 6
-    fn fallback(&self) -> FallbackRun;                         // question 6
-    fn tie_order(&self) -> TieOrder;                           // question 8
-    fn first_memory(&self) -> Memory;                          // question 7, before line one
-    fn can_set(&self, line: &Facts) -> Settable;               // question 1
-    fn score(&self, line: &Facts) -> Result<Score, Refusal>;   // question 2
-    fn class(&self, line: &Facts, score: Score) -> Class;      // question 3
-    fn cost(&self, line: &Facts, score: Score) -> Cost;        // question 4
-    fn charges(&self, line: &Facts, class: Class) -> Cost;     // question 5
-    fn remember(&self, line: &Facts, class: Class) -> Memory;  // question 7, after a line
-    fn succeeded(&self, attempt: &Try, ends: &[OpenEnd<'_>]) -> bool; // question 6
+    fn tries(&self) -> &[Try];                                     // question 6
+    fn fallback(&self) -> FallbackRun;                             // question 6
+    fn tie_order(&self) -> TieOrder;                               // question 8
+    fn first_memory(&self) -> Memory;                              // question 7, before line one
+    fn can_set(&self, line: &LineFacts) -> Settable;               // question 1
+    fn score(&self, line: &LineFacts) -> Result<Score, Refusal>;   // question 2
+    fn class(&self, line: &LineFacts, score: Score) -> Class;      // question 3
+    fn cost(&self, line: &LineFacts, score: Score) -> Cost;        // question 4
+    fn charges(&self, line: &LineFacts, class: Class) -> Cost;     // question 5
+    fn remember(&self, line: &LineFacts, class: Class) -> Memory;  // question 7, after a line
+    fn succeeded(&self, attempt: &Try, ways: &[WayOfBreaking<'_>]) -> bool; // question 6
 }
 
-pub struct Facts {
+pub struct LineFacts {
     pub attempt: usize,
     pub line: u32,               // counted as one once the widths repeat (decision 54)
     pub ahead: WidthsAhead,
     pub width: Length,
-    pub usual: Length,           // background and the break's own width included
-    pub stretch: Stretch,        // background included
+    pub natural: Length,         // the standing give's and the break's own width included
+    pub stretch: Stretch,        // the standing give's included
     pub shrink: Length,
     pub letters: LetterGive,
     pub added: Length,           // the give the try adds to every line
-    pub ending: Ending,
+    pub end: EndKind,
     pub charge: Charge,
     pub order: LineOrder,
     pub memory: Memory,
 }
 pub enum WidthsAhead { Differ, Same }
-pub enum Ending { At(BreakKind), ParagraphEnd }
+pub enum EndKind { At(BreakKind), ParagraphEnd }
 pub enum LineOrder { First, Later }
 pub enum Settable { Yes, No, StopThisStart }
 pub struct Score(pub i64);
@@ -428,16 +436,16 @@ pub struct Memory(pub [u16; 4]);
 pub struct Try { pub allows: Vec<BreakKind>, pub added: Length }
 pub enum FallbackRun { FirstFitFromStart }
 pub enum TieOrder { Exact }
-pub struct OpenEnd<'a> { pub total: Cost, pub lines: u32, pub route: &'a [usize] }
-pub struct Bounds<T> { pub least: T, pub most: T }
+pub struct WayOfBreaking<'a> { pub total: Cost, pub lines: u32, pub route: &'a [usize] }
+pub struct Range<T> { pub least: T, pub most: T } // the crate's own, not std::ops::Range
 pub enum InfiniteStretch { Refused, Read }
 pub struct Declaration {
     pub name: &'static str,
-    pub most_length: Length,     // the largest shortfall or give it takes
+    pub most_shortfall_or_give: Length, // the largest size of a shortfall or a give it takes
     pub infinite_stretch: InfiniteStretch,
-    pub charges: Bounds<Charge>,
-    pub scores: Bounds<Score>,
-    pub costs: Bounds<Cost>,
+    pub charges: Range<Charge>,
+    pub scores: Range<Score>,
+    pub costs: Range<Cost>,
 }
 ```
 
@@ -465,27 +473,28 @@ impl Scheme for Exact { /* the twelve answers */ }
 use verity_numbers::{length::Length, rounding::Rounded};
 
 #[must_use]
-pub struct Answer { /* private; read by lines(), method(), fallback(), total(), work(), rest() */ }
+pub struct Answer { /* private */ }
+// Answer is read by lines(), method(), fallback_reason(), total(), work() and rest().
 pub struct Line { /* private; read by first(), end(), places(), cost(), findings() */ }
 // Answer::rest() -> Option<usize>: the first piece not placed, when the room ended.
 // Line::places() -> &[Rounded<Length>]: where each piece from first() to the break
 // starts along the line, and one more for where the line ends.
 pub enum LineEnd { Break(usize), ParagraphEnd }
-pub enum Method { FirstFit, WholeParagraph }
-pub enum Fallback { OutOfBudget, NoLegalAnswer }
+pub enum Method { FirstFit, WholeParagraph } // gains the with-hyphens and forced methods later
+pub enum FallbackReason { OutOfBudget, NoLegalAnswer }
 pub enum Finding { LastResortBreak, Overrun { excess: Length } }
 impl Method { pub fn name(self) -> &'static str; }
-impl Fallback { pub fn name(self) -> &'static str; }
+impl FallbackReason { pub fn name(self) -> &'static str; }
 impl Finding { pub fn name(&self) -> &'static str; }
 ```
 
 ```rust
 // crates/breaker/src/refusal.rs
 pub enum Refusal {
-    WidthOutOfRange,     // width_out_of_range
+    WidthRange,          // width_range
     NoWidths,            // no_widths
-    SettingOutOfRange,   // setting_out_of_range
-    SchemeOutOfRange,    // its spelling waits on the word keeper (A4)
+    SettingRange,        // setting_range
+    SchemeRange,         // scheme_range
     Number(verity_numbers::refusal::Refusal), // passed on under its own name
 }
 impl Refusal { pub fn name(&self) -> &'static str; }
@@ -504,34 +513,34 @@ can fail, and a used-by list (H11).
 
 | Item | Why it is public |
 |---|---|
-| `break_paragraph` | The one way in. The window calls it; a new way of searching is a value of `Search`, not a new call |
+| `break_paragraph` | The one way in. The window calls it; a new way of searching is a value of `WayOfSearching`, not a new call |
 | `piece::*` | The window, the only maker of pieces, builds them; the case writer builds them to test |
-| `Question::new` | The question's numbers must be checked once against the published ranges (A2), so it is made by a checked maker (standard, section 4) |
+| `Request::new` | The request's numbers must be checked once against the published ranges (A2), so it is made by a checked maker (standard, section 4) |
 | `scheme::Scheme` and its types | The ruled seam between search and scheme (decision 63). Two users from the first build: Exact, and the case writer's test scheme |
 | `Declaration` | What the search checks every line against before asking (layering 4.4) |
 | `Exact`, `ExactFields`, `LastLine` | The window makes Exact from its resolved numbers, through a checked maker |
 | `answer::*` | The window reads the answer; the case writer and the comparison of the two builds read its costs, method and work |
-| `Method`, `Fallback`, `Finding` and their names | Published names (decision 74); the seam carries the same spellings in its own types (C4a) |
+| `Method`, `FallbackReason`, `Finding` and their names | Published names (decision 74); the seam carries the same spellings in its own types (C4a) |
 | `refusal::Refusal` | The crate's one error type (H7), each with a fixed name (standard, section 6) |
 
 Private: the search, the limits and the setting of a line. Nothing outside uses them.
 
 ### 4.3 What this plan changes from the layering, and why
 
-- **No step in the question or the declaration.** The layering had the question name "the step it
+- **No step in the request or the declaration.** The layering had the request name "the step it
   counts in", and each scheme declare the step it needs. Only TeX needs one, and how TeX matches
   real TeX while a step is a guide unit is an open ruling (merged 80). Building the step now would
   presume its answer. The test scheme still proves that the search assumes no step size (task T14).
 - **No discretionary widths and no thinning bound.** "Carries on" and "adds if not taken" come with
   hyphenation or TeX; Exact never states a bound. So when TeX is built, `piece.rs` and `scheme.rs`
   are reopened in both builds, which the layering's section 5 said would not happen.
-- **Exact reads the background.** The layering said Exact is handed a background of nought. Here
-  the window hands ragged text its give as the line's background (section 4.5), so Exact needs no
-  rule of its own for alignment, and the setting of a line needs none either.
-- **The work limit is in the question,** so a case can make the fallback happen on a small
+- **Exact reads the standing give.** The layering said Exact is handed a standing give of nought.
+  Here the window hands ragged text its give as the line's standing give (section 4.5), so Exact
+  needs no rule of its own for alignment, and the setting of a line needs none either.
+- **The work limit is in the request,** so a case can make the fallback happen on a small
   paragraph. The limits on pieces (100,000) and on candidates kept (50,000) are constants in
   `limits.rs`, as the brief says they are the program's, not the author's.
-- **The question has no "how it starts".** Every question starts at its first piece, with no
+- **The request has no "how it starts".** Every request starts at its first piece, with no
   memory carried in. Resuming (K2) adds it.
 
 ### 4.4 The search's walk, fixed for both builds
@@ -540,15 +549,15 @@ Two builds must stop at the same point when the work limit is reached (decision 
 stops at a fixed point in a fixed order"). So the walk and the count of work are fixed here, not
 left to each builder. The lead accepts this section after task T8 has checked it.
 
-**Running sums.** From the paragraph's start the search keeps the sums of usual width, of stretch
-by order and of shrink. A line's totals are one sum taken from another, with the line's
-background and the break's own width added. Glue just before a taken break, and glue at the start
-of a line, takes no room (A5). A line holding a tab is measured by a scan from the line's start,
-one unit of work for each piece scanned; spaces before the last tab neither stretch nor shrink.
+**Running sums.** From the paragraph's start the search keeps the sums of natural width, of stretch
+by order and of shrink. A line's totals are one sum taken from another, with the line's standing
+give and the break's own width added. Glue just before a taken break, and glue at the start of a
+line, takes no room (A5). A line holding a tab is measured by a scan from the line's start, one unit
+of work for each piece scanned; spaces before the last tab neither stretch nor shrink.
 
 **The proved stop** (decision 56). After judging the end at break point j, the walk from the same
 start stops if the line's narrowest width through j, leaving out j's own width, is wider than the
-line. The narrowest width is the usual width less the shrink. It cannot fall at a later end: every
+line. The narrowest width is the natural width less the shrink. It cannot fall at a later end: every
 width and stretch on a piece is nought or more (A2), glue never shrinks past nought, a tab never
 moves back, and letters give nothing. In the compulsory case (a line 10 wide; a box 9; a hyphen
 adding 2; a box 1) the narrowest width through the hyphen, without its 2, is 9, so the walk goes
@@ -576,15 +585,15 @@ fallback, it runs from the paragraph's start with its work counted apart (readin
    memory, a total of nought and no lines.
 2. Break points are visited in text order. At each, its candidates are taken by line number and
    then by memory, and from each the ends are walked in text order, as first fit walks them.
-3. For each end: the facts are built and question 1 asked, one unit of work. On "no", the next
+3. For each end: the line facts are built and question 1 asked, one unit of work. On "no", the next
    end; on "stop considering this start", the walk from this candidate ends; on "yes", questions
    2, 3, 4, 5 and 7 are asked, in that order. The new candidate is compared with any at its key by
    the scheme's tie order, one unit of work however long the routes, and the winner kept.
 4. A line whose numbers go past the scheme's declared ranges is ruled out alone, after its unit of
-   work. A number the scheme gives back outside its ranges is the fourth refusal of A4, proposed
-   as `scheme_out_of_range`, its spelling waiting on the word keeper.
+   work. A number the scheme gives back outside its ranges is the fourth refusal of A4,
+   `scheme_range`.
 5. The search falls back as out of budget when its work reaches the limit, or its candidates kept
-   pass 50,000, or the question holds more than 100,000 pieces (reading 4).
+   pass 50,000, or the request holds more than 100,000 pieces (reading 4).
 6. At the paragraph's end the scheme is asked whether the try succeeded. If it did, the winner
    among the ends is chosen by the tie order. If not, the next try; after the last, the fallback,
    as `fell_back_no_legal_answer`.
@@ -596,8 +605,9 @@ fallback, it runs from the paragraph's start with its work counted apart (readin
 paragraph's last line under a free last line), or which has no give (a lone word), or which
 overruns, is set at its natural width. Every other line shares its shortfall among its glue after
 the last tab, in proportion to each one's stretch, or to its shrink when the shortfall is below
-nought, by `line::share_by_weights` under `line_place`, with the background as the last weight.
-So the background's share never moves a piece, and a ragged line keeps its natural spaces.
+nought, by `line::share_by_weights` under `line_place`, with the standing give as the last
+weight. So the standing give's share never moves a piece, and a ragged line keeps its natural
+spaces.
 
 ### 4.5 How the window uses it
 
@@ -606,11 +616,11 @@ So the background's share never moves a piece, and a ragged line keeps its natur
   rounding, `scale` (J1c); the 1/10,240 sub-step leaves the breaking path. Today's tracking in
   tenths of a count becomes a multiple of 5,080 units, also exact. The window keeps today's least
   advance of one count, so that J1 changes no measuring beyond units and the names of roundings.
-- **Spaces.** Justified: usual width the space's advance, stretch half of it, shrink a third of it
+- **Spaces.** Justified: natural width the space's advance, stretch half of it, shrink a third of it
   (fields 3 and 2), each a named rounding under `scale` (J1c). Not justified: no stretch and no
   shrink.
 - **Widths.** The first line's width, then the body's, repeating, as today's `planned_break`
-  builds them; the background's stretch is 3/10 of each width for text that is not justified
+  builds them; the standing give's stretch is 3/10 of each width for text that is not justified
   (J1a), a rounding under `scale` (J1c), and nought for justified text.
 - **Break points.** After the last space of each run (`Space`, charge nought); before each tab
   (A5); between glyphs inside each word (`LastResort`, the cap's charge, used only by the
@@ -696,7 +706,7 @@ compulsory cases, are worked by hand and checked by a person (X7). *Serves:* dec
 **T12. The first-fit reckoning.** *Who:* the case writer (Claude). *Reads:* the brief's rule
 alone: "on each line, the last supplied break point at which the line fits with nothing shrunk; a
 line always takes at least one piece". *May not read:* section 4.4. *Writes:*
-`tests/cases/first_fit_reckoning.rs`. *Done when:* it gives the breaks for any small question,
+`tests/cases/first_fit_reckoning.rs`. *Done when:* it gives the breaks for any small request,
 and its rule is written beside it. *Serves:* decisions 9 and 30; the correction carried from the
 Numbers list: first fit is never checked against the cheapest answer.
 
@@ -714,7 +724,7 @@ names its rule (X4) and every failing case is named (X2), using the public inter
 **T14. The test scheme.** *Who:* the case writer. *Writes:* `tests/cases/test_scheme.rs`, a
 second `Scheme` with signed charges; a memory of its own (a hyphen count with a limit of two); an
 answer of "stop considering this start"; infinite orders read; and arithmetic that assumes a step
-of 1,000 units, run on a question whose numbers are 1,000 times another's, which must give the
+of 1,000 units, run on a request whose numbers are 1,000 times another's, which must give the
 same breaks. *Done when:* run through the search, it shows the search assumes no unit, never
 assumes a total does not fall, and keeps candidates apart by a memory it cannot read. *Serves:*
 decision 63; decisions 53 and 56; the layering, 4.4.
@@ -730,7 +740,7 @@ soft spots".
 breaks and cost equal T11's cheapest set; a paragraph that falls back equals T12's breaks, at
 T11's cost for them; the hyphens-in-a-row case under the test scheme; widths 100, 100, 40, 100,
 where line three is told apart; the room of one line with words 6, 3 and 3 under the headline
-and the body numbers, given as backgrounds; the work limit passed, reported, and the fallback
+and the body numbers, given as standing gives; the work limit passed, reported, and the fallback
 finished; candidates past 50,000 under the test scheme; another copy of the repeating width never
 causing a fallback; an empty list with each ending. *Done when:* as T13. *Serves:* decisions 9,
 29, 36, 53, 54, 56, 58, 61; X1, X2, X4.
@@ -746,7 +756,7 @@ Each task: *Done when:* the Quick gate passes in `breaker-build`.
 section 3, in one commit with the guide's row, which the lead writes. *Serves:* entry 11; decision
 12; H7, H8, H14; standard, section 2.
 
-**T19. `piece.rs`: the pieces and the question's maker,** with every range of A2 checked once and
+**T19. `piece.rs`: the pieces and the request's maker,** with every range of A2 checked once and
 the letter give held at nought. *Serves:* decisions 1, 13, 55, 60; A2; standard, section 4.
 
 **T20. `scheme.rs`: the join,** its types and the trait, with no search. *Serves:* decision 63;
@@ -756,7 +766,7 @@ the layering, section 4.
 the readings of 2.5. *Serves:* decisions 28, 41, 42, 51, 52, 57, 58, 59; merged 7 (class edges);
 A1, A3.
 
-**T22. `search/line.rs` and `limits.rs`:** a line's facts from the running sums, the dropped
+**T22. `search/line.rs` and `limits.rs`:** the line facts from the running sums, the dropped
 glue, the tab's scan, the ranges checked before asking, and the count of work, as section 4.4.
 *Serves:* decisions 36, 55; A5; the layering, 4.4.
 
@@ -825,7 +835,7 @@ watchdog beside it (B6), nothing changed while it runs (B7). **T38. The fault pl
 X6's list, in a throwaway worktree: among the faults, a score squared twice, a class edge moved,
 the shrink limit ignored, the first line seeded "normal", the hyphen count left out of a
 candidate's key (under the test scheme), an unproved early stop put back, line numbers counted as
-one too early, two steps of the tie order swapped, the background's share placed before a piece,
+one too early, two steps of the tie order swapped, the standing give's share placed before a piece,
 the fallback's work counted against the limit, dropped glue given room, and a last-resort end in
 the ordinary try. Each "nothing caught it" goes back to the case writer, and a row added for a
 fault is shown to catch it before the list says so. **T39. The ordinary review,** by the other
@@ -851,9 +861,9 @@ planted kept answer unsound in structure, caught in release and missed by the na
 
 ### 5.8 C4a: reporting first (beside the breaker)
 
-**T48. The lead and the word keeper spell the eight names** (A4), and show the owner. The word
-keeper also spells the fourth refusal, whose meaning is ruled and whose spelling waits. *Serves:*
-decision 74; merged 29 for those names.
+**T48. The lead and the word keeper spell the eight names** (A4), and show the owner. The fourth
+refusal's spelling is settled: `scheme_range` (A4, respelled 2026-12-20). *Serves:* decision 74;
+merged 29 for those names.
 
 **T49. The builder: the seam's answer gains the method and the fallback.** `Run`
 (`crates/text-seam/src/flow.rs` 83-90) gains them, in the seam's own types with the same
@@ -896,7 +906,7 @@ documents and seeded ones, with the count of today's paragraphs past 300 break p
 **T55. The case writer: every difference given its cause.** The large run is made by hand and
 dated, in `docs/proofs/BREAKER_COMPARISON_2026-12-<day>.md`. Each difference is put to one cause
 of the list as ruled with J1b (seventeen causes, each accepted only when shown to account for the
-difference), by turning the cause off where a question or the test scheme can
+difference), by turning the cause off where a request or the test scheme can
 model the old rule, and by stated reasoning where it cannot; one that fits none is a fault, sent
 to the builder. No kind such as "nearly tied" is allowed. *Serves:* merged 13; `docs/TECH_DEBT.md`,
 "The comparison of the old breaker with the new rests on a list made on paper".
@@ -909,7 +919,7 @@ proof.
 **T57. The owner rules J2a.** Done on 2026-12-20; his words are in section 2.3.
 
 **T58. The builder: `line` is answered through the breaker.** `Fonts::line`
-(`desktop/src/font/composition.rs` 196-238): the question as section 4.5 builds it; Exact from
+(`desktop/src/font/composition.rs` 196-238): the request as section 4.5 builds it; Exact from
 A3's starting values; the paragraph broken from its start, and the line at `start` handed back
 when `start` is on the breaks, else the rest broken afresh, as today's `planned_break` does; the
 answer turned into a `Run` (stops by `line_place`; `Paragraph`, `Space` or `Cut`; the overrun;
@@ -994,7 +1004,7 @@ T11 to T16 and T18 onward wait for T7 and B1a's landing. A1 to A5 are ruled.
    it shows in a break; and T8 reads the walk before either build.
 4. **The join is short for TeX.** This plan leaves the step, discretionary widths and the thinning
    bound out, so TeX reopens `piece.rs` and `scheme.rs` in both builds. Something worse would be a
-   question or fact the join lacks. *Shows early:* T9, before B1b is begun.
+   question or line fact the join lacks. *Shows early:* T9, before B1b is begun.
 
 ---
 
@@ -1091,7 +1101,7 @@ not a task.
    the TeX target 13, installing TeX 14, resuming 15, the pause 16, rise and fall 17, TeX's unit 18.
 9. **The layering's section 5** says `piece.rs` and `scheme.rs` do not change when TeX is built;
    this plan leaves out what TeX needs, so they will (section 4.3).
-10. **The layering's 4.5** has Exact handed a background of nought; here Exact reads it.
+10. **The layering's 4.5** has Exact handed a standing give of nought; here Exact reads it.
 11. **The brief says a loose line is reported** (sections 2a and 6), but no fixed name exists for
     it. Not in this milestone.
 12. **A limit on pieces** gives "a named fallback" in the brief's table, but no fallback names it.

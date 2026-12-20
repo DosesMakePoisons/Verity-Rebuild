@@ -70,9 +70,69 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   Below nought when the line is too wide. **(ruled 2026-12-20)**
 - **Give:** how far a line's spaces may stretch or shrink. **(ruled 2026-12-20)**
 - **Strain:** a line's shortfall over its give, as an exact ratio. **(ruled 2026-12-20)**
+- **Standing give:** the give a line has of its own, whatever is set on it, counted in the
+  same units as any other give. Ragged text's give is one. **(ruled 2026-12-20)**
 - **Badness:** one hundred times the cube of the size of a line's strain, to the nearest
   hundredth, never more than 10,000. A squeezed line and a stretched one of the same strain
   have the same badness. **(ruled 2026-12-19; "of the size" ruled 2026-12-20)**
+- **Piece:** one item in the list a paragraph is turned into for the breaker. There are four
+  kinds: box, glue, break point and tab. **(ruled 2026-12-20)**
+- **Request:** what the breaker is asked for one paragraph: its pieces, the widths of its
+  lines, its settings and its scheme. The breaker refuses it by name or gives an answer.
+  **(ruled 2026-12-20)**
+- **Answer:** what the breaker gives back for a request: the lines, and a fixed name saying
+  how they were reached. A refusal is not an answer. **(ruled 2026-12-20)**
+- **Box:** a piece of fixed width that cannot be broken, such as a word or part of one.
+  **(ruled 2026-12-20)**
+- **Glue:** a piece of space that may stretch or shrink. It has a natural width, a stretch and
+  a shrink. The word is TeX's. **(ruled 2026-12-20)**
+- **Break point:** a piece that marks where a line may end. It may carry a charge.
+  **(ruled 2026-12-20)**
+- **Tab:** a piece that moves the line on to the next tab stop. **(ruled 2026-12-20)**
+- **Class:** which of four kinds a line's spacing is: tight, normal, loose or very loose.
+  **(ruled 2026-12-20)**
+- **Score:** how a scheme rates one line on its own scale, before any charges. Badness is one
+  particular score, the one the Exact scheme uses. **(ruled 2026-12-20)**
+- **Charge:** a number added to the cost for something disliked, such as an uneven neighbour.
+  Below nought, it rewards. **(ruled 2026-12-20)**
+- **Cost:** what one line adds to a paragraph's total. The search picks the lowest total.
+  **(ruled 2026-12-20)**
+- **Scheme:** the swappable set of answers to the eight questions, such as Exact or TeX.
+  **(ruled 2026-12-20)**
+- **Line breaking settings:** the small table of named fields that says how a paragraph is
+  broken into lines: the scheme's name, the limits, the charges and the rest.
+  **(ruled 2026-12-20)**
+- **Line breaking preset:** a named set of numbers an author can change for line breaking,
+  belonging to one scheme. "Preset" alone is allowed where it is plain. **(ruled 2026-12-20)**
+- **Start:** the break point a line begins after. A paragraph's first line starts at its
+  beginning. **(ruled 2026-12-20)**
+- **Finding:** something the breaker's answer reports about one line or one paragraph, under
+  a fixed name, such as an overrun. The window shows a finding as a flag.
+  **(ruled 2026-12-20)**
+- **Flag:** something shown to the author about a paragraph or a layout, such as "flagged
+  not settled" or a mark in the margin. **(ruled 2026-12-20)**
+- **Candidate:** one way of breaking a paragraph as far as a given break point, which the
+  search is still keeping. **(ruled 2026-12-20)**
+- **Declaration:** what a scheme states about itself before it is used: its name, the size of
+  its step and the ranges of its numbers. **(ruled 2026-12-20)**
+- **Line facts:** what the search tells a scheme about one line: its width, the natural length
+  of what is on it, and how far that may stretch and shrink. **(ruled 2026-12-20)**
+- **Search:** the fixed part that tries the ways of breaking a paragraph and keeps the
+  cheapest. **(ruled 2026-12-20)**
+- **Way of searching:** the choice between first fit and whole paragraph.
+  **(ruled 2026-12-20)**
+- **Try:** one run of the search over a paragraph, under one set of allowances.
+  **(ruled 2026-12-20)**
+- **Memory:** what a scheme carries from one line to the next, such as the previous line's
+  class. **(ruled 2026-12-20)**
+- **Tie order:** the fixed order that settles two answers of equal cost.
+  **(ruled 2026-12-20)**
+- **Fallback:** setting the lines by first fit, after the whole-paragraph search could not
+  finish. **(ruled 2026-12-20)**
+- **Last-resort break:** a break inside a word, taken only when nothing else fits.
+  **(ruled 2026-12-20)**
+- **Overrun:** a line that runs past its edge because nothing in it could be broken.
+  **(ruled 2026-12-20)**
 - **Weight:** one share's claim when a length is shared out in proportion. Equal shares are
   the case of equal weights. **(ruled 2026-12-19)**
 - **Share:** the part of a length that one weight receives when the length is shared out.
@@ -161,12 +221,19 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   and baking.
 - **Placement work:** the part that decides where frames, child pages and text lines sit. It
   holds the distributor.
-- **Typst:** the outside typesetting program Verity uses to break text into lines.
-- **Text engine:** the sealed part that turns text and frame shapes into lines.
+- **Typst:** an outside typesetting program. Verity's own code no longer uses it to break
+  text. The window still uses it to draw technical inserts until it is retired.
+  **(ruled 2026-12-19; entry ruled 2026-12-20)**
+- **Text engine:** Verity's own part that turns a paragraph and a list of line widths into
+  lines. It is two crates: the breaker and the measurer. **(ruled 2026-12-20)**
+- **Breaker:** the part of the text engine that chooses where lines break. It sees boxes,
+  glue, break points and tabs, never a letter or a font, and works in whole numbers.
+  **(ruled 2026-12-20)**
+- **Measurer:** the part of the text engine that reads fonts, shapes text and makes the
+  pieces the breaker works on. **(ruled 2026-12-20)**
 - **Seam:** the small fixed question and answer between the text engine and everything else.
-- **Stand-in engine:** a very simple second text engine used to prove the seam and to build
-  against.
-- **Placer:** the last step inside the text engine. It sets every drawn shape in whole units.
+- **Stand-in engine:** a very simple measurer that makes boxes of one width, used to prove
+  the seam and to build against. **(ruled 2026-12-20)**
 - **Settle:** to finish working something out exactly. Before that the window may show a
   **quick answer**.
 - **Snapping:** pulling a dragged thing onto a nearby guide or edge.
@@ -250,7 +317,8 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
   The badness of a line is worked in Numbers by the cause `line_badness`: one hundred times
   the cube of the size of its strain, rounded once to the nearest hundredth, and never more
   than 10,000.
-  A cubed ratio is never held as a ratio (N4). **(ruled 2026-12-19)**
+  A cubed ratio is never held as a ratio (N4). **(ruled 2026-12-19; "of the size" ruled
+  2026-12-20)**
   A length is shared out by weights in Numbers. Equal shares are the case of equal weights.
   This replaces the equal shares ruled for step 8 on 2026-12-10. Each place is taken once
   from the running total, to nearest, by the cause `line_place`, so the units left over fall
@@ -313,15 +381,16 @@ part written clearly and on purpose, using what the old system taught. **(ruled)
 
 This one section decides the question for the whole guide.
 
-- **F1. The core computes only in whole numbers,** except inside shape work and the text
-  engine (F2). That covers the document, the records, placement work and values. **(ruled)**
-- **F2. Strict doubles are used for exactly four jobs:** breaking text into lines; shape work
-  (rule T7 and baking); reading other programs' files in; and writing finished answers out.
-  The first two are inside the core, each in its own part. **(proposed; open 6 for line
-  breaking)**
+- **F1. The core computes only in whole numbers,** except inside shape work (F2). That
+  covers the document, the records, placement work, the breaker and values.
+  **(ruled; the breaker added 2026-12-20)**
+- **F2. Strict doubles are used for exactly three jobs:** shape work (rule T7 and baking);
+  reading other programs' files in; and writing finished answers out. The first is inside
+  the core. Breaking text into lines is done in whole numbers, by the breaker.
+  **(ruled 2026-12-20)**
 - **F3. Strict means:** no fast-math; fused multiply-add never used; Verity's own sine and
   cosine; sums and collections taken in a fixed order, also in parallel work; and pinned
-  fonts, shaping tables and Typst version. **(proposed)**
+  fonts, shaping tables and shaping code version. **(ruled 2026-12-20)**
 - **F4. Free doubles are used only for drawing and live interaction.** The graphics card may
   be used freely there. Nothing drawn is ever read back into the document. **(proposed)**
 - **F5. Written-out answers may hold doubles.** The reader's view and exports are not
@@ -571,8 +640,9 @@ step and extended by any later step that names something it holds. **(proposed)*
 
 ## 11. The text engine
 
-The old system fought Typst by treating text like every other format and every other
-object. Text is neither. It is one sealed part, and the easiest part to change. **(ruled)**
+The old system fought its outside typesetter by treating text like every other format and
+every other object. Text is neither. It is one sealed part, and the easiest part to change.
+**(ruled)**
 
 - **S1. The seam's question:** the docket's text with its styles, format marks and roles; the
   inline objects in it, each with its size; the frame shapes in units; the pinned fonts; the
@@ -583,17 +653,18 @@ object. Text is neither. It is one sealed part, and the easiest part to change. 
   object sits; and any refusal. One shape may stand for several letters and one letter may
   need several shapes, so selecting, copying and reading aloud work from the ranges, not
   from the shapes. **(proposed)**
-- **S3. No Typst name appears outside the text engine's crate:** no Typst type, no Typst
-  markup, no version number. This covers code, not documents such as this guide. The pinned
-  version is set inside the engine's crate. A test fails the gate if one does. **(proposed)**
+- **S3. No name of an outside typesetter or shaping library appears outside the crate that
+  uses it.** This covers code, not documents such as this guide. A test fails the gate if
+  one does. While the window keeps Typst for technical inserts, S3 holds the window to the
+  same. **(ruled 2026-12-20)**
 - **S4. The engine is a pure function.** The same question always gives the same answer. It
   holds no document state and writes no records. **(proposed)**
 - **S5. Typing changes the docket's text through the door.** The engine is asked afterwards.
   It never receives a keystroke. **(proposed)**
 - **S6. To every other part a text frame is a box with settled lines in units.** **(proposed)**
-- **S7. Inside the engine there are two steps.** Typst breaks the lines in strict doubles.
-  The placer then sets every shape in units. The placer is the engine's one named rounding,
-  and it also adds what Typst cannot express. **(ruled in outline; open 6)**
+- **S7. Inside the engine there are two parts.** The measurer makes the pieces. The breaker
+  chooses the breaks in whole numbers and sets each piece along its line by the named
+  rounding `line_place`. The distributor lands the lines in frames. **(ruled 2026-12-20)**
 - **S8. The stand-in engine must pass the same seam test cases as the real one.** If it
   cannot be swapped in, the seam is not real. Each engine's own test program runs the cases.
   The trial page of S10 is for the real engine only.
