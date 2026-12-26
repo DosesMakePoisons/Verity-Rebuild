@@ -46,6 +46,7 @@ use std::{
 };
 use verity_door::{Capture, story::Ink};
 use verity_record::{RecordSession, fingerprint, magazine};
+pub(crate) use workspace::Palette;
 type R<T> = Result<T, String>;
 fn ok<T, E: std::fmt::Display>(r: Result<T, E>) -> R<T> {
     r.map_err(|e| e.to_string())

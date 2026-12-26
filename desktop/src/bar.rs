@@ -26,6 +26,8 @@ pub struct Bar {
     pub hide_frames: bool,
     pub selected: bool,
     pub field: Option<(u8, String)>,
+    /// The open search box. It takes every key and click until it closes.
+    pub(crate) palette: Option<crate::book::Palette>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Menu {

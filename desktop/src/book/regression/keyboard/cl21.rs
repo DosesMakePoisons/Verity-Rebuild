@@ -25,7 +25,7 @@ fn cl21_toggle_fit_refuses_stale_page_by_enter_and_click_then_runs_fresh() -> R<
         let live = b.live.document.clone();
         let result = dialogs::without_prompts(|| choose(&mut a));
         let b = a.book.as_ref().unwrap();
-        assert!(b.docks.palette.is_none());
+        assert!(a.bar.palette.is_none());
         let Some(id) = id else {
             result?;
             assert_ne!(page_art(&a).fit, pages[2].objects[1].fit);
@@ -70,7 +70,7 @@ fn cl21_declined_open_keeps_dirty_issue_on_each_route() -> R<()> {
         assert_eq!(dialogs::dialog(NONE)?, "");
         assert!(bytes(&mut a)? == text);
         let b = a.book.as_ref().unwrap();
-        assert!(b.dirty && b.live.document == live && b.docks.palette.is_none());
+        assert!(b.dirty && b.live.document == live && a.bar.palette.is_none());
         assert!(b.file.as_deref() == Some(path.as_path()));
         assert!(ok(fs::read(&path))? == disk);
     }

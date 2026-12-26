@@ -176,7 +176,6 @@ pub(super) struct Workspace {
     drag: Option<Drag>,
     pub(in crate::book) sheet: Option<sheets::SheetDrag>,
     scroll: [i64; 7],
-    pub(super) palette: Option<workspace::Palette>,
 }
 struct Drag {
     start: Pt,

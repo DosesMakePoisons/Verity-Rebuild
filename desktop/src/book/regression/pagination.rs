@@ -96,7 +96,7 @@ fn overflow_wide_commands() -> R<()> {
         a.capture_screen(&dir.join(format!("width-{width}.png")), a.view)?;
     }
     studio_press(&mut a, 1001, 58)?;
-    assert!(a.book.as_ref().unwrap().docks.palette.is_some());
+    assert!(a.bar.palette.is_some());
     key(&mut a, N::Escape)?;
     let before = a.book.as_ref().unwrap().doc.stories.len();
     studio_press(&mut a, 1001, 106)?;

@@ -87,7 +87,7 @@ fn cl03_add_after_typing_reports_update_by_dock_and_search() -> R<()> {
         }
         let b = a.book.as_ref().unwrap();
         assert!(b.doc.pages.len() > pages && b.visible_page() == b.doc.pages.len() - 1);
-        assert!(b.docks.palette.is_none() && b.dirty && b.history_dirty);
+        assert!(a.bar.palette.is_none() && b.dirty && b.history_dirty);
         assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
         assert!(
             a.bar.report.starts_with(UPDATED),
@@ -139,7 +139,7 @@ fn cl03_stale_search_add_keeps_typing_and_claims_nothing() -> R<()> {
     );
     silent(&a);
     let b = a.book.as_mut().unwrap();
-    assert!(b.docks.palette.is_none() && b.doc.pages == pages && b.order == order);
+    assert!(a.bar.palette.is_none() && b.doc.pages == pages && b.order == order);
     b.browse = None;
     assert!(bytes(&mut a)? == text);
     search(&mut a, "add page")?;

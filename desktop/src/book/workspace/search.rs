@@ -10,7 +10,7 @@ fn result_rect(x: i64, row: usize) -> [i64; 4] {
     let y = 124 + 35 * row as i64;
     [x + 10, y, x + 450, y + 34]
 }
-pub(in crate::book) struct Palette {
+pub(crate) struct Palette {
     kind: Picker,
     query: String,
     index: usize,
@@ -86,7 +86,7 @@ impl Palette {
             (0..LIMIT).find(|&row| verity_studio::panel::contains(result_rect(x, row), p))?;
         self.entry(self.first() + index)
     }
-    fn draw(&self, e: &Editor, (v, out): (View, &mut [u32])) {
+    pub(super) fn draw(&self, e: &Editor, (v, out): (View, &mut [u32])) {
         let x = i64::from(v.size.0) / 2 - 230;
         v.rect(out, [x - 2, 62, x + 462, 482], NIGHT);
         v.rect(out, [x, 64, x + 460, 480], 0xf8fafb);
@@ -121,18 +121,11 @@ impl Palette {
         studio::label(e, (v, out), (&hint, (x + 20, 465)), (14, false));
     }
 }
-impl Book<'_> {
-    pub(in crate::book) fn draw_palette(&self, e: &Editor, v: (View, &mut [u32])) {
-        if let Some(p) = &self.docks.palette {
-            p.draw(e, v);
-        }
-    }
-}
 impl App<'_> {
     pub(super) fn open_palette(&mut self, kind: Picker) -> R<()> {
         let b = self.book.as_mut().ok_or("Open a publication")?;
         self.bar.menu = None;
-        b.docks.palette = Some(Palette::new(kind, b)?);
+        self.bar.palette = Some(Palette::new(kind, b)?);
         self.redraw();
         Ok(())
     }
@@ -160,7 +153,7 @@ impl App<'_> {
         let Some(b) = &self.book else {
             return Ok(false);
         };
-        if b.docks.palette.is_some() {
+        if self.bar.palette.is_some() {
             self.palette_key(key, text)?;
             return Ok(true);
         }
@@ -202,9 +195,7 @@ impl App<'_> {
         Ok(true)
     }
     pub(crate) fn palette_open(&self) -> bool {
-        self.book
-            .as_ref()
-            .is_some_and(|b| b.docks.palette.is_some())
+        self.bar.palette.is_some()
     }
     pub(crate) fn search_text(&mut self, value: &str) -> R<bool> {
         if !self.palette_open() {
@@ -215,7 +206,7 @@ impl App<'_> {
     }
     fn palette_key(&mut self, key: &K, text: Option<&str>) -> R<()> {
         let b = self.book.as_mut().unwrap();
-        let mut p = b.docks.palette.take().unwrap();
+        let mut p = self.bar.palette.take().unwrap();
         p.focus.check(b)?;
         let end = p.items.len().saturating_sub(1);
         match key.as_ref() {
@@ -248,14 +239,14 @@ impl App<'_> {
         if p.slash() && (p.items.is_empty() || p.query.contains(char::is_whitespace)) {
             return self.literal_slash(&p.query);
         }
-        b.docks.palette = Some(p);
+        self.bar.palette = Some(p);
         Ok(())
     }
     pub(crate) fn palette_event(&mut self, event: &Event) -> R<bool> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if b.docks.palette.is_none() {
+        if self.bar.palette.is_none() {
             return Ok(false);
         }
         match event {
@@ -270,7 +261,7 @@ impl App<'_> {
                 state,
                 ..
             } if state.is_pressed() => {
-                let p = b.docks.palette.take().unwrap();
+                let p = self.bar.palette.take().unwrap();
                 p.focus.check(b)?;
                 let cmd = p
                     .chosen(self.view, self.pointer)
@@ -283,7 +274,7 @@ impl App<'_> {
                 self.palette_key(&event.logical_key, event.text.as_deref())?
             }
             Event::Focused(false) | Event::Resized(_) => {
-                b.docks.palette = None;
+                self.bar.palette = None;
                 return Ok(false);
             }
             Event::ModifiersChanged(_) => return Ok(false),

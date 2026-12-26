@@ -265,10 +265,10 @@ fn dock_drag(a: &mut App, from: (i64, i64), to: (i64, i64)) -> R<()> {
 }
 fn field_menu(a: &mut App, query: &str) -> R<()> {
     studio_press(a, 602, 882)?;
-    assert!(a.book.as_ref().unwrap().docks.palette.is_some());
+    assert!(a.bar.palette.is_some());
     type_in(a, query)?;
     key(a, N::Enter)?;
-    assert!(a.book.as_ref().unwrap().docks.palette.is_none());
+    assert!(a.bar.palette.is_none());
     Ok(())
 }
 fn continued(b: &Book, n: usize) -> R<Vec<threads::Dest>> {

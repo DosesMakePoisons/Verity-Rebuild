@@ -500,7 +500,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/README.md | 210 |
 | desktop/src/bar/buttons.rs | 265 |
 | desktop/src/bar/icons.rs | 168 |
-| desktop/src/bar.rs | 276 |
+| desktop/src/bar.rs | 278 |
 | desktop/src/book/acceptance/choices.rs | 121 |
 | desktop/src/book/acceptance/isolated/handoff.rs | 182 |
 | desktop/src/book/acceptance/isolated/withdrawal.rs | 233 |
@@ -536,7 +536,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/docks/rows.rs | 273 |
 | desktop/src/book/docks/sheets.rs | 232 |
 | desktop/src/book/docks/tests.rs | 74 |
-| desktop/src/book/docks.rs | 421 |
+| desktop/src/book/docks.rs | 420 |
 | desktop/src/book/fields/display.rs | 95 |
 | desktop/src/book/fields.rs | 389 |
 | desktop/src/book/form.rs | 61 |
@@ -835,9 +835,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/workspace/resize.rs | 26 |
 | desktop/src/book/workspace/search/catalog.rs | 197 |
 | desktop/src/book/workspace/search/focus.rs | 42 |
-| desktop/src/book/workspace/search.rs | 387 |
-| desktop/src/book/workspace.rs | 306 |
-| desktop/src/book.rs | 224 |
+| desktop/src/book/workspace/search.rs | 378 |
+| desktop/src/book/workspace.rs | 308 |
+| desktop/src/book.rs | 225 |
 | desktop/src/display.rs | 97 |
 | desktop/src/editing/acceptance.rs | 121 |
 | desktop/src/editing/acceptance_tests.rs | 136 |

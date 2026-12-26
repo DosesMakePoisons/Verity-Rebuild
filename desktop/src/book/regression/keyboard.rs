@@ -12,7 +12,7 @@ fn composed_text_only_commits_once_and_stays_literal() -> R<()> {
     a.input(Event::Ime(Ime::Preedit("Côt".into(), None)))?;
     assert_eq!(bytes(&mut a)?, before);
     a.input(Event::Ime(Ime::Commit("/".into())))?;
-    assert!(a.book.as_ref().unwrap().docks.palette.is_none());
+    assert!(a.bar.palette.is_none());
     a.input(Event::Ime(Ime::Commit("Côte".into())))?;
     assert_eq!(current(&mut a)?.paragraphs[0].text, "/Côte");
     shortcut(&mut a, "z")?;
@@ -40,7 +40,7 @@ fn altgr_text_and_slashes_in_running_text() -> R<()> {
         current(&mut a)?.paragraphs[0].text,
         "@ 1/2 https://verity.test/a"
     );
-    assert!(a.book.as_ref().unwrap().docks.palette.is_none());
+    assert!(a.bar.palette.is_none());
     a.enter_select();
     a.input(Event::Ime(Ime::Commit("w".into())))?;
     assert!(a.bar.proof.is_none());
@@ -81,7 +81,7 @@ fn search_rejects_changed_selection_on_enter() -> R<()> {
         key(&mut a, N::Enter).unwrap_err(),
         "Search target changed. Reopen search."
     );
-    assert!(a.book.as_ref().unwrap().docks.palette.is_none());
+    assert!(a.bar.palette.is_none());
     Ok(())
 }
 
@@ -100,7 +100,7 @@ fn search_refuses_replaced_page_on_click() -> R<()> {
     );
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.page, 2);
-    assert!(b.docks.palette.is_none());
+    assert!(a.bar.palette.is_none());
     Ok(())
 }
 

@@ -4,7 +4,7 @@ use transform::context::Choice;
 use verity_studio::pages::commands::Step;
 pub(super) mod edit_status;
 mod search;
-pub(super) use search::Palette;
+pub(crate) use search::Palette;
 const NIGHT: u32 = 0x172e35;
 const MINT: u32 = 0xa5ead8;
 #[derive(Clone, Copy)]
@@ -210,7 +210,9 @@ impl Book<'_> {
         }
         self.draw_context(e, (ui, out));
         self.draw_rotation(e, (ui, out));
-        self.draw_palette(e, (ui, out));
+        if let Some(palette) = &bar.palette {
+            palette.draw(e, (ui, out));
+        }
         Ok(())
     }
 }

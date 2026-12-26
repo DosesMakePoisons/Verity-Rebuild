@@ -597,7 +597,7 @@ fn visit15_second_click_never_hits_replacement_toolbar() -> R<()> {
         let steps = history(b)?;
         studio_press(&mut a, x, 12)?;
         let b = a.book.as_ref().unwrap();
-        assert!(b.docks.palette.is_none(), "{label}");
+        assert!(a.bar.palette.is_none(), "{label}");
         assert_eq!(b.docks.active(), layout);
         assert_eq!(view(&a), prior);
         assert_eq!(history(b)?, steps);

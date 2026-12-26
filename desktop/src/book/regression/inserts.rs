@@ -58,7 +58,7 @@ fn insert_slash_and_literal() -> R<()> {
     a.execute(workspace::Do::AddText)?;
     type_in(&mut a, "1/2 https://verity.test ")?;
     type_in(&mut a, "/")?;
-    assert!(a.book.as_ref().unwrap().docks.palette.is_some());
+    assert!(a.bar.palette.is_some());
     let dir = transform_dir()?;
     a.capture_screen(&dir.join("insert.png"), a.view)?;
     type_in(&mut a, "text")?;
