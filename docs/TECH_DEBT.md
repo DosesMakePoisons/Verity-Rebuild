@@ -1,10 +1,11 @@
 # Technical debt register
 
-**77 entries.** The original 70 were reviewed against main at `48e8271`.
+**80 entries.** The original 70 were reviewed against main at `48e8271`.
 TD71 records John's subsequent Alpha decision. TD72 records the Docket
 keyboard lockout reproduced during Repair 1A. TD73 covers the other
-editing controls during recovery. TD74 to TD77 record John's rulings of
-26 December 2026 on formats and page blueprints. The numbers preserve the
+editing controls during recovery. TD74 to TD78 record John's rulings of
+26 December 2026 on formats and page blueprints. TD79 and TD80 hold two
+questions he set aside unruled the same day. The numbers preserve the
 original order. Select an ID to read the original evidence, including John's
 wording, the reason for a decision and the proposed time to revisit it.
 
@@ -12,9 +13,9 @@ wording, the reason for a decision and the proposed time to revisit it.
 |---|---:|---:|---:|---:|---:|---:|
 | [Defects](#defects) | 3 | 2 | 0 | 0 | 3 | 8 |
 | [Technical debt](#technical-debt) | 6 | 10 | 0 | 1 | 0 | 17 |
-| [Provisional design decisions](#provisional-design-decisions) | 22 | 21 | 1 | 0 | 0 | 44 |
+| [Provisional design decisions](#provisional-design-decisions) | 25 | 21 | 1 | 0 | 0 | 47 |
 | [Deferred capabilities](#deferred-capabilities) | 1 | 4 | 3 | 0 | 0 | 8 |
-| **Total** | **32** | **37** | **4** | **1** | **3** | **77** |
+| **Total** | **35** | **37** | **4** | **1** | **3** | **80** |
 
 Each item has one primary category. **Verified** means the named issue has
 evidence of resolution on the stated route. **Partial** means a specific part
@@ -23,7 +24,7 @@ remains. **Deferred** records a conscious postponement. **Watch** names an
 event that would require review again. The historical “Open” labels below
 describe the earlier register.
 
-John asked to revisit items in all four categories. The 44 design entries
+John asked to revisit items in all four categories. The 47 design entries
 count those whose main remaining task is a design choice. Several entries
 can share one repair or trial. The [evidence and limits](#evidence-and-limits)
 explain what was tested. The last column of each table gives the next check
@@ -82,9 +83,10 @@ decision answers part of an entry.
 | C8 · Saving and recovery | Carry full history and the Witness Diary by default. Preserve work across retries. Asset choices can inherit and override defaults. | TD02–10, TD36, TD63. Test revision agreement, incomplete recovery and replay. Evidence in a diary cannot make an incomplete save current. |
 | C9 · Proof and output | Approval follows content. Recheck affected output and retain unaffected approvals. | TD06, TD13, TD20, TD40, TD50, TD62. Verify revision, dimensions, typography and accessible reading against the approved result. |
 
-Contract 10 remains deferred until after Alpha. TD37 and TD41 keep the earlier
-Alpha proposals visible for scope reconciliation. No extension design is
-approved here.
+Contract 10 is in the alpha's scope for scripts (TD37) and for the package return
+trip with the plot's display options (TD41). John ruled this on 20 December 2026
+and confirmed the scope on 26 December 2026. Guide open rulings 8 (how code runs)
+and 16 (the package file) still hold both up. No extension design is approved here.
 
 ### Decisions we can carry forward
 
@@ -213,6 +215,9 @@ Decisions to try on real work or settle before they become permanent. The notes 
 | [TD75](#the-order-in-which-places-win-is-ruled-on-a-trial-of-seven-cases) · **Which place wins when settings disagree** | Open | Ruled on a disposable trial of seven cases. [Pagination](../crates/document/src/pagination.rs#L191) is the only layered answer in code. | C5. Check it against the first real caller. Record the resolving order in a saved project before files depend on it. |
 | [TD76](#the-edition-order-is-provisional) · **Where an edition's choices rank** | Open | Ruled provisionally on a disposable trial. No edition exists in code. | C5/C9. Let a stored setting name its edition in the save design. Try the order on real pages before it is relied on. |
 | [TD77](#page-blueprint-is-a-name-taken-for-now) · **The name page blueprint** | Open | Ruled "for now". The guide says working format and the code says `PageFormat`. | C5. Confirm or replace the name when the names go into the guide. |
+| [TD78](#what-happens-to-missing-and-removed-things-is-ruled-before-one-has-been-removed) · **Missing and removed things** | Open | Ruled on paper as a set of five cases. The read-only view for a missing requirement is new work and is unbuilt. | C5/C8. Try it when the first style or kind can be deleted in the window, and settle it before the save design is signed. |
+| [TD79](#what-a-format-file-must-carry-is-not-ruled) · **What a format file must carry** | Open | Not ruled. A starting point exists on paper only. | C5/C8. Bring it back before pages and the New screen are designed. |
+| [TD80](#the-proofs-and-trial-works-are-set-aside-until-there-is-something-to-use) · **Proofs and trial works** | Open | Not ruled, set aside. Two proofs and six trial works are proposed on paper. | C5/C9. Choose them when the first medium is written out by hand. |
 
 ## Deferred capabilities
 
@@ -222,10 +227,10 @@ Future publishing features. Some have narrower working examples. Scheduling and 
 |---|---|---|---|
 | [TD71](#deliberate-replacement-of-an-existing-edition) · **Deliberate file replacement** | Deferred | John requires a new filename for whole files in Alpha. [4A](reviews/REPAIR_4A_BASELINE.md) reproduced a lost edition. | C8. Revisit after Alpha with exact-version protection, archival and crash tests F09–12. |
 | [TD19](#profiles-for-other-programs-are-an-aim-not-yet-a-design) · **Profiles for other typesetters** | Deferred | [Scheme design](plans/BREAKER_LAYERING_2026-12-20.md#L200) allows later comparisons. A profile promising exact results for every application remains an aspiration. | C5/C6/C9. Define version, scope and proof for exact matches, emulation and imported fixed breaks. |
-| [TD37](#where-a-script-is-run-from-is-ruled-before-the-dockets-part-is-known) · **Numbered-caption script and Docket** | Deferred | [Caption exchange](../crates/door/src/caption.rs#L2) handles a marked caption. It does not demonstrate the proposed numbered-caption workflow. | C1/C2/C7 constrain effects. Defer the script host to post-Alpha Contract 10. Reconcile the earlier Alpha example before scheduling it. |
+| [TD37](#where-a-script-is-run-from-is-ruled-before-the-dockets-part-is-known) · **Numbered-caption script and Docket** | Deferred | [Caption exchange](../crates/door/src/caption.rs#L2) handles a marked caption. It does not demonstrate the proposed numbered-caption workflow. | C1/C2/C7 constrain effects. John confirmed on 26 December 2026 that scripts are in the alpha's scope. The script host waits on guide open ruling 8. |
 | [TD39](#the-alphas-two-import-forms-are-chosen-before-either-importer-has-a-brief) · **CAD and notebook import** | Partial | [Restricted DXF](../desktop/src/book/detail.rs#L130) exists. [Notebook tests](../desktop/src/book/reading/tests.rs#L61) use CSV output. This leaves general Jupyter import and editable CAD updating unproved. | C2/C5/C8. Try real source updates without losing local edits. Define editable dimensions, supported entities and formats before considering DWG or solid models. |
 | [TD40](#an-equations-source-is-latex-math-before-any-equation-has-been-laid-out) · **Equations** | Partial | [Math shorthand](../desktop/src/book/insert/typeset.rs#L101) rejects backslashes and braces. [Reading checks](../desktop/src/book/reading.rs#L216) cover references. A LaTeX command list and accessible math remain outstanding. | C5/C6/C9. Build examples from John's handouts. Decide unsupported commands, live values, mathematical layout and reader output. |
-| [TD41](#the-first-package-is-chosen-before-the-rules-for-packages-are-ruled) · **Package round trip** | Partial | The current [desktop package](../desktop/src/book/package.rs#L4) handles Duotone images. It is a different example from the proposed plot settings. | C8 preserves unknown data. Contract 10 is deferred. Verify the original plot, preview and upgrade round trip before generalising to importers. |
+| [TD41](#the-first-package-is-chosen-before-the-rules-for-packages-are-ruled) · **Package round trip** | Partial | The current [desktop package](../desktop/src/book/package.rs#L4) handles Duotone images. It is a different example from the proposed plot settings. | C8 preserves unknown data. John confirmed on 26 December 2026 that this trip is in the alpha's scope. It waits on guide open rulings 8 and 16. Verify the original plot, preview and upgrade round trip before generalising to importers. |
 | [TD46](#the-breakers-small-rules-leave-out-line-breaks-inside-a-paragraph-and-settable-tabs) · **Soft returns and adjustable tabs** | Partial | [Desktop composition](../desktop/src/font/composition.rs#L62) uses fixed 48-unit tabs. The [proposed request](handoffs/BREAKER_BUILDER.md#L140) carries an interval. Neither proves author-defined stops or soft returns. | C5/C6. Test poems and addresses, spaces at breaks, decimal tabs and end-of-line carets. Preserve old tab positions. |
 | [TD62](#typst-still-draws-every-technical-insert-and-nothing-of-veritys-can-replace-it-yet) · **Replacing Typst for inserts** | Open | [Composition and rendering](../desktop/src/book/insert/typeset.rs#L47) still produce page images. [Repair 2](plans/REPAIR_2_TECHNICAL_INSERTS.md) deliberately retains the renderer. | C5/C6/C9. Specify tables, math, code and callouts, charts and multi-page flow. Check searchable, accessible, sharp output. Decide profile fidelity separately. |
 
@@ -1693,3 +1698,50 @@ technical drawing, and a building does not change when its blueprint is edited, 
 edit must reach the pages that use it. The other candidate was page setup.
 
 Revisit when the four names go into the guide's word list.
+
+### What happens to missing and removed things is ruled before one has been removed
+
+**TD78 · Open. Revisit before the save design is signed.** The owner ruled on December 26,
+2026: "yes to the set, but mark as tech debt to revisit".
+
+The set has five cases. Bad new input is refused, saying where, and the draft is kept. Unknown
+data marked optional is kept untouched. A missing requirement, where the project's own copy
+lacks something its text uses, opens in a read-only view that refuses harmful changes. A style
+or kind in use may be deleted with a preview of its users and a chosen replacement, as one
+Undo; it is never refused outright and never falls back in silence. Something known but no
+longer offered after the medium is switched is kept and marked idle. A missing package is not a
+missing requirement.
+
+Not settled: the read-only view is new work and is unbuilt.
+
+Revisit when the first style or kind can be deleted in the window, and before the save design
+is signed.
+
+### What a format file must carry is not ruled
+
+**TD79 · Open. Not ruled. Revisit before pages and the New screen are designed.** Asked on
+December 26, 2026 what a format file must carry to be imported safely, the owner said: "idk,
+can we leave this on debt and move on to 17?"
+
+The starting point on paper is a plain format file with its own small contract. A file-form
+version is read first. An unknown required thing is refused with nothing changed, and optional
+data is marked as optional. The file is self-contained or it is refused. Everything is copied
+into the project, names are labels, and nothing runs on import. A file may hold a single format
+section. It is written in the Docket language. None of this is a ruling, and nothing should be
+built from it yet.
+
+Revisit before pages and the New screen are designed.
+
+### The proofs and trial works are set aside until there is something to use
+
+**TD80 · Open. Not ruled. Revisit when the first medium is written out by hand.** Asked on
+December 26, 2026 which proofs and trial works to hold the format work to, the owner set the
+question aside: "it needs actual testing and use before being validated".
+
+The starting point on paper is two proofs, kept apart, and six trial works. The first proof is
+that his own format works with both supplied formats and the bundled sample removed. The second
+is that an old issue still opens and behaves as it did. The trial works are a one-page poster, a
+twelve-page gallery programme, a trade book, a feature magazine with one hand-made feature, a
+screenplay and one comic page.
+
+Revisit when the first medium is written out by hand.
