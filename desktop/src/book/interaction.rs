@@ -214,10 +214,13 @@ impl Book<'_> {
 
 fn drag_rect(orig: [i64; 4], resize: bool, (dx, dy): (i64, i64)) -> [i64; 4] {
     let [x, y, w, h] = orig;
+    let (width, height) = crate::paper::counts();
     if resize {
-        [x, y, (w + dx).clamp(1, 640 - x), (h + dy).clamp(1, 840 - y)]
+        let w = (w + dx).clamp(1, width - x);
+        [x, y, w, (h + dy).clamp(1, height - y)]
     } else {
-        [(x + dx).clamp(0, 640 - w), (y + dy).clamp(0, 840 - h), w, h]
+        let x = (x + dx).clamp(0, width - w);
+        [x, (y + dy).clamp(0, height - h), w, h]
     }
 }
 

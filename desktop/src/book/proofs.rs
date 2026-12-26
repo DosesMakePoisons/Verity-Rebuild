@@ -25,7 +25,7 @@ impl Book<'_> {
             size: (1280, 1680),
             scale: 200,
             offset: (0, 0),
-            paper_size: (640, 840),
+            paper_size: crate::paper::counts(),
         };
         let mut out = vec![0; 1280 * 1680];
         for i in 0..self.total() {

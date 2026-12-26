@@ -17,7 +17,7 @@ fn pitch(v: View) -> i64 {
     v.sheet_height() + GAP
 }
 fn width(v: View) -> i64 {
-    v.screen(640, 0).0 - v.offset.0
+    v.screen(crate::paper::counts().0, 0).0 - v.offset.0
 }
 type Marks = (bool, bool, Option<usize>, bool);
 // Split the gutter halfway, leaving each sheet enough room for its shadow.
@@ -173,7 +173,8 @@ impl Book<'_> {
     pub(super) fn proof_origin(&self, mut v: View, i: usize) -> (View, usize, usize) {
         let (a, b) = self.pages(self.row(i));
         if a != b {
-            v.scale = v.scale.min(v.size.0.saturating_sub(40) * 100 / 1280).max(1);
+            let both = v.size.0.saturating_sub(40) * 100 / (2 * crate::paper::SIZE.0);
+            v.scale = v.scale.min(both).max(1);
             v.center_sheet();
             v.offset.0 = i64::from(v.size.0) / 2 - width(v);
         }

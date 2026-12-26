@@ -77,7 +77,7 @@ impl BoxDrag {
 }
 // Separating axes of the marquee and the oriented item. Full-page art is click-only.
 fn overlaps(v: View, [l, t, r, b]: Rect, it: &Item) -> bool {
-    if !it.key.text() && it.rect == [0, 0, 640, 840] {
+    if !it.key.text() && it.rect == crate::paper::whole_page() {
         return false;
     }
     let (x, y) = center(it.rect);

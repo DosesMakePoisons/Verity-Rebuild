@@ -25,7 +25,8 @@ pub(super) fn upsert(page: &mut Page, part: Part, key: String, h: i64) -> usize 
     o.asset = Some(key);
     o.kind.clone_from(&part.model.kind);
     if !page.angles.contains_key(&transform::key(&o.id, false)) {
-        o.rect[3] = ((h * o.rect[2] + 551) / 552).clamp(1, (840 - o.rect[1]).max(1))
+        let room = crate::paper::counts().1 - o.rect[1];
+        o.rect[3] = ((h * o.rect[2] + 551) / 552).clamp(1, room.max(1))
     }
     o.insert = Some(Box::new(part));
     i

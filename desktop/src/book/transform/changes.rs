@@ -51,7 +51,11 @@ fn transform(it: &mut Item, g: Rect, op: Edit, single: bool) {
             ];
         }
         Edit::Align(n) => {
-            let r = if single { [0, 0, 640, 840] } else { g };
+            let r = if single {
+                crate::paper::whole_page()
+            } else {
+                g
+            };
             let k = n / 3;
             let edge = envelope(it);
             it.rect[k] += r[k] - edge[k] + (r[k + 2] - edge[k + 2]) * (n % 3) as i64 / 2;

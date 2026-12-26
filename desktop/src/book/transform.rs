@@ -102,10 +102,11 @@ pub(super) fn valid_item(rect: Rect, text: bool, a: i32) -> R<()> {
         return result;
     }
     let [x, y, w, h] = rect;
-    if !(1..=640).contains(&w)
-        || !(1..=840).contains(&h)
-        || !(-840..=1480).contains(&x)
-        || !(-840..=1680).contains(&y)
+    let (width, height) = crate::paper::counts();
+    if !(1..=width).contains(&w)
+        || !(1..=height).contains(&h)
+        || !(-height..=width + height).contains(&x)
+        || !(-height..=height + height).contains(&y)
     {
         return result;
     }
@@ -118,7 +119,8 @@ fn bounds(items: &[Item]) -> Rect {
     union(items.iter().map(|it| it.rect))
 }
 fn union(items: impl Iterator<Item = Rect>) -> Rect {
-    let (mut l, mut t, mut r, mut b) = (640, 840, 0, 0);
+    let (mut l, mut t) = crate::paper::counts();
+    let (mut r, mut b) = (0, 0);
     for [x, y, w, h] in items {
         l = l.min(x);
         t = t.min(y);
@@ -363,7 +365,8 @@ impl Book<'_> {
     pub(crate) fn local_pixel(&self, p: (u32, u32)) -> Option<(u32, u32)> {
         let (r, a) = self.rotated_frame()?;
         let (x, y) = local(r, a, (i64::from(p.0), i64::from(p.1)));
-        Some((x.clamp(0, 639) as u32, y.clamp(0, 839) as u32))
+        let (width, height) = crate::paper::counts();
+        Some((x.clamp(0, width - 1) as u32, y.clamp(0, height - 1) as u32))
     }
 }
 

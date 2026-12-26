@@ -219,7 +219,7 @@ impl App<'_> {
         let extra = bar::MAGAZINE_HEIGHT - bar::STRIP;
         let p = (x, y + i64::from(extra));
         let (mut v, a, z) = b.proof_origin(View::portrait((w, h + extra)), n);
-        let width = v.screen(640, 0).0 - v.offset.0;
+        let width = v.screen(crate::paper::counts().0, 0).0 - v.offset.0;
         let mut page = a;
         if a != z && x >= v.offset.0 + width {
             v.offset.0 += width;

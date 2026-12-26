@@ -180,7 +180,9 @@ impl<'a> Book<'a> {
             .clone();
         let rotation = transform::angle(&self.doc.pages[n], &o.id, false);
         o.id = uid();
-        if !o.has_docket() && rotation == 0 && n == self.page && o.rect[0] + o.rect[2] + 16 <= 640 {
+        let (width, _) = crate::paper::counts();
+        if !o.has_docket() && rotation == 0 && n == self.page && o.rect[0] + o.rect[2] + 16 <= width
+        {
             o.rect[0] += 16
         }
         self.leave_select();

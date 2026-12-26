@@ -360,7 +360,7 @@ impl Book<'_> {
         result.size = size;
         if self.facing {
             let inset = [568, 36][usize::from(self.panels_hidden)];
-            let horizontal = size.0.saturating_sub(inset) * 100 / 1280;
+            let horizontal = size.0.saturating_sub(inset) * 100 / (2 * crate::paper::SIZE.0);
             result.scale = result.scale.min(horizontal.max(30));
             self.center(&mut result);
         }

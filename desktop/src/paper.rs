@@ -1,7 +1,8 @@
 //! The fixed facts of the built-in publication, and the page checks made from them.
-//! The book and editor code read these facts here. Some code still repeats the page
-//! size and the typed indent limit as plain numbers. Magazine version 1 stores raw
-//! page counts. No physical scale is recorded. Rectangles are left, top, width, height.
+//! The book and editor code read these facts here. Some code still repeats the
+//! typed indent limit, and sizes that follow from the page, as plain numbers. Magazine
+//! version 1 stores raw page counts. No physical scale is recorded. Rectangles are
+//! left, top, width, height.
 use std::num::NonZeroU64;
 use verity_document::{Identity, PageSize};
 use verity_door::story::placement::{Frame, Point, Size};
@@ -96,6 +97,12 @@ pub(crate) const PLAIN_INDENT: IndentSteps = IndentSteps {
 
 pub(crate) fn counts() -> (i64, i64) {
     (i64::from(SIZE.0), i64::from(SIZE.1))
+}
+
+/// The rectangle that covers the whole page.
+pub(crate) fn whole_page() -> [i64; 4] {
+    let (width, height) = counts();
+    [0, 0, width, height]
 }
 
 fn length(count: i64) -> Result<Length, String> {

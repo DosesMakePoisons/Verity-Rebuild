@@ -118,7 +118,7 @@ impl Book<'_> {
         if !shift
             && self.transform.tool != Pick::Box
             && target.as_ref().is_some_and(|it| {
-                self.transform.ids.contains(&it.key) && it.rect != [0, 0, 640, 840]
+                self.transform.ids.contains(&it.key) && it.rect != crate::paper::whole_page()
             })
         {
             self.start_drag(prior, p, 0);

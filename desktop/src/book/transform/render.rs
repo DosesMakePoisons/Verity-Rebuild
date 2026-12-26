@@ -44,7 +44,8 @@ pub(in crate::book) fn rotate_text(
     draw(source, &mut white)?;
     let (cx, cy) = ((l + r) as f64 / 2., (t + b) as f64 / 2.);
     let radius = (sw + sh) / 2 + 2;
-    let (pw, ph) = v.screen(640, 840);
+    let (width, height) = crate::paper::counts();
+    let (pw, ph) = v.screen(width, height);
     let (sin, cos) = (-f64::from(a) / 10.).to_radians().sin_cos();
     for yy in (cy as i64 - radius).max(0).max(v.offset.1)
         ..(cy as i64 + radius).min(v.size.1 as i64).min(ph)
