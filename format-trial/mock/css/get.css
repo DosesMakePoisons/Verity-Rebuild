@@ -1,0 +1,82 @@
+/* Walkthrough "Get a format": only what css/shell.css does not give. */
+
+.f-get { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.f-get .toolbar { flex: 0 0 auto; flex-wrap: wrap; gap: 8px; }
+.f-get .split { flex: 1 1 auto; height: auto; min-height: 0; }
+.f-get .split > * { min-width: 0; min-height: 0; overflow: auto; }
+.f-get.f-get-dialog { overflow: hidden; }
+
+.f-get .f-get-main { padding: 16px; }
+.f-get .f-get-group { display: flex; flex-direction: column; gap: 8px; }
+.f-get .f-get-grouphead { justify-content: flex-start; align-items: baseline; }
+.f-get .f-get-grouphead .h2 { margin: 0; }
+.f-get .f-get-sidehead { margin-bottom: 12px; }
+
+.f-get .f-get-avail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.f-get .f-get-offer { display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+
+.f-get .f-get-sheet { width: min(560px, 100%); box-sizing: border-box; overflow-wrap: anywhere; }
+.f-get .f-get-sheet { scroll-padding-bottom: 72px; }
+.f-get .f-get-sheethead { margin-bottom: 12px; }
+.f-get .f-get-note { padding: 10px 12px; }
+.f-get .f-get-file { padding: 10px 12px; }
+.f-get .f-get-foot {
+  position: sticky;
+  bottom: -18px; /* the sheet's own bottom padding, or text shows below the buttons */
+  margin-bottom: -18px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 10px 0 18px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.f-get .f-get-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+}
+.f-get .f-get-state > .row { justify-content: flex-start; flex-wrap: wrap; }
+.f-get .f-get-ok { border-left-color: var(--ok); }
+.f-get .f-get-adapt { border-left-color: var(--adapt); }
+.f-get .f-get-ask { border-left-color: var(--ask); }
+.f-get .f-get-list { margin: 0; padding-left: 18px; }
+.f-get .f-get-font {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.f-get .f-get-choice { display: flex; gap: 8px; align-items: baseline; }
+
+.f-get .f-get-progress {
+  height: 4px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+}
+.f-get .f-get-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  animation: f-get-read 0.8s linear forwards;
+}
+@keyframes f-get-read { from { width: 0; } to { width: 100%; } }
+
+@media (max-width: 899px) {
+  .f-get { height: auto; min-height: 100%; }
+  .f-get .split { flex: 0 0 auto; }
+  .f-get .split > * { overflow: visible; }
+  .f-get.f-get-dialog { height: 100%; min-height: 0; }
+}

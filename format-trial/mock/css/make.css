@@ -1,0 +1,76 @@
+/* Walkthrough "Make your own format". Only what css/shell.css does not give. */
+
+.f-make { display: flex; flex-direction: column; min-height: 100%; }
+.f-make > .split { flex: 1 0 auto; height: auto; min-height: 0; }
+
+.f-make .f-make-steps { display: flex; flex-wrap: wrap; gap: 4px; }
+.f-make .f-make-step {
+  font: inherit;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.f-make .f-make-step.done { color: var(--ink); border-bottom-color: var(--line); }
+.f-make .f-make-step.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+
+.f-make .f-make-form { padding: 16px; min-width: 0; }
+.f-make .f-make-single { padding: 16px; width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; }
+.f-make .f-make-foot { display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--line); }
+.f-make .f-make-form > .f-make-foot { position: sticky; bottom: -16px; margin-bottom: -16px; padding-bottom: 16px; background: var(--surface); }
+.f-make .f-make-form { scroll-padding-bottom: 72px; } /* keeps focus clear of the sticky foot */
+.f-make .f-make-left { justify-content: flex-start; flex-wrap: wrap; }
+
+.f-make .f-make-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.f-make .f-make-choice { display: flex; flex-direction: column; gap: 8px; padding: 12px; cursor: pointer; min-width: 0; }
+.f-make .f-make-choice.on { border-color: var(--accent); background: var(--accent-wash); }
+.f-make .f-make-choice-head { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+
+.f-make .f-make-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.f-make .f-make-margins { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.f-make .f-make-fields input,
+.f-make .f-make-fields select,
+.f-make .f-make-choice select,
+.f-make .f-make-part input[type="text"] { width: 100%; min-width: 0; box-sizing: border-box; }
+.f-make .f-make-indent { padding-left: 26px; }
+
+.f-make .f-make-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: end;
+  padding: 10px;
+}
+.f-make .f-make-part > .field + .field { grid-column: 1 / -1; grid-row: 2; margin-bottom: 0; }
+.f-make .f-make-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.f-make .f-make-part .f-make-check { padding-bottom: 6px; }
+.f-make .f-make-sub { display: block; }
+
+.f-make .f-make-styles { padding: 4px 12px; }
+.f-make .f-make-style { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0; }
+.f-make .f-make-style + .f-make-style { border-top: 1px solid var(--line); }
+.f-make .f-make-style input { width: 7.5em; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.f-make .f-make-choice-line { display: flex; flex-direction: column; gap: 4px; }
+
+.f-make .f-make-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius); }
+.f-make .f-make-note.adapt { background: var(--adapt-wash); border: 1px solid var(--adapt); }
+.f-make .f-make-file { padding: 10px 12px; overflow-wrap: anywhere; }
+
+.f-make .f-make-preview { min-width: 0; }
+.f-make .f-make-preview-box { position: sticky; top: 0; padding: 12px; overflow-wrap: anywhere; }
+.f-make .f-make-thumb { display: flex; justify-content: center; max-width: 100%; overflow: hidden; }
+.f-make .f-make-held { padding-left: 36px; }
+.f-make .f-make-specimen { border-top: 1px solid var(--line); padding-top: 8px; font-family: var(--font-pub); }
+.f-make .f-make-sample { line-height: 1.3; }
+
+@media (max-width: 899px) {
+  .f-make .f-make-form > .f-make-foot { bottom: 0; }
+  .f-make .f-make-preview-box { position: static; }
+}
+
+@media (max-width: 640px) {
+  .f-make .f-make-part { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .f-make .f-make-part > button { justify-self: start; }
+}

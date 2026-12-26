@@ -1,0 +1,83 @@
+/* Walkthrough "Write a screenplay". */
+
+.f-script .toolbar { justify-content: space-between; padding-top: 0; padding-bottom: 0; }
+.f-script .toolbar .tabs { border-bottom: 0; }
+.f-script .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 7px 0; }
+.f-script .banner { margin: 0; padding: 6px 16px; border-bottom: 1px solid var(--line); background: var(--accent-wash); }
+
+.f-script .split > .work { container-type: inline-size; }
+.f-script .sub { margin-bottom: 8px; }
+.f-script #script-format { padding-left: 4px; padding-right: 0; font-size: 12px; }
+
+/* The stream: no pages, each kind in its column. */
+.f-script .stream {
+  width: 60ch; max-width: 100%; margin: 0 auto; padding-bottom: 2em;
+  font-family: var(--font-mono); font-size: 14px; line-height: 1.45;
+  font-size: min(14px, calc((100cqw - 18px) / 36.2));
+}
+.f-script .line { cursor: text; }
+.f-script .col { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.45em; }
+.f-script .caps, .f-script .caps textarea { text-transform: uppercase; }
+.f-script .italic, .f-script .italic textarea { font-style: italic; }
+.f-script .right, .f-script .right textarea { text-align: right; }
+.f-script .col.empty { background: var(--surface-2); }
+.f-script .now { margin: 0.9em 0; }
+.f-script .editing { display: flex; align-items: flex-start; background: var(--accent-wash); box-shadow: 0 0 0 2px var(--accent); }
+.f-script .editing textarea {
+  flex: 1 1 0; width: 0; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
+  font: inherit; font-style: inherit; line-height: inherit; letter-spacing: 0; resize: none; overflow: hidden;
+  overflow-wrap: anywhere; outline: none;
+}
+.f-script .hint { margin-bottom: 4px; font: 12px/1.35 var(--font-ui); color: var(--ink-2); }
+.f-script .hint strong { color: var(--ink); font-weight: 600; }
+.f-script .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: inherit; }
+.f-script .chips:empty { display: none; }
+.f-script .chips .chip { font-family: var(--font-mono); font-size: 11.5px; padding: 1px 10px; }
+.f-script .chips .key { color: var(--ink-2); }
+
+/* Small tables. */
+.f-script table { width: 100%; border-collapse: collapse; }
+.f-script th, .f-script td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.f-script thead th { font-weight: 500; color: var(--ink-2); font-size: 12px; }
+.f-script .says { margin: 8px 0 10px; font-size: 12px; }
+.f-script .says tbody th { font-weight: 600; }
+.f-script .says tr.above { outline: 1px dashed var(--accent); outline-offset: -1px; }
+.f-script .says tr.on { background: var(--accent-wash); }
+.f-script .says tr.on th { box-shadow: inset 3px 0 0 var(--accent); }
+.f-script .count { margin-bottom: 4px; padding: 6px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+/* Pages. A sheet is 85 characters by 66 lines, which at 12 point is Letter. */
+.f-script .note { max-width: 62ch; margin: 0 auto 12px; }
+.f-script .sheets { display: flex; flex-direction: column; gap: 16px; overflow-x: auto; }
+.f-script .paper {
+  position: relative; flex: 0 0 auto; margin: 0 auto;
+  font-family: var(--font-mono); line-height: 1; font-size: 11px;
+  font-size: clamp(7px, calc((100cqw - 20px) / 51.2), 13px);
+  background: var(--paper); border: 1px solid var(--line);
+  color: color-mix(in srgb, var(--paper-ink) 25%, black);
+  font-variant-ligatures: none;
+}
+.f-script .folio { position: absolute; top: 3em; }
+.f-script .area { position: absolute; }
+.f-script .row-line { position: relative; height: 1em; white-space: pre; }
+.f-script .row-line .text { display: inline-block; vertical-align: top; }
+.f-script .row-line .text.right { text-align: right; }
+.f-script .row-line .text.italic { font-style: italic; }
+.f-script .row-line.cur .text { background: color-mix(in srgb, var(--guide) 30%, transparent); }
+.f-script .sn { position: absolute; top: 0; }
+.f-script .sn.left { left: -6ch; }
+
+/* Outline. */
+.f-script .scenes { margin-bottom: 18px; }
+.f-script .scenes .heading { text-transform: uppercase; }
+.f-script .length { white-space: nowrap; }
+.f-script .moves { display: flex; flex-wrap: wrap; gap: 4px; }
+.f-script .cast { max-width: 360px; margin-bottom: 12px; }
+.f-script .cast th { font-weight: 500; font-family: var(--font-mono); }
+.f-script .pick { display: flex; align-items: center; gap: 6px; }
+
+@media (max-width: 899px) {
+  .f-script .split > .work { padding: 10px 8px; }
+  .f-script .scenes { font-size: 12px; }
+  .f-script .scenes th, .f-script .scenes td { padding: 4px 3px; }
+}

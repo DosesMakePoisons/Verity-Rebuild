@@ -1,0 +1,66 @@
+/* Only what the shell's classes do not already give the "start" walkthrough. */
+
+.f-start.fill { height: 100%; }
+.f-start .behind { height: 100%; overflow: hidden; }
+.f-start .split,
+.f-start .split3 { height: 100%; }
+
+.f-start.home { padding: 20px; }
+.f-start .head { flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.f-start .head .row { flex-wrap: wrap; }
+.f-start .shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.f-start .book { padding: 14px; min-width: 0; overflow-wrap: anywhere; }
+.f-start .cover {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 12px 0 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.f-start .title {
+  font-family: var(--font-pub);
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.f-start .main { min-width: 0; padding: 16px; overflow: auto; }
+.f-start .pane { min-width: 0; overflow-wrap: anywhere; }
+.f-start .pane > * { margin-bottom: 10px; }
+.f-start .chips { flex-wrap: wrap; justify-content: flex-start; margin: 12px 0 16px; }
+.f-start .links {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.f-start .ask { min-width: min(320px, 100%); text-align: left; }
+.f-start .ask input { width: 100%; box-sizing: border-box; }
+.f-start .actions { justify-content: flex-end; flex-wrap: wrap; }
+
+.f-start .count { margin-left: 8px; }
+.f-start .pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px 18px;
+  margin-top: 16px;
+}
+.f-start .pages > * { max-width: 100%; text-align: center; }
+
+@media (max-width: 900px) {
+  .f-start.fill,
+  .f-start .split,
+  .f-start .split3 { height: auto; }
+  .f-start .main { overflow: visible; }
+  .f-start .behind { height: 100%; min-height: 420px; max-height: 70vh; }
+}

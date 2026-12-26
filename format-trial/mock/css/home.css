@@ -1,0 +1,70 @@
+/* The Home screen. Only what css/shell.css does not give. */
+
+.win-body > .f-home { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; padding: 0; }
+
+/* One row of tabs that scrolls sideways within itself. */
+.f-home .f-home-tabs {
+  flex: none; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+  padding: 4px 10px 0; background: var(--surface-2);
+}
+.f-home .f-home-tabs .tab { flex: none; white-space: nowrap; }
+.f-home .f-home-tabs .tab:hover { color: var(--ink); background: var(--accent-wash); }
+.f-home .f-home-tabs .tab:focus-visible { outline-offset: -3px; }
+
+.f-home .f-home-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 18px; padding: 16px 20px 20px; }
+.f-home .f-home-body > * { flex: 0 0 auto; min-width: 0; }
+.f-home .f-home-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 8px; }
+.f-home .f-home-head .h2 { margin: 0; }
+
+/* Project cards, as on the old shelf. */
+.f-home .f-home-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.f-home .f-home-book { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.f-home .f-home-cover { display: flex; justify-content: center; align-items: flex-end; padding: 2px 0 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.f-home .f-home-title { font: 400 1.35rem/1.25 var(--font-pub); margin: 0 0 2px; }
+.f-home .f-home-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.f-home .f-home-acts > :last-child { margin-left: auto; }
+
+/* On a medium's tab: one short row per project. */
+.f-home .f-home-shelf:has(> .f-home-row) { grid-template-columns: minmax(0, 700px); gap: 8px; }
+.f-home .f-home-row { flex-direction: row; align-items: center; gap: 14px; padding: 8px 12px; }
+.f-home .f-home-row .f-home-cover { flex: none; padding: 0; margin: 0; border: 0; }
+.f-home .f-home-row .f-home-rowtext { flex: 1; min-width: 0; }
+.f-home .f-home-row .f-home-title { font-size: 1.15rem; margin: 0; }
+.f-home .f-home-row .btn { flex: none; }
+
+/* The band under the open projects: kept light. */
+.f-home .f-home-body > .f-home-new { flex: 1 0 auto; margin: 0 -20px -20px; padding: 16px 20px 20px; background: var(--surface-2); border-top: 1px solid var(--line); }
+.f-home .f-home-say { display: block; width: min(520px, 100%); margin-bottom: 10px; }
+
+/* Formats */
+/* Room for four across; two across on a phone. */
+.f-home .f-home-formats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; max-width: 700px; }
+.f-home .f-home-sheet { display: flex; align-items: flex-end; justify-content: center; height: 98px; width: 100%; }
+.f-home .f-home-startline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.f-home .f-home-startline:not(:empty) { margin-top: 10px; }
+.f-home .f-home-later { margin: 8px 0 0; }
+.f-home .f-home-none { margin: 0; }
+
+/* The two panels */
+.f-home .f-home-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 16px; align-items: start; }
+.f-home .f-home-way {
+  display: flex; flex-direction: column; gap: 1px; width: 100%; margin-top: 8px; padding: 8px 10px;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.f-home .f-home-way:hover { border-color: var(--accent); background: var(--accent-wash); }
+.f-home .f-home-way-name { font-weight: 600; }
+
+.f-home .f-home-move { font-size: 24px; font-weight: 600; line-height: 1.2; margin: 0 0 4px; }
+.f-home .f-home-fact { margin-top: 12px; }
+.f-home .f-home-fact h3 { margin: 0 0 4px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.f-home .f-home-fact p { margin: 0; }
+.f-home ul { list-style: none; margin: 0; padding: 0; }
+.f-home .f-home-views, .f-home .f-home-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.f-home .f-home-views li, .f-home .f-home-tags li { padding: 1px 10px; font-size: 12.5px; border: 1px solid var(--line); }
+.f-home .f-home-views li { border-radius: 999px; color: var(--ink-2); }
+.f-home .f-home-views li.on { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.f-home .f-home-tags li { border-radius: var(--radius); background: var(--surface-2); }
+.f-home .f-home-choices li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line); }
+.f-home .f-home-choose { flex: none; padding: 0 8px; font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.f-home .f-home-go { margin-top: 14px; }
