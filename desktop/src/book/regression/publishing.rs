@@ -24,7 +24,10 @@ fn publishing_panels_route_clicks_and_keep_selection() -> R<()> {
     };
     let draw = |a: &App| -> R<()> {
         let mut out = vec![0; 1280 * 740];
-        a.book.as_ref().unwrap().studio(&a.editor, a.view, &mut out)
+        a.book
+            .as_ref()
+            .unwrap()
+            .studio((&a.editor, &a.docks), a.view, &mut out)
     };
     draw(&a)?;
     shortcut(&mut a, "a")?;

@@ -28,7 +28,7 @@ fn check_gap(a: &mut App, point: (i64, i64)) -> R<()> {
     a.book
         .as_ref()
         .unwrap()
-        .draw_docks(&a.editor, (a.view, &mut pixels))?;
+        .draw_docks((&a.editor, &a.docks), (a.view, &mut pixels))?;
     assert_eq!(
         pixels[point.1 as usize * w as usize + point.0 as usize],
         0xe6eef1

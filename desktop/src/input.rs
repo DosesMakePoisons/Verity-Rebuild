@@ -64,7 +64,7 @@ impl<'a> App<'a> {
     pub(super) fn fit_page(&mut self) -> Result<(), String> {
         self.activate_center()?;
         self.view = if let Some(book) = &self.book {
-            book.fitted(self.view.size)
+            book.fitted(&self.docks, self.view.size)
         } else {
             View::fit(self.view.size)
         };
@@ -96,7 +96,7 @@ impl<'a> App<'a> {
         }
         if self.editor.slot_index() == previous
             && !self.book.as_ref().is_some_and(|book| {
-                book.linked_inline() && book.accepts_text(book.docks.dragging())
+                book.linked_inline() && book.accepts_text(self.docks.dragging())
             })
         {
             return Ok(());
@@ -107,7 +107,7 @@ impl<'a> App<'a> {
         {
             let previous_page = b.page;
             b.follow(&mut self.editor)?;
-            b.follow_view(&mut self.view, previous_page);
+            b.follow_view(&self.docks, &mut self.view, previous_page);
         }
         Ok(())
     }

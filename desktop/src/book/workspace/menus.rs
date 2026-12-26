@@ -1,7 +1,7 @@
 //! Build command rows and the quick toolbar.
 use super::*;
 
-pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
+pub(super) fn commands(b: &Book, docks: &Workspace, width: i64) -> Vec<Item> {
     let mut list = vec![];
     let mut x = 148;
     let compact = width < 1260;
@@ -44,13 +44,13 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
         } else {
             [81, 60, 72, 81, 83, 74][i]
         };
-        button(name, w, Do::Preset(i), b.docks.active() == i);
+        button(name, w, Do::Preset(i), docks.active() == i);
     }
     button(
-        if b.docks.locked() { "Unlock" } else { "Lock" },
+        if docks.locked() { "Unlock" } else { "Lock" },
         58,
         Do::Lock,
-        b.docks.locked(),
+        docks.locked(),
     );
     button("Reset", 50, Do::Reset, false);
     if width >= 1240 {
@@ -99,7 +99,7 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
             w: 72,
             text: name.into(),
             action,
-            on: matches!(action, Do::Spreads) && b.docks.facing,
+            on: matches!(action, Do::Spreads) && docks.facing,
         });
     }
     list.push(Item {
@@ -114,7 +114,7 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
         w: 78,
         text: "Panels".into(),
         action: Do::Panels,
-        on: !b.docks.panels_hidden,
+        on: !docks.panels_hidden,
     });
     list.push(Item {
         x: width - 119,
@@ -129,7 +129,7 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
     }
     list
 }
-pub(super) fn footer(b: &Book, e: &Editor) -> Vec<Item> {
+pub(super) fn footer(b: &Book, docks: &Workspace, e: &Editor) -> Vec<Item> {
     let mut list = vec![];
     for (i, name) in ["<", "", ">"].iter().enumerate() {
         let action = match i {
@@ -140,7 +140,7 @@ pub(super) fn footer(b: &Book, e: &Editor) -> Vec<Item> {
         let (x, w, text) = match i {
             0 => (10, 30, name.to_string()),
             2 => (116, 30, name.to_string()),
-            _ => (40, 76, b.folio()),
+            _ => (40, 76, b.folio(docks)),
         };
         list.push(Item {
             x,
@@ -173,7 +173,7 @@ pub(super) fn footer(b: &Book, e: &Editor) -> Vec<Item> {
         w: 88,
         text: "Spreads".into(),
         action: Do::Spreads,
-        on: b.docks.facing,
+        on: docks.facing,
     });
     list.push(Item {
         x: 576,
@@ -195,14 +195,13 @@ pub(super) fn footer(b: &Book, e: &Editor) -> Vec<Item> {
 pub(super) fn row_at(a: &App, b: &Book, y: i64) -> Option<Vec<Item>> {
     let width = i64::from(a.view.size.0);
     if y < i64::from(bar::STRIP) {
-        return Some(
-            a.bar
-                .proof
-                .map_or_else(|| commands(b, width), |n| proof_row(b, n)),
-        );
+        return Some(a.bar.proof.map_or_else(
+            || commands(b, &a.docks, width),
+            |n| proof_row(b, &a.docks, n),
+        ));
     }
     if y >= i64::from(a.view.size.1 + bar::MAGAZINE_HEIGHT) {
-        return Some(footer(b, &a.editor));
+        return Some(footer(b, &a.docks, &a.editor));
     }
     let i = b.selected()?;
     Some(if (82..122).contains(&y) {

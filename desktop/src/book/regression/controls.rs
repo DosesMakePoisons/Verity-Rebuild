@@ -45,9 +45,9 @@ fn studio_controls_dispatch_at_native_coordinates() -> R<()> {
     studio_press(&mut a, 182, 883)?;
     assert_ne!(snap, a.editor.tools.enabled(1));
     studio_press(&mut a, 1100, 18)?;
-    assert!(a.book.as_ref().unwrap().docks.panels_hidden);
+    assert!(a.docks.panels_hidden);
     studio_press(&mut a, 1100, 18)?;
-    assert!(!a.book.as_ref().unwrap().docks.panels_hidden);
+    assert!(!a.docks.panels_hidden);
     studio_press(&mut a, 127, 885)?;
     assert_eq!(a.book.as_ref().unwrap().page, 3);
     shortcut(&mut a, "a")?;

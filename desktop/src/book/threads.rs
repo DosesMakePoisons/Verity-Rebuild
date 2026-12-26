@@ -183,7 +183,7 @@ impl App<'_> {
         if let Some(j) = d.1 {
             self.editor.jump_start(j)?;
         }
-        self.view = b.fitted(self.view.size);
+        self.view = b.fitted(&self.docks, self.view.size);
         self.feedback.click = None;
         self.feedback.scroll = [0.; 3];
         self.refresh("Outline");

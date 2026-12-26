@@ -1,31 +1,40 @@
 use super::*;
 use studio::label;
 impl Book<'_> {
-    pub(in crate::book) fn draw_docks(&self, e: &Editor, target: (View, &mut [u32])) -> R<()> {
+    pub(in crate::book) fn draw_docks(
+        &self,
+        (e, docks): (&Editor, &Workspace),
+        target: (View, &mut [u32]),
+    ) -> R<()> {
         let (v, out) = target;
-        for group in &self.docks.layout().groups {
-            self.panel(e, (v, out), group)?;
+        for group in &docks.layout().groups {
+            self.panel((e, docks), (v, out), group)?;
         }
-        if let Some(d) = &self.docks.drag
+        if let Some(d) = &docks.drag
             && d.moved()
         {
             drop_hint(e, (v, out), d);
         }
         Ok(())
     }
-    fn panel(&self, e: &Editor, (v, out): (View, &mut [u32]), g: &Stack) -> R<()> {
+    fn panel(
+        &self,
+        (e, docks): (&Editor, &Workspace),
+        (v, out): (View, &mut [u32]),
+        g: &Stack,
+    ) -> R<()> {
         let a = g.area(v);
         v.rect(out, [a.x - 1, a.y, a.x + a.w + 1, a.y + a.h + 2], 0x9aaeb6);
         v.rect(out, a.rect(), 0xf8fafb);
         if let Some(id) = g.open {
-            let body = self.body(id, e, a)?;
+            let body = self.body(id, (e, docks), a)?;
             let height = body.height();
             let source = g.source(v, body.buffer_height());
             let mut pixels = vec![0xf8fafb; (source.size.0 * source.size.1) as usize];
-            self.content(e, (source, &mut pixels), &body)?;
-            let origin = g.origin(v, self.docks.scroll[id as usize], body.buffer_height());
+            self.content((e, docks), (source, &mut pixels), &body)?;
+            let origin = g.origin(v, docks.scroll[id as usize], body.buffer_height());
             copy((v, out), a, origin, &pixels);
-            sheets::paint(self, e, (v, out), (g, origin, source));
+            sheets::paint(self, (e, docks), (v, out), (g, origin, source));
             let scroll = match &body {
                 Body::Rows(grid) => grid.scroll(),
                 _ => a.y - origin.1,
@@ -37,13 +46,18 @@ impl Book<'_> {
         }
         Ok(())
     }
-    fn content(&self, e: &Editor, (v, out): (View, &mut [u32]), body: &Body) -> R<()> {
+    fn content(
+        &self,
+        (e, docks): (&Editor, &Workspace),
+        (v, out): (View, &mut [u32]),
+        body: &Body,
+    ) -> R<()> {
         let grid = match body {
             Body::Images(list) => {
                 assets::paint(self, e, (v, out), list);
                 return Ok(());
             }
-            Body::Sheets(_) => return studio::navigator(self, e, (v, out)),
+            Body::Sheets(_) => return studio::navigator(self, (e, docks), (v, out)),
             Body::Inspector => return self.inspector(e, (v, out)),
             Body::Rows(grid) => grid,
         };

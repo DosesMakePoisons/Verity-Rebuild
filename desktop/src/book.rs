@@ -36,6 +36,7 @@ mod tideline;
 mod transform;
 mod workspace;
 use base64::{Engine, engine::general_purpose::STANDARD};
+pub(crate) use docks::Workspace;
 use editor::Editor;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -156,7 +157,6 @@ pub struct Book<'a> {
     interrupted: Option<pending::Interruption>,
     last_bytes: usize,
     browse: Option<usize>,
-    pub(crate) docks: docks::Workspace,
     previews: studio::Previews,
     editors: Vec<Option<Editor<'a>>>,
     metadata: BTreeMap<String, assets::Info>,

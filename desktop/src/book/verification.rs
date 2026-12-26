@@ -74,7 +74,11 @@ impl App<'_> {
         let b = self.book.as_ref().ok_or("book")?;
         let (w, h) = (v.size.0, v.size.1 + bar::MAGAZINE_HEIGHT + bar::FOOT);
         let mut out = vec![0; (w * h) as usize];
-        b.workspace((&self.editor, &self.bar), (v, &mut out), (true, true, None))?;
+        b.workspace(
+            (&self.editor, &self.bar, &self.docks),
+            (v, &mut out),
+            (true, true, None),
+        )?;
         let pixels: Vec<u8> = out
             .iter()
             .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])

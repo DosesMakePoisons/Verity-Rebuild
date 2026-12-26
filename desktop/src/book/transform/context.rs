@@ -245,7 +245,7 @@ impl App<'_> {
         };
         self.finish_transform_field()?;
         let b = self.book.as_ref().unwrap();
-        if b.recovery_active() && b.under(self.view, p) != b.page {
+        if b.recovery_active() && b.under(&self.docks, self.view, p) != b.page {
             return Err("Retry the text before editing another page".into());
         }
         if !b.recovery_active() {

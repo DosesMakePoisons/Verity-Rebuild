@@ -184,6 +184,7 @@ fn page_four_keys() -> R<()> {
     b.focus(&mut e, 2, target)?;
     let mut a = App {
         book: Some(b),
+        docks: Default::default(),
         editor: e,
         display: None,
         view: View::portrait((1280, 740)),

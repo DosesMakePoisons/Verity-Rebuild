@@ -222,7 +222,7 @@ impl App<'_> {
             self.visit_asset(n, i)?;
             let b = self.book.as_mut().unwrap();
             b.select_art(Some(i));
-            b.docks.top_assets();
+            self.docks.top_assets();
             return Ok(());
         }
         if matches!(cmd, Action::Reuse(..) | Action::Place) {
@@ -238,7 +238,7 @@ impl App<'_> {
             let i = objects.len();
             objects.push(copy);
             b.select_art(Some(i));
-            b.docks.top_assets();
+            self.docks.top_assets();
             return b.publish(&self.editor);
         }
         if matches!(cmd, Action::Place) {

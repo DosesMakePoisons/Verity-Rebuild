@@ -266,7 +266,7 @@ fn draw(b: &Book, e: &Editor) -> R<Vec<u32>> {
         ..View::portrait((1280, 740))
     };
     let mut pixels = vec![0; 1280 * 740];
-    studio::navigator(b, e, (v, &mut pixels))?;
+    studio::navigator(b, (e, &Workspace::default()), (v, &mut pixels))?;
     Ok(pixels)
 }
 

@@ -25,11 +25,11 @@ impl Palette {
     }
 
     // A modal picker owns its input until dismissal. Resolve destinations once per opening.
-    fn new(kind: Picker, b: &Book) -> R<Self> {
+    fn new(kind: Picker, b: &Book, docks: &Workspace) -> R<Self> {
         let entries = match kind {
             Picker::Inserts | Picker::Slash => insert::commands(b),
             Picker::File => file_commands(),
-            Picker::Commands(_) => catalog(b),
+            Picker::Commands(_) => catalog(b, docks),
             Picker::Fields | Picker::References => field_entries(kind, b)?,
         };
         let query = match kind {
@@ -39,7 +39,7 @@ impl Palette {
         let mut p = Self {
             kind,
             focus: Focus::capture(b),
-            entries: ResultRow::bind(b, entries),
+            entries: ResultRow::bind(b, docks, entries),
             query,
             index: 0,
             items: Vec::new(),
@@ -47,10 +47,10 @@ impl Palette {
         p.filter();
         Ok(p)
     }
-    fn expand_file(&mut self, b: &Book) {
+    fn expand_file(&mut self, b: &Book, docks: &Workspace) {
         if matches!(self.kind, Picker::File) {
             self.kind = Picker::Commands("");
-            self.entries = ResultRow::bind(b, catalog(b));
+            self.entries = ResultRow::bind(b, docks, catalog(b, docks));
         }
     }
     fn slash(&self) -> bool {
@@ -125,7 +125,7 @@ impl App<'_> {
     pub(super) fn open_palette(&mut self, kind: Picker) -> R<()> {
         let b = self.book.as_mut().ok_or("Open a publication")?;
         self.bar.menu = None;
-        self.bar.palette = Some(Palette::new(kind, b)?);
+        self.bar.palette = Some(Palette::new(kind, b, &self.docks)?);
         self.redraw();
         Ok(())
     }
@@ -215,7 +215,7 @@ impl App<'_> {
             K::Named(N::Backspace) if p.slash() && p.query.is_empty() => return Ok(()),
             K::Named(N::Escape) => return Ok(()),
             K::Named(N::Enter) if let Some(row) = p.entry(p.index) => {
-                let cmd = row.resolve(b)?;
+                let cmd = row.resolve(b, &self.docks)?;
                 return self.execute(cmd);
             }
             K::Named(N::ArrowUp) => p.index = p.index.checked_sub(1).unwrap_or(end),
@@ -225,7 +225,7 @@ impl App<'_> {
                 p.filter();
             }
             K::Character(_) | K::Named(N::Space) => {
-                p.expand_file(b);
+                p.expand_file(b, &self.docks);
                 p.query.extend(
                     text.unwrap_or_default()
                         .chars()
@@ -265,7 +265,7 @@ impl App<'_> {
                 p.focus.check(b)?;
                 let cmd = p
                     .chosen(self.view, self.pointer)
-                    .map(|row| row.resolve(b))
+                    .map(|row| row.resolve(b, &self.docks))
                     .transpose()?;
                 let literal = (cmd.is_none() && p.slash()).then(|| p.query.clone());
                 self.run_found(cmd, literal)?;

@@ -1,16 +1,16 @@
 //! Preview a page without editing overlays.
 use super::*;
 
-pub(super) fn proof_row(b: &Book, n: usize) -> Vec<Item> {
+pub(super) fn proof_row(b: &Book, docks: &Workspace, n: usize) -> Vec<Item> {
     [
         ("Back to edit", Do::Preview),
         (
             Step::Previous.labels().0,
-            Do::ProofPage(b.step_from(n, Step::Previous)),
+            Do::ProofPage(b.step_from(docks, n, Step::Previous)),
         ),
         (
             Step::Next.labels().0,
-            Do::ProofPage(b.step_from(n, Step::Next)),
+            Do::ProofPage(b.step_from(docks, n, Step::Next)),
         ),
     ]
     .into_iter()
@@ -39,7 +39,7 @@ impl App<'_> {
 impl Book<'_> {
     pub(super) fn proof(
         &self,
-        e: &Editor,
+        (e, docks): (&Editor, &Workspace),
         (v, out): (View, &mut [u32]),
         (n, hover): (usize, Option<(i64, i64)>),
     ) {
@@ -49,7 +49,7 @@ impl Book<'_> {
         let page = &mut out[(w * bar::STRIP) as usize..(w * (full - bar::FOOT)) as usize];
         let proof = self
             .check_overflow()
-            .and_then(|()| self.proof_sheet(e, (preview, page), n));
+            .and_then(|()| self.proof_sheet((e, docks), (preview, page), n));
         if proof.is_err() {
             page.fill(0xf8fafb);
         }
@@ -68,11 +68,11 @@ impl Book<'_> {
         ui.v.rect(ui.out, [0, 0, i64::from(w), 40], NIGHT);
         ui.v.rect(ui.out, [0, y, i64::from(w), y + 40], NIGHT);
         ui.text("Preview", (20, 27), (20, 11, true));
-        ui.row(proof_row(self, n), 0);
+        ui.row(proof_row(self, docks, n), 0);
         ui.text(
             &format!(
                 "{}     {}",
-                self.folio_for(n),
+                self.folio_for(docks, n),
                 self.section(n).chars().take(45).collect::<String>()
             ),
             (520, 26),

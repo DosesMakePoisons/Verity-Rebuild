@@ -5,6 +5,7 @@ fn routed_events() -> Result<(), String> {
     let cap = capture()?;
     let mut a = App {
         book: None,
+        docks: Default::default(),
         editor: editor::sample(&cap)?,
         display: None,
         view: View::fit((1120, 640)),

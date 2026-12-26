@@ -136,6 +136,7 @@ impl Checkpoint {
 // carry panel state and warm thumbnails across two verified revisions.
 #[cfg(test)]
 pub(in crate::book) struct TrialView<'a> {
+    pub(in crate::book) docks: Workspace,
     book: Book<'a>,
     editor: Editor<'a>,
     // The journal appends on Undo too. Remember its exact prefix without
@@ -150,10 +151,12 @@ impl<'a> TrialView<'a> {
         bytes: &[u8],
         (v, facing): (View, bool),
     ) -> R<Self> {
-        let (mut book, editor) = open_trial(cap, bytes)?;
-        book.docks.facing = facing;
-        book.reveal_thumbnail(v);
+        let (book, editor) = open_trial(cap, bytes)?;
+        let mut docks = Workspace::default();
+        docks.facing = facing;
+        book.reveal_thumbnail(&mut docks, v);
         Ok(Self {
+            docks,
             book,
             editor,
             receipt: Receipt::of(bytes),
@@ -171,7 +174,7 @@ impl<'a> TrialView<'a> {
         if bytes.len() == self.receipt.length {
             return Ok(false);
         }
-        let mut next = Self::open(self.book.cap, bytes, (v, self.book.docks.facing))?;
+        let mut next = Self::open(self.book.cap, bytes, (v, self.docks.facing))?;
         let changed = self.book.disk_hash != next.book.disk_hash;
         if !changed && self.book.browse == next.book.browse {
             // A skipped Undo and Redo may leave identical native records.
@@ -181,13 +184,13 @@ impl<'a> TrialView<'a> {
         }
         // All fallible checks precede the handoff. No preview pixels enter
         // the archive. The next draw repopulates only the visible slots.
-        next.book.docks = std::mem::take(&mut self.book.docks);
+        next.docks = std::mem::take(&mut self.docks);
         next.book.previews = std::mem::take(&mut self.book.previews);
-        next.book.docks.sheet = None;
+        next.docks.sheet = None;
         if changed {
             next.book.invalidate_page_order();
         }
-        next.book.reveal_from(v, 0);
+        next.book.reveal_from(&mut next.docks, v, 0);
         *self = next;
         Ok(true)
     }

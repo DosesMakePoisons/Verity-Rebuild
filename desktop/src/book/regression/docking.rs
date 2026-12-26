@@ -6,7 +6,7 @@ fn dock_workspace_rearrange_and_persist() -> R<()> {
     let mut a = issue(&cap)?;
     let dir = transform_dir()?;
     let prefs = dir.join("workspace.json");
-    a.book.as_mut().unwrap().docks.load(prefs.clone())?;
+    a.docks.load(prefs.clone())?;
     let initial = bytes(&mut a)?;
     a.preview_screen(&dir.join("general.png"))?;
     let start = workspace_pixels(&a)?;
@@ -16,7 +16,7 @@ fn dock_workspace_rearrange_and_persist() -> R<()> {
     let float = workspace_pixels(&a)?;
     assert!(start != float);
     let mut b = issue(&cap)?;
-    b.book.as_mut().unwrap().docks.load(prefs.clone())?;
+    b.docks.load(prefs.clone())?;
     assert!(float == workspace_pixels(&b)?);
     a.execute(workspace::Do::Lock)?;
     dock_drag(&mut a, (518, 185), (625, 698))?;
@@ -53,7 +53,7 @@ fn dock_search_and_typing() -> R<()> {
     key(&mut a, N::F3)?;
     type_in(&mut a, "workspace design")?;
     key(&mut a, N::Enter)?;
-    assert_eq!(a.book.as_ref().unwrap().docks.active(), 2);
+    assert_eq!(a.docks.active(), 2);
     a.preview_screen(&dir.join("design.png"))?;
     shortcut(&mut a, "k")?;
     type_in(&mut a, "line gap")?;
@@ -70,9 +70,9 @@ fn dock_search_and_typing() -> R<()> {
     type_in(&mut a, "w")?;
     assert_eq!(a.bar.proof, None);
     key(&mut a, N::Tab)?;
-    assert!(a.book.as_ref().unwrap().docks.panels_hidden);
+    assert!(a.docks.panels_hidden);
     key(&mut a, N::Tab)?;
-    assert!(!a.book.as_ref().unwrap().docks.panels_hidden);
+    assert!(!a.docks.panels_hidden);
     Ok(())
 }
 
@@ -112,7 +112,7 @@ fn dock_tabs_search_and_commands_share_one_document() -> R<()> {
     key(&mut a, N::F3)?;
     type_in(&mut a, "workspace preflight")?;
     key(&mut a, N::Enter)?;
-    assert_eq!(a.book.as_ref().unwrap().docks.active(), 4);
+    assert_eq!(a.docks.active(), 4);
     let old = a.view.offset;
     move_pointer(&mut a, (570, 670))?;
     scroll_by(&mut a, -45.)?;
@@ -123,7 +123,7 @@ fn dock_tabs_search_and_commands_share_one_document() -> R<()> {
     let book = a.book.as_ref().unwrap();
     assert_eq!(book.visible_page(), 7);
     let last_bottom = a.view.offset.1 + 5 * (a.view.sheet_height() + 36) + a.view.sheet_height();
-    assert!(last_bottom <= i64::from(book.canvas_height(a.view)));
+    assert!(last_bottom <= i64::from(a.docks.canvas_height(a.view)));
     a.capture_screen(&dir.join("preflight-proof.png"), a.view)?;
     a.capture_screen(&dir.join("last-page.png"), a.view)?;
     assert_ne!(a.view.offset, old);

@@ -84,14 +84,14 @@ impl Workspace {
 impl App<'_> {
     pub(in crate::book) fn change_layout(&mut self, cmd: Do) -> R<()> {
         let b = self.book.as_mut().unwrap();
-        let old = b.fitted(self.view.size);
-        b.docks.panels_hidden = false;
-        b.docks.change(cmd)?;
-        b.refit(&mut self.view, old);
+        let old = b.fitted(&self.docks, self.view.size);
+        self.docks.panels_hidden = false;
+        self.docks.change(cmd)?;
+        b.refit(&self.docks, &mut self.view, old);
         self.bar.report = match cmd {
             Do::SaveLayout => "Saved to Custom",
             Do::Reset => "Workspace restored",
-            Do::Lock if b.docks.locked() => "Docks locked",
+            Do::Lock if self.docks.locked() => "Docks locked",
             _ => "Drag tabs to dock or float   /   Click to collapse",
         }
         .into();
@@ -110,18 +110,18 @@ impl App<'_> {
             return Err("Page removed".into());
         }
         b.focus(&mut self.editor, page, b.active)?;
-        b.center(&mut self.view);
+        b.center(&self.docks, &mut self.view);
         Ok(())
     }
     pub(in crate::book) fn dock_click(&mut self, p: Pt) -> R<bool> {
         let v = self.view;
         let b = self.book.as_mut().unwrap();
-        let Some(g) = b.docks.hit(v, p) else {
+        let Some(g) = self.docks.hit(v, p) else {
             return Ok(false);
         };
         let a = g.area(v);
         if let Some((id, _)) = g.tabs(a).into_iter().find(|(_, area)| area.contains(p)) {
-            b.docks.drag = Some(Drag {
+            self.docks.drag = Some(Drag {
                 start: p,
                 at: p,
                 id,
@@ -131,8 +131,8 @@ impl App<'_> {
         }
         let Some(id) = g.open else { return Ok(true) };
 
-        let body = b.body(id, &self.editor, a)?;
-        let (l, t) = g.origin(v, b.docks.scroll[id as usize], body.buffer_height());
+        let body = b.body(id, (&self.editor, &self.docks), a)?;
+        let (l, t) = g.origin(v, self.docks.scroll[id as usize], body.buffer_height());
         let local = (p.0 - l, p.1 - t);
         let cmd = match body {
             Body::Images(list) => assets::hit(b, local, &list),
@@ -149,13 +149,13 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if self.bar.proof.is_some() || b.docks.panels_hidden {
+        if self.bar.proof.is_some() || self.docks.panels_hidden {
             return Ok(false);
         }
-        if b.docks.sheet.is_some() {
+        if self.docks.sheet.is_some() {
             return self.sheet_event(event);
         }
-        let Some(d) = &mut b.docks.drag else {
+        let Some(d) = &mut self.docks.drag else {
             return Ok(false);
         };
         match event {
@@ -171,15 +171,15 @@ impl App<'_> {
                 state,
                 ..
             } if !state.is_pressed() => {
-                let old = b.fitted(self.view.size);
-                b.docks.release(self.view)?;
-                b.refit(&mut self.view, old);
+                let old = b.fitted(&self.docks, self.view.size);
+                self.docks.release(self.view)?;
+                b.refit(&self.docks, &mut self.view, old);
             }
             Event::Focused(false) | Event::Resized(_) | Event::CursorLeft { .. } => {
-                b.docks.drag = None;
+                self.docks.drag = None;
                 return Ok(false);
             }
-            _ if cancel_drag(event) => b.docks.drag = None,
+            _ if cancel_drag(event) => self.docks.drag = None,
             Event::ModifiersChanged(_) => return Ok(false),
             _ => return Ok(true),
         }
@@ -188,12 +188,11 @@ impl App<'_> {
     }
     pub(in crate::book) fn over_dock(&self) -> bool {
         self.bar.proof.is_none()
-            && self.book.as_ref().is_some_and(|b| {
-                !b.docks.panels_hidden
-                    && self
-                        .pointer
-                        .is_some_and(|p| b.docks.hit(self.view, p).is_some())
-            })
+            && self.book.is_some()
+            && !self.docks.panels_hidden
+            && self
+                .pointer
+                .is_some_and(|p| self.docks.hit(self.view, p).is_some())
     }
     pub(crate) fn dock_wheel(&mut self, event: &Event) -> R<bool> {
         let (Event::MouseWheel { delta, .. }, Some(p)) = (event, self.pointer) else {
@@ -202,20 +201,20 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if self.bar.proof.is_some() || b.docks.panels_hidden {
+        if self.bar.proof.is_some() || self.docks.panels_hidden {
             return Ok(false);
         }
-        let Some(g) = b.docks.hit(self.view, p) else {
+        let Some(g) = self.docks.hit(self.view, p) else {
             return Ok(false);
         };
         let Some(id) = g.open else { return Ok(true) };
         let area = g.area(self.view);
-        let max = (b.body(id, &self.editor, area)?.height() - area.h).max(0);
+        let max = (b.body(id, (&self.editor, &self.docks), area)?.height() - area.h).max(0);
         let dy = match delta {
             MouseScrollDelta::LineDelta(_, y) => f64::from(*y) * 36.,
             MouseScrollDelta::PixelDelta(p) => p.y,
         };
-        let offset = &mut b.docks.scroll[id as usize];
+        let offset = &mut self.docks.scroll[id as usize];
         *offset = (*offset)
             .min(max)
             .saturating_sub(dy.round() as i64)

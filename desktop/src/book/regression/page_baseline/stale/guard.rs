@@ -144,7 +144,7 @@ fn r1_04_late_last_manual_page_stays_in_the_issue() -> R<()> {
 }
 
 fn tile(a: &App, rank: usize) -> R<(i64, i64)> {
-    let (_, p) = a.book.as_ref().unwrap().sheet_at(a.view, rank)?;
+    let (_, p) = a.book.as_ref().unwrap().sheet_at(&a.docks, a.view, rank)?;
     Ok((p.0 + 10, p.1 - 24))
 }
 
@@ -159,7 +159,7 @@ fn r1_04_thumbnail_drag_checks_original_native_endpoints() -> R<()> {
         hold(&mut a, true)?;
         move_pointer(&mut a, to)?;
         let b = a.book.as_mut().unwrap();
-        assert!(b.docks.sheet.is_some());
+        assert!(a.docks.sheet.is_some());
         let prior = history(b)?;
         if let Some(slot) = changed {
             b.live.slots.swap(slot, 6);

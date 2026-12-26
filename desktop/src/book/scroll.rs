@@ -36,20 +36,20 @@ impl Book<'_> {
     pub(crate) fn visible_page(&self) -> usize {
         self.browse.unwrap_or(self.page)
     }
-    fn row(&self, i: usize) -> usize {
-        spread_mode(self.docks.facing).spread_index(self.rank(i))
+    fn row(&self, docks: &Workspace, i: usize) -> usize {
+        spread_mode(docks.facing).spread_index(self.rank(i))
     }
-    fn count(&self) -> usize {
-        spread_mode(self.docks.facing).spread_count(self.total())
+    fn count(&self, docks: &Workspace) -> usize {
+        spread_mode(docks.facing).spread_count(self.total())
     }
-    fn pages(&self, row: usize) -> (usize, usize) {
-        let (first, last) = spread_mode(self.docks.facing)
+    fn pages(&self, docks: &Workspace, row: usize) -> (usize, usize) {
+        let (first, last) = spread_mode(docks.facing)
             .spread_pages(row, self.total())
             .expect("row belongs to the visible page order");
         (self.order[first], self.order[last])
     }
-    fn dx(&self, v: View, i: usize) -> i64 {
-        let (a, b) = self.pages(self.row(i));
+    fn dx(&self, docks: &Workspace, v: View, i: usize) -> i64 {
+        let (a, b) = self.pages(docks, self.row(docks, i));
         let w = width(v);
         if a == b {
             -w / 2
@@ -59,123 +59,130 @@ impl Book<'_> {
             0
         }
     }
-    pub(super) fn centered_x(&self, v: View) -> i64 {
-        i64::from(v.size.0) / 2 + self.dx(v, self.page)
+    pub(super) fn centered_x(&self, docks: &Workspace, v: View) -> i64 {
+        i64::from(v.size.0) / 2 + self.dx(docks, v, self.page)
     }
-    pub(super) fn shift(&self, mut v: View, i: usize) -> View {
-        v.offset.0 += self.dx(v, i) - self.dx(v, self.page);
-        v.offset.1 += (self.row(i) as i64 - self.row(self.page) as i64) * pitch(v);
+    pub(super) fn shift(&self, docks: &Workspace, mut v: View, i: usize) -> View {
+        v.offset.0 += self.dx(docks, v, i) - self.dx(docks, v, self.page);
+        v.offset.1 += (self.row(docks, i) as i64 - self.row(docks, self.page) as i64) * pitch(v);
         v
     }
-    fn nearest_row(&self, v: View, y: i64) -> usize {
+    fn nearest_row(&self, docks: &Workspace, v: View, y: i64) -> usize {
         let relative = (y - v.offset.1 + GAP / 2).div_euclid(pitch(v));
-        (self.row(self.page) as i64 + relative).clamp(0, self.count() as i64 - 1) as usize
+        (self.row(docks, self.page) as i64 + relative).clamp(0, self.count(docks) as i64 - 1)
+            as usize
     }
-    pub(super) fn under(&self, v: View, p: Pt) -> usize {
-        let (a, b) = self.pages(self.nearest_row(v, p.1));
-        if p.0 < self.shift(v, b).offset.0 {
+    pub(super) fn under(&self, docks: &Workspace, v: View, p: Pt) -> usize {
+        let (a, b) = self.pages(docks, self.nearest_row(docks, v, p.1));
+        if p.0 < self.shift(docks, v, b).offset.0 {
             a
         } else {
             b
         }
     }
-    pub(crate) fn step_page(&self, step: Step) -> usize {
-        self.step_from(self.visible_page(), step)
+    pub(crate) fn step_page(&self, docks: &Workspace, step: Step) -> usize {
+        self.step_from(docks, self.visible_page(), step)
     }
-    pub(crate) fn step_from(&self, page: usize, step: Step) -> usize {
-        step.destination(
-            spread_mode(self.docks.facing),
-            self.rank(page),
-            self.total(),
-        )
-        .map_or(page, |rank| self.order[rank])
+    pub(crate) fn step_from(&self, docks: &Workspace, page: usize, step: Step) -> usize {
+        step.destination(spread_mode(docks.facing), self.rank(page), self.total())
+            .map_or(page, |rank| self.order[rank])
     }
-    pub(super) fn same_spread(&self, i: usize) -> bool {
-        self.row(i) == self.row(self.visible_page())
+    pub(super) fn same_spread(&self, docks: &Workspace, i: usize) -> bool {
+        self.row(docks, i) == self.row(docks, self.visible_page())
     }
-    pub(super) fn folio(&self) -> String {
-        self.folio_for(self.visible_page())
+    pub(super) fn folio(&self, docks: &Workspace) -> String {
+        self.folio_for(docks, self.visible_page())
     }
-    pub(super) fn folio_for(&self, i: usize) -> String {
-        let (a, b) = self.pages(self.row(i));
+    pub(super) fn folio_for(&self, docks: &Workspace, i: usize) -> String {
+        let (a, b) = self.pages(docks, self.row(docks, i));
         if a == b {
             format!("{}  /  {}", self.number(a), self.total())
         } else {
             format!("{} - {}", self.number(a), self.number(b))
         }
     }
-    pub(crate) fn follow_view(&self, v: &mut View, old: usize) {
+    pub(crate) fn follow_view(&self, docks: &Workspace, v: &mut View, old: usize) {
         if old == self.page {
             return;
         }
-        if self.row(old) == self.row(self.page) {
-            v.offset.0 += self.dx(*v, self.page) - self.dx(*v, old);
+        if self.row(docks, old) == self.row(docks, self.page) {
+            v.offset.0 += self.dx(docks, *v, self.page) - self.dx(docks, *v, old);
         } else {
-            self.center(v);
+            self.center(docks, v);
         }
     }
-    fn horizontal(&self, v: &mut View, x: i64) {
-        if !self.docks.facing {
+    fn horizontal(&self, docks: &Workspace, v: &mut View, x: i64) {
+        if !docks.facing {
             return;
         }
-        let mid = self.centered_x(*v);
-        let inset = if self.docks.panels_hidden { 0 } else { 306 };
+        let mid = self.centered_x(docks, *v);
+        let inset = if docks.panels_hidden { 0 } else { 306 };
         let range = (width(*v) + inset - i64::from(v.size.0) / 2).max(0);
         v.offset.0 = x.clamp(mid - range, mid + range);
     }
-    fn constrain(&mut self, v: &mut View) {
-        let room = i64::from(self.canvas_height(*v)) - v.sheet_height();
+    fn constrain(&mut self, docks: &Workspace, v: &mut View) {
+        let room = i64::from(docks.canvas_height(*v)) - v.sheet_height();
         let margin = if room >= 0 { room / 2 } else { 18 };
-        let upper = margin + self.row(self.page) as i64 * pitch(*v);
-        let lower = room - margin - (self.count() - 1 - self.row(self.page)) as i64 * pitch(*v);
+        let upper = margin + self.row(docks, self.page) as i64 * pitch(*v);
+        let lower =
+            room - margin - (self.count(docks) - 1 - self.row(docks, self.page)) as i64 * pitch(*v);
         // One row and odd room leave the bottom margin a pixel short. Centre by the top one.
         let lower = lower.min(upper);
         v.offset.1 = v.offset.1.clamp(lower, upper);
-        let row = self.nearest_row(*v, i64::from(self.canvas_height(*v)) / 2);
-        self.browse = Some(if row == self.row(self.page) {
+        let row = self.nearest_row(docks, *v, i64::from(docks.canvas_height(*v)) / 2);
+        self.browse = Some(if row == self.row(docks, self.page) {
             self.page
         } else {
-            self.pages(row).0
+            self.pages(docks, row).0
         });
     }
     pub(super) fn paint_stack(
         &self,
-        e: &Editor,
+        (e, docks): (&Editor, &Workspace),
         (v, out): (View, &mut [u32]),
         (active, caret, hover, hide): (bool, bool, Option<usize>, bool),
     ) -> R<()> {
         let mut v = v;
-        let height = i64::from(self.canvas_height(v));
+        let height = i64::from(docks.canvas_height(v));
         if height < i64::from(v.size.1) {
             out[height as usize * v.size.0 as usize..].fill(0xe0e3e7);
         }
         v.size.1 = height as u32;
         let width = v.size.0 as usize;
-        let first = self.nearest_row(v, 0);
-        let last = self.nearest_row(v, height - 1);
+        let first = self.nearest_row(docks, v, 0);
+        let last = self.nearest_row(docks, v, height - 1);
         for i in first..=last {
-            let mut slice = self.shift(v, self.pages(i).0);
-            let (start, end) = strip(slice, i, self.count());
+            let mut slice = self.shift(docks, v, self.pages(docks, i).0);
+            let (start, end) = strip(slice, i, self.count(docks));
             slice.offset.1 -= start;
             slice.size.1 = (end - start) as u32;
             let pixels = &mut out[start as usize * width..end as usize * width];
-            self.paint_row(e, (slice, pixels, i), Some((active, caret, hover, hide)))?;
+            self.paint_row(
+                (e, docks),
+                (slice, pixels, i),
+                Some((active, caret, hover, hide)),
+            )?;
         }
         Ok(())
     }
     pub(super) fn proof_sheet(
         &self,
-        e: &Editor,
+        (e, docks): (&Editor, &Workspace),
         (mut v, out): (View, &mut [u32]),
         i: usize,
     ) -> R<()> {
         self.guard_publication()?;
-        let row = self.row(i);
-        v = self.proof_origin(v, i).0;
-        self.paint_row(e, (v, out, row), None)
+        let row = self.row(docks, i);
+        v = self.proof_origin(docks, v, i).0;
+        self.paint_row((e, docks), (v, out, row), None)
     }
-    pub(super) fn proof_origin(&self, mut v: View, i: usize) -> (View, usize, usize) {
-        let (a, b) = self.pages(self.row(i));
+    pub(super) fn proof_origin(
+        &self,
+        docks: &Workspace,
+        mut v: View,
+        i: usize,
+    ) -> (View, usize, usize) {
+        let (a, b) = self.pages(docks, self.row(docks, i));
         if a != b {
             let both = v.size.0.saturating_sub(40) * 100 / (2 * crate::paper::SIZE.0);
             v.scale = v.scale.min(both).max(1);
@@ -186,11 +193,11 @@ impl Book<'_> {
     }
     fn paint_row(
         &self,
-        e: &Editor,
+        (e, docks): (&Editor, &Workspace),
         (mut v, out, row): (View, &mut [u32], usize),
         marks: Option<Marks>,
     ) -> R<()> {
-        let (a, b) = self.pages(row);
+        let (a, b) = self.pages(docks, row);
         self.sheet(e, (v, out, a), marks)?;
         if a == b {
             return Ok(());
@@ -257,9 +264,9 @@ impl App<'_> {
         let old = self.view.offset.1;
         self.view.pan(dx, dy);
         if let Some(b) = &mut self.book {
-            b.horizontal(&mut self.view, x);
+            b.horizontal(&self.docks, &mut self.view, x);
             self.view.offset.1 = old.saturating_add(dy);
-            b.constrain(&mut self.view);
+            b.constrain(&self.docks, &mut self.view);
         }
     }
     pub(crate) fn canvas_resize(&mut self, size: (u32, u32)) {
@@ -268,15 +275,16 @@ impl App<'_> {
             && b.browse.is_none()
             && size.0 > 0
             && size.1 > 0
-            && old.offset == b.fitted(old.size).offset
-            && old.scale == b.fitted(old.size).scale
+            && old.offset == b.fitted(&self.docks, old.size).offset
+            && old.scale == b.fitted(&self.docks, old.size).scale
         {
-            self.view = b.fitted(size);
+            self.view = b.fitted(&self.docks, size);
             return;
         }
         self.view.resize(size);
         if let Some(b) = &self.book {
             b.horizontal(
+                &self.docks,
                 &mut self.view,
                 old.offset.0 + (i64::from(size.0) - i64::from(old.size.0)) / 2,
             );
@@ -285,41 +293,43 @@ impl App<'_> {
             && b.browse.is_some()
         {
             self.view.offset.1 = old.offset.1
-                + (i64::from(b.canvas_height(self.view)) - i64::from(b.canvas_height(old))) / 2;
-            b.constrain(&mut self.view);
+                + (i64::from(self.docks.canvas_height(self.view))
+                    - i64::from(self.docks.canvas_height(old)))
+                    / 2;
+            b.constrain(&self.docks, &mut self.view);
         }
     }
     fn spread_zoom(&mut self, old: View, p: Pt) {
-        let Some(b) = self.book.as_ref().filter(|b| b.docks.facing) else {
+        let Some(b) = self.book.as_ref().filter(|_| self.docks.facing) else {
             return;
         };
         let x = p.0 - (p.0 - old.offset.0) * i64::from(self.view.scale) / i64::from(old.scale);
-        b.horizontal(&mut self.view, x);
+        b.horizontal(&self.docks, &mut self.view, x);
     }
     pub(crate) fn canvas_zoom(&mut self, p: Pt, up: bool) {
         let old = self.view;
         self.view.zoom(p, up);
         self.spread_zoom(old, p);
         if let Some(b) = &mut self.book {
-            let i = b.under(old, p);
-            let y = b.shift(old, i).offset.1;
+            let i = b.under(&self.docks, old, p);
+            let y = b.shift(&self.docks, old, i).offset.1;
             let delta = (p.1 - y) * i64::from(self.view.scale) / i64::from(old.scale);
-            self.view.offset.1 =
-                p.1 - delta + (b.row(b.page) as i64 - b.row(i) as i64) * pitch(self.view);
-            b.constrain(&mut self.view);
+            self.view.offset.1 = p.1 - delta
+                + (b.row(&self.docks, b.page) as i64 - b.row(&self.docks, i) as i64)
+                    * pitch(self.view);
+            b.constrain(&self.docks, &mut self.view);
         }
     }
     pub(crate) fn on_sheet(&self, p: Pt) -> bool {
-        let v = self
-            .book
-            .as_ref()
-            .map_or(self.view, |b| b.shift(self.view, b.under(self.view, p)));
+        let v = self.book.as_ref().map_or(self.view, |b| {
+            b.shift(&self.docks, self.view, b.under(&self.docks, self.view, p))
+        });
         v.pixel(p).is_some()
     }
     pub(crate) fn activate_sheet(&mut self, p: Pt) -> R<()> {
         let Some(b) = &self.book else { return Ok(()) };
         if self.on_sheet(p) {
-            self.activate_number(b.under(self.view, p))?;
+            self.activate_number(b.under(&self.docks, self.view, p))?;
         }
         Ok(())
     }
@@ -331,7 +341,7 @@ impl App<'_> {
     }
     pub(crate) fn navigate(&mut self, step: Step) -> R<()> {
         let b = self.book.as_ref().ok_or("Open a publication")?;
-        let page = b.step_page(step);
+        let page = b.step_page(&self.docks, step);
         if page == b.visible_page() {
             return Ok(());
         }
@@ -342,7 +352,7 @@ impl App<'_> {
             && b.visible_page() != b.page
         {
             b.browse = None;
-            b.center(&mut self.view);
+            b.center(&self.docks, &mut self.view);
         }
     }
 }

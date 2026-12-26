@@ -190,13 +190,13 @@ fn cancellation_and_failed_open_keep_the_live_redo() -> R<()> {
         during(Fault::Before, || open_dialog(
             b,
             &mut app.editor,
-            &mut app.view
+            (&mut app.view, &app.docks)
         ))
         .is_err()
     );
     let missing = dir.0.join("missing.v11");
     dialogs::replies([("close", "No"), ("open", missing.to_str().unwrap())]);
-    assert!(open_dialog(b, &mut app.editor, &mut app.view).is_err());
+    assert!(open_dialog(b, &mut app.editor, (&mut app.view, &app.docks)).is_err());
     assert!(b.storage.pending() && b.dirty && ok(fs::read(&path))? == saved);
     assert!(b.save(&app.editor, false)?);
     assert!(ok(magazine::read(&ok(fs::read(&path))?))?.1 == expected);

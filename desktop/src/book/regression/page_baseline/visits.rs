@@ -273,7 +273,7 @@ fn visit15_same_other_and_browse() -> R<()> {
 fn navigate(a: &mut App, route: usize) -> R<()> {
     match route {
         0 => {
-            let (_, p) = a.book.as_ref().unwrap().sheet_at(a.view, 1)?;
+            let (_, p) = a.book.as_ref().unwrap().sheet_at(&a.docks, a.view, 1)?;
             let pt = (p.0 + 10, p.1 - 24);
             dock_drag(a, pt, pt)
         }
@@ -593,12 +593,12 @@ fn visit15_second_click_never_hits_replacement_toolbar() -> R<()> {
         studio_press(&mut a, x, 12)?;
         let prior = view(&a);
         let b = a.book.as_ref().unwrap();
-        let layout = b.docks.active();
+        let layout = a.docks.active();
         let steps = history(b)?;
         studio_press(&mut a, x, 12)?;
         let b = a.book.as_ref().unwrap();
         assert!(a.bar.palette.is_none(), "{label}");
-        assert_eq!(b.docks.active(), layout);
+        assert_eq!(a.docks.active(), layout);
         assert_eq!(view(&a), prior);
         assert_eq!(history(b)?, steps);
     }

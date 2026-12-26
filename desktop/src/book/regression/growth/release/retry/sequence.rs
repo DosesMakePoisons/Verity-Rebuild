@@ -104,7 +104,7 @@ fn clipped_preview(book: &Book, editor: &Editor) -> R<()> {
             ..View::portrait(size)
         };
         let mut pixels = vec![0; (v.size.0 * v.size.1) as usize];
-        studio::navigator(book, editor, (v, &mut pixels))?;
+        studio::navigator(book, (editor, &Workspace::default()), (v, &mut pixels))?;
         Ok(pixels)
     };
     assert!(book.order.len() >= 12);

@@ -166,7 +166,7 @@ fn a04_finish_quiet_queue_never_partially_drains() -> R<()> {
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
     let mut pixels = vec![0; 1280 * 740];
-    studio::navigator(b, &a.editor, (a.view, &mut pixels))?;
+    studio::navigator(b, (&a.editor, &a.docks), (a.view, &mut pixels))?;
     let warm = |i: usize| b.previews.borrow()[i].as_ref().unwrap().1.clone();
     let expected = warm(2);
     let unaffected = warm(3);
@@ -187,7 +187,7 @@ fn a04_finish_quiet_queue_never_partially_drains() -> R<()> {
     assert_eq!(trace, QUIET);
     assert!(b.previews.borrow()[2].is_none());
     assert_eq!(b.previews.borrow()[3].as_ref().unwrap().1, unaffected);
-    studio::navigator(b, &a.editor, (a.view, &mut pixels))?;
+    studio::navigator(b, (&a.editor, &a.docks), (a.view, &mut pixels))?;
     assert_eq!(b.previews.borrow()[2].as_ref().unwrap().1, expected);
     Ok(())
 }
@@ -307,7 +307,7 @@ fn a04_finish_matches_old_contents_and_drops_a_warm_preview() -> R<()> {
     work.until(b, &a.editor, Next::SecondDrain)?;
     // Warm it explicitly in the fixture. Completion itself must never render.
     let mut pixels = vec![0; 1280 * 740];
-    studio::navigator(b, &a.editor, (a.view, &mut pixels))?;
+    studio::navigator(b, (&a.editor, &a.docks), (a.view, &mut pixels))?;
     let warm = b.previews.borrow()[8].as_ref().unwrap().1.clone();
     let authored = ok(serde_json::to_vec(&b.doc))?;
     work.step(b, &a.editor)?;
@@ -333,8 +333,8 @@ fn a04_finish_matches_old_contents_and_drops_a_warm_preview() -> R<()> {
         );
     }
     control.publish(&old.editor)?;
-    studio::navigator(control, &old.editor, (old.view, &mut pixels))?;
-    studio::navigator(b, &a.editor, (a.view, &mut pixels))?;
+    studio::navigator(control, (&old.editor, &old.docks), (old.view, &mut pixels))?;
+    studio::navigator(b, (&a.editor, &a.docks), (a.view, &mut pixels))?;
     assert!(warm == b.previews.borrow()[8].as_ref().unwrap().1);
     assert!(warm == control.previews.borrow()[8].as_ref().unwrap().1);
     Ok(())

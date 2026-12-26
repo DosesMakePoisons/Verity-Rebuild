@@ -88,17 +88,17 @@ fn prepare(a: &mut App, route: usize) -> R<()> {
     match route {
         0 => a.execute(Do::Palette(workspace::Picker::Commands("Page 2"))),
         1 => {
-            let (_, p) = a.book.as_ref().unwrap().sheet_at(a.view, 1)?;
+            let (_, p) = a.book.as_ref().unwrap().sheet_at(&a.docks, a.view, 1)?;
             move_pointer(a, (p.0 + 10, p.1 - 24))?;
             hold(a, true)?;
-            assert!(a.book.as_ref().unwrap().docks.sheet.is_some());
+            assert!(a.docks.sheet.is_some());
             Ok(())
         }
         2 => {
             a.canvas_pan((0, a.view.sheet_height() + 36));
             let b = a.book.as_ref().unwrap();
-            let p = b.shift(a.view, 1).screen(160, 552);
-            assert_eq!(b.under(a.view, p), 1);
+            let p = b.shift(&a.docks, a.view, 1).screen(160, 552);
+            assert_eq!(b.under(&a.docks, a.view, p), 1);
             move_pointer(a, p)
         }
         3 => move_pointer(a, a.view.screen(159, 552)),

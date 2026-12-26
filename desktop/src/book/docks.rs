@@ -199,6 +199,17 @@ impl Workspace {
     pub(super) fn top_assets(&mut self) {
         self.scroll[Assets as usize] = 0;
     }
+    /// The height left for pages above a bottom panel.
+    pub(super) fn canvas_height(&self, v: View) -> u32 {
+        if self.panels_hidden || v.size.0 < 1090 {
+            return v.size.1;
+        }
+        self.layout()
+            .groups
+            .iter()
+            .find(|g| g.place == Bottom)
+            .map_or(v.size.1, |g| g.area(v).y as u32)
+    }
     fn layout(&self) -> &Layout {
         &self.prefs.layouts[self.prefs.active]
     }
@@ -242,12 +253,12 @@ impl App<'_> {
         let Some(path) = std::env::var_os("LOCALAPPDATA") else {
             return;
         };
-        if let Some(b) = &mut self.book
-            && let Err(err) = b
+        if self.book.is_some()
+            && let Err(err) = self
                 .docks
                 .load(PathBuf::from(path).join("Verity").join("workspace.json"))
         {
-            b.docks.path = None;
+            self.docks.path = None;
             self.bar.message = format!("Workspace preferences ignored   {err}");
         }
     }
@@ -346,40 +357,29 @@ impl Stack {
 }
 
 impl Book<'_> {
-    pub(super) fn canvas_height(&self, v: View) -> u32 {
-        if self.docks.panels_hidden || v.size.0 < 1090 {
-            return v.size.1;
-        }
-        self.docks
-            .layout()
-            .groups
-            .iter()
-            .find(|g| g.place == Bottom)
-            .map_or(v.size.1, |g| g.area(v).y as u32)
-    }
-    pub(crate) fn fitted(&self, size: (u32, u32)) -> View {
-        let h = self.canvas_height(View::portrait(size));
+    pub(crate) fn fitted(&self, docks: &Workspace, size: (u32, u32)) -> View {
+        let h = docks.canvas_height(View::portrait(size));
         let mut result = View::portrait((size.0, h));
         result.size = size;
-        if self.docks.facing {
-            let inset = [568, 36][usize::from(self.docks.panels_hidden)];
+        if docks.facing {
+            let inset = [568, 36][usize::from(docks.panels_hidden)];
             let horizontal = size.0.saturating_sub(inset) * 100 / (2 * crate::paper::SIZE.0);
             result.scale = result.scale.min(horizontal.max(30));
-            self.center(&mut result);
+            self.center(docks, &mut result);
         }
         result
     }
-    pub(super) fn refit(&self, v: &mut View, old: View) {
+    pub(super) fn refit(&self, docks: &Workspace, v: &mut View, old: View) {
         if old.scale == v.scale && old.offset == v.offset {
-            *v = self.fitted(v.size);
+            *v = self.fitted(docks, v.size);
         }
     }
-    pub(super) fn center(&self, v: &mut View) {
+    pub(super) fn center(&self, docks: &Workspace, v: &mut View) {
         let h = v.size.1;
-        v.size.1 = self.canvas_height(*v);
+        v.size.1 = docks.canvas_height(*v);
         v.center_sheet();
-        if self.docks.facing {
-            v.offset.0 = self.centered_x(*v);
+        if docks.facing {
+            v.offset.0 = self.centered_x(docks, *v);
         }
         v.size.1 = h;
     }
@@ -397,17 +397,16 @@ mod tests;
 
 #[cfg(test)]
 impl Book<'_> {
-    pub(super) fn export_point(&self, e: &Editor, v: View) -> R<Pt> {
-        let g = self
-            .docks
+    pub(super) fn export_point(&self, docks: &Workspace, e: &Editor, v: View) -> R<Pt> {
+        let g = docks
             .layout()
             .groups
             .iter()
             .find(|g| g.open == Some(Output))
             .ok_or("Output not visible")?;
         let a = g.area(v);
-        let body = self.body(Output, e, a)?;
-        let (l, t) = g.origin(v, self.docks.scroll[Output as usize], body.buffer_height());
+        let body = self.body(Output, (e, docks), a)?;
+        let (l, t) = g.origin(v, docks.scroll[Output as usize], body.buffer_height());
         let Body::Rows(grid) = body else {
             return Err("No command rows".into());
         };

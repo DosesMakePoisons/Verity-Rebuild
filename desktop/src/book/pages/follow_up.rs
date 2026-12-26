@@ -73,8 +73,8 @@ impl App<'_> {
         if let Some(view) = fallback {
             let b = self.book.as_mut().unwrap();
             b.display_visit(&mut self.editor, view);
-            b.center(&mut self.view);
-            b.reveal_thumbnail(self.view);
+            b.center(&self.docks, &mut self.view);
+            b.reveal_thumbnail(&mut self.docks, self.view);
             self.feedback.click = None;
             self.drag = false;
         }
@@ -120,7 +120,7 @@ impl App<'_> {
             || !self.bar.preedit.is_empty()
             || b.gesture.is_some()
             || b.transform.drag.is_some()
-            || b.docks.dragging()
+            || self.docks.dragging()
             || b.has_input(&self.editor)
             || b.has_proposal(&self.editor)
             || self.editor.active_frame().is_some()

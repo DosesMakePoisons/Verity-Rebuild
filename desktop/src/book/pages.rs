@@ -27,17 +27,17 @@ impl App<'_> {
         let b = self.book.as_mut().ok_or("Open a publication")?;
         // Publishing pending text can replace or reorder overflow pages.
         let request = target::Request::capture(b, cmd)?;
-        request.check(b, &self.editor, self.drag || b.docks.dragging())?;
+        request.check(b, &self.editor, self.drag || self.docks.dragging())?;
         let n = b.visible_page();
         b.retry_input(&self.editor)
             .map_err(|reason| b.refuse_page_input(cmd, reason))?;
         #[cfg(test)]
         regression::page_baseline::after_input(b, &self.editor)?;
-        request.verify(b, &self.editor, self.drag || b.docks.dragging())?;
+        request.verify(b, &self.editor, self.drag || self.docks.dragging())?;
         let placement = target::Placement::capture(b);
         #[cfg(test)]
         regression::page_baseline::before_change(b, &self.editor)?;
-        request.verify(b, &self.editor, self.drag || b.docks.dragging())?;
+        request.verify(b, &self.editor, self.drag || self.docks.dragging())?;
         let seq = placement.checked_sequence(b)?;
         #[cfg(test)]
         use regression::page_baseline::acceptance::trial::pagination as probe;

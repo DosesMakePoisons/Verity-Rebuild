@@ -68,7 +68,7 @@ impl App<'_> {
             || self
                 .book
                 .as_ref()
-                .is_some_and(|b| !b.accepts_text(b.docks.dragging()))
+                .is_some_and(|b| !b.accepts_text(self.docks.dragging()))
         {
             return Ok(());
         }
@@ -132,9 +132,13 @@ impl App<'_> {
         let previous = self.editor.slot_index();
         if let Some(n) = self.bar.proof {
             use Step::{Next, Previous};
-            self.bar.proof = match (&self.book, key.as_ref()) {
-                (Some(b), K::Named(N::ArrowLeft | N::PageUp)) => Some(b.step_from(n, Previous)),
-                (Some(b), K::Named(N::ArrowRight | N::PageDown)) => Some(b.step_from(n, Next)),
+            let step = match key.as_ref() {
+                K::Named(N::ArrowLeft | N::PageUp) => Some(Previous),
+                K::Named(N::ArrowRight | N::PageDown) => Some(Next),
+                _ => None,
+            };
+            self.bar.proof = match (&self.book, step) {
+                (Some(b), Some(step)) => Some(b.step_from(&self.docks, n, step)),
                 _ => proof_key(n, key),
             };
             return Ok(());

@@ -19,10 +19,13 @@ impl<'a> App<'a> {
         let sz = window.inner_size();
         self.view = View::fit((sz.width, sz.height.saturating_sub(HEIGHT)));
         if let Some(book) = &self.book {
-            self.view = book.fitted((
-                sz.width,
-                sz.height.saturating_sub(bar::MAGAZINE_HEIGHT + bar::FOOT),
-            ));
+            self.view = book.fitted(
+                &self.docks,
+                (
+                    sz.width,
+                    sz.height.saturating_sub(bar::MAGAZINE_HEIGHT + bar::FOOT),
+                ),
+            );
         }
         self.display = Some((surface, window));
         self.refresh("Ctrl+K commands   |   Ctrl+wheel zoom");
@@ -88,7 +91,7 @@ impl<'a> App<'a> {
             .and_then(|p| display_editor.hover_frame(self.view, p, !self.bar.hide_frames));
         if let Some(b) = &self.book {
             b.workspace(
-                (display_editor, &self.bar),
+                (display_editor, &self.bar, &self.docks),
                 (self.view, &mut buffer),
                 (self.feedback.active || self.smoke.is_some(), caret, hover),
             )?;

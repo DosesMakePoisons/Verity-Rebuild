@@ -87,7 +87,7 @@ fn pages_contents_reorder_delete_undo() -> R<()> {
     a.page_action(Move(5, 2, false))?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.order, [0, 1, 8, 5, 2, 3, 4, 6, 7]);
-    assert_eq!(b.folio(), "4 - 5");
+    assert_eq!(b.folio(&a.docks), "4 - 5");
     assert_eq!(b.entries(3)[0].0.0, 36);
     assert!(b.partition(&b.doc.stories[10])?.0[0].starts_with("04"));
     let mut t = b.doc.stories[11].clone();
@@ -153,7 +153,7 @@ fn pages_spread_drag_cancel_and_insert() -> R<()> {
     dock_drag(&mut a, (178, 230), (193, 345))?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.order, [0, 1, 3, 4, 2, 5, 6, 7]);
-    assert_eq!(b.folio(), "4 - 5");
+    assert_eq!(b.folio(&a.docks), "4 - 5");
     a.preview_screen(&dir.join("spreads.png"))?;
     shortcut(&mut a, "z")?;
     assert_eq!(a.book.as_ref().unwrap().order, (0..8).collect::<Vec<_>>());

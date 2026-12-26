@@ -67,6 +67,7 @@ fn shell<'a>(
 ) -> App<'a> {
     App {
         book,
+        docks: Default::default(),
         editor,
         display: None,
         view: View::fit((1120, 640)),

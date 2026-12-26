@@ -24,6 +24,7 @@ pub(super) fn issue(cap: &Capture) -> R<App<'_>> {
     book.focus(&mut editor, 2, target)?;
     Ok(App {
         book: Some(book),
+        docks: Default::default(),
         editor,
         display: None,
         view: View::portrait((1280, 740)),
@@ -137,7 +138,7 @@ fn workspace_pixels(a: &App) -> R<Vec<u32>> {
     let (w, h) = a.view.size;
     let mut out = vec![0; (w * (h + bar::MAGAZINE_HEIGHT + bar::FOOT)) as usize];
     a.book.as_ref().unwrap().workspace(
-        (&a.editor, &a.bar),
+        (&a.editor, &a.bar, &a.docks),
         (a.view, &mut out),
         (true, true, None),
     )?;

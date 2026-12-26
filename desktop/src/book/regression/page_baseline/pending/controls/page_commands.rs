@@ -54,7 +54,7 @@ fn check_capture(cap: &Capture, route: usize, cmd: Action) -> R<()> {
         0 => a.view.screen(159, 552),
         1 => (1100, 15),
         _ => {
-            let (_, p) = a.book.as_ref().unwrap().sheet_at(a.view, 1)?;
+            let (_, p) = a.book.as_ref().unwrap().sheet_at(&a.docks, a.view, 1)?;
             (p.0 + 10, p.1 - 24)
         }
     };
@@ -64,7 +64,7 @@ fn check_capture(cap: &Capture, route: usize, cmd: Action) -> R<()> {
         if route == 0 {
             a.drag
         } else {
-            a.book.as_ref().unwrap().docks.dragging()
+            a.docks.dragging()
         }
     };
     assert!(held(&a));

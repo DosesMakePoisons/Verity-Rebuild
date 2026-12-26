@@ -201,8 +201,8 @@ impl App<'_> {
         let (Some(b), Some(p)) = (&self.book, self.pointer) else {
             return Ok(false);
         };
-        let page = b.under(self.view, p);
-        let Some(i) = b.link_at(b.shift(self.view, page), page, p) else {
+        let page = b.under(&self.docks, self.view, p);
+        let Some(i) = b.link_at(b.shift(&self.docks, self.view, page), page, p) else {
             return Ok(false);
         };
         self.jump_dest(i)?;
@@ -218,7 +218,7 @@ impl App<'_> {
         let (w, h) = self.view.size;
         let extra = bar::MAGAZINE_HEIGHT - bar::STRIP;
         let p = (x, y + i64::from(extra));
-        let (mut v, a, z) = b.proof_origin(View::portrait((w, h + extra)), n);
+        let (mut v, a, z) = b.proof_origin(&self.docks, View::portrait((w, h + extra)), n);
         let width = v.screen(crate::paper::counts().0, 0).0 - v.offset.0;
         let mut page = a;
         if a != z && x >= v.offset.0 + width {

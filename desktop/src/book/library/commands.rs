@@ -94,7 +94,7 @@ impl App<'_> {
         use Action::*;
         if matches!(cmd, Open | Images) {
             self.change_layout(Do::Show(docks::Panel::Assets))?;
-            self.book.as_mut().unwrap().docks.library = matches!(cmd, Open);
+            self.docks.library = matches!(cmd, Open);
             return Ok(());
         }
         if matches!(cmd, Place(_)) {
@@ -112,7 +112,7 @@ impl App<'_> {
             Place(i) => b.place_shared(i)?,
             _ => return Ok(()),
         }
-        b.docks.top_assets();
+        self.docks.top_assets();
         b.invalidate_shared_text();
         b.publish(&self.editor)?;
         self.enter_select_if_linked(cmd);

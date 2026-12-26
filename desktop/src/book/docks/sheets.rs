@@ -1,12 +1,12 @@
 use super::*;
 use pages::{Action, EditTarget};
-pub(super) fn height(b: &Book) -> i64 {
+pub(super) fn height(b: &Book, docks: &Workspace) -> i64 {
     if b.total() <= 8 {
         return 457;
     }
     // In single-page view thumbnails form a compact two-column grid.
-    let rows = if b.docks.facing {
-        scroll::spread_mode(b.docks.facing).spread_count(b.total())
+    let rows = if docks.facing {
+        scroll::spread_mode(docks.facing).spread_count(b.total())
     } else {
         b.total().div_ceil(2)
     };
@@ -39,7 +39,7 @@ fn buttons(a: Area) -> [(Area, &'static str, Action); 3] {
 }
 pub(super) fn paint(
     b: &Book,
-    e: &Editor,
+    (e, docks): (&Editor, &Workspace),
     (v, out): (View, &mut [u32]),
     (g, (l, t), source): (&Stack, Pt, View),
 ) {
@@ -47,8 +47,8 @@ pub(super) fn paint(
         return;
     }
     let a = g.area(v);
-    if let Some((n, after)) = b.docks.sheet.as_ref().and_then(|s| s.target.as_ref()) {
-        let (x, y, w, h) = studio::tile(n.page.position, source, b.docks.facing, b.total());
+    if let Some((n, after)) = docks.sheet.as_ref().and_then(|s| s.target.as_ref()) {
+        let (x, y, w, h) = studio::tile(n.page.position, source, docks.facing, b.total());
         let left = l + x + if *after { w + 2 } else { -4 };
         v.rect(
             out,
@@ -67,7 +67,7 @@ pub(super) fn paint(
             _ if b
                 .check_page(
                     cmd,
-                    b.docks.dragging() || e.active_frame().is_some() || e.tools.adjusting(),
+                    docks.dragging() || e.active_frame().is_some() || e.tools.adjusting(),
                 )
                 .is_err() =>
             {
@@ -81,27 +81,27 @@ pub(super) fn paint(
         studio::label(e, (v, out), (name, (area.x + 5, area.y + 17)), (11, true));
     }
 }
-fn hit(b: &Book, v: View, p: Pt) -> Option<(EditTarget, bool)> {
-    let g = b.docks.hit(v, p)?;
+fn hit(b: &Book, docks: &Workspace, v: View, p: Pt) -> Option<(EditTarget, bool)> {
+    let g = docks.hit(v, p)?;
     if g.open != Some(Pages) || p.1 < g.area(v).y + 78 {
         return None;
     }
-    let (l, t) = g.origin(v, b.docks.scroll[Pages as usize], height(b));
+    let (l, t) = g.origin(v, docks.scroll[Pages as usize], height(b, docks));
     let local = (p.0 - l, p.1 - t);
-    let source = g.source(v, height(b));
-    let i = (0..b.total())
-        .find(|&n| studio::tile_hit(n, local, source, (b.docks.facing, b.total())))?;
-    let (x, _, w, _) = studio::tile(i, source, b.docks.facing, b.total());
+    let source = g.source(v, height(b, docks));
+    let i =
+        (0..b.total()).find(|&n| studio::tile_hit(n, local, source, (docks.facing, b.total())))?;
+    let (x, _, w, _) = studio::tile(i, source, docks.facing, b.total());
     Some((b.edit_target(i)?, local.0 >= x + w / 2))
 }
 impl App<'_> {
     pub(super) fn sheet_press(&mut self, p: Pt) -> R<bool> {
         let b = self.book.as_mut().unwrap();
-        let a = b.docks.hit(self.view, p).unwrap().area(self.view);
+        let a = self.docks.hit(self.view, p).unwrap().area(self.view);
         if let Some((_, _, cmd)) = buttons(a).into_iter().find(|(a, _, _)| a.contains(p)) {
             self.execute(Do::Page(cmd))?;
-        } else if let Some((from, _)) = hit(b, self.view, p) {
-            b.docks.sheet = Some(SheetDrag {
+        } else if let Some((from, _)) = hit(b, &self.docks, self.view, p) {
+            self.docks.sheet = Some(SheetDrag {
                 shown: b
                     .edit_target(b.rank(b.visible_page()))
                     .ok_or("Contents has changed")?,
@@ -114,7 +114,7 @@ impl App<'_> {
     }
     pub(super) fn sheet_event(&mut self, event: &Event) -> R<bool> {
         let b = self.book.as_mut().unwrap();
-        let mut drag = b.docks.sheet.take().unwrap();
+        let mut drag = self.docks.sheet.take().unwrap();
         match event {
             Event::CursorMoved { position, .. } => {
                 let p = (
@@ -122,14 +122,14 @@ impl App<'_> {
                     position.y as i64 - i64::from(bar::MAGAZINE_HEIGHT),
                 );
                 self.pointer = Some(p);
-                drag.target = hit(b, self.view, p);
-                b.docks.sheet = Some(drag);
+                drag.target = hit(b, &self.docks, self.view, p);
+                self.docks.sheet = Some(drag);
             }
             Event::MouseWheel { .. } => {
                 self.dock_wheel(event)?;
                 let b = self.book.as_mut().unwrap();
-                drag.target = self.pointer.and_then(|p| hit(b, self.view, p));
-                b.docks.sheet = Some(drag);
+                drag.target = self.pointer.and_then(|p| hit(b, &self.docks, self.view, p));
+                self.docks.sheet = Some(drag);
             }
             Event::MouseInput {
                 button: MouseButton::Left,
@@ -141,15 +141,15 @@ impl App<'_> {
             }
             _ if cancel_drag(event) => {}
             Event::KeyboardInput { .. } => {
-                b.docks.sheet = Some(drag);
+                self.docks.sheet = Some(drag);
                 return Ok(true);
             }
             Event::ModifiersChanged(_) => {
-                b.docks.sheet = Some(drag);
+                self.docks.sheet = Some(drag);
                 return Ok(false);
             }
             _ => {
-                b.docks.sheet = Some(drag);
+                self.docks.sheet = Some(drag);
                 return Ok(false);
             }
         }
@@ -184,52 +184,50 @@ impl Book<'_> {
         cache.fill(None);
     }
 
-    pub(in crate::book) fn reveal_thumbnail(&mut self, v: View) {
-        self.reveal_from(v, self.docks.scroll[Pages as usize]);
+    pub(in crate::book) fn reveal_thumbnail(&self, docks: &mut Workspace, v: View) {
+        self.reveal_from(docks, v, docks.scroll[Pages as usize]);
     }
 
     // After replay, the previous scroll offset belongs to a different
     // order. Derive the same visible tile as a fresh open of this order.
-    pub(in crate::book) fn reveal_from(&mut self, v: View, scroll: i64) {
-        let Some(g) = self
-            .docks
-            .layout()
-            .groups
-            .iter()
-            .find(|g| g.open == Some(Pages))
-        else {
+    pub(in crate::book) fn reveal_from(&self, docks: &mut Workspace, v: View, scroll: i64) {
+        let Some(g) = docks.layout().groups.iter().find(|g| g.open == Some(Pages)) else {
             return;
         };
         let a = g.area(v);
-        let (_, t) = g.origin(v, scroll, height(self));
+        let (_, t) = g.origin(v, scroll, height(self, docks));
         let (_, y, _, h) = studio::tile(
             self.rank(self.visible_page()),
-            g.source(v, height(self)),
-            self.docks.facing,
+            g.source(v, height(self, docks)),
+            docks.facing,
             self.total(),
         );
-        let max = (height(self) - a.h).max(0);
+        let max = (height(self, docks) - a.h).max(0);
         let delta = (t + y + h + 22 - a.y - a.h).max(0) + (t + y - a.y - 84).min(0);
-        self.docks.scroll[Pages as usize] = (a.y - t + delta).clamp(0, max);
+        docks.scroll[Pages as usize] = (a.y - t + delta).clamp(0, max);
     }
 }
 
 #[cfg(test)]
 impl Book<'_> {
     // Exercise the real scrolled hit path, including the fixed button bar.
-    pub(in crate::book) fn sheet_at(&self, v: View, rank: usize) -> R<(pages::PageTarget, Pt)> {
-        let g = self
-            .docks
+    pub(in crate::book) fn sheet_at(
+        &self,
+        docks: &Workspace,
+        v: View,
+        rank: usize,
+    ) -> R<(pages::PageTarget, Pt)> {
+        let g = docks
             .layout()
             .groups
             .iter()
             .find(|g| g.open == Some(Pages))
             .ok_or("Open the Pages panel")?;
-        let (l, t) = g.origin(v, self.docks.scroll[Pages as usize], height(self));
-        let source = g.source(v, height(self));
-        let (x, y, w, h) = studio::tile(rank, source, self.docks.facing, self.total());
+        let (l, t) = g.origin(v, docks.scroll[Pages as usize], height(self, docks));
+        let source = g.source(v, height(self, docks));
+        let (x, y, w, h) = studio::tile(rank, source, docks.facing, self.total());
         let tile = (l + x + w / 2, t + y + h / 2);
-        let (target, _) = hit(self, v, tile).ok_or("No page at that tile")?;
+        let (target, _) = hit(self, docks, v, tile).ok_or("No page at that tile")?;
         Ok((target.page, (l + x + 6, t + y + h + 9)))
     }
 }

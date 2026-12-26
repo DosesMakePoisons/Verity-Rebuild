@@ -18,7 +18,7 @@ impl App<'_> {
         if b.pending_resize().is_none() && !self.editor.frame_conflict() {
             return Ok(());
         }
-        let result = b.recover_layouts(&mut self.editor, &mut self.view);
+        let result = b.recover_layouts(&mut self.editor, (&mut self.view, &self.docks));
         match result {
             Ok(false) => return Ok(()),
             Ok(true) => {
@@ -46,16 +46,19 @@ impl App<'_> {
 }
 
 impl<'a> Book<'a> {
-    fn recover_layouts(&mut self, e: &mut Editor<'a>, view: &mut View) -> R<bool> {
+    fn recover_layouts(
+        &mut self,
+        e: &mut Editor<'a>,
+        (view, docks): (&mut View, &Workspace),
+    ) -> R<bool> {
         let layouts = self.layouts(e)?;
         let Some((target, folder)) = choice::choose(self.cap, &layouts)? else {
             return Ok(false);
         };
         let (selected, _guards) = copies::install_set(self.cap, &folder, layouts, target)?;
         let (mut new, ed) = selected.ok_or("Missing recovery choice")?;
-        new.docks = std::mem::take(&mut self.docks);
         new.docket.open = self.docket.open;
-        *view = new.fitted(view.size);
+        *view = new.fitted(docks, view.size);
         *self = new;
         *e = ed;
         Ok(true)

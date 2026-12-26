@@ -77,7 +77,7 @@ impl App<'_> {
             Do::Indent(back) => self.indent(back)?,
             Do::Story(slot) => self.jump_slot(slot)?,
 
-            Do::Open => open_dialog(b, &mut self.editor, &mut self.view)?,
+            Do::Open => open_dialog(b, &mut self.editor, (&mut self.view, &self.docks))?,
             Do::Save | Do::SaveAs => {
                 save_dialog(b, &self.editor, matches!(action, Do::SaveAs), &mut self.bar)?
             }
@@ -116,9 +116,9 @@ impl App<'_> {
             Do::Preview => self.bar.proof = self.bar.proof.is_none().then_some(b.visible_page()),
             Do::Tool(t) => self.tool(t)?,
             Do::Panels => {
-                let old = b.fitted(self.view.size);
-                b.docks.panels_hidden = !b.docks.panels_hidden;
-                b.refit(&mut self.view, old);
+                let old = b.fitted(&self.docks, self.view.size);
+                self.docks.panels_hidden = !self.docks.panels_hidden;
+                b.refit(&self.docks, &mut self.view, old);
             }
         }
         self.refresh("Studio");
@@ -130,8 +130,8 @@ impl App<'_> {
     fn toggle_spreads(&mut self) -> R<()> {
         self.activate_center()?;
         let b = self.book.as_mut().unwrap();
-        b.docks.facing = !b.docks.facing;
-        self.view = b.fitted(self.view.size);
+        self.docks.facing = !self.docks.facing;
+        self.view = b.fitted(&self.docks, self.view.size);
         self.feedback.scroll = [0.; 3];
         Ok(())
     }

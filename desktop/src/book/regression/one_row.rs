@@ -18,7 +18,7 @@ fn trimmed(cap: &Capture, size: (u32, u32), keep: usize) -> R<App<'_>> {
     Ok(a)
 }
 fn room(a: &App) -> i64 {
-    i64::from(a.book.as_ref().unwrap().canvas_height(a.view)) - a.view.sheet_height()
+    i64::from(a.docks.canvas_height(a.view)) - a.view.sheet_height()
 }
 fn zoom_wheel(a: &mut App, dy: f64) -> R<()> {
     a.mods = ModifiersState::CONTROL;
@@ -136,7 +136,7 @@ fn scroll_rows_one_spread_facing_odd_room() -> R<()> {
     let mut a = trimmed(&cap, (1000, 901), 1)?;
     a.execute(workspace::Do::Spreads)?;
     a.fit_page()?;
-    assert!(a.book.as_ref().unwrap().docks.facing);
+    assert!(a.docks.facing);
     assert_eq!((a.view.scale, a.view.sheet_height(), room(&a)), (33, 278, 623));
     scroll_by(&mut a, -10.)?;
     pinned(&mut a)?;

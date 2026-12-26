@@ -30,7 +30,7 @@ pub(super) fn check(
     );
     assert_eq!(book.previews.borrow().len(), book.live.slots.len());
     assert!(book.previews.borrow().iter().all(Option::is_none));
-    let cold = TrialView::open(book.cap, &bytes, (window(), book.docks.facing))?;
+    let cold = TrialView::open(book.cap, &bytes, (window(), view.docks.facing))?;
     let (fresh, other) = cold.current();
     assert_eq!(book.active, fresh.active);
     assert_eq!(editor.locations(), other.locations());

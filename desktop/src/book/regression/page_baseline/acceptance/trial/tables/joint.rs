@@ -120,7 +120,11 @@ fn paint(a: &App) -> R<Vec<u32>> {
     let v = a.view;
     let b = a.book.as_ref().unwrap();
     let mut out = vec![0; (v.size.0 * (v.size.1 + bar::MAGAZINE_HEIGHT + bar::FOOT)) as usize];
-    b.workspace((&a.editor, &a.bar), (v, &mut out), (true, true, None))?;
+    b.workspace(
+        (&a.editor, &a.bar, &a.docks),
+        (v, &mut out),
+        (true, true, None),
+    )?;
     Ok(out)
 }
 

@@ -12,8 +12,8 @@ impl App<'_> {
             && self.bar.proof.is_none()
             && !b.has_preview(&self.editor)
             && !b.field_active()
-            && !b.docks.dragging()
-            && commands(b, i64::from(self.view.size.0))
+            && !self.docks.dragging()
+            && commands(b, &self.docks, i64::from(self.view.size.0))
                 .iter()
                 .any(|item| item.contains(x) && matches!(item.action, Do::FollowUp(..)))
     }

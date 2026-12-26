@@ -135,7 +135,6 @@ impl Stored {
             interrupted: None,
             last_bytes: 0,
             browse: None,
-            docks: Default::default(),
 
             editors,
             metadata: self.metadata,

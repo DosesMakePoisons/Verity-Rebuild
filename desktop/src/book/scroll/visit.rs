@@ -75,16 +75,16 @@ impl App<'_> {
         let b = self.book.as_mut().unwrap();
         let destination = b.plan_visit(&self.editor, page)?;
         let mut view = self.view;
-        b.center(&mut view);
+        b.center(&self.docks, &mut view);
         #[cfg(test)]
         crate::editing::interruption::at(crate::editing::interruption::Point::VisitPresented)?;
         b.display_visit(&mut self.editor, destination);
         // Facing spreads depend on the new editor's page.
-        if b.docks.facing {
-            view.offset.0 = b.centered_x(view);
+        if self.docks.facing {
+            view.offset.0 = b.centered_x(&self.docks, view);
         }
         self.view = view;
-        b.reveal_thumbnail(self.view);
+        b.reveal_thumbnail(&mut self.docks, self.view);
         self.feedback.click = None;
         self.drag = false;
         self.refresh("Page Up / Down");
@@ -98,7 +98,7 @@ impl App<'_> {
             b.browse = None;
             return Ok(());
         }
-        let v = b.shift(self.view, i);
+        let v = b.shift(&self.docks, self.view, i);
         let tool = b.transform.enabled.then_some(b.transform.tool);
         b.go(&mut self.editor, i)?;
         self.view = v;

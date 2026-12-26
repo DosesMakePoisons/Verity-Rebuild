@@ -23,7 +23,7 @@ fn a_failed_copy_cannot_close_or_switch_the_issue() -> R<()> {
     dialogs::replies([("close", "Yes"), ("save", name)]);
     assert!(b.close(&app.editor).is_err());
     dialogs::replies([("close", "Yes"), ("save", name)]);
-    assert!(open_dialog(b, &mut app.editor, &mut app.view).is_err());
+    assert!(open_dialog(b, &mut app.editor, (&mut app.view, &app.docks)).is_err());
     dialogs::replies([("close", "Cancel")]);
     assert!(!b.close(&app.editor)?);
     assert!(b.file.is_none() && b.dirty && b.history_dirty);

@@ -7,8 +7,8 @@ fn facing_spreads_switch_scroll_and_edit() -> R<()> {
     let dir = transform_dir()?;
     let before = full_page(&a, 2)?;
     studio_press(&mut a, 527, 883)?;
-    assert!(a.book.as_ref().unwrap().docks.facing);
-    assert_eq!(a.book.as_ref().unwrap().folio(), "2 - 3");
+    assert!(a.docks.facing);
+    assert_eq!(a.book.as_ref().unwrap().folio(&a.docks), "2 - 3");
     assert_eq!(a.view.offset.0, 640);
     a.execute(workspace::Do::Preview)?;
     a.capture_screen(&dir.join("proof.png"), a.view)?;
@@ -42,10 +42,10 @@ fn facing_spreads_switch_scroll_and_edit() -> R<()> {
     shortcut(&mut a, "z")?;
     assert!(before == full_page(&a, 2)?);
     key(&mut a, N::PageDown)?;
-    assert_eq!(a.book.as_ref().unwrap().folio(), "4 - 5");
+    assert_eq!(a.book.as_ref().unwrap().folio(&a.docks), "4 - 5");
     let pitch = a.view.sheet_height() + 36;
     scroll_by(&mut a, -(pitch as f64))?;
-    assert_eq!(a.book.as_ref().unwrap().folio(), "6 - 7");
+    assert_eq!(a.book.as_ref().unwrap().folio(&a.docks), "6 - 7");
     a.capture_screen(&dir.join("six-seven.png"), a.view)?;
     scroll_by(&mut a, -1e6)?;
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 7);
@@ -54,7 +54,7 @@ fn facing_spreads_switch_scroll_and_edit() -> R<()> {
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 0);
     a.capture_screen(&dir.join("cover.png"), a.view)?;
     studio_press(&mut a, 527, 883)?;
-    assert!(!a.book.as_ref().unwrap().docks.facing);
+    assert!(!a.docks.facing);
     assert_eq!(a.book.as_ref().unwrap().page, 0);
     Ok(())
 }
@@ -66,7 +66,7 @@ fn facing_spreads_zoom_pan_resize_and_docks() -> R<()> {
     shortcut(&mut a, "k")?;
     type_in(&mut a, "facing")?;
     key(&mut a, N::Enter)?;
-    assert!(a.book.as_ref().unwrap().docks.facing);
+    assert!(a.docks.facing);
     let initial = workspace_pixels(&a)?;
     let page = a.view.screen(164, 165);
     let p = (page.0 - (a.view.screen(640, 0).0 - a.view.offset.0), page.1);
@@ -109,7 +109,7 @@ fn nav_click_spread_and_outline() -> R<()> {
         .book
         .as_ref()
         .unwrap()
-        .proof_origin(View::portrait((1280, 824)), 2);
+        .proof_origin(&a.docks, View::portrait((1280, 824)), 2);
     let (x, y) = v.screen(200, 530);
     studio_press(&mut a, x, y + 40)?;
     assert_eq!(a.bar.proof, Some(4));
@@ -118,7 +118,12 @@ fn nav_click_spread_and_outline() -> R<()> {
     assert_eq!(a.bar.proof, Some(1));
     key(&mut a, N::Escape)?;
     assert_eq!(bytes(&mut a)?, before);
-    let (x, y) = a.book.as_ref().unwrap().shift(a.view, 1).screen(199, 609);
+    let (x, y) = a
+        .book
+        .as_ref()
+        .unwrap()
+        .shift(&a.docks, a.view, 1)
+        .screen(199, 609);
     a.mods = ModifiersState::CONTROL;
     studio_press(&mut a, x, y + i64::from(bar::MAGAZINE_HEIGHT))?;
     a.mods = ModifiersState::empty();

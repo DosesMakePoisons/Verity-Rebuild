@@ -58,8 +58,13 @@ pub(super) fn label(
     );
 }
 impl Book<'_> {
-    pub(crate) fn studio(&self, e: &Editor, canvas: View, out: &mut [u32]) -> R<()> {
-        if self.docks.panels_hidden || canvas.size.0 < 1090 {
+    pub(crate) fn studio(
+        &self,
+        (e, docks): (&Editor, &Workspace),
+        canvas: View,
+        out: &mut [u32],
+    ) -> R<()> {
+        if docks.panels_hidden || canvas.size.0 < 1090 {
             return Ok(());
         }
         let v = View {
@@ -72,7 +77,7 @@ impl Book<'_> {
             (v, out),
             self.transform.enabled.then_some(self.transform.tool),
         );
-        self.draw_docks(e, (v, out))
+        self.draw_docks((e, docks), (v, out))
     }
     pub(super) fn inspector(&self, e: &Editor, (v, out): (View, &mut [u32])) -> R<()> {
         let width = i64::from(v.size.0);
@@ -159,10 +164,10 @@ impl Book<'_> {
 }
 impl App<'_> {
     pub(crate) fn studio_click(&mut self) -> R<bool> {
-        let (Some(b), Some(p)) = (&mut self.book, self.pointer) else {
+        let (Some(_), Some(p)) = (&self.book, self.pointer) else {
             return Ok(false);
         };
-        if b.docks.panels_hidden || self.view.size.0 < 1090 {
+        if self.docks.panels_hidden || self.view.size.0 < 1090 {
             return Ok(false);
         }
         if self.dock_click(p)? {
@@ -171,7 +176,7 @@ impl App<'_> {
         if p.0 < 62 {
             return self.rail_click(p.1);
         }
-        Ok(p.1 >= i64::from(self.book.as_ref().unwrap().canvas_height(self.view)))
+        Ok(p.1 >= i64::from(self.docks.canvas_height(self.view)))
     }
     pub(super) fn inspect_click(&mut self, p: (i64, i64)) -> R<bool> {
         let b = self.book.as_mut().unwrap();
@@ -207,11 +212,15 @@ impl App<'_> {
         Ok(true)
     }
 }
-pub(super) fn navigator(book: &Book, e: &Editor, (v, out): (View, &mut [u32])) -> R<()> {
+pub(super) fn navigator(
+    book: &Book,
+    (e, docks): (&Editor, &Workspace),
+    (v, out): (View, &mut [u32]),
+) -> R<()> {
     let height = i64::from(v.size.1);
     v.rect(out, [62, 0, PANEL, height], 0xf8fafb);
     label(e, (v, out), ("Pages", (78, 33)), (19, true));
-    label(e, (v, out), (&book.folio(), (183, 32)), (14, false));
+    label(e, (v, out), (&book.folio(docks), (183, 32)), (14, false));
     v.rect(out, [78, 47, PANEL - 18, 48], 0xdbe3e6);
     let mut cache = book.previews.borrow_mut();
     for (rank, &i) in book.order.iter().enumerate() {
@@ -230,10 +239,10 @@ pub(super) fn navigator(book: &Book, e: &Editor, (v, out): (View, &mut [u32])) -
         draw_tile(
             e,
             (v, out),
-            (rank, book.same_spread(i), book.docks.facing, book.total()),
+            (rank, book.same_spread(docks, i), docks.facing, book.total()),
             &entry.as_ref().ok_or("Missing thumbnail")?.1,
         );
-        mark_current(book, (v, out), rank);
+        mark_current(book, docks.facing, (v, out), rank);
     }
     Ok(())
 }
@@ -274,11 +283,11 @@ fn draw_tile(
         (12, on),
     );
 }
-fn mark_current(b: &Book, (v, out): (View, &mut [u32]), rank: usize) {
+fn mark_current(b: &Book, facing: bool, (v, out): (View, &mut [u32]), rank: usize) {
     if b.order[rank] != b.visible_page() {
         return;
     }
-    let (x, y, w, h) = tile(rank, v, b.docks.facing, b.total());
+    let (x, y, w, h) = tile(rank, v, facing, b.total());
     v.rect(out, [x + 4, y + h + 6, x + 9, y + h + 12], 0x00786d);
     v.rect(out, [x - 2, y - 4, x + w + 2, y], 0x00786d);
 }

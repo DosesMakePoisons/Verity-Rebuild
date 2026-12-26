@@ -35,9 +35,9 @@ fn the_active_endpoint_selects_a_surviving_page() -> R<()> {
 pub(super) fn panel(view: &TrialView, v: View) -> R<Vec<u32>> {
     let (book, editor) = view.current();
     let mut pixels = vec![0; (v.size.0 * v.size.1) as usize];
-    book.draw_docks(editor, (v, &mut pixels))?;
+    book.draw_docks((editor, &view.docks), (v, &mut pixels))?;
     let rank = book.rank(book.visible_page());
-    let (target, (x, y)) = book.sheet_at(v, rank)?;
+    let (target, (x, y)) = book.sheet_at(&view.docks, v, rank)?;
     assert_eq!(book.resolve_page(&target)?, book.visible_page());
     assert_eq!(pixels[(y * i64::from(v.size.0) + x) as usize], 0x00786d);
     for (i, entry) in book.previews.borrow().iter().enumerate() {

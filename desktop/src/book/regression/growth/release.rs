@@ -179,7 +179,7 @@ fn thumbnail(b: &Book, e: &Editor) -> R<Vec<u32>> {
         offset: (0, 0),
         ..View::portrait((1280, 740))
     };
-    studio::navigator(b, e, (v, &mut vec![0; 1280 * 740]))?;
+    studio::navigator(b, (e, &Workspace::default()), (v, &mut vec![0; 1280 * 740]))?;
     Ok(b.previews.borrow()[8].as_ref().unwrap().1.clone())
 }
 

@@ -1,23 +1,22 @@
 //! Apply the replies of the native open, save, export, image and colour dialogs to the publication.
 use super::dialog;
-use crate::book::{Bar, Book, Editor, R, View, ok};
+use crate::book::{Bar, Book, Editor, R, View, Workspace, ok};
 use std::path::Path;
 
 pub(in crate::book) fn open_dialog<'a>(
     b: &mut Book<'a>,
     e: &mut Editor<'a>,
-    view: &mut View,
+    (view, docks): (&mut View, &Workspace),
 ) -> R<()> {
     if b.close(e)? {
         let path = dialog("open")?;
         if !path.is_empty() {
             let (new, ed) = Book::open_file(b.cap, path.into())?;
             let mut new = new;
-            new.docks = std::mem::take(&mut b.docks);
             new.docket.open = b.docket.open;
             *b = new;
             *e = ed;
-            *view = b.fitted(view.size);
+            *view = b.fitted(docks, view.size);
         }
     }
     Ok(())

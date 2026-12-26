@@ -86,7 +86,7 @@ fn thumbnail(a: &App, page: usize) -> R<Vec<u32>> {
     let mut out = vec![0; 1280 * 740];
     studio::navigator(
         b,
-        &a.editor,
+        (&a.editor, &a.docks),
         (
             View {
                 offset: (0, 0),

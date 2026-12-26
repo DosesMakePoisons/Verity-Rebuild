@@ -9,13 +9,13 @@ fn heading(s: &str) -> Row {
     (s.into(), None)
 }
 impl Book<'_> {
-    pub(super) fn body(&self, id: Panel, e: &Editor, a: Area) -> R<Body> {
+    pub(super) fn body(&self, id: Panel, (e, docks): (&Editor, &Workspace), a: Area) -> R<Body> {
         use Do::Deselect;
         let text = !self.transform.enabled && self.selected().is_none();
         let mut rows = vec![];
         match id {
-            Pages => return Ok(Body::Sheets(sheets::height(self))),
-            Assets if !self.docks.library => {
+            Pages => return Ok(Body::Sheets(sheets::height(self, docks))),
+            Assets if !docks.library => {
                 return Ok(Body::Images(self.placements()));
             }
             Inspect => return Ok(Body::Inspector),
@@ -53,7 +53,7 @@ impl Book<'_> {
             rows,
             a.w,
             a.h,
-            self.docks.scroll[id as usize],
+            docks.scroll[id as usize],
         )))
     }
     fn story_overflow(&self, i: usize, e: &Editor) -> R<bool> {

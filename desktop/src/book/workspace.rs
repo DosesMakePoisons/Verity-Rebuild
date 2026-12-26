@@ -144,15 +144,15 @@ impl Chrome<'_, '_> {
             );
         }
     }
-    fn draw(&mut self, b: &Book, bar: &Bar) -> R<()> {
+    fn draw(&mut self, b: &Book, bar: &Bar, docks: &Workspace) -> R<()> {
         let width = i64::from(self.v.size.0);
         let y = i64::from(self.v.size.1 - bar::FOOT);
         self.v.rect(self.out, [0, 0, width, 40], NIGHT);
         self.v.rect(self.out, [0, y, width, y + 40], NIGHT);
         self.text("Verity", (17, 27), (19, 11, true));
         self.text("STUDIO", (87, 26), (13, 12, true));
-        self.row(commands(b, width), 0);
-        self.row(footer(b, self.e), y);
+        self.row(commands(b, docks, width), 0);
+        self.row(footer(b, docks, self.e), y);
         self.edit_status(b, bar, (width, y))
     }
 }
@@ -168,20 +168,24 @@ fn palette(item: &Item, hover: bool) -> (u32, u8) {
 impl Book<'_> {
     pub(crate) fn workspace(
         &self,
-        (e, bar): (&Editor, &Bar),
+        (e, bar, docks): (&Editor, &Bar, &Workspace),
         (v, out): (View, &mut [u32]),
         (active, caret, hover): (bool, bool, Option<usize>),
     ) -> R<()> {
         let (w, h) = v.size;
         if let Some(number) = bar.proof {
-            self.proof(e, (v, out), (number, bar.hover));
+            self.proof((e, docks), (v, out), (number, bar.hover));
             return Ok(());
         }
         let start = w as usize * bar::MAGAZINE_HEIGHT as usize;
         let page = &mut out[start..start + w as usize * h as usize];
-        self.paint_stack(e, (v, page), (active, caret, hover, bar.hide_frames))?;
+        self.paint_stack(
+            (e, docks),
+            (v, page),
+            (active, caret, hover, bar.hide_frames),
+        )?;
         self.docket_outline(v, page);
-        self.studio(e, v, page)?;
+        self.studio((e, docks), v, page)?;
         let ui = View {
             size: (w, h + bar::MAGAZINE_HEIGHT + bar::FOOT),
             scale: 100,
@@ -194,7 +198,7 @@ impl Book<'_> {
             e,
             hover: bar.hover,
         }
-        .draw(self, bar)?;
+        .draw(self, bar, docks)?;
         if self.transform.enabled {
             self.transform_bar(e, (ui, out));
         } else if let Some(i) = self.selected() {
@@ -287,6 +291,7 @@ mod resize;
 pub(super) fn button_action(a: &App, label: &str) -> R<Do> {
     commands(
         a.book.as_ref().ok_or("Publication")?,
+        &a.docks,
         i64::from(a.view.size.0),
     )
     .into_iter()
@@ -299,6 +304,7 @@ pub(super) fn button_action(a: &App, label: &str) -> R<Do> {
 pub(super) fn button_x(a: &App, label: &str) -> R<i64> {
     commands(
         a.book.as_ref().ok_or("Publication")?,
+        &a.docks,
         i64::from(a.view.size.0),
     )
     .into_iter()

@@ -67,6 +67,7 @@ fn near(p: (i64, i64), q: (i64, i64)) -> bool {
 type Display = Surface<Rc<Window>, Rc<Window>>;
 struct App<'a> {
     book: Option<book::Book<'a>>,
+    docks: book::Workspace,
     editor: editor::Editor<'a>,
     display: Option<(Display, Rc<Window>)>,
     view: View,
@@ -127,7 +128,7 @@ impl App<'_> {
     fn window_close(&mut self) -> bool {
         match self.book.as_mut().map_or(Ok(true), |b| {
             let captured = self.drag
-                || b.docks.dragging()
+                || self.docks.dragging()
                 || self.bar.field.is_some()
                 || !self.bar.preedit.is_empty();
             b.close_window(&mut self.editor, captured)

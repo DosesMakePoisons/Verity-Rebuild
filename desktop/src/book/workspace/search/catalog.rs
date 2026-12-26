@@ -15,12 +15,19 @@ enum Destination {
 }
 
 impl Destination {
-    fn lookup(b: &Book, cmd: Do, definitions: &[&str], ranks: &[Option<usize>]) -> Option<Self> {
+    fn lookup(
+        (b, docks): (&Book, &Workspace),
+        cmd: Do,
+        definitions: &[&str],
+        ranks: &[Option<usize>],
+    ) -> Option<Self> {
         use fields::Action::{Continue, Paragraph, Reference};
         use library::Action::{Bind, Place, Source};
         let threads::Dest(i, paragraph) = match cmd {
             Do::Visit(i) => return Some(Self::Page(b.page_target((*ranks.get(i)?)?)?)),
-            Do::Step(step) => return Some(Self::Page(b.page_target(b.rank(b.step_page(step)))?)),
+            Do::Step(step) => {
+                return Some(Self::Page(b.page_target(b.rank(b.step_page(docks, step)))?));
+            }
             Do::Library(Source(i) | Place(i) | Bind(i)) => {
                 return Some(Self::Definition(definitions.get(i)?.to_string()));
             }
@@ -38,7 +45,7 @@ impl Destination {
 }
 
 impl ResultRow {
-    pub(super) fn bind(b: &Book, entries: Vec<Entry>) -> Vec<Self> {
+    pub(super) fn bind(b: &Book, docks: &Workspace, entries: Vec<Entry>) -> Vec<Self> {
         let ids = if entries.iter().any(|(_, cmd)| matches!(cmd, Do::Library(_))) {
             b.definition_ids().collect()
         } else {
@@ -55,18 +62,18 @@ impl ResultRow {
         entries
             .into_iter()
             .filter_map(|entry| {
-                let target = Destination::lookup(b, entry.1, &ids, &ranks)?;
+                let target = Destination::lookup((b, docks), entry.1, &ids, &ranks)?;
                 Some(Self { entry, target })
             })
             .collect()
     }
-    pub(super) fn resolve(&self, b: &Book) -> R<Do> {
+    pub(super) fn resolve(&self, b: &Book, docks: &Workspace) -> R<Do> {
         let cmd = self.entry.1;
         if let Destination::Page(target) = &self.target {
             let slot = b.resolve_page(target).map_err(|_| CHANGED)?;
             return match cmd {
                 Do::Visit(i) if slot == i => Ok(cmd),
-                Do::Step(step) if slot == b.step_page(step) => Ok(cmd),
+                Do::Step(step) if slot == b.step_page(docks, step) => Ok(cmd),
                 _ => Err(CHANGED.into()),
             };
         }
@@ -75,7 +82,7 @@ impl ResultRow {
         } else {
             Vec::new()
         };
-        if Destination::lookup(b, cmd, &ids, &[]).as_ref() != Some(&self.target) {
+        if Destination::lookup((b, docks), cmd, &ids, &[]).as_ref() != Some(&self.target) {
             return Err(CHANGED.into());
         }
         Ok(cmd)
@@ -96,7 +103,7 @@ pub(super) fn file_commands() -> Vec<Entry> {
     .map(|(s, a)| (s.into(), a))
     .into()
 }
-pub(super) fn catalog(b: &Book) -> Vec<Entry> {
+pub(super) fn catalog(b: &Book, docks: &Workspace) -> Vec<Entry> {
     let mut rows = file_commands();
     rows.push((
         "Components and shared styles".into(),
@@ -111,7 +118,7 @@ pub(super) fn catalog(b: &Book) -> Vec<Entry> {
     rows.push(("Insert menu".into(), Do::Palette(Picker::Inserts)));
     rows.extend(pages::Action::BUTTONS.map(|cmd| (cmd.labels().1.into(), Do::Page(cmd))));
     for step in [Step::Previous, Step::Next] {
-        if b.step_page(step) != b.visible_page() {
+        if b.step_page(docks, step) != b.visible_page() {
             let (name, key) = step.labels();
             rows.push((format!("{name} page    {key}"), Do::Step(step)));
         }
@@ -146,7 +153,7 @@ pub(super) fn catalog(b: &Book) -> Vec<Entry> {
         ("Reset workspace".into(), Do::Reset),
         ("Docket F6".into(), Do::Docket),
         (
-            if b.docks.locked() {
+            if docks.locked() {
                 "Unlock docks"
             } else {
                 "Lock docks"

@@ -57,7 +57,7 @@ fn stored_dockets_are_read_only_after_magazine_reopen() -> R<()> {
         w: 244,
         h: 4096,
     };
-    let Body::Rows(grid) = reopened.body(Output, &editor, area)? else {
+    let Body::Rows(grid) = reopened.body(Output, (&editor, &Workspace::default()), area)? else {
         return Err("Missing Output rows".into());
     };
     let (rect, _, cmd) = grid

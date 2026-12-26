@@ -44,7 +44,7 @@ fn blocked(a: &mut App, target: &Path, expected: &str) {
     refused(b.finish_backup(&a.editor), expected);
     refused(b.close(&a.editor), expected);
     refused(
-        dialogs::open_dialog(b, &mut a.editor, &mut a.view),
+        dialogs::open_dialog(b, &mut a.editor, (&mut a.view, &a.docks)),
         expected,
     );
     for cmd in [Do::Save, Do::SaveAs, Do::Open] {
@@ -211,7 +211,7 @@ fn permitted(a: &mut App, path: &Path) -> R<()> {
     assert_eq!(b.file.as_ref(), Some(&first));
     assert!(b.close(&a.editor)?);
     dialogs::replies([("open", path.to_str().unwrap())]);
-    dialogs::open_dialog(b, &mut a.editor, &mut a.view)?;
+    dialogs::open_dialog(b, &mut a.editor, (&mut a.view, &a.docks))?;
     assert_eq!(b.file.as_deref(), Some(path));
     enters(|| a.execute(Do::Save))?;
     enters(|| shortcut(a, "s"))?;

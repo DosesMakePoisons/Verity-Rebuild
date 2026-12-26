@@ -328,7 +328,11 @@ fn e01b_open_output_and_search_cannot_bypass_dispatch() -> R<()> {
             a.execute(Do::Palette(workspace::Picker::Commands("Export PNG")))?;
         } else {
             a.execute(Do::Show(docks::Panel::Output))?;
-            let p = a.book.as_ref().unwrap().export_point(&a.editor, a.view)?;
+            let p = a
+                .book
+                .as_ref()
+                .unwrap()
+                .export_point(&a.docks, &a.editor, a.view)?;
             move_pointer(&mut a, p)?;
             dialogs::replies([("export", "")]);
             assert!(a.dock_click(p)?);

@@ -12,11 +12,11 @@ fn front_journal_and_edit_protection() -> R<()> {
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(
-        b.step_from(1, verity_studio::pages::commands::Step::Next),
+        b.step_from(&a.docks, 1, verity_studio::pages::commands::Step::Next),
         8
     );
     assert_eq!(
-        b.step_from(2, verity_studio::pages::commands::Step::Previous),
+        b.step_from(&a.docks, 2, verity_studio::pages::commands::Step::Previous),
         8
     );
     b.write(&a.editor, &file)?;
@@ -30,7 +30,7 @@ fn front_journal_and_edit_protection() -> R<()> {
     );
     b.write(&a.editor, &file)?;
     a.execute(workspace::Do::Spreads)?;
-    assert_eq!(a.book.as_ref().unwrap().folio(), "2 - 3");
+    assert_eq!(a.book.as_ref().unwrap().folio(&a.docks), "2 - 3");
     a.capture_screen(&dir.join("spread.png"), a.view)?;
     a.execute(workspace::Do::Spreads)?;
     a.jump_heading(10)?;

@@ -139,7 +139,7 @@ impl App<'_> {
         let Some(b) = self.book.as_mut() else {
             return Ok(false);
         };
-        if b.transform.menu.is_some() || b.gesture.is_some() || b.docks.dragging() {
+        if b.transform.menu.is_some() || b.gesture.is_some() || self.docks.dragging() {
             return Ok(false);
         }
         if *k == K::Named(N::F6) {

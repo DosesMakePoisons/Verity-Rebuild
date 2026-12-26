@@ -10,7 +10,7 @@ impl App<'_> {
             return false;
         };
         (0..i64::from(bar::STRIP)).contains(&y)
-            && commands(b, i64::from(self.view.size.0))
+            && commands(b, &self.docks, i64::from(self.view.size.0))
                 .iter()
                 .any(|button| button.contains(x) && matches!(button.action, Do::RetryEdit))
     }

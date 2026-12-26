@@ -156,7 +156,7 @@ fn gate08_close_during_selection_sheet_or_workspace_drag() -> R<()> {
         let p = match route {
             0 => a.view.screen(159, 552),
             1 => {
-                let (_, p) = a.book.as_ref().unwrap().sheet_at(a.view, 1)?;
+                let (_, p) = a.book.as_ref().unwrap().sheet_at(&a.docks, a.view, 1)?;
                 (p.0 + 10, p.1 - 24)
             }
             _ => (1100, 15),
@@ -167,8 +167,8 @@ fn gate08_close_during_selection_sheet_or_workspace_drag() -> R<()> {
         assert!(
             match route {
                 0 => a.drag,
-                1 => b.docks.sheet.is_some(),
-                _ => b.docks.dragging(),
+                1 => a.docks.sheet.is_some(),
+                _ => a.docks.dragging(),
             },
             "drag {route}"
         );
@@ -219,12 +219,12 @@ fn gate08_dirty_thumbnail_close_saves_without_drop() -> R<()> {
     let mut a = issue(&cap)?;
     save(&mut a, &trial.path())?;
     paragraph(&mut a)?;
-    let (_, p) = a.book.as_ref().unwrap().sheet_at(a.view, 1)?;
+    let (_, p) = a.book.as_ref().unwrap().sheet_at(&a.docks, a.view, 1)?;
     move_pointer(&mut a, (p.0 + 10, p.1 - 24))?;
     hold(&mut a, true)?;
     move_pointer(&mut a, (p.0 + 10, p.1 + 90))?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.docks.sheet.is_some() && b.dirty);
+    assert!(a.docks.sheet.is_some() && b.dirty);
     let before = orders(b);
     let page = b.page;
     let writes = counts();

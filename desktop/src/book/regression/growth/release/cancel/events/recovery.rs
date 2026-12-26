@@ -15,7 +15,7 @@ fn blocked(a: &mut App, path: &Path) -> R<()> {
     let size = a.view.size;
     let mut pixels = vec![0; (size.0 * (size.1 + bar::MAGAZINE_HEIGHT + bar::FOOT)) as usize];
     b.workspace(
-        (&a.editor, &a.bar),
+        (&a.editor, &a.bar, &a.docks),
         (a.view, &mut pixels),
         (true, true, None),
     )?;
