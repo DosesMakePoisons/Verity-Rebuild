@@ -896,7 +896,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/launch/requests.rs | 80 |
 | desktop/src/launch.rs | 98 |
 | desktop/src/main.rs | 197 |
-| desktop/src/paper.rs | 134 |
+| desktop/src/paper.rs | 138 |
 | desktop/src/pointer.rs | 395 |
 | desktop/src/preview.rs | 56 |
 | desktop/src/view.rs | 213 |

@@ -294,7 +294,7 @@ impl Book<'_> {
         let angle = transform::angle(&self.doc.pages[n], &copy.id, false);
         copy.id = uid();
         if !copy.has_docket() {
-            copy.rect = [110, 260, 420, 320];
+            copy.rect = crate::paper::PICTURE;
         } else if angle != 0 {
             self.doc.pages[self.page]
                 .angles
