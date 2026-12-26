@@ -1,10 +1,10 @@
 //! Restricted DXF profile. Preserve the source and validate the placed rendition before reuse.
 use super::*;
+use crate::paper::{DETAIL_ORIGIN, DETAIL_SIZE};
 use std::io::{Cursor, Read};
 
 const ID: &str = "verity.detail.horizontal-mm-1";
 const BAD: &str = "Expected one horizontal LINE from the origin in whole mm (2 to 3175)";
-const SIZE: [i64; 2] = [180, 36];
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -108,7 +108,7 @@ impl Book<'_> {
             .and_then(|key| self.images.get(key))
             .ok_or("Missing detail pixels")?;
         if fingerprint(saved.dxf.as_bytes()) != saved.original
-            || o.rect[2..] != SIZE
+            || o.rect[2..] != DETAIL_SIZE
             || fingerprint(png.as_bytes()) != saved.png
             || *pixels != drawing(mm)
         {
@@ -153,7 +153,12 @@ impl Book<'_> {
             photo.caption = assets::Caption::Title;
             Object {
                 id: uid(),
-                rect: [80, 240, SIZE[0], SIZE[1]],
+                rect: [
+                    DETAIL_ORIGIN.0,
+                    DETAIL_ORIGIN.1,
+                    DETAIL_SIZE[0],
+                    DETAIL_SIZE[1],
+                ],
                 fit: true,
                 color: 0,
                 kind: "Image".into(),

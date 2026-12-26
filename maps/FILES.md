@@ -527,7 +527,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/assets.rs | 344 |
 | desktop/src/book/creation.rs | 25 |
 | desktop/src/book/destination.rs | 148 |
-| desktop/src/book/detail.rs | 242 |
+| desktop/src/book/detail.rs | 247 |
 | desktop/src/book/dialogs/commands.rs | 73 |
 | desktop/src/book/dialogs.rs | 158 |
 | desktop/src/book/docks/input.rs | 226 |
@@ -597,10 +597,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/navigation.rs | 299 |
 | desktop/src/book/object/eligibility.rs | 39 |
 | desktop/src/book/object.rs | 52 |
-| desktop/src/book/opening/reader.rs | 94 |
+| desktop/src/book/opening/reader.rs | 97 |
 | desktop/src/book/opening.rs | 228 |
 | desktop/src/book/overflow/comparison.rs | 97 |
-| desktop/src/book/overflow/continuation.rs | 132 |
+| desktop/src/book/overflow/continuation.rs | 143 |
 | desktop/src/book/overflow/inputs.rs | 60 |
 | desktop/src/book/overflow/order.rs | 85 |
 | desktop/src/book/overflow/outcome.rs | 222 |
@@ -611,7 +611,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/package/tests/cl19.rs | 212 |
 | desktop/src/book/package/tests.rs | 398 |
 | desktop/src/book/package.rs | 198 |
-| desktop/src/book/page_draft.rs | 172 |
+| desktop/src/book/page_draft.rs | 173 |
 | desktop/src/book/page_feedback.rs | 36 |
 | desktop/src/book/page_order.rs | 54 |
 | desktop/src/book/pages/follow_up.rs | 157 |
@@ -856,7 +856,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/checks.rs | 223 |
 | desktop/src/editor/comparison.rs | 63 |
 | desktop/src/editor/editing.rs | 243 |
-| desktop/src/editor/formatting/paragraph.rs | 71 |
+| desktop/src/editor/formatting/paragraph.rs | 76 |
 | desktop/src/editor/formatting.rs | 244 |
 | desktop/src/editor/formatting_tests.rs | 142 |
 | desktop/src/editor/history.rs | 267 |
@@ -896,7 +896,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/launch/requests.rs | 80 |
 | desktop/src/launch.rs | 98 |
 | desktop/src/main.rs | 197 |
-| desktop/src/paper.rs | 53 |
+| desktop/src/paper.rs | 134 |
 | desktop/src/pointer.rs | 395 |
 | desktop/src/preview.rs | 56 |
 | desktop/src/view.rs | 213 |

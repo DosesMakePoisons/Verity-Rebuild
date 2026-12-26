@@ -36,7 +36,7 @@ impl Book<'_> {
                 id: uid(),
                 kind: "Image".into(),
                 asset: Some(key.clone()),
-                rect: [110, 260, 420, 320],
+                rect: crate::paper::PICTURE,
                 fit: true,
                 color: 0,
             });

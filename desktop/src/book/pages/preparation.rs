@@ -26,7 +26,7 @@ impl<'a> Batch<'a> {
 
     fn push(&mut self, b: &Book<'a>, source: usize, copy: Option<Draft>) -> R<usize> {
         let slot = b.doc.pages.len() + self.pages.len();
-        let mut draft = copy.unwrap_or_else(|| blank(slot, 0xfff8e9));
+        let mut draft = copy.unwrap_or_else(|| blank(slot, crate::paper::ADDED_PAPER));
         #[cfg(test)]
         at(b, Native(slot))?;
         self.live.grow(source, slot)?;

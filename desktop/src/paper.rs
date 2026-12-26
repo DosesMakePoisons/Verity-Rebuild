@@ -1,4 +1,6 @@
-//! Magazine version 1 stores raw page counts. No physical scale is recorded.
+//! The fixed facts of the built-in publication, and the page checks made from them.
+//! The book and editor code read these facts here. Magazine version 1 stores raw
+//! page counts. No physical scale is recorded. Rectangles are left, top, width, height.
 use std::num::NonZeroU64;
 use verity_document::{Identity, PageSize};
 use verity_door::story::placement::{Frame, Point, Size};
@@ -8,6 +10,85 @@ pub(crate) const VERSION: u8 = 1;
 pub(crate) const SIZE: (u32, u32) = (640, 840);
 /// Smallest text frame as (width, height) in raw page counts.
 pub(crate) const TEXT_MINIMUM: (i64, i64) = (48, 28);
+/// Smallest frame of any other kind as (width, height) in raw page counts.
+pub(crate) const OTHER_MINIMUM: (i64, i64) = (1, 1);
+
+/// Fewest pages a publication may have when it is opened.
+pub(crate) const PAGE_MINIMUM: usize = 8;
+/// Fewest stories a publication may have when it is opened.
+pub(crate) const STORY_MINIMUM: usize = 1;
+/// Pages in the default reading order, from slot zero. A new publication has this many.
+pub(crate) const STARTING_PAGES: usize = 8;
+
+/// Paper colour of every page in a new publication.
+pub(crate) const FRESH_PAPER: u32 = 0xffffff;
+/// Paper colour of a blank page added to an open publication.
+pub(crate) const ADDED_PAPER: u32 = 0xfff8e9;
+/// Paper colour of a contents continuation page.
+pub(crate) const CONTENTS_PAPER: u32 = 0xfff8e9;
+
+/// A text frame that a page starts with: its place, first text and type size.
+#[derive(Debug)]
+pub(crate) struct StartingFrame {
+    pub(crate) rect: [i64; 4],
+    pub(crate) text: &'static str,
+    pub(crate) size: i64,
+}
+/// The body frame of an empty page.
+pub(crate) const BODY: StartingFrame = StartingFrame {
+    rect: [44, 52, 552, 700],
+    text: "",
+    size: 18,
+};
+/// The page number frame of an added blank page and of a contents continuation page.
+pub(crate) const FOLIO: StartingFrame = StartingFrame {
+    rect: [515, 784, 80, 40],
+    text: "00",
+    size: 14,
+};
+/// The heading frame of a contents continuation page.
+pub(crate) const CONTENTS_HEADING: StartingFrame = StartingFrame {
+    rect: [44, 28, 552, 58],
+    text: "Contents   /   continued",
+    size: 24,
+};
+/// The body frame of a contents continuation page.
+pub(crate) const CONTENTS_BODY: StartingFrame = StartingFrame {
+    rect: [44, 100, 552, 676],
+    text: " ",
+    size: 16,
+};
+/// The page name of a contents continuation page.
+pub(crate) const CONTENTS_NAME: &str = "Contents continued";
+
+/// Where an imported picture lands when no picture is selected.
+pub(crate) const PICTURE: [i64; 4] = [110, 260, 420, 320];
+/// Where a CAD detail lands, as (left, top).
+pub(crate) const DETAIL_ORIGIN: (i64, i64) = (80, 240);
+/// Width and height of a CAD detail. The detail's drawing scale depends on it.
+pub(crate) const DETAIL_SIZE: [i64; 2] = [180, 36];
+
+/// How the indent step command moves a paragraph's first line.
+#[derive(Debug)]
+pub(crate) struct IndentSteps {
+    pub(crate) step: i64,
+    /// The furthest a step may reach. Typed indents have their own limit.
+    pub(crate) limit: i64,
+    /// Where a reverse step from the limit lands.
+    pub(crate) back_from_limit: i64,
+}
+/// Indent steps when the editor's magazine flag is set.
+pub(crate) const MAGAZINE_INDENT: IndentSteps = IndentSteps {
+    step: 48,
+    limit: 120,
+    back_from_limit: 96,
+};
+/// Indent steps when the flag is not set.
+pub(crate) const PLAIN_INDENT: IndentSteps = IndentSteps {
+    step: 18,
+    limit: 120,
+    back_from_limit: 102,
+};
 
 pub(crate) fn counts() -> (i64, i64) {
     (i64::from(SIZE.0), i64::from(SIZE.1))

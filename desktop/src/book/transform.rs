@@ -131,7 +131,7 @@ fn valid(rect: Rect, text: bool) -> R<()> {
     let (mw, mh) = if text {
         crate::paper::TEXT_MINIMUM
     } else {
-        (1, 1)
+        crate::paper::OTHER_MINIMUM
     };
     if !crate::paper::fits(rect, (mw, mh)) {
         return Err("Frame must fit the page. Minimum text size is 48 x 28.".into());

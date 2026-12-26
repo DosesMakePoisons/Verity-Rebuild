@@ -53,7 +53,10 @@ impl Stored {
         } else {
             (ok(serde_json::from_slice(body))?, vec![])
         };
-        if doc.version != crate::paper::VERSION || doc.pages.len() < 8 || doc.stories.is_empty() {
+        if doc.version != crate::paper::VERSION
+            || doc.pages.len() < crate::paper::PAGE_MINIMUM
+            || doc.stories.len() < crate::paper::STORY_MINIMUM
+        {
             return Err("Invalid magazine".into());
         }
         // Legacy imports have no feature records. Keep the marker even across undo.

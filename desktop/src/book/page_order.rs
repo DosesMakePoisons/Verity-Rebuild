@@ -11,7 +11,7 @@ pub(super) struct Sequence {
 impl Default for Sequence {
     fn default() -> Self {
         Self {
-            pages: (0..8).collect(),
+            pages: (0..crate::paper::STARTING_PAGES).collect(),
             removed: vec![],
         }
     }

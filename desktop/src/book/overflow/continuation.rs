@@ -8,13 +8,19 @@ use super::probe;
 use super::{
     Auto, BTreeMap, Book, Dest, Page, Problem, R, Text, frame, native, signature, threads, uid,
 };
+use crate::paper::{CONTENTS_BODY, CONTENTS_HEADING, CONTENTS_NAME, CONTENTS_PAPER, FOLIO};
 impl Book<'_> {
     fn append(&mut self, source: String, body: Text, live: &native::Live) -> R<()> {
         let n = self.doc.pages.len();
         let mut stories = [
-            frame(n, [44, 28, 552, 58], "Contents   /   continued", 24),
+            frame(
+                n,
+                CONTENTS_HEADING.rect,
+                CONTENTS_HEADING.text,
+                CONTENTS_HEADING.size,
+            ),
             body,
-            frame(n, [515, 784, 80, 40], "00", 14),
+            frame(n, FOLIO.rect, FOLIO.text, FOLIO.size),
         ];
         let mut editors = vec![];
         for t in &mut stories {
@@ -33,8 +39,8 @@ impl Book<'_> {
             ]),
             angles: Default::default(),
             id: uid(),
-            name: "Contents continued".into(),
-            paper: 0xfff8e9,
+            name: CONTENTS_NAME.into(),
+            paper: CONTENTS_PAPER,
             objects: vec![],
         };
         p.auto = Some(Auto {
@@ -82,7 +88,12 @@ pub(super) fn fill_chain(b: &mut Book, i: usize) -> R<threads::Flow> {
     let mut flow = b.flow(&b.doc.stories[i])?;
     while flow.start < flow.lines.len() {
         let n = b.doc.pages.len();
-        let body = frame(n, [44, 100, 552, 676], " ", 16);
+        let body = frame(
+            n,
+            CONTENTS_BODY.rect,
+            CONTENTS_BODY.text,
+            CONTENTS_BODY.size,
+        );
         if b.capacity(&body, &flow.lines[flow.start..])? == 0 {
             return Err("A contents entry cannot fit on a blank page. Shorten its heading.".into());
         }
@@ -107,9 +118,9 @@ pub(super) fn proposal(
     while at < flow.lines.len() {
         let body = frame(
             b.doc.pages.len() + bodies.len(),
-            [44, 100, 552, 676],
-            " ",
-            16,
+            CONTENTS_BODY.rect,
+            CONTENTS_BODY.text,
+            CONTENTS_BODY.size,
         );
         let count = b.capacity(&body, &flow.lines[at..])?;
         #[cfg(test)]

@@ -6,6 +6,7 @@
 //! in `formatting`. `IndentStep` and the typed `First` and `Left` fields are two
 //! separate indent paths with different limits. Keep them separate.
 use super::super::{Format, Length, Overrides, len};
+use crate::paper::{MAGAZINE_INDENT, PLAIN_INDENT};
 pub(super) fn paragraph_style(
     mut f: Overrides,
     change: Format,
@@ -19,13 +20,17 @@ pub(super) fn paragraph_style(
         }
         IndentStep(reverse) => {
             let old = f.first.unwrap_or(Length::ZERO).count();
-            let step = if magazine { 48 } else { 18 };
-            let next = if magazine && reverse && old == 120 {
-                96
-            } else if reverse {
-                (old - step).max(0).min(old)
+            let indent = if magazine {
+                MAGAZINE_INDENT
             } else {
-                (old + step).min(120)
+                PLAIN_INDENT
+            };
+            let next = if reverse && old == indent.limit {
+                indent.back_from_limit
+            } else if reverse {
+                (old - indent.step).max(0).min(old)
+            } else {
+                (old + indent.step).min(indent.limit)
             };
             if next == old {
                 return Ok(None);
