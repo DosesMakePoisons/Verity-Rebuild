@@ -70,14 +70,11 @@ impl Book<'_> {
         let position = target.resolve(|i| self.page_target(i).map(|p| p.id))?;
         Ok(self.order[position])
     }
-    pub(in crate::book) fn check_page(&self, cmd: Action, active_frame: bool) -> R<()> {
+    pub(in crate::book) fn check_page(&self, cmd: Action, editing: bool) -> R<()> {
         let n = self.visible_page();
         let deleting = matches!(cmd, Action::Delete);
         cmd.check(
-            self.gesture.is_some()
-                || self.transform.drag.is_some()
-                || self.docks.dragging()
-                || active_frame,
+            self.gesture.is_some() || self.transform.drag.is_some() || editing,
             deleting && self.doc.pages[n].defines(),
             !deleting
                 || self.doc.pages[0]

@@ -43,7 +43,7 @@ fn prompt<'a>(b: &mut Book<'a>, e: &Editor<'a>, target: &Target, mut model: Mode
 impl App<'_> {
     pub(in crate::book) fn technical(&mut self, kind: Option<Kind>) -> R<()> {
         let b = self.book.as_mut().ok_or("Open a publication")?;
-        let page = target::requested(b, &self.editor, self.drag)?;
+        let page = target::requested(b, &self.editor, self.drag || b.docks.dragging())?;
 
         // On the active page even invalid Apply must leave typing alone.
         if kind.is_some() && b.visible_page() != b.page {

@@ -165,7 +165,7 @@ impl Default for Prefs {
     }
 }
 #[derive(Default)]
-pub(super) struct Workspace {
+pub(crate) struct Workspace {
     /// Panels are put away and the page has the whole window.
     pub(super) panels_hidden: bool,
     /// Pages are shown in facing pairs.
@@ -193,7 +193,7 @@ impl Drag {
     }
 }
 impl Workspace {
-    pub(super) fn dragging(&self) -> bool {
+    pub(crate) fn dragging(&self) -> bool {
         self.drag.is_some() || self.sheet.is_some()
     }
     pub(super) fn top_assets(&mut self) {

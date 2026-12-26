@@ -126,10 +126,11 @@ fn main() -> Result<(), String> {
 impl App<'_> {
     fn window_close(&mut self) -> bool {
         match self.book.as_mut().map_or(Ok(true), |b| {
-            b.close_window(
-                &mut self.editor,
-                self.drag || self.bar.field.is_some() || !self.bar.preedit.is_empty(),
-            )
+            let captured = self.drag
+                || b.docks.dragging()
+                || self.bar.field.is_some()
+                || !self.bar.preedit.is_empty();
+            b.close_window(&mut self.editor, captured)
         }) {
             Ok(exit) => exit,
             Err(err) => {

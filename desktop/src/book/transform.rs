@@ -404,13 +404,13 @@ impl Book<'_> {
 }
 
 impl Book<'_> {
-    pub(crate) fn accepts_text(&self) -> bool {
+    pub(crate) fn accepts_text(&self, dragging: bool) -> bool {
         !self.transform.enabled
             && self.transform.ids.is_empty()
             && !self.field_active()
             && self.transform.menu.is_none()
             && self.gesture.is_none()
-            && !self.docks.dragging()
+            && !dragging
             && !self.content_copy()
     }
     pub(crate) fn field_active(&self) -> bool {

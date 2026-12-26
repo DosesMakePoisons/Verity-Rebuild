@@ -38,7 +38,7 @@ impl<'a> Book<'a> {
             return Err(self.pending_error());
         }
         e.guard_cancel()?;
-        if self.recovery_active() && (captured || self.docks.dragging()) {
+        if self.recovery_active() && captured {
             return Err(self.pending_error());
         }
         if !self.warned_close || self.private_choice(e) || !self.recovery_active() {

@@ -40,7 +40,7 @@ fn address(b: &Book, slot: usize) -> R<EditTarget> {
 pub(super) fn requested(b: &Book, e: &Editor, dragging: bool) -> R<EditTarget> {
     b.guard_publication()?;
     b.check_edit_boundary(e)?;
-    if dragging || b.docks.dragging() || b.has_preview(e) || b.preview_held() {
+    if dragging || b.has_preview(e) || b.preview_held() {
         return Err("Finish or cancel the current edit first.".into());
     }
     let slot = b.visible_page();

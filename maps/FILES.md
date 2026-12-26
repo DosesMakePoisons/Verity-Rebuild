@@ -534,7 +534,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/docks/input.rs | 226 |
 | desktop/src/book/docks/paint.rs | 124 |
 | desktop/src/book/docks/rows.rs | 273 |
-| desktop/src/book/docks/sheets.rs | 232 |
+| desktop/src/book/docks/sheets.rs | 235 |
 | desktop/src/book/docks/tests.rs | 74 |
 | desktop/src/book/docks.rs | 420 |
 | desktop/src/book/fields/display.rs | 95 |
@@ -617,7 +617,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/page_order.rs | 54 |
 | desktop/src/book/pages/follow_up.rs | 157 |
 | desktop/src/book/pages/preparation.rs | 122 |
-| desktop/src/book/pages/target.rs | 167 |
+| desktop/src/book/pages/target.rs | 164 |
 | desktop/src/book/pages/trial/add.rs | 126 |
 | desktop/src/book/pages/trial/command.rs | 224 |
 | desktop/src/book/pages/trial.rs | 119 |
@@ -891,12 +891,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/font.rs | 331 |
 | desktop/src/input/frame/sync.rs | 106 |
 | desktop/src/input/frame.rs | 102 |
-| desktop/src/input.rs | 478 |
-| desktop/src/keyboard.rs | 368 |
+| desktop/src/input.rs | 477 |
+| desktop/src/keyboard.rs | 371 |
 | desktop/src/launch/intent.rs | 149 |
 | desktop/src/launch/requests.rs | 80 |
 | desktop/src/launch.rs | 98 |
-| desktop/src/main.rs | 197 |
+| desktop/src/main.rs | 198 |
 | desktop/src/paper.rs | 145 |
 | desktop/src/pointer.rs | 395 |
 | desktop/src/preview.rs | 56 |

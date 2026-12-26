@@ -156,7 +156,7 @@ pub struct Book<'a> {
     interrupted: Option<pending::Interruption>,
     last_bytes: usize,
     browse: Option<usize>,
-    docks: docks::Workspace,
+    pub(crate) docks: docks::Workspace,
     previews: studio::Previews,
     editors: Vec<Option<Editor<'a>>>,
     metadata: BTreeMap<String, assets::Info>,

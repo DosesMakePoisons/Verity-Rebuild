@@ -4,7 +4,7 @@ use winit::event::Ime;
 
 fn type_and_refuse(a: &mut App) -> R<Vec<u8>> {
     let b = a.book.as_mut().unwrap();
-    assert!(b.accepts_text());
+    assert!(b.accepts_text(b.docks.dragging()));
     let story = &b.doc.stories[b.active];
     let last = story.frames.last().unwrap().page;
     assert!(last > story.frames[0].page);
@@ -74,7 +74,7 @@ fn menu_exit(a: &mut App, name: &str, draft: &[u8], before: &Orders) -> R<()> {
     if name == "Line gap and height" {
         assert!(result.is_err());
         assert!(!a.editor.tools.spacing());
-        assert!(b.accepts_text());
+        assert!(b.accepts_text(b.docks.dragging()));
         assert_eq!(a.editor.cursor_source(), caret, "{name} moved the caret");
     } else {
         assert_eq!(a.editor.cursor_source(), caret);

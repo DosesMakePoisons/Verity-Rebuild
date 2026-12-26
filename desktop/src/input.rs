@@ -95,10 +95,9 @@ impl<'a> App<'a> {
             return self.visit(page);
         }
         if self.editor.slot_index() == previous
-            && !self
-                .book
-                .as_ref()
-                .is_some_and(|book| book.linked_inline() && book.accepts_text())
+            && !self.book.as_ref().is_some_and(|book| {
+                book.linked_inline() && book.accepts_text(book.docks.dragging())
+            })
         {
             return Ok(());
         }

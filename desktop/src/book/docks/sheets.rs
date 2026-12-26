@@ -65,7 +65,10 @@ pub(super) fn paint(
     for (area, name, cmd) in buttons(a) {
         let color = match cmd {
             _ if b
-                .check_page(cmd, e.active_frame().is_some() || e.tools.adjusting())
+                .check_page(
+                    cmd,
+                    b.docks.dragging() || e.active_frame().is_some() || e.tools.adjusting(),
+                )
                 .is_err() =>
             {
                 0xe5e5e5

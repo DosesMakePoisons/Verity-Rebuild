@@ -65,7 +65,10 @@ impl App<'_> {
             || self.editor.tools.edge.is_some()
             || self.editor.active_frame().is_some()
             || self.editor.tools.adjusting()
-            || self.book.as_ref().is_some_and(|b| !b.accepts_text())
+            || self
+                .book
+                .as_ref()
+                .is_some_and(|b| !b.accepts_text(b.docks.dragging()))
         {
             return Ok(());
         }
