@@ -7,7 +7,9 @@ mod branches;
 mod destinations;
 mod durable;
 mod evidence;
+mod handoff;
 mod interleaved;
+mod interrupted;
 mod live;
 mod navigation;
 mod planning;
@@ -15,6 +17,50 @@ mod regrowth;
 mod retry;
 mod settlement;
 mod stories;
+mod withdrawal;
+
+fn change_owner(b: &mut Book) -> R<()> {
+    let before = &b.live;
+    let page = b.live.slots[1];
+    let owner = before.document.page_place(page).unwrap().docket;
+    let Some(Own::Docket(mut facts)) = before.document.row(owner).map(|row| row.own.clone()) else {
+        return Err("Missing docket".into());
+    };
+    facts.name = "New owner".into();
+    let at = before
+        .document
+        .dockets()
+        .position(|id| id == owner)
+        .unwrap()
+        + 1;
+    let Outcome::Done(expanded, ..) = before
+        .document
+        .apply(Change::AddDocket(facts, at))
+        .map_err(|e| e.sentence())?
+    else {
+        return Err("Missing new docket".into());
+    };
+    let peer = expanded.dockets().nth(at).unwrap();
+    let mut snapshot = expanded.snapshot();
+    let pages = std::mem::take(
+        &mut snapshot
+            .rows
+            .iter_mut()
+            .find(|row| row.id == owner)
+            .unwrap()
+            .order,
+    );
+    snapshot
+        .rows
+        .iter_mut()
+        .find(|row| row.id == peer)
+        .unwrap()
+        .order = pages;
+    b.live.document =
+        verity_document::Document::open(snapshot).map_err(|err| format!("{err:?}"))?;
+    assert_ne!(b.live.document.page_place(page).unwrap().docket, owner);
+    Ok(())
+}
 
 fn grown(cap: &Capture) -> R<(Book<'_>, Editor<'_>)> {
     let (mut b, mut e) = Book::load(cap, None)?;
@@ -255,3 +301,65 @@ fn release_keeps_a_rotated_frame_and_its_artwork_history() -> R<()> {
     assert_eq!(b.doc.pages[8].angles[&key], 300);
     Ok(())
 }
+
+#[test]
+fn e06_linked_growth_and_review_are_consumed_once() -> R<()> {
+    use super::super::page_baseline::acceptance::{Step, TEXT, observe, unchanged};
+    use verity_document::Contraction;
+    use verity_studio::pagination::contraction::Decision;
+    let cap = capture()?;
+    let (mut b, mut e) = Book::load(&cap, None)?;
+    add_story(&mut b, &mut e)?;
+    let prior = b.order.clone();
+    let (result, trace) = observe(None, || grow(&mut b, &mut e));
+    result?;
+    let mut expected = TEXT.to_vec();
+    expected.push(Step::Review);
+    assert_eq!(trace, expected);
+    assert_eq!(b.order.len(), prior.len() + 1);
+    assert_eq!(b.order, membership(&b));
+    unchanged(&mut b, &e)?;
+    update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;
+    propose_shorter(&mut b, &mut e)?;
+    let (result, trace) = observe(None, || b.publish_reviewed(&e));
+    assert_eq!(trace, expected);
+    assert_eq!(result?, [(b.live.slots[8], Decision::Eligible)]);
+    unchanged(&mut b, &e)
+}
+
+#[test]
+fn e06_linked_error_stops_before_first_sync() -> R<()> {
+    use super::super::page_baseline::acceptance::{Step, observe};
+    let cap = capture()?;
+    let (mut b, mut e) = grown(&cap)?;
+    propose_shorter(&mut b, &mut e)?;
+    let prior = b.live.document.clone();
+    let selection = e.locations();
+    let stamp = e.draft_stamp();
+    b.live.slots.swap(0, 1);
+    let (result, steps) = observe(None, || b.publish_reviewed(&e));
+    b.live.slots.swap(0, 1);
+    assert_eq!(result.unwrap_err(), "Linked story changed during preview");
+    assert!(!steps.contains(&Step::First));
+    assert!(b.retry_available() && e.matches_draft(&stamp));
+    assert_eq!(prior, b.live.document);
+    assert_eq!(selection, e.locations());
+    Ok(())
+}
+
+#[test]
+fn a05_private_rehearsal_cannot_clone_an_interruption() -> R<()> {
+    let cap = capture()?;
+    let (mut b, mut e) = settlement::example(&cap, verity_document::Opening::Right, 1)?;
+    shorten(&mut b, &mut e)?;
+    let before = b.live.clone();
+    let stamp = e.draft_stamp();
+    let plan = b.plan_removals(&e).unwrap();
+    assert!(plan.rehearse(&b).is_ok());
+    b.simulate_interruption(crate::editing::pending::Scope::Partial, &e);
+    assert_eq!(plan.rehearse(&b).err(), Some(b.pending_error()));
+    assert!(before == b.live && e.matches_draft(&stamp));
+    Ok(())
+}
+
+mod cancel;

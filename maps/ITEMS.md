@@ -244,12 +244,15 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn reserve_fragments`
 - `pub fn history`
 - `pub fn install_history`
+- `pub struct Pending<'a>`
+- `pub fn accept_pending`
+- `pub fn withdraw_pending`
 
 ## crates/document/src/story.rs
 
 - `pub use rules::{BreakBefore, ParagraphRules}`
 - `pub use actions::{Action, Position}`
-- `pub use session::{Review, Session}`
+- `pub use session::{Pending, Review, Session}`
 - `pub enum Role`
 - `pub enum Composition`
 - `pub struct Overrides`
@@ -484,6 +487,18 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn reserve_fragments`
 - `pub fn history`
 - `pub fn install_history`
+- `pub struct Pending<'a>`
+- `pub fn accept_pending`
+- `pub fn bind_pending`
+- `pub fn withdraw_pending`
+
+## crates/door/src/story/host_trial.rs
+
+- `pub struct HostTrial<'a>`
+- `pub fn host_trial`
+- `pub fn show`
+- `pub fn changed`
+- `pub fn restore`
 
 ## crates/door/src/story/linked.rs
 
@@ -523,6 +538,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 ## crates/door/src/story.rs
 
 - `pub use measurement::{Measurement, Reflow}`
+- `pub use host_trial::HostTrial`
 - `pub use linked::Hosts`
 - `pub use selection::{Placement, Selection, Span}`
 - `pub use verity_document::story::{`
@@ -541,7 +557,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn paragraph`
 - `pub fn headings`
 - `pub fn resolved`
-- `pub use editing::Plan`
+- `pub use editing::{Pending, Plan}`
 - `pub use observed::{Dependency, Observation}`
 - `pub use verity_text_seam as measure`
 - `pub fn measure`
@@ -880,13 +896,36 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn encode`
 - `pub fn decode`
 
+## crates/record/src/publication_session/evidence.rs
+
+- `pub type CheckFile<'a>`
+- `pub enum Phase`
+- `pub struct Attempt`
+- `pub enum Resolution`
+- `pub fn new`
+- `pub fn phase`
+- `pub fn intended`
+- `pub fn inspect`
+- `pub fn matches_magazine`
+- `pub fn replace_checked`
+- `pub fn check_claim`
+
 ## crates/record/src/publication_session/recovery.rs
 
 - `pub fn resume_backup`
 - `pub fn recover`
 
+## crates/record/src/publication_session/trials.rs
+
+- `pub enum Fault`
+- `pub fn writes`
+- `pub fn during<T>`
+- `pub fn sequence<T>`
+
 ## crates/record/src/publication_session.rs
 
+- `pub use evidence::{Attempt, CheckFile, Phase, Resolution}`
+- `pub mod trials`
 - `pub use recovery::{recover, resume_backup}`
 - `pub const MAGIC: &[u8]`
 - `pub type Parts`
@@ -1454,6 +1493,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn confirm_destinations`
 - `pub enum Reading<'a>`
 - `pub fn confirm_sequence`
+- `pub fn confirm_reading`
 - `pub fn content`
 - `pub fn object`
 - `pub fn side_count`
@@ -1668,17 +1708,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub fn object_history`
 
+## desktop/src/book/destination.rs
+
+- `pub fn follow`
+
+## desktop/src/book/history_command.rs
+
+- `pub fn history`
+
 ## desktop/src/book/interaction.rs
 
 - `pub fn on_page`
 - `pub fn object_input`
-- `pub fn follow`
-- `pub fn history`
 - `pub fn peers`
-
-## desktop/src/book/opening.rs
-
-- `pub fn load`
 
 ## desktop/src/book/painting.rs
 
@@ -1714,6 +1756,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn serialize<S: Serializer>`
 - `pub fn deserialize<'de, D: Deserializer<'de>>`
 
+## desktop/src/editing/recovery_model.rs
+
+- `pub fn ordinary`
+- `pub fn linked`
+- `pub fn scope`
+- `pub fn resume`
+
 ## desktop/src/editor/checks.rs
 
 - `pub fn place_test_caret`
@@ -1748,12 +1797,19 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## desktop/src/editor/publication.rs
 
-- `pub fn restore`
 - `pub fn show_slot`
 - `pub fn slot_index`
 - `pub fn snapshot`
 - `pub fn rectangles`
 - `pub fn translate`
+
+## desktop/src/editor/resize/finish.rs
+
+- `pub fn finish_resize`
+
+## desktop/src/editor/resize/preview.rs
+
+- `pub fn preview_resize`
 
 ## desktop/src/editor/resize.rs
 
@@ -1763,9 +1819,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn grip_cursor`
 - `pub fn can_scale`
 - `pub fn start_resize`
-- `pub fn preview_resize`
 - `pub fn gesture_origin`
-- `pub fn finish_resize`
+
+## desktop/src/editor/restore.rs
+
+- `pub fn restore`
 
 ## desktop/src/editor/sample.rs
 

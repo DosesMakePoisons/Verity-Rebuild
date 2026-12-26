@@ -74,8 +74,32 @@ pub fn confirm_sequence(
     passes: usize,
     mut measure: impl FnMut(&[Side]) -> Result<(Layout, bool), Error>,
 ) -> Result<Destinations, Error> {
-    let sides = match reading {
-        Reading::Magazine(pages) => magazine(doc, pages)?,
+    confirm_reading(doc, doc, (reading, passes), |_, sides| measure(sides)).map(|(_, table)| table)
+}
+
+/// Confirm a proposal in a visible reading. C4 compares it with the previous
+/// revision on every pass, as `confirm_destinations` does for the docket plan.
+/// Used by native settlement for every candidate, in its reading order,
+/// and by `confirm_sequence` for the visible table.
+///
+/// # Errors
+/// Returns C4 or C5 refusals, missing or repeated pages and invalid hosts.
+pub fn confirm_reading(
+    previous: &Document,
+    proposal: &Document,
+    (reading, passes): (Reading<'_>, usize),
+    mut measure: impl FnMut(Input<'_>, &[Side]) -> Result<(Layout, bool), Error>,
+) -> Result<(Layout, Destinations), Error> {
+    let sides = reading_plan(proposal, reading)?;
+    let layout = confirm_projection(previous, proposal, passes, |input| measure(input, &sides))?;
+    let table = Destinations::build(proposal, sides, &layout)?;
+    Ok((layout, table))
+}
+
+// One numbering policy for provisional and confirmed readings.
+fn reading_plan(doc: &Document, reading: Reading<'_>) -> Result<Vec<Side>, Error> {
+    match reading {
+        Reading::Magazine(pages) => magazine(doc, pages),
         Reading::Dockets(pages, defaults) => {
             let visible: std::collections::BTreeSet<_> = pages.iter().copied().collect();
             let plan = super::output::selected_plan(doc, defaults, |p| visible.contains(&p))?;
@@ -84,11 +108,9 @@ pub fn confirm_sequence(
                     "Reading order differs from the numbered pages".into(),
                 ));
             }
-            plan
+            Ok(plan)
         }
-    };
-    let layout = confirm_projection(doc, doc, passes, |_| measure(&sides))?;
-    Destinations::build(doc, sides, &layout)
+    }
 }
 
 fn magazine(doc: &Document, pages: &[Identity]) -> Result<Vec<Side>, Error> {

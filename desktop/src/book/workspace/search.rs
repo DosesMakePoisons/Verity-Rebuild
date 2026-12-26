@@ -1,8 +1,11 @@
 use super::*;
 mod catalog;
-use catalog::{Focus, ResultRow, catalog, file_commands};
+mod focus;
+use catalog::{ResultRow, catalog, file_commands};
+use focus::Focus;
 type Entry = (String, Do);
 const LIMIT: usize = 9;
+const CHANGED: &str = "Search target changed. Reopen search.";
 fn result_rect(x: i64, row: usize) -> [i64; 4] {
     let y = 124 + 35 * row as i64;
     [x + 10, y, x + 450, y + 34]
@@ -133,6 +136,26 @@ impl App<'_> {
         self.redraw();
         Ok(())
     }
+    pub(crate) fn pending_key(&mut self, key: &K) -> R<()> {
+        if self.mods == ModifiersState::CONTROL && matches!(key.as_ref(), K::Character("c" | "C")) {
+            let book = self.book.as_mut().ok_or("Open a publication")?;
+            book.copy_pending(crate::keyboard::copy_recovery_text)?;
+            self.redraw();
+            return Ok(());
+        }
+        if self.mods.is_empty() && *key == K::Named(N::F4) {
+            return self.execute(Do::UndoPending);
+        }
+        if self.mods.is_empty() && *key == K::Named(N::F5) {
+            return self.execute(Do::RetryEdit);
+        }
+        Err(self
+            .book
+            .as_ref()
+            .map(Book::pending_error)
+            .unwrap_or_default())
+    }
+
     pub(crate) fn studio_key(&mut self, key: &K, text: Option<&str>) -> R<bool> {
         let Some(b) = &self.book else {
             return Ok(false);
@@ -168,6 +191,9 @@ impl App<'_> {
             }
             _ => return Ok(false),
         };
+        if matches!(action, Do::Save | Do::SaveAs | Do::Open) {
+            b.check_file_action(&self.editor)?;
+        }
         self.finish_transform_field()?;
         if self.bar.field.is_some() {
             self.finish_field()?;

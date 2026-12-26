@@ -1,9 +1,20 @@
 //! Integration cases for the actual magazine, including both input routes.
+mod cl01;
+mod cl02;
+mod cl03;
+mod cl04;
+mod cl05;
 mod growth;
+mod installation;
+mod installation_dialogs;
+mod installation_paths;
+mod installation_race;
+mod journal_retry;
+mod launch;
 mod optional;
 use super::*;
 pub(super) fn issue(cap: &Capture) -> R<App<'_>> {
-    let (mut book, mut editor) = Book::load(cap, None)?;
+    let (mut book, mut editor) = Book::tideline(cap)?;
     let target = book
         .doc
         .stories
@@ -303,6 +314,7 @@ mod inserts;
 mod journal;
 mod linked_editing;
 mod one_row;
+pub(super) mod page_baseline;
 mod page_edits;
 mod pagination;
 mod photos;

@@ -37,14 +37,15 @@ pub(crate) mod history;
 #[cfg(test)]
 mod long;
 mod publication;
-pub(crate) use binding::restore_actions;
 #[cfg(test)]
 pub(crate) use publication::restore_paragraph;
 mod resize;
+mod restore;
 pub(crate) use resize::Prepared;
 mod tools;
 mod typography;
 use formatting::ink_runs;
+pub(crate) mod boundary;
 mod editing;
 use history::Step;
 pub use tools::{Mode, Tools};
@@ -78,13 +79,29 @@ pub struct Editor<'a> {
     selection: Selection,
     pub tools: Tools,
     pub proxy: Option<Box<Editor<'a>>>,
-    resizing: Option<resize::Gesture>,
+    resizing: Option<resize::Gesture<'a>>,
     pub(crate) revision: u64,
     pub(crate) cached: [std::cell::Cell<usize>; 2],
     undo: Vec<Step>,
     redo: Vec<Step>,
 }
 impl<'doc> Editor<'doc> {
+    pub(crate) fn draft_stamp(&self) -> verity_door::story::Stamp {
+        self.story.stamp()
+    }
+    pub(crate) fn matches_draft(&self, stamp: &verity_door::story::Stamp) -> bool {
+        self.story.read(stamp).is_ok()
+    }
+    // Include unplaced paragraphs, independent of the frame layout.
+    pub(crate) fn draft_words(&self) -> Result<String, String> {
+        let view = ok(self.story.read(&self.story.stamp()))?;
+        Ok(view
+            .paragraphs()
+            .iter()
+            .map(|p| p.text())
+            .collect::<Vec<_>>()
+            .join("\r\n"))
+    }
     pub fn is_magazine(&self) -> bool {
         self.magazine
     }
@@ -156,6 +173,11 @@ impl<'doc> Editor<'doc> {
         self.paint_page((v, out), (active, blink), self.page)
     }
     pub(crate) fn paint_slot(&self, v: View, out: &mut [u32], slot: usize) -> Result<(), String> {
+        // The publication still names accepted slots during a drag. A
+        // temporarily released tail has no trial text to draw on its sheet.
+        if slot >= self.plan.frames().len() && self.trial_removed_slot(slot) {
+            return Ok(());
+        }
         let page = self
             .plan
             .frames()
@@ -399,3 +421,6 @@ mod painting;
 use painting::{paint_guides, paint_text};
 #[cfg(test)]
 mod checks;
+
+#[cfg(test)]
+pub(crate) mod resize_fault;

@@ -27,6 +27,8 @@ impl Growth {
 impl Live {
     pub(super) fn accept_revision(&mut self, revised: Document, includes_archive: bool) -> R<()> {
         if includes_archive {
+            #[cfg(test)]
+            crate::editing::interruption::at(crate::editing::interruption::Point::BeforeSplit)?;
             (self.document, self.archive) = self.archive.split(&revised)?;
         } else {
             self.document = revised;
@@ -51,6 +53,8 @@ impl Live {
     }
 
     pub(in crate::book) fn replay_growth(&mut self, growth: &Growth, redo: bool) -> R<()> {
+        #[cfg(test)]
+        crate::book::regression::page_baseline::acceptance::trial::tables::growth()?;
         self.document = self
             .archive
             .replay(&self.document, (&self.slots, growth), redo)?;

@@ -2,12 +2,25 @@
 use super::*;
 use verity_studio::pagination::contraction::HostUse;
 
+mod add;
+pub(in crate::book) use add::PageEntry;
+#[cfg(test)]
+pub(in crate::book) mod add_probes;
 mod growth;
+#[cfg(test)]
+pub(in crate::book) mod insert_probes;
+mod insert_replay;
+mod install;
 mod linked;
-use linked::Insertions;
 mod movement;
+mod replay;
+mod undo_add;
+pub(super) use undo_add::UndoAdd;
 #[derive(Clone, Serialize, Deserialize)]
 struct Step {
+    // Only present during capture and verification under a page or insert checkpoint.
+    #[serde(skip)]
+    add: Option<std::sync::Arc<()>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     growth: Option<native::Growth>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -24,11 +37,29 @@ struct Step {
 }
 #[derive(Default, Clone)]
 pub(super) struct History {
+    epoch: u64,
+    add: Option<std::sync::Arc<()>>,
     stacks: [Vec<Step>; 2],
     pub(super) observed: Vec<Page>,
     detached: Vec<(String, String)>,
 }
 impl History {
+    #[cfg(test)]
+    pub(super) fn add_visit_peer(&mut self) {
+        let page = self.observed[4].clone();
+        self.stacks[0]
+            .last_mut()
+            .unwrap()
+            .peers
+            .push((page.clone(), page));
+    }
+    pub(super) fn same_history(&self, other: &Self) -> bool {
+        self.observed == other.observed
+            && self.detached == other.detached
+            && serde_json::to_vec(&self.stacks).is_ok_and(|bytes| {
+                serde_json::to_vec(&other.stacks).is_ok_and(|current| current == bytes)
+            })
+    }
     // A page snapshot is an explicit replay target. Even an unrelated
     // sequence edit may need the slot to restore the previous order.
     pub(super) fn page_use(&self, slot: usize, key: &str) -> Option<HostUse> {
@@ -56,6 +87,7 @@ impl History {
     }
 
     fn push(&mut self, step: Step) {
+        self.epoch = self.epoch.wrapping_add(1);
         self.stacks[0].push(step);
         self.stacks[1].clear();
     }
@@ -75,6 +107,14 @@ impl History {
         self.detached.push((room.id.clone(), id.to_owned()));
     }
     pub(super) fn capture(&mut self, pages: &mut [Page], active: usize) -> bool {
+        #[cfg(test)]
+        if pages != self.observed && insert_probes::take(insert_probes::Fault::Capture) {
+            return false;
+        }
+        #[cfg(test)]
+        if !add_probes::capture(pages) {
+            return false;
+        }
         if pages == self.observed {
             return false;
         }
@@ -96,18 +136,11 @@ impl History {
             .unwrap_or(0);
         let (before, after) = changes.remove(pos);
         let mut step = Step::artwork(before, after);
+        step.add = self.add.take();
         step.peers = changes;
         step.detached = std::mem::take(&mut self.detached);
         self.push(step);
         true
-    }
-    pub(super) fn group_growth(&mut self, growth: native::Growth) -> R<()> {
-        let step = self.stacks[0]
-            .last_mut()
-            .ok_or("Missing sequence history")?;
-        step.check_growth(&growth)?;
-        step.growth = Some(growth);
-        Ok(())
     }
     pub(super) fn available(&self, redo: bool) -> bool {
         !self.stacks[usize::from(redo)].is_empty()
@@ -124,6 +157,7 @@ impl Step {
         Self {
             before,
             after,
+            add: None,
             growth: None,
             insert: None,
             movement: None,
@@ -176,11 +210,26 @@ impl<'a> Book<'a> {
         if let Some(movement) = &mut step.movement {
             movement.account_for_growth(&self.live, &saved.before, &step.before)?;
         }
+        if step.before.sequence != step.after.sequence
+            && step.insert.is_none()
+            && step.check_sequence().is_ok()
+        {
+            return self.replay_page(e, &step, redo);
+        }
+        if step.is_insert() {
+            return self.replay_insert(e, &step, redo);
+        }
         self.replay_artwork(e, &step, redo)?;
+        self.advance_artwork(side)?;
+        self.publish(e)
+    }
+
+    fn advance_artwork(&mut self, side: usize) -> R<()> {
         let original = self.art.stacks[side].pop().ok_or("Missing artwork step")?;
         self.art.stacks[1 - side].push(original);
+        self.art.epoch = self.art.epoch.wrapping_add(1);
         self.history_dirty = true;
-        self.publish(e)
+        Ok(())
     }
 
     fn replay_artwork(&mut self, e: &mut Editor<'a>, step: &Step, redo: bool) -> R<()> {
@@ -192,10 +241,7 @@ impl<'a> Book<'a> {
             .position(|p| p == from)
             .ok_or("Artwork history changed")?;
         let peers = check_peers(&self.doc.pages, step, redo)?;
-        if let Some(insert) = &step.insert {
-            insert.check(step, &self.live.slots)?;
-            insert.replay(&mut self.live, redo)?;
-        } else if let Some(movement) = &step.movement {
+        if let Some(movement) = &step.movement {
             movement.check(step, &self.live.slots)?;
             self.live.document = movement.trial(&self.live, redo)?;
         } else if let Some(growth) = &step.growth {
@@ -205,13 +251,15 @@ impl<'a> Book<'a> {
         let arranging = from.sequence != to.sequence;
         let select = self.transform.enabled;
         let old_rank = self.rank(self.page);
-        let replay = (old_rank, select, redo);
-        if page != self.visible_page() && !arranging {
+        let replay = (old_rank, select);
+        // Returning from browsing to the active sheet must not select its
+        // first story or reset the artwork tool before the next Redo.
+        if page != self.page && page != self.visible_page() && !arranging {
             self.go(e, page)?;
         }
         if let Some(changes) = &step.frames {
             self.apply_frames(e, changes, redo)?;
-        } else if step.growth.is_none() && step.movement.is_none() && step.insert.is_none() {
+        } else if step.growth.is_none() && step.movement.is_none() {
             move_anchors(self, e, from, to)?;
         }
         restore_links(self, step, redo);
@@ -242,21 +290,15 @@ impl<'a> Book<'a> {
         &mut self,
         e: &mut Editor<'a>,
         step: &Step,
-        (old_rank, select, redo): (usize, bool, bool),
+        (old_rank, select): (usize, bool),
     ) -> R<()> {
         if step.before.sequence == step.after.sequence {
             self.paginate();
         } else {
             self.reset_order()?;
-            let n = step
-                .insert
-                .as_ref()
-                .map_or(self.order[old_rank.min(self.total() - 1)], |i| i.focus);
+            let n = self.order[old_rank.min(self.total() - 1)];
             self.go(e, n)?;
             self.transform.enabled = select;
-        }
-        if let Some(insert) = &step.insert {
-            insert.select(self, redo);
         }
         if let Some(parent) = self.parent_if_hidden() {
             self.go(e, parent)?;
@@ -266,73 +308,6 @@ impl<'a> Book<'a> {
         }
         Ok(())
     }
-}
-fn validate_stack(
-    doc: &Issue,
-    list: &[Step],
-    redo: bool,
-    (slots, added, order): (&[verity_document::Identity], &Insertions, Option<&[usize]>),
-) -> R<()> {
-    if list.is_empty() {
-        return Ok(());
-    }
-    let mut pages = doc.pages.clone();
-    if let Some(order) = order {
-        pages[0].sequence.get_or_insert_default().pages = order.to_vec();
-    }
-    for saved in list.iter().rev() {
-        let projected = added.project(saved, &pages[0], redo);
-        let step = projected.as_ref();
-        let (from, to) = step.transition(redo);
-        if let Some(insert) = &step.insert {
-            insert.check(step, slots)?;
-        }
-        if let Some(growth) = &step.growth {
-            step.check_growth(growth)?;
-        }
-        // Validate the recorded move as written. A later insertion can
-        // block replay until its own Undo, without invalidating the file.
-        if let Some(movement) = &saved.movement {
-            movement.check(saved, slots)?;
-        }
-        for (slot, target) in check_peers(&pages, step, redo)? {
-            validate_target(doc, step, target)?;
-            pages[slot].clone_from(target);
-        }
-        let p = pages
-            .iter_mut()
-            .find(|p| p.id == from.id)
-            .ok_or("Missing artwork page")?;
-        if p != from || to.id != from.id || to.name != from.name || to.paper > 0xffffff {
-            return Err("Broken artwork history".into());
-        }
-        pages::validate(doc, to)?;
-        fields::validate(doc, to)?;
-        transform::check_angles(to)?;
-        validate_target(doc, step, to)?;
-        p.clone_from(to);
-    }
-    Ok(())
-}
-fn validate_target(doc: &Issue, step: &Step, to: &Page) -> R<()> {
-    for o in &to.objects {
-        transform::valid_item(o.rect, false, transform::angle(to, &o.id, false))?;
-        transform::docket::validate(o, transform::angle(to, &o.id, false))?;
-        if o.asset
-            .as_ref()
-            .is_some_and(|id| !doc.assets.contains_key(id))
-        {
-            return Err("Invalid saved artwork".into());
-        }
-    }
-    for (_, id) in &step.detached {
-        if !step.before.objects.iter().any(|o| o.id == *id)
-            || step.after.objects.iter().any(|o| o.id == *id)
-        {
-            return Err("Invalid artwork anchor".into());
-        }
-    }
-    Ok(())
 }
 fn restore_links(book: &mut Book, step: &Step, redo: bool) {
     for (frame, id) in &step.detached {

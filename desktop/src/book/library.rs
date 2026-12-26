@@ -18,91 +18,6 @@ pub(super) enum Action {
     Rename,
     Detach,
 }
-impl Page {
-    pub(super) fn defines(&self) -> bool {
-        self.shared.iter().any(|(k, v)| k == &v.source)
-    }
-    fn art_by_id(&self, id: &str) -> Option<&Object> {
-        self.objects.iter().find(|o| o.id == id)
-    }
-}
-fn kind(doc: &Issue, n: usize, k: &str) -> R<&'static str> {
-    if let Some(o) = doc.pages[n].art_by_id(k) {
-        return Ok(if o.asset.is_some() { "Image" } else { "Shape" });
-    }
-    if doc
-        .stories
-        .iter()
-        .any(|t| t.id == k && t.frames.len() == 1 && t.frames[0].page == n)
-    {
-        return Ok("Text");
-    }
-    Err("Missing library item".into())
-}
-pub(super) fn validate(doc: &Issue) -> R<()> {
-    let links = || {
-        doc.pages
-            .iter()
-            .enumerate()
-            .flat_map(|(n, p)| p.shared.iter().map(move |pair| (n, pair)))
-    };
-    let mut defs = BTreeMap::new();
-    for (n, (k, v)) in links() {
-        if k == &v.source && defs.insert(k, (v, kind(doc, n, k)?)).is_some() {
-            return Err("Duplicate definition".into());
-        }
-    }
-    for (n, (k, v)) in links() {
-        if defs.get(&v.source) != Some(&(v, kind(doc, n, k)?)) {
-            return Err("Broken library link".into());
-        }
-    }
-    Ok(())
-}
-fn apply(o: &mut Object, src: &Object, style: bool) {
-    if !style {
-        o.kind.clone_from(&src.kind);
-        o.photo.clone_from(&src.photo);
-        o.asset.clone_from(&src.asset);
-    }
-    o.fit = src.fit;
-    o.color = src.color;
-    o.photo.caption = src.photo.caption;
-}
-pub(super) fn propagate(old: &[Page], pages: &mut [Page], active: usize) {
-    let Some(before) = old.get(active) else {
-        return;
-    };
-    let p = &pages[active];
-    let edits = p
-        .objects
-        .iter()
-        .filter_map(|o| {
-            let link = p.shared.get(&o.id)?;
-            let prev = before.art_by_id(&o.id)?;
-            if before.shared.get(&o.id) != Some(link) {
-                return None;
-            }
-            let mut copy = prev.clone();
-            apply(&mut copy, o, link.style);
-            (copy != *prev).then(|| (link.clone(), o.clone()))
-        })
-        .collect::<Vec<_>>();
-    for (link, src) in edits {
-        for p in &mut *pages {
-            sync_page(p, &link, &src)
-        }
-    }
-}
-fn sync_page(p: &mut Page, l: &Link, src: &Object) {
-    for o in p
-        .objects
-        .iter_mut()
-        .filter(|o| p.shared.get(&o.id) == Some(l))
-    {
-        apply(o, src, l.style)
-    }
-}
 fn title(o: &Object) -> String {
     if o.asset.is_some() {
         o.title()
@@ -191,24 +106,6 @@ impl<'a> Book<'a> {
             return Err("Use a plain standalone frame".into());
         }
         Ok(t.id.clone())
-    }
-    fn definitions(&self) -> impl Iterator<Item = (usize, &Link)> {
-        self.order.iter().flat_map(|&n| {
-            self.doc.pages[n]
-                .shared
-                .iter()
-                .filter(|(id, l)| **id == l.source)
-                .map(move |(_, l)| (n, l))
-        })
-    }
-    pub(super) fn definition_ids(&self) -> impl Iterator<Item = &str> {
-        self.definitions().map(|(_, l)| l.source.as_str())
-    }
-    fn definition(&self, i: usize) -> R<(usize, Link)> {
-        self.definitions()
-            .nth(i)
-            .map(|(n, l)| (n, l.clone()))
-            .ok_or("Missing definition".into())
     }
     fn create_shared(&mut self, style: bool) -> R<()> {
         let source = self.chosen()?;
@@ -349,5 +246,11 @@ impl App<'_> {
     }
 }
 
+mod artwork;
 mod commands;
+mod definitions;
+use artwork::apply;
+pub(super) use artwork::propagate;
 use commands::short_name;
+use definitions::kind;
+pub(super) use definitions::validate;

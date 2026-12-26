@@ -149,3 +149,61 @@ impl Story<'_> {
         Ok(())
     }
 }
+
+/// A single provisional text group and the host pages it displaced.
+/// Used by: desktop editors until native acceptance or explicit withdrawal.
+pub struct Pending<'a> {
+    prior: Stamp,
+    current: Stamp,
+    group: verity_document::story::Pending<'a>,
+    pages: Option<std::borrow::Cow<'a, crate::Pages>>,
+}
+
+impl<'a> Story<'a> {
+    /// Accept a proposed group while retaining its displaced Redo branch.
+    /// # Errors
+    /// Requires the original story and the current draft version.
+    pub fn accept_pending(&mut self, plan: Plan<'a>) -> Result<Option<Pending<'a>>, Error> {
+        self.check(&plan.expected)?;
+        let Some(group) = self
+            .session
+            .accept_pending(plan.review)
+            .map_err(Error::Text)?
+        else {
+            return Ok(None);
+        };
+        self.advance(true);
+        Ok(Some(Pending {
+            prior: plan.expected,
+            current: self.stamp(),
+            group,
+            pages: None,
+        }))
+    }
+    /// Keep the original host binding even across a second measurement.
+    /// # Errors
+    /// Refuses stale receipts and incompatible previews before exchanging pages.
+    pub fn bind_pending(&mut self, pending: &mut Pending<'a>, preview: Self) -> Result<(), Error> {
+        self.check(&pending.current)?;
+        self.check_hosts(&preview)?;
+        let old = std::mem::replace(&mut self.pages, preview.pages);
+        pending.pages.get_or_insert(old);
+        self.advance(true);
+        pending.current = self.stamp();
+        Ok(())
+    }
+    /// Restore the prior draft and its read identity without reviving old plans.
+    /// # Errors
+    /// Refuses intervening versions or a receipt from another story.
+    pub fn withdraw_pending(&mut self, pending: &mut Pending<'a>) -> Result<(), Error> {
+        self.check(&pending.current)?;
+        self.session
+            .withdraw_pending(&mut pending.group)
+            .map_err(Error::Text)?;
+        if let Some(pages) = pending.pages.take() {
+            self.pages = pages;
+        }
+        self.stamp = pending.prior.clone();
+        Ok(())
+    }
+}

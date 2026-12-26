@@ -10,7 +10,7 @@ fn apply(doc: &Document, change: Change) -> R<Document> {
     Ok(next)
 }
 
-fn prepare(b: &mut Book) -> R<Identity> {
+pub(super) fn prepare(b: &mut Book) -> R<Identity> {
     let facts = DocketFacts {
         name: "Appendix".into(),
         pagination: verity_document::DocketPagination::legacy(Facing::FirstRight, 37),

@@ -47,6 +47,7 @@ const APPROVED_OUTSIDE_CODE: &[(&str, &str)] = &[
     (DESKTOP, "typst-kit"),
     (DESKTOP, "typst-layout"),
     (DESKTOP, "typst-render"),
+    (DESKTOP, "winapi-util"),
     (DESKTOP, "winit"),
     (DESKTOP, "zip"),
 ];

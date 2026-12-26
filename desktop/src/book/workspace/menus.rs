@@ -16,7 +16,28 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
         x += 3 + w;
     };
     button("File", 46, Do::Palette(Picker::File), false);
-    button("Find  Ctrl+K", 98, Do::Palette(Picker::Commands("")), false);
+    if let Some(label) = edit_status::retry_control(b) {
+        button(label, 98, Do::RetryEdit, true);
+        if b.can_withdraw() {
+            button("Undo pending edit  F4", 166, Do::UndoPending, true);
+        }
+    } else if let Some(visit) = &b.missed_visit {
+        use pages::Choice::*;
+        let action = |choice| Do::FollowUp(visit.request, choice);
+        button("Visit page again", 130, action(Again), true);
+        button("Stay here", 85, action(Stay), false);
+        if visit
+            .undo
+            .as_ref()
+            .is_some_and(|proof| proof.available(&b.art))
+        {
+            button("Undo page addition", 148, action(Undo), false);
+        }
+        button("Save", 60, Do::Save, false);
+        return list;
+    } else {
+        button("Find  Ctrl+K", 98, Do::Palette(Picker::Commands("")), false);
+    }
     for (i, name) in docks::NAMES.iter().enumerate() {
         let w = if compact {
             [65, 44, 56, 69, 71, 61][i]
@@ -102,6 +123,10 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
         action: Do::Export,
         on: true,
     });
+    if b.docket_access() == crate::editing::docket::Access::CancelOnly {
+        // Hide Retry without moving a different action under the pointer.
+        list.retain(|item| !matches!(item.action, Do::RetryEdit));
+    }
     list
 }
 pub(super) fn footer(b: &Book, e: &Editor) -> Vec<Item> {

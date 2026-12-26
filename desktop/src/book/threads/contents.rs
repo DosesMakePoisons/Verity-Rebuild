@@ -85,22 +85,14 @@ impl Book<'_> {
         Ok((chain, *depth))
     }
     pub(in crate::book) fn capacity(&self, t: &Text, lines: &[String]) -> R<usize> {
-        let mut lo = 0;
-        let mut hi = lines.len();
-        while lo < hi {
-            let mid = (lo + hi).div_ceil(2);
+        fitting_prefix(lines.len(), |mid| {
             let mut test = t.clone();
             test.paragraphs = lines[..mid]
                 .iter()
                 .map(|s| navigation::generated_line(t, s.clone(), true))
                 .collect();
-            match Editor::restore(self.cap, &test) {
-                Ok(_) => lo = mid,
-                Err(e) if e.contains("Overflow") => hi = mid - 1,
-                Err(e) => return Err(e),
-            }
-        }
-        Ok(lo)
+            Editor::contents_fit(self.cap, &test)
+        })
     }
     pub(in crate::book) fn flow(&self, t: &Text) -> R<Flow> {
         self.flow_with(
@@ -182,4 +174,17 @@ pub(in crate::book) struct Flow {
     pub dests: Vec<Dest>,
     pub ranges: BTreeMap<usize, std::ops::Range<usize>>,
     pub start: usize,
+}
+
+fn fitting_prefix(mut hi: usize, fits: impl Fn(usize) -> R<bool>) -> R<usize> {
+    let mut lo = 0;
+    while lo < hi {
+        let mid = (lo + hi).div_ceil(2);
+        if fits(mid)? {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    Ok(lo)
 }

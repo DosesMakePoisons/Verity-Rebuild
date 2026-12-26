@@ -91,6 +91,7 @@ fn contents_parity() -> R<()> {
     assert_eq!(reopened.lines, final_flow.lines);
     assert_eq!(reopened.ranges, final_flow.ranges);
     assert!(reopened.dests == final_flow.dests);
+    drop((restored, other));
     ok(fs::remove_file(path))?;
     Ok(())
 }

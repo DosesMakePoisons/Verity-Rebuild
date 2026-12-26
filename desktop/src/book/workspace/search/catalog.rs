@@ -1,45 +1,5 @@
 //! Build the catalog once. Check live destinations before dispatching a saved row.
 use super::*;
-use verity_studio::Selection;
-const CHANGED: &str = "Search target changed. Reopen search.";
-
-pub(super) struct Focus {
-    page: String,
-    visible: Option<pages::PageTarget>,
-    story: String,
-    selecting: bool,
-    targets: Selection,
-}
-
-impl Focus {
-    pub(super) fn capture(b: &Book) -> Self {
-        Self {
-            visible: b.page_target(b.rank(b.visible_page())),
-            page: b.doc.pages[b.page].id.clone(),
-            story: b.doc.stories[b.active].id.clone(),
-            selecting: b.transform.enabled,
-            targets: b.selected_targets().clone(),
-        }
-    }
-    pub(super) fn check(&self, b: &Book) -> R<()> {
-        if b.doc.pages.get(b.page).is_some_and(|p| p.id == self.page)
-            && self
-                .visible
-                .as_ref()
-                .is_some_and(|target| b.resolve_page(target).ok() == Some(b.visible_page()))
-            && b.doc
-                .stories
-                .get(b.active)
-                .is_some_and(|s| s.id == self.story)
-            && self.selecting == b.transform.enabled
-            && self.targets == *b.selected_targets()
-        {
-            Ok(())
-        } else {
-            Err(CHANGED.into())
-        }
-    }
-}
 
 pub(super) struct ResultRow {
     pub(super) entry: Entry,

@@ -1,7 +1,12 @@
-//! A linked story can add pages after a cover edit. The cover also holds
-//! the reading order, which an unrelated artwork Undo must leave intact.
-use super::*;
-use std::borrow::Cow;
+//! A linked story can add pages after a cover edit. An unrelated artwork
+//! Undo must preserve that reading order. `History::check` simulates both
+//! stacks on cloned pages when opening a publication. Before removing
+//! continuations, `check_art_order` runs it against the present order and
+//! the proposed shorter one. The original steps stay on their stacks.
+use super::{History, Step, check_peers};
+use crate::book::{Book, Issue, Page, R, fields, native, page_order, transform};
+use crate::editor::Editor;
+use std::{borrow::Cow, collections::BTreeMap};
 
 pub(super) struct Insertions(BTreeMap<usize, usize>);
 
@@ -42,7 +47,7 @@ fn project_orders(
     pair: (&Page, &Page),
     cover: &Page,
     redo: bool,
-) -> Option<(pages::Sequence, pages::Sequence)> {
+) -> Option<(page_order::Sequence, page_order::Sequence)> {
     let (a, b) = pair;
     let mut before = a.sequence.clone().unwrap_or_default();
     let mut after = b.sequence.clone().unwrap_or_default();
@@ -130,6 +135,74 @@ impl History {
         }
         Ok(())
     }
+}
+
+fn validate_stack(
+    doc: &Issue,
+    list: &[Step],
+    redo: bool,
+    (slots, added, order): (&[verity_document::Identity], &Insertions, Option<&[usize]>),
+) -> R<()> {
+    if list.is_empty() {
+        return Ok(());
+    }
+    let mut pages = doc.pages.clone();
+    if let Some(order) = order {
+        pages[0].sequence.get_or_insert_default().pages = order.to_vec();
+    }
+    for saved in list.iter().rev() {
+        let projected = added.project(saved, &pages[0], redo);
+        let step = projected.as_ref();
+        let (from, to) = step.transition(redo);
+        if let Some(insert) = &step.insert {
+            insert.check(step, slots)?;
+        }
+        if let Some(growth) = &step.growth {
+            step.check_growth(growth)?;
+        }
+        // Validate the recorded move as written. A later insertion can
+        // block replay until its own Undo, without invalidating the file.
+        if let Some(movement) = &saved.movement {
+            movement.check(saved, slots)?;
+        }
+        for (slot, target) in check_peers(&pages, step, redo)? {
+            validate_target(doc, step, target)?;
+            pages[slot].clone_from(target);
+        }
+        let p = pages
+            .iter_mut()
+            .find(|p| p.id == from.id)
+            .ok_or("Missing artwork page")?;
+        if p != from || to.id != from.id || to.name != from.name || to.paper > 0xffffff {
+            return Err("Broken artwork history".into());
+        }
+        page_order::validate(doc, to)?;
+        fields::validate(doc, to)?;
+        transform::check_angles(to)?;
+        validate_target(doc, step, to)?;
+        p.clone_from(to);
+    }
+    Ok(())
+}
+fn validate_target(doc: &Issue, step: &Step, to: &Page) -> R<()> {
+    for o in &to.objects {
+        transform::valid_item(o.rect, false, transform::angle(to, &o.id, false))?;
+        transform::docket::validate(o, transform::angle(to, &o.id, false))?;
+        if o.asset
+            .as_ref()
+            .is_some_and(|id| !doc.assets.contains_key(id))
+        {
+            return Err("Invalid saved artwork".into());
+        }
+    }
+    for (_, id) in &step.detached {
+        if !step.before.objects.iter().any(|o| o.id == *id)
+            || step.after.objects.iter().any(|o| o.id == *id)
+        {
+            return Err("Invalid artwork anchor".into());
+        }
+    }
+    Ok(())
 }
 
 impl Book<'_> {

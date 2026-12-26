@@ -60,6 +60,7 @@ impl<'b, 'a> Combined<'b, 'a> {
         (before, owner): (&'b Document, Identity),
         group: Option<(RemovalGroup, &'b [Fragment])>,
     ) -> R<Self> {
+        book.guard_publication()?;
         let (hosts, measured) = match group {
             Some((plan, fragments)) => (plan.hosts, Some(fragments)),
             None => (Vec::new(), None),

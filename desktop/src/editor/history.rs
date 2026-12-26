@@ -50,6 +50,8 @@ impl Editor<'_> {
         self.redo.clear();
     }
     pub fn history(&mut self, redo: bool) -> Result<(), String> {
+        self.guard_sync()?;
+        self.guard_cancel()?;
         self.flow = None;
         let (from, to) = if redo {
             (&mut self.redo, &mut self.undo)
@@ -88,6 +90,17 @@ impl<'doc> Editor<'doc> {
     pub(crate) fn reserve_fragments(&mut self, floor: u64) {
         self.story.reserve_fragments(floor)
     }
+    // Compare the actual branches, including the prefix already projected at Save.
+    pub(crate) fn entire_history(
+        &self,
+        template: &crate::book::Text,
+    ) -> Result<[Vec<Saved>; 2], String> {
+        Ok([
+            export_history(self, template, false, 0)?,
+            export_history(self, template, true, 0)?,
+        ])
+    }
+
     pub(crate) fn export_steps(
         &self,
         template: &crate::book::Text,

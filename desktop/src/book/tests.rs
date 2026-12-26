@@ -1,5 +1,17 @@
 //! Magazine rendering, continuity and round trip checks.
 use super::*;
+mod cl14;
+
+// Older regression fixtures use None for Tideline. Production has no optional-path loader.
+impl<'a> Book<'a> {
+    pub(super) fn load(cap: &'a Capture, file: Option<PathBuf>) -> R<(Self, Editor<'a>)> {
+        match file {
+            Some(path) => Self::open_file(cap, path),
+            None => Self::tideline(cap),
+        }
+    }
+}
+
 #[test]
 fn legacy_paper_preserves_raw_counts_on_reopen_and_at_the_page_edge() -> R<()> {
     let cap = capture()?;
@@ -127,6 +139,7 @@ fn measured_type() -> R<()> {
     b.write(&e, &temp)?;
     let (mut other, ed) = Book::load(&cap, Some(temp.clone()))?;
     assert_eq!(b.serialize(&e)?, other.serialize(&ed)?);
+    drop((b, other));
     ok(fs::remove_file(temp))?;
     Ok(())
 }

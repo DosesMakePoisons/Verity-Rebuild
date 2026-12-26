@@ -159,3 +159,43 @@ impl<'a> Session<'a> {
         Ok(())
     }
 }
+
+/// One provisional step's discarded Redo branch, tied to the resulting revision.
+/// Used by: the Door while a desktop editor is awaiting publication.
+pub struct Pending<'a> {
+    installed: Arc<()>,
+    future: Vec<Draft<'a>>,
+}
+
+impl<'a> Session<'a> {
+    /// Keep Redo available for withdrawal until the caller drops the receipt.
+    /// # Errors
+    /// Refuses stale reviews without touching either history branch.
+    pub fn accept_pending(&mut self, review: Review<'a>) -> Result<Option<Pending<'a>>, Error> {
+        let future = std::mem::take(&mut self.future);
+        match self.accept(review) {
+            Ok(true) => Ok(Some(Pending {
+                installed: self.revision.clone(),
+                future,
+            })),
+            answer => {
+                self.future = future;
+                answer.map(|_| None)
+            }
+        }
+    }
+    /// Withdraw only the exact pending group. Never revive a previous review.
+    /// Provisional fragments were never published. Restore the original allocation
+    /// floor with the draft, including the floor required by the saved Redo branch.
+    /// # Errors
+    /// Refuses a different session or any intervening history operation.
+    pub fn withdraw_pending(&mut self, prior: &mut Pending<'a>) -> Result<(), Error> {
+        if !Arc::ptr_eq(&self.revision, &prior.installed) {
+            return Err(Error::Stale);
+        }
+        self.current = self.past.pop().ok_or(Error::Stale)?;
+        self.future = std::mem::take(&mut prior.future);
+        self.revision = Arc::new(());
+        Ok(())
+    }
+}

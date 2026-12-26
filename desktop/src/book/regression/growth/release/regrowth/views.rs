@@ -248,7 +248,7 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
     let path = transform_dir()?.join("table-branch.v11");
     start(&cap, &path)?;
     let mut view = open(&cap, &path, true)?;
-    let group = grow_again(&cap, &path, Addition::Table)?;
+    let group = grow_with_control(&cap, &path, Addition::Table, "initial.v11")?;
     check(&mut view, &path, (8, 8))?;
     let (table, _) = view.current();
     let slots = table.live.slots.clone();

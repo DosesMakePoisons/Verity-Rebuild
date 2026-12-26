@@ -48,6 +48,7 @@ fn durable_echo_and_history() -> R<()> {
     assert_eq!(snap(&ed)?.paragraphs[0].text, "alpha echo echo");
     ed.history(true)?;
     assert_eq!(snap(&ed)?.paragraphs[1].origins[0].offset, 11);
+    drop((opened, a));
     ok(fs::remove_file(file))
 }
 #[test]

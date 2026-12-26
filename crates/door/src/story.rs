@@ -3,6 +3,8 @@
 
 mod measurement;
 pub use measurement::{Measurement, Reflow};
+mod host_trial;
+pub use host_trial::HostTrial;
 mod linked;
 pub use linked::Hosts;
 mod selection;
@@ -191,7 +193,7 @@ impl<'a> View<'a> {
     }
 }
 mod editing;
-pub use editing::Plan;
+pub use editing::{Pending, Plan};
 mod observed;
 pub use observed::{Dependency, Observation};
 

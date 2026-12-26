@@ -357,3 +357,32 @@ mod placement;
 
 #[path = "story/hosts.rs"]
 mod hosts;
+
+#[test]
+fn pending_story_restores_earlier_redo_but_rejects_a_foreign_or_expired_step() -> Check {
+    let (capture, base) = open(&fixture("shared"))?;
+    let mut s = ok(capture.story(base, id(1)?, "abc"))?;
+    let mut other = ok(capture.story(base, id(1)?, "abc"))?;
+    let change = |text| A::Replace(Pos(0, 0), Pos(0, 1), text);
+    for text in ["x", "y"] {
+        let plan = ok(s.preview(&s.stamp(), [change(text)]))?;
+        assert!(ok(s.accept(plan))?);
+    }
+    assert!(ok(s.undo(&s.stamp()))?);
+    let original = s.stamp();
+    let stale = ok(s.preview(&original, [change("w")]))?;
+    let edit = ok(s.preview(&original, [change("z")]))?;
+    let mut prior = ok(s.accept_pending(edit))?.ok_or("Missing step")?;
+    assert_eq!(other.withdraw_pending(&mut prior), Err(Error::Stale));
+    ok(s.withdraw_pending(&mut prior))?;
+    assert_eq!(s.withdraw_pending(&mut prior), Err(Error::Stale));
+    assert_eq!(ok(ok(s.read(&original))?.paragraph(0))?.text(), "xbc");
+    assert!(s.accept(stale).is_err());
+    assert!(ok(s.redo(&original))?);
+    assert_eq!(ok(ok(s.read(&s.stamp()))?.paragraph(0))?.text(), "ybc");
+    let edit = ok(s.preview(&s.stamp(), [change("q")]))?;
+    let mut prior = ok(s.accept_pending(edit))?.ok_or("Missing second step")?;
+    assert!(ok(s.undo(&s.stamp()))?);
+    assert_eq!(s.withdraw_pending(&mut prior), Err(Error::Stale));
+    Ok(())
+}

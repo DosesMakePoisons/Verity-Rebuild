@@ -108,6 +108,7 @@ fn abandoned_split_identity_is_not_reissued_after_reopen() -> R<()> {
     e.edit(Command::Break)?;
     loaded.publish(&e)?;
     assert!(loaded.doc.stories[b.active].paragraphs[1].serial > spent);
+    drop((app, loaded));
     ok(fs::remove_file(path))
 }
 #[test]
@@ -167,7 +168,7 @@ fn failed_backup_leaves_live_frame_retryable() -> R<()> {
     e.history(true)?;
     reloaded.publish(&e)?;
     assert_eq!(reloaded.live.document, b.live.document);
-    drop(app);
+    drop((app, reloaded));
     ok(fs::remove_file(file))?;
     ok(fs::remove_file(backup))?;
     ok(fs::remove_dir(dir))
@@ -257,3 +258,5 @@ fn durable_artwork_and_complete_reads() -> R<()> {
     ok(fs::remove_file(backup))?;
     ok(fs::remove_dir(folder))
 }
+
+mod cl22;

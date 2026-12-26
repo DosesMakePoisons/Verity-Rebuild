@@ -1,40 +1,20 @@
-//! Navigate linked stories, select artwork and move anchored frames.
+//! Go to a numbered page, add a text frame, select artwork and move anchored
+//! frames. `destination` plans and shows the page an editor lands on. The
+//! direct routes here (`go`, `add_text` and the frame hit tests) call its `focus`.
 use super::*;
 
-impl<'a> Book<'a> {
-    pub(super) fn focus(&mut self, e: &mut Editor<'a>, page: usize, i: usize) -> R<()> {
-        let mode = e.tools.mode;
-        let disabled = e.tools.disabled;
-        if i != self.active {
-            let other = self.editors[i].take().ok_or("Story not available")?;
-            self.editors[self.active] = Some(std::mem::replace(e, other));
-            self.active = i;
-        }
-        e.mode(mode);
-        e.tools.disabled = disabled;
-        self.show_page(e, page, false)
-    }
+pub(super) struct ArtworkDrag {
+    start: (i64, i64),
+    pub(super) original: [i64; 4],
+    resize: bool,
+    pub(super) page: String,
+    pub(super) object: String,
+}
 
-    fn show_page(&mut self, e: &mut Editor, page: usize, keep_caret: bool) -> R<()> {
-        self.transform = Default::default();
-        self.browse = None;
-        self.page = page;
-        e.tools.edge = None;
-        for (j, slot) in self.doc.stories.iter().enumerate().filter_map(|(j, t)| {
-            t.frames
-                .iter()
-                .position(|r| r.page == page)
-                .map(|slot| (j, slot))
-        }) {
-            match self.editors[j].as_mut() {
-                Some(other) => other.show_slot(slot)?,
-                None if keep_caret => e.view_slot(slot)?,
-                None => e.show_slot(slot)?,
-            }
-        }
-        Ok(())
-    }
+impl<'a> Book<'a> {
     pub(super) fn go(&mut self, e: &mut Editor<'a>, page: usize) -> R<()> {
+        e.guard_cancel()?;
+        self.guard_publication()?;
         let i = self
             .doc
             .stories
@@ -50,6 +30,7 @@ impl<'a> Book<'a> {
         Ok(())
     }
     pub(super) fn add_text(&mut self, e: &mut Editor<'a>) -> R<()> {
+        self.settle_before_change(e)?;
         let t = Text {
             id: uid(),
             frames: vec![Room {
@@ -83,6 +64,7 @@ impl<'a> Book<'a> {
         v: View,
         (pos, p): ((i64, i64), (u32, u32)),
     ) -> R<bool> {
+        self.settle_before_change(e)?;
         let point = (i64::from(p.0), i64::from(p.1));
         let flat = self.doc.pages[self.page].angles.is_empty();
         if flat && self.flat_hit(e, v, pos)? {
@@ -111,7 +93,13 @@ impl<'a> Book<'a> {
             self.begin_bound_drag(i, pos, resize);
             return Ok(true);
         }
-        self.gesture = Some((pos, rect, resize));
+        self.gesture = Some(ArtworkDrag {
+            start: pos,
+            original: rect,
+            resize,
+            page: page.id.clone(),
+            object: objects[i].id.clone(),
+        });
         self.select_art(picked);
         Ok(true)
     }
@@ -140,10 +128,15 @@ impl<'a> Book<'a> {
         Ok(false)
     }
     pub fn object_input(&mut self, e: &mut Editor, v: View, event: &Event) -> R<bool> {
-        let (Some(i), Some((start, orig, resize))) = (self.selected(), self.gesture) else {
+        let (Some(i), Some(drag)) = (self.selected(), &self.gesture) else {
             return Ok(false);
         };
         let page = &self.doc.pages[self.page];
+        if drag.page != page.id || drag.object != page.objects[i].id {
+            self.finish_art_drag(e, false)?;
+            return Err("Artwork selection changed".into());
+        }
+        let (start, orig, resize) = (drag.start, drag.original, drag.resize);
         let angle = transform::angle(page, &page.objects[i].id, false);
         let object = &mut self.doc.pages[self.page].objects[i];
         match event {
@@ -158,13 +151,7 @@ impl<'a> Book<'a> {
                 state,
                 ..
             } if !state.is_pressed() => {
-                self.gesture = None;
-                let (dx, dy, id) = (
-                    object.rect[0] - orig[0],
-                    object.rect[1] - orig[1],
-                    object.id.clone(),
-                );
-                self.anchor(e, &id, (dx, dy))?;
+                self.finish_art_drag(e, true)?;
             }
             Event::Focused(false) | Event::CursorLeft { .. } | Event::Resized(_) => {
                 object.rect = orig;
@@ -184,48 +171,6 @@ impl<'a> Book<'a> {
         self.browse.is_none()
             && self.doc.stories[self.active].frames.len() > 1
             && self.has_inline(self.active)
-    }
-
-    // Use the same projection as live painting. An unrenderable reference
-    // still leaves its editable source available for repair.
-    pub fn follow(&mut self, e: &mut Editor<'a>) -> R<()> {
-        let mut slot = e.slot_index();
-        if self.linked_inline()
-            && let Ok(Some(display)) = self.live_inline(self.active, e)
-        {
-            slot = display.slot_index();
-        }
-        let target = self.doc.stories[self.active].frames[slot].page;
-        if !self.order.contains(&target) {
-            let t = &self.doc.stories[self.active];
-            let slot = t
-                .frames
-                .iter()
-                .position(|f| f.page == self.page)
-                .ok_or("Missing visible frame")?;
-            e.clamp_slot(slot)?;
-            return Err(
-                "This thread reaches a removed page. Undo page deletion to restore that frame."
-                    .into(),
-            );
-        }
-        if target != self.page {
-            self.show_page(e, target, slot != e.slot_index())?
-        }
-        Ok(())
-    }
-}
-impl<'a> App<'a> {
-    pub fn history(&mut self, redo: bool) -> R<()> {
-        if let Some(b) = &mut self.book
-            && (b.transform.enabled || b.single_art().is_some())
-        {
-            b.object_history(&mut self.editor, redo)
-        } else if let Some(b) = &mut self.book {
-            b.story_history(&mut self.editor, redo)
-        } else {
-            self.editor.history(redo)
-        }
     }
 }
 impl Book<'_> {

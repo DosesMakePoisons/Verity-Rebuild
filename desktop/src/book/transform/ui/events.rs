@@ -38,7 +38,7 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if matches!(event, Event::Focused(false)) {
+        if matches!(event, Event::Focused(false)) && !b.preview_held() {
             b.transform.field = None;
         }
         if b.transform.marquee.is_some() {
@@ -62,8 +62,7 @@ impl App<'_> {
                 button: MouseButton::Left,
                 ..
             } if state.is_pressed() == d.modal => {
-                let d = b.transform.drag.take().unwrap();
-                b.commit_transform(&mut self.editor, d.trial)?;
+                b.confirm_drag(&mut self.editor)?;
             }
             Event::Focused(false) | Event::Resized(_) | Event::CursorLeft { .. } => {
                 b.transform.drag = None;
@@ -84,18 +83,33 @@ impl App<'_> {
         let items = b.picked();
         if !items.is_empty() {
             b.transform.field = Some((i, field_value(&items, i), true));
+            b.transform.field_origin = Some((b.doc.pages[b.page].id.clone(), items));
         }
     }
     pub(crate) fn finish_transform_field(&mut self) -> R<()> {
         let Some(b) = &mut self.book else {
             return Ok(());
         };
-        let Some((i, s, untouched)) = b.transform.field.take() else {
+        let Some((i, s, untouched)) = b.transform.field.clone() else {
             return Ok(());
         };
         if untouched {
+            b.transform.field = None;
             return Ok(());
         }
+        let result = self.apply_number(i, &s);
+        // Ordinary invalid input returns control to the selection and Undo.
+        // A refused sync instead keeps ownership of the number.
+        if result.is_err()
+            && let Some(b) = &mut self.book
+            && !b.preview_held()
+            && !b.recovery_active()
+        {
+            b.transform.field = None;
+        }
+        result
+    }
+    fn apply_number(&mut self, i: usize, s: &str) -> R<()> {
         let mut n = s.parse::<f64>().map_err(|_| "Enter a number")?;
         if !n.is_finite() || n.abs() > 3600. {
             return Err("Value outside transform range".into());
@@ -108,7 +122,7 @@ impl App<'_> {
     pub(in crate::book::transform) fn apply_transform(&mut self, op: Edit) -> R<()> {
         let b = self.book.as_mut().unwrap();
         let items = candidate(&b.picked(), op)?;
-        b.commit_transform(&mut self.editor, items)
+        b.commit_transform(&mut self.editor, items, matches!(op, Edit::Field(..)))
     }
     pub(in crate::book) fn transform_click(&mut self, (x, y): Pt) -> R<()> {
         match y {
@@ -199,7 +213,7 @@ impl App<'_> {
         d.axis = axis;
         Ok(())
     }
-    fn drag_key(&mut self, k: &K) -> R<()> {
+    pub(in crate::book) fn drag_key(&mut self, k: &K) -> R<()> {
         let b = self.book.as_mut().unwrap();
         let d = b.transform.drag.as_mut().unwrap();
         let axis = match k.as_ref() {
@@ -208,8 +222,7 @@ impl App<'_> {
                 return Ok(());
             }
             K::Named(N::Enter) => {
-                let d = b.transform.drag.take().unwrap();
-                return b.commit_transform(&mut self.editor, d.trial);
+                return b.confirm_drag(&mut self.editor);
             }
             K::Character("x" | "X") => 1,
             K::Character("y" | "Y") => 2,

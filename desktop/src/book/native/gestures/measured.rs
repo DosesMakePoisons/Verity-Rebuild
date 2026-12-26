@@ -8,10 +8,17 @@ use verity_studio::pagination::{
     measured_fragments,
 };
 
-pub(super) struct Staged {
+pub(crate) struct Staged {
     pub(super) doc: Document,
     pub(super) slots: Vec<Identity>,
+    pub(super) additions: std::cell::OnceCell<Vec<Page>>,
     pub(super) growth: Vec<(usize, usize)>,
+    pub(super) committed: Option<(verity_door::story::Stamp, u64)>,
+    pub(super) identity: Arc<()>,
+    pub(super) completed: std::cell::OnceCell<Vec<String>>,
+    pub(super) installed: std::cell::Cell<bool>,
+    pub(super) reserved: bool,
+    pub(super) resize: Option<usize>,
     release: Option<Allocation>,
 }
 
@@ -48,6 +55,13 @@ impl FlowHost<'_> {
         };
         let growth = growth_slots(&doc, &slots, self.slots.len())?;
         Ok(Staged {
+            committed: None,
+            additions: Default::default(),
+            identity: Arc::new(()),
+            completed: std::cell::OnceCell::new(),
+            installed: std::cell::Cell::new(false),
+            reserved: false,
+            resize: None,
             doc,
             slots,
             growth,
@@ -115,7 +129,18 @@ impl FlowHost<'_> {
         {
             return Err("The story or its pages changed during layout".into());
         }
-        if text.frames.len() < book.protected_frames(current) {
+        let protected = book.protected_frames(current);
+        // Sustain a late use at the release check without changing the book.
+        #[cfg(test)]
+        let protected =
+            if crate::editing::interruption::at(crate::editing::interruption::Point::Release)
+                .is_err()
+            {
+                current.frames.len()
+            } else {
+                protected
+            };
+        if text.frames.len() < protected {
             return Err("This frame is still in use".into());
         }
         Ok(())
@@ -137,6 +162,7 @@ impl<'b> RemovalPlan<'b, '_> {
     where
         'b: 's,
     {
+        book.guard_publication()?;
         if self.group.is_none() {
             return Err("No complete page removal plan".into());
         }

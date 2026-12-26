@@ -1,12 +1,20 @@
 //! Editable, publication-local technical blocks with retained print previews.
 use super::*;
 mod commands;
+mod continuity;
+mod runs;
+use continuity::Placement;
+#[cfg(test)]
+pub(super) mod controls;
 mod dialog;
 mod formula;
 mod grid;
 pub(super) use grid::Grid;
 mod series;
 pub(super) use series::DataProof;
+mod session;
+mod submission;
+mod target;
 mod trial;
 mod typeset;
 const MIN_WIDTH: u32 = 20;
@@ -22,6 +30,8 @@ pub(super) struct Part {
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub(super) struct Model {
     kind: String,
+    #[serde(default, skip_serializing_if = "Placement::legacy")]
+    placement: Placement,
     pub(super) rows: Vec<Vec<String>>,
     widths: Vec<u32>,
     header: bool,
@@ -69,6 +79,11 @@ impl Model {
         let widths = vec![140; data[0].len()];
         Self {
             kind: kind.into(),
+            placement: if kind == "Table" {
+                Placement::Together
+            } else {
+                Placement::Legacy
+            },
             rows: data
                 .into_iter()
                 .map(|row| row.into_iter().map(String::from).collect())
@@ -196,59 +211,10 @@ impl<'a> Book<'a> {
         parts.sort_unstable();
         parts
     }
-    pub(super) fn install(&mut self, e: &Editor<'a>, model: Model, group: String) -> R<()> {
-        // Apply on an existing group is an edit, not an implicit reflow.
-        let mut members = self
-            .order
-            .iter()
-            .flat_map(|&n| &self.doc.pages[n].objects)
-            .filter_map(|o| o.insert.as_deref())
-            .filter(|part| part.group == group)
-            .peekable();
-        if members.peek().is_some() && members.all(|part| part.model == model) {
-            return Ok(());
-        }
-        let prints = typeset::compose(&model)?;
-        let pictures = prints
-            .into_iter()
-            .map(|p| Ok((decode(&p.png)?, p)))
-            .collect::<R<Vec<_>>>()?;
-        self.publish(e)?;
-        self.install_trial(e, (model, group), pictures)
-    }
     pub(super) fn insert_selected(&self) -> bool {
         self.object_target(ObjectAction::EditInsert).is_ok()
     }
 }
-fn upsert(page: &mut Page, part: Part, key: String, h: i64) -> usize {
-    let objects = &mut page.objects;
-    let i = objects
-        .iter()
-        .position(|o| o.insert.as_ref().is_some_and(|p| p.group == part.group))
-        .unwrap_or(objects.len());
-    if i == objects.len() {
-        objects.push(Object {
-            extensions: BTreeMap::new(),
-            insert: None,
-            photo: Default::default(),
-            id: uid(),
-            kind: part.model.kind.clone(),
-            asset: None,
-            color: 0,
-            fit: true,
-            rect: [44, 64, 552, h.max(8)],
-        });
-    }
-    let o = &mut objects[i];
-    o.asset = Some(key);
-    o.kind.clone_from(&part.model.kind);
-    if !page.angles.contains_key(&transform::key(&o.id, false)) {
-        o.rect[3] = ((h * o.rect[2] + 551) / 552).clamp(1, (840 - o.rect[1]).max(1))
-    }
-    o.insert = Some(Box::new(part));
-    i
-}
-
 // A short per-book cache keeps zoomed tables legible without resampling on every caret blink.
 type Raster = BTreeMap<String, image::RgbaImage>;
 #[derive(Default)]
@@ -319,40 +285,6 @@ pub(super) fn foreground(
     }
     Ok(())
 }
-impl App<'_> {
-    pub(super) fn technical(&mut self, kind: Option<Kind>) -> R<()> {
-        if kind.is_some() {
-            self.activate_center()?;
-        }
-        let b = self.book.as_mut().unwrap();
-        let (mut model, group) = if let Some(kind) = kind {
-            (Model::new(kind.name()), uid())
-        } else {
-            let i = b.single_art().ok_or("Select a table or technical insert")?;
-            let p = b.doc.pages[b.page].objects[i]
-                .insert
-                .as_ref()
-                .ok_or("Select a technical insert")?;
-            (p.model.clone(), p.group.clone())
-        };
-        let mut reason = String::new();
-        loop {
-            model = match dialog::dialog(&model, &reason)? {
-                Some(m) if kind.is_none() && reason.is_empty() && m == model => return Ok(()),
-                Some(m) => m,
-                None => return Ok(()),
-            };
-            reason = match b.install(&self.editor, model.clone(), group.clone()) {
-                Ok(()) => break,
-                Err(msg) => msg,
-            };
-        }
-        self.enter_select();
-        self.bar.report = "Select and press F2 to edit".into();
-        self.redraw();
-        Ok(())
-    }
-}
 fn validate_merges(m: &Model, h: usize, w: usize) -> R<()> {
     let mut seen = std::collections::BTreeSet::new();
     for &[r, c, y, x] in &m.merges {
@@ -370,12 +302,13 @@ fn validate_merges(m: &Model, h: usize, w: usize) -> R<()> {
     }
     Ok(())
 }
-fn remove_part(p: &mut Page, group: &str) {
-    p.objects
-        .retain(|o| o.insert.as_ref().is_none_or(|v| v.group != group));
-    p.angles.retain(|k, _| {
-        !k.starts_with("a/") || p.objects.iter().any(|o| transform::key(&o.id, false) == *k)
-    });
-}
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+pub(super) fn proof(m: &Model) -> R<Vec<(Vec<u8>, i64)>> {
+    Ok(typeset::compose(m)?
+        .into_iter()
+        .map(|p| (p.png, p.h))
+        .collect())
+}

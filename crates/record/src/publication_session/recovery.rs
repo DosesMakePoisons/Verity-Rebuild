@@ -14,7 +14,13 @@ pub fn resume_backup(path: &Path, expected: [u8; 32]) -> io::Result<()> {
     super::links::single(&session.file, path)?;
     let mut name = path.as_os_str().to_owned();
     name.push(".bak");
-    seed_backup(Path::new(&name), &session.state.pending, Seed::Resume)?;
+    let mut attempt = super::Attempt::new(session.state.verified.length, expected);
+    seed_backup(
+        Path::new(&name),
+        &session.state.pending,
+        Seed::Resume,
+        (&mut attempt, &mut |_, _| Ok(())),
+    )?;
     Ok(())
 }
 

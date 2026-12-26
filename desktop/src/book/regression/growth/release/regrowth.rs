@@ -39,6 +39,11 @@ pub(super) fn table<'a>(b: &mut Book<'a>, e: &Editor<'a>, group: &str) -> R<()> 
 }
 
 pub(super) fn grow_again(cap: &Capture, path: &Path, edit: Addition) -> R<String> {
+    grow_with_control(cap, path, edit, "control.v11")
+}
+
+// Multiple branches in one trial must keep separate ordinary copies.
+fn grow_with_control(cap: &Capture, path: &Path, edit: Addition, control: &str) -> R<String> {
     let group = uid();
     let prior = ok(fs::read(path))?;
     let (mut b, mut e) = reopen(cap, path)?;
@@ -70,7 +75,7 @@ pub(super) fn grow_again(cap: &Capture, path: &Path, edit: Addition) -> R<String
     assert!(!b.order.contains(&9));
     let (doc, parts) = b.next_trial(&e, &prior)?;
     append(path, &prior, &doc, parts)?;
-    b.write(&e, &path.with_extension("control.v11"))?;
+    b.write(&e, &path.with_extension(control))?;
     Ok(group)
 }
 
@@ -210,7 +215,7 @@ fn branch_after_growth_undo_keeps_spent_page_ids() -> R<()> {
     let cap = capture()?;
     let path = transform_dir()?.join("branch.v11");
     start(&cap, &path)?;
-    grow_again(&cap, &path, Addition::Story)?;
+    grow_with_control(&cap, &path, Addition::Story, "initial.v11")?;
     let slots = reopen(&cap, &path)?.0.live.slots;
     advance(&cap, &path, false)?;
     grow_again(&cap, &path, Addition::Story)?;
@@ -303,7 +308,7 @@ fn grouped_table_then_linked_growth_and_release_reopen_each_step() -> R<()> {
     let path = transform_dir()?.join("intervening.v11");
     start(&cap, &path)?;
     let mut panel = views::open(&cap, &path, true)?;
-    let group = grow_again(&cap, &path, Addition::Table)?;
+    let group = grow_with_control(&cap, &path, Addition::Table, "initial.v11")?;
     views::check(&mut panel, &path, (8, 8))?;
     let (b, _) = panel.current();
     let members = b.insert_parts(&group);

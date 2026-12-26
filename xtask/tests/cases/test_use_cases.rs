@@ -98,3 +98,36 @@ fn desktop_dependencies_are_scoped_to_the_native_host() {
     assert!(host.inherits_lints);
     assert!(parts::check(&host).is_empty());
 }
+
+// H14. The Windows host pins winapi-util for its file identity checks. No core part may use it.
+#[test]
+fn winapi_util_is_pinned_for_the_native_host_only() {
+    let text = include_str!("../../../desktop/Cargo.toml");
+    assert!(
+        text.lines()
+            .any(|line| line.trim() == "winapi-util = \"=0.1.11\"")
+    );
+    let host = read_manifest(text);
+    assert_eq!(host.name, "verity-c11");
+    assert!(host.uses.iter().any(|used| used == "winapi-util"));
+    let unruled = Violation::UnapprovedOutsideCode {
+        krate: "verity-c11".to_owned(),
+        uses: "winapi-util".to_owned(),
+    };
+    assert!(!parts::check(&host).contains(&unruled));
+    for (name, dependency) in [
+        ("verity-record", "winapi-util"),
+        ("verity-door", "winapi-util"),
+        ("verity-c11", "winapi"),
+    ] {
+        let dependencies = format!("{dependency} = \"=0.1.11\"\n");
+        let want = vec![Violation::UnapprovedOutsideCode {
+            krate: name.to_owned(),
+            uses: dependency.to_owned(),
+        }];
+        assert_eq!(
+            parts::check(&read_manifest(&manifest(name, &dependencies, ""))),
+            want
+        );
+    }
+}

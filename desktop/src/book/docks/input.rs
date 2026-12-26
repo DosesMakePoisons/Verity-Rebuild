@@ -99,12 +99,14 @@ impl App<'_> {
     }
     pub(in crate::book) fn jump_slot(&mut self, i: usize) -> R<()> {
         let b = self.book.as_mut().unwrap();
-        let page = b.doc.stories[b.active]
+        let frame = b.doc.stories[b.active]
             .frames
             .get(i)
             .ok_or("Missing frame")?
-            .page;
-        if !b.order.contains(&page) {
+            .clone();
+        b.settle_before_change(&self.editor)?;
+        let page = frame.page;
+        if b.doc.stories[b.active].frames.get(i) != Some(&frame) || !b.order.contains(&page) {
             return Err("Page removed".into());
         }
         b.focus(&mut self.editor, page, b.active)?;

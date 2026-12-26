@@ -209,7 +209,7 @@ pub(crate) fn command() -> Option<R<()>> {
             .take(2049)
             .read_to_string(&mut dxf))?;
         let cap = capture()?;
-        let (mut book, editor) = Book::load(&cap, Some(file.into()))?;
+        let (mut book, editor) = Book::open_file(&cap, file.into())?;
         let idx = n
             .to_str()
             .and_then(|s| s.parse::<usize>().ok())

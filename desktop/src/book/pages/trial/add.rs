@@ -1,0 +1,126 @@
+//! Prove the complete Add against the settled edit and the prepared blank.
+//! The native predecessor and the next displayed manual page can differ.
+use super::Checkpoint;
+use crate::book::fields::Role;
+use crate::book::{Book, Page, R, Text, native};
+use verity_document::{Identity, PageRole};
+
+const INVALID: &str = "Could not verify the added page";
+
+pub(super) struct Blank {
+    pub(super) growth: native::Growth,
+    page: Page,
+    stories: [Text; 2],
+}
+
+impl Blank {
+    pub(super) fn prepared(b: &Book, prior: &Checkpoint, source: usize, slot: usize) -> R<Self> {
+        let Some([body, folio]) = b.doc.stories.get(prior.stories..) else {
+            return Err(INVALID.into());
+        };
+        let page = b.doc.pages.get(slot).ok_or(INVALID)?;
+        if slot != prior.art.observed.len()
+            || slot != prior.live.slots.len()
+            || prior.art.observed.iter().any(|p| p.id == page.id)
+            || !page.objects.is_empty()
+            || page.auto.is_some()
+            || !matches!(page.fields.get(&folio.id), Some(Role::Number(false)))
+        {
+            return Err(INVALID.into());
+        }
+        Ok(Self {
+            growth: b.live.growth(slot, source)?,
+            page: page.clone(),
+            stories: [body.clone(), folio.clone()],
+        })
+    }
+
+    pub(super) fn verify(&self, b: &Book, prior: &Checkpoint, source: usize) -> R<()> {
+        let slot = self.growth.slot;
+        let pages = &b.doc.pages;
+        let old = &prior.art.observed;
+        if pages.len() != slot + 1
+            || b.art.observed != *pages
+            || pages[1..slot] != old[1..]
+            || pages[slot] != self.page
+            || b.inline.len() != prior.links
+            || b.live.story_count() != prior.stories + 2
+            || b.editors.len() != prior.stories + 2
+            || b.doc.stories.get(prior.stories..) != Some(self.stories.as_slice())
+            || !b.dirty
+            || !b.history_dirty
+        {
+            return Err(INVALID.into());
+        }
+        check_order(b, prior, source, slot)?;
+        let (owner, id) = check_native(b, prior, source, &self.growth)?;
+        let mut pairs = self.stories.iter().zip(&b.editors[prior.stories..]);
+        if !pairs.all(|(story, editor)| {
+            matches!(story.frames.as_slice(), [room] if room.page == slot)
+                && editor
+                    .as_ref()
+                    .is_some_and(|e| e.binding() == (owner, vec![id]))
+        }) {
+            return Err(INVALID.into());
+        }
+        Ok(())
+    }
+}
+
+fn check_order(b: &Book, prior: &Checkpoint, source: usize, slot: usize) -> R<()> {
+    let mut sheet = prior.art.observed[0].clone();
+    let seq = sheet.sequence.get_or_insert_default();
+    let rank = prior
+        .order
+        .iter()
+        .position(|&n| n == source)
+        .ok_or(INVALID)?;
+    let at = prior.order[..=rank]
+        .iter()
+        .filter(|n| seq.pages.contains(n))
+        .count();
+    // Insert before the next manual page, leaving automatic siblings together.
+    let mut display = prior.order.clone();
+    let cut = match seq.pages.get(at) {
+        Some(next) => display.iter().position(|n| n == next).ok_or(INVALID)?,
+        None => display.len(),
+    };
+    display.insert(cut, slot);
+    seq.pages.insert(at, slot);
+    if sheet != b.doc.pages[0] || display != b.order {
+        return Err(INVALID.into());
+    }
+    Ok(())
+}
+
+pub(super) fn check_native(
+    b: &Book,
+    prior: &Checkpoint,
+    source: usize,
+    growth: &native::Growth,
+) -> R<(Identity, Identity)> {
+    let old = &prior.live;
+    let live = &b.live;
+    let (&id, prefix) = live.slots.split_last().ok_or(INVALID)?;
+    let after = *old.slots.get(source).ok_or(INVALID)?;
+    let from = old.document.page_place(after).map_err(|e| e.sentence())?;
+    let to = live.document.page_place(id).map_err(|e| e.sentence())?;
+    let facts = old.document.page_facts(after).map_err(|e| e.sentence())?;
+    let added = live.document.page_facts(id).map_err(|e| e.sentence())?;
+    let mut expected = old.document.pages().collect::<Vec<_>>();
+    let at = expected.iter().position(|&n| n == after).ok_or(INVALID)?;
+    expected.insert(at + 1, id);
+    if prefix != old.slots
+        || prefix.contains(&id)
+        || live.document.pages().ne(expected)
+        || from.docket != to.docket
+        || to.position != from.position + 1
+        || added.size != facts.size
+        || added.working != facts.working
+        || added.role != PageRole::Authored
+        || live.growth(growth.slot, source)? != *growth
+    {
+        return Err(INVALID.into());
+    }
+    Ok((from.docket, id))
+}

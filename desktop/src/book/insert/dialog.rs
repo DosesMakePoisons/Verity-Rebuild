@@ -1,6 +1,10 @@
 //! Windows dialog adapter for the editable insert model.
 use super::*;
 pub(super) fn dialog(m: &Model, message: &str) -> R<Option<Model>> {
+    #[cfg(test)]
+    if let Some(result) = super::controls::reply(m, message) {
+        return result;
+    }
     run_dialog(m, message, include_str!("editor.ps1"))
 }
 pub(super) fn run_dialog(m: &Model, message: &str, script: &str) -> R<Option<Model>> {

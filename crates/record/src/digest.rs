@@ -284,6 +284,7 @@ fn finish(mut state: [u32; 8], tail: &[u8], length: u64) -> Fingerprint {
 }
 
 /// Reuse compressed SHA-256 blocks for append-only magazine writes.
+#[derive(Clone)]
 pub(crate) struct Prefix {
     state: [u32; 8],
     tail: Vec<u8>,

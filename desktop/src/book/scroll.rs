@@ -1,5 +1,6 @@
 //! Canvas positions stay relative to the editing sheet. Browsing never moves a caret.
 use super::*;
+mod visit;
 use verity_studio::pages::commands::Step;
 type Pt = (i64, i64);
 const GAP: i64 = 36;
@@ -164,6 +165,7 @@ impl Book<'_> {
         (mut v, out): (View, &mut [u32]),
         i: usize,
     ) -> R<()> {
+        self.guard_publication()?;
         let row = self.row(i);
         v = self.proof_origin(v, i).0;
         self.paint_row(e, (v, out, row), None)
@@ -329,37 +331,6 @@ impl App<'_> {
             return Ok(());
         }
         self.visit(page)
-    }
-    pub(crate) fn visit(&mut self, page: usize) -> R<()> {
-        let b = self.book.as_mut().ok_or("Publication")?;
-        if !b.order.contains(&page) {
-            return Err("Contents has changed".into());
-        }
-        b.go(&mut self.editor, page)?;
-        b.center(&mut self.view);
-        b.reveal_thumbnail(self.view);
-        b.publish(&self.editor)?;
-        self.feedback.click = None;
-        self.drag = false;
-        self.refresh("Page Up / Down");
-        Ok(())
-    }
-    fn activate_number(&mut self, i: usize) -> R<()> {
-        let b = self.book.as_mut().unwrap();
-        if i == b.page {
-            b.browse = None;
-            return Ok(());
-        }
-        let v = b.shift(self.view, i);
-        let tool = b.transform.enabled.then_some(b.transform.tool);
-        b.go(&mut self.editor, i)?;
-        self.view = v;
-        self.feedback.click = None;
-        if let Some(t) = tool {
-            self.enter_select();
-            self.pick_tool(t);
-        }
-        Ok(())
     }
     pub(crate) fn reveal_editor(&mut self) {
         if let Some(b) = &mut self.book

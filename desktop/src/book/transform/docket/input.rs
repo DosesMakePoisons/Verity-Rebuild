@@ -176,7 +176,7 @@ impl App<'_> {
                 b.begin_entry((row + delta) % n, false)?;
             }
             K::Character("s" | "S" | "o" | "O") if self.mods.control_key() => {
-                b.finish_docket(&mut self.editor)?;
+                // Leave the draft with the Docket. The file command checks it.
                 return Ok(false);
             }
             K::Character("z" | "Z" | "y" | "Y") if self.mods.control_key() => {
@@ -219,11 +219,7 @@ impl App<'_> {
             let footer = inside
                 && *button == MouseButton::Left
                 && (i64::from(h) - 43..i64::from(h) - 16).contains(&y);
-            match (footer, x) {
-                (true, 14..164) => b.finish_docket(&mut self.editor)?,
-                (true, 177..330) => b.docket.edit = None,
-                _ => self.bar.message = "Apply or cancel the Docket entry first".into(),
-            }
+            self.docket_entry_click(footer, x)?;
             self.redraw();
             return Ok(true);
         }
@@ -231,6 +227,12 @@ impl App<'_> {
             return Ok(false);
         }
         if *button != MouseButton::Left {
+            return Ok(true);
+        }
+        // Inspection must not finish a private field or invoke another command.
+        if b.docket_access() == Access::InspectOnly {
+            self.inspect_docket(x, y)?;
+            self.redraw();
             return Ok(true);
         }
         let first = b.first(h, b.origin().map_or(0, |o| o.source().lines().count()));
@@ -242,6 +244,26 @@ impl App<'_> {
         self.docket_click(x, y, first)?;
         self.redraw();
         Ok(true)
+    }
+    fn inspect_docket(&mut self, x: i64, y: i64) -> R<()> {
+        let b = self.book.as_ref().ok_or("Open a publication")?;
+        if asset_arrow(x, y) && b.docket_access().can_browse(b.field_active()) {
+            return self.cycle_docket(x < 44);
+        }
+        Err(b.docket_refusal())
+    }
+    fn docket_entry_click(&mut self, footer: bool, x: i64) -> R<()> {
+        let b = self.book.as_mut().ok_or("Open a publication")?;
+        match (footer, x) {
+            (true, 177..330) => b.docket.edit = None,
+            (true, _) if b.docket_access() == Access::CancelOnly => return Err(b.docket_refusal()),
+            _ if b.docket_access() == Access::CancelOnly => {
+                self.bar.message = "Escape cancels the Docket entry only".into();
+            }
+            (true, 14..164) => b.finish_docket(&mut self.editor)?,
+            _ => self.bar.message = "Apply or cancel the Docket entry first".into(),
+        }
+        Ok(())
     }
     fn scroll_docket(&mut self, delta: MouseScrollDelta, inside: bool) -> R<bool> {
         let b = self.book.as_mut().ok_or("Open a publication")?;
@@ -275,7 +297,7 @@ impl App<'_> {
             (144..=213, 0..44) => return b.object_history(&mut self.editor, false),
             (214..=283, 0..44) => return b.object_history(&mut self.editor, true),
             (294.., 0..44) => return self.toggle_docket(),
-            (0..85, 47..81) => return self.cycle_docket(x < 44),
+            _ if asset_arrow(x, y) => return self.cycle_docket(x < 44),
             _ => (),
         }
         let Ok(old) = b.origin() else { return Ok(()) };
@@ -318,6 +340,10 @@ impl App<'_> {
         }
         Ok(())
     }
+}
+
+fn asset_arrow(x: i64, y: i64) -> bool {
+    matches!((x, y), (0..85, 47..81))
 }
 
 impl Book<'_> {

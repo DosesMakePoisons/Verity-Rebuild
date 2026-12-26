@@ -21,7 +21,7 @@ fn insert_table_pages_and_history() -> R<()> {
     b.write(&a.editor, &path)?;
     let assets = b.doc.assets.len();
     let start = std::time::Instant::now();
-    b.install(&a.editor, m.clone(), id.clone())?;
+    b.edit_group(&a.editor, m.clone(), id.clone())?;
     println!(
         "unchanged apply {:?}, added assets {}",
         start.elapsed(),
@@ -33,7 +33,7 @@ fn insert_table_pages_and_history() -> R<()> {
     a.capture_screen(&dir.join("table.png"), a.view)?;
     let b = a.book.as_mut().unwrap();
     m.rows[1][2] = "231".into();
-    b.install(&a.editor, m, id.clone())?;
+    b.edit_group(&a.editor, m, id.clone())?;
     let updated = b.doc.pages[n].clone();
     assert!(updated != old);
     b.write(&a.editor, &path)?;
@@ -103,7 +103,7 @@ fn insert_shortcuts_and_print() -> R<()> {
     let after = asset_render(b, &a.editor)?;
     assert!(before != after);
     m.rows[1][0] = "=A2".into();
-    assert!(b.install(&a.editor, m, id).is_err());
+    assert!(b.edit_group(&a.editor, m, id).is_err());
     assert!(after == asset_render(b, &a.editor)?);
     b.write(&a.editor, &path)?;
     drop(a);

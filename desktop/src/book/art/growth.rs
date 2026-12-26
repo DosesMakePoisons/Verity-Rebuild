@@ -1,12 +1,23 @@
 //! A technical insert can add several pages and change the sequence sheet itself.
 use super::*;
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct Insert {
     pages: Vec<native::Growth>,
     pub(super) focus: usize,
     selection: [Option<String>; 2],
 }
 impl Insert {
+    pub(super) fn new(
+        pages: Vec<native::Growth>,
+        focus: usize,
+        selection: [Option<String>; 2],
+    ) -> Self {
+        Self {
+            pages,
+            focus,
+            selection,
+        }
+    }
     pub(super) fn check(&self, step: &Step, slots: &[verity_document::Identity]) -> R<()> {
         if self.pages.is_empty()
             || step.movement.is_some()
@@ -77,24 +88,6 @@ impl Book<'_> {
     pub(in crate::book) fn selected_id(&self) -> Option<String> {
         self.single_art()
             .map(|i| self.doc.pages[self.page].objects[i].id.clone())
-    }
-    pub(in crate::book) fn group_insert(
-        &mut self,
-        pages: Vec<native::Growth>,
-        selection: [Option<String>; 2],
-    ) -> R<()> {
-        if pages.is_empty() {
-            return Ok(());
-        }
-        let insert = Insert {
-            pages,
-            focus: self.page,
-            selection,
-        };
-        let step = self.art.stacks[0].last_mut().ok_or("Missing insert step")?;
-        insert.check(step, &self.live.slots)?;
-        step.insert = Some(insert);
-        Ok(())
     }
 }
 

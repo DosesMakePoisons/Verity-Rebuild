@@ -58,43 +58,6 @@ pub(super) fn label(
     );
 }
 impl Book<'_> {
-    pub(super) fn export_pages(&self, e: &Editor, folder: &Path) -> R<PathBuf> {
-        self.check_overflow()?;
-        // Check all linked fields before creating a partial PNG set.
-        for (i, _) in self
-            .doc
-            .stories
-            .iter()
-            .enumerate()
-            .filter(|(_, t)| t.frames.iter().any(|f| self.order.contains(&f.page)))
-        {
-            self.field(i)?;
-        }
-        let dir = folder.join(format!("Verity-{}", uid()));
-        ok(fs::create_dir(&dir))?;
-        let v = View {
-            size: (1280, 1680),
-            scale: 200,
-            offset: (0, 0),
-            paper_size: (640, 840),
-        };
-        let mut out = vec![0; 1280 * 1680];
-        for i in 0..self.total() {
-            paint_page(self, e, (v, &mut out), (self.order[i], None, true))?;
-            let pixels: Vec<u8> = out
-                .iter()
-                .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])
-                .collect();
-            ok(image::save_buffer(
-                dir.join(format!("page-{:02}.png", i + 1)),
-                &pixels,
-                1280,
-                1680,
-                image::ColorType::Rgb8,
-            ))?;
-        }
-        Ok(dir)
-    }
     pub(crate) fn studio(&self, e: &Editor, canvas: View, out: &mut [u32]) -> R<()> {
         if self.panels_hidden || canvas.size.0 < 1090 {
             return Ok(());

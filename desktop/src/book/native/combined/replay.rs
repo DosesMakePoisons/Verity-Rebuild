@@ -240,6 +240,7 @@ impl Focus {
 
 impl Transition {
     pub(super) fn perform<'a>(&self, book: &mut Book<'a>, editor: &mut Editor<'a>) -> R<()> {
+        book.settle_before_change(editor)?;
         let (Kind::Story { after } | Kind::Growth { after, .. }) = self.kind else {
             return book.object_history(editor, self.redo);
         };
@@ -264,4 +265,31 @@ impl Transition {
         }
         Ok(())
     }
+}
+
+#[test]
+fn a05_private_replay_checks_before_story_history() -> R<()> {
+    let cap = crate::capture()?;
+    let mut a = crate::book::regression::issue(&cap)?;
+    let b = a.book.as_mut().unwrap();
+    let e = &mut a.editor;
+    e.paste("Private history")?;
+    b.publish(e)?;
+    let step = Transition {
+        redo: false,
+        target: 0,
+        owner: b.live.bases[&b.doc.stories[b.active].id],
+        kind: Kind::Story {
+            after: e.locations(),
+        },
+        from: String::new(),
+        to: String::new(),
+    };
+    b.simulate_interruption(crate::editing::pending::Scope::Uncertain, e);
+    let stamp = e.draft_stamp();
+    let before = b.live.clone();
+    let result = step.perform(b, e);
+    assert!(e.matches_draft(&stamp) && before == b.live);
+    assert_eq!(result, Err(b.pending_error()));
+    Ok(())
 }

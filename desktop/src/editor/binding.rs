@@ -86,7 +86,6 @@ impl Editor<'_> {
         Ok(ends)
     }
 
-    #[cfg(test)]
     pub(crate) fn binding(&self) -> (Identity, Vec<Identity>) {
         (
             self.story.stamp().owner(),

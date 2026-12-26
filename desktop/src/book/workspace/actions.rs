@@ -1,42 +1,60 @@
 //! Dispatch actions from the workspace.
 use super::*;
 
-impl App<'_> {
-    pub(crate) fn chrome_click(&mut self, (x, y): (i64, i64)) -> R<bool> {
-        let Some(b) = self.book.as_ref() else {
-            return Ok(false);
-        };
-        if self.bar.proof.is_none()
-            && let Some(item) = quick(b, i64::from(self.view.size.0))
-                .into_iter()
-                .find(|(t, c)| (*t..*t + 27).contains(&y) && c.contains(x))
-        {
-            self.execute(item.1.action)?;
-            return Ok(true);
+impl Do {
+    // Every addition needs an explicit decision about access during refusal.
+    pub(in crate::book) fn class(self) -> crate::editing::permission::Command {
+        use crate::editing::permission::Command as Class;
+        use Do::*;
+        match self {
+            Page(_) => Class::Page,
+            RetryEdit | UndoPending => Class::Retry,
+            Open | Save | SaveAs => Class::File,
+            FollowUp(..) | Palette(_) | Object(_) | Insert(_) | Library(_) | Asset(_)
+            | Outline(_) | Mark(_) | Jump(_) | Inline(_) | Assign(_) | Spreads | Docket
+            | Preset(_) | Lock | Reset | SaveLayout | Show(_) | Transform(_) | Cycle | Pick(_)
+            | Indent(_) | Story(_) | Export | AddText | PageColor | Justify | FitTitle | Panels
+            | Preview | ProofPage(_) | Visit(_) | Step(_) | Artwork(_) | Deselect | Tool(_) => {
+                Class::Other
+            }
         }
-        if !b.transform.enabled && (43..75).contains(&y) && x < 84 && b.selected().is_none() {
-            self.enter_select();
-            return Ok(true);
-        }
-        if b.transform.enabled && (40..i64::from(bar::MAGAZINE_HEIGHT)).contains(&y) {
-            self.transform_click((x, y))?;
-            return Ok(true);
-        }
-        let Some(row) = row_at(self, b, y) else {
-            return Ok(false);
-        };
-        let Some(item) = row.into_iter().find(|c| c.contains(x)) else {
-            return Ok(true);
-        };
-        self.execute(item.action)?;
-        Ok(true)
     }
+}
+
+impl App<'_> {
     pub(in crate::book) fn execute(&mut self, action: Do) -> R<()> {
+        if let Some(b) = &self.book
+            && let Some(previous) = b.pending_resize()
+        {
+            matches!(action, Do::RetryEdit)
+                .then_some(())
+                .ok_or_else(|| b.pending_error())?;
+            return self.retry_resize(previous);
+        }
+        self.editor.guard_cancel()?;
+        if let Some(b) = &self.book {
+            b.guard_dispatch(action.class())?;
+        }
         if matches!(action, Do::PageColor | Do::AddText) {
             self.activate_center()?;
         }
         let b = self.book.as_mut().ok_or("Open a publication")?;
         match action {
+            Do::FollowUp(request, choice) => return self.follow_up(request, choice),
+            Do::UndoPending => {
+                let withdrawn = b.undo_pending(&mut self.editor)?;
+                self.bar.message.clear();
+                self.bar.report = match withdrawn {
+                    true => "Pending edit withdrawn",
+                    false => "Edit still pending",
+                }
+                .into();
+            }
+            Do::RetryEdit => {
+                b.retry_edit(&mut self.editor)?;
+                self.bar.message.clear();
+                self.bar.report = "Edit applied".into();
+            }
             Do::Palette(kind) => self.open_palette(kind)?,
             Do::Object(action) => self.object_action(action)?,
             Do::Insert(kind) => self.technical(Some(kind))?,

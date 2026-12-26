@@ -1,4 +1,5 @@
 use super::*;
+mod cl15;
 #[test]
 fn title_stays_separate() -> Result<(), String> {
     let cap = crate::capture()?;

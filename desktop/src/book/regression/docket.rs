@@ -1,5 +1,6 @@
 //! Native editor, native renderer, persisted artwork history. No browser.
 mod history;
+mod save_guard;
 mod series;
 use super::*;
 use verity_studio::code::bindings::Draft;
@@ -223,6 +224,11 @@ fn fresh_process_docket_journal() -> R<()> {
         if step == 3 {
             row(&mut a, 2, 125)?;
             type_in(&mut a, "503")?;
+            assert!(shortcut(&mut a, "s").is_err());
+            assert!(a.book.as_ref().unwrap().pending_docket());
+            assert_eq!(page_art(&a).rect[2], 552);
+            assert!(ok(fs::read(&file))? == before);
+            key(&mut a, N::Enter)?;
         }
         shortcut(&mut a, "s")?;
         assert_eq!(page_art(&a).rect[0], if step == 1 { 15 } else { 21 });

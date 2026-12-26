@@ -1,6 +1,7 @@
 //! One page object at a time. Literal geometry comes from the page. Only custom
 //! declarations need an extension, checked against the placement on every read.
 use super::*;
+use crate::editing::docket::{Access, access};
 use verity_document::{
     IdentityCounter,
     calculation::{Amount, Unit},
@@ -286,6 +287,12 @@ impl Book<'_> {
     pub(crate) fn pending_docket(&self) -> bool {
         self.docket.edit.is_some()
     }
+    pub(crate) fn docket_access(&self) -> Access {
+        access(self.recovery_active(), self.pending_docket())
+    }
+    fn docket_refusal(&self) -> String {
+        self.pending_error()
+    }
     fn apply_source(&mut self, e: &mut Editor, old: &Origin, source: String) -> R<()> {
         self.publish(e)?;
         if self.origin()? != *old || self.gesture.is_some() || self.field_active() {
@@ -305,7 +312,9 @@ impl Book<'_> {
         } else {
             obj.extensions.remove(SOURCE);
         }
-        self.install_transform(e, &[item], page)?;
+        if self.install_transform(e, &[item], page)? {
+            self.publish(e)?;
+        }
         self.extension_required |= custom;
         Ok(())
     }
@@ -342,6 +351,9 @@ impl Book<'_> {
         })
     }
     fn begin_entry(&mut self, row: usize, line: bool) -> R<()> {
+        if self.docket_access() != Access::Normal {
+            return Err(self.docket_refusal());
+        }
         let origin = self.origin()?;
         let source = origin.source();
         let draft = read(&source)?;

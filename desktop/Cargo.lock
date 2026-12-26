@@ -3743,6 +3743,7 @@ dependencies = [
  "verity-record",
  "verity-studio",
  "verity-window",
+ "winapi-util",
  "winit",
  "zip",
 ]

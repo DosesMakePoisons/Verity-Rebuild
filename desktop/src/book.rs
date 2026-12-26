@@ -2,6 +2,7 @@ use super::*;
 mod art;
 mod assets;
 pub(crate) use assets::exchange::caption_command;
+use assets::preview::decode;
 pub(crate) mod detail;
 mod docks;
 mod fields;
@@ -15,13 +16,23 @@ mod package;
 pub(crate) mod publication;
 pub(crate) use package::package_command;
 use verity_studio::{ObjectAction, ObjectKind};
+mod creation;
+mod destination;
 mod navigation;
 mod overflow;
+mod page_draft;
+mod page_feedback;
+mod page_order;
 mod pages;
+mod pending;
+mod proofs;
 mod recovery;
+mod refusal;
+mod resize_recovery;
 mod scroll;
 mod studio;
 mod threads;
+mod tideline;
 mod transform;
 mod workspace;
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -39,7 +50,7 @@ type R<T> = Result<T, String>;
 fn ok<T, E: std::fmt::Display>(r: Result<T, E>) -> R<T> {
     r.map_err(|e| e.to_string())
 }
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct ParagraphData {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rules: Option<[u8; 5]>,
@@ -61,7 +72,7 @@ pub struct Room {
     pub rect: [i64; 4],
     pub anchor: Option<String>,
 }
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct Text {
     pub id: String,
     pub paragraphs: Vec<ParagraphData>,
@@ -88,7 +99,7 @@ struct Page {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     shared: BTreeMap<String, library::Link>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    sequence: Option<pages::Sequence>,
+    sequence: Option<page_order::Sequence>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     auto: Option<overflow::Auto>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -110,20 +121,38 @@ struct Issue {
     stories: Vec<Text>,
     assets: BTreeMap<String, String>,
 }
+pub(crate) enum FrameDisplay {
+    Requested,
+    Retrying,
+    Follow(usize),
+}
+pub(crate) enum InsertDisplay {
+    Requested,
+    Retrying,
+}
 pub struct Book<'a> {
+    pub(crate) frame_display: Option<FrameDisplay>,
+    pub(crate) insert_display: Option<InsertDisplay>,
+    session: std::sync::Arc<()>,
     cap: &'a Capture,
     doc: Issue,
     pagination: Option<overflow::Inputs>,
     order: Vec<usize>,
-    overflow_error: Option<String>,
+    overflow_error: Option<overflow::Diagnostic>,
     positions: BTreeMap<(usize, u64), usize>,
     destinations: std::cell::OnceCell<R<verity_studio::pagination::Destinations>>,
     inline: Vec<threads::Inline>,
     live: native::Live,
     writer: Option<RecordSession<magazine::Tip>>,
+    storage: journal::Storage,
     journal: bool,
     recovering: bool,
     dirty: bool,
+    resume: Option<Box<acceptance::Stopped>>,
+    warned_close: bool,
+    failed_input: Option<refusal::FailedInput>,
+    #[cfg(test)]
+    interrupted: Option<pending::Interruption>,
     last_bytes: usize,
     pub panels_hidden: bool,
     facing: bool,
@@ -141,69 +170,18 @@ pub struct Book<'a> {
     optional: magazine::Parts,
     extension_required: bool,
     disk_hash: [u8; 32],
+    file_identity: Option<recovery::Identity>,
     file: Option<PathBuf>,
-    gesture: Option<((i64, i64), [i64; 4], bool)>,
+    untitled: &'static str,
+    gesture: Option<interaction::ArtworkDrag>,
     art: art::History,
+    missed_visit: Option<Box<pages::Missed>>,
     transform: transform::Session,
     docket: transform::docket::Pane,
-}
-fn decode(bytes: &[u8]) -> R<(image::RgbaImage, assets::Info)> {
-    let mut reader =
-        ok(image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format())?;
-    let mut limits = image::Limits::default();
-    limits.max_alloc = Some(192 * 1024 * 1024);
-    reader.limits(limits);
-    let format = reader.format().ok_or("Unknown image format")?;
-    let img = ok(reader.decode())?;
-    let info = assets::Info::new(&img, format, bytes.len());
-    if img.width() > 2400 || img.height() > 2400 {
-        Ok((img.thumbnail(2400, 2400).to_rgba8(), info))
-    } else {
-        Ok((img.to_rgba8(), info))
-    }
 }
 const OLD_MAGIC: &[u8] = b"Verity-C11-1\n";
 const MAGIC: &[u8] = b"Verity-C11-2\n";
 impl<'a> Book<'a> {
-    fn import(&mut self, data: &[u8]) -> R<()> {
-        self.import_named(data, "Embedded image".into())
-    }
-    fn import_named(&mut self, data: &[u8], name: String) -> R<()> {
-        self.import_photo(data, assets::Photo::new(name))
-    }
-    fn import_photo(&mut self, data: &[u8], photo: assets::Photo) -> R<()> {
-        let target = self.selected();
-        if let Some(i) = target {
-            self.check_object(i, ObjectAction::Replace)?;
-        }
-        let (image, info) = decode(data)?;
-        let key = uid();
-        let objects = &mut self.doc.pages[self.page].objects;
-        if let Some(i) = target {
-            objects[i].photo = photo.replacing(&objects[i].photo);
-            objects[i].kind = "Image".into();
-            objects[i].asset = Some(key.clone());
-        } else {
-            let i = objects.len();
-            objects.push(Object {
-                extensions: BTreeMap::new(),
-                insert: None,
-                photo,
-                id: uid(),
-                kind: "Image".into(),
-                asset: Some(key.clone()),
-                rect: [110, 260, 420, 320],
-                fit: true,
-                color: 0,
-            });
-            self.select_art(Some(i));
-        }
-        self.history_dirty |= self.art.capture(&mut self.doc.pages, self.page);
-        self.metadata.insert(key.clone(), info);
-        self.images.insert(key.clone(), image);
-        self.doc.assets.insert(key, STANDARD.encode(data));
-        Ok(())
-    }
     pub fn proxy(&self, e: &Editor) -> R<Editor<'a>> {
         let mut t = self.doc.stories[self.active].clone();
         e.snapshot(&mut t)?;
@@ -231,12 +209,18 @@ mod regression;
 mod tests;
 mod verification;
 
+mod acceptance;
+mod journal;
 mod opening;
+mod parts;
 mod saving;
-use saving::{read_stack, store_stack};
+use parts::{read_stack, store_stack};
+mod history_command;
 mod interaction;
+mod settlement;
 use interaction::{cancel_drag, detach};
 mod painting;
 use painting::{paint_artwork, paint_page};
 mod dialogs;
+pub(crate) use dialogs::launch_error;
 use dialogs::{choose_color, dialog, export_dialog, import_dialog, open_dialog, save_dialog};

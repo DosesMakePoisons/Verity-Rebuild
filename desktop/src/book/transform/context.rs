@@ -244,7 +244,13 @@ impl App<'_> {
             return Ok(false);
         };
         self.finish_transform_field()?;
-        self.activate_sheet(p)?;
+        let b = self.book.as_ref().unwrap();
+        if b.recovery_active() && b.under(self.view, p) != b.page {
+            return Err("Retry the text before editing another page".into());
+        }
+        if !b.recovery_active() {
+            self.activate_sheet(p)?;
+        }
         self.bar.menu = None;
         self.bar.field = None;
         self.bar.hover = None;
@@ -268,11 +274,24 @@ impl App<'_> {
             return Err("Menu target changed".into());
         }
         self.popup_action(menu.rows[n].1, menu.target, menu.opened_on.1)?;
+        if let Some(b) = &mut self.book
+            && b.recovery_active()
+            && b.pending_rotation()
+        {
+            b.hold_preview(&self.editor);
+        }
         self.refresh("Studio");
         Ok(true)
     }
     fn popup_action(&mut self, cmd: Choice, p: Pt, target: Option<Target>) -> R<()> {
         use Choice::*;
+        // Only detached previews can start while a paragraph is waiting.
+        // In particular, do not move the text caret before refusing a command.
+        if !matches!(cmd, Section(_) | Rotate | Size | Move(_))
+            && let Some(b) = &self.book
+        {
+            b.guard_publication()?;
+        }
         match cmd {
             Section(i) => self.book.as_mut().unwrap().popup(self.view, p, i),
             Search => self.execute(workspace::Do::Palette(workspace::Picker::Commands("")))?,
@@ -338,8 +357,8 @@ impl App<'_> {
         Ok(())
     }
     fn popup_text(&mut self, cmd: Choice, p: Pt) -> R<()> {
-        self.set_mode(Mode::Text);
         let b = self.book.as_mut().unwrap();
+        b.settle_before_change(&self.editor)?;
         let pixel = self.view.pixel(p).ok_or("Click inside a text frame")?;
         let i = b
             .text_hit((pixel.0.into(), pixel.1.into()))
@@ -347,8 +366,11 @@ impl App<'_> {
         let keep = i == b.active && !self.editor.collapsed() && !matches!(cmd, Choice::Type);
         if !keep {
             b.focus(&mut self.editor, b.page, i)?;
-            self.editor
-                .click(b.local_pixel(pixel).unwrap_or(pixel), false, 1)?;
+        }
+        let local = b.local_pixel(pixel).unwrap_or(pixel);
+        self.set_mode(Mode::Text);
+        if !keep {
+            self.editor.click(local, false, 1)?;
         }
         match cmd {
             Choice::Spacing(mode) => self.execute(workspace::Do::Tool(Tool::Mode(mode))),

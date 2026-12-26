@@ -50,11 +50,16 @@ impl Surface<'_> {
         self.rect([0, 0, WIDTH, self.h], 0xf7faf9);
         self.rect([0, 0, 1, self.h], 0xa8bfbb);
         self.text((16, 29), "Docket", (19, 10, 1));
-        self.button((146, 9), 64, "Undo");
-        self.button((215, 9), 64, "Redo");
-        self.button((297, 9), 37, "F6");
-        self.button((13, 50), 30, "<");
-        self.button((47, 50), 30, ">");
+        let access = b.docket_access();
+        if access == Access::Normal {
+            self.button((146, 9), 64, "Undo");
+            self.button((215, 9), 64, "Redo");
+            self.button((297, 9), 37, "F6");
+        }
+        if access.can_browse(b.field_active()) {
+            self.button((13, 50), 30, "<");
+            self.button((47, 50), 30, ">");
+        }
         let Some(i) = b.single_art() else {
             self.text((90, 68), "Choose one asset", (14, 10, 1));
             self.text((16, 119), "Select a photo, shape or insert.", (14, 10, 0));
@@ -72,7 +77,7 @@ impl Surface<'_> {
             i + 1
         );
         self.text((88, 68), &label, (14, 10, 1));
-        if b.origin().is_ok_and(|o| o.custom()) {
+        if access == Access::Normal && b.origin().is_ok_and(|o| o.custom()) {
             self.button((218, 50), 54, "+ Add");
             self.button((278, 50), 56, "Flow");
         }
@@ -167,11 +172,21 @@ impl Surface<'_> {
             self.row(&rows, i, TOP + ROW * (i - first) as i64);
         }
 
-        self.footer(
-            edit,
-            preview.err(),
-            (n > visible, count > NAMES.len(), o.custom()),
-        );
+        let y = self.h - 64;
+        match b.docket_access() {
+            Access::CancelOnly => {
+                self.text((14, y), "Esc discards only this Docket entry.", (13, 10, 0));
+                self.button((177, y + 21), 153, "Cancel");
+            }
+            Access::InspectOnly => {
+                self.text((14, y), "Text pending. Inspect values only.", (13, 10, 0));
+            }
+            Access::Normal => self.footer(
+                edit,
+                preview.err(),
+                (n > visible, count > NAMES.len(), o.custom()),
+            ),
+        }
         Ok(())
     }
     fn footer(
@@ -250,7 +265,7 @@ impl Surface<'_> {
             self.source(y + 19, &line, (range, field));
         }
 
-        if field.is_none() && input {
+        if field.is_none() && input && rows.b.docket_access() == Access::Normal {
             self.controls(y, rows);
         }
         if let Some(answer) = rows.answer(i, field) {
@@ -348,8 +363,8 @@ impl Book<'_> {
         s.header(self);
         let Ok(mut o) = self.origin() else { return };
         let mut it = o.item();
-        if let Some((_, orig, _)) = self.gesture {
-            o.object.rect = orig;
+        if let Some(drag) = &self.gesture {
+            o.object.rect = drag.original;
         }
         if let Some(d) = &self.transform.drag
             && let [item] = d.trial.as_slice()

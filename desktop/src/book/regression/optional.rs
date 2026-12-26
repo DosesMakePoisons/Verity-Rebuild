@@ -1,6 +1,9 @@
 //! Optional magazine parts cross normal Save, Save As and history changes.
 use super::*;
 
+mod cl11;
+mod cl12;
+
 const KEY: &str = "optional/example.invalid/raw";
 
 fn seed(cap: &Capture, path: &Path, key: &str, value: &[u8]) -> R<usize> {

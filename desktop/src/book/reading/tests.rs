@@ -137,7 +137,7 @@ fn graph_revision(a: &mut App, path: &Path) -> R<()> {
     mixed["png"] = old_source["png"].clone();
     *state = ok(serde_json::to_string(&mixed))?;
     assert!(b.detail_length(&changed).is_err());
-    b.install(
+    b.edit_group(
         &a.editor,
         notebook_graph("revised", REVISED)?,
         group.clone(),

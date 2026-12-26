@@ -181,6 +181,17 @@ if($gridMode){
  $chart.DropDownStyle='DropDownList'
  $chart.Items.AddRange(@('Table','Bar','Line','Points'))
  $chart.SelectedItem=if($m.kind -eq 'Graph'){$m.chart}else{'Table'}
+ $f.ClientSize=[Drawing.Size]::new(880,588)
+ $placementLabel=Add-Element Label 18 546 200 28 'Table and contents'
+ $placement=Add-Element ComboBox 220 541 640 30 ''
+ $placement.DropDownStyle='DropDownList'
+ $choices=@('Together','FixedStart','FixedContents','BothFixed','AfterContents','AllowGap')
+ $placement.Items.AddRange(@('Keep table together','Lock table start and move contents if needed','Lock contents position','Lock both positions','Start after contents on the last contents page','Allow contents to interrupt this table'))
+ if($m.placement -in $choices){$placement.SelectedIndex=[array]::IndexOf($choices,$m.placement)}
+ elseif($m.kind -eq 'Table'){[void]$placement.Items.Add('Keep previous page order');$placement.SelectedIndex=6}
+ else{$placement.SelectedIndex=0}
+ $placement.Enabled=$chart.SelectedItem -eq 'Table'
+ $chart.Add_SelectedIndexChanged({$placement.Enabled=$chart.SelectedItem -eq 'Table'})
  $rows=Add-Number 18 'Rows' $m.rows.Count 1 500
  $cols=Add-Number 155 'Columns' $m.widths.Count 1 26
  $rows.Top=62
@@ -274,6 +285,7 @@ if($gridMode){
 }
 if($m.kind -eq 'Graph'){$status.Text='Column A labels the horizontal axis. Column B supplies the values. Enter =SIND(A2) or =COSD(A2) and fill down.'}
 if($env:VERITY_HINT){$status.ForeColor=[Drawing.Color]::Firebrick;$status.Text=$env:VERITY_HINT}
+if($env:VERITY_HINT -like 'Choose again. Cancel and select the page again.*'){$save.Enabled=$false}
 if($f.ShowDialog() -eq 'OK'){
  $m.size=[int]$size.Value
  $m.color=($accent.BackColor.ToArgb().ToString('X8')).Substring(2)
@@ -286,7 +298,12 @@ if($f.ShowDialog() -eq 'OK'){
   $m.padding=[int]$padding.Value
   $m.header=$header.Checked
   $m.borders=$border.Checked
-  if($chart.SelectedItem -eq 'Table'){$m.kind='Table'}else{$m.kind='Graph';$m.chart=$chart.SelectedItem}
+  if($chart.SelectedItem -eq 'Table'){
+   $m.kind='Table'
+   if($placement.SelectedIndex -lt $choices.Count){
+    $m | Add-Member NoteProperty placement $choices[$placement.SelectedIndex] -Force
+   }
+  }else{$m.kind='Graph';$m.chart=$chart.SelectedItem;$m.PSObject.Properties.Remove('placement')}
  }else{$m.code=$inputBox.Text}
  [Console]::Write(($m|ConvertTo-Json -Compress -Depth 8))
 }

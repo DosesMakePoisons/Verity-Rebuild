@@ -140,6 +140,11 @@ pub(super) fn paint_page(
             .position(|r| r.page == number)
             .map(|slot| (i, slot))
     }) {
+        // A rejected shortening keeps the old page in the publication.
+        // The draft has no text to paint there. Never ask for a removed slot.
+        if i == book.active && book.draft_omits_frame(e, slot) {
+            continue;
+        }
         let f = &book.doc.stories[i].frames[slot];
         let a = transform::angle(page, &f.id, true);
         let live = !published

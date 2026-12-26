@@ -6,6 +6,8 @@ use verity_numbers::length::Length;
 
 pub(crate) const VERSION: u8 = 1;
 pub(crate) const SIZE: (u32, u32) = (640, 840);
+/// Smallest text frame as (width, height) in raw page counts.
+pub(crate) const TEXT_MINIMUM: (i64, i64) = (48, 28);
 
 pub(crate) fn counts() -> (i64, i64) {
     (i64::from(SIZE.0), i64::from(SIZE.1))
@@ -37,7 +39,7 @@ pub(crate) fn text_frame(
     page: Identity,
     rect: [i64; 4],
 ) -> Result<Frame<'static>, String> {
-    if !fits(rect, (48, 28)) {
+    if !fits(rect, TEXT_MINIMUM) {
         return Err("Invalid text frame".into());
     }
     let [x, y, w, h] = rect;

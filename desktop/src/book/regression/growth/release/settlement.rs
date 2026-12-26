@@ -1,4 +1,5 @@
 //! Native measurements on the proposed order.
+// H9 reason: These cases share one example and its label and field helpers, and the CL23 numbering cases are read beside the measurements they are compared with.
 use super::*;
 use durable::{advance, reopen, write_trial};
 use fields::Role;
@@ -361,4 +362,264 @@ fn a_moved_paragraph_needs_another_pass_and_cannot_replace_the_measured_breaks()
     b.positions.insert((b.active, serial), 0);
     plan.rehearse(&b)?;
     Ok(())
+}
+
+// CL23 numbering through the one production consumer. `combined_review`
+// runs `Combined::capture`, which calls `Version::confirm` on the detached
+// proposal, so `settled_output` measures a revision that is not the live one.
+use verity_document::Contraction;
+use verity_studio::pagination::{Destinations, protection::Target};
+
+const CL23N_PASSES: usize = 8;
+
+fn cl23n_continuous(count: usize) -> Vec<String> {
+    (1..=count).map(|n| n.to_string()).collect()
+}
+
+// Each page's label in the given reading order, read from one table.
+fn cl23n_labels(table: &Destinations, slots: &[Identity], order: &[usize]) -> R<Vec<String>> {
+    order
+        .iter()
+        .map(|&slot| {
+            let page = *slots.get(slot).ok_or("Missing page slot")?;
+            table
+                .resolve(&Target::Page(page))
+                .map(|found| found.side.label.clone())
+                .map_err(|_| String::from("Missing page destination"))
+        })
+        .collect()
+}
+
+fn cl23n_rank(order: &[usize], slot: usize) -> R<usize> {
+    order
+        .iter()
+        .position(|&s| s == slot)
+        .ok_or_else(|| String::from("Missing slot in the reading order"))
+}
+
+// The bundled legacy magazine with one grown continuation (slot 8) that
+// the shorter text can release. A reference on slot 6 names the heading
+// on slot 4, so both sit after the released page. With `moved`, a native
+// move (as in `interleaved.rs`) reorders the rows before the story grows
+// after slot 3. Without it, the story grows after slot 1.
+fn cl23n_grown(cap: &Capture, moved: bool) -> R<(Book<'_>, Editor<'_>, usize)> {
+    let mut a = issue(cap)?;
+    if moved {
+        a.page_action(pages::Action::Move(4, 6, true))?;
+    }
+    let mut b = a.book.take().ok_or("Missing book")?;
+    let mut e = a.editor;
+    if moved {
+        assert_eq!(membership(&b), [0, 1, 2, 3, 5, 6, 4, 7]);
+        add_story_on(&mut b, &mut e, (2, 3))?;
+    } else {
+        add_story(&mut b, &mut e)?;
+    }
+    grow(&mut b, &mut e)?;
+    let target = b.doc.stories[32].id.clone();
+    let field = add_field(&mut b, 6, Role::Reference(target, false))?;
+    b.publish(&e)?;
+    update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;
+    Ok((b, e, field))
+}
+
+// A manual cross-docket move changes only the reading sequence. The
+// linked proposal is refused at growth, before any capture can run.
+fn cl23n_manual_move_refuses_growth(cap: &Capture) -> R<()> {
+    let mut a = issue(cap)?;
+    a.page_action(pages::Action::Move(5, 0, false))?;
+    let mut b = a.book.take().ok_or("Missing book")?;
+    let mut e = a.editor;
+    assert_ne!(
+        b.order,
+        membership(&b),
+        "a manual move reorders only the reading sequence"
+    );
+    add_story(&mut b, &mut e)?;
+    let why = grow(&mut b, &mut e)
+        .err()
+        .ok_or("Growth accepted a manual cross-docket move")?;
+    assert!(why.contains("Unverified original page sequence"), "{why}");
+    Ok(())
+}
+
+// What the grown issue shows, and what its shortened proposal confirms.
+struct Cl23nRelease {
+    field: usize,
+    order: Vec<usize>,
+    shown: Vec<String>,
+    at: usize,
+    before: u64,
+    candidate: Vec<String>,
+    after: u64,
+}
+
+// Read every label before release. `prior` is the slot the grown
+// continuation follows.
+fn cl23n_shown(b: &Book, field: usize, prior: usize) -> R<Cl23nRelease> {
+    let order = b.order.clone();
+    assert_eq!(
+        order,
+        membership(b),
+        "without a manual move both orders agree"
+    );
+    let at = cl23n_rank(&order, 8)?;
+    assert_eq!(&order[at - 1..=at], [prior, 8]);
+    assert!(cl23n_rank(&order, 4)? > at && cl23n_rank(&order, 6)? > at);
+    let shown = cl23n_labels(b.live_table()?, &b.live.slots, &order)?;
+    assert_eq!(shown, cl23n_continuous(order.len()));
+    let before = (cl23n_rank(&order, 4)? + 1) as u64;
+    let layout = b.settle_pages(&b.live.document, CL23N_PASSES)?;
+    label(&layout, owner(b, 32), b.live.slots[4], before);
+    Ok(Cl23nRelease {
+        field,
+        order,
+        shown,
+        at,
+        before,
+        candidate: vec![],
+        after: 0,
+    })
+}
+
+// The production path: `combined_review` runs capture, which detaches the
+// page and calls `Version::confirm`. Compare every label, refuse a copy
+// whose order alone changed, then reopen the adopted proposal.
+fn cl23n_release<'c>(
+    b: &mut Book<'c>,
+    e: &Editor<'c>,
+    case: &mut Cl23nRelease,
+    name: &str,
+) -> R<(Book<'c>, Editor<'c>)> {
+    let slots = b.live.slots.clone();
+    let released = slots[8];
+    let cap = b.cap;
+    let path = transform_dir()?.join(name);
+    let mut parts = saved(b, e, &path)?;
+    let measured = b.live.document.clone();
+    let (review, trial) = b.combined_review(e);
+    assert_eq!(review, [(released, Decision::Eligible)]);
+    let trial = trial.ok_or("Version::confirm refused the shortened proposal")?;
+    let records = trial.records()?;
+    let (_, short) = trial.replay()?;
+    let expected: Vec<usize> = case.order.iter().copied().filter(|&s| s != 8).collect();
+    assert_eq!(short.order, expected);
+    assert!(short.document.row(released).is_none());
+    assert_ne!(
+        short.document, b.live.document,
+        "confirm reads the proposal"
+    );
+    assert!(
+        short
+            .document
+            .pages()
+            .eq(short.order.iter().map(|&s| slots[s])),
+        "every surviving native page keeps its identity and order"
+    );
+    short.confirm(b, None)?;
+    let mut swapped = short.clone();
+    swapped.order.swap(case.at, case.at + 1);
+    assert_eq!(swapped.document, short.document);
+    assert_eq!(
+        swapped.confirm(b, None).unwrap_err(),
+        "The proposed reading order changed"
+    );
+    let (layout, output) = b.settled_output(&short.document, CL23N_PASSES)?;
+    assert!(output.resolve(&Target::Page(released)).is_err());
+    let candidate = cl23n_labels(&output, &slots, &short.order)?;
+    assert_eq!(candidate, cl23n_continuous(short.order.len()));
+    for (i, &slot) in short.order.iter().enumerate() {
+        let prior = &case.shown[cl23n_rank(&case.order, slot)?];
+        let expected = if i < case.at { i + 1 } else { i + 2 };
+        assert_eq!(prior, &expected.to_string(), "slot {slot} before release");
+        assert_eq!(
+            candidate[i],
+            (i + 1).to_string(),
+            "slot {slot} after release"
+        );
+    }
+    let after = (cl23n_rank(&short.order, 4)? + 1) as u64;
+    assert_eq!(
+        after + 1,
+        case.before,
+        "the heading shifts by the released page"
+    );
+    label(&layout, owner(b, 32), slots[4], after);
+    let note = format!("See page {after}");
+    assert_eq!(
+        ends(&layout, owner(b, case.field)),
+        [(slots[6], note.len() + 1)]
+    );
+    assert_eq!(b.live.document, measured);
+    assert_eq!(b.order, case.order);
+    case.candidate = candidate;
+    case.after = after;
+
+    // Adopt the proposal as a reopened issue. Never write the
+    // hypothetical page order to disk.
+    let mut cover = b.doc.pages[0].clone();
+    let mut sequence = b.sequence();
+    sequence.pages.clone_from(&short.order);
+    cover.sequence = Some(sequence);
+    parts.insert("page/0".into(), ok(serde_json::to_vec(&cover))?);
+    parts.extend(
+        records
+            .into_iter()
+            .filter(|(key, _)| !key.starts_with("trial-")),
+    );
+    let bytes = ok(magazine::base(&short.document, &parts))?;
+    let (adopted, editor) = Book::open_body(cap, &bytes, None, false)?;
+    assert_eq!(adopted.live.document, short.document);
+    assert_eq!(adopted.order, short.order);
+    assert_eq!(adopted.live.slots, slots);
+    Ok((adopted, editor))
+}
+
+// The adopted issue's live table is the confirmed candidate, label by label.
+fn cl23n_adopted(b: &Book, adopted: &Book, case: &Cl23nRelease) -> R<()> {
+    let slots = &adopted.live.slots;
+    let confirmed = cl23n_labels(adopted.live_table()?, slots, &adopted.order)?;
+    assert_eq!(
+        confirmed, case.candidate,
+        "the candidate is the table the issue shows"
+    );
+    for (i, (&slot, folio)) in adopted.order.iter().zip(&confirmed).enumerate() {
+        assert_eq!(folio, &(i + 1).to_string(), "slot {slot} after adoption");
+    }
+    let (settled, _) = adopted.settled_output(&adopted.live.document, CL23N_PASSES)?;
+    label(&settled, owner(b, 32), slots[4], case.after);
+    let key = b.doc.stories[case.field].id.clone();
+    let index = adopted.destination(&key).ok_or("Missing reference field")?;
+    let role = Role::Reference(b.doc.stories[32].id.clone(), false);
+    let note = format!("See page {}", case.after);
+    assert_eq!(
+        adopted.resolve(&adopted.doc.stories[index], &role)?,
+        std::slice::from_ref(&note)
+    );
+    Ok(())
+}
+
+#[test]
+fn cl23n_a_shortened_legacy_proposal_confirms_the_shifted_folios_the_adopted_issue_shows() -> R<()>
+{
+    let cap = capture()?;
+    let (mut b, mut e, field) = cl23n_grown(&cap, false)?;
+    shorten(&mut b, &mut e)?;
+    let mut case = cl23n_shown(&b, field, 1)?;
+    let (adopted, _editor) = cl23n_release(&mut b, &e, &mut case, "cl23n-release.v11")?;
+    cl23n_adopted(&b, &adopted, &case)
+}
+
+#[test]
+fn cl23n_a_native_move_confirms_the_shortened_proposal_but_a_manual_move_refuses_growth() -> R<()> {
+    let cap = capture()?;
+    cl23n_manual_move_refuses_growth(&cap)?;
+    let (mut b, mut e, field) = cl23n_grown(&cap, true)?;
+    shorten(&mut b, &mut e)?;
+    let mut case = cl23n_shown(&b, field, 3)?;
+    assert_eq!(case.order, [0, 1, 2, 3, 8, 5, 6, 4, 7]);
+    let (adopted, _editor) = cl23n_release(&mut b, &e, &mut case, "cl23n-moved.v11")?;
+    assert_eq!(adopted.order, [0, 1, 2, 3, 5, 6, 4, 7]);
+    assert_eq!((case.before, case.after), (8, 7));
+    cl23n_adopted(&b, &adopted, &case)
 }

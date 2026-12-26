@@ -276,7 +276,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     Ok(())
 }
 
-fn automatic(b: &mut Book) -> R<()> {
+pub(super) fn automatic(b: &mut Book) -> R<()> {
     update_policy(b, |policy| {
         policy.overflow = verity_document::Overflow::Automatic
     })

@@ -40,7 +40,7 @@ fn equation_target_is_durable() -> R<()> {
     drop(a);
     let (mut b, e) = Book::load(&cap, Some(path.clone()))?;
     check(&b, 1)?;
-    b.install(&e, insert::Model::new("Equation"), group)?;
+    b.edit_group(&e, insert::Model::new("Equation"), group)?;
     check(&b, 1)?;
     b.install(&e, insert::Model::new("Equation"), uid())?;
     let earlier = b.page;

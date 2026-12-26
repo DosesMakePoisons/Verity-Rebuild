@@ -11,7 +11,7 @@ extend-exclude = ["/target"]
 extend-ignore-re = [
     # The EPUB package extension and mixed-case backup filenames in refusal tests.
     '\bopf\b',
-    '(other|native\.v11)\.BaK',
+    '(other|old|native\.v11)\.BaK',
     # Constantia's Windows file stem, escaped accented fixture and image format.
     '"constan"',
     'caf\\u\{e9\}',
@@ -36,6 +36,9 @@ extend-ignore-re = [
     "unparseable_fill",
     "a_run_the_probe_mis_estimates_\\w+",
     "indent, first_byte, continu",
+    # An anchor made from the heading "The search's limits are guesses", and an element id.
+    'the-searchs-limits-are-guesses',
+    'id="pn"',
     # TeX's third order of infinite stretch, spelled as TeX spells it.
     '\bfilll\b',
 ]

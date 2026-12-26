@@ -63,7 +63,7 @@ fn failed_save(issue: &mut TrialJournal, path: &Path, before: &[u8], expected: &
         assert!(issue.save().is_err());
         unchanged(issue, expected, prior, true)?;
         let (book, editor) = issue.current();
-        assert!(book.writer.is_some());
+        assert!(book.writer.is_none() && book.storage.pending());
         assert_eq!(
             (
                 book.visible_page(),

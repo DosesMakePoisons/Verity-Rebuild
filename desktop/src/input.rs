@@ -1,5 +1,6 @@
 //! Command dispatch, field entry and event routing.
 use super::*;
+mod frame;
 
 impl<'a> App<'a> {
     pub(super) fn compose(
@@ -24,6 +25,8 @@ impl<'a> App<'a> {
         Ok(())
     }
     pub(super) fn tool(&mut self, action: Tool) -> Result<(), String> {
+        self.editor.guard_sync()?;
+        self.editor.guard_cancel()?;
         let previous = self.editor.slot_index();
         self.bar.message.clear();
         match action {
@@ -83,6 +86,11 @@ impl<'a> App<'a> {
         if let Some(b) = &mut self.book {
             b.publish(&self.editor)?;
         }
+        self.follow_page(previous)
+    }
+    pub(crate) fn follow_page(&mut self, previous: usize) -> Result<(), String> {
+        #[cfg(test)]
+        crate::editor::resize_fault::stop(crate::editor::resize_fault::Fault::Display)?;
         if let Some(page) = self.book.as_ref().and_then(|b| b.parent_if_hidden()) {
             return self.visit(page);
         }
@@ -146,6 +154,9 @@ impl<'a> App<'a> {
             .map_or(p, |b| b.guide_point(self.view, p, true))
     }
     pub(super) fn preview_tool(&mut self) {
+        if self.editor.cancel_pending() {
+            return;
+        }
         let Some(at) = self.pointer else { return };
         if self.mods.control_key()
             && self.editor.proxy.is_none()
@@ -157,9 +168,12 @@ impl<'a> App<'a> {
         }
         self.editor.tools.bypass = self.mods.alt_key();
         self.editor.drag_gap(self.view, self.guide_pointer(at).1);
-        self.bar.message = self
-            .editor
-            .preview_resize(self.view, at)
+        let checkpoint = self
+            .book
+            .as_ref()
+            .map_or(Ok(()), |b| b.keep_layout(&mut self.editor));
+        self.bar.message = checkpoint
+            .and_then(|()| self.editor.preview_resize(self.view, at))
             .err()
             .unwrap_or_default();
         if !self.bar.message.is_empty() {
@@ -168,79 +182,207 @@ impl<'a> App<'a> {
         self.refresh("Release or Enter to apply   |   Esc to cancel");
     }
     pub(super) fn input(&mut self, event: Event) -> Result<(), String> {
-        if let Some(b) = &self.book
+        if self.editor.cancel_pending() {
+            return self.frame_event(&event);
+        }
+        if self
+            .book
+            .as_ref()
+            .and_then(book::Book::pending_resize)
+            .is_some()
+        {
+            return self.sync_event(&event);
+        }
+        if let Event::KeyboardInput {
+            event: key,
+            is_synthetic,
+            ..
+        } = &event
+            && self.book.as_ref().is_some_and(book::Book::preview_held)
+        {
+            return self.held_key_input(
+                &key.logical_key,
+                key.state.is_pressed(),
+                key.repeat || *is_synthetic,
+            );
+        }
+        // Neither half of the retry key may prepare a new host or trigger
+        // trailing publication. Only the explicit retry owns that work.
+        if let Event::KeyboardInput {
+            event: key,
+            is_synthetic,
+            ..
+        } = &event
+            && key.logical_key == K::Named(N::F5)
+            && self.book.is_some()
+            && self.mods.is_empty()
+        {
+            return self.retry_key_input(key.state.is_pressed(), key.repeat || *is_synthetic);
+        }
+        // A follow-up click owns neither a text host nor trailing publication.
+        // Let captured gestures and modal controls keep their usual priority.
+        if self.visit_pointer(&event)? {
+            return Ok(());
+        }
+        // A captured release must reconcile older editor input before
+        // constructing a new flow host from the current page mapping.
+        if let Some(b) = &mut self.book
+            && !b.recovery_active()
+            && b.has_preview(&self.editor)
+            && matches!(&event, Event::MouseInput { button:MouseButton::Left, state, .. } if !state.is_pressed())
+        {
+            self.editor.check_frame_basis(Some(b))?;
+            b.before_release(&self.editor)?;
+        }
+        if let Some(b) = &mut self.book
+            && !b.recovery_active()
             && self.editor.active_frame().is_none()
             && matches!(
                 event,
                 Event::KeyboardInput { .. } | Event::Ime(_) | Event::MouseInput { .. }
             )
         {
-            b.prepare_flow(&mut self.editor)?;
+            b.prepare_event(&mut self.editor)?;
         }
         if self.composition_event(&event)? {
             return Ok(());
         }
         self.route_input(event)?;
-        if let Some(b) = &mut self.book {
+        self.publish_input()
+    }
+    // winit owns the platform-specific KeyEvent. The keyboard and tests share
+    // the whole held-key route from these three facts through publication.
+    pub(crate) fn held_key_input(
+        &mut self,
+        key: &K,
+        pressed: bool,
+        skip: bool,
+    ) -> Result<(), String> {
+        if !pressed || skip || !self.bar.preedit.is_empty() {
+            return Ok(());
+        }
+        let b = self.book.as_mut().ok_or("No publication")?;
+        if !b.preview_held() {
+            return Err("No held preview".into());
+        }
+        if !b.recovery_active()
+            && self.editor.active_frame().is_none()
+            && key == &K::Named(N::Enter)
+        {
+            b.prepare_event(&mut self.editor)?;
+        }
+        self.settlement_key(key)?;
+        self.publish_input()
+    }
+    fn visit_pointer(&mut self, event: &Event) -> Result<bool, String> {
+        let (raw, press) = match event {
+            Event::Focused(false) | Event::Resized(_) => {
+                self.feedback.visit_release = false;
+                self.feedback.visit_click = None;
+                return Ok(false);
+            }
+            Event::MouseInput {
+                button: MouseButton::Left,
+                state,
+                ..
+            } if !state.is_pressed() => {
+                return Ok(std::mem::take(&mut self.feedback.visit_release));
+            }
+            Event::MouseInput {
+                button: MouseButton::Left,
+                ..
+            } => {
+                self.feedback.visit_release = false;
+                (self.bar.hover, true)
+            }
+            Event::CursorMoved { position, .. } => (
+                Some((position.x.floor() as i64, position.y.floor() as i64)),
+                false,
+            ),
+            _ => return Ok(false),
+        };
+        // Restoring the toolbar puts Find or a layout preset beneath the
+        // pointer. Consume the second press and release of the same click.
+        if press
+            && self.feedback.visit_click.take().is_some_and(|(time, pos)| {
+                time.elapsed() <= Duration::from_millis(450) && raw.is_some_and(|p| near(p, pos))
+            })
+            && !self.drag
+            && self.bar.menu.is_none()
+            && self
+                .book
+                .as_ref()
+                .is_some_and(|b| !b.has_preview(&self.editor) && !b.visit_pending())
+        {
+            self.feedback.visit_release = true;
+            return Ok(true);
+        }
+        let Some(raw) = raw.filter(|&p| self.over_visit_control(p)) else {
+            return Ok(false);
+        };
+        if self.captured_input(event)? {
+            self.publish_input()?;
+        } else if press {
+            self.feedback.visit_release = true;
+            self.feedback.click = None;
+            self.chrome_click(raw)?;
+            self.feedback.visit_click = Some((Instant::now(), raw));
+        } else {
+            self.pointer_moved(raw, bar::MAGAZINE_HEIGHT)?;
+        }
+        Ok(true)
+    }
+    fn publish_input(&mut self) -> Result<(), String> {
+        if let Some(b) = &mut self.book
+            && !b.recovery_active()
+        {
             b.publish(&self.editor)?;
         }
         Ok(())
     }
+    fn captured_input(&mut self, event: &Event) -> Result<bool, String> {
+        if self.book.as_ref().is_some_and(book::Book::preview_held)
+            && matches!(
+                event,
+                Event::Focused(_)
+                    | Event::Resized(_)
+                    | Event::CursorLeft { .. }
+                    | Event::ModifiersChanged(_)
+            )
+        {
+            return Ok(false);
+        }
+        if self.settlement_event(event)?
+            || self.rotation_event(event)?
+            || self.palette_event(event)?
+            || self.dock_drag_event(event)?
+            || self.transform_event(event)?
+        {
+            return Ok(true);
+        }
+        if let Some(b) = &mut self.book
+            && b.object_input(&mut self.editor, self.view, event)?
+        {
+            self.refresh("Drag to move - bottom right to resize");
+            return Ok(true);
+        }
+        if (self.editor.active_frame().is_some() || self.editor.tools.adjusting())
+            && self.gesture_event(event, bar::header_height(self.book.is_some()))?
+        {
+            return Ok(true);
+        }
+        Ok(self.docket_pointer(event)? || self.context_event(event)? || self.dock_wheel(event)?)
+    }
     pub(super) fn route_input(&mut self, event: Event) -> Result<(), String> {
         let head = bar::header_height(self.book.is_some());
         // Open dialogs and captured gestures own input even over another panel.
-        if self.rotation_event(&event)?
-            || self.palette_event(&event)?
-            || self.dock_drag_event(&event)?
-            || self.transform_event(&event)?
-        {
-            return Ok(());
-        }
-        if let Some(b) = &mut self.book
-            && b.object_input(&mut self.editor, self.view, &event)?
-        {
-            self.refresh("Drag to move - bottom right to resize");
-            return Ok(());
-        }
-        if (self.editor.active_frame().is_some() || self.editor.tools.adjusting())
-            && self.gesture_event(&event, head)?
-        {
-            return Ok(());
-        }
-        if self.docket_pointer(&event)? || self.context_event(&event)? || self.dock_wheel(&event)? {
+        if self.captured_input(&event)? {
             return Ok(());
         }
         match event {
-            Event::Resized(size) => {
-                let head = head + bar::footer(self.book.is_some());
-                self.minimized = size.width == 0 || size.height <= head;
-                self.canvas_resize((size.width, size.height.saturating_sub(head)));
-                self.drag = false;
-                self.pointer = None;
-                self.feedback.click = None;
-            }
-            Event::Focused(true) => {
-                self.feedback.active = true;
-            }
-            Event::Focused(false) => {
-                self.bar.menu = None;
-                self.bar.hover = None;
-                self.bar.field = None;
-                self.feedback = Feedback::default();
-                self.mods = ModifiersState::empty();
-                self.drag = false;
-                self.pointer = None;
-            }
-            Event::ModifiersChanged(m) => {
-                self.mods = m.state();
-                return Ok(());
-            }
-            Event::CursorLeft { .. } => {
-                self.bar.hover = None;
-                self.pointer = None;
-                self.feedback.click = None;
-                self.drag = false;
-                self.redraw();
+            Event::Resized(_) | Event::Focused(_) => self.frame_window(&event),
+            Event::CursorLeft { .. } | Event::ModifiersChanged(_) => {
+                self.frame_window(&event);
                 return Ok(());
             }
             Event::CursorMoved { position, .. } => {
@@ -267,14 +409,20 @@ impl<'a> App<'a> {
                 is_synthetic: false,
                 ..
             } if event.state.is_pressed() => {
-                self.feedback.click = None;
-                self.bar.message.clear();
-                self.bar.report.clear();
-                self.press(event.logical_key, event.text.as_deref())?;
-                self.clear_hover();
+                return self.pressed_input(event.logical_key, event.text.as_deref());
             }
             _ => return Ok(()),
         }
+        self.complete_input(true)
+    }
+    // Shared after private owners, synthetic events and key releases have
+    // been handled. Shortcut tests use the same feedback and dispatch.
+    pub(crate) fn pressed_input(&mut self, key: K, text: Option<&str>) -> Result<(), String> {
+        self.feedback.click = None;
+        self.bar.message.clear();
+        self.bar.report.clear();
+        self.press(key, text)?;
+        self.clear_hover();
         self.complete_input(true)
     }
     pub(super) fn complete_input(&mut self, update: bool) -> Result<(), String> {

@@ -1,5 +1,8 @@
 //! Private linked-story trials for automatic desktop dockets.
+mod adoption;
 mod measured;
+mod rescue;
+mod resize;
 use super::*;
 use crate::editor::{Binding, Projection};
 use crate::font::Fonts;
@@ -26,6 +29,8 @@ pub(crate) struct FlowHost<'a> {
     pub(super) viewed: Option<(Identity, bool)>,
     page_keys: Vec<String>,
     staged: Option<Staged>,
+    checkpoint: Option<rescue::Checkpoint>,
+    pub(crate) prior: std::cell::RefCell<Option<crate::editor::boundary::Prior<'a>>>,
 }
 
 fn checked<T, E: std::fmt::Debug>(r: Result<T, E>) -> R<T> {
@@ -69,6 +74,8 @@ impl<'a> FlowHost<'a> {
             run,
             page_keys: vec![],
             staged: None,
+            checkpoint: None,
+            prior: Default::default(),
         }))
     }
 
@@ -166,47 +173,89 @@ impl<'a> FlowHost<'a> {
 
     pub(crate) fn preview(
         &mut self,
-        mut text: Text,
+        text: Text,
         trial: &Reflow<'_, '_, Fonts>,
         selection: ((Position, Position), (Caret, Caret)),
     ) -> R<Projection<'a>> {
+        let (preview, stage) = self.project_preview(text, trial, selection)?;
+        self.show_preview(stage);
+        Ok(preview)
+    }
+
+    pub(crate) fn show_preview(&mut self, stage: Staged) {
+        self.staged = Some(stage);
+    }
+
+    pub(crate) fn project_preview(
+        &self,
+        mut text: Text,
+        trial: &Reflow<'_, '_, Fonts>,
+        selection: ((Position, Position), (Caret, Caret)),
+    ) -> R<(Projection<'a>, Staged)> {
         let staged = self.layout(&mut text, trial)?;
         let mut binding = Binding::new(
             staged.doc.clone(),
             text.frames.iter().map(|f| staged.slots[f.page]).collect(),
         )?;
         binding.slots.clone_from(&staged.slots);
+        #[cfg(test)]
+        crate::editor::resize_fault::stop(crate::editor::resize_fault::Fault::Project)?;
         let result = binding.project((self.cap, &text), trial, selection)?;
-        self.staged = Some(staged);
-        Ok(result)
+        Ok((result, staged))
     }
 }
 
 impl<'a> Book<'a> {
+    // An earlier linked edit can still own a staged page when the next
+    // input event arrives. Preserve that plan if publication refuses it.
+    pub(crate) fn prepare_event(&mut self, e: &mut Editor<'a>) -> R<()> {
+        e.guard_cancel()?;
+        if e.flow.as_ref().is_some_and(|host| host.staged.is_some())
+            && self
+                .live
+                .edited(&self.doc.stories[self.active].id, e.revision)
+        {
+            self.publish(e)?;
+        }
+        self.prepare_flow(e)
+    }
+
     pub(crate) fn prepare_flow(&self, e: &mut Editor<'a>) -> R<()> {
-        e.flow = None;
+        e.guard_cancel()?;
+        self.guard_publication()?;
+        if e.flow.as_ref().is_some_and(FlowHost::uninstalled) {
+            return Err("Publish the linked edit before preparing another".into());
+        }
+        e.flow = self.new_flow()?;
+        Ok(())
+    }
+    pub(in crate::book) fn new_flow(&self) -> R<Option<FlowHost<'a>>> {
         let t = &self.doc.stories[self.active];
         if t.frames.len() < 2 || self.role(t).is_some() {
-            return Ok(());
+            return Ok(None);
         }
         let Some(&base) = self.live.bases.get(&t.id) else {
-            return Ok(());
+            return Ok(None);
         };
-        let first = self.live.slots[t.frames[0].page];
+        let first = *self
+            .live
+            .slots
+            .get(t.frames[0].page)
+            .ok_or("Missing first host")?;
         let Ok(place) = self.live.document.page_place(first) else {
-            return Ok(());
+            return Ok(None);
         };
         let docket = self.live.document.row(place.docket).map(|r| &r.own);
         if !matches!(docket, Some(Own::Docket(d)) if d.pagination.overflow == Overflow::Automatic) {
-            return Ok(());
+            return Ok(None);
         }
-        e.flow = FlowHost::new(
+        let mut flow = FlowHost::new(
             self.cap,
             (self.live.document.clone(), self.live.slots.clone()),
             t.clone(),
             local(base, 0)?,
         )?;
-        if let Some(host) = &mut e.flow {
+        if let Some(host) = &mut flow {
             host.capacity = self.live.growth_base()?;
             host.page_keys = self.doc.pages.iter().map(|p| p.id.clone()).collect();
             host.protected = self.protected_frames(t);
@@ -214,10 +263,11 @@ impl<'a> Book<'a> {
             let page = self.live.slots.get(slot).ok_or("Missing displayed page")?;
             host.viewed = Some((*page, self.browse.is_some()));
         }
-        Ok(())
+        Ok(flow)
     }
 
     pub(in crate::book) fn publish_flow(&mut self, e: &Editor) -> R<bool> {
+        e.guard_cancel()?;
         let Some(host) = &e.flow else {
             return Ok(false);
         };
@@ -234,28 +284,22 @@ impl<'a> Book<'a> {
         if self.live.slots != host.slots || self.live.document != host.source {
             return Err("Linked story changed during preview".into());
         }
+        #[cfg(test)]
+        crate::editor::resize_fault::stop(crate::editor::resize_fault::Fault::BeforeGrowth)?;
         let (doc, slots) = (&stage.doc, &stage.slots);
         let mut text = t.clone();
         e.snapshot(&mut text)?;
         host.check_release(self, stage, &text)?;
-        let mut sequence = self.sequence();
-        let mut additions = vec![];
-        for &(i, slot) in &stage.growth {
-            let at = sequence
-                .pages
-                .iter()
-                .position(|&p| p == slot)
-                .ok_or("Hidden continuation host")?;
-            sequence.pages.insert(at + 1, i);
-            additions.push(continuation(self.doc.pages[t.frames[0].page].paper));
-        }
+        let (sequence, additions) = stage.continuations(&self.doc.pages, t)?;
         if !additions.is_empty() {
             self.pagination = None;
             self.order.clone_from(&sequence.pages);
             self.doc.pages[0].sequence = Some(sequence);
-            self.art.observed[0] = self.doc.pages[0].clone();
+            self.art.observed[0]
+                .sequence
+                .clone_from(&self.doc.pages[0].sequence);
             self.art.observed.extend(additions.iter().cloned());
-            self.doc.pages.extend(additions);
+            self.doc.pages.extend_from_slice(additions);
             self.previews
                 .borrow_mut()
                 .resize_with(self.doc.pages.len(), || None);
@@ -268,32 +312,25 @@ impl<'a> Book<'a> {
         self.live.next = self.live.next.max(doc.snapshot().counter / STRIDE + 1);
         self.live.versions.insert(t.id.clone(), e.revision);
         self.doc.stories[self.active] = text;
+        stage.installed.set(true);
         Ok(true)
     }
 }
 
 impl<'a> FlowHost<'a> {
     pub(crate) fn discard(&mut self) {
+        self.checkpoint = None;
         self.staged = None;
     }
 
-    // A resize can temporarily admit new pages. Restore the original docket
-    // and its slot order together, keeping the editing session and its history.
-    pub(crate) fn cancel_resize(
-        &mut self,
-        story: &mut verity_door::story::Story<'a>,
-        slots: &mut Vec<Identity>,
-    ) -> R<()> {
-        if self.staged.take().is_some() {
-            let original = checked(self.cap.publication_story(
-                Arc::new(self.source.clone()),
-                self.run.docket,
-                "",
-            ))?;
-            checked(story.adopt_hosts(&original))?;
-            slots.clone_from(&self.slots);
-        }
-        Ok(())
+    // Retain both proposals until the editor can switch back in one step.
+    pub(crate) fn original_hosts(&self) -> R<verity_door::story::Story<'a>> {
+        #[cfg(test)]
+        crate::editor::resize_fault::stop(crate::editor::resize_fault::Fault::Rebuild)?;
+        checked(
+            self.cap
+                .publication_story(Arc::new(self.source.clone()), self.run.docket, ""),
+        )
     }
 
     pub(crate) fn growth(&self) -> Vec<(usize, usize)> {
@@ -301,6 +338,30 @@ impl<'a> FlowHost<'a> {
             .as_ref()
             .map(|s| s.growth.clone())
             .unwrap_or_default()
+    }
+}
+
+impl Staged {
+    // The recovery copy and live adoption use the very same page identities.
+    fn continuations(&self, pages: &[Page], story: &Text) -> R<(page_order::Sequence, &[Page])> {
+        let mut sequence = pages[0].sequence.clone().unwrap_or_default();
+        let paper = pages
+            .get(story.frames[0].page)
+            .ok_or("Missing story page")?
+            .paper;
+        for &(i, slot) in &self.growth {
+            let at = sequence
+                .pages
+                .iter()
+                .position(|&p| p == slot)
+                .ok_or("Hidden continuation host")?;
+            sequence.pages.insert(at + 1, i);
+        }
+        Ok((
+            sequence,
+            self.additions
+                .get_or_init(|| self.growth.iter().map(|_| continuation(paper)).collect()),
+        ))
     }
 }
 

@@ -4,7 +4,8 @@ mod allocation;
 pub mod contraction;
 mod destinations;
 pub use destinations::{
-    Destination, Destinations, Placements, Reading, confirm_destinations, confirm_sequence,
+    Destination, Destinations, Placements, Reading, confirm_destinations, confirm_reading,
+    confirm_sequence,
 };
 mod flow;
 pub use flow::flow;

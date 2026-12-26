@@ -25,13 +25,17 @@ pub(super) struct Session {
     dialog: bool,
     menu: Option<context::Menu>,
     ids: Selection,
-    field: Option<(usize, String, bool)>,
+    pub(super) field: Option<(usize, String, bool)>,
     pub(super) drag: Option<Drag>,
+    pub(super) settlement: crate::editing::gesture::Settlement,
+    field_origin: Option<(String, Vec<Item>)>,
+    pub(super) uninserted: String,
 }
 pub(super) struct Drag {
     axis: u8,
-    modal: bool,
+    pub(super) modal: bool,
     start: Pt,
+    page: String,
     origin: Vec<Item>,
     trial: Vec<Item>,
     kind: usize,
@@ -124,7 +128,11 @@ fn union(items: impl Iterator<Item = Rect>) -> Rect {
     [l, t, (r - l).max(1), (b - t).max(1)]
 }
 fn valid(rect: Rect, text: bool) -> R<()> {
-    let (mw, mh) = if text { (48, 28) } else { (1, 1) };
+    let (mw, mh) = if text {
+        crate::paper::TEXT_MINIMUM
+    } else {
+        (1, 1)
+    };
     if !crate::paper::fits(rect, (mw, mh)) {
         return Err("Frame must fit the page. Minimum text size is 48 x 28.".into());
     }
@@ -232,21 +240,96 @@ impl Book<'_> {
         }
         Ok(())
     }
-    fn commit_transform(&mut self, e: &mut Editor, mut items: Vec<Item>) -> R<()> {
-        self.publish(e)?;
-        let page = docket::visual(&self.doc.pages[self.page], &mut items)?;
-        self.install_transform(e, &items, page)
+    pub(super) fn finish_art_drag(&mut self, e: &mut Editor, apply: bool) -> R<()> {
+        if !apply {
+            self.cancel_art_drag();
+            return Ok(());
+        }
+        self.before_release(e)?;
+        let drag = self.gesture.as_ref().ok_or("No artwork move")?;
+        let i = self.selected().ok_or("No selected artwork")?;
+        let page = &self.doc.pages[self.page];
+        if drag.page != page.id || drag.object != page.objects[i].id {
+            return Err("Artwork selection changed. Escape cancels the preview.".into());
+        }
+        let original = drag.original;
+        self.install_art_drag(e, i, original)
     }
-    fn install_transform(&mut self, e: &mut Editor, items: &[Item], page: Page) -> R<()> {
+    fn cancel_art_drag(&mut self) {
+        if let Some(drag) = self.gesture.take()
+            && let Some(p) = self.doc.pages.iter_mut().find(|p| p.id == drag.page)
+            && let Some(o) = p.objects.iter_mut().find(|o| o.id == drag.object)
+        {
+            o.rect = drag.original;
+        }
+    }
+    fn install_art_drag(&mut self, e: &mut Editor, i: usize, original: Rect) -> R<()> {
+        let proposed = self.doc.pages[self.page].clone();
+        self.doc.pages[self.page].objects[i].rect = original;
+        // Plan the photograph and its anchors as one artwork history entry.
+        if let Err(reason) = self.install_transform(e, &[], proposed.clone()) {
+            self.doc.pages[self.page] = proposed;
+            return Err(reason);
+        }
+        self.gesture = None;
+        self.transform.settlement = Default::default();
+        self.publish(e)
+    }
+    fn confirm_drag(&mut self, e: &mut Editor) -> R<()> {
+        if self.recovery_active() {
+            self.hold_preview(e);
+        }
+        let drag = self.transform.drag.as_ref().ok_or("No move to confirm")?;
+        self.commit_transform(e, drag.trial.clone(), false)
+    }
+
+    fn commit_transform(&mut self, e: &mut Editor, mut items: Vec<Item>, field: bool) -> R<()> {
+        let original = self.picked();
+        if field
+            && self
+                .transform
+                .field_origin
+                .as_ref()
+                .is_some_and(|(id, items)| {
+                    *id != self.doc.pages[self.page].id || *items != original
+                })
+        {
+            return Err("The selection changed. Cancel and select the asset again.".into());
+        }
+        self.publish(e)?;
+        if original != self.picked()
+            || self
+                .transform
+                .drag
+                .as_ref()
+                .is_some_and(|d| d.page != self.doc.pages[self.page].id || d.origin != original)
+        {
+            return Err("The selection changed. Check it before applying.".into());
+        }
+        let page = docket::visual(&self.doc.pages[self.page], &mut items)?;
+        let changed = self.install_transform(e, &items, page)?;
+        // Local history owns the edit now, even if the following sync fails.
+        self.transform.drag = None;
+        self.transform.settlement = Default::default();
+        if field {
+            self.transform.field = None;
+            self.transform.dialog = false;
+        }
+        if changed {
+            self.publish(e)?;
+        }
+        Ok(())
+    }
+    fn install_transform(&mut self, e: &mut Editor, items: &[Item], page: Page) -> R<bool> {
         let changes = frame_changes(self, items, &page)?;
         if page == self.doc.pages[self.page] && changes.is_empty() {
-            return Ok(());
+            return Ok(false);
         }
         self.apply_frames(e, &changes, true)?;
         self.art.transformed(self.page, &page, changes);
         self.doc.pages[self.page] = page;
         self.history_dirty = true;
-        self.publish(e)
+        Ok(true)
     }
 }
 impl Book<'_> {

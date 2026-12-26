@@ -23,7 +23,7 @@ struct Gap {
     advance: i64,
     base: i64,
 }
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Tools {
     pub mode: Mode,
     pub edge: Option<Hit>,

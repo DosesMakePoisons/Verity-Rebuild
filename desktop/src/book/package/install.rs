@@ -54,7 +54,7 @@ pub(super) fn install(folder: &Path, data: &[u8], token: &str) -> R<()> {
 fn example(folder: &Path) -> R<()> {
     let m = discover(&ok(std::env::current_exe())?.with_file_name("packages"))?;
     let cap = crate::capture()?;
-    let (mut book, mut editor) = Book::load(&cap, None)?;
+    let (mut book, mut editor) = Book::tideline(&cap)?;
     let page = usize::from(m.example.page) - 1;
     let object = usize::from(m.example.object) - 1;
     book.doc

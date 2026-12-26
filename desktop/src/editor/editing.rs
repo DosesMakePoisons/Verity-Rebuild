@@ -5,6 +5,8 @@ impl<'doc> Editor<'doc> {
         self.selection.0.page == self.page || self.selection.1.page == self.page
     }
     pub(crate) fn require_caret(&self) -> Result<(), String> {
+        self.guard_sync()?;
+        self.guard_cancel()?;
         if !self.visible_selection() {
             return Err(
                 "This linked frame is empty. Edit the preceding frame or resize it.".into(),
@@ -132,6 +134,8 @@ impl<'doc> Editor<'doc> {
         self.commit_text(change, (insertion, insertion))
     }
     pub(super) fn apply(&mut self, actions: &[Action<'_>], range: (P, P)) -> Result<(), String> {
+        self.guard_sync()?;
+        self.guard_cancel()?;
         let change = ok(self
             .story
             .preview(&self.story.stamp(), actions.iter().copied()))?;
@@ -142,26 +146,42 @@ impl<'doc> Editor<'doc> {
         change: verity_door::story::Plan<'doc>,
         (a, b): (P, P),
     ) -> Result<(), String> {
+        let context = self.context();
         let host = self.flow.as_mut().ok_or("Missing linked host")?;
         let mut text = host.template.clone();
         Self::snapshot_version(&self.plan, change.proposed(), &mut text)?;
         let trial = ok(self.story.reflow(&change, &self.font))?;
         let preview = host.preview(text, &trial, ((a, b), self.selection))?;
         let selection = preview.selection;
-        let accepted = ok(self.story.accept(change));
-        if !matches!(accepted, Ok(true)) {
+        #[cfg(test)]
+        crate::editing::interruption::at(crate::editing::interruption::Point::BeforeAccept)?;
+        let Some(mut group) = ok(self.story.accept_pending(change))? else {
             host.discard();
-            return accepted.map(|_| ());
-        }
-        if let Err(reason) = ok(self.story.adopt_hosts(&preview.story)) {
+            return Ok(());
+        };
+        #[cfg(test)]
+        crate::editing::interruption::at(crate::editing::interruption::Point::BeforeHosts)?;
+        if let Err(reason) = ok(self.story.bind_pending(&mut group, preview.story)) {
+            ok(self.story.withdraw_pending(&mut group))?;
             host.discard();
             return Err(reason);
         }
-        self.slots = preview.slots;
+        host.prior.replace(Some(boundary::Prior {
+            context,
+            group,
+            revision: self.revision,
+            redo: std::mem::take(&mut self.redo),
+            slots: std::mem::replace(&mut self.slots, preview.slots),
+        }));
         let previous = std::mem::replace(&mut self.plan, preview.plan);
         let growth = host.growth();
+        #[cfg(test)]
+        crate::editing::interruption::at(crate::editing::interruption::Point::BeforeHistory)?;
         self.record(Step::Scaled(previous, self.selection, growth));
         self.restore_selection(selection);
+        if let Some(host) = &mut self.flow {
+            host.mark_committed(self.story.stamp(), self.revision);
+        }
         Ok(())
     }
     // No authored or history mutation before both endpoints are visible.

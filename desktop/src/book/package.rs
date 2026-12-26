@@ -1,11 +1,15 @@
 //! One data-only operator. Opening, copying and painting use only native image data.
 use super::*;
-use std::io::{Cursor, Read};
-use verity_out_package::{Duotone, Refusal, Saved};
+#[cfg(test)]
+use std::io::Cursor;
+use std::io::Read;
 
 pub(super) use verity_door::extensions::FEATURE;
 mod install;
+mod original;
+mod render;
 pub(crate) use install::package_command;
+use render::render;
 const ID: &str = "org.verity.duotone";
 const FILE: &str = "duotone.vpkg";
 #[derive(Deserialize, Serialize)]
@@ -71,7 +75,7 @@ fn load(path: &Path) -> R<(Manifest, Vec<u8>)> {
 }
 
 fn embedded_template() -> (String, Vec<Vec<bool>>) {
-    let data = include_bytes!("../../tideline.json");
+    let data = tideline::ISSUE;
     let pages = serde_json::from_slice::<Issue>(data)
         .map(|doc| {
             doc.pages
@@ -143,41 +147,6 @@ impl Book<'_> {
         self.apply_duotone(e, &m, value.parse().map_err(|_| "Enter 0–100")?)
     }
 
-    fn original(&self, o: &Object, m: &Manifest, strength: u8) -> R<Option<(String, [u8; 32])>> {
-        let key = o.asset.as_ref().ok_or("Missing picture")?;
-        let Some(s) = settings(o)? else {
-            return Ok(Some((key.clone(), self.asset_hash(key)?)));
-        };
-        let saved = Saved {
-            version: s.version,
-            effect: Duotone::new(s.shadow, s.highlight, s.strength)
-                .ok_or("Invalid saved Duotone settings")?,
-            rendition: &s.rendition,
-            seals: [s.original, s.result],
-        };
-        let effect = Duotone::new(m.shadow, m.highlight, strength).ok_or("Invalid strength")?;
-        let current = [self.asset_hash(&s.source)?, self.asset_hash(key)?];
-        match saved.needs_render((m.version, effect), key, current) {
-            Err(Refusal::Release) => {
-                return Err("Install the saved Duotone version or a newer release".into());
-            }
-            Err(Refusal::Artwork) => {
-                return Err(
-                    "Picture changed by hand. Kept the editor's image and Duotone source.".into(),
-                );
-            }
-            Err(Refusal::Original) => return Err("Duotone source changed".into()),
-            Ok(false) => return Ok(None),
-            Ok(true) => {}
-        }
-        Ok(Some((s.source, s.original)))
-    }
-
-    fn asset_hash(&self, key: &str) -> R<[u8; 32]> {
-        let encoded = self.doc.assets.get(key).ok_or("Missing Duotone asset")?;
-        Ok(fingerprint(encoded.as_bytes()))
-    }
-
     pub(super) fn apply_duotone(&mut self, e: &Editor, m: &Manifest, strength: u8) -> R<()> {
         if strength > 100 || self.gesture.is_some() || self.transform.drag.is_some() {
             return Err("Finish any drag and enter a strength from 0 to 100".into());
@@ -223,22 +192,6 @@ impl Book<'_> {
         self.doc.assets.insert(key, data);
         self.publish(e)
     }
-}
-
-// Use the full embedded original even when the display cache contains a thumbnail.
-fn render(bytes: &[u8], m: &Manifest, strength: u8) -> R<Vec<u8>> {
-    let mut reader = ok(image::ImageReader::new(Cursor::new(bytes)).with_guessed_format())?;
-    let mut limits = image::Limits::default();
-    limits.max_alloc = Some(192 * 1024 * 1024);
-    reader.limits(limits);
-    let mut image = ok(reader.decode())?.into_rgba8();
-    let effect = Duotone::new(m.shadow, m.highlight, strength).ok_or("Invalid strength")?;
-    for pixel in image.pixels_mut() {
-        pixel.0 = effect.pixel(pixel.0);
-    }
-    let mut out = Cursor::new(Vec::new());
-    ok(image.write_to(&mut out, image::ImageFormat::Png))?;
-    Ok(out.into_inner())
 }
 
 #[cfg(test)]

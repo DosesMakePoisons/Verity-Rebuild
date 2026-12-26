@@ -15,7 +15,7 @@ mod source;
 use source::Source;
 mod session;
 pub use actions::{Action, Position};
-pub use session::{Review, Session};
+pub use session::{Pending, Review, Session};
 
 /// Semantic purpose independent of type size and visual wrapping.
 /// Used by: story editing and contents generation.

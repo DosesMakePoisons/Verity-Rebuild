@@ -1,7 +1,7 @@
 //! Explicit command-line magazine checks and rendering evidence.
 use super::*;
 impl App<'_> {
-    pub fn check_issue(&mut self, dir: &str) -> R<()> {
+    pub fn check_issue(&mut self, dir: &str, extras: &[String]) -> R<()> {
         let folder = Path::new(dir);
         ok(fs::create_dir_all(folder))?;
         let e = &mut self.editor;
@@ -29,8 +29,8 @@ impl App<'_> {
             ))?;
         }
         b.write(e, &folder.join("issue.v11"))?;
-        if std::env::args().any(|s| s == "--continue") {
-            let (mut art, mut ed) = Book::load(b.cap, Some(folder.join("issue.v11")))?;
+        if extras.iter().any(|s| s == "--continue") {
+            let (mut art, mut ed) = Book::open_file(b.cap, folder.join("issue.v11"))?;
             let saved_art = art.serialize(&ed)?;
             art.object_history(&mut ed, false)?;
             assert!(art.serialize(&ed)? != saved_art, "Artwork Undo missing");
@@ -53,13 +53,13 @@ impl App<'_> {
             e.edit(Command::Text("FURTHER EDIT"))?;
             let path = folder.join("issue.v11");
             b.save(e, false)?;
-            let (mut after, other) = Book::load(b.cap, Some(path))?;
+            let (mut after, other) = Book::open_file(b.cap, path)?;
             assert_eq!(after.serialize(&other)?, b.serialize(e)?);
-            assert!(Book::load(b.cap, Some(folder.join("issue.v11.bak"))).is_ok());
+            assert!(Book::open_file(b.cap, folder.join("issue.v11.bak")).is_ok());
         }
         self.visit(0)?;
         self.preview_screen(&folder.join("window.png"))?;
-        if std::env::args().any(|s| s == "--exercise") {
+        if extras.iter().any(|s| s == "--exercise") {
             self.exercise(folder)?;
         }
         Ok(())
@@ -263,7 +263,7 @@ impl App<'_> {
         let b = self.book.as_mut().unwrap();
         let path = dir.join("edited.v11");
         b.write(&self.editor, &path)?;
-        let (mut reopened, ed) = Book::load(b.cap, Some(path.clone()))?;
+        let (mut reopened, ed) = Book::open_file(b.cap, path.clone())?;
         assert_eq!(reopened.serialize(&ed)?, b.serialize(&self.editor)?);
         for page in 0..8 {
             b.go(&mut self.editor, page)?;
@@ -298,7 +298,7 @@ impl App<'_> {
         *last ^= 1;
         let bad = dir.join("damage.v11");
         ok(fs::write(&bad, damaged))?;
-        assert!(Book::load(b.cap, Some(bad)).is_err());
+        assert!(Book::open_file(b.cap, bad).is_err());
         ok(fs::write(
             dir.join("checks.txt"),
             "Linked Knuth-Plass story, typed text, colour, indents, paragraph break, manual line spacing, live reflow, resize, move, Undo/Redo, page 4 edit, added text, embedded image, image drag, caption, round trip and corruption rejection passed.",

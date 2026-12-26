@@ -1,6 +1,7 @@
 //! A story reads once, at its first visible frame. Keep its paragraphs together.
 use super::*;
 use fields::Role;
+mod range;
 #[cfg(test)]
 mod tests;
 
@@ -191,37 +192,6 @@ impl Book<'_> {
         Ok(text)
     }
 
-    fn check_reading_range(&self, pages: &[usize]) -> R<()> {
-        self.check_reading_parts(pages)?;
-        if pages.len() == self.order.len() {
-            return Ok(());
-        }
-        for story in &self.doc.stories {
-            self.check_story_range(story, pages)?;
-        }
-        Ok(())
-    }
-
-    fn check_story_range(&self, story: &Text, pages: &[usize]) -> R<()> {
-        if !story.frames.iter().any(|f| pages.contains(&f.page)) {
-            return Ok(());
-        }
-        if story
-            .frames
-            .iter()
-            .any(|f| self.order.contains(&f.page) && !pages.contains(&f.page))
-        {
-            return Err("Include the entire linked story".into());
-        }
-        if let Some(Role::Equation(id)) = self.role(story)
-            && !pages
-                .iter()
-                .any(|&p| self.doc.pages[p].equation_ids().any(|k| k == *id))
-        {
-            return Err("Include the referenced equation".into());
-        }
-        Ok(())
-    }
     fn read_story(&self, i: usize, controls: &mut BTreeMap<String, u32>) -> R<String> {
         let t = &self.doc.stories[i];
         match self.role(t) {

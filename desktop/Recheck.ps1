@@ -19,7 +19,7 @@ try{
   if(!$process.WaitForExit(60000)){throw "Timeout in $name"}
   if($process.ExitCode){throw "Failed $name, see $run"}
  }
- Invoke-VerityRun ('"--check='+$run+'/edit" --exercise') 'integration'
+ Invoke-VerityRun ('--tideline "--check='+$run+'/edit" --exercise') 'integration'
  Invoke-VerityRun ('"'+$run+'/edit/edited.v11" "--check='+$run+'/reopen" --continue') 'reopen'
  $rows=foreach($page in 1..8){
   $one=(Get-FileHash "$run/edit/edited$page.png").Hash

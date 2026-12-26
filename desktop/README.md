@@ -9,16 +9,22 @@ On Windows with the offline Cargo cache, Rust, Georgia and Segoe UI installed, r
 cargo test --locked --offline --release -- --ignored --test-threads=1 --nocapture
 ~~~
 
-Recheck runs strict release Clippy for all targets, builds and tests the app, exercises editing and starts a second process to reopen the saved issue. Open bin/Verity.exe under the printed proof folder. Keep shared.bin beside it. With no file argument it opens the eight-page template. In the magazine Tab and Shift+Tab change the first-line indent from within a paragraph or selection. At the first caret of a linked continuation the footer explains where the paragraph begins. Ctrl+Tab inserts a literal tab. Backspace at the paragraph start removes one indent step.
+Recheck runs strict release Clippy for all targets, builds and tests the app, exercises editing and starts a second process to reopen the saved issue. Open bin/Verity.exe under the printed proof folder. Keep shared.bin beside it. With no file argument, or with `--new`, it starts an untitled publication with eight blank pages. Use `Verity.exe --tideline` for the sample issue. To open your own issue, pass its filename, for example `Verity.exe "Harbour issue.v11"`. If the file is missing or unreadable, Verity reports the failure and stops. Open in an existing window keeps the current issue if the chosen file fails to load. In the magazine Tab and Shift+Tab change the first-line indent from within a paragraph or selection. At the first caret of a linked continuation the footer explains where the paragraph begins. Ctrl+Tab inserts a literal tab. Backspace at the paragraph start removes one indent step.
 
-Use a separate filename for the first save of a legacy magazine if you still use the older editor. The current build reads versions 1, 2 and 3. New writes use version 3. Older builds cannot read them. Save As creates a new base. Subsequent saves append changes to the same file and retain the previous revision in .bak.
+In Alpha, choose a new filename for the first save, Save As, recovery or conversion of an older magazine. Pick a local NTFS folder and avoid names with an existing .bak file. Verity keeps the original. If someone else takes the name, choose another one. Ctrl+S on a current magazine still appends changes and keeps the previous revision in .bak. The current build reads versions 1, 2 and 3 and writes version 3. Older builds cannot read the new files.
 
 At fit zoom, click a page thumbnail to navigate. Select a frame to inspect its size or choose a text or shape colour. Select an image to choose Fit or Fill. Click Page colour to change the paper. Use Panels to hide the docks and tool rail when you need more space. Export PNG writes all visible pages in reading order to a new folder under the selected directory.
+
+### Saving an open issue
+
+Close a current journal before renaming, moving or deleting it in Windows. Verity protects the filename when you open the issue and checks the file again when saving. A second program may still change its contents before Verity claims the writer.
+
+If the footer says **Check save**, keep the issue open. Save again once the obstruction clears. If Verity can prove that a save finished, it confirms that revision without adding it twice. If the backup was interrupted, Save may offer **Finish backup**. That restores the previous generation only. Press Save again for your latest changes. When Verity cannot verify the files, use **Save As** with a new filename. The evidence needed to finish an interrupted backup lasts only for this opening.
 
 ### Docket
 
 Select artwork and press F6. Use F7 to edit the first number or click a field.
-Enter applies the change, Escape cancels and Ctrl+S saves. The [D11 guide](../docs/plans/D11_NATIVE_DOCKET_2026-12-18.md)
+Press Enter or Apply to accept the entry, or Escape to cancel it. Save, Save As, Open and Close leave an unfinished entry in place. After accepting the change, press Ctrl+S to save. The [D11 guide](../docs/plans/D11_NATIVE_DOCKET_2026-12-18.md)
 covers formula inputs, preview, artwork history and the limits of local references.
 
 For a data proof, select a standalone shape or photograph and click Flow. Add
@@ -112,7 +118,7 @@ The upper controls follow the selection. Selecting an image or shape switches to
 
 Preview opens a clean read-only view. Use Previous and Next, arrow keys or Page Up and Page Down. Escape or Back to edit restores the original editing page and selection. Export PNG writes all visible pages in reading order independently of the preview page.
 
-The executable accepts --studio-smoke for a native five-frame check of the magazine, caret and preview round trip. The original --smoke still exercises the typography fixture. See [Tier 1A verification](../docs/plans/STUDIO_1A_2026-12-17.md).
+The executable accepts `--studio-smoke` for a native five-frame check of the publication, caret and preview round trip. Combine it with `--tideline` to check the sample. Recheck explicitly selects Tideline for its editing exercise and passes the saved filename for the second process. The original --smoke still exercises the typography fixture. See [Tier 1A verification](../docs/plans/STUDIO_1A_2026-12-17.md).
 
 ## Verity Studio · Tier 1B
 

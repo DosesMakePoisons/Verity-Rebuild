@@ -5,6 +5,10 @@ fn origin(v: View) -> Pt {
     (i64::from(v.size.0) / 2 - 186, i64::from(v.size.1) / 2 - 110)
 }
 impl Book<'_> {
+    pub(in crate::book) fn pending_rotation(&self) -> bool {
+        self.transform.dialog
+    }
+
     pub(in crate::book) fn draw_rotation(&self, e: &Editor, (v, out): (View, &mut [u32])) {
         if !self.transform.dialog {
             return;
@@ -53,7 +57,7 @@ fn angle_value(s: &str) -> R<i64> {
     Ok((n * 10.).round() as i64)
 }
 impl App<'_> {
-    pub(super) fn rotation_key(&mut self, key: &K, text: Option<&str>) -> R<()> {
+    pub(in crate::book) fn rotation_key(&mut self, key: &K, text: Option<&str>) -> R<()> {
         let t = &mut self.book.as_mut().unwrap().transform;
         let (_, s, replace) = t.field.as_mut().unwrap();
         if key == &K::Named(N::Enter) && angle_value(s).is_err() {
@@ -98,8 +102,8 @@ impl App<'_> {
                 .unwrap()
                 .2 = true;
         }
-        if !(0..372).contains(&x)
-            || !(0..220).contains(&y)
+        if (!self.book.as_ref().unwrap().preview_held()
+            && (!(0..372).contains(&x) || !(0..220).contains(&y)))
             || ((166..201).contains(&y) && (170..255).contains(&x))
         {
             self.rotation_key(&K::Named(N::Escape), None)?;

@@ -38,7 +38,7 @@ impl Book<'_> {
                 .iter()
                 .all(|p| !p.id.is_empty() && keys.insert(&p.id))
             || self.order.len() + self.live.archive.page_count() != slots.len()
-            || pages::initial(&self.doc).ok()? != self.order
+            || page_order::initial(&self.doc).ok()? != self.order
         {
             return None;
         }
@@ -76,7 +76,7 @@ impl Book<'_> {
         library::validate(&self.doc).ok()?;
         for page in &self.doc.pages {
             fields::validate(&self.doc, page).ok()?;
-            pages::validate(&self.doc, page).ok()?;
+            page_order::validate(&self.doc, page).ok()?;
         }
         check_objects(self)?;
         (self.field_targets_resolve() && self.inline_targets_resolve()).then_some(slots)
@@ -196,4 +196,21 @@ fn check_objects(book: &Book) -> Option<()> {
         .flat_map(|s| &s.frames)
         .filter_map(|f| f.anchor.as_ref());
     anchors.all(|id| objects.contains(id)).then_some(())
+}
+
+// A03 test adapter. Check the entire resulting batch against the installed
+// rows, including the archive projection, before handing over to completion.
+impl Book<'_> {
+    pub(in crate::book) fn verify_batch(&self, active: &Editor) -> R<()> {
+        let full = self.live.archive.combined(&self.live.document)?;
+        check_stories(self, &full).ok_or("Unverified story batch")?;
+        let key = &self.doc.stories[self.active].id;
+        if self.live.rescan
+            || self.live.versions.get(key) != Some(&active.revision)
+            || self.live.versions.len() != self.live.bases.len()
+        {
+            return Err("Incomplete revision bookkeeping".into());
+        }
+        Ok(())
+    }
 }

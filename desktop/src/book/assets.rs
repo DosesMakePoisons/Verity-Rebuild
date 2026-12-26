@@ -2,8 +2,13 @@
 use super::*;
 
 pub(super) mod exchange;
+mod import;
 mod panel;
+pub(super) mod preview;
 pub(super) use panel::{height, hit, paint};
+/// Allocation limit requested for each image reader.
+/// Shared by the display preview and full Duotone rendering.
+pub(super) const MAX_DECODE_BYTES: u64 = 192 * 1024 * 1024;
 #[derive(Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct Photo {
     name: String,
@@ -34,6 +39,7 @@ impl Photo {
         self
     }
 }
+#[derive(Clone, PartialEq, Eq)]
 pub(super) struct Info {
     pub(super) size: (u32, u32),
     format: String,
@@ -213,7 +219,7 @@ pub(super) enum Action {
 impl App<'_> {
     pub(super) fn asset_action(&mut self, cmd: Action) -> R<()> {
         if let Action::Jump(n, i) = cmd {
-            self.visit(n)?;
+            self.visit_asset(n, i)?;
             let b = self.book.as_mut().unwrap();
             b.select_art(Some(i));
             b.docks.top_assets();

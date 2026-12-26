@@ -391,3 +391,27 @@ fn upgrade(layout: &mut Layout) {
 }
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+impl Book<'_> {
+    pub(super) fn export_point(&self, e: &Editor, v: View) -> R<Pt> {
+        let g = self
+            .docks
+            .layout()
+            .groups
+            .iter()
+            .find(|g| g.open == Some(Output))
+            .ok_or("Output not visible")?;
+        let a = g.area(v);
+        let body = self.body(Output, e, a)?;
+        let (l, t) = g.origin(v, self.docks.scroll[Output as usize], body.buffer_height());
+        let Body::Rows(grid) = body else {
+            return Err("No command rows".into());
+        };
+        (a.y..a.y + a.h)
+            .step_by(5)
+            .flat_map(|y| (a.x..a.x + a.w).step_by(16).map(move |x| (x, y)))
+            .find(|&(x, y)| matches!(grid.hit((x - l, y - t)), Some(Do::Export)))
+            .ok_or_else(|| "Export row not visible".into())
+    }
+}

@@ -2,6 +2,7 @@
 use super::*;
 use transform::context::Choice;
 use verity_studio::pages::commands::Step;
+pub(super) mod edit_status;
 mod search;
 pub(super) use search::Palette;
 const NIGHT: u32 = 0x172e35;
@@ -17,6 +18,9 @@ pub(super) enum Picker {
 }
 #[derive(Clone, Copy)]
 pub(super) enum Do {
+    RetryEdit,
+    FollowUp(u64, pages::Choice),
+    UndoPending,
     Palette(Picker),
     Object(ObjectAction),
     Insert(insert::Kind),
@@ -76,7 +80,31 @@ struct Chrome<'a, 'b> {
     e: &'a Editor<'b>,
     hover: Option<(i64, i64)>,
 }
+fn notice_lines(message: &str, limit: usize) -> Vec<String> {
+    let mut lines = vec![];
+    let mut line = String::new();
+    for word in message.split_whitespace() {
+        if !line.is_empty() && line.len() + word.len() + 1 > limit {
+            lines.push(std::mem::take(&mut line));
+        }
+        line.push_str(word);
+        line.push(' ');
+    }
+    lines.push(line);
+    lines
+}
 impl Chrome<'_, '_> {
+    // Show the failure and next action together even when the ordinary
+    // footer has room for only a few words.
+    fn save_banner(&mut self, message: &str, width: i64, y: i64) {
+        let limit = ((width - 40) / 9).max(12) as usize;
+        let lines = notice_lines(message, limit);
+        let top = (y - lines.len() as i64 * 20 - 12).max(0);
+        self.v.rect(self.out, [0, top, width, y], NIGHT);
+        for (i, line) in lines.iter().enumerate() {
+            self.text(line, (18, top + 20 + i as i64 * 20), (14, 12, false));
+        }
+    }
     fn text(&mut self, s: &str, at: (i64, i64), (size, color, strong): (i64, u8, bool)) {
         self.e.font.label(
             (self.v, self.out),
@@ -125,47 +153,7 @@ impl Chrome<'_, '_> {
         self.text("STUDIO", (87, 26), (13, 12, true));
         self.row(commands(b, width), 0);
         self.row(footer(b, self.e), y);
-        let state = if b.dirty {
-            "Unsaved changes"
-        } else if b.file.is_none() {
-            "New publication"
-        } else {
-            "Saved"
-        };
-        let color = if b.dirty { 12 } else { 11 };
-        self.text(state, (width - 142, y + 25), (14, color, true));
-        let hint = if b.transform.enabled {
-            b.transform.hint()
-        } else if b.selected().is_some() {
-            "Drag to move   /   Lower right to resize"
-        } else {
-            bar::tool_hint(self.e)?
-        };
-        let browse = format!(
-            "Editing page {}   /   Click a page to switch",
-            b.number(b.page)
-        );
-        let note = if !bar.preedit.is_empty() {
-            &bar.preedit
-        } else if !bar.message.is_empty() {
-            &bar.message
-        } else if b.visible_page() != b.page {
-            &browse
-        } else if !bar.report.is_empty() {
-            &bar.report
-        } else {
-            hint
-        };
-        let short = note
-            .chars()
-            .take(((width - 927).max(0) / 9) as usize)
-            .collect::<String>();
-        self.text(
-            &short,
-            (756, y + 25),
-            (14, if bar.message.is_empty() { 11 } else { 12 }, false),
-        );
-        Ok(())
+        self.edit_status(b, bar, (width, y))
     }
 }
 fn palette(item: &Item, hover: bool) -> (u32, u8) {
@@ -226,12 +214,7 @@ impl Book<'_> {
         Ok(())
     }
 }
-fn draw_object(
-    b: &Book,
-    (e, bar): (&Editor, &Bar),
-    (v, out): (View, &mut [u32]),
-    i: usize,
-) {
+fn draw_object(b: &Book, (e, bar): (&Editor, &Bar), (v, out): (View, &mut [u32]), i: usize) {
     let o = &b.doc.pages[b.page].objects[i];
     let [x, y, w, h] = o.rect;
     let name = if o.asset.is_some() {
@@ -295,3 +278,29 @@ use menus::{commands, draw_quick, footer, object_row, quick, row_at};
 mod proof;
 use proof::proof_row;
 mod actions;
+mod chrome;
+mod resize;
+
+#[cfg(test)]
+pub(super) fn button_action(a: &App, label: &str) -> R<Do> {
+    commands(
+        a.book.as_ref().ok_or("Publication")?,
+        i64::from(a.view.size.0),
+    )
+    .into_iter()
+    .find(|item| item.text == label)
+    .map(|item| item.action)
+    .ok_or_else(|| format!("Missing visit action {label}"))
+}
+
+#[cfg(test)]
+pub(super) fn button_x(a: &App, label: &str) -> R<i64> {
+    commands(
+        a.book.as_ref().ok_or("Publication")?,
+        i64::from(a.view.size.0),
+    )
+    .into_iter()
+    .find(|item| item.text == label)
+    .map(|item| item.x + item.w / 2)
+    .ok_or_else(|| format!("Missing toolbar button {label}"))
+}

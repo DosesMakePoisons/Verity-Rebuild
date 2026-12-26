@@ -120,13 +120,13 @@ fn project(
         assets,
     })
 }
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 struct Entry(
     String,
     [crate::editor::history::Location; 2],
     #[serde(default, skip_serializing_if = "Vec::is_empty")] Vec<(usize, usize)>,
 );
-#[derive(Serialize, Deserialize, Default, Clone)]
+#[derive(Serialize, Deserialize, Default, Clone, PartialEq, Eq)]
 pub(super) struct History {
     #[serde(default)]
     floor: u64,
@@ -135,16 +135,26 @@ pub(super) struct History {
 }
 use verity_document::{Direction, Write as Edit};
 use verity_record::magazine::Parts;
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub(super) struct Live {
     archive: Archive,
     pub(super) document: Document,
     pub(super) slots: Vec<Identity>,
     bases: BTreeMap<String, u64>,
     versions: BTreeMap<String, u64>,
+    rescan: bool,
     history: BTreeMap<String, History>,
     next: u64,
     pub(super) invalidated: Vec<usize>,
+}
+// One sync's prepared rows and index updates. It holds no editor, camera or
+// view, and nothing in it is accepted until `Live::sync` adopts it.
+struct SyncBatch {
+    revised: Option<Document>,
+    include_archive: bool,
+    removed: Vec<String>,
+    changes: Vec<(usize, Text, u64, u64)>,
+    next: u64,
 }
 impl Live {
     pub(super) fn new(
@@ -181,7 +191,7 @@ impl Live {
             .zip(history)
             .collect();
         let (document, archive) = archive.split(&document)?;
-        if pages::initial(issue)?
+        if page_order::initial(issue)?
             .iter()
             .any(|&slot| document.row(slots[slot]).is_none())
         {
@@ -193,26 +203,28 @@ impl Live {
             slots,
             bases,
             versions: BTreeMap::new(),
+            rescan: false,
             history,
             next,
             invalidated: vec![],
         })
     }
-    // Publish all affected stories in one checked transition. Frame previews
-    // never enter this path until the drag commits.
-    pub(super) fn sync(
-        &mut self,
-        issue: &mut Issue,
+    // Read the editors and check one candidate revision. Nothing accepted
+    // changes here, so a refusal leaves the publication as it was.
+    fn prepare_sync(
+        &self,
+        issue: &Issue,
         editors: &[Option<Editor>],
         active: &Editor,
-    ) -> R<bool> {
+    ) -> R<Option<SyncBatch>> {
         let changed_stories = issue.stories.iter().enumerate().filter(|(i, t)| {
-            self.versions.get(&t.id)
-                != Some(&editors[*i].as_ref().map_or(active.revision, |e| e.revision))
+            self.rescan
+                || self.versions.get(&t.id)
+                    != Some(&editors[*i].as_ref().map_or(active.revision, |e| e.revision))
         });
         let count_changed = self.bases.len() != issue.stories.len();
         if !count_changed && changed_stories.clone().next().is_none() {
-            return Ok(false);
+            return Ok(None);
         }
         // Ordinary typing never rebuilds the detached history projection.
         let include_archive = !self.archive.is_empty()
@@ -250,27 +262,54 @@ impl Live {
             };
             match &editors[i] {
                 Some(e) => e.snapshot(&mut text)?,
-                None => active.snapshot(&mut text)?,
+                None => active.snapshot_committed(&mut text)?,
             }
             let base = story_base(self.bases.get(&t.id), &mut next)?;
             diff_rows(&full, base, story_rows(&text, base, pages)?, &mut edits)?;
             changes.push((i, text, rev, base));
         }
-        if !edits.is_empty() {
-            let revised = full
-                .replay(&edits, Direction::Forward)
-                .map_err(|err| format!("Publication refused {err:?}"))?;
-            self.accept_revision(revised, include_archive)?;
+        let revised = if edits.is_empty() {
+            None
+        } else {
+            Some(
+                full.replay(&edits, Direction::Forward)
+                    .map_err(|err| format!("Publication refused {err:?}"))?,
+            )
+        };
+        Ok(Some(SyncBatch {
+            revised,
+            include_archive,
+            removed,
+            changes,
+            next,
+        }))
+    }
+    // Publish all affected stories in one checked transition. Frame previews
+    // never enter this path until the drag commits.
+    pub(super) fn sync(
+        &mut self,
+        issue: &mut Issue,
+        editors: &[Option<Editor>],
+        active: &Editor,
+    ) -> R<bool> {
+        let Some(batch) = self.prepare_sync(issue, editors, active)? else {
+            return Ok(false);
+        };
+        // Adopt the revision first. A refusal leaves every index untouched.
+        let published = batch.revised.is_some();
+        if let Some(revised) = batch.revised {
+            self.accept_revision(revised, batch.include_archive)?;
         }
-        if !removed.is_empty() {
+        if !batch.removed.is_empty() {
             self.invalidated.extend(0..issue.pages.len());
         }
-        for key in removed {
+        for key in batch.removed {
             self.bases.remove(&key);
             self.versions.remove(&key);
             self.history.remove(&key);
         }
-        for (i, text, version, base) in changes {
+        let mut history_changed = false;
+        for (i, text, version, base) in batch.changes {
             self.invalidated.extend(
                 issue.stories[i]
                     .frames
@@ -280,14 +319,30 @@ impl Live {
             );
             self.invalidated.extend(text.frames.iter().map(|f| f.page));
             self.bases.insert(text.id.clone(), base);
-            self.versions.insert(text.id.clone(), version);
+            // Undo can leave the same rows with a different Redo branch.
+            // Initialising an editor on load does not count as editing it.
+            history_changed |= self
+                .versions
+                .insert(text.id.clone(), version)
+                .is_some_and(|prior| prior != version);
             issue.stories[i] = text;
         }
-        self.next = next;
-        Ok(!edits.is_empty())
+        self.next = batch.next;
+        self.rescan = false;
+        Ok(history_changed || published)
     }
     pub(super) fn invalidate(&mut self) {
-        self.versions.clear()
+        self.rescan = true;
+    }
+    // An invalidated cache needs a rescan. It is not itself an editor change.
+    pub(super) fn edited(&self, id: &str, current: u64) -> bool {
+        self.versions
+            .get(id)
+            .is_some_and(|&revision| revision != current)
+            || !self.bases.contains_key(id)
+    }
+    pub(super) fn story_count(&self) -> usize {
+        self.bases.len()
     }
     pub(super) fn parts(
         &mut self,

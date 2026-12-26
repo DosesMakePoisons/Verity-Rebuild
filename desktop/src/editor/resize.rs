@@ -1,6 +1,17 @@
 use super::*;
 use winit::window::CursorIcon;
-pub(super) struct Gesture {
+mod cancel;
+mod finish;
+mod geometry;
+mod preview;
+pub(crate) const CANCEL_PENDING: &str = "The original frame could not be restored. Retry Cancel (Esc or F5). Return to the original frame (F6) keeps unsaved edits.";
+pub(super) struct Gesture<'a> {
+    hosts: Option<verity_door::story::HostTrial<'a>>,
+    slots: Vec<Identity>,
+    preferred: Length,
+    page: Identity,
+    conflict: bool,
+    cancelling: bool,
     original: Plan<'static>,
     selection: Selection,
     index: usize,
@@ -120,10 +131,28 @@ impl Editor<'_> {
         axis: (i64, i64),
         p: (i64, i64),
     ) -> Result<(), String> {
+        self.guard_sync()?;
+        if self.resizing.is_some() {
+            return Err("Finish the current frame first".into());
+        }
+        let original = make(self.plan.frames().to_vec(), !self.magazine)?;
+        #[cfg(test)]
+        crate::editor::resize_fault::stop(crate::editor::resize_fault::Fault::Prepare)?;
+        let hosts = self
+            .flow
+            .as_ref()
+            .map(|_| ok(self.story.host_trial()))
+            .transpose()?;
         self.tools.lock = 0;
         self.tools.guides = [None, None];
         self.resizing = Some(Gesture {
-            original: make(self.plan.frames().to_vec(), !self.magazine)?,
+            hosts,
+            slots: self.slots.clone(),
+            preferred: self.preferred,
+            page: self.page,
+            conflict: false,
+            cancelling: false,
+            original,
             selection: self.selection,
             index,
             axis,
@@ -132,121 +161,20 @@ impl Editor<'_> {
         });
         Ok(())
     }
-    pub fn preview_resize(&mut self, v: View, p: (i64, i64)) -> Result<(), String> {
-        let Some(g) = self.resizing.as_mut() else {
-            return Ok(());
+    // The displayed resize plan is provisional, including on a full rescan.
+    pub(crate) fn snapshot_committed(&self, t: &mut crate::book::Text) -> Result<(), String> {
+        let Some(g) = &self.resizing else {
+            return self.snapshot(t);
         };
-        let mut frames = g.original.frames().to_vec();
-        let before = bounds(&frames[g.index]);
-        let [mut l, mut t, mut r, mut b] = before;
-        let delta = |n: i64| (n as f64 * 100. / f64::from(v.scale)).round() as i64;
-        let mut movement = [delta(p.0 - g.start.0), delta(p.1 - g.start.1)];
-        self.tools
-            .snap(v, (&frames, g.index), (g.axis, &mut movement));
-        let [dx, dy] = movement;
-        let (pw, ph) = v.paper_size;
-        if r > pw || b > ph || r < 48 || b < 28 {
-            return Err("This frame does not fit on the current paper.".into());
-        }
-        if g.axis == (0, 0) {
-            let dx = dx.clamp(-l, pw - r);
-            let dy = dy.clamp(-t, ph - b);
-            l += dx;
-            r += dx;
-            t += dy;
-            b += dy;
-        }
-        match g.axis.0 {
-            -1 => l = (l + dx).clamp(0, r - 48),
-            1 => r = (r + dx).clamp(l + 48, pw),
-            _ => {}
-        }
-        match g.axis.1 {
-            -1 => t = (t + dy).clamp(0, b - 28),
-            1 => b = (b + dy).clamp(t + 28, ph),
-            _ => {}
-        }
-        check_overlap(&frames, g.index, frames[g.index].page, [l, t, r, b])?;
-        let f = &mut frames[g.index];
-        f.origin = Point::new(len(l)?, len(t)?);
-        f.size = ok(Size::new(len(r - l)?, len(b - t)?))?;
-        let plan = make(frames, !self.magazine)?;
-        if let Some(proxy) = &mut self.proxy {
-            preview_title(proxy, plan)?;
-            proxy.tools.guides = self.tools.guides;
-            g.changed = before != [l, t, r, b];
-            return Ok(());
-        }
-        if let Some(host) = &mut self.flow {
-            let mut text = host.template.clone();
-            let change = ok(self.story.preview(&self.story.stamp(), []))?;
-            Self::snapshot_version(&plan, change.proposed(), &mut text)?;
-            let trial = ok(self.story.reflow(&change, &self.font))?;
-            let range = (g.selection.0.source, g.selection.1.source);
-            let preview = host.preview(text, &trial, (range, g.selection))?;
-            let sel = preview.selection;
-            ok(self.story.adopt_hosts(&preview.story))?;
-            self.slots = preview.slots;
-            self.plan = preview.plan;
-            self.selection = sel;
-            self.preferred = sel.1.point.x;
-            g.changed = before != [l, t, r, b];
-            return Ok(());
-        }
-        let placed = ok(self.story.place(&self.story.stamp(), &plan, &self.font))?;
-        if let Some(pos) = placed.remainder() {
-            return Err(match pos.0 {
-                0 => "The headline needs more room.",
-                _ => "The body text needs more room.",
-            }
-            .into());
-        }
-        let lookup = |c: Caret| -> Result<Caret, String> {
-            let stops = ok(placed.carets(c.source))?;
-            remap_caret(&stops, c)
-        };
-        let sel = (lookup(g.selection.0)?, lookup(g.selection.1)?);
-        self.plan = plan;
-        self.selection = sel;
-        self.preferred = sel.1.point.x;
-        g.changed = before != [l, t, r, b];
-        Ok(())
+        self.snapshot_plan(&g.original, t)?;
+        Self::snapshot_version(&g.original, ok(self.story.read(&self.story.stamp()))?, t)
     }
+
     pub fn gesture_origin(&self) -> usize {
         self.resizing.as_ref().map_or_else(
             || self.slot_index(),
             |g| g.selection.1.frame.get() as usize - 1,
         )
-    }
-    pub fn finish_resize(&mut self, commit: bool) -> Result<(), String> {
-        self.tools.guides = [None, None];
-        self.tools.lock = 0;
-        self.tools.modal = false;
-        let Some(g) = self.resizing.take() else {
-            return Ok(());
-        };
-        let proxy = self.proxy.take();
-        if commit && g.changed && proxy.is_none() {
-            let growth = self.flow.as_ref().map(|f| f.growth()).unwrap_or_default();
-            self.record(Step::Geometry(g.original, g.selection, growth));
-            return Ok(());
-        }
-        if let Some(proxy) = proxy
-            && commit
-            && g.changed
-        {
-            self.plan = proxy.plan;
-            let before = self.undo.len();
-            let result = self.title_size(None);
-            finish_scale(self, g, before, result.is_ok());
-            return Ok(());
-        }
-        if let Some(host) = &mut self.flow {
-            host.cancel_resize(&mut self.story, &mut self.slots)?;
-        }
-        self.plan = g.original;
-        self.restore_selection(g.selection);
-        Ok(())
     }
 }
 #[cfg(test)]
@@ -261,41 +189,6 @@ fn resize_prefix_and_overset_recovery() -> Result<(), String> {
         check_resize_mode(&cap, mode)?;
     }
     Ok(())
-}
-fn check_overlap(
-    frames: &[Frame<'_>],
-    index: usize,
-    page: Identity,
-    [l, t, r, b]: [i64; 4],
-) -> Result<(), String> {
-    for (i, other) in frames.iter().enumerate() {
-        if i == index || other.page != page {
-            continue;
-        }
-        let [x, y, w, h] = bounds(other);
-        if l < w && r > x && t < h && b > y {
-            return Err("Frames cannot overlap. Move back to continue resizing.".into());
-        }
-    }
-    Ok(())
-}
-fn preview_title(proxy: &mut Editor<'_>, plan: Plan<'static>) -> Result<(), String> {
-    let old = std::mem::replace(&mut proxy.plan, plan);
-    if let Err(reason) = proxy.title_size(None) {
-        proxy.plan = old;
-        return Err(reason);
-    }
-    Ok(())
-}
-fn record_scale(editor: &mut Editor<'_>, g: Gesture, before: usize) {
-    if editor.undo.len() > before {
-        editor.undo.pop();
-        editor
-            .undo
-            .push(Step::Scaled(g.original, g.selection, vec![]));
-    } else {
-        editor.record(Step::Geometry(g.original, g.selection, vec![]));
-    }
 }
 #[cfg(test)]
 fn check_resize_mode(cap: &Capture, mode: Composition) -> Result<(), String> {
@@ -344,14 +237,6 @@ fn check_resize_mode(cap: &Capture, mode: Composition) -> Result<(), String> {
     assert!(saw_overset);
     assert_eq!(e.current()?.layout().rows(), reference);
     Ok(())
-}
-fn finish_scale(editor: &mut Editor<'_>, g: Gesture, before: usize, success: bool) {
-    if success {
-        record_scale(editor, g, before);
-    } else {
-        editor.plan = g.original;
-        editor.restore_selection(g.selection);
-    }
 }
 
 pub(crate) struct Prepared(Plan<'static>, Selection);

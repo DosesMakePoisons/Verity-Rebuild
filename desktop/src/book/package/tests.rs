@@ -1,4 +1,5 @@
 use super::*;
+mod cl19;
 use assets::{Action, Caption};
 
 const SAMPLE: &str = include_str!("../../../packages/duotone.vpkg");
@@ -358,7 +359,12 @@ fn package_return_unknown_settings_survive_legacy_import() -> R<()> {
     assert!(book.apply_duotone(&editor, &m, 75).is_err());
     book.doc.pages[2].objects[1].rect[0] += 1;
     let out = path.with_extension("verity");
-    book.write(&editor, &out)?;
+    // The input was removed after opening. Conversion refuses, but the
+    // publisher can rescue the complete live issue under a new name.
+    assert!(book.write(&editor, &out).is_err());
+    assert!(!out.exists());
+    dialogs::replies([("rescue", "Yes"), ("save", out.to_str().unwrap())]);
+    assert!(book.save(&editor, false)?);
     drop(book);
     let (_, parts) = ok(magazine::read(&ok(fs::read(&out))?))?;
     assert_eq!(parts.get(FEATURE), Some(&vec![1]));

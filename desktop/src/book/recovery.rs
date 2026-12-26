@@ -1,6 +1,26 @@
 //! Keep the recovered generation intact until a fresh publication has been installed.
 use super::*;
 
+#[cfg(test)]
+type InstallProbe = Box<dyn FnOnce(&Path)>;
+
+#[cfg(test)]
+thread_local! {
+    static BEFORE_INSTALL: std::cell::RefCell<Option<InstallProbe>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+pub(super) fn at_install(action: impl FnOnce(&Path) + 'static) {
+    BEFORE_INSTALL.with(|slot| assert!(slot.replace(Some(Box::new(action))).is_none()));
+}
+
+#[cfg(test)]
+fn before_install(path: &Path) {
+    if let Some(action) = BEFORE_INSTALL.with(std::cell::RefCell::take) {
+        action(path);
+    }
+}
+
 pub(super) const FRESH: &str = "Use a new filename without an existing backup.";
 
 fn named_backup(path: &Path) -> bool {
@@ -19,98 +39,66 @@ pub(super) fn backup(path: &Path) -> R<bool> {
     match fs::canonicalize(path) {
         Ok(target) => Ok(named_backup(&target)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) if e.raw_os_error() == Some(5) => Err(link_error(e)),
         Err(e) => Err(e.to_string()),
     }
 }
 
 pub(super) fn destination(path: &Path) -> R<()> {
-    if backup(path)? {
+    if path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .is_none_or(|s| s.ends_with([' ', '.']) || s.contains(':'))
+        || backup(path)?
+    {
         return Err(FRESH.into());
     }
     Ok(())
 }
 
-impl Book<'_> {
-    pub(super) fn save_copy(&self, path: &Path, data: &[u8], fresh: bool) -> R<()> {
-        let mut temp = path.as_os_str().to_owned();
-        temp.push(format!(".{}.tmp", uid()));
-        let temp = PathBuf::from(temp);
-        let file = ok(fs::File::create_new(&temp))?;
-        let result = verify(file, &temp, data).and_then(|()| self.install_copy(&temp, path, fresh));
-        if fresh || result.is_err() {
-            return finish_copy(&temp, path, result);
-        }
-        Ok(())
-    }
+mod directory;
+#[cfg(test)]
+mod failures;
+mod installation;
+pub(super) use directory::Folder;
+pub(super) use directory::{Identity, identity};
+pub(super) use installation::{Installation, install};
+#[cfg(test)]
+use installation::{claim, confirm};
+#[cfg(test)]
+use std::io::Read;
+#[cfg(test)]
+use winapi_util::file::information;
 
-    fn install_copy(&self, temp: &Path, path: &Path, fresh: bool) -> R<()> {
-        let mut sibling = path.as_os_str().to_owned();
-        sibling.push(".bak");
-        let sibling = PathBuf::from(sibling);
-        // Reserve .bak for an ancestor of the *new* journal. An incumbent may
-        // be a legacy file, an unrelated edition or a damaged primary.
-        match fs::symlink_metadata(&sibling) {
-            Ok(_) => return Err(FRESH.into()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e.to_string()),
-        }
-        if fresh {
-            return fs::hard_link(temp, path).map_err(|e| format!("{FRESH} {e}"));
-        }
-        if ok(path.try_exists())? {
-            preserve_previous(path)?;
-        }
-        ok(fs::rename(temp, path))
-    }
+const TAKEN: &str = "That filename is taken. Choose another name.";
+
+pub(super) fn sibling(path: &Path) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(".bak");
+    PathBuf::from(name)
 }
 
-// A fresh installation uses a hard link. Until the temporary name is
-// gone, Record cannot safely append to the new file.
-fn finish_copy(temp: &Path, destination: &Path, result: R<()>) -> R<()> {
-    match fs::remove_file(temp) {
-        Ok(()) => result,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => result,
-        Err(e) => {
-            let message = match result {
-                Ok(()) => format!(
-                    "The copy at {} was created. Save under another name before continuing.",
-                    destination.display()
-                ),
-                Err(reason) => reason,
-            };
-            Err(format!(
-                "{message} Could not remove {}. {e}",
-                temp.display()
-            ))
-        }
+fn link_error(error: std::io::Error) -> String {
+    if error.raw_os_error() == Some(183) {
+        format!("{TAKEN} {error}")
+    } else {
+        format!(
+            "Cannot confirm the new file. Keep this issue open and check the destination. {error}"
+        )
     }
-}
-
-fn preserve_previous(path: &Path) -> R<()> {
-    let mut prior = path.as_os_str().to_owned();
-    prior.push(format!(".previous-{}.bak", uid()));
-    let previous = PathBuf::from(prior);
-    let data = ok(fs::read(path))?;
-    verify(ok(fs::File::create_new(&previous))?, &previous, &data)?;
-    if ok(fs::read(path))? != data {
-        return Err("Destination changed during Save As".into());
-    }
-    Ok(())
-}
-
-fn verify(mut file: fs::File, temp: &Path, data: &[u8]) -> R<()> {
-    ok(file.write_all(data))?;
-    ok(file.sync_all())?;
-    drop(file);
-    if ok(fs::read(temp))? != data {
-        return Err("Save verification failed".into());
-    }
-    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn denied_link_does_not_claim_that_someone_took_the_name() {
+        let denied = link_error(std::io::Error::from_raw_os_error(5));
+        assert!(!denied.contains("taken") && denied.contains("os error 5"));
+        let taken = link_error(std::io::Error::from_raw_os_error(183));
+        assert!(taken.contains("taken") && taken.contains("os error 183"));
+    }
 
     #[test]
     fn recovery_keeps_good_backup_and_torn_primary() -> R<()> {
@@ -154,28 +142,36 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_locked_temporary_name_cannot_report_a_finished_recovery() -> R<()> {
-        use std::os::windows::fs::OpenOptionsExt;
         let cap = capture()?;
         let dir = std::env::temp_dir().join(uid());
         ok(fs::create_dir(&dir))?;
         let source = dir.join("original.v11");
-        let temp = dir.join("recovered.tmp");
         let fresh = dir.join("recovered.v11");
         let (mut book, editor) = Book::load(&cap, None)?;
         book.write(&editor, &source)?;
         let original = ok(fs::read(&source))?;
-        verify(ok(fs::File::create_new(&temp))?, &temp, &original)?;
-        book.install_copy(&temp, &fresh, true)?;
-        // Hold the temporary name open without sharing deletion.
-        let lock = ok(fs::OpenOptions::new().read(true).share_mode(1).open(&temp))?;
-        let error = finish_copy(&temp, &fresh, Ok(())).unwrap_err();
-        assert!(error.contains("was created"));
-        assert!(error.contains("recovered.tmp") && error.contains("recovered.v11"));
-        assert_eq!(ok(fs::read(&temp))?, original);
-        assert_eq!(ok(fs::read(&fresh))?, original);
+        let held = std::rc::Rc::new(std::cell::RefCell::new(None));
+        let scanner = held.clone();
+        at_install(move |path| {
+            let temp = fs::read_dir(path.parent().unwrap())
+                .unwrap()
+                .flatten()
+                .map(|item| item.path())
+                .find(|name| name.extension().is_some_and(|s| s == "tmp"))
+                .unwrap();
+            let lock = fs::File::open(&temp).unwrap();
+            *scanner.borrow_mut() = Some((lock, temp));
+        });
+        let error = book.write(&editor, &fresh).unwrap_err();
+        let (lock, temp) = held.borrow_mut().take().unwrap();
+        assert!(
+            error.contains("was created") && error.contains("recovered.v11"),
+            "{error}"
+        );
+        assert_eq!(book.file.as_ref(), Some(&source));
         drop(lock);
-        finish_copy(&temp, &fresh, Ok(()))?;
         assert!(!ok(temp.try_exists())?);
+        assert_eq!(ok(fs::read(&fresh))?, original);
         let (mut restored, editor) = Book::load(&cap, Some(fresh.clone()))?;
         restored.optional.insert("optional/probe".into(), vec![1]);
         restored.write(&editor, &fresh)?;
@@ -187,17 +183,8 @@ mod tests {
         Ok(())
     }
 
-    fn previous_edition(dir: &Path, name: &str) -> R<PathBuf> {
-        let prefix = format!("{name}.previous-");
-        let prior = ok(fs::read_dir(dir))?
-            .flatten()
-            .find(|entry| entry.file_name().to_string_lossy().starts_with(&prefix))
-            .ok_or("Missing prior edition")?;
-        Ok(prior.path())
-    }
-
     #[test]
-    fn converting_or_replacing_preserves_old_bytes_and_allows_another_save() -> R<()> {
+    fn conversion_requires_a_free_name_and_preserves_the_original() -> R<()> {
         let cap = capture()?;
         let dir = std::env::temp_dir().join(uid());
         ok(fs::create_dir(&dir))?;
@@ -205,12 +192,13 @@ mod tests {
         let old = [OLD_MAGIC, &fingerprint(legacy), legacy].concat();
         for (i, legacy_open) in [true, false].into_iter().enumerate() {
             let name = format!("edition-{i}.v11");
-            let path = dir.join(&name);
-            ok(fs::write(&path, &old))?;
-            let (mut b, e) = Book::load(&cap, legacy_open.then_some(path.clone()))?;
+            let archive = dir.join(&name);
+            ok(fs::write(&archive, &old))?;
+            let (mut b, e) = Book::load(&cap, legacy_open.then_some(archive.clone()))?;
+            assert!(b.write(&e, &archive).is_err());
+            let path = dir.join(format!("copy-{name}"));
             b.write(&e, &path)?;
             let first = ok(fs::read(&path))?;
-            let archive = previous_edition(&dir, &name)?;
             assert!(ok(fs::read(&archive))? == old);
             b.optional.insert("optional/probe".into(), vec![42]);
             b.write(&e, &path)?;

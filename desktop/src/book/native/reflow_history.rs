@@ -1,8 +1,15 @@
-//! Replay linked growth through the same slot archive used by artwork.
-use super::*;
-use verity_document::PageRole;
+//! General Undo and combined replay both reach `story_history`. Settle input
+//! first. Before removing continuations, check both artwork stacks and
+//! prepare native changes on a copy. If preparation fails after the editor
+//! steps, try to reverse that step. Once installed, the replay stands even
+//! if refreshing positions, resetting order or focusing the page fails.
+use super::{Live, diff_rows, generated_key, local, story_rows};
+use crate::book::{Book, R, Text, ok, page_order};
+use crate::editor::Editor;
+use verity_document::{Direction, Identity, Own, PageRole};
 impl<'a> Book<'a> {
     pub(in crate::book) fn story_history(&mut self, e: &mut Editor<'a>, redo: bool) -> R<()> {
+        self.settle_before_change(e)?;
         let added = e.page_step(redo).to_vec();
         if added.is_empty() {
             self.check_frame_step(e, redo)?;
@@ -68,7 +75,7 @@ impl Book<'_> {
     fn check_growth_undo(
         &self,
         e: &Editor,
-        order: &pages::Sequence,
+        order: &page_order::Sequence,
         added: &[(usize, usize)],
     ) -> R<()> {
         let kept: Vec<_> = order
@@ -84,7 +91,7 @@ impl Book<'_> {
 
 fn restore_pages(
     live: &mut Live,
-    order: &mut pages::Sequence,
+    order: &mut page_order::Sequence,
     added: &[(usize, usize)],
     redo: bool,
 ) -> R<()> {
@@ -126,7 +133,7 @@ fn check_pages(book: &Book, live: &Live, added: &[(usize, usize)], owner: Identi
 }
 fn release_pages(
     live: &mut Live,
-    order: &mut pages::Sequence,
+    order: &mut page_order::Sequence,
     added: &[(usize, usize)],
     (current, undo): (&Text, bool),
 ) -> R<()> {

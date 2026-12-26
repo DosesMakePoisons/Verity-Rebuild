@@ -1,5 +1,15 @@
 //! Keep insertion reversible until all pages, previews and native changes validate.
 use super::*;
+#[cfg(test)]
+use crate::book::regression::page_baseline::acceptance::{self as audit, Step as At};
+use crate::editing::acceptance::Failure;
+#[cfg(test)]
+use art::insert_probes::{self as probe, Fault as Stop};
+mod parts;
+mod pictures;
+mod placement;
+use parts::{remove_part, upsert};
+const INVALID: &str = "Could not verify the insert. Please apply again.";
 type Pictures = Vec<((image::RgbaImage, assets::Info), typeset::Print)>;
 impl<'a> Book<'a> {
     pub(super) fn install_trial(
@@ -8,106 +18,161 @@ impl<'a> Book<'a> {
         (model, group): (Model, String),
         pictures: Pictures,
     ) -> R<()> {
+        self.guard_publication()?;
+        if self.has_input(e) || self.has_proposal(e) {
+            return Err("Finish the pending edit before starting an insert".into());
+        }
+        #[cfg(test)]
+        audit::trial::enter(self, e)?;
+        #[cfg(test)]
+        audit::trial::pagination::start(self, e)?;
+
+        if self.art.observed != self.doc.pages
+            || self.live.slots.len() != self.doc.pages.len()
+            || pictures.is_empty()
+        {
+            return Err(INVALID.into());
+        }
         let live = self.live.clone();
-        let pages = self.doc.pages.clone();
+        let inline = self.inline.clone();
+        let focus = (self.page, self.active);
         let stories = self.doc.stories.clone();
         let order = self.order.clone();
         let art = self.art.clone();
         let positions = self.positions.clone();
         let dirty = (self.dirty, self.history_dirty);
-        let assets = self
-            .doc
-            .assets
-            .keys()
-            .cloned()
-            .collect::<std::collections::BTreeSet<_>>();
+        let mut keys = Vec::new();
         let browse = self.browse;
         let old_error = self.overflow_error.clone();
-        let result = self.apply_parts(e, (model, group), pictures);
-        if result.is_err() {
-            self.live = live;
-            self.art = art;
-            self.order = order;
-            self.doc.pages = pages;
-            self.doc.stories = stories;
-            self.editors.truncate(self.doc.stories.len());
-            self.previews.borrow_mut().truncate(self.doc.pages.len());
-            self.previews.borrow_mut().fill(None);
-            self.doc.assets.retain(|k, _| assets.contains(k));
-            self.metadata.retain(|k, _| assets.contains(k));
-            self.images.retain(|k, _| assets.contains(k));
-            self.positions = positions;
-            self.destinations.take();
-            self.browse = browse;
-            self.pagination = None;
-            self.overflow_error = old_error;
-            (self.dirty, self.history_dirty) = dirty;
+        let pagination = self.pagination.clone();
+        let warned = self.warned_close;
+        let result = self
+            .apply_parts(e, (model, group.clone(), pictures), &mut keys)
+            .and_then(|after| {
+                self.protect_tables(&order, Some(&group))?;
+                Ok(after)
+            });
+        let failure = match result {
+            Ok(after)
+                if self.doc.stories.starts_with(&stories)
+                    && self.inline == inline
+                    && self.live.slots.starts_with(&live.slots)
+                    && (self.page, self.active) == focus
+                    && self.browse == browse =>
+            {
+                let selected = self.doc.pages[self.page]
+                    .objects
+                    .iter()
+                    .position(|o| Some(&o.id) == after.as_ref());
+                self.leave_select();
+                self.select_art(selected);
+                return Ok(());
+            }
+            Ok(_) => Failure::from(INVALID.to_owned()),
+            Err(failure) => failure,
+        };
+        self.live = live;
+        self.art = art;
+        self.order = order;
+        self.doc.pages.clone_from(&self.art.observed);
+        self.inline = inline;
+        (self.page, self.active) = focus;
+        self.doc.stories = stories;
+        self.editors.truncate(self.doc.stories.len());
+        self.invalidate_page_order();
+        self.prints.0.get_mut().clear();
+        for k in keys {
+            self.images.remove(&k);
+            self.metadata.remove(&k);
+            self.doc.assets.remove(&k);
         }
-        result
+        self.positions = positions;
+        self.browse = browse;
+        self.pagination = pagination;
+        self.warned_close = warned;
+        self.overflow_error = old_error;
+        (self.dirty, self.history_dirty) = dirty;
+        Err(failure.withdraw(&mut self.failed_input))
     }
     fn apply_parts(
         &mut self,
         e: &Editor<'a>,
-        (model, group): (Model, String),
-        pictures: Pictures,
-    ) -> R<()> {
+        (model, group, pictures): (Model, String, Pictures),
+        keys: &mut Vec<String>,
+    ) -> Result<Option<String>, Failure> {
         let mut parts = self.insert_parts(&group);
-        let start = parts.first().map_or(self.page, |p| p.1);
         if parts.is_empty() {
-            parts.push((0, start))
+            parts.push((0, model.table_start(self, pictures.len())?))
         }
+        model.check_start(self, (&group, &parts), pictures.len())?;
         let before = self.selected_id();
-        let growth = self.grow_parts(e, &mut parts, pictures.len())?;
+        let focus = self.page;
+        #[cfg(test)]
+        audit::trial::preparation::begin(self, e)?;
+        let plan = placement::Placement::prepare(self, &mut parts, pictures.len())?;
+        #[cfg(test)]
+        audit::trial::candidate(self, At::Grown)?;
+        let mut expected = plan.baseline(self)?;
         for &(_, n) in parts.iter().skip(pictures.len()) {
-            remove_part(&mut self.doc.pages[n], &group)
+            remove_part(&mut expected[n], &group, &self.doc)?;
+            self.doc.pages[n].clone_from(&expected[n]);
         }
-        let mut selected = None;
+        #[cfg(test)]
+        probe::stop(Stop::Removed)?;
+        let mut after = None;
+        let mut stored = Vec::with_capacity(pictures.len());
         for (index, ((image, info), p)) in pictures.into_iter().enumerate() {
             let n = parts[index].1;
-            let key = uid();
-            self.images.insert(key.clone(), image);
-            self.metadata.insert(key.clone(), info);
-            self.doc.assets.insert(key.clone(), STANDARD.encode(p.png));
+            let picture = pictures::Stored::append(self, keys, (image, info), p.png)?;
             let part = Part {
                 group: group.clone(),
                 index,
                 model: model.clone(),
             };
-            let i = upsert(&mut self.doc.pages[n], part, key, p.h);
-            selected = (n == self.page).then_some(i).or(selected);
+            let i = upsert(&mut expected[n], part, picture.key.clone(), p.h);
+            after = (n == focus)
+                .then(|| expected[n].objects[i].id.clone())
+                .or(after);
+            self.doc.pages[n].clone_from(&expected[n]);
+            stored.push(picture);
         }
-        self.previews.borrow_mut().fill(None);
-        self.publish(e)?;
+        #[cfg(test)]
+        probe::placed(self, &stored.last().ok_or_else(|| INVALID.to_string())?.key)?;
+        let entry = self.art.begin_install(
+            &expected,
+            plan.growth.clone(),
+            (focus, [before, after.clone()]),
+        )?;
+        self.invalidate_page_order();
+        self.prints.0.get_mut().clear();
+        self.publish_candidate(e, None)?;
         self.check_overflow()?;
-        let after = selected.map(|i| self.doc.pages[self.page].objects[i].id.clone());
-        self.group_insert(growth, [before, after])?;
-        self.leave_select();
-        self.select_art(selected);
-        Ok(())
+        #[cfg(test)]
+        audit::trial::candidate(self, At::Published)?;
+        entry.accept(self)?;
+        plan.verify(self)?;
+        model.verify_table(self, &parts[..stored.len()])?;
+        if self.page != focus
+            || self.visible_page() != focus
+            || !self.order.contains(&focus)
+            || !self.doc.pages.starts_with(&expected)
+            || self.art.observed != self.doc.pages
+            || !self.dirty
+            || !self.history_dirty
+            || !stored.iter().all(|s| s.matches(self))
+        {
+            return Err(INVALID.to_string().into());
+        }
+        #[cfg(test)]
+        audit::hit(At::Grouped);
+        Ok(after)
     }
-    fn grow_parts(
-        &mut self,
-        e: &Editor<'a>,
-        parts: &mut Vec<(usize, usize)>,
-        count: usize,
-    ) -> R<Vec<native::Growth>> {
-        if parts.len() >= count {
-            return Ok(vec![]);
-        }
-        let mut seq = self.sequence();
-        let mut last = parts.last().ok_or("Missing first part")?.1;
-        let mut growth = vec![];
-        let mut at = self.insertion(&seq, last, true);
-        while parts.len() < count {
-            let new = self.create_page(e, last, false)?;
-            growth.push(self.live.growth(new, last)?);
-            last = new;
-            seq.pages.insert(at, new);
-            at += 1;
-            parts.push((parts.len(), new));
-        }
-        self.doc.pages[0].sequence = Some(seq);
-        self.reset_order()?;
-        Ok(growth)
+}
+
+#[cfg(test)]
+impl<'a> Book<'a> {
+    // Empty pictures suffice here. A refused edit must stop before trial entry.
+    pub(in crate::book) fn check_trial_entry(&mut self, e: &Editor<'a>) -> R<()> {
+        self.install_trial(e, (Model::new("Table"), uid()), vec![])
     }
 }

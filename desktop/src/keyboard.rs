@@ -3,8 +3,33 @@ use super::*;
 use verity_studio::pages::commands::Step;
 use winit::event::Ime;
 
+fn hold_ime_input(book: &mut crate::book::Book, ime: &Ime) {
+    use crate::editing::pending::Composition;
+    match ime {
+        Ime::Preedit(value, _) => book.hold_composition(Composition::Preedit(value)),
+        Ime::Commit(value) => book.hold_composition(Composition::Commit(value)),
+        Ime::Enabled | Ime::Disabled => {}
+    }
+}
 impl App<'_> {
     pub(super) fn composition_event(&mut self, event: &Event) -> Result<bool, String> {
+        if let Event::Ime(ime) = event
+            && let Some(book) = &mut self.book
+            && book.recovery_active()
+        {
+            hold_ime_input(book, ime);
+            self.redraw();
+            return Ok(true);
+        }
+        if let Event::Ime(Ime::Commit(value)) = event
+            && let Some(b) = &mut self.book
+            && b.preview_held()
+        {
+            self.bar.preedit.clear();
+            b.hold_ime(value);
+            self.redraw();
+            return Ok(true);
+        }
         match event {
             Event::Ime(Ime::Preedit(value, _)) => self.bar.preedit.clone_from(value),
             Event::Ime(Ime::Commit(value)) => {
@@ -50,7 +75,49 @@ impl App<'_> {
         self.sync_page(previous)
     }
 
+    pub(super) fn retry_key_input(&mut self, pressed: bool, skip: bool) -> Result<(), String> {
+        if pressed && !skip {
+            self.press(K::Named(N::F5), None)?;
+            self.complete_input(true)?;
+        }
+        Ok(())
+    }
+
     pub(super) fn press(&mut self, key: K, text: Option<&str>) -> Result<(), String> {
+        if self.editor.cancel_pending() {
+            return self.frame_key(&key);
+        }
+        if self
+            .book
+            .as_ref()
+            .and_then(book::Book::pending_resize)
+            .is_some()
+        {
+            return self.sync_key(&key);
+        }
+        if self.settlement_key(&key)? {
+            return Ok(());
+        }
+        // Do not dispatch typing or history before a rejected draft has
+        // been reconciled. F5 is scoped to this publication and state.
+        // Only plain Escape can reach the existing Docket cancel route.
+        if key == K::Named(N::Escape)
+            && self.mods.is_empty()
+            && self.bar.proof.is_none()
+            && let Some(b) = &self.book
+            && b.docket_access() == crate::editing::docket::Access::CancelOnly
+            && self.docket_key(&key, None)?
+        {
+            return Ok(());
+        }
+        if self.book.as_ref().is_some_and(book::Book::recovery_active) {
+            return self.pending_key(&key);
+        }
+        // Unavailable Retry must not fall through to generic key sync,
+        // which would publish a partly constructed manual page.
+        if self.book.is_some() && self.mods.is_empty() && matches!(key, K::Named(N::F5 | N::F4)) {
+            return self.pending_key(&key);
+        }
         if self.mods.control_key()
             && self.mods.alt_key()
             && let (K::Character(key_text), Some(value)) = (key.as_ref(), text)
@@ -73,7 +140,7 @@ impl App<'_> {
             return Ok(());
         }
         if !self.palette_open()
-            && !matches!(key.as_ref(), K::Character("s"|"S"|"o"|"O") if self.mods.control_key())
+            && !matches!(key.as_ref(), K::Character("s"|"S"|"o"|"O"|"z"|"Z"|"y"|"Y") if self.mods.control_key())
             && !matches!(
                 key,
                 K::Named(N::PageUp | N::PageDown | N::Control | N::Alt | N::Shift)
@@ -272,4 +339,30 @@ pub(super) fn clipboard_text() -> Result<String, String> {
         return Err("Cannot read clipboard text".into());
     }
     String::from_utf8(output.stdout).map_err(|e| e.to_string())
+}
+
+// Called only for an explicit Copy. The text is data on stdin, never script.
+pub(super) fn copy_recovery_text(value: &str) -> Result<(), String> {
+    use std::{
+        io::Write,
+        os::windows::process::CommandExt,
+        process::{Command, Stdio},
+    };
+    if value.is_empty() || value.contains('\0') {
+        return Err("No transferable text. Your edit is still open.".into());
+    }
+    let mut child=Command::new("powershell.exe").creation_flags(0x08000000)
+        .args(["-NoProfile","-NonInteractive","-STA","-Command",
+        "$ErrorActionPreference='Stop';Add-Type -AssemblyName System.Windows.Forms;[Console]::InputEncoding=[Text.UTF8Encoding]::new($false);$t=[Console]::In.ReadToEnd();[Windows.Forms.Clipboard]::SetText($t)"])
+        .stdin(Stdio::piped()).spawn().map_err(|e|e.to_string())?;
+    let written = child
+        .stdin
+        .take()
+        .ok_or("Missing clipboard input")?
+        .write_all(value.as_bytes());
+    let status = child.wait().map_err(|e| e.to_string())?;
+    if written.is_err() || !status.success() {
+        return Err("Could not copy. The text is still open.".into());
+    }
+    Ok(())
 }

@@ -1,35 +1,9 @@
-//! Tideline bindings use story keys, never mutable story order or text matches.
-//! Fixed frames cannot push later pages. Resolve only when proofing or exporting.
+//! Resolve destinations and project running labels, folios and links for display.
+pub(super) use super::tideline::article;
+use super::tideline::{Kind, Link};
 use super::*;
-use std::sync::OnceLock;
 use threads::Dest;
 use workspace::Do;
-#[derive(Deserialize, PartialEq)]
-enum Kind {
-    Number,
-    Label,
-    Subtitle,
-    Header,
-    Folio,
-}
-#[derive(Deserialize)]
-struct Link {
-    heading: String,
-    kind: Kind,
-    original: String,
-    headline: String,
-}
-fn links() -> &'static BTreeMap<String, Link> {
-    static TABLE: OnceLock<BTreeMap<String, Link>> = OnceLock::new();
-    TABLE.get_or_init(|| {
-        serde_json::from_str(include_str!("tideline-links.json")).expect("Tideline bindings")
-    })
-}
-pub(super) fn article(t: &Text) -> bool {
-    links()
-        .values()
-        .any(|l| l.heading == t.id && l.kind == Kind::Label)
-}
 pub(super) fn headline(t: &Text) -> String {
     t.paragraphs
         .iter()
@@ -51,9 +25,9 @@ impl<'a> Book<'a> {
             .iter()
             .find(|t| {
                 t.frames[0].page == page
-                    && links().get(&t.id).is_some_and(|l| l.kind == Kind::Header)
+                    && tideline::link(&t.id).is_some_and(|l| l.kind() == Kind::Header)
             })
-            .and_then(|t| self.destination(&links()[&t.id].heading))
+            .and_then(|t| self.destination(tideline::link(&t.id)?.heading()))
             .map_or(&self.doc.pages[page].name, |i| {
                 &self.doc.stories[i].paragraphs[0].text
             })
@@ -66,7 +40,7 @@ impl<'a> Book<'a> {
             .enumerate()
             .filter(|(_, t)| match self.role(t) {
                 Some(fields::Role::Heading(_)) => true,
-                None => links().values().any(|l| l.heading == t.id),
+                None => tideline::is_target(&t.id),
                 _ => false,
             })
             .collect();
@@ -92,20 +66,21 @@ impl<'a> Book<'a> {
         self.default_field(t).ok().flatten()
     }
     fn default_field(&self, t: &Text) -> R<Option<String>> {
-        let Some(link) = links().get(&t.id) else {
+        let Some(link) = tideline::link(&t.id) else {
             return Ok(None);
         };
-        self.template(t, &t.id, &link.heading)
+        self.template(t, &t.id, link.heading())
     }
     pub(super) fn template(&self, t: &Text, id: &str, key: &str) -> R<Option<String>> {
-        let Some(link) = links().get(id) else {
+        let Some(link) = tideline::link(id) else {
             return Ok(None);
         };
-        if t.paragraphs.len() != 1 || t.paragraphs[0].text != link.original || t.frames.len() != 1 {
+        if t.paragraphs.len() != 1 || t.paragraphs[0].text != link.original() || t.frames.len() != 1
+        {
             return Ok(None);
         }
         let side = self.page_side(t.frames[0].page)?;
-        if link.kind == Kind::Folio && !side.visible {
+        if link.kind() == Kind::Folio && !side.visible {
             return Ok(Some(" ".into()));
         }
         let index = self
@@ -124,21 +99,22 @@ impl<'a> Book<'a> {
         (id, key, visible): (&str, &str, bool),
         number: impl Fn(usize) -> Option<String>,
     ) -> Option<String> {
-        let link = links().get(id)?;
+        let link = tideline::link(id)?;
         let [p] = t.paragraphs.as_slice() else {
             return None;
         };
-        if p.text != link.original || t.frames.len() != 1 {
+        if p.text != link.original() || t.frames.len() != 1 {
             return None;
         }
         let target = &self.doc.stories[self.destination(key)?];
-        let value = match link.kind {
+        let value = match link.kind() {
             Kind::Number if !self.order.contains(&target.frames[0].page) => "â€“".into(),
             Kind::Number => number(target.frames[0].page)?,
             Kind::Folio if !visible => return None,
             Kind::Folio => format!(
                 "{}{}",
-                link.original.trim_end_matches(|c: char| c.is_ascii_digit()),
+                link.original()
+                    .trim_end_matches(|c: char| c.is_ascii_digit()),
                 number(t.frames[0].page)?
             ),
             Kind::Label | Kind::Subtitle if !self.order.contains(&target.frames[0].page) => {
@@ -210,7 +186,7 @@ impl<'a> Book<'a> {
         }
         match self.role(t) {
             None => self
-                .destination(&links().get(&t.id)?.heading)
+                .destination(tideline::link(&t.id)?.heading())
                 .filter(|j| self.order.contains(&self.doc.stories[*j].frames[0].page))
                 .map(|i| Dest(i, None)),
             _ => self.field_dest(t),
@@ -233,6 +209,9 @@ impl App<'_> {
         Ok(true)
     }
     pub(super) fn proof_link(&mut self) -> R<()> {
+        if let Some(b) = &self.book {
+            b.guard_publication()?;
+        }
         let (Some(b), Some(n), Some((x, y))) = (&self.book, self.bar.proof, self.pointer) else {
             return Ok(());
         };
@@ -256,13 +235,13 @@ impl App<'_> {
 
 fn label(link: &Link, target: &Text) -> Option<String> {
     let title = headline(target);
-    if title.is_empty() || title == link.headline {
+    if title.is_empty() || title == link.headline() {
         return None;
     }
-    Some(if link.kind == Kind::Header {
+    Some(if link.kind() == Kind::Header {
         format!(
             "{}/     {}",
-            link.original.split_once('/')?.0,
+            link.original().split_once('/')?.0,
             title.to_uppercase()
         )
     } else {
@@ -311,10 +290,10 @@ impl Book<'_> {
             None if article(t) => return Some(Role::Heading(1)),
             None => {}
         }
-        let l = links().get(&t.id)?;
-        if t.paragraphs[0].text != l.original {
+        let l = tideline::link(&t.id)?;
+        if t.paragraphs[0].text != l.original() {
             return None;
         }
-        Some(Role::Template(t.id.clone(), l.heading.clone()))
+        Some(Role::Template(t.id.clone(), l.heading().to_owned()))
     }
 }

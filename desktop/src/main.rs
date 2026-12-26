@@ -3,12 +3,15 @@
 #![forbid(unsafe_code)]
 mod bar;
 mod display;
+mod editing;
 mod editor;
 use bar::{Action as Tool, Bar, HEIGHT};
 use editor::{Format, Mode};
 mod font;
 mod keyboard;
+mod launch;
 mod paper;
+mod preview;
 mod view;
 use softbuffer::{Context, Surface};
 use std::time::{Duration, Instant};
@@ -27,6 +30,8 @@ use winit::{event_loop::ControlFlow, window::CursorIcon};
 const BLINK: Duration = Duration::from_millis(530);
 #[derive(Default)]
 struct Feedback {
+    visit_release: bool,
+    visit_click: Option<(Instant, (i64, i64))>,
     active: bool,
     blink: Option<Instant>,
     click: Option<(Instant, (i64, i64), u8)>,
@@ -98,100 +103,10 @@ fn main() -> Result<(), String> {
         return result;
     }
     let cap = capture()?;
-    let mut app = App {
-        book: None,
-        editor: editor::sample(&cap)?,
-        display: None,
-        view: View::fit((1120, 640)),
-        bar: Bar::default(),
-        mods: ModifiersState::empty(),
-        pointer: None,
-        minimized: false,
-        drag: false,
-        feedback: Feedback::default(),
-        error: None,
-        original: None,
-        smoke: std::env::args().any(|a| a == "--smoke").then_some(0),
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let Some(mut app) = launch::start(&cap, &args)? else {
+        return Ok(());
     };
-    if std::env::args().any(|a| a == "--balanced" || a == "--knuth-plass") {
-        app.editor.cycle_story()?;
-        if std::env::args().any(|a| a == "--knuth-plass") {
-            app.editor.cycle_story()?;
-        }
-    }
-    app.editor.point((48, 175), false)?;
-    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--preview")) {
-        let path = std::env::args_os().nth(2).ok_or("preview destination")?;
-        if std::env::args().any(|a| a == "--gaps") {
-            app.editor.mode(Mode::Gap);
-        }
-        if std::env::args().any(|a| a == "--edge") {
-            app.editor.tools.edge = Some((1, (1, 0)));
-        }
-        let mut pixels = vec![0u32; 1120 * 788];
-        app.editor.paint(
-            (app.view, &mut pixels[1120 * HEIGHT as usize..]),
-            false,
-            false,
-        )?;
-        let hover = if std::env::args().any(|a| a == "--preview-hover") {
-            app.editor
-                .frame_at(app.view, app.view.screen(60, 175), true)
-        } else {
-            None
-        };
-        app.editor.guides(
-            (app.view, &mut pixels[1120 * HEIGHT as usize..]),
-            !app.bar.hide_frames,
-            hover,
-        );
-        app.bar.paint(&app.editor, app.view, &mut pixels)?;
-        let mut data = b"BM".to_vec();
-        for field in [
-            54i32 + 1120 * 788 * 4,
-            0,
-            54,
-            40,
-            1120,
-            -788,
-            0x200001,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-        ] {
-            data.extend(field.to_le_bytes());
-        }
-        data.extend(pixels.into_iter().flat_map(u32::to_le_bytes));
-        use std::io::Write;
-        return std::fs::File::create_new(path)
-            .and_then(|mut f| f.write_all(&data))
-            .map_err(|e| e.to_string());
-    }
-    if app.smoke.is_none() && !std::env::args().any(|s| s == "--trial") {
-        if std::env::args().any(|s| s == "--studio-smoke") {
-            app.smoke = Some(0);
-        }
-        let path = std::env::args_os()
-            .nth(1)
-            .map(std::path::PathBuf::from)
-            .filter(|p| p.is_file());
-        let (b, e) = match book::Book::load(&cap, path) {
-            Ok(pair) => pair,
-            Err(msg) if std::env::args().any(|s| s.starts_with("--check=")) => return Err(msg),
-            Err(msg) => {
-                app.bar.message = msg;
-                book::Book::load(&cap, None)?
-            }
-        };
-        app.book = Some(b);
-        app.editor = e;
-        if let Some(a) = std::env::args().find(|a| a.starts_with("--check=")) {
-            return app.check_issue(&a[8..]);
-        }
-    }
     if app.smoke.is_none() {
         app.load_workspace();
     }
@@ -207,6 +122,23 @@ fn main() -> Result<(), String> {
         println!("C11 native frames presented: 5");
     }
     Ok(())
+}
+impl App<'_> {
+    fn window_close(&mut self) -> bool {
+        match self.book.as_mut().map_or(Ok(true), |b| {
+            b.close_window(
+                &mut self.editor,
+                self.drag || self.bar.field.is_some() || !self.bar.preedit.is_empty(),
+            )
+        }) {
+            Ok(exit) => exit,
+            Err(err) => {
+                self.bar.message.clone_from(&err);
+                self.refresh(&err);
+                false
+            }
+        }
+    }
 }
 impl ApplicationHandler for App<'_> {
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
@@ -248,19 +180,8 @@ impl ApplicationHandler for App<'_> {
             return;
         }
         match event {
-            Event::CloseRequested if self.book.as_ref().is_some_and(|b| b.pending_docket()) => {
-                self.bar.message = "Apply the Docket edit or press Escape before closing".into();
-                self.redraw();
-            }
-            Event::CloseRequested => match self
-                .book
-                .as_mut()
-                .map_or(Ok(true), |b| b.close(&self.editor))
-            {
-                Ok(true) => el.exit(),
-                Ok(false) => {}
-                Err(err) => self.refresh(&err),
-            },
+            Event::CloseRequested if self.window_close() => el.exit(),
+            Event::CloseRequested => {}
             Event::RedrawRequested => self.redraw_event(el),
             _ if self.smoke.is_some() => {}
             other => self.input_event(other),

@@ -3,7 +3,7 @@ use super::*;
 use workspace::Do;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct Dest(pub usize, pub Option<usize>);
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub(super) struct Inline {
     #[serde(default = "one_digit")]
     digits: usize,
@@ -70,35 +70,6 @@ impl<'a> Book<'a> {
         self.inline
             .iter()
             .any(|l| l.source == self.doc.stories[i].id)
-    }
-    fn resolve_link(&self, l: &Inline) -> Option<Dest> {
-        self.find_dest(&l.target, l.serial)
-    }
-    pub(super) fn inline_targets_resolve(&self) -> bool {
-        self.inline.iter().all(|link| {
-            self.destination(&link.source)
-                .and_then(|i| find_link(&self.doc.stories[i], link))
-                .is_some()
-                && self.resolve_link(link).is_some()
-        })
-    }
-    pub(super) fn find_dest(&self, key: &str, serial: Option<u64>) -> Option<Dest> {
-        let i = self.destination(key)?;
-        self.entries(3)
-            .into_iter()
-            .map(|(d, _)| d)
-            .find(|d| d.0 == i && d.1.map(|j| self.doc.stories[i].paragraphs[j].serial) == serial)
-    }
-    pub(super) fn inline_at(&self, t: &Text, (j, byte): (usize, usize)) -> Option<Dest> {
-        let p = t.paragraphs.get(j)?;
-        let link = self
-            .inline
-            .iter()
-            .filter(|l| l.source == t.id)
-            .find(|l| locate(l, p).is_some_and(|a| (a..a + 9 + l.digits).contains(&byte)))?;
-        let dest = self.resolve_link(link)?;
-        self.route(dest).ok()?;
-        Some(dest)
     }
     pub(super) fn live_inline(&self, i: usize, source: &Editor) -> R<Option<Editor<'a>>> {
         let Some(mut ed) = self.project_inline(&self.doc.stories[i], true)? else {
@@ -193,7 +164,21 @@ fn substituted(t: &Text, changes: Vec<Replacement>) -> Option<Text> {
 impl App<'_> {
     pub(super) fn jump_dest(&mut self, d: Dest) -> R<()> {
         let b = self.book.as_mut().unwrap();
+        let target = b.doc.stories.get(d.0).ok_or("Missing destination story")?;
+        let id = target.id.clone();
+        let serial = d.1.and_then(|j| target.paragraphs.get(j).map(|p| p.serial));
+        b.settle_before_change(&self.editor)?;
         let page = b.destination_slot(d)?;
+        let target = &b.doc.stories[d.0];
+        let editor = b.editors[d.0].as_ref().unwrap_or(&self.editor);
+        if target.id != id
+            || d.1.is_some_and(|j| {
+                target.paragraphs.get(j).map(|p| p.serial) != serial
+                    || editor.mark_slot(j).is_none()
+            })
+        {
+            return Err("Heading changed or is no longer placed".into());
+        }
         b.focus(&mut self.editor, page, d.0)?;
         if let Some(j) = d.1 {
             self.editor.jump_start(j)?;
@@ -273,26 +258,6 @@ impl App<'_> {
     }
 }
 
-fn locate(link: &Inline, p: &ParagraphData) -> Option<usize> {
-    if !(1..=20).contains(&link.digits) {
-        return None;
-    }
-    let mut start = 0;
-    for span in &p.origins {
-        let delta = link.offset.checked_sub(span.offset);
-        if span.origin == link.origin && delta.is_some_and(|d| d < span.end - start) {
-            let at = start + delta?;
-            let end = at + 9 + link.digits;
-            let text = p.text.get(at..end)?;
-            return (text.starts_with("See page ")
-                && text.as_bytes()[9..].iter().all(u8::is_ascii_digit)
-                && end <= span.end)
-                .then_some(at);
-        }
-        start = span.end;
-    }
-    None
-}
 fn index_story(
     positions: &mut BTreeMap<(usize, u64), usize>,
     (i, t): (usize, &Text),
@@ -321,12 +286,6 @@ fn clear_origins(t: &mut Text) {
         p.serial = 0;
         p.origins.clear();
     }
-}
-fn find_link(t: &Text, l: &Inline) -> Option<(usize, usize)> {
-    t.paragraphs
-        .iter()
-        .enumerate()
-        .find_map(|(j, p)| Some((j, locate(l, p)?)))
 }
 
 fn slot_of(item: Option<&Editor>, e: &Editor, j: usize) -> Option<usize> {
@@ -369,6 +328,8 @@ fn apply(c: &Replacement, row: &mut ParagraphData) {
 }
 mod offsets;
 use offsets::translate;
+mod targets;
+use targets::find_link;
 
 impl Inline {
     pub(super) fn duplicate(&self, ids: &BTreeMap<String, String>) -> Option<Self> {

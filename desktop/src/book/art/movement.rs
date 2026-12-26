@@ -2,7 +2,7 @@
 use super::*;
 use verity_document::{Change, Document, Identity, Outcome, PagePlace};
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub(super) struct Movement {
     slot: usize,
     target: usize,
@@ -33,7 +33,12 @@ fn interval(doc: &Document, owner: Identity, a: usize, b: usize) -> R<Vec<u64>> 
 }
 
 impl Movement {
-    fn prepare(live: &native::Live, slot: usize, target: usize, after: bool) -> R<Option<Self>> {
+    pub(super) fn prepare(
+        live: &native::Live,
+        slot: usize,
+        target: usize,
+        after: bool,
+    ) -> R<Option<Self>> {
         let (page, from) = location(live, slot)?;
         let (anchor, to) = location(live, target)?;
         if from.docket != to.docket {
@@ -148,36 +153,5 @@ impl Movement {
             return Err("Page move order changed".into());
         }
         Ok(next)
-    }
-}
-
-impl Book<'_> {
-    pub(in crate::book) fn commit_move(
-        &mut self,
-        cmd: pages::Action,
-        seq: &pages::Sequence,
-    ) -> R<bool> {
-        let pages::Action::Move(slot, target, after) = cmd else {
-            return Ok(false);
-        };
-        if self.doc.pages[slot].auto.is_some() || self.doc.pages[target].auto.is_some() {
-            return Ok(false);
-        }
-        let Some(movement) = Movement::prepare(&self.live, slot, target, after)? else {
-            return Ok(false);
-        };
-        let before = self.doc.pages[0].clone();
-        let mut after = before.clone();
-        after.sequence = Some(seq.clone());
-        let mut step = Step::artwork(before, after);
-        movement.check(&step, &self.live.slots)?;
-        let next = movement.trial(&self.live, true)?;
-        step.movement = Some(movement);
-        self.live.document = next;
-        self.doc.pages[0].clone_from(&step.after);
-        self.art.observed[0].clone_from(&step.after);
-        self.art.push(step);
-        self.history_dirty = true;
-        Ok(true)
     }
 }

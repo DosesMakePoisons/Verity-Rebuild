@@ -10,7 +10,10 @@ pub(super) fn open_error(error: crate::RecordError) -> io::Error {
 }
 
 pub(super) fn divergent() -> io::Error {
-    io::Error::other("Backup differs from this publication. Keep both files and use Save as.")
+    io::Error::new(
+        io::ErrorKind::InvalidData,
+        "Backup differs from this publication. Keep both files and use Save as.",
+    )
 }
 
 fn shared() -> io::Error {

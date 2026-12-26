@@ -1,5 +1,5 @@
 use super::*;
-use pages::{Action, PageTarget};
+use pages::{Action, EditTarget};
 pub(super) fn height(b: &Book) -> i64 {
     if b.total() <= 8 {
         return 457;
@@ -13,9 +13,10 @@ pub(super) fn height(b: &Book) -> i64 {
     92 + 114 * rows as i64
 }
 pub(in crate::book) struct SheetDrag {
-    from: PageTarget,
+    shown: EditTarget,
+    from: EditTarget,
     start: Pt,
-    target: Option<(PageTarget, bool)>,
+    target: Option<(EditTarget, bool)>,
 }
 fn buttons(a: Area) -> [(Area, &'static str, Action); 3] {
     let x = a.x + (a.w - 152) / 2;
@@ -47,7 +48,7 @@ pub(super) fn paint(
     }
     let a = g.area(v);
     if let Some((n, after)) = b.docks.sheet.as_ref().and_then(|s| s.target.as_ref()) {
-        let (x, y, w, h) = studio::tile(n.position, source, b.facing, b.total());
+        let (x, y, w, h) = studio::tile(n.page.position, source, b.facing, b.total());
         let left = l + x + if *after { w + 2 } else { -4 };
         v.rect(
             out,
@@ -63,7 +64,12 @@ pub(super) fn paint(
     v.rect(out, [a.x, a.y + 40, a.x + a.w, a.y + 78], 0xf8fafb);
     for (area, name, cmd) in buttons(a) {
         let color = match cmd {
-            _ if b.check_page(cmd, e.active_frame().is_some()).is_err() => 0xe5e5e5,
+            _ if b
+                .check_page(cmd, e.active_frame().is_some() || e.tools.adjusting())
+                .is_err() =>
+            {
+                0xe5e5e5
+            }
             Action::Delete => 0xf8e5df,
             Action::Add => 0xb6efe4,
             _ => 0xe0eaed,
@@ -72,7 +78,7 @@ pub(super) fn paint(
         studio::label(e, (v, out), (name, (area.x + 5, area.y + 17)), (11, true));
     }
 }
-fn hit(b: &Book, v: View, p: Pt) -> Option<(PageTarget, bool)> {
+fn hit(b: &Book, v: View, p: Pt) -> Option<(EditTarget, bool)> {
     let g = b.docks.hit(v, p)?;
     if g.open != Some(Pages) || p.1 < g.area(v).y + 78 {
         return None;
@@ -82,7 +88,7 @@ fn hit(b: &Book, v: View, p: Pt) -> Option<(PageTarget, bool)> {
     let source = g.source(v, height(b));
     let i = (0..b.total()).find(|&n| studio::tile_hit(n, local, source, (b.facing, b.total())))?;
     let (x, _, w, _) = studio::tile(i, source, b.facing, b.total());
-    Some((b.page_target(i)?, local.0 >= x + w / 2))
+    Some((b.edit_target(i)?, local.0 >= x + w / 2))
 }
 impl App<'_> {
     pub(super) fn sheet_press(&mut self, p: Pt) -> R<bool> {
@@ -92,6 +98,9 @@ impl App<'_> {
             self.execute(Do::Page(cmd))?;
         } else if let Some((from, _)) = hit(b, self.view, p) {
             b.docks.sheet = Some(SheetDrag {
+                shown: b
+                    .edit_target(b.rank(b.visible_page()))
+                    .ok_or("Contents has changed")?,
                 from,
                 start: p,
                 target: None,
@@ -146,14 +155,15 @@ impl App<'_> {
     fn sheet_drop(&mut self, d: SheetDrag) -> R<()> {
         let Some(p) = self.pointer else { return Ok(()) };
         let b = self.book.as_ref().ok_or("Open a publication")?;
-        let from = b.resolve_page(&d.from)?;
+        let from = b.resolve_edit(&d.from)?;
         if d.start.0.abs_diff(p.0).max(d.start.1.abs_diff(p.1)) < 5 {
             return self.visit(from);
         }
         if let Some((to, after)) = d.target
             && to != d.from
         {
-            let to = b.resolve_page(&to)?;
+            b.verify_visible(&d.shown)?;
+            let to = b.resolve_edit(&to)?;
             self.execute(Do::Page(Action::Move(from, to, after)))?;
         }
         Ok(())
@@ -203,7 +213,7 @@ impl Book<'_> {
 #[cfg(test)]
 impl Book<'_> {
     // Exercise the real scrolled hit path, including the fixed button bar.
-    pub(in crate::book) fn sheet_at(&self, v: View, rank: usize) -> R<(PageTarget, Pt)> {
+    pub(in crate::book) fn sheet_at(&self, v: View, rank: usize) -> R<(pages::PageTarget, Pt)> {
         let g = self
             .docks
             .layout()
@@ -216,6 +226,6 @@ impl Book<'_> {
         let (x, y, w, h) = studio::tile(rank, source, self.facing, self.total());
         let tile = (l + x + w / 2, t + y + h / 2);
         let (target, _) = hit(self, v, tile).ok_or("No page at that tile")?;
-        Ok((target, (l + x + 6, t + y + h + 9)))
+        Ok((target.page, (l + x + 6, t + y + h + 9)))
     }
 }

@@ -82,6 +82,13 @@ impl Story<'_> {
     /// # Errors
     /// Refuses foreign dockets, unowned captures and linked handles.
     pub fn adopt_hosts(&mut self, preview: &Self) -> Result<(), Error> {
+        self.check_hosts(preview)?;
+        self.pages.clone_from(&preview.pages);
+        self.stamp.epoch = Arc::new(());
+        Ok(())
+    }
+
+    pub(super) fn check_hosts(&self, preview: &Self) -> Result<(), Error> {
         if self.linked.is_some()
             || preview.linked.is_some()
             || self.stamp.owner != preview.stamp.owner
@@ -90,8 +97,6 @@ impl Story<'_> {
         {
             return Err(Error::Stale);
         }
-        self.pages.clone_from(&preview.pages);
-        self.stamp.epoch = Arc::new(());
         Ok(())
     }
 

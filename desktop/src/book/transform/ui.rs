@@ -128,6 +128,7 @@ impl Book<'_> {
     }
     pub(super) fn start_drag(&mut self, items: Vec<Item>, start: Pt, kind: usize) {
         self.transform.drag = Some(Drag {
+            page: self.doc.pages[self.page].id.clone(),
             axis: 0,
             modal: false,
             start,

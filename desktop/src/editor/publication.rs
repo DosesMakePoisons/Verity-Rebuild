@@ -12,103 +12,47 @@ const MODES: [Composition; 3] = [
     Composition::Balanced,
     Composition::KnuthPlass,
 ];
-use super::binding::Binding;
-impl<'a> Editor<'a> {
-    /// Temporary measurement without native artwork slots.
-    pub fn restore(cap: &'a Capture, t: &Text) -> Result<Self, String> {
-        let binding = Binding::temporary(cap, t)?;
-        Self::restore_bound(cap, t, &binding)
-    }
-    #[cfg(test)]
-    pub(super) fn restore_for(
-        cap: &'a Capture,
-        t: &Text,
-        slot: impl Fn(usize) -> Result<Identity, String>,
-    ) -> Result<Self, String> {
-        let binding = Binding::new(
-            cap.publication_base(),
-            (0..t.frames.len()).map(slot).collect::<Result<_, _>>()?,
-        )?;
-        Self::restore_bound(cap, t, &binding)
-    }
-    pub(crate) fn restore_bound(
-        cap: &'a Capture,
-        t: &Text,
-        binding: &Binding,
-    ) -> Result<Self, String> {
-        let slot = |i| binding.page(i);
-        let plan = restore_plan(t, slot)?;
-        let mut story = ok(cap.publication_story(
-            binding.doc.clone(),
-            binding.docket,
-            &t.paragraphs
-                .iter()
-                .map(|p| p.text.as_str())
-                .collect::<String>(),
-        ))?;
-        let actions = restore_actions(t)?;
-        let edit = ok(story.preview(&story.stamp(), actions))?;
-        ok(story.accept(edit))?;
-        let font = Fonts::load()?;
-        let ui = ok(Interaction::new(&story, &plan, &font))?;
-        if ui.layout().remainder().is_some() {
-            return Err(format!("Overflow at {:?}", ui.layout().remainder()));
-        }
-        let first = ui.focus();
-        drop(ui);
-        Ok(Editor {
-            flow: None,
-            slots: binding.slots.clone(),
-            story,
-            font,
-            pending: None,
-            plan,
-            page: slot(0)?,
-            camera: Camera {
-                size: crate::paper::SIZE,
-                step: NonZeroU32::MIN,
-                origin: Point::new(Length::ZERO, Length::ZERO),
-            },
-            magazine: true,
-            preferred: first.point.x,
-            selection: (first, first),
-            tools: Tools::default(),
-            proxy: None,
-            resizing: None,
-            revision: 0,
-            cached: Default::default(),
-            undo: vec![],
-            redo: vec![],
-        })
-    }
-}
 impl Editor<'_> {
     // A substituted label can put the live caret on another page. Keep
     // its editable selection in source coordinates when showing that page.
-    pub(crate) fn view_slot(&mut self, i: usize) -> Result<(), String> {
-        let destination = self.plan.frames().get(i).ok_or("Missing frame")?.page;
-        if destination != self.page {
-            self.pending = None;
-        }
-        self.page = destination;
-        Ok(())
-    }
-    pub fn show_slot(&mut self, i: usize) -> Result<(), String> {
-        self.view_slot(i)?;
-        if self.selection.1.page == self.page {
-            return Ok(());
+    pub(crate) fn plan_slot(
+        &self,
+        i: usize,
+        keep: bool,
+    ) -> Result<(Identity, Option<Caret>), String> {
+        let page = self.plan.frames().get(i).ok_or("Missing frame")?.page;
+        if keep || self.selection.1.page == page {
+            return Ok((page, None));
         }
         let ui = self.current()?;
         let stop = ui
             .layout()
-            .page_lines(self.page)
+            .page_lines(page)
             .next()
             .transpose()
             .map_err(|e| format!("{e:?}"))?
-            .map(|l| l.first);
+            .map(|line| line.first);
+        Ok((page, stop))
+    }
+
+    pub(crate) fn display_slot(&mut self, (page, stop): (Identity, Option<Caret>)) {
+        if page != self.page {
+            self.pending = None;
+        }
+        self.page = page;
         if let Some(at) = stop {
             self.select(at, false);
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn view_slot(&mut self, i: usize) -> Result<(), String> {
+        self.display_slot(self.plan_slot(i, true)?);
+        Ok(())
+    }
+
+    pub fn show_slot(&mut self, i: usize) -> Result<(), String> {
+        self.display_slot(self.plan_slot(i, false)?);
         Ok(())
     }
     pub fn slot_index(&self) -> usize {

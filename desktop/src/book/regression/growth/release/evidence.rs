@@ -214,8 +214,10 @@ fn release_refuses_a_changed_owner_or_page_key_before_publication() -> R<()> {
     assert!(b.publish_reviewed(&e).is_err());
     assert_eq!(b.live.document, before);
     assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+    assert!(b.retry_edit(&mut e).is_err());
     b.doc.pages[8].id = original;
-    assert_eq!(b.publish_reviewed(&e)?, [(page, Decision::Eligible)]);
+    b.retry_edit(&mut e)?;
+    assert_eq!(b.review_release(&e), [(page, Decision::Eligible)]);
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
     assert_eq!(b.live.document, before);

@@ -1,5 +1,6 @@
 //! X15 exercises the same argument dispatch and editor history used by desktop.
 use super::*;
+mod cl19;
 
 #[test]
 fn x15_desktop_history() -> R<()> {
@@ -60,6 +61,12 @@ fn x15_desktop_history() -> R<()> {
         .unwrap();
     let accept = |actor| review("--caption-accept", actor, token.into());
     assert!(accept("Other").is_err());
+    #[cfg(feature = "journal-tests")]
+    {
+        use magazine::trials::{Fault, during};
+        let error = during(Fault::Before, || accept("Editor")).unwrap_err();
+        assert!(error.contains("caption") && !error.contains("Keep edits"));
+    }
     assert!(ok(fs::read(&path))? == original);
     accept("Editor")?;
     let saved = ok(fs::read(&path))?;

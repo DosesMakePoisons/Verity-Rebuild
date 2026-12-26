@@ -371,3 +371,18 @@ fn history_requires_the_same_source_and_docket() -> Result<(), String> {
     assert_eq!(words(session.current()), ["future"]);
     Ok(())
 }
+
+#[test]
+fn withdrawal_discards_only_provisional_fragment_allocations() -> Result<(), String> {
+    let doc = start()?;
+    let mut session = Session::new(story(&doc, "ab")?);
+    let start = session.fragment_floor();
+    let plan = ok(session.preview([Split(Pos(0, 1))]))?;
+    let mut pending = ok(session.accept_pending(plan))?.ok_or("Missing split")?;
+    assert!(session.fragment_floor() > start);
+    ok(session.withdraw_pending(&mut pending))?;
+    assert_eq!(session.fragment_floor(), start);
+    assert_eq!(words(session.current()), ["ab"]);
+    assert!(!session.redo());
+    Ok(())
+}

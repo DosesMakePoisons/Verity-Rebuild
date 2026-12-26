@@ -7,10 +7,7 @@ use crate::book::{fields::Role, navigation, threads::Dest};
 use crate::editor::Binding;
 use std::collections::BTreeSet;
 use std::sync::Arc;
-use verity_document::{DocketPagination, Facing};
-use verity_studio::pagination::{
-    Destinations, Error, Layout, Reference, Side, confirm_destinations,
-};
+use verity_studio::pagination::{Destinations, Error, Layout, Reference, Side, confirm_reading};
 
 const PASSES: usize = 8;
 
@@ -58,18 +55,30 @@ impl Book<'_> {
         self.settled_output(doc, passes).map(|(layout, _)| layout)
     }
 
+    // The live document reads in the manual order, even after a move. A
+    // proposal reads in its own page order, which `Version::confirm` has
+    // already matched to the manual order exactly.
     // Remeasure on every pass. Changing the count in one docket can move
     // references in any other docket, even across a numbering restart.
+    // The live table's policy selects the numbering: legacy dockets take
+    // continuous folios in this order, explicit numbering keeps C5 and
+    // refuses an order that differs from its dockets.
     pub(in crate::book) fn settled_output(
         &self,
         doc: &Document,
         passes: usize,
     ) -> R<(Layout, Destinations)> {
         targets::check_headings(self)?;
+        let previous = &self.live.document;
+        let pages = if doc == previous {
+            self.manual_pages()?
+        } else {
+            doc.pages().collect()
+        };
         let mut positions = self.positions.clone();
         let shared = Arc::new(doc.clone());
-        let defaults = DocketPagination::legacy(Facing::Single, 1);
-        confirm_destinations(&self.live.document, doc, (passes, defaults), |_, sides| {
+        let reading = (self.reading_policy(doc, &pages), passes);
+        confirm_reading(previous, doc, reading, |_, sides| {
             let mut pass = Measurement::new(self, &shared, sides, &positions);
             let next = pass.measure().map_err(Error::Measurement)?;
             let pending = positions != next;
@@ -78,6 +87,20 @@ impl Book<'_> {
             Ok((layout, pending))
         })
         .map_err(|err| err.message(|_| None))
+    }
+
+    // The visible pages in manual order, shared with the live table.
+    fn manual_pages(&self) -> R<Vec<Identity>> {
+        self.order
+            .iter()
+            .map(|&slot| {
+                self.live
+                    .slots
+                    .get(slot)
+                    .copied()
+                    .ok_or_else(|| "Missing page slot".into())
+            })
+            .collect()
     }
 }
 

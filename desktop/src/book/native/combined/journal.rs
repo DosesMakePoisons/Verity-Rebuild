@@ -59,7 +59,7 @@ impl<'a> TrialJournal<'a> {
         if ok(magazine::base(&doc, &parts))? != bytes {
             return Err("Recovered history changed during reopening".into());
         }
-        fresh.book.save_copy(path, &bytes, true)?;
+        recovery::install(path, &bytes)?;
         Ok(fresh)
     }
 
@@ -164,6 +164,8 @@ impl<'a> TrialJournal<'a> {
         checked.snapshot()?;
         checked.book.saved_pages = std::mem::take(&mut self.book.saved_pages);
         checked.book.writer = self.book.writer.take();
+        checked.book.storage = std::mem::take(&mut self.book.storage);
+        checked.book.file = self.book.file.clone();
         checked.book.last_bytes = self.book.last_bytes;
         *self = checked;
         Ok(())
@@ -174,12 +176,22 @@ impl<'a> TrialJournal<'a> {
     // Never try repair automatically after a failed save.
     pub(in crate::book) fn resume_owned_backup(&mut self) -> R<()> {
         self.book.writer = None;
-        ok(magazine::resume_backup(&self.path, self.book.disk_hash))
+        ok(magazine::resume_backup(&self.path, self.book.disk_hash))?;
+        // The fixture owns this backup independently of Book. Reopen the
+        // verified pair after explicit external repair, retaining the edit.
+        self.book.file = None;
+        self.book.storage = Default::default();
+        Ok(())
     }
 
     pub(in crate::book) fn save(&mut self) -> R<usize> {
         recovery::destination(&self.path)?;
         let (_, parts) = self.snapshot()?;
+        if self.book.file.is_none() {
+            self.book.file = Some(self.path.clone());
+            let file = ok(fs::File::open(&self.path))?;
+            self.book.storage = crate::book::journal::Storage::open(&self.path, file, self.length)?;
+        }
         self.book.append_journal(&self.path, parts)?;
         self.length += self.book.last_bytes;
         Ok(self.book.last_bytes)

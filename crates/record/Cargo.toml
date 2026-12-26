@@ -9,6 +9,9 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+journal-tests = []
+
 [dependencies]
 verity-document = { path = "../document", version = "=0.0.0" }
 verity-numbers = { path = "../numbers", version = "=0.0.0" }
