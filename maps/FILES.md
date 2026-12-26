@@ -856,8 +856,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/checks.rs | 223 |
 | desktop/src/editor/comparison.rs | 63 |
 | desktop/src/editor/editing.rs | 243 |
-| desktop/src/editor/formatting/paragraph.rs | 76 |
-| desktop/src/editor/formatting.rs | 244 |
+| desktop/src/editor/formatting/paragraph.rs | 71 |
+| desktop/src/editor/formatting.rs | 250 |
 | desktop/src/editor/formatting_tests.rs | 142 |
 | desktop/src/editor/history.rs | 267 |
 | desktop/src/editor/indent_bounds_tests/cl14.rs | 176 |

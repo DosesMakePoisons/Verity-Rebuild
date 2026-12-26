@@ -1,16 +1,16 @@
 //! Paragraph conventions: how one formatting change alters a paragraph's overrides.
 //!
 //! Pure rules over plain values. The caller supplies the paragraph's current
-//! overrides, the requested change and whether the publication is a magazine.
-//! Controls, selection, history and the magazine choice stay with the callers
+//! overrides, the requested change and the indent steps to use.
+//! Controls, selection, history and the choice of steps stay with the callers
 //! in `formatting`. `IndentStep` and the typed `First` and `Left` fields are two
-//! separate indent paths with different limits. Keep them separate.
+//! separate indent paths, each with its own limits. Keep them separate.
 use super::super::{Format, Length, Overrides, len};
-use crate::paper::{MAGAZINE_INDENT, PLAIN_INDENT};
+use crate::paper::IndentSteps;
 pub(super) fn paragraph_style(
     mut f: Overrides,
     change: Format,
-    magazine: bool,
+    steps: &IndentSteps,
 ) -> Result<Option<Overrides>, String> {
     use Format::*;
     match change {
@@ -20,17 +20,12 @@ pub(super) fn paragraph_style(
         }
         IndentStep(reverse) => {
             let old = f.first.unwrap_or(Length::ZERO).count();
-            let indent = if magazine {
-                MAGAZINE_INDENT
-            } else {
-                PLAIN_INDENT
-            };
-            let next = if reverse && old == indent.limit {
-                indent.back_from_limit
+            let next = if reverse && old == steps.limit {
+                steps.back_from_limit
             } else if reverse {
-                (old - indent.step).max(0).min(old)
+                (old - steps.step).max(0).min(old)
             } else {
-                (old + indent.step).min(indent.limit)
+                (old + steps.step).min(steps.limit)
             };
             if next == old {
                 return Ok(None);
