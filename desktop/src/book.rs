@@ -154,8 +154,6 @@ pub struct Book<'a> {
     #[cfg(test)]
     interrupted: Option<pending::Interruption>,
     last_bytes: usize,
-    pub panels_hidden: bool,
-    facing: bool,
     browse: Option<usize>,
     docks: docks::Workspace,
     previews: studio::Previews,

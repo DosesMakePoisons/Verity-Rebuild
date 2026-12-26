@@ -151,7 +151,7 @@ impl<'a> TrialView<'a> {
         (v, facing): (View, bool),
     ) -> R<Self> {
         let (mut book, editor) = open_trial(cap, bytes)?;
-        book.facing = facing;
+        book.docks.facing = facing;
         book.reveal_thumbnail(v);
         Ok(Self {
             book,
@@ -171,7 +171,7 @@ impl<'a> TrialView<'a> {
         if bytes.len() == self.receipt.length {
             return Ok(false);
         }
-        let mut next = Self::open(self.book.cap, bytes, (v, self.book.facing))?;
+        let mut next = Self::open(self.book.cap, bytes, (v, self.book.docks.facing))?;
         let changed = self.book.disk_hash != next.book.disk_hash;
         if !changed && self.book.browse == next.book.browse {
             // A skipped Undo and Redo may leave identical native records.

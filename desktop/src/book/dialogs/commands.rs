@@ -14,8 +14,6 @@ pub(in crate::book) fn open_dialog<'a>(
             let (new, ed) = Book::open_file(b.cap, path.into())?;
             let mut new = new;
             new.docks = std::mem::take(&mut b.docks);
-            new.panels_hidden = b.panels_hidden;
-            new.facing = b.facing;
             new.docket.open = b.docket.open;
             *b = new;
             *e = ed;

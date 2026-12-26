@@ -80,7 +80,7 @@ impl App<'_> {
         crate::editing::interruption::at(crate::editing::interruption::Point::VisitPresented)?;
         b.display_visit(&mut self.editor, destination);
         // Facing spreads depend on the new editor's page.
-        if b.facing {
+        if b.docks.facing {
             view.offset.0 = b.centered_x(view);
         }
         self.view = view;

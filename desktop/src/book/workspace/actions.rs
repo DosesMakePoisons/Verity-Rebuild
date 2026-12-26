@@ -117,7 +117,7 @@ impl App<'_> {
             Do::Tool(t) => self.tool(t)?,
             Do::Panels => {
                 let old = b.fitted(self.view.size);
-                b.panels_hidden = !b.panels_hidden;
+                b.docks.panels_hidden = !b.docks.panels_hidden;
                 b.refit(&mut self.view, old);
             }
         }
@@ -130,7 +130,7 @@ impl App<'_> {
     fn toggle_spreads(&mut self) -> R<()> {
         self.activate_center()?;
         let b = self.book.as_mut().unwrap();
-        b.facing = !b.facing;
+        b.docks.facing = !b.docks.facing;
         self.view = b.fitted(self.view.size);
         self.feedback.scroll = [0.; 3];
         Ok(())

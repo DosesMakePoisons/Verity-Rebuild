@@ -134,8 +134,6 @@ impl Stored {
             #[cfg(test)]
             interrupted: None,
             last_bytes: 0,
-            panels_hidden: false,
-            facing: false,
             browse: None,
             docks: Default::default(),
 

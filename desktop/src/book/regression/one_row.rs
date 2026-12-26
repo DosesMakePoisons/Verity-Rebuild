@@ -136,7 +136,7 @@ fn scroll_rows_one_spread_facing_odd_room() -> R<()> {
     let mut a = trimmed(&cap, (1000, 901), 1)?;
     a.execute(workspace::Do::Spreads)?;
     a.fit_page()?;
-    assert!(a.book.as_ref().unwrap().facing);
+    assert!(a.book.as_ref().unwrap().docks.facing);
     assert_eq!((a.view.scale, a.view.sheet_height(), room(&a)), (33, 278, 623));
     scroll_by(&mut a, -10.)?;
     pinned(&mut a)?;

@@ -166,6 +166,10 @@ impl Default for Prefs {
 }
 #[derive(Default)]
 pub(super) struct Workspace {
+    /// Panels are put away and the page has the whole window.
+    pub(super) panels_hidden: bool,
+    /// Pages are shown in facing pairs.
+    pub(super) facing: bool,
     pub(super) library: bool,
     prefs: Prefs,
     path: Option<PathBuf>,
@@ -344,7 +348,7 @@ impl Stack {
 
 impl Book<'_> {
     pub(super) fn canvas_height(&self, v: View) -> u32 {
-        if self.panels_hidden || v.size.0 < 1090 {
+        if self.docks.panels_hidden || v.size.0 < 1090 {
             return v.size.1;
         }
         self.docks
@@ -358,8 +362,8 @@ impl Book<'_> {
         let h = self.canvas_height(View::portrait(size));
         let mut result = View::portrait((size.0, h));
         result.size = size;
-        if self.facing {
-            let inset = [568, 36][usize::from(self.panels_hidden)];
+        if self.docks.facing {
+            let inset = [568, 36][usize::from(self.docks.panels_hidden)];
             let horizontal = size.0.saturating_sub(inset) * 100 / (2 * crate::paper::SIZE.0);
             result.scale = result.scale.min(horizontal.max(30));
             self.center(&mut result);
@@ -375,7 +379,7 @@ impl Book<'_> {
         let h = v.size.1;
         v.size.1 = self.canvas_height(*v);
         v.center_sheet();
-        if self.facing {
+        if self.docks.facing {
             v.offset.0 = self.centered_x(*v);
         }
         v.size.1 = h;

@@ -99,7 +99,7 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
             w: 72,
             text: name.into(),
             action,
-            on: matches!(action, Do::Spreads) && b.facing,
+            on: matches!(action, Do::Spreads) && b.docks.facing,
         });
     }
     list.push(Item {
@@ -114,7 +114,7 @@ pub(super) fn commands(b: &Book, width: i64) -> Vec<Item> {
         w: 78,
         text: "Panels".into(),
         action: Do::Panels,
-        on: !b.panels_hidden,
+        on: !b.docks.panels_hidden,
     });
     list.push(Item {
         x: width - 119,
@@ -173,7 +173,7 @@ pub(super) fn footer(b: &Book, e: &Editor) -> Vec<Item> {
         w: 88,
         text: "Spreads".into(),
         action: Do::Spreads,
-        on: b.facing,
+        on: b.docks.facing,
     });
     list.push(Item {
         x: 576,

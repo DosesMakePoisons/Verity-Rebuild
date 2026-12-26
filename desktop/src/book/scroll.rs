@@ -37,13 +37,13 @@ impl Book<'_> {
         self.browse.unwrap_or(self.page)
     }
     fn row(&self, i: usize) -> usize {
-        spread_mode(self.facing).spread_index(self.rank(i))
+        spread_mode(self.docks.facing).spread_index(self.rank(i))
     }
     fn count(&self) -> usize {
-        spread_mode(self.facing).spread_count(self.total())
+        spread_mode(self.docks.facing).spread_count(self.total())
     }
     fn pages(&self, row: usize) -> (usize, usize) {
-        let (first, last) = spread_mode(self.facing)
+        let (first, last) = spread_mode(self.docks.facing)
             .spread_pages(row, self.total())
             .expect("row belongs to the visible page order");
         (self.order[first], self.order[last])
@@ -83,8 +83,12 @@ impl Book<'_> {
         self.step_from(self.visible_page(), step)
     }
     pub(crate) fn step_from(&self, page: usize, step: Step) -> usize {
-        step.destination(spread_mode(self.facing), self.rank(page), self.total())
-            .map_or(page, |rank| self.order[rank])
+        step.destination(
+            spread_mode(self.docks.facing),
+            self.rank(page),
+            self.total(),
+        )
+        .map_or(page, |rank| self.order[rank])
     }
     pub(super) fn same_spread(&self, i: usize) -> bool {
         self.row(i) == self.row(self.visible_page())
@@ -111,11 +115,11 @@ impl Book<'_> {
         }
     }
     fn horizontal(&self, v: &mut View, x: i64) {
-        if !self.facing {
+        if !self.docks.facing {
             return;
         }
         let mid = self.centered_x(*v);
-        let inset = if self.panels_hidden { 0 } else { 306 };
+        let inset = if self.docks.panels_hidden { 0 } else { 306 };
         let range = (width(*v) + inset - i64::from(v.size.0) / 2).max(0);
         v.offset.0 = x.clamp(mid - range, mid + range);
     }
@@ -286,7 +290,7 @@ impl App<'_> {
         }
     }
     fn spread_zoom(&mut self, old: View, p: Pt) {
-        let Some(b) = self.book.as_ref().filter(|b| b.facing) else {
+        let Some(b) = self.book.as_ref().filter(|b| b.docks.facing) else {
             return;
         };
         let x = p.0 - (p.0 - old.offset.0) * i64::from(self.view.scale) / i64::from(old.scale);

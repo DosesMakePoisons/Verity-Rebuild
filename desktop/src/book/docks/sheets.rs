@@ -5,8 +5,8 @@ pub(super) fn height(b: &Book) -> i64 {
         return 457;
     }
     // In single-page view thumbnails form a compact two-column grid.
-    let rows = if b.facing {
-        scroll::spread_mode(b.facing).spread_count(b.total())
+    let rows = if b.docks.facing {
+        scroll::spread_mode(b.docks.facing).spread_count(b.total())
     } else {
         b.total().div_ceil(2)
     };
@@ -48,7 +48,7 @@ pub(super) fn paint(
     }
     let a = g.area(v);
     if let Some((n, after)) = b.docks.sheet.as_ref().and_then(|s| s.target.as_ref()) {
-        let (x, y, w, h) = studio::tile(n.page.position, source, b.facing, b.total());
+        let (x, y, w, h) = studio::tile(n.page.position, source, b.docks.facing, b.total());
         let left = l + x + if *after { w + 2 } else { -4 };
         v.rect(
             out,
@@ -86,8 +86,9 @@ fn hit(b: &Book, v: View, p: Pt) -> Option<(EditTarget, bool)> {
     let (l, t) = g.origin(v, b.docks.scroll[Pages as usize], height(b));
     let local = (p.0 - l, p.1 - t);
     let source = g.source(v, height(b));
-    let i = (0..b.total()).find(|&n| studio::tile_hit(n, local, source, (b.facing, b.total())))?;
-    let (x, _, w, _) = studio::tile(i, source, b.facing, b.total());
+    let i = (0..b.total())
+        .find(|&n| studio::tile_hit(n, local, source, (b.docks.facing, b.total())))?;
+    let (x, _, w, _) = studio::tile(i, source, b.docks.facing, b.total());
     Some((b.edit_target(i)?, local.0 >= x + w / 2))
 }
 impl App<'_> {
@@ -201,7 +202,7 @@ impl Book<'_> {
         let (_, y, _, h) = studio::tile(
             self.rank(self.visible_page()),
             g.source(v, height(self)),
-            self.facing,
+            self.docks.facing,
             self.total(),
         );
         let max = (height(self) - a.h).max(0);
@@ -223,7 +224,7 @@ impl Book<'_> {
             .ok_or("Open the Pages panel")?;
         let (l, t) = g.origin(v, self.docks.scroll[Pages as usize], height(self));
         let source = g.source(v, height(self));
-        let (x, y, w, h) = studio::tile(rank, source, self.facing, self.total());
+        let (x, y, w, h) = studio::tile(rank, source, self.docks.facing, self.total());
         let tile = (l + x + w / 2, t + y + h / 2);
         let (target, _) = hit(self, v, tile).ok_or("No page at that tile")?;
         Ok((target.page, (l + x + 6, t + y + h + 9)))

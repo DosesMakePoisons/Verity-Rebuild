@@ -7,7 +7,7 @@ fn facing_spreads_switch_scroll_and_edit() -> R<()> {
     let dir = transform_dir()?;
     let before = full_page(&a, 2)?;
     studio_press(&mut a, 527, 883)?;
-    assert!(a.book.as_ref().unwrap().facing);
+    assert!(a.book.as_ref().unwrap().docks.facing);
     assert_eq!(a.book.as_ref().unwrap().folio(), "2 - 3");
     assert_eq!(a.view.offset.0, 640);
     a.execute(workspace::Do::Preview)?;
@@ -54,7 +54,7 @@ fn facing_spreads_switch_scroll_and_edit() -> R<()> {
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 0);
     a.capture_screen(&dir.join("cover.png"), a.view)?;
     studio_press(&mut a, 527, 883)?;
-    assert!(!a.book.as_ref().unwrap().facing);
+    assert!(!a.book.as_ref().unwrap().docks.facing);
     assert_eq!(a.book.as_ref().unwrap().page, 0);
     Ok(())
 }
@@ -66,7 +66,7 @@ fn facing_spreads_zoom_pan_resize_and_docks() -> R<()> {
     shortcut(&mut a, "k")?;
     type_in(&mut a, "facing")?;
     key(&mut a, N::Enter)?;
-    assert!(a.book.as_ref().unwrap().facing);
+    assert!(a.book.as_ref().unwrap().docks.facing);
     let initial = workspace_pixels(&a)?;
     let page = a.view.screen(164, 165);
     let p = (page.0 - (a.view.screen(640, 0).0 - a.view.offset.0), page.1);

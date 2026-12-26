@@ -59,7 +59,7 @@ pub(super) fn label(
 }
 impl Book<'_> {
     pub(crate) fn studio(&self, e: &Editor, canvas: View, out: &mut [u32]) -> R<()> {
-        if self.panels_hidden || canvas.size.0 < 1090 {
+        if self.docks.panels_hidden || canvas.size.0 < 1090 {
             return Ok(());
         }
         let v = View {
@@ -162,7 +162,7 @@ impl App<'_> {
         let (Some(b), Some(p)) = (&mut self.book, self.pointer) else {
             return Ok(false);
         };
-        if b.panels_hidden || self.view.size.0 < 1090 {
+        if b.docks.panels_hidden || self.view.size.0 < 1090 {
             return Ok(false);
         }
         if self.dock_click(p)? {
@@ -230,7 +230,7 @@ pub(super) fn navigator(book: &Book, e: &Editor, (v, out): (View, &mut [u32])) -
         draw_tile(
             e,
             (v, out),
-            (rank, book.same_spread(i), book.facing, book.total()),
+            (rank, book.same_spread(i), book.docks.facing, book.total()),
             &entry.as_ref().ok_or("Missing thumbnail")?.1,
         );
         mark_current(book, (v, out), rank);
@@ -278,7 +278,7 @@ fn mark_current(b: &Book, (v, out): (View, &mut [u32]), rank: usize) {
     if b.order[rank] != b.visible_page() {
         return;
     }
-    let (x, y, w, h) = tile(rank, v, b.facing, b.total());
+    let (x, y, w, h) = tile(rank, v, b.docks.facing, b.total());
     v.rect(out, [x + 4, y + h + 6, x + 9, y + h + 12], 0x00786d);
     v.rect(out, [x - 2, y - 4, x + w + 2, y], 0x00786d);
 }

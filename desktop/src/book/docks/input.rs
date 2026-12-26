@@ -85,7 +85,7 @@ impl App<'_> {
     pub(in crate::book) fn change_layout(&mut self, cmd: Do) -> R<()> {
         let b = self.book.as_mut().unwrap();
         let old = b.fitted(self.view.size);
-        b.panels_hidden = false;
+        b.docks.panels_hidden = false;
         b.docks.change(cmd)?;
         b.refit(&mut self.view, old);
         self.bar.report = match cmd {
@@ -149,7 +149,7 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if self.bar.proof.is_some() || b.panels_hidden {
+        if self.bar.proof.is_some() || b.docks.panels_hidden {
             return Ok(false);
         }
         if b.docks.sheet.is_some() {
@@ -189,7 +189,7 @@ impl App<'_> {
     pub(in crate::book) fn over_dock(&self) -> bool {
         self.bar.proof.is_none()
             && self.book.as_ref().is_some_and(|b| {
-                !b.panels_hidden
+                !b.docks.panels_hidden
                     && self
                         .pointer
                         .is_some_and(|p| b.docks.hit(self.view, p).is_some())
@@ -202,7 +202,7 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if self.bar.proof.is_some() || b.panels_hidden {
+        if self.bar.proof.is_some() || b.docks.panels_hidden {
             return Ok(false);
         }
         let Some(g) = b.docks.hit(self.view, p) else {

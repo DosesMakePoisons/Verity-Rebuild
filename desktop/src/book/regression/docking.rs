@@ -70,9 +70,9 @@ fn dock_search_and_typing() -> R<()> {
     type_in(&mut a, "w")?;
     assert_eq!(a.bar.proof, None);
     key(&mut a, N::Tab)?;
-    assert!(a.book.as_ref().unwrap().panels_hidden);
+    assert!(a.book.as_ref().unwrap().docks.panels_hidden);
     key(&mut a, N::Tab)?;
-    assert!(!a.book.as_ref().unwrap().panels_hidden);
+    assert!(!a.book.as_ref().unwrap().docks.panels_hidden);
     Ok(())
 }
 

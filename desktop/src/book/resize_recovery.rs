@@ -54,8 +54,6 @@ impl<'a> Book<'a> {
         let (selected, _guards) = copies::install_set(self.cap, &folder, layouts, target)?;
         let (mut new, ed) = selected.ok_or("Missing recovery choice")?;
         new.docks = std::mem::take(&mut self.docks);
-        new.panels_hidden = self.panels_hidden;
-        new.facing = self.facing;
         new.docket.open = self.docket.open;
         *view = new.fitted(view.size);
         *self = new;
