@@ -1,17 +1,7 @@
 use super::*;
 use crate::book::{ParagraphData, Text};
 use crate::font::{COLORS, FAMILIES};
-const ALIGN: [Alignment; 4] = [
-    Alignment::Start,
-    Alignment::Centre,
-    Alignment::End,
-    Alignment::Justified,
-];
-const MODES: [Composition; 3] = [
-    Composition::Greedy,
-    Composition::Balanced,
-    Composition::KnuthPlass,
-];
+use verity_door::story::StoredError;
 impl Editor<'_> {
     // A substituted label can put the live caret on another page. Keep
     // its editable selection in source coordinates when showing that page.
@@ -60,38 +50,20 @@ impl Editor<'_> {
     }
     pub fn snapshot(&self, t: &mut Text) -> Result<(), String> {
         self.snapshot_plan(&self.plan, t)?;
-        Self::snapshot_version(&self.plan, ok(self.story.read(&self.story.stamp()))?, t)
+        Self::snapshot_version(&self.plan, ok(self.story.read(&self.story.stamp()))?, t);
+        Ok(())
     }
     pub(crate) fn snapshot_version(
         plan: &Plan<'_>,
         view: verity_door::story::View<'_>,
         t: &mut Text,
-    ) -> Result<(), String> {
+    ) {
         for (a, f) in t.frames.iter_mut().zip(plan.frames()) {
             let [x, y, r, b] = resize::bounds(f);
             a.rect = [x, y, r - x, b - y];
         }
         t.paragraphs.clear();
         for p in view.paragraphs() {
-            let f = p.local();
-            let val = |n: Option<Length>| n.map_or(i64::MIN, |v| v.count());
-            let style = [
-                MODES
-                    .iter()
-                    .position(|m| *m == f.composition)
-                    .ok_or("composer")? as i64,
-                ALIGN
-                    .iter()
-                    .position(|a| Some(*a) == f.alignment)
-                    .map_or(-1, |n| n as i64),
-                val(f.size),
-                val(f.leading),
-                val(f.start),
-                val(f.end),
-                val(f.first),
-                val(f.before),
-                val(f.after),
-            ];
             let runs = ink_runs(p.ink(), 0..p.ink().len())
                 .map(stored_run)
                 .collect();
@@ -105,7 +77,7 @@ impl Editor<'_> {
                 serial: p.serial(),
                 origins: p.provenance(),
                 text: p.text().into(),
-                style,
+                style: p.local().stored(),
                 runs,
                 heights: p
                     .text()
@@ -116,7 +88,6 @@ impl Editor<'_> {
                 advance,
             });
         }
-        Ok(())
     }
 }
 impl Editor<'_> {
@@ -169,29 +140,11 @@ pub(crate) fn restore_paragraph<'a>(
     if p.serial != 0 {
         actions.push(Action::Origins(i, p.serial, &p.origins));
     }
-    let [m, a, s, l, x, y, z, b, d] = p.style;
-    let value = |n| {
-        if n == i64::MIN {
-            Ok(None)
-        } else {
-            len(n).map(Some)
-        }
-    };
-    let style = Overrides {
-        composition: *MODES.get(m as usize).ok_or("composer")?,
-        alignment: if a == -1 {
-            None
-        } else {
-            Some(*ALIGN.get(a as usize).ok_or("alignment")?)
-        },
-        size: value(s)?,
-        leading: value(l)?,
-        start: value(x)?,
-        end: value(y)?,
-        first: value(z)?,
-        before: value(b)?,
-        after: value(d)?,
-    };
+    let style = Overrides::read(p.style).map_err(|error| match error {
+        StoredError::Composition => "composer".into(),
+        StoredError::Alignment => "alignment".into(),
+        StoredError::Length(refusal) => format!("{refusal:?}"),
+    })?;
     actions.push(Action::Format(i, style));
     let mut from = 0;
     for &(end, family, size, flags, color, tracking) in &p.runs {
@@ -264,8 +217,8 @@ impl Editor<'_> {
 }
 fn clip_paragraph(p: &mut ParagraphData, lo: usize, hi: usize) {
     if lo > 0 {
-        p.style[6] = 0;
-        p.style[7] = 0;
+        p.style[Overrides::STORED_FIRST] = 0;
+        p.style[Overrides::STORED_BEFORE] = 0;
     }
     p.text = p.text[lo..hi].into();
     let mut prev = 0;

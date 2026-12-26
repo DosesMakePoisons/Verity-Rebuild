@@ -27,7 +27,7 @@ impl Editor<'_> {
         if let Some(host) = &mut self.flow {
             let mut text = host.template.clone();
             let change = ok(self.story.preview(&self.story.stamp(), []))?;
-            Self::snapshot_version(&plan, change.proposed(), &mut text)?;
+            Self::snapshot_version(&plan, change.proposed(), &mut text);
             #[cfg(test)]
             crate::editor::resize_fault::stop(crate::editor::resize_fault::Fault::Measure)?;
             let trial = ok(self.story.reflow(&change, &self.font))?;

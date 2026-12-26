@@ -149,7 +149,7 @@ impl<'doc> Editor<'doc> {
         let context = self.context();
         let host = self.flow.as_mut().ok_or("Missing linked host")?;
         let mut text = host.template.clone();
-        Self::snapshot_version(&self.plan, change.proposed(), &mut text)?;
+        Self::snapshot_version(&self.plan, change.proposed(), &mut text);
         let trial = ok(self.story.reflow(&change, &self.font))?;
         let preview = host.preview(text, &trial, ((a, b), self.selection))?;
         let selection = preview.selection;

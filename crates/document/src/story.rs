@@ -14,8 +14,10 @@ pub use rules::{BreakBefore, ParagraphRules};
 mod source;
 use source::Source;
 mod session;
+mod stored;
 pub use actions::{Action, Position};
 pub use session::{Pending, Review, Session};
+pub use stored::StoredError;
 
 /// Semantic purpose independent of type size and visual wrapping.
 /// Used by: story editing and contents generation.

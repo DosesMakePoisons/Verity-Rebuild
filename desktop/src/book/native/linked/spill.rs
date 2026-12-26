@@ -130,7 +130,7 @@ impl<'a> Host<'a> {
         } else {
             None
         };
-        Editor::snapshot_version(&plan, edit.proposed(), &mut text)?;
+        Editor::snapshot_version(&plan, edit.proposed(), &mut text);
         Ok((
             Fit {
                 pages: trial.pages,

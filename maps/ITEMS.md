@@ -248,11 +248,20 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub fn accept_pending`
 - `pub fn withdraw_pending`
 
+## crates/document/src/story/stored.rs
+
+- `pub enum StoredError`
+- `pub const STORED_FIRST: usize`
+- `pub const STORED_BEFORE: usize`
+- `pub fn stored`
+- `pub fn read`
+
 ## crates/document/src/story.rs
 
 - `pub use rules::{BreakBefore, ParagraphRules}`
 - `pub use actions::{Action, Position}`
 - `pub use session::{Pending, Review, Session}`
+- `pub use stored::StoredError`
 - `pub enum Role`
 - `pub enum Composition`
 - `pub struct Overrides`

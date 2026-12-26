@@ -81,7 +81,7 @@ impl<'a> Editor<'a> {
     pub(crate) fn remeasure_draft(&mut self, mut host: FlowHost<'a>) -> Result<Context, String> {
         let change = ok(self.story.preview(&self.story.stamp(), []))?;
         let mut text = host.template.clone();
-        Self::snapshot_version(&self.plan, change.proposed(), &mut text)?;
+        Self::snapshot_version(&self.plan, change.proposed(), &mut text);
         let trial = ok(self.story.reflow(&change, &self.font))?;
         let range = (self.selection.0.source, self.selection.1.source);
         let preview = host.preview(text, &trial, (range, self.selection))?;

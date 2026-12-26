@@ -17,7 +17,7 @@ use verity_document::BaseStyle;
 /// Used by: native and headless story clients.
 pub use verity_document::story::{
     Action, Attachment, BreakBefore, Composition, Error as TextError, Ink, Overrides, Paragraph,
-    ParagraphRules, Position, Role,
+    ParagraphRules, Position, Role, StoredError,
 };
 use verity_document::story::{Draft, Session};
 /// Native page and docket names for story hosts.

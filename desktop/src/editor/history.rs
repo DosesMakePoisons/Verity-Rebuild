@@ -176,7 +176,7 @@ fn export_history(
             paragraphs: vec![],
         };
         editor.snapshot_plan(plan, &mut t)?;
-        Editor::snapshot_version(plan, view, &mut t)?;
+        Editor::snapshot_version(plan, view, &mut t);
         let position = |c: Caret| (c.source.0, c.source.1, c.frame.get());
         steps.push((
             t,

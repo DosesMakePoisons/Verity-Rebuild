@@ -167,7 +167,8 @@ impl Editor<'_> {
             return self.snapshot(t);
         };
         self.snapshot_plan(&g.original, t)?;
-        Self::snapshot_version(&g.original, ok(self.story.read(&self.story.stamp()))?, t)
+        Self::snapshot_version(&g.original, ok(self.story.read(&self.story.stamp()))?, t);
+        Ok(())
     }
 
     pub fn gesture_origin(&self) -> usize {

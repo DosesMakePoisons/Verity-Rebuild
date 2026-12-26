@@ -60,7 +60,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/src/story/rules.rs | 77 |
 | crates/document/src/story/session.rs | 201 |
 | crates/document/src/story/source.rs | 23 |
-| crates/document/src/story.rs | 386 |
+| crates/document/src/story/stored.rs | 115 |
+| crates/document/src/story.rs | 388 |
 | crates/document/src/validation/local.rs | 126 |
 | crates/document/src/validation.rs | 398 |
 | crates/document/src/values.rs | 186 |
@@ -74,7 +75,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | crates/document/tests/cases/local_check.rs | 278 |
 | crates/document/tests/cases/order.rs | 104 |
 | crates/document/tests/cases/pages.rs | 337 |
-| crates/document/tests/cases/publication.rs | 323 |
+| crates/document/tests/cases/publication.rs | 389 |
 | crates/document/tests/cases/recovery.rs | 370 |
 | crates/document/tests/cases/replay_cost.rs | 97 |
 | crates/document/tests/cases/spreads.rs | 65 |
@@ -866,14 +867,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/long.rs | 320 |
 | desktop/src/editor/painting.rs | 155 |
 | desktop/src/editor/paragraph_regressions.rs | 64 |
-| desktop/src/editor/publication.rs | 335 |
+| desktop/src/editor/publication.rs | 288 |
 | desktop/src/editor/resize/cancel.rs | 124 |
 | desktop/src/editor/resize/finish.rs | 58 |
 | desktop/src/editor/resize/geometry.rs | 61 |
 | desktop/src/editor/resize/preview.rs | 76 |
 | desktop/src/editor/resize/tests/cl15.rs | 119 |
 | desktop/src/editor/resize/tests.rs | 100 |
-| desktop/src/editor/resize.rs | 272 |
+| desktop/src/editor/resize.rs | 273 |
 | desktop/src/editor/resize_fault.rs | 61 |
 | desktop/src/editor/restore.rs | 107 |
 | desktop/src/editor/sample.rs | 83 |

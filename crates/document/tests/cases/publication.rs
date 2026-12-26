@@ -4,7 +4,8 @@
 use super::pages::start;
 use verity_document::Identity;
 use verity_document::publication::{ColorSpec, FormatSpan, ProvenanceSpan, RgbSpace};
-use verity_document::story::{Action, Draft, Position, Session};
+use verity_document::story::{Action, Draft, Overrides, Position, Session, StoredError};
+use verity_numbers::length::Length;
 
 fn sample() -> Paragraph {
     Paragraph {
@@ -192,6 +193,71 @@ fn stored_paragraph_rules_are_canonical() {
         }
     }
 }
+#[test] // Saved files depend on every code, on the order and on the inherited marks.
+fn stored_paragraph_numbers_keep_their_codes_order_and_inherited_marks() -> Result<(), StoredError>
+{
+    use verity_document::{Alignment, story::Composition};
+    let compositions = [
+        (0, Composition::Greedy),
+        (1, Composition::Balanced),
+        (2, Composition::KnuthPlass),
+    ];
+    let alignments = [
+        (-1, None),
+        (0, Some(Alignment::Start)),
+        (1, Some(Alignment::Centre)),
+        (2, Some(Alignment::End)),
+        (3, Some(Alignment::Justified)),
+    ];
+    for (composition, line_breaking) in compositions {
+        for (alignment, edge) in alignments {
+            let stored = [composition, alignment, 14, 18, 1, 2, -3, 4, 5];
+            let read = Overrides::read(stored)?;
+            assert_eq!((read.composition, read.alignment), (line_breaking, edge));
+            assert_eq!(read.stored(), stored);
+        }
+    }
+    let read = Overrides::read([0, 0, 14, 18, 1, 2, -3, 4, 5])?;
+    let lengths = [
+        read.size,
+        read.leading,
+        read.start,
+        read.end,
+        read.first,
+        read.before,
+        read.after,
+    ];
+    assert_eq!(
+        lengths.map(|length| length.map(Length::count)),
+        [14, 18, 1, 2, -3, 4, 5].map(Some)
+    );
+    assert_eq!(read.stored()[Overrides::STORED_FIRST], -3);
+    assert_eq!(read.stored()[Overrides::STORED_BEFORE], 4);
+
+    let mut inherited = [i64::MIN; 9];
+    inherited[0] = 0;
+    inherited[1] = -1;
+    assert_eq!(Overrides::read(inherited)?, Overrides::default());
+    assert_eq!(Overrides::default().stored(), inherited);
+    Ok(())
+}
+
+#[test]
+fn stored_paragraph_numbers_report_the_first_without_a_meaning() {
+    assert_eq!(
+        Overrides::read([3, 4, i64::MAX, 0, 0, 0, 0, 0, 0]),
+        Err(StoredError::Composition)
+    );
+    assert_eq!(
+        Overrides::read([0, -2, i64::MAX, 0, 0, 0, 0, 0, 0]),
+        Err(StoredError::Alignment)
+    );
+    assert!(matches!(
+        Overrides::read([0, 0, 0, 0, 0, 0, 0, 0, i64::MAX]),
+        Err(StoredError::Length(_))
+    ));
+}
+
 fn check_rules(bytes: [u8; 5]) {
     use verity_document::story::ParagraphRules;
     let [before, keep, together, n, m] = bytes;
