@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verity publishing architecture · Book &amp; Magazine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#192f31;font:16px/1.5 'Segoe UI',sans-serif}
+main{max-width:1050px;margin:auto;padding:32px 5% 80px}header,nav,.strip,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+header{justify-content:space-between;border-bottom:2px solid;padding-bottom:14px}header b,h2{font-size:13px;letter-spacing:.13em;text-transform:uppercase}
+a{color:#145f60;text-underline-offset:4px}nav,.meta,summary span,footer{font-size:14px}h1{font:normal clamp(38px,7vw,76px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:36px 0 14px}
+h1 i{color:#a34423}p{max-width:74ch;margin:8px 0 20px}.strip{padding:13px 18px;background:#173f40;color:white;gap:10px 24px}
+.strip b{color:#ffe2a3}.strip span:last-child{margin-left:auto}.tools{margin:26px 0 12px}
+input,select,button{font:inherit;color:inherit;border:1px solid #a4ada5;border-radius:4px;background:#fffef9;padding:9px 12px}
+input{flex:1;min-width:180px}select{max-width:100%}button,summary,select{cursor:pointer}button:hover,summary:hover{background:#e9eee8}
+:focus-visible{outline:3px solid #b8531f;outline-offset:2px}.meta,footer,summary span{color:#466162}
+#result{margin-bottom:9px}.slice{border-top:1px solid #c6cec4}.slice>summary{display:grid;align-items:center;grid-template-columns:60px 1fr 120px 80px 20px;gap:12px;padding:16px 10px}
+.slice>summary::-webkit-details-marker{display:none}.slice>summary:after{content:'+';font-size:22px}.slice[open]>summary:after{content:'−'}
+.slice[open]{background:#fffef9;box-shadow:inset 3px 0 #b8531f}.slice[open]>summary{background:#eeeade}
+summary b{font-size:14px;color:#994022}strong{font:normal 21px/1.25 Georgia,serif}em{font-size:14px;font-style:normal;color:#165354}
+section{padding:15px 6% 22px 82px}ol{padding-left:24px;margin:8px 0 18px}li{margin-bottom:8px}li::marker{color:#994022;font-weight:bold}
+h2{margin:24px 0 0}section details{border-top:1px solid #dee0d9;padding:10px 0;overflow-wrap:anywhere}section details summary{padding:4px 0}section details ul{margin:12px 0 6px 20px}section details li{font:16px/1.5 'Segoe UI',sans-serif}section details li b{color:#165354}section details code{font:14px Consolas,monospace}ul{padding:0;list-style:none;font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+footer{border-top:2px solid;padding-top:20px;margin-top:30px}footer p{max-width:90ch}
+@media(max-width:700px){main{padding:20px 4%}.slice>summary{grid-template-columns:1fr auto 18px;gap:5px}
+strong{grid-column:1/-1;grid-row:2}summary span{display:none}section{padding:14px 6%}.strip span:last-child{margin:0}input{flex-basis:100%}}
+@media print{.tools,nav,#result{display:none}.slice{break-inside:avoid}.strip,.strip b{color:inherit}}
+</style>
+<main>
+<header><b>Verity · Publishing architecture</b><nav><a href="../BOOK_AND_MAGAZINE_PROGRAMME.md">Plan &amp; approvals</a><a href="README.md">Trace a decision</a><a href="../BOOK_AND_MAGAZINE_TESTS.md">Test plan</a><a href="../BOOK_AND_MAGAZINE_TRACKER.md">Register</a></nav></header>
+<h1>Book <i>&amp;</i> Magazine</h1>
+<p>Give each publishing decision a clear owner. Follow a fault from a publisher’s action to the responsible function and its test. Use the same rules for a custom design, a book and a magazine.</p>
+<div class="strip"><b>{{status}}</b><span>{{progress}}</span><span>{{next}}</span><span>Tests first · Claude approval per slice</span></div>
+<div class="tools"><input id="find" type="search" placeholder="Find a decision, test or file…" aria-label="Find a decision, test or file"><select id="phase" aria-label="Programme phase"><option value="">All phases</option></select><select id="contract" aria-label="Publishing contract"><option value="">All contracts</option>{{options}}</select><button id="clear">Reset</button></div>
+<div class="meta" id="result" role="status">Select a slice to see its owner, tests and review status.</div>
+{{cards}}
+<footer><p>John controls the start. Each slice waits for independent approval of the previous one. A withheld or unavailable review stops the queue. This view only displays the plan.</p>
+<p>The <a href="../../TECH_DEBT.md#what-the-nine-provisional-contracts-cover">nine contracts</a> are provisional. A match shows a planned check or a recorded decision. Open a decision to see its current owner, callers, proposed destination and test. The {{count}} paths are starting points for inspection. BM01 checks the live tree. The <a href="../repairs/index.html">repair queue</a> retains its own decisions on resize recovery, storage and table placement.</p></footer>
+</main>
+<script>
+const rows = Array.from(document.querySelectorAll('.slice'))
+const findBox = document.querySelector('#find')
+const phase = document.querySelector('#phase')
+const contract = document.querySelector('#contract')
+for (const name of new Set(rows.map(row => row.dataset.phase))) phase.add(new Option(name, name))
+function filter() {
+  const term = findBox.value.trim().toLowerCase()
+  let visible = 0
+  for (const row of rows) {
+    const assigned = row.dataset.contracts.split(' ')
+    row.hidden = !!(phase.value && row.dataset.phase !== phase.value)
+      || !!(contract.value && !assigned.includes(contract.value))
+      || !row.textContent.toLowerCase().includes(term)
+    if (!row.hidden) visible++
+    if (term) {
+      for (const item of row.querySelectorAll('section details')) {
+        item.open = !row.hidden && item.textContent.toLowerCase().includes(term)
+        if (item.open) row.open = true
+      }
+    }
+  }
+  document.querySelector('#result').textContent = visible + ' of ' + rows.length + ' slices · Open a slice for its owner, tests and debugging check'
+}
+function reset() {
+  findBox.value = phase.value = contract.value = ''
+  for (const item of document.querySelectorAll('details')) item.open = false
+  filter()
+}
+findBox.oninput = phase.onchange = contract.onchange = filter
+document.querySelector('#clear').onclick = reset
+function reveal() {
+  const row = rows.find(item => '#' + item.id === location.hash)
+  if (row) { reset(); row.open = true; row.scrollIntoView() }
+}
+window.onhashchange = reveal
+filter()
+reveal()
+</script>
+</html>

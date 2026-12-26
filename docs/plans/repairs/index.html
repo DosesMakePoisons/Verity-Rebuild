@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair tracker · Verity</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d3432;--teal:#07655d;--rust:#99411e;--line:#d2d5cb;--dim:#586965}
+body{background:#f7f6f0;color:var(--ink);font:15px/1.48 "Segoe UI",system-ui,sans-serif;margin:0 auto;padding:0 4vw 40px;max-width:1500px}
+header,nav,.top,.stats,.filters,.tabs,.row,.kicker{display:flex;align-items:center;gap:16px}
+header,.top,.row{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--ink)}
+header b,.kicker,h3{font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+header b{font: bold 19px Georgia;letter-spacing:.16em}
+.kicker{color:var(--teal);font-weight:700}
+a{color:var(--teal);text-underline-offset:3px}
+nav{font-size:13px}
+.top{padding:28px 0}
+h1,h2,p,h3{margin:0}
+h1,h2,.stats b{font:normal clamp(38px,4.6vw,64px)/1.08 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:30px;margin:12px 0 16px}
+.stats{gap:32px}
+.stats b{display:block;font-size:32px;color:var(--teal);font-variant-numeric:lining-nums}
+.stats span,small,#count,footer{font-size:13px;color:var(--dim)}
+button,select,input{border:1px solid var(--line);padding:9px 12px;background:#fffefa;color:inherit;font:inherit;border-radius:4px}
+button,select{cursor:pointer}
+button:hover{background:#edf3ed}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c1723a;outline-offset:1px}
+#start{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#143f3b;color:white;width:100%;border:0;text-align:left;padding:17px 20px}
+#start strong{font:21px Georgia}
+#start span{color:#c8e6d6;font-weight:600;font-size:13px}
+#start em{margin-left:auto;font-style:normal}
+#start:hover{background:var(--teal)}
+.tabs{border-bottom:1px solid var(--line);gap:26px;margin-top:15px}
+.tabs button{background:none;border:0;border-radius:0;padding:12px 0;color:var(--dim);border-bottom:3px solid transparent}
+.tabs [aria-pressed=true]{border-color:var(--rust);color:var(--rust);font-weight:600}
+.filters{gap:9px;margin:18px 0;flex-wrap:wrap;font-size:14px}
+input{width:min(32vw,420px);min-width:0}
+#count{margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:26px;align-items:start}
+.row{width:100%;text-align:left;border-radius:0;border:0;border-bottom:1px solid var(--line);padding:13px 14px;gap:12px;background:transparent}
+.row:hover{background:#e7ece5}
+.row[aria-pressed=true]{background:#dcece4;box-shadow:inset 4px 0 var(--teal)}
+.row b{font-weight:600;flex:1;overflow-wrap:anywhere}
+.row small{display:block;font-weight:400}
+.num{font:18px Georgia;color:var(--teal);min-width:26px}
+.tag{font-size:12px;border-radius:3px;padding:3px 8px;background:#ebebe4;color:#4a5a56}
+.Ready,.Done{color:#085947;background:#cce6d5}
+.Held{color:#843813;background:#f7dfc6}
+aside{background:#fffefa;border:1px solid var(--line);border-top:3px solid var(--teal);padding:23px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;overflow-wrap:anywhere}
+h3{color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin:16px 0 7px}
+aside p{margin-bottom:7px}
+aside button{font-size:13px;color:var(--teal);margin:2px 5px 3px 0;padding:4px 8px;text-align:left}
+aside a{font-size:14px}
+aside .back{display:none}
+code{font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:16px}
+[hidden]{display:none!important}
+@media(max-width:880px){
+main{display:flex;flex-direction:column;gap:10px}
+aside{order:-1;position:static;max-height:none;padding:16px;width:100%}
+aside .back{display:inline-block}#list{width:100%}
+.top{align-items:start;gap:18px;flex-direction:column}
+input{width:100%}.stats span{font-size:11px}.stats,.tabs{justify-content:space-between;width:100%;gap:6px}
+header{flex-wrap:wrap;gap:8px}nav{gap:12px}
+.tabs button{font-size:13px}#start{gap:6px}.row{padding:12px 8px}
+.filters{font-size:13px}.filters *{padding:7px}#count{margin:0}
+}
+</style>
+<header><div class="kicker"><b>Verity</b>Alpha planning</div>
+<nav><a href="../REPAIR_TRACKER.md">Master list</a><a href="../atlas/index.html">Responsibility atlas</a><a href="../../TECH_DEBT.md">Technical debt</a></nav></header>
+<div class="top"><h1>Repair tracker</h1><div class="stats" id="stats"></div></div>
+<button id="start"></button>
+<div class="tabs" aria-label="Views" id="tabs">
+<button>Work queue</button><button>Shared files</button><button>Checkpoints</button><button>Proposals</button>
+</div>
+<div class="filters">
+<input type="search" id="query" placeholder="Search slices, tests or files" aria-label="Search this view">
+<select id="state" aria-label="State"><option value="">All states</option></select>
+<select id="group" aria-label="Group"><option value="">All groups</option></select>
+<button id="clear">Clear</button><span id="count" aria-live="polite"></span>
+</div>
+<main><div id="list"></div><aside id="detail" tabindex="-1"></aside></main>
+<footer>Proposed order for Repairs 1–4. Checkpoints record evidence within their original scope. The nine contracts remain provisional. The wider proposals still need rulings. Edit the master list to update progress.</footer>
+<script type="application/json" id="data">{"queue":[["01","Recovery","Build A04 completion in isolation","Isolated build","Done",[],"A04.1–8 G1",["editing/completion.rs","editing/acceptance.rs","book/acceptance.rs","book/acceptance/isolated.rs","book/native.rs"],"Stop after each completed operation. Resume only what remains, including any previews queued by final sync. Keep warning policy unchanged. Live A04.1–8 variants, G1, queue identity and genuine sync failure remain open. [Isolated checks](../reviews/REPAIR_01_A04_COMPLETION.md)"],["02","Recovery","Hand off linked text and growth","Isolated build","Done",["01","10"],"A03.1–5 A04.7",["editor/editing.rs","book/native/gestures/adoption.rs","book/acceptance/isolated/handoff.rs","book/acceptance/isolated.rs"],"[Isolated handoff](../reviews/REPAIR_02_A03_HANDOFF.md) keeps the paragraph and its actual pages while a second story waits. Undo the first sheet’s artwork independently. Live recovery, measurement retry and withdrawal remain open."],["03","Recovery","Give an unaccepted draft a safe exit","Isolated build","Done",["02"],"A05b A03.5",["editor/boundary.rs","book/acceptance/isolated/withdrawal.rs","book/native/gestures/adoption.rs"],"Retry one stale measurement or withdraw one verified linked replacement. Preserve both history branches, selection and other work. Refuse withdrawal after adoption. Keep real input and command guards open. [Isolated checks](../reviews/REPAIR_03_A05B_WITHDRAWAL.md)"],["04","Recovery","Check callers before they change anything","Guard","Done",["02"],"A05 G2 TD69",["book/interaction.rs","book/native/reflow_history.rs","book/scroll/visit.rs","input.rs"],"[Caller checks](../reviews/REPAIR_04_CALLERS.md) protect the old editor and page on refusal and separate unfinished Add from a completed page with a failed visit. TD69 and full live G2 coverage remain open."],["05","Recovery","Connect recovery to live input","Build","Done",["03","04","08","09","10"],"A03 A04 A05 A06 A07 A08 A09 G1 G2 G3 J11",["book/pending/access.rs","book/acceptance.rs","book/workspace/edit_status.rs","book/saving.rs"],"[Live recovery](../reviews/REPAIR_05_LIVE_RECOVERY.md) preserves pending text, supports copy and verified retry, and limits withdrawal to an unaccepted linked edit. F5 cannot replay Add or Save. Both warnings remain visible. End-to-end verification stays in 06."],["06","Recovery","Verify Repair 1A end to end","Verify","Done",["05"],"A01–10 A03.6 G1–4 R1.02–03",["book/regression/page_baseline/pending/end_to_end.rs","book/regression/page_baseline/pending/controls/recovery.rs"],"[End-to-end verification](../reviews/REPAIR_06_END_TO_END.md) covers the false Saved regression, repeated stops, page 4 and continuation placement, backup consent, Undo, Redo and fresh process reopen. Late changes of target and eligibility are covered by 11."],["07","Evidence","Investigate both unconfirmed copies","Check","Done",[],"X14 F06–08 R4.12 R4.16",["book/recovery.rs","book/package/tests.rs"],"[Copy confirmation](../reviews/REPAIR_07_COPY_CONFIRMATION.md) compared both earlier workflows with current code. A held reader reproduced refusal and a fresh destination succeeded. The historical cause remains unknown. Preserve confirmation and escalate any unsafe result."],["08","Evidence","Complete the common desktop save checks","Check","Done",[],"R4.01–06 R4.10–12 J01–13 F01–08 F13–14",["book/saving.rs","book/journal.rs","book/recovery.rs"],"[Common checks](../reviews/REPAIR_08_COMMON_SAVE.md) counted zero writes on refusal through desktop routes, including toolbar, window Close, drags and rotation. 05 repeated the checks with live records. Keep the wider platform gaps open."],["09","Evidence","Capture insert behaviour before shared changes","Partial baseline","Done",[],"R2.01–15 R2.17–18 S.01–02",["book/insert.rs","book/insert/trial.rs","book/pages.rs"],"Record one- and multi-part controls, failed growth, model retention and rollback. Preserve the copying baseline. Record the current R2.16 placement without adopting it. Remaining R2 and S.01–02 variants go to 12 and 18–20. [Insert baseline and remaining variants](../reviews/REPAIR_09_10_BASELINES.md)"],["10","Evidence","Capture resize behaviour before shared changes","Partial baseline","Done",[],"R3.01–17 S.03",["editor/resize.rs","book/native/gestures.rs","input.rs"],"Record successful, cancelled and interrupted gestures, including earlier typing and Redo depth. Both faults were injected. Replaced hosts, exact Redo and remaining R3 and S.03 variants go to 21–22. [Resize baseline and remaining variants](../reviews/REPAIR_09_10_BASELINES.md)"],["11","Pages","Reject a changed page target","Guard","Done",["06"],"R1.01–05 A03.6",["book/pages.rs","book/pages/target.rs","book/docks/sheets.rs","book/workspace/search/catalog.rs"],"[Page target review](../reviews/REPAIR_11_PAGE_TARGETS.md) covers all four original failures, reflow, both Move endpoints, search, thumbnail dragging and refusal during gestures. Repeat the last check at installation once it exists."],["12","Pages","Extract shared page preparation","Move","Done",["11","09"],"R1.06–07 R1.19 R2.02 R2.10 R2.12",["book/pages/preparation.rs","book/pages.rs","book/insert/trial.rs","book/regression/page_baseline/acceptance/trial/preparation.rs"],"[Shared preparation](../reviews/REPAIR_12_PAGE_PREPARATION.md) covers a blank, a three-part table, editor and snapshot failures, rollback and replay. 13 checks the two later Add failures found here. Keep them covered through 14."],["13","Pages","Keep pagination changes private until verified","Build","Done",["12"],"R1.07–09 R2.14 S.04",["book/overflow/outcome.rs","book/overflow.rs","book/pages/trial.rs","book/insert/trial.rs","book/acceptance.rs"],"[Pagination and rollback](../reviews/REPAIR_13_PAGINATION.md) covers failed appends, order rebuilds, final sync, standing warnings, changed tables and linked cancellation. See 17 for the remaining page warning variants."],["14","Pages","Accept Add with exactly one history entry","Build","Done",["13"],"R1.10–13 R1.19",["book/pages/trial/add.rs","book/art.rs","book/art/add.rs","book/pages/trial.rs"],"[Add history](../reviews/REPAIR_14_ADD_HISTORY.md) verifies one fresh step, the added page and all three orders. Refusal preserves both stacks and accepted input. Further generated changes require separate proof."],["15","Pages","Retry a failed visit independently","Build","Done",["14"],"R1.14–15 R1.23–24 R1.26 TD69",["book/pages/follow_up.rs","book/scroll/visit.rs","book/interaction.rs","book/art/undo_add.rs"],"[Visit recovery](../reviews/REPAIR_15_VISIT.md) keeps earlier work, retries only the same destination and guards the separate Undo offer. Keep independent routes under TD69."],["16","Pages","Prove Add replay and interrupted Save","Verify","Done",["15","08"],"R1.16–18 R1.25 R4.07",["book/art/replay.rs","book/pages/trial.rs","book/overflow/outcome.rs"],"[Add replay and interrupted Save](../reviews/REPAIR_16_ADD_REPLAY.md) checks both directions, later growth, conflicts and recovery after Save stops."],["17","Pages","Extend the page rules and review Repair 1","Build","Done",["16"],"R1.20–22 R1.04 R4.07",["book/pages/trial/command.rs","book/art/add.rs","book/art/replay.rs","book/overflow/outcome.rs"],"[Manual commands and Repair 1 review](../reviews/REPAIR_17_PAGE_COMMANDS.md) covers native and legacy actions, contents warnings and replacements, protected pages and no-op Redo. Keep wider navigation and the joint workflow separate."],["18","Inserts","Prepare an insert privately","Build","Done",["09","12"],"R2.01 R2.03 R2.07–11",["book/insert.rs","book/insert/target.rs","book/insert/session.rs","book/insert/dialog.rs","book/insert/editor.ps1"],"[Private preparation](../reviews/REPAIR_18_INSERT_PREPARATION.md) checks the page and every physical member. Correct one cell or cancel without losing earlier work. Unchanged Apply preserves Redo. Stale requests require a fresh selection."],["19","Inserts","Install the whole table or none of it","Build","Done",["18","16"],"R2.02 R2.04–06 R2.12–15 S.01–02",["book/insert/trial.rs","book/insert/trial/placement.rs","book/insert/trial/pictures.rs","book/art/install.rs"],"[Insert installation](../reviews/REPAIR_19_INSERT_INSTALLATION.md) verifies one matching Undo entry, picture rollback, growth and shrinkage. Undo leaves the earlier blank and typed continuation intact."],["20","Inserts","Verify insert replay and interrupted Save","Verify","Done",["19","08"],"R2.17–18 R4.08 S.05–06",["book/art.rs","book/art/insert_replay.rs","book/insert/session.rs","pointer.rs","book/regression/page_baseline/acceptance/trial/tables.rs"],"[Insert replay](../reviews/REPAIR_20_INSERT_REPLAY.md) verifies both directions of history, one whole table after reopening, display retry and 28 interrupted Save cases."],["21","Resize","Make cancellation recoverable","Build","Done",["06","10"],"R3.01–10 R3.17",["editor/resize/cancel.rs","book/native/gestures.rs","book/settlement.rs","input/frame.rs"],"[Resize cancellation](../reviews/REPAIR_21_RESIZE_CANCELLATION.md) keeps the original frame through repeated failures. A late release cannot accept the preview. F6 restores unsaved text and history even if Retry Cancel keeps failing."],["22","Resize","Verify resize acceptance and interrupted Save","Verify","Done",["21","08"],"R3.11–17 R4.09 S.03–04",["editor/resize.rs","book/native/gestures/rescue.rs","book/resize_recovery.rs","input/frame/sync.rs"],"[Resize and Save](../reviews/REPAIR_22_RESIZE_ACCEPTANCE.md) and [recovery](../reviews/REPAIR_22_RECOVERY.md) verify independent copies, interrupted installation, reopened histories and a safe exit."],["23","Joint","Check all three repairs on one revision","Verify","Done",["17","20","22"],"S.01–06 R4.07–09 G4",["book/regression/page_baseline.rs","book/regression/linked_editing.rs","book/regression/journal_retry.rs"],"[Joint verification](../reviews/REPAIR_23_JOINT.md) compares clean and interrupted runs, automatic contents placement, the untouched appendix, proof pixels, reopened history and the repeated file checks. Platform limits and the 07 warning remain open."],["24","Storage","Verify revision identity and replay","Check","Done",[],"R4.13–15 TD03 TD05 TD06",["crates/record/src/write.rs","crates/door/src/story.rs","book/native/combined.rs"],"[Revision and replay](../reviews/REPAIR_24_REVISION_AND_REPLAY.md) verifies the investigation only. TD03 and TD06 remain Partial. TD05 remains Open. A partial view cannot establish current output."],["25","Storage","Check each Windows writer","Check","Done",["07","24"],"R4.16–18 TD08 TD09 U1",["crates/record/src/write.rs","book/recovery.rs","book/journal.rs"],"[Windows writers](../reviews/REPAIR_25_WINDOWS_WRITERS.md) records R4.16–18 and U1. Live antivirus timing is unverified. The missing Record folder finish and desktop junction refusal remain unresolved."],["26","Inserts","Keep tables together across contents pages","Build","Done",["19"],"R2.16 TD70",["book/insert/trial.rs","book/overflow.rs"],"[Table placement](../reviews/REPAIR_26_TABLE_PLACEMENT.md) keeps automatic contents behind the table, respects fixed positions, offers a different start and preserves explicit exceptions. Earlier files retain their order."]],"past":[["4A","Baseline","Save and recovery risks","Reproduced unsafe whole-file replacement and failed journal retry.","../../reviews/REPAIR_4A_BASELINE.md"],["4B.1","Development","New filenames for whole files","Keep an occupied name safe. Ordinary journal Save still appends. Replacement stays deferred under TD71.","../../reviews/REPAIR_4B_1_ALPHA_IMPLEMENTATION.md"],["4B.2","Development","Journal retry and file protection","Protect the open file and separate a storage retry from replaying an edit. The follow-up below covers earlier conditions.","../../reviews/REPAIR_4B_2_IMPLEMENTATION_REVIEW.md"],["4B.2a","Development","Save with unfinished input","Closed the immediate conditions for starting Repair 1. Broader file and platform checks remain.","../../reviews/REPAIR_4B_2A_IMPLEMENTATION_REVIEW.md"],["R1","Baseline","Page commands","Recorded the original Add behaviour and four failing changed-target cases. Retain the failing assertions.","../../reviews/REPAIR_1_BASELINE.md"],["1A","Development","First synchronisation","Protect an ordinary refused draft and its saved status. Live partial acceptance remains open.","../../reviews/REPAIR_1A_FIRST_SYNC.md"],["TD72","Development","Docket exit","Cancel the field without losing the paragraph. Verified on the recorded routes.","../../reviews/REPAIR_1A_TD72_EXIT.md"],["TD73","Development","Other editing controls","Keep a private gesture separate from text recovery, including cancellation and history.","../../reviews/REPAIR_1A_TD73_EXIT.md"],["1A.2","Development","Decisions and presentation","Separate the editing decision from the wording shown in the workspace.","../../reviews/REPAIR_1A2_DECISIONS.md"],["1A.3","Development","Acceptance and rollback","Separate the acceptance sequence and preserve exact ownership of a refusal during rollback.","../../reviews/REPAIR_1A3_ACCEPTANCE.md"],["A03+A04","Baseline","Interrupted acceptance","Reproduced false Saved under interruption and unfinished previews. Verified the isolated model within its limits.","../../reviews/REPAIR_1A_A03_A04_BASELINE.md"],["Access","Development","Shared recovery permissions","Protect known stops even without Retry. Partial and uncertain states are still simulated.","../../reviews/REPAIR_1A_RECOVERY_PERMISSIONS.md"]],"groups":[["Page commands and contents recovery","C14 C15 C13 C17 C08","1 3 6 7 8","01–06, 11–17","Share preparation and revalidation. Separate accepted typing, manual changes, pagination recovery and visits. Keep TD69 open beyond the tested routes."],["Inserts and pictures","C04 C05 C06 C07","1 2 6 7 8","09, 12, 18–20, 26","Exercise inserts as the second page-builder caller. Scope photo replacement and the two dialog scripts separately. Check the approved table placement separately."],["Resize and continuation layout","C10 C09","1 2 5 6 7","02, 10, 21–22","Share story bindings and host evidence. Cancel the private resize before reusing its hosts. Defer width conventions to the format work."],["Story identity, page storage and order","A01 A02 A13 A14 A21","1 2 4 7 8","11–12, 16–17","Isolate legacy order translation while protecting IDs. Scope project story ownership and spent identifiers before changing residency or durable history."],["Saving and replay","A15 A16 C18","7 8","07–08, 16, 20, 22, 24–25","Reuse revision and failed-write evidence. Keep desktop history, Record replay and a future chronological journal distinct."],["Opening, focus and loading","A12 A17 A18 A19 C11 C12","2 3 4 5 7 8","04, 15, then design","Combine file recognition, validation, view selection and editor restoration in one design pass. Prove a cover with no text. Require dependency and history evidence before unloading pages."],["Studio review and replay","C01 C02 C03","1 6 7","12–16 as reference","Compare private preparation, acceptance and replay together. Retain existing guarantees. Change Studio only for a demonstrated gap."],["Existing storage format","A05 A06 A07 A08 A09 A10 A11","2 7 8","24–25 as checks","Build one old-file corpus for all representation checks. Decide any grammar, numbering or compatibility change separately."],["Edition delivery","C16","3 8 9","Separate investigation","Stage both outputs from one approved revision. Fail the second write. Reuse file evidence and preserve the existing edition."],["Other safeguards","A03 A04 A20 C19","5 6 7 8 9","07 for X14 evidence","Keep discovery, physical units, package compatibility and gap Redo as four separate checks. The two copy observations do not establish a package defect."]],"names":{"A01":"Document identity space","A02":"History and identity","A03":"Discovery protocol","A04":"Measurement representation","A05":"Stored fingerprint length","A06":"Asset segmentation","A07":"Record codes","A08":"Document row representation","A09":"Actor codes","A10":"Interchange number range","A11":"Record framing","A12":"Active editor ownership","A13":"Story identity space","A14":"Stored page keys","A15":"Replay equivalence","A16":"Linked history representation","A17":"Magazine opening assumptions","A18":"Whole-issue loading","A19":"Magazine compatibility","A20":"Duotone package compatibility","A21":"Reading order storage","C01":"Build destinations","C02":"Accept page changes","C03":"Transfer history","C04":"Import a photo","C05":"Desktop dialog scripts","C06":"Reverse failed insertion","C07":"Typeset an insert","C08":"Exchange active editors","C09":"Stage text flow","C10":"Cancel resizing","C11":"Prepare story editors","C12":"Refresh restored stories","C13":"Reverse failed pagination","C14":"Dispatch a page action","C15":"Install draft story state","C16":"Export reading editions","C17":"Publish reviewed changes","C18":"Confirm the saved baseline","C19":"Exercise a gap gesture"},"specs":{"R1":"REPAIR_1_PAGE_COMMANDS","R2":"REPAIR_2_TECHNICAL_INSERTS","R3":"REPAIR_3_RESIZE_CANCELLATION","R4":"REPAIR_4_SAVING_AND_RECOVERY","S":"REPAIRS_1_TO_3_SHARED_CONTRACT"}}</script>
+<script>
+const $=id=>document.getElementById(id)
+const {queue,past,groups,names,specs}=JSON.parse($('data').textContent)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=(url,name)=>'<a href="'+esc(url)+'">'+esc(name)+'</a>'
+const fileLink=f=>link('../../../'+(f.startsWith('crates/')?'':'desktop/src/')+f,f)
+const rowFor=id=>queue.find(r=>r[0]===id)
+const related=file=>queue.filter(r=>r[7].includes(file)).map(r=>r[0])
+const ids=rows=>rows.map(r=>r[0])
+const starts=queue.filter(r=>r[4]==='Ready')
+const files=[...new Set(queue.flatMap(r=>r[7]))].map(f=>[f,related(f)])
+  .filter(r=>r[1].length>1).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]))
+const views=[queue,files,past,groups]
+const tag=s=>'<span class="tag '+esc(s)+'">'+esc(s)+'</span>'
+const heading=s=>'<h3>'+esc(s)+'</h3>'
+const para=s=>'<p>'+esc(s)+'</p>'
+const go=(keys,full=false)=>keys.map(id=>'<button data-go="'+esc(id)+'" title="'+esc(rowFor(id)[2])+'">'+esc(id+(full?' · '+rowFor(id)[2]:''))+'</button>').join('')
+const summary=[[queue.filter(r=>r[4]!=='Done').length,'Remaining'],[queue.filter(r=>r[4]==='Done').length,'Done'],[starts.length,'Ready'],[queue.filter(r=>r[4]==='Held').length,'Held'],[past.length,'Earlier']]
+$('stats').innerHTML=summary.map(([n,s])=>'<span><b>'+n+'</b>'+s+'</span>').join('')
+const next=queue.find(r=>r[4]==='Active')||starts[0]
+if(next){
+  $('start').dataset.go=next[0]
+  $('start').innerHTML='<span>'+esc(next[4])+' · '+next[0]+'</span><strong>'+esc(next[2])+'</strong><em>View slice →</em>'
+}else $('start').hidden=true
+for(const [control,k] of [['state',4],['group',1]]){
+  for(const v of new Set(queue.map(r=>r[k]))) $(control).add(new Option(v,v))
+}
+function plans(checks){
+  const refs={...specs,A:'REPAIR_1A_PENDING_INPUT',G:'REPAIR_1A_A03_A04_TESTS',J:'REPAIR_4B_2_JOURNAL_RETRY',F:'REPAIR_4B_1_SAFE_FILE_INSTALLATION'}
+  const keys=new Set(checks.split(' ').map(c=>c.startsWith('R')?c.slice(0,2):c[0]))
+  if(checks.includes('A03')||checks.includes('A04')) keys.add('G')
+  return [...keys].filter(k=>refs[k]).map(k=>link('../'+refs[k]+'.md',({A:'Input',G:'A03 / A04',S:'Joint',J:'Journal',F:'Installation'})[k]||k)).join(' · ')
+}
+function info(row){
+  const [id,group,title,kind,state,after,checks,paths,exit]=row
+  const successors=ids(queue.filter(r=>r[5].includes(id)))
+  const evidence=esc(exit).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,url)=>link('../'+url,label))
+  return '<div class="kicker">'+esc(id+' / '+group+' / '+kind)+tag(state)+'</div><h2>'+esc(title)+'</h2>'+
+    '<p>'+evidence+'</p>'+heading('Prerequisites')+(go(after)||'None')+
+    heading('Directly followed by')+(go(successors)||'No dependent slices')+
+    heading('Acceptance checks')+para(checks)+plans(checks)+heading('Files and other slices using them')+
+    paths.map(f=>'<p><code>'+fileLink(f)+'</code><br>'+go(related(f).filter(k=>k!==id))+'</p>').join('')
+}
+function detail(row){
+  const [a,b,c,d,e]=row
+  if(view===0) return info(row)
+  if(view===1) return '<div class="kicker">Shared file</div><h2>'+esc(a)+'</h2>'+fileLink(a)+heading('Review together')+go(b,true)+heading('Planning rule')+para('Capture the original behaviour once. Sequence edits to this file and check each caller independently. Repeat the affected tests together.')
+  if(view===2) return '<div class="kicker">'+esc(a+' / '+b)+'</div><h2>'+esc(c)+'</h2>'+para(d)+link(e,'Open evidence →')
+  return '<div class="kicker">Provisional contracts · '+esc(c)+'</div><h2>'+esc(a)+'</h2>'+para(e)+heading('Related work')+para(d)+heading('Original proposals')+b.split(' ').map(k=>para(k+' · '+names[k])).join('')+link('../atlas/index.html','Open responsibility atlas →')
+}
+let view=0, selected=next?.[0]
+function checkNames(checks){
+  return checks.split(' ').flatMap(item=>{
+    const match=item.match(/^([A-Z]+(?:\d+\.)?)(\d+)–(\d+)$/)
+    if(!match) return []
+    const [,prefix,first,last]=match
+    return Array.from({length:Number(last)-Number(first)+1},(_,i)=>prefix+String(i+Number(first)).padStart(first.length,'0'))
+  })
+}
+function render(){
+  const term=$('query').value.trim().toLowerCase()
+  const rows=views[view].filter(r=>{
+    if(!view && (($('state').value && r[4]!==$('state').value)||($('group').value && r[1]!==$('group').value))) return false
+    const extra=view===0?checkNames(r[6]):view===3?r[1].split(' ').map(id=>names[id]):view===1?r[1].map(id=>rowFor(id)[2]):[]
+    return [...r,...extra].flat().join(' ').toLowerCase().includes(term)
+  })
+  const chosen=rows.find(r=>r[0]===selected)||rows[0]
+  selected=chosen?.[0]
+  $('state').hidden=$('group').hidden=!!view
+  $('query').placeholder=['Search slices, tests or files','Search shared files or slices','Search recorded evidence','Search 40 proposals'][view]
+  ;[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===view))
+  $('count').textContent=rows.length+' of '+views[view].length+' '+['slices','shared files','checkpoints','groups'][view]
+  $('list').innerHTML=rows.map(r=>{
+    const [a,b,c,d,e]=r
+    const [num,title,sub,badge]=[
+      [a,c,b+' · '+d,e],[b.length,a,'Slices '+(view===1?b.join(', '):''),''],
+      [a,c,b,''],['',a,b,'']
+    ][view]
+    return '<button class="row" data-key="'+esc(a)+'" aria-pressed="'+(r===chosen)+'"><span class="num">'+esc(num)+'</span><b>'+esc(title)+'<small>'+esc(sub)+'</small></b>'+(badge?tag(badge):'')+'</button>'
+  }).join('')||'No matches. Try clearing the filters.'
+  $('detail').hidden=!chosen
+  $('detail').innerHTML=chosen?detail(chosen)+'<button class="back" id="back">Return to list ↓</button>':''
+  $('detail').scrollTop=0
+}
+function switchView(index,key){
+  view=index
+  selected=key
+  $('query').value=$('state').value=$('group').value=''
+  render()
+}
+for(const id of ['query','state','group']) $(id).oninput=render
+$('clear').onclick=()=>switchView(view)
+;[...$('tabs').children].forEach((b,i)=>b.onclick=()=>switchView(i))
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('button')
+  if(!btn) return
+  if(btn.id==='back') return $('list').querySelector('[aria-pressed=true]').focus()
+  if(btn.dataset.go) switchView(0,btn.dataset.go)
+  else if(btn.dataset.key){
+    selected=btn.dataset.key
+    render()
+  }else return
+  const active=$('list').querySelector('[aria-pressed=true]')
+  if(matchMedia('(max-width:880px)').matches){
+    $('detail').focus({preventScroll:true})
+    $('detail').scrollIntoView()
+  }else{
+    active.focus({preventScroll:true})
+    active.scrollIntoView({block:'nearest'})
+  }
+})
+render()
+</script>
+</html>

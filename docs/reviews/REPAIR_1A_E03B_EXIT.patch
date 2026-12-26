@@ -1,0 +1,128 @@
+--- a/desktop/src/book/regression/page_baseline/pending/controls.rs
++++ b/desktop/src/book/regression/page_baseline/pending/controls.rs
+@@ -396,3 +396,115 @@
+     assert_eq!(page_art(&a).rect[2], 552);
+     Ok(())
+ }
++
++// E03b pending acceptance cases. Run on a copy via the review patch.
++fn recovery_after_release(c: Control) -> R<()> {
++    let cap = capture()?;
++    let mut a = issue(&cap)?;
++    let before = orders(a.book.as_ref().unwrap());
++    let original = page_art(&a).rect;
++    let prior = current(&mut a)?;
++    begin(&mut a, c)?;
++    let doc = a.book.as_ref().unwrap().live.document.clone();
++    let rev = a.editor.revision;
++    let draft = start_failure(&mut a, c, true)?;
++    verify_pending(&mut a, &draft, &before)?;
++    let result = finish(&mut a, c, true);
++    assert_eq!(a.book.as_ref().unwrap().live.document, doc);
++    println!("{c:?} finish {result:?}, revision {rev} -> {}, rect {original:?} -> {:?}",
++        a.editor.revision, page_art(&a).rect);
++    if c == Artwork && !active(&a,c) && page_art(&a).rect != original {
++        println!("Working artwork moved while the accepted document stayed unchanged");
++    }
++    verify_pending(&mut a, &draft, &before)?;
++    if matches!(c, Frame | Spacing) {
++        let now = current(&mut a)?;
++        let undo = a.editor.export_steps(&prior, false)?;
++        let redo = a.editor.export_steps(&prior, true)?;
++        let old = ok(serde_json::to_vec(&prior))?;
++        let restored = undo.last().map(|s| serde_json::to_vec(&s.0)).transpose().map_err(|e| e.to_string())?;
++        let ps = |t: &Text| serde_json::to_vec(&t.paragraphs).unwrap();
++        println!("Working frames changed={} paragraph data changed={} Undo={} Redo={} prior restored by Undo={}",
++            prior.frames != now.frames, ps(&prior)!=ps(&now), undo.len(), redo.len(), restored.as_ref()==Some(&old));
++    }
++    // A refusal must leave some way out. If the user can still cancel,
++    // use that route before asking for the earlier paragraph.
++    if active(&a, c) {
++        let _ = finish(&mut a, c, false);
++    }
++    verified_retry(&mut a, &draft, &before)
++}
++
++#[test]
++fn exit_frame() -> R<()> {
++    recovery_after_release(Frame)
++}
++
++#[test]
++fn exit_artwork() -> R<()> {
++    recovery_after_release(Artwork)
++}
++
++#[test]
++fn exit_spacing() -> R<()> {
++    recovery_after_release(Spacing)
++}
++
++#[test]
++fn exit_transform() -> R<()> {
++    let cap = capture()?;
++    let mut a = issue(&cap)?;
++    let original = page_art(&a).rect;
++    begin(&mut a, Transform)?;
++    let _draft = start_failure(&mut a, Transform, true)?;
++    let result = finish(&mut a, Transform, true);
++    println!("Transform finish {result:?}");
++    assert!(active(&a, Transform) || page_art(&a).rect != original,
++        "The requested movement vanished without an explicit cancellation");
++    Ok(())
++}
++
++#[test]
++fn exit_width() -> R<()> {
++    let cap = capture()?;
++    let mut a = issue(&cap)?;
++    begin(&mut a, Dimension)?;
++    move_pointer(&mut a, (82, 56))?;
++    a.editor.paste("Lantern")?;
++    let b = a.book.as_mut().unwrap();
++    let last = b.doc.stories[b.active].frames.last().unwrap().page;
++    let rest = b.live.slots.split_off(last);
++    let r = without_storage(|| hold(&mut a, true));
++    a.book.as_mut().unwrap().live.slots.extend(rest);
++    assert_eq!(r.unwrap_err(), "Page");
++    without_storage(|| -> R<()> {
++        hold(&mut a, false)?;
++        retry(&mut a)
++    })?;
++    assert!(active(&a, Dimension), "The width draft vanished");
++    finish(&mut a, Dimension, true)?;
++    assert_eq!(page_art(&a).rect[2], 510);
++    Ok(())
++}
++
++#[test]
++// Proposed stronger contract. Explicitly cancelling already allows retry.
++fn exit_rotation() -> R<()> {
++    let cap = capture()?;
++    let mut a = issue(&cap)?;
++    let before = orders(a.book.as_ref().unwrap());
++    begin(&mut a, Rotate)?;
++    let draft = start_failure(&mut a, Rotate, true)?;
++    assert!(finish(&mut a, Rotate, true).is_err());
++    assert!(active(&a, Rotate));
++    assert_eq!(art_angle(&a), 0);
++    // Recover the earlier text without having to discard the proposed angle.
++    a.execute(Do::RetryEdit)?;
++    let b = a.book.as_ref().unwrap();
++    assert_eq!(orders(b), before);
++    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[PARKED]))?, draft);
++    assert!(active(&a, Rotate));
++    finish(&mut a, Rotate, true)?;
++    assert_eq!(art_angle(&a), 150);
++    Ok(())
++}
+--- a/desktop/src/book/regression/page_baseline/pending/refusal_first.rs
++++ b/desktop/src/book/regression/page_baseline/pending/refusal_first.rs
+@@ -75,6 +75,7 @@
+         assert!(result.is_err());
+         assert!(!a.editor.tools.spacing());
+         assert!(b.accepts_text());
++        assert_eq!(a.editor.cursor_source(), caret, "{name} moved the caret");
+         // TD73. The separate acceptance patch also checks this caret.
+     } else {
+         assert_eq!(a.editor.cursor_source(), caret);

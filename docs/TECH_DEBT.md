@@ -1,11 +1,270 @@
-# Technical debt
+# Technical debt register
 
-## Document structural indexes
+**73 entries.** The original 70 were reviewed against main at `48e8271`.
+TD71 records John's subsequent Alpha decision. TD72 records the Docket
+keyboard lockout reproduced during Repair 1A. TD73 covers the other
+editing controls during recovery. The numbers preserve the
+original order. Select an ID to read the original evidence, including John's
+wording, the reason for a decision and the proposed time to revisit it.
+
+| Register | Open | Partial | Deferred | Watch | Verified | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| [Defects](#defects) | 3 | 2 | 0 | 0 | 3 | 8 |
+| [Technical debt](#technical-debt) | 6 | 10 | 0 | 1 | 0 | 17 |
+| [Provisional design decisions](#provisional-design-decisions) | 18 | 21 | 1 | 0 | 0 | 40 |
+| [Deferred capabilities](#deferred-capabilities) | 1 | 4 | 3 | 0 | 0 | 8 |
+| **Total** | **28** | **37** | **4** | **1** | **3** | **73** |
+
+Each item has one primary category. **Verified** means the named issue has
+evidence of resolution on the stated route. **Partial** means a specific part
+is addressed in code, tests or documents. **Open** means the main question
+remains. **Deferred** records a conscious postponement. **Watch** names an
+event that would require review again. The historical “Open” labels below
+describe the earlier register.
+
+John asked to revisit items in all four categories. The 40 design entries
+count those whose main remaining task is a design choice. Several entries
+can share one repair or trial. The [evidence and limits](#evidence-and-limits)
+explain what was tested. The last column of each table gives the next check
+or proposed decision. Contract references describe the nine provisional
+agreements from the publisher discussion. They do not change existing rulings.
+
+## What to do first
+
+The [4A baseline](reviews/REPAIR_4A_BASELINE.md) reproduced both failures.
+For Alpha, [4B.1](plans/REPAIR_4B_1_SAFE_FILE_INSTALLATION.md) requires a
+new filename for a whole file. Keep the failed journal retry issue separate.
+
+1. **Protect work before extending recovery.** Start [Repair 4](plans/REPAIR_4_SAVING_AND_RECOVERY.md)
+   with the desktop save and retry baseline before shared changes in Repairs 1–3.
+   Check TD03 on each writer. Keep TD07 as a regression.
+   Check TD05 and TD06 together using a file whose last change cannot be
+   applied. A reader must know which version is on screen before deciding
+   whether to repair it or publish it. Resolve TD08 and TD09 separately on
+   Windows before relying on the corresponding durability claim.
+2. **Use the planned repairs to collect evidence.** [Repair 1](plans/REPAIR_1_PAGE_COMMANDS.md)
+   can test TD69 and the manual part of TD42. [Repair 2](plans/REPAIR_2_TECHNICAL_INSERTS.md)
+   protects grouped insertion with the TD70 decision recorded. [Repair 3](plans/REPAIR_3_RESIZE_CANCELLATION.md)
+   can check that cancellation never turns preview growth into authored work.
+   Run the [joint cases](plans/REPAIRS_1_TO_3_SHARED_CONTRACT.md) before claiming closure.
+3. **Settle related questions in one trial.** Use a two-column feature with
+   photographs and a stacked headline for TD13–18, TD28, TD44 and TD47.
+   Run the old and new line breakers on the same text for TD24 and TD48.
+   Review TD29, TD45, TD50, TD56, TD60 and TD66–67 as one set of messages.
+4. **Time a real issue before choosing optimisations.** Measure opening,
+   movement between Dockets, typing, layout and saving for TD01–02, TD10–11,
+   TD21, TD27 and TD38. Keep correctness and speed results separate.
+
+## What the nine provisional contracts cover
+
+The [three provisional architecture decisions](plans/REPAIR_ARCHITECTURE.md)
+apply across all nine contracts. See the [Book and Magazine map](plans/BOOK_AND_MAGAZINE_RESPONSIBILITIES.md)
+for the proposed repair order and the [independent review](reviews/REPAIR_1A_IMMEDIATE_EXTRACTIONS_REVIEW.md)
+for the immediate extraction tests. These decisions leave the register counts unchanged.
+The [responsibility atlas](plans/RESPONSIBILITY_ATLAS.md) connects the nine contracts,
+proposed file moves and the TD72 investigation.
+
+Here C1 to C9 refer to contracts. The [responsibility review](plans/REPAIR_GROUPS.md)
+uses a separate numbering system for proposals. The examples below are
+ways to test each agreement. Keep the original evidence even when a later
+decision answers part of an entry.
+
+| Contract | Direction already discussed | What still needs proof or a decision |
+|---|---|---|
+| C1 · Page consequences | Growth follows the action that caused it. Keep earlier typing if Add fails. | TD42, TD69. Distinguish an accepted page, a pending visit and uncommitted growth. |
+| C2 · Content and ownership | Local text belongs to the object until linking makes it a project story. Follow the frame chain across Dockets. | TD16, TD39, TD42. Check titles, linked text and artwork when moving, unlinking or removing a page. |
+| C3 · Dependencies | Use a compact, verifiable index to identify affected work, including cold pages. Review consequential unseen changes. | TD01, TD11, TD21, TD50. Compare with a full rebuild and prove that an unrelated page needs no reapproval. |
+| C4 · Loading and views | Load the hot pages by default. Independent views share the publication. Reserve synthetic documents for an oversized active document. | TD01–02, TD04, TD38. [Opening](../desktop/src/book/opening.rs#L125) still prepares editors. Measure memory and verify untouched history before eviction. |
+| C5 · Formats | Formats supply conventions and defaults. Publishers can override individual properties and reset them to inherited values. | TD15–16, TD20, TD44, TD46–47, TD68, TD70. Try a custom page inside a longer run and identify where each setting came from. |
+| C6 · Layout and approval | Keep live typing stable. Respect protected work and configurable approval levels. | TD11–29, TD42–50, TD70. Trial actual typography and conflicts with locks. A policy cannot set the best numerical value by itself. |
+| C7 · History | One chronological journal, contextual Undo by default and separate project Undo. Preserve other histories. | TD36, TD42, TD69–70. A later photo must survive undoing the paragraph that caused its page. Test Keep page, branching and reopen. |
+| C8 · Saving and recovery | Carry full history and the Witness Diary by default. Preserve work across retries. Asset choices can inherit and override defaults. | TD02–10, TD36, TD63. Test revision agreement, incomplete recovery and replay. Evidence in a diary cannot make an incomplete save current. |
+| C9 · Proof and output | Approval follows content. Recheck affected output and retain unaffected approvals. | TD06, TD13, TD20, TD40, TD50, TD62. Verify revision, dimensions, typography and accessible reading against the approved result. |
+
+Contract 10 remains deferred until after Alpha. TD37 and TD41 keep the earlier
+Alpha proposals visible for scope reconciliation. No extension design is
+approved here.
+
+### Decisions we can carry forward
+
+- **TD36.** Use the agreed journal and Undo direction for planning. Keep
+  burst length, recovery and history migration open. The old entry predates
+  the distinction between contextual and project-wide Undo.
+- **TD42.** Use protection of later work as the starting rule. A photograph
+  placed on an automatically created page survives Undo of the text that
+  created the page. Verify the borderline cases in the register.
+- **TD31, TD34, TD45 and TD54.** Keep the revised rounding, retained Numbers
+  implementation, current error names and later request definition. Their
+  outstanding checks do not require deciding those choices again.
+- **TD70.** Keep tables together by default. Respect fixed positions.
+  Require the publisher to choose before interrupting the table.
+
+## Defects
+
+Failures, safety risks and differences from an existing rule. Start with what a publisher might lose or misunderstand.
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD05](#record-misfit-hidden-by-a-reserved-field) · **A second problem can hide a mismatched edit** | Open | [Decoding](../crates/record/src/changes/saved.rs#L208) still returns a reserved-field error before [replay](../crates/record/src/changes.rs#L181) checks the previous title. [Repair 24](reviews/REPAIR_24_REVISION_AND_REPLAY.md) reproduced the mixed case beside both controls. | C8. Retain X0, X1 and X4 together. Settle which finding asks for consent and keep unsupported history read-only. |
+| [TD06](#record-can-show-an-earlier-state-without-a-warning) · **Seeing an earlier revision without warning** | Partial | [Door tests](../crates/door/tests/cases.rs#L83) refuse incomplete reads and expose the stopping point. [Written result](../crates/door/tests/cases/written.rs#L273) labels partial replay even with no warning. [Repair 24](reviews/REPAIR_24_REVISION_AND_REPLAY.md) found the first unapplied number missing from inspection lines. | C8/C9. Verify the applied revision and proof choice in the UI. [Desktop magazine loading](../desktop/src/book/opening.rs#L72) follows a separate path. Decide whether Record also warns. |
+| [TD07](#record-number-and-predecessor-after-the-first-title-save) · **Repeated journal numbering** | Verified | [Writer](../crates/record/src/append_wire.rs#L65) derives the next number and prior seal. [The commit step](../crates/record/src/append_io.rs#L331) shares that calculation. [Records 3 and 4](../crates/record/tests/cases/grouped.rs#L305) reopened with matching heads. [Three successive reviewed titles](../crates/door/tests/cases/confirmation.rs#L162) also passed. | C8. Retain this regression. The [title-only restriction](../crates/door/tests/cases/trial.rs#L109) remains separate. No blanket permission to append. |
+| [TD08](#record-folder-flush-after-windows-publication) · **Windows folder durability** | Open | [Cleanup](../crates/record/src/write/staging.rs#L167) checks the temporary name on Windows. Only the Linux branch flushes the directory. [Wri 3](briefs/RECORD_BRIEF.md#L1500) requires a finish where supported. | C8. [Repair 25](reviews/REPAIR_25_WINDOWS_WRITERS.md) observed a successful folder flush call on one Windows NTFS volume. Resolve the missing Record step, assess new backup names and retain failed-finish tests. A readable file alone cannot prove survival after power loss. |
+| [TD09](#record-temporary-name-still-being-deleted) · **Temporary file held by a scanner** | Partial | [Denied lookup](../crates/record/src/write/staging.rs#L57) can now report a possible leftover. [Collision handling](../crates/record/src/write/staging.rs#L371) has coverage. [Repair 25](reviews/REPAIR_25_WINDOWS_WRITERS.md) repeated both controlled timings. Live antivirus timing remains unverified. | C8. Exercise both races with a scanner, separately from TD08. Distinguish refused creation from an uncertain save. |
+| [TD11](#observation-laps-run-for-every-document) · **Repeated layout when nothing depends on page numbers** | Open | The [desktop projection](../desktop/src/book/native/combined/settlement.rs#L15) allows eight passes. [Studio](../crates/studio/src/pagination/settle.rs#L199) uses the caller's budget. The audit covered these two paths. | C3/C6. Implement the earlier one-pass rule where neither references nor footnotes depend on layout. Test the five-pass ceiling elsewhere, including cold dependencies. |
+| [TD72](#docket-keyboard-lockout-after-refused-text) · **Docket keyboard lockout** | Verified | The [reproduction](reviews/REPAIR_1A_E03B_DOCKET.md) now has [positive exit tests](reviews/REPAIR_1A_TD72_EXIT.md). Block a new field, cancel only an existing entry and keep the paragraph pending. | C1/C7/C8. Claude approved the Docket correction for development. See TD73 for the separate Inspector and gesture issues. |
+| [TD73](#unfinished-edits-during-text-recovery) · **Unfinished edits during text recovery** | Verified | [Exit tests](reviews/REPAIR_1A_TD73_EXIT.md) cover six controls, the spacing caret, linked resize cancellation, Undo, Redo and reopen. | C1/C6/C7/C8. Retain these checks through extraction. Revisit keeping a resize across automatic repagination when stale flow plans can be rebuilt. |
+
+## Technical debt
+
+Existing implementation, verification or documentation work. A partial fix can leave a narrower task.
+
+### Editing, opening and saving
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD69](#visiting-a-page-can-apply-pending-edits) · **A visit can apply edits** | Open | [15](reviews/REPAIR_15_VISIT.md) separates the post-command visit. [Independent navigation](../desktop/src/book/scroll/visit.rs) can still settle earlier input before switching. | C1/C7/C8. Retain the comparisons for the Pages panel, Page Up and Down, Assets and automatic return. Check later replay conflicts separately. |
+| [TD03](#record-writer-interface-and-evidence) · **Who checks the saved revision?** | Partial | [Admission](../crates/record/src/append.rs#L161) checks the revision. Reviewed edits also bind project and report. [Recovery](../crates/record/src/append_types.rs#L243) distinguishes prior evidence from new observations. [Retries](../crates/record/src/append/grouped/recovery.rs#L76) have tests. | C8. Keep verified and uncertain results separate. [Repair 24](reviews/REPAIR_24_REVISION_AND_REPLAY.md) checked grouped admission and failed reinspection. Decide who carries the revision across all editing routes and verify what the publisher sees after failed reinspection. |
+| [TD10](#record-save-cost) · **Cost of saving artwork and history** | Partial | [Verification](../crates/record/src/publication_session/verify.rs#L43) compares some blocks directly and hashes the rest. [Windows link checks](../crates/record/src/publication_session/links.rs#L52) still invoke a utility. Old estimates need fresh measurements. | C8. Time primary, backup, link checks and disk waits independently. Do not weaken recovery to meet a speed budget. |
+| [TD01](#document-structural-indexes) · **Large Docket lookups** | Partial | [Page lookup](../crates/document/src/links.rs#L110) uses per-Docket positions but still searches Dockets. No evidence that the full experimental index earns its memory cost. | C3/C4. Compare retained revisions and warm and cold lookups at 4, 40, 400 and 4,000 Dockets before choosing indexes. |
+| [TD02](#record-fingerprint-speed) · **Opening speed** | Partial | The [sixteen-word change](../crates/record/src/digest.rs#L91) landed. The slowest figure below predates it. [Block verification](../crates/record/src/publication_session/verify.rs#L74) also has a parallel path. | C4/C8. Time opening with a long journal and large artwork. Bring a library or hardware choice to John only if the delay matters. |
+| [TD20](#the-window-has-no-stated-scale) · **Physical scale and page sizes** | Open | [Magazine v1](../desktop/src/paper.rs#L1) still uses raw 640 by 840 counts. [Font advances](../desktop/src/font/raster.rs#L93) still use desktop arithmetic. | C5/C6/C8/C9. Audit saved units before external interchange. Test actual trim sizes, covers, foldouts, old files and printed dimensions. |
+
+### Typesetting, integration and evidence
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD24](#the-comparison-of-the-old-breaker-with-the-new-rests-on-a-list-made-on-paper) · **Explaining changed line breaks** | Open | The [comparison plan](plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md#L1084) is available. TD48 extends the original list. No integrated comparison was established. | C6/C9. Run one dated comparison for both entries. Retain unexplained differences as faults. |
+| [TD48](#the-comparisons-list-grew-by-three-before-the-comparison-has-run) · **Three more explanations for changed lines** | Open | TD24's list grew to 17. The [old search](../desktop/src/font/composition.rs#L102) has a 300-break cutoff. Its effect on the comparison corpus still needs proof. | C6/C9. Isolate letter spacing, balancing and the cutoff independently. Record counts under TD24 and avoid excusing unexplained changes. |
+| [TD49](#the-windows-roundings-borrow-two-causes-that-were-named-for-other-work) · **Rounding glyph positions** | Open | [Font advances](../desktop/src/font/raster.rs#L93) still convert using desktop counts. Assigning a shared rounding name does not establish matched output. | C6/C9. Verify each advance against the target and decide whether its rounding needs separate reporting during TD20 and TD23. |
+| [TD57](#the-breakers-row-in-the-parts-table-is-ruled-and-not-yet-written) · **Where the breaker belongs** | Open | [Guide table](BUILD_GUIDE.md#L541) and [build checks](../xtask/src/parts.rs#L12) still refer to the text engine. The [main workspace](../Cargo.toml) has no breaker member. | C6. Update guide and checks together on integration. Decide how to distinguish placement errors from breaker errors in tests. |
+| [TD61](#doubles-are-ruled-out-of-line-breaking-while-the-measurer-still-uses-them) · **Whole-number line breaking** | Partial | [Guide section 5](BUILD_GUIDE.md#L380) covers the breaker and [Numbers](../crates/numbers/src/lib.rs#L25) denies floating arithmetic. The [desktop composer](../desktop/src/font/composition.rs#L40) still uses it. | C6/C9. Check the new crate at integration. Define the measurement boundary and compare results across machines. |
+| [TD30](#the-guide-carries-three-of-twenty-five-owed-amendments) · **Guide and roster amendments** | Partial | [Vocabulary](BUILD_GUIDE.md#L69) has advanced. The [parts table](BUILD_GUIDE.md#L541) still assigns work to the old text engine. The original amendment count is historical. | C2/C6. Reconcile the [amendment draft](briefs/GUIDE_AND_ROSTER_AMENDMENTS_DRAFT_2026-12-19.md) with each current passage. Bring outstanding decisions to John before depending on them. |
+| [TD58](#the-guides-words-for-the-text-engine-are-ahead-of-the-rest-of-the-guide) · **Conflicting guide passages** | Partial | [Glossary](BUILD_GUIDE.md#L224) reflects the new division. The parts table and remaining Typst references still need reconciliation. | C6. Update with TD30 and TD57. Retain accurate references while Typst still renders inserts. |
+| [TD56](#the-breakers-refusals-were-respelled-the-same-day-they-were-ruled) · **Short error names** | Partial | [New spellings](handoffs/BREAKER_BUILDER.md#L307) supersede TD45's list. The [brief](briefs/TEXT_ENGINE_BRIEF.md#L1278) mentions the old spellings as history. | C6. Use the same six current names in new work. Review actual messages with TD45 rather than reselecting the names. |
+| [TD34](#one-build-of-the-line-operations-is-kept-on-a-close-call) · **Choice between two Numbers builds** | Partial | [Independent review](reviews/NUMBERS_LINE_REVIEW_FINDINGS.md#L15) supported the retained build. Treat that choice as settled unless the evidence changes. | Outside the nine. Keep the comparison. Check the next twin's hook and test-file inventory. Track allocation and wording under TD64. |
+| [TD35](#the-proofs-of-the-line-operations-have-three-soft-spots) · **Repeatable evidence for Numbers** | Partial | [Follow-up](proofs/NUMBERS_LINE_FAULTS.md#L147) records new fixtures but lacks two repeated fault demonstrations. The old comparison used a scratch program. | Outside the nine. Demonstrate the reordered check and shortened loop are caught, preserve a reproducible comparison and test final wording. |
+| [TD65](#one-fault-in-the-badness-operation-is-approved-as-uncatchable) · **Exception for an indistinguishable test fault** | Watch | The [exception](../.cargo/approved-survivors.txt#L183) matches today's formula. The [nested build test](../crates/numbers/tests/cases/build_failure_cases.rs#L229) removes inherited flags. No second direct Cargo launch found in the searched test sources. | Outside the nine. Reprove only if the formula, factor or ceiling changes. Check any new nested test runner for inherited flags. |
+
+## Provisional design decisions
+
+Decisions to try on real work or settle before they become permanent. The notes distinguish John’s words from proposed details.
+
+### Publication, history and performance
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD36](#one-undo-and-bursts-of-typing-are-ruled-before-either-is-built) · **Typing bursts and Undo** | Partial | [R5](BUILD_GUIDE.md#L505) defines bursts. [Desktop Undo](../desktop/src/book/interaction.rs#L219) still dispatches to separate histories. [Repair 1](plans/REPAIR_1_PAGE_COMMANDS.md) preserves them. | C7/C8. One chronological journal, contextual Ctrl+Z and separate project Undo settle the direction. Try one second and about 200 characters. Prove crash recovery of unfinished typing and preserve branches. |
+| [TD42](#page-deletion-is-ruled-on-before-its-checks-have-run-on-the-real-file) · **Deleting pages with authored work** | Partial | [Delete](../desktop/src/book/pages.rs#L101) and [Undo](../desktop/src/book/regression/page_edits.rs#L75) exist. [Release checks](../desktop/src/book/regression/growth/release/evidence.rs) cover photos, links and history. A removal trial alone cannot authorise deletion. | C1/C2/C7. Only unneeded automatic pages without later work, protection or dependencies are candidates. Add Keep page and check title-only, folio-only, publisher-drawn empty frames and later photos. |
+| [TD70](#keeping-a-table-together-across-pages) · **Keeping a table uninterrupted** | Decided | [R2.16](plans/REPAIR_2_TECHNICAL_INSERTS.md#r216-variants) keeps the table together by default. | C5/C6 retain wider format choices. C7 keeps the table and growth in one edit. |
+| [TD04](#record-opening-limits) · **Opening very large files** | Open | The [metadata budget](../crates/record/src/inspect/parts.rs#L22) and [item cap](../crates/record/src/wire.rs#L237) are enforced. Their suitability for real publications remains unmeasured. | C4/C8. Measure peak memory and large projects before changing limits. Tell the publisher when a reader limit prevented opening. |
+| [TD38](#the-alpha-has-no-speed-number) · **Alpha performance targets** | Open | [P5](BUILD_GUIDE.md#L841) and a [release timing exercise](../desktop/src/book/regression/growth/release/interleaved.rs#L157) provide a starting point. Correctness tests cannot set speed budgets. | C3/C4/C6/C8. Measure at four publication sizes. Include repeated Docket visits, independent views, typing and saves. Agree targets before Alpha readiness. |
+| [TD63](#records-twin-check-rests-on-a-comparison-made-on-december-12) · **Independent check of the file format** | Open | The old twin comparison covers first save. [New grouped tests](../crates/record/tests/cases/grouped.rs#L305) add regression evidence without an independent second implementation. | C8. Decide whether to repeat the twin build. Preserve the old evidence and agree a reproducible interoperability check before relying on Alpha files. |
+
+### Page and type design
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD13](#ink-past-a-frames-edge-has-one-rule-where-it-needs-several) · **Ink crosses the frame edge** | Open | The [frame definition](../desktop/src/paper.rs#L35) alone supplies no absorption threshold or warning policy. | C5/C6/C9. Try a framed page, a linked successor and a final frame. Decide when to absorb, flow, warn or stop output. |
+| [TD14](#line-spacing-has-a-refusal-where-it-should-have-states) · **Overlapping lines and stacked headlines** | Open | [Desktop leading](../desktop/src/editor/formatting.rs#L252) is clamped to a positive range here. Deliberate overlaps and legacy spacing still need testing. | C5/C6. Try deliberate overlap, zero and negative spacing, and reopening older settings. Preserve designed effects. |
+| [TD15](#indents-beside-a-picture-are-ruled-without-having-been-tried) · **Wrapping beside pictures** | Partial | [Placement](../crates/placement/src/lib.rs#L161) already picks the widest opening and its [test](../crates/placement/tests/cases.rs#L374) passed. Desktop [frames](../desktop/src/paper.rs#L49) still supply no obstacles on this route. | C5/C6. Try both sides of photos at several widths. Decide whether the format offers a choice. |
+| [TD16](#a-frames-title-is-ruled-only-as-far-as-its-tie-to-the-frame) · **Titles tied to frames** | Open | The title's attachment was decided. [Title separation](../desktop/src/editor/resize/tests.rs#L3) covers a narrower case than free placement and wrapping. | C2/C5/C6. Try overlap, multiple titles and moving, duplicating and deleting the parent frame. |
+| [TD17](#running-out-of-frames-is-ruled-without-having-been-tried-on-headlines) · **Headline runs out of room** | Open | The [current composer](../desktop/src/font/composition.rs#L129) does not settle the choice between a fuller first frame and stable earlier lines. | C6. Compare real headings before and after adding a frame. Preserve approved lines and decide whether to offer a fill option. |
+| [TD18](#balanced-does-not-yet-balance) · **Balanced headlines** | Partial | [The current penalty](../desktop/src/font/composition/breaks.rs#L41) influences breaks. A passing changed-breaks test does not demonstrate visually even lines. | C6. Try alongside TD17. Decide by eye whether the headline preset needs a dedicated balancing search. |
+| [TD28](#letters-give-nothing-and-the-firm-limits-are-untried) · **Stretching letters and spaces** | Open | [Initial rules](handoffs/BREAKER_BUILDER.md#L398) constrain letter adjustment. The existing desktop has its own [spacing logic](../desktop/src/font/composition.rs#L40). | C5/C6. Compare narrow columns with and without letter adjustment. Set firm limits and publisher overrides before presets are fixed. |
+| [TD44](#the-first-builds-line-breaking-settings-are-starting-values-nobody-has-seen) · **Initial line-breaking settings** | Open | [Headline settings](handoffs/BREAKER_ADDENDUM_3.md#L80) still leave single-line penalties and headline values to John. The original ten defaults are provisional. | C5/C6. Compare real headings and columns by eye. Set inherited defaults, per-property reset and a measured work limit. |
+| [TD47](#ragged-text-is-judged-by-a-fraction-nobody-has-seen) · **Ragged text** | Open | [Existing calculation](../desktop/src/font/composition.rs#L40) uses 0.30. Its visibility on the page and usable range remain design questions. | C5/C6. Compare John's body copy and headings at several widths before choosing separate defaults. |
+| [TD50](#how-a-fallback-and-an-overrun-are-shown-is-ruled-before-a-mark-has-been-drawn) · **Margin warnings and review list** | Open | The [proposed findings](handoffs/BREAKER_BUILDER.md#L305) distinguish fallback and overrun. Their appearance, location and wording remain unverified. | C3/C6/C9. Mock up multiple findings across a page break. Decide severity, review obligations and which indications stay off the printed page. |
+
+### Typesetting behaviour and limits
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD12](#two-builds-of-the-breaker) · **Keep both line breakers?** | Open | [Comparison plan](plans/BREAKER_LAYERING_2026-12-20.md#L270) exists. Separate build worktrees do not establish agreement or integration. | C6. Compare both with the independent checker. Decide whether to keep two implementations, a checker only, or a single implementation. |
+| [TD21](#the-full-check-runs-on-every-layout) · **When to run the full layout check** | Open | The full-check policy precedes desktop integration of the [new search](handoffs/BREAKER_BUILDER.md). Its typing cost has not been established here. | C3/C6/C9. Time typing first. Consider shorter live checks only with a reliable full check at the agreed boundaries. |
+| [TD22](#the-pieces-of-a-paragraph-are-ruled-on-paper) · **Four kinds of paragraph pieces** | Open | [Guide](BUILD_GUIDE.md#L78) specifies boxes, glue, breaks and tabs. A specification alone cannot show they cover real input. | C6. Try tabs, inline pictures, hanging punctuation, spacing and TeX examples before freezing the representation. |
+| [TD23](#the-measurer-is-still-in-the-window) · **Where text measurement belongs** | Partial | Measurement still uses [desktop font code](../desktop/src/font/raster.rs#L93). The [separation plan](plans/BREAKER_LAYERING_2026-12-20.md#L44) distinguishes measurement from breaking. | C6/C9. Compare results across machines and decide where the shaping dependency belongs. |
+| [TD25](#a-failed-search-starts-again-where-it-might-have-kept-its-work) · **Restart or keep partial typesetting work?** | Open | [Fallback rules](briefs/TEXT_ENGINE_BRIEF.md#L1236) specify a fresh attempt. No measured trade-off for retaining earlier work was found. | C6. Count real fallbacks and compare speed and line quality before revising the method. |
+| [TD26](#the-search-contract-is-ruled-before-the-search-has-run) · **When line searches can stop or merge** | Open | [Search rules](plans/BREAKER_LAYERING_2026-12-20.md#L81) describe the required answer. Integration and equivalence evidence are still needed. | C6. Compare ordinary and difficult paragraphs against exhaustive small cases before relaxing any search rule. |
+| [TD27](#the-searchs-limits-are-guesses) · **Work, paragraph and memory limits** | Open | [Builder instructions](handoffs/BREAKER_BUILDER.md) set provisional limits. The measured thresholds remain open. | C4/C6. Time long paragraphs and stress each limit. Check repeatable fallback and reserve enough work to finish. |
+| [TD31](#the-two-line-operations-in-numbers-are-ruled-before-either-is-built) · **Spacing and line-quality arithmetic** | Partial | [Both operations](../crates/numbers/src/line.rs#L41) landed. The [brief](briefs/NUMBERS_BRIEF.md#L1295) replaces 4,3,3 with 3,4,3. The Numbers suite passed. | C6. Keep this arithmetic. Check actual paragraph ranges and whether TeX needs all proposed stretch types. |
+| [TD43](#the-breakers-ranges-are-sizes-chosen-on-paper) · **Allowed numerical ranges** | Open | [Specified ranges](handoffs/BREAKER_BUILDER.md#L398) still need real publication and compatibility evidence. Limits apply to the saved meaning of layout. | C6/C8. Test extremes, empty slots and TeX. Do not narrow a range without checking earlier files. |
+| [TD55](#three-builders-words-replace-three-the-planner-coined) · **Standing give, line facts and declaration** | Partial | [Current terminology](BUILD_GUIDE.md#L116) and [width definition](handoffs/BREAKER_BUILDER.md#L136) reflect the renamed parts. | C6. Verify how a line's own allowance combines with stretchable spaces and which facts a scoring scheme receives. |
+| [TD67](#a-sixth-refusal-step_differs-guards-against-a-fault-that-cannot-yet-happen) · **Different measurement steps** | Partial | [Instructions](handoffs/BREAKER_BUILDER.md#L328) distinguish a mismatched step. A single scheme cannot demonstrate switching between two real schemes. | C5/C6. Try Exact and TeX on the same paragraph. Check fresh measurement and reject stale pieces. |
+| [TD68](#the-meaning-of-request-was-changed-to-fit-the-interface-the-day-it-was-ruled) · **Settings shared between request and scheme** | Partial | [Guide](BUILD_GUIDE.md#L80) and [scheme design](plans/BREAKER_LAYERING_2026-12-20.md#L228) carry the revised split. This is the later decision for TD54. | C5/C6. Present one set of properties, show inheritance and allow individual reset. Verify that changing schemes preserves the author's effective settings. |
+
+### Language, diagnostics and review
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD29](#the-names-an-author-is-told-are-fixed-before-any-state-has-been-seen) · **How to explain line-breaking outcomes** | Partial | [Outcome names](handoffs/BREAKER_BUILDER.md#L305) exist. [Placement](../crates/placement/src/placed.rs#L40) still refuses overrun on this path. The earlier decision calls for placing and reporting it. | C6/C9. Review each fallback and overrun with TD45 and TD50. Preserve the published meaning of saved proof records. |
+| [TD32](#section-39-of-the-numbers-brief-carries-workings-the-owner-did-not-word) · **Details of the Numbers agreement** | Partial | [Section 3.9](briefs/NUMBERS_BRIEF.md#L818) and [independent review](reviews/NUMBERS_LINE_REVIEW_FINDINGS.md#L13) cover the calculations. Implementation agreement leaves the wording decision with John. | C6. Review the three messages with TD35 and the remaining resource question with TD64. |
+| [TD33](#three-meanings-of-place-and-words-ruled-into-the-guide-in-passing) · **Slot, place and size** | Partial | [Terms](BUILD_GUIDE.md#L136) are recorded. [Review notes](plans/NUMBERS_LINE_TWIN_NOTES.md#L82) still leave wording with John. | Outside the nine. Check how readers understand location versus decimal places and which parts of a name need definitions. |
+| [TD45](#the-breakers-refusals-are-named-before-one-has-been-given) · **Names and meaning of layout errors** | Partial | The original long names were superseded. [The current list](handoffs/BREAKER_BUILDER.md#L292) incorporates TD56, TD66 and TD67. | C6/C9. Review user-facing sentences together and distinguish problems the author can fix from a Verity fault. |
+| [TD51](#sixteen-of-the-breakers-words-are-ruled-before-the-crate-that-uses-them-exists) · **Vocabulary for line breaking** | Partial | [Glossary](BUILD_GUIDE.md#L78) contains the new terms. Actual use in the integrated breaker still needs comparison. | Outside the nine. Read the code and author-facing text together, especially charge versus cost. |
+| [TD52](#glue-is-a-borrowed-word-in-a-guide-that-asks-for-plain-ones) · **The word glue** | Partial | [Glossary](BUILD_GUIDE.md#L87) defines the technical term. Author-facing language remains open. | C5/C6. Try plain spacing labels in the first preset editor and decide whether glue remains internal. |
+| [TD53](#score-and-badness-are-two-words-kept-apart-by-one-sentence) · **Score versus badness** | Partial | The [guide](BUILD_GUIDE.md#L94) distinguishes a general score from the [specific formula](../crates/numbers/src/line.rs#L41). | C6. Name the TeX score and verify examples when a second scheme is available. |
+| [TD54](#request-is-ruled-for-what-the-breaker-is-asked-and-the-plan-still-says-question) · **What a request contains** | Partial | TD68 replaces the original bundle. [Guide](BUILD_GUIDE.md#L80) and [builder instructions](handoffs/BREAKER_BUILDER.md#L140) now separate the scheme and define an answer. | C6. Use TD68 for the current contract. Check residual terminology and avoid conflating a Door request with a paragraph request. |
+| [TD59](#candidate-and-answer-are-ruled-and-a-refusal-has-no-word-beside-the-answer) · **Candidate, answer and refusal** | Partial | [Candidate](BUILD_GUIDE.md#L114) and [answer](BUILD_GUIDE.md#L83) are defined. The umbrella name for success or refusal remains open. | Outside the nine. Check the compiled interface and use one name for the candidate limit. |
+| [TD60](#finding-has-two-senses-the-breakers-and-a-reviewers) · **Findings and flags** | Partial | [Finding and start](BUILD_GUIDE.md#L107) are defined. The mapping from findings to visible flags remains unproved. | C3/C6/C9. Pair each finding with the action and message tested in TD50. |
+| [TD64](#the-line-operations-are-committed-before-the-owner-has-read-their-comments) · **John's review of Numbers comments** | Partial | [Review follow-up](plans/NUMBERS_LINE_TWIN_NOTES.md#L52) records accuracy corrections. [Allocation](../crates/numbers/src/line.rs#L116) still reserves the full list. | Outside the nine. John retains final wording, the meaning of ceiling and the allocation-limit decision. Combine with TD32 and TD34. |
+| [TD66](#a-fifth-refusal-piece_range-was-ruled-when-the-orders-were-written) · **Which values trigger piece_range?** | Partial | [Brief](briefs/TEXT_ENGINE_BRIEF.md#L1234) separates a piece from a line width. [Check order](handoffs/BREAKER_BUILDER.md#L381) is specified for builders. | C6. Compare multiple invalid values in both builds. Revisit the diagnosis when letter spacing becomes adjustable. |
+
+## Deferred capabilities
+
+Future publishing features. Some have narrower working examples. Scheduling and release scope remain separate decisions.
+
+| Original note | Status | Evidence at review | Remaining work |
+|---|---|---|---|
+| [TD71](#deliberate-replacement-of-an-existing-edition) · **Deliberate file replacement** | Deferred | John requires a new filename for whole files in Alpha. [4A](reviews/REPAIR_4A_BASELINE.md) reproduced a lost edition. | C8. Revisit after Alpha with exact-version protection, archival and crash tests F09–12. |
+| [TD19](#profiles-for-other-programs-are-an-aim-not-yet-a-design) · **Profiles for other typesetters** | Deferred | [Scheme design](plans/BREAKER_LAYERING_2026-12-20.md#L200) allows later comparisons. A profile promising exact results for every application remains an aspiration. | C5/C6/C9. Define version, scope and proof for exact matches, emulation and imported fixed breaks. |
+| [TD37](#where-a-script-is-run-from-is-ruled-before-the-dockets-part-is-known) · **Numbered-caption script and Docket** | Deferred | [Caption exchange](../crates/door/src/caption.rs#L2) handles a marked caption. It does not demonstrate the proposed numbered-caption workflow. | C1/C2/C7 constrain effects. Defer the script host to post-Alpha Contract 10. Reconcile the earlier Alpha example before scheduling it. |
+| [TD39](#the-alphas-two-import-forms-are-chosen-before-either-importer-has-a-brief) · **CAD and notebook import** | Partial | [Restricted DXF](../desktop/src/book/detail.rs#L130) exists. [Notebook tests](../desktop/src/book/reading/tests.rs#L61) use CSV output. This leaves general Jupyter import and editable CAD updating unproved. | C2/C5/C8. Try real source updates without losing local edits. Define editable dimensions, supported entities and formats before considering DWG or solid models. |
+| [TD40](#an-equations-source-is-latex-math-before-any-equation-has-been-laid-out) · **Equations** | Partial | [Math shorthand](../desktop/src/book/insert/typeset.rs#L101) rejects backslashes and braces. [Reading checks](../desktop/src/book/reading.rs#L216) cover references. A LaTeX command list and accessible math remain outstanding. | C5/C6/C9. Build examples from John's handouts. Decide unsupported commands, live values, mathematical layout and reader output. |
+| [TD41](#the-first-package-is-chosen-before-the-rules-for-packages-are-ruled) · **Package round trip** | Partial | The current [desktop package](../desktop/src/book/package.rs#L4) handles Duotone images. It is a different example from the proposed plot settings. | C8 preserves unknown data. Contract 10 is deferred. Verify the original plot, preview and upgrade round trip before generalising to importers. |
+| [TD46](#the-breakers-small-rules-leave-out-line-breaks-inside-a-paragraph-and-settable-tabs) · **Soft returns and adjustable tabs** | Partial | [Desktop composition](../desktop/src/font/composition.rs#L62) uses fixed 48-unit tabs. The [proposed request](handoffs/BREAKER_BUILDER.md#L140) carries an interval. Neither proves author-defined stops or soft returns. | C5/C6. Test poems and addresses, spaces at breaks, decimal tabs and end-of-line carets. Preserve old tab positions. |
+| [TD62](#typst-still-draws-every-technical-insert-and-nothing-of-veritys-can-replace-it-yet) · **Replacing Typst for inserts** | Open | [Composition and rendering](../desktop/src/book/insert/typeset.rs#L47) still produce page images. [Repair 2](plans/REPAIR_2_TECHNICAL_INSERTS.md) deliberately retains the renderer. | C5/C6/C9. Specify tables, math, code and callouts, charts and multi-page flow. Check searchable, accessible, sharp output. Decide profile fidelity separately. |
+
+## Evidence and limits
+
+The audit used the working copy of the register, including TD69 and TD70,
+and current main at `48e827182e92e74628a7e1024b5d2003d90b4eee`. The
+[page-state brief](briefs/PAGE_STATES_AND_DEPENDENCIES_BRIEF.md) and repair
+specifications supplied planning context. The four separate breaker worktrees
+are in progress. No results from them are attributed to main.
+
+- **Core checks.** 875 tests passed across Document (102), Door (113),
+  Numbers (81), Record (259), Studio (292), Placement (13), Window (13)
+  and the output package (2). Counted once per test, excluding an internal
+  subprocess rerun. These include repeated journal saves, incomplete replay,
+  recovery after a failed write, numerical operations and pagination.
+- **Desktop checks.** 148 passed, 2 ignored, 219 outside the selection.
+  The selection covered page edits, publishing, ownership, inserts, growth,
+  linked editing, recovery, reading, balanced breaks and justified spacing.
+  The ignored cases generate full-resolution proofs and time release builds.
+  Cargo reported access denied while finalising incremental build caches.
+  The test executable completed successfully.
+- **Limits.** These runs exercised existing tests. They did not execute the
+  proposed acceptance cases as a suite, measure production speed, simulate
+  power loss, run real antivirus contention trials or evaluate printed samples
+  with John. A passing related test supports only what that test asserts.
+
+For future updates retain each TD number, update its evidence and next check,
+and add a new number for a genuinely new issue. Keep linked historical titles
+stable. Close a decision when its scope is settled and retain any remaining
+implementation or proof obligation explicitly.
+
+## Original notes in numerical order
+
+These 72 notes preserve what was recorded at the time, including historical
+statements about missing code, old names, measurements and superseded choices.
+The tables above give the current assessment. [Return to the register](#technical-debt-register).
+
+### Document structural indexes
 
 **Open · Debug before or during the benchmarking stage.** Recorded on December 12, 2026.
 The four-page alpha keeps the current Document lookups. The experimental indexes remain outside the build.
 
-### What to reproduce
+#### What to reproduce
 
 The experiment added a page-owner tree and shared ordered maps for docket names and asset
 fingerprints to Document at `5ebd904`. A lookup could reject a duplicate name or an invalid move
@@ -20,7 +279,7 @@ The figures below count extra live heap bytes after one edit, with the earlier r
 | Rename one docket | 32,768 dockets | 9,151 | 2,486,590 |
 | Add one asset | 32,768 assets | 3,976 | 2,568,672 |
 
-### How to resolve it
+#### How to resolve it
 
 1. Measure the page-owner tree separately. Compare successful moves in both early and late
    dockets, refused lookups, opening, title changes and retained revisions. Repeat at group
@@ -33,12 +292,12 @@ The figures below count extra live heap bytes after one edit, with the earlier r
 4. Record the measurements and decide which indexes, if any, earn their opening and memory
    cost on real editing workloads. Close this item with the decision and supporting evidence.
 
-## Record fingerprint speed
+### Record fingerprint speed
 
 **Open · Decide when opening a real project is timed (P5).** Recorded on December 12, 2026.
 The four-page alpha keeps the current fingerprint. No fast path is in the build.
 
-### What to reproduce
+#### What to reproduce
 
 Record's own SHA-256 (`crates/record/src/digest.rs` at `4776dfe`) gives the right answers and is
 slow. It was timed on an Intel Core Ultra 7 270K Plus, release build, best of seven runs, beside
@@ -66,7 +325,7 @@ The timing program is not in this repository, because it uses the `sha2` crate t
 It was written in a Claude session on December 12, 2026, as `sha256-fast-path`, and is the
 owner's to keep.
 
-### How to resolve it
+#### How to resolve it
 
 No answer here changes a saved file or a seal: SHA-256 gives the same 256 bits however it is
 worked. So the alpha can keep the current code.
@@ -88,7 +347,7 @@ worked. So the alpha can keep the current code.
    because the seal before it is already in the file.
 6. Close this item with the measurements and the ruling.
 
-## Record writer interface and evidence
+### Record writer interface and evidence
 
 **Open. Review before general journal editing.** Owner decision on December 13, 2026.
 
@@ -104,7 +363,7 @@ reinspection without showing stale evidence as current. Keep the same-size repla
 unchanged damaged file, competing writer, failed rollback and failed reinspection cases.
 Revisit the title-only snapshot size calculation before adding other kinds of writes.
 
-## Record opening limits
+### Record opening limits
 
 **Open. Revisit before sharing documents across versions.** Owner decision on December 13, 2026.
 
@@ -114,7 +373,7 @@ length plus 16 MiB across both scans. Asset payloads are outside these limits. T
 does not establish damage. Measure large real publications and peak resident memory before
 changing these provisional ceilings. Review the limit sentence and detail names with Door.
 
-## Record misfit hidden by a reserved field
+### Record misfit hidden by a reserved field
 
 **Open. Settle before consent or repair.** Record review 350236a, finding 1, December 13, 2026.
 
@@ -129,7 +388,7 @@ Keep the review's X0, X1 and X4 cases together. Check the misfit alone, both con
 and a fitting change with the reserved field. Verify the finding, the need for the author's
 word, the last applied state and unchanged bytes. Unsupported history must stay read-only.
 
-## Record can show an earlier state without a warning
+### Record can show an earlier state without a warning
 
 **Open. Address before Door displays a file.** Record review 350236a, finding 2, December 13, 2026.
 
@@ -142,7 +401,7 @@ show where application stopped. Decide whether Record also supplies a warning. T
 both examples (Y1 and Y2) beside a fully applied change and a file with separate damage.
 Show which revision the author is seeing. Unsupported history alone requires no consent.
 
-## Record number and predecessor after the first title save
+### Record number and predecessor after the first title save
 
 **Open. Block any second append until resolved.** Record review 350236a, finding 4, December 13, 2026.
 
@@ -157,7 +416,7 @@ and byte-preservation test until the writer can extend history. Then accept two 
 in sequence and reopen after each. The joined and applied heads must match the returned
 head, the intended titles must appear and the clean control must have no findings.
 
-## Record folder flush after Windows publication
+### Record folder flush after Windows publication
 
 **Open. Resolve Wri 3 step 5 before Door writes.** Record review 350236a, finding 5, December 13, 2026.
 
@@ -172,7 +431,7 @@ it follows the link and precedes success. Inject failure through the disk interf
 retain the failed step and fresh inspection under Wri 6. A readable target cannot prove
 durability. Keep a lingering temporary name separate from a failed folder flush.
 
-## Record temporary name still being deleted
+### Record temporary name still being deleted
 
 **Open. Reexamine before Door saves on Windows.** Owner decision on December 15, 2026.
 
@@ -183,7 +442,7 @@ with it. Reexamine with the simulated scanner, with the machine's real virus sca
 together with the folder flush (Wri 3 step 5). Expect no uncertain report for a verified save. A second,
 rarer race can refuse a save before anything is written. It is true but unhelpful, and is not fixed.
 
-## Record save cost
+### Record save cost
 
 **Open · Brief before a document is long enough for saving to be felt.** Recorded on December 19, 2026.
 
@@ -201,7 +460,7 @@ Decide whether the hard-link count can be checked once for each writer, or throu
 call, and whether a save can verify only what changed since the last verified save. Both change
 the save-safety design, so both need a brief and a ruling first.
 
-## Observation laps run for every document
+### Observation laps run for every document
 
 A layout needs an observation lap, an extra lap run only to see whether anything moved, only when
 a page shows something the layout itself decides: a page number in a reference or a contents
@@ -222,7 +481,7 @@ Build the settling need and skip the loop when it says "neither". Bring the loop
 five laps and the ruled order of its stops at the same time. Until then, every document pays for
 a check that only a few need.
 
-## Two builds of the breaker
+### Two builds of the breaker
 
 The owner ruled on December 19, 2026 that the breaker's search and its Exact scheme are each
 built twice, once by each model family, and that a simple checker tries every possible set of
@@ -238,7 +497,7 @@ frozen. Decide then whether one build is kept and the other retired, whether the
 only as a check that the gate runs, and whether a later scheme needs a second build at all when
 an outside program can check it, as real TeX can check a TeX scheme. Nothing is built yet.
 
-## Ink past a frame's edge has one rule where it needs several
+### Ink past a frame's edge has one rule where it needs several
 
 The owner ruled on December 19, 2026 that printed letters may pass a frame's outer edge by
 default, that a frame has a switch to keep them inside at its top and bottom, and that the
@@ -256,7 +515,7 @@ for ink, as a stated amount; which cases are a warning and which an error; what 
 last frame of a story, where there is no next frame; and how each state is shown. Nothing is
 built yet.
 
-## Line spacing has a refusal where it should have states
+### Line spacing has a refusal where it should have states
 
 The owner ruled on December 19, 2026 that a leading or a set gap which would put a line on or
 above the line before it is refused when it is entered; that lines merely close enough for
@@ -273,7 +532,7 @@ If a wanted effect turns out to need one, such as one line printed over another 
 refusal should become a state with a warning. Decide that when display type is first tried on
 real pages. Nothing is built yet.
 
-## Indents beside a picture are ruled without having been tried
+### Indents beside a picture are ruled without having been tried
 
 The owner ruled on December 19, 2026 that when a paragraph's indents leave too little room in
 a strip, only the widest band is considered; the strip is passed over; the text goes on to
@@ -287,7 +546,7 @@ different sides of a picture. Try both on real pages with pictures of several wi
 text wraps round pictures in the window. Decide then whether the choice of band becomes a
 line breaking preset field. Nothing is built yet.
 
-## A frame's title is ruled only as far as its tie to the frame
+### A frame's title is ruled only as far as its tie to the frame
 
 The owner ruled on December 19, 2026 that a title belonging to a frame is its own box, tied
 to that frame, and not part of the story's text. On whether the story's text wraps round the
@@ -300,7 +559,7 @@ machinery. Try it once frames and their titles can be moved about in the window.
 until then: whether a frame may have more than one title, and what moving, copying and
 deleting a frame does to its title. Nothing is built yet.
 
-## Running out of frames is ruled without having been tried on headlines
+### Running out of frames is ruled without having been tried on headlines
 
 The owner ruled on December 19, 2026 that a paragraph which can only be partly placed is
 broken as a whole, and the lines that fit are placed, so that adding a frame never moves the
@@ -312,7 +571,7 @@ fit. A check on December 19 found this under the headline preset and not under t
 preset. Try headlines on real pages. Decide then whether "fill the room" becomes a choice in
 a line breaking preset. Nothing is built yet.
 
-## "Balanced" does not yet balance
+### "Balanced" does not yet balance
 
 Every paragraph saves one of three values for how it is broken. One is called balanced and is
 meant for headings. Today's code breaks the paragraph as a whole under that name and lets the
@@ -328,7 +587,7 @@ setting called balanced. Try headings on real pages, in the same trial as the en
 If the preset does not even them, build a true balancing search, as InDesign's Balance Ragged
 Lines does. Nothing is built yet.
 
-## Profiles for other programs are an aim, not yet a design
+### Profiles for other programs are an aim, not yet a design
 
 The owner's aim, in his words of December 19, 2026: "It's not just tex, we want to be able to
 make profiles for any typesetting language, so we can import and exactly copy them too.
@@ -358,7 +617,7 @@ What is proposed and not ruled:
 
 Revisit when the TeX scheme is about to be built.
 
-## The window has no stated scale
+### The window has no stated scale
 
 The guide's unit is the grid step, 50,800 to the point (`crates/numbers/src/length.rs`). The
 window does not use it. It stores plain counts in the same `Length` type and treats one count
@@ -392,7 +651,7 @@ picture to a frame: every frame is built with an empty list of obstacles, the wi
 use shape work, the door offers no way to describe a picture, and a picture has no saved
 setting that says text avoids it.
 
-## The full check runs on every layout
+### The full check runs on every layout
 
 The owner ruled on December 19, 2026 that the full check of a landed result runs in every
 build and on every path, including the one that hands back a whole kept answer at once. His
@@ -403,7 +662,7 @@ Its cost while typing has not been measured. Measure it once the new breaker is 
 If it is too slow to run on every layout, run it at snapshots and at saves, as he suggested,
 and keep a shorter check between them. Until then it runs always.
 
-## The pieces of a paragraph are ruled on paper
+### The pieces of a paragraph are ruled on paper
 
 The owner ruled on December 19, 2026 that a paragraph reaches the breaker as a row of four
 kinds of piece: a box, glue, a break point and a tab; that a line may end only at a break
@@ -416,7 +675,7 @@ Look at whether four kinds are enough for tabs, inline pictures, hanging punctua
 letter spacing; whether the TeX scheme's paragraphs can all be expressed in them; and whether
 anything had to be bent to fit. Nothing is built yet.
 
-## The measurer is still in the window
+### The measurer is still in the window
 
 The owner ruled on December 19, 2026 that the breaker is a new part which may use Numbers
 alone, and that the measurer stays in the window for now. His words: "A, but revisit later,
@@ -429,7 +688,7 @@ library changes. Revisit when the breaker is working in the window. Decide then 
 measurer moves into the core, which is a ruling on outside code under H14, and whether the
 breaker's row in the parts table needs anything beyond Numbers. Nothing is built yet.
 
-## The comparison of the old breaker with the new rests on a list made on paper
+### The comparison of the old breaker with the new rests on a list made on paper
 
 The owner ruled on December 19, 2026 that the old and new breakers are compared on the same
 paragraphs; that every difference is assigned to one cause on a list fixed beforehand; that a
@@ -443,7 +702,7 @@ Revisit it after the first run. Strike causes that never appear, add any that th
 rules, and say for each how many paragraphs it moved. When the old breaker is removed, the
 list and its results stay as the record of what changed. Nothing is built yet.
 
-## A failed search starts again where it might have kept its work
+### A failed search starts again where it might have kept its work
 
 The owner ruled on December 19, 2026 that when the whole-paragraph search runs out of budget
 or finds no legal answer, the paragraph is set afresh by first fit, with six states deciding
@@ -458,7 +717,7 @@ Count how often a real paragraph falls back, and decide then whether keeping the
 is worth stating. The budget's number, and how much of it is held back so the fallback can
 always run, are both provisional until then.
 
-## The search contract is ruled before the search has run
+### The search contract is ruled before the search has run
 
 The owner ruled on December 19, 2026 that ways of reaching a break are kept apart by every
 difference that can change what follows: the place in the text; which line it is, until all
@@ -475,7 +734,7 @@ whether a proved early stop, or a tighter rule for merging, can be added without
 answer. The try-everything checker and the second build are what would show a change of
 answer.
 
-## The search's limits are guesses
+### The search's limits are guesses
 
 The owner ruled on December 19, 2026 that the search has three separate limits: on the pieces
 in one paragraph, on the ways of reaching a break kept at once, and on the work done. Work is
@@ -491,7 +750,7 @@ back, so it changes lines and belongs to the rules number. Measure all three on 
 deliberately hard paragraphs once the breaker is built, and settle the numbers before the
 first rules number is frozen.
 
-## Letters give nothing, and the firm limits are untried
+### Letters give nothing, and the firm limits are untried
 
 The owner ruled on December 19, 2026 that the line breaking settings have two kinds of limit.
 Firm ones
@@ -510,7 +769,7 @@ paragraphs reach the state of no legal answer. Try letter give on real pages, in
 columns especially, before the first rules number is frozen, since switching it on changes
 lines. Decide then its limit and whether tightening letters is firm at the same figure.
 
-## The names an author is told are fixed before any state has been seen
+### The names an author is told are fixed before any state has been seen
 
 The owner ruled on December 19, 2026 that the engine's answer carries the method used and, if
 it fell back, the reason, each under a name fixed before any code uses it; that an overrun
@@ -526,7 +785,7 @@ the old breaker with the new: check that every state met has a name, that no nam
 unused, and that an author understands each one. Settle them before the first rules number
 is frozen. Today Placement refuses an overrun and the answer has no field for a method.
 
-## The guide carries three of twenty-five owed amendments
+### The guide carries three of twenty-five owed amendments
 
 The owner ruled on December 20, 2026 that three amendments go into the guide for the first
 build step: five words in section 2 (shortfall, give, strain, badness, weight); two additions
@@ -547,7 +806,7 @@ ruled with the part that first uses it and built then. The lead reads the two Nu
 operations as the first piece of the breaker's own work, so that ruling is kept. The owner
 was told this reading when he ruled the three.
 
-## The two line operations in Numbers are ruled before either is built
+### The two line operations in Numbers are ruled before either is built
 
 The owner ruled on December 20, 2026 the eight points the planner raised for the first build
 step, as recommended. His words: "yes, rule the eight, commit and push, but tech debt it."
@@ -574,7 +833,7 @@ scheme is built: if it does not use them as built, take them out before the firs
 number is frozen. The plans are `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md` and
 `docs/plans/BREAKER_LAYERING_2026-12-20.md`.
 
-## Section 3.9 of the Numbers brief carries workings the owner did not word
+### Section 3.9 of the Numbers brief carries workings the owner did not word
 
 The owner said yes on December 20, 2026 to section 3.9 of `docs/briefs/NUMBERS_BRIEF.md`,
 which holds the two line operations as statements Lin 1 to Lin 8. His words: "yes, commit and
@@ -597,7 +856,7 @@ agree: if either builder had to decide something 3.9 does not say, 3.9 was loose
 the point comes back to him. The exact types are written into 3.9 once the interface has
 been compiled, which is task T5 of `docs/plans/NUMBERS_LINE_OPERATIONS_TASKS_2026-12-20.md`.
 
-## Three meanings of "place", and words ruled into the guide in passing
+### Three meanings of "place", and words ruled into the guide in passing
 
 The owner ruled on December 20, 2026 that a place where a line may stand is a **slot** in the
 briefs, as the code's `Slot` already has it; that "size" stays in the meaning of badness and
@@ -613,7 +872,7 @@ loosely than it reads. Revisit when the word keeper reads the kept build of the 
 operations: if a reader of the code mistakes one "place" for the other, rename one; and
 decide then whether H10 means every word of a name or only its terms of art.
 
-## One build of the line operations is kept on a close call
+### One build of the line operations is kept on a close call
 
 The owner chose on December 20, 2026 to keep the Claude builder's build of `line::badness` and
 `line::share_by_weights`, and to throw the other family's twin away once the kept build is
@@ -643,7 +902,7 @@ before the builders start. And the twin's checked-in hook points at the main che
 launcher, not its own worktree's, so the twin's guard runs from `main`'s copy: mend the hook's
 path before the next twin build.
 
-## The proofs of the line operations have three soft spots
+### The proofs of the line operations have three soft spots
 
 The owner said on December 20, 2026 to put the record of the first build step on `main`
 before the review: the comparison of the two builds, the list of planted faults and the
@@ -667,7 +926,7 @@ Three things in that record are weaker than they read.
 
 Revisit when the review by the other model family is in, and before the step is closed.
 
-## One Undo, and bursts of typing, are ruled before either is built
+### One Undo, and bursts of typing, are ruled before either is built
 
 The owner ruled on December 20, 2026 that there is one Undo order across text, pictures,
 formats, values and scripts, with typing joined to it in chunks. His words: "We need to
@@ -685,7 +944,7 @@ size limit, started at about 200 letters. Neither changes what must be kept for 
 once the owner has typed with them. The recovery note for an open burst is a new file written
 while a document is open, so the save-safety watch reads its design before it is built.
 
-## Where a script is run from is ruled before the Docket's part is known
+### Where a script is run from is ruled before the Docket's part is known
 
 The owner ruled on December 20, 2026 that in the alpha the numbered captions script is run
 from the window, with a preview he accepts, after it has first been proved from the command
@@ -702,7 +961,7 @@ shown in the Docket, what the window adds, and whether running one from the Dock
 same act as running it from the window. The plans put the window's preview at build-order
 step 10, so this ruling pulls that work forward.
 
-## The alpha has no speed number
+### The alpha has no speed number
 
 The owner ruled on December 20, 2026 that no speed number is set for the alpha now. Each
 speed test is measured at 4, 40, 400 and 4,000 pages and recorded, and budgets are set from
@@ -717,7 +976,7 @@ layout; a long paragraph timed through the new search once it is built; and a sa
 alpha's document timed, where only a figure read from the code exists. Set the budgets when
 all four are recorded, and before the alpha is called ready.
 
-## The alpha's two import forms are chosen before either importer has a brief
+### The alpha's two import forms are chosen before either importer has a brief
 
 The owner ruled on December 20, 2026 that the alpha's CAD importer reads DXF and its notebook
 importer reads a Jupyter notebook. His words: "yes, DXF and Jupyter, but tech debt it." He had
@@ -738,7 +997,7 @@ Revisit when the importers' brief is drafted, and again once a real drawing and 
 notebook of the owner's have been brought in: decide whether DWG and a second notebook form
 are needed, and what the solid model view would take.
 
-## An equation's source is LaTeX math before any equation has been laid out
+### An equation's source is LaTeX math before any equation has been laid out
 
 The owner ruled on December 20, 2026 that an equation's kept source is LaTeX math, read from a
 stated list of commands. His words: "yes, LaTeX math with a stated list, but tech debt it."
@@ -754,7 +1013,7 @@ Revisit when the equation part's brief is drafted: fix the list from the equatio
 owner's own handouts, decide whether the layout follows TeX's rules exactly as the TeX scheme
 does for lines, and decide what is written for readers.
 
-## The first package is chosen before the rules for packages are ruled
+### The first package is chosen before the rules for packages are ruled
 
 The owner ruled on December 20, 2026 that the package which makes the return trip of guide
 rule X14 is one that owns a plot's display options. His words: "yes, the plot's display
@@ -771,7 +1030,7 @@ and the upgrade leg of the trip is the first proof of that.
 Revisit when the package part's brief is ruled, and again after the trip has passed: decide
 which importer becomes a package first, and what moving it out of the core takes.
 
-## Page deletion is ruled on before its checks have run on the real file
+### Page deletion is ruled on before its checks have run on the real file
 
 The owner ruled on December 20, 2026 that deleting a page is switched on in the real file for
 the alpha, once its checks have been run against the real file. His words: "yes, switch page
@@ -789,7 +1048,7 @@ Revisit when the checks are moved to the real file, and again once pages are edi
 to try it on a handout: decide what counts as authored work on a page, and whether empty
 pages are removed as text shrinks.
 
-## The breaker's ranges are sizes chosen on paper
+### The breaker's ranges are sizes chosen on paper
 
 The owner ruled on December 20, 2026 the four published ranges of the numbers the breaker
 takes, all provisional. His words: "yes, rule the four ranges, but tech debt it." A break
@@ -810,7 +1069,7 @@ Revisit when the search has run on the owner's own documents, and again when the
 is built: confirm the proof, set the cap on empty slots, and decide whether the TeX scheme
 needs any range these do not give.
 
-## The first build's line breaking settings are starting values nobody has seen
+### The first build's line breaking settings are starting values nobody has seen
 
 The owner ruled on December 20, 2026 the ten line breaking settings of the breaker's first
 build, with their ranges and starting values, all provisional. His words: "yes, rule the ten
@@ -829,7 +1088,7 @@ Revisit at the comparison of the old breaker with the new, when the numbers firs
 paragraphs: judge each by eye, set the last-resort charge, and time the work limit. Revisit
 again before presets are saved, since a starting value then becomes part of a rules number.
 
-## The breaker's refusals are named before one has been given
+### The breaker's refusals are named before one has been given
 
 The owner ruled on December 20, 2026 the breaker's four refusals. His words: "yes, rule the
 four refusals, but tech debt it." They are `width_out_of_range`, for a width, stretch, shrink
@@ -848,7 +1107,7 @@ Revisit when the word keeper has read the breaker's names, before the crate is b
 again when the first refusal is shown in the window: settle the fourth spelling, write the
 sentences, and decide how a fault of Verity's own is shown.
 
-## The breaker's small rules leave out line breaks inside a paragraph and settable tabs
+### The breaker's small rules leave out line breaks inside a paragraph and settable tabs
 
 The owner ruled on December 20, 2026 the small rules the brief left to the planner. His
 words: "yes, rule the small rules, but tech debt it." Several spaces in a row make one break
@@ -868,7 +1127,7 @@ Revisit when the window types into the new breaker: try the caret at a full line
 spaces typed at a break. Revisit again when line breaking settings are shown to the author:
 add the typed line break and tab stops the author sets.
 
-## Ragged text is judged by a fraction nobody has seen
+### Ragged text is judged by a fraction nobody has seen
 
 The owner ruled on December 20, 2026 that a line which is not justified is judged by its
 shortfall over a fixed fraction of its width, with its spaces neither stretching nor
@@ -884,7 +1143,7 @@ Revisit at the comparison of the old breaker with the new: look at ragged paragr
 owner's own at several fractions, fix the range's lower end, and decide whether headlines
 want a number of their own.
 
-## The comparison's list grew by three before the comparison has run
+### The comparison's list grew by three before the comparison has run
 
 The owner ruled on December 20, 2026 that the list of causes for the comparison of the old
 breaker with the new gains three, making seventeen. His words: "yes, add the three causes,
@@ -903,7 +1162,7 @@ Revisit when the comparison first runs: count how many paragraphs each cause exp
 that the first is never the only evidence for a paragraph, and bring any further cause to the
 owner by name before it is added.
 
-## The window's roundings borrow two causes that were named for other work
+### The window's roundings borrow two causes that were named for other work
 
 The owner ruled on December 20, 2026 the causes of the window's three roundings. His words:
 "yes, rule scale and line_place, but tech debt it." A glyph's advance brought from the font's
@@ -922,7 +1181,7 @@ Revisit when the measurer moves out of the window (entry "The measurer is still 
 window"), since Numbers is opened then: decide whether a glyph's advance gets a cause of its
 own, and prove the advances against TeX's before the TeX scheme is built.
 
-## How a fallback and an overrun are shown is ruled before a mark has been drawn
+### How a fallback and an overrun are shown is ruled before a mark has been drawn
 
 The owner ruled on December 20, 2026 that a fallback and an overrun are shown by a mark in
 the margin beside the paragraph. His words: "yes, rule the margin mark, but tech debt it."
@@ -940,7 +1199,7 @@ Revisit when the first mark can be seen on an editable page: settle its look and
 sentences by eye, decide whether a list of findings is wanted beside the marks, and rule what
 else may use the mark.
 
-## Sixteen of the breaker's words are ruled before the crate that uses them exists
+### Sixteen of the breaker's words are ruled before the crate that uses them exists
 
 The owner ruled on December 20, 2026 sixteen words for the guide's word list, with the
 meanings put to him. His words: "yes, rule the sixteen words, but tech debt it." They are
@@ -958,7 +1217,7 @@ Revisit when the breaker's interface is first compiled, and again when the owner
 crate's comments: check that each word is used as defined, and that charge and cost have not
 run together.
 
-## "Glue" is a borrowed word in a guide that asks for plain ones
+### "Glue" is a borrowed word in a guide that asks for plain ones
 
 The owner ruled on December 20, 2026 that the piece of space that may stretch or shrink is
 called glue. His words: "yes, rule glue, but tech debt it." It is entered in the guide's word
@@ -974,7 +1233,7 @@ Revisit when the owner reads the breaker's comments, and when line breaking sett
 first shown to an author: decide whether glue stays a word for builders only, and what an
 author is shown in its place.
 
-## Score and badness are two words kept apart by one sentence
+### Score and badness are two words kept apart by one sentence
 
 The owner ruled on December 20, 2026 that score and badness are two words. His words: "yes,
 rule score and badness as two words, but tech debt it." Score is the general word: how a
@@ -990,7 +1249,7 @@ yet names the TeX scheme's score, and no code has had to hold the two apart.
 Revisit when the TeX scheme is built: name its score, and check that no comment, test or
 finding says badness where it means another scheme's score.
 
-## "Request" is ruled for what the breaker is asked, and the plan still says "question"
+### "Request" is ruled for what the breaker is asked, and the plan still says "question"
 
 The owner ruled on December 20, 2026 that what the breaker is asked for one paragraph is
 called a request. His words: "yes, rule request, but tech debt it." It holds the paragraph's
@@ -1007,7 +1266,7 @@ Revisit when the planner renames the breaker's names, before any order is writte
 that no "question" is left for the bundle, enter "answer" in the guide, and decide whether
 the door's requests and the breaker's share anything but the word.
 
-## Three builders' words replace three the planner coined
+### Three builders' words replace three the planner coined
 
 The owner ruled on December 20, 2026 three words. His words: "yes, rule the three words, but
 tech debt it." Standing give is the give a line has of its own, whatever is set on it; the
@@ -1024,7 +1283,7 @@ Revisit when the planner renames the breaker's names, and when the breaker's int
 first compiled: rename the three, and rule what a standing give adds to when a line has glue
 that stretches as well.
 
-## The breaker's refusals were respelled the same day they were ruled
+### The breaker's refusals were respelled the same day they were ruled
 
 The owner ruled on December 20, 2026 that the breaker's refusals follow the short pattern
 Numbers uses. His words: "yes, rule the short pattern, but tech debt it." They are
@@ -1040,7 +1299,7 @@ beside each name. The plan, the layering and the brief still carry the long spel
 Revisit when the first refusal is shown in the window: check that the sentence an author
 reads leaves no doubt the name could, and that every document carries the short spellings.
 
-## The breaker's row in the parts table is ruled and not yet written
+### The breaker's row in the parts table is ruled and not yet written
 
 The owner ruled on December 20, 2026 the breaker's row in the parts table of guide section 9,
 with the window and the stand-in engine each allowed to use the breaker. His words: "yes,
@@ -1059,7 +1318,7 @@ Revisit when the crate is made: change the guide and the gate together. Revisit 
 the stand-in is rebuilt: decide whether placement's tests should keep one fixed breaker of
 their own for telling a placement fault from a breaker fault.
 
-## The guide's words for the text engine are ahead of the rest of the guide
+### The guide's words for the text engine are ahead of the rest of the guide
 
 The owner ruled on December 20, 2026 the word list's entries for Typst, text engine, breaker,
 measurer and stand-in engine, with "placer" struck. His words: "yes, rule the six entries,
@@ -1077,7 +1336,7 @@ Revisit as each owed amendment is ruled, and again when Typst is retired: strike
 "placer" outside the word list, and bring the seam's entry into line with the words ruled
 for the breaker.
 
-## "Candidate" and "answer" are ruled, and a refusal has no word beside the answer
+### "Candidate" and "answer" are ruled, and a refusal has no word beside the answer
 
 The owner ruled on December 20, 2026 two words. His words: "yes, rule candidate and answer,
 but tech debt it." A candidate is one way of breaking a paragraph as far as a given break
@@ -1094,7 +1353,7 @@ back has no single word, and the plan gives it none. The guide's seam entry stil
 Revisit when the breaker's interface is first compiled: use one phrase for the limit, and
 decide whether what the breaker hands back, an answer or a refusal, needs a word of its own.
 
-## "Finding" has two senses, the breaker's and a reviewer's
+### "Finding" has two senses, the breaker's and a reviewer's
 
 The owner ruled on December 20, 2026 two words. His words: "yes, rule finding and start, but
 tech debt it." A finding is something the breaker's answer reports about one line or one
@@ -1110,7 +1369,7 @@ Revisit when the first margin mark is drawn: list each finding beside the flag i
 and decide whether the reviewers' word or the breaker's should change if the two are ever
 confused.
 
-## Doubles are ruled out of line breaking while the measurer still uses them
+### Doubles are ruled out of line breaking while the measurer still uses them
 
 The owner ruled on December 20, 2026 the new wording of guide rules F1, F2 and F3. His words:
 "yes, rule F1, F2 and F3, but tech debt it." The core computes in whole numbers except inside
@@ -1129,7 +1388,7 @@ Revisit when the breaker's crate is made: add the check that refuses a double in
 again when the measurer leaves the window: rule where its doubles end and whole numbers
 begin, and prove a glyph's advance is the same on every machine.
 
-## Typst still draws every technical insert, and nothing of Verity's can replace it yet
+### Typst still draws every technical insert, and nothing of Verity's can replace it yet
 
 The owner ruled on December 20, 2026 the new wording of seam rules S3 and S7 and of section
 11's opening sentence. His words: "yes, rule S3 and S7, but tech debt it." Just before, he
@@ -1157,7 +1416,7 @@ Revisit when the importers' and exporters' briefs are drafted: write a brief for
 five kinds, decide the order they replace Typst in, and put to the owner what a Typst profile
 must match.
 
-## Record's twin check rests on a comparison made on December 12
+### Record's twin check rests on a comparison made on December 12
 
 The owner ruled on December 20, 2026 that the comparison of the two Record builds made on
 December 12 is recorded as the Record twin check for the first save, and that a fresh twin is
@@ -1184,7 +1443,7 @@ Record is built a second time from the brief as it then stands (roster rule W1),
 December reports into the repository or state where they are kept, and write the twin check
 as a case the gate can run.
 
-## The line operations are committed before the owner has read their comments
+### The line operations are committed before the owner has read their comments
 
 The owner ruled on December 20, 2026 that the kept build of `line::badness` and
 `line::share_by_weights` is committed before he reads its comments. His words: "yes, commit
@@ -1204,7 +1463,7 @@ Revisit when the owner studies the Numbers code: he rewrites the comments, rules
 and answers the memory question. Until then no later step should copy these comments'
 wording as a model.
 
-## One fault in the badness operation is approved as uncatchable
+### One fault in the badness operation is approved as uncatchable
 
 The owner ruled on December 20, 2026 that one surviving fault in `line::badness` is approved.
 His words: "yes, approve the survivor, but tech debt it." The fault changes "less than" to
@@ -1227,7 +1486,7 @@ Revisit if the badness formula, its cap or its factor of 100 ever changes: the a
 be made again for the new numbers, and the record will stop matching and fail the gate until
 it is. Look once, before the breaker's Deep gate, for other cases that start their own build.
 
-## A fifth refusal, `piece_range`, was ruled when the orders were written
+### A fifth refusal, `piece_range`, was ruled when the orders were written
 
 The owner ruled on December 20, 2026 a fifth refusal for the breaker. His words: "yes, rule
 piece_range, but tech debt it." `piece_range` is given for any number a piece carries outside
@@ -1247,7 +1506,7 @@ every out-of-range piece, and that no caller needs to know which number of the p
 of range. Revisit again when letters give: decide what a letter give outside its range is
 called then.
 
-## A sixth refusal, `step_differs`, guards against a fault that cannot yet happen
+### A sixth refusal, `step_differs`, guards against a fault that cannot yet happen
 
 The owner ruled on December 20, 2026 a sixth refusal for the breaker. His words: "yes, rule
 step_differs, but tech debt it." `step_differs` is given when the step a request's numbers
@@ -1265,7 +1524,7 @@ Revisit when the TeX scheme is built: prove the refusal is given when pieces mea
 scheme are handed to the other, and rule how the window measures a paragraph again when its
 scheme changes.
 
-## The meaning of "request" was changed to fit the interface the day it was ruled
+### The meaning of "request" was changed to fit the interface the day it was ruled
 
 The owner ruled on December 20, 2026 a changed meaning for "request" in the guide's word
 list. His words: "yes, rule the request's meaning, but tech debt it." A request is now a
@@ -1282,3 +1541,75 @@ by one. The entry for "line breaking settings" still speaks of one table of name
 Revisit when line breaking settings are first shown to an author, and when the TeX scheme is
 built: check that an author sees one table whatever the split inside, and that no setting
 has to move from the request to a scheme or back.
+
+### Visiting a page can apply pending edits
+
+**Current evidence.** [Slice 15](reviews/REPAIR_15_VISIT.md) verifies the post-command visit and a guarded Undo offer while the accepted Add remains current. The Pages panel, Page Up and Down, Assets and automatic return passed the recorded comparisons before and after the change. Keep the independent routes open for broader coverage of reflow, changed targets, pending work and failures. Keep direct sheet activation, outline and search jumps and history replay under TD69. They were outside the before and after comparisons. The original observation follows.
+
+**Open · Check during Repair 1 (C14, C17 and C08).** At `48e8271`,
+[`App::visit`](../desktop/src/book/scroll.rs#L333) changes the active page and view,
+then calls [`Book::publish`](../desktop/src/book/saving.rs#L5). That call can apply
+pending edits in memory, capture artwork history and run pagination. A visit can
+therefore report an error after the view or publication has already changed.
+[`page_action`](../desktop/src/book/pages.rs#L116) also calls `publish` before and
+after changing page order, then visits the result. Retrying Add Page after a failed
+visit risks adding a second page. This is a failure path to test.
+
+Check direct page selection, Page Up and Page Down, a jump from Assets and the visit
+after Add Page. Also check [the automatic return to a parent page](../desktop/src/input.rs#L82)
+when reflow hides the current page. Before moving or removing the call, establish where
+each route finishes pending work. A visit that only changes the view must leave the publication,
+Undo, Redo and saved status unchanged. With pending typing or linked artwork, check
+that the edit and its consequences are applied once to the original targets, even
+when reflow changes the destination. Never silently visit a replacement page.
+
+Force failures while [switching editors](../desktop/src/book/interaction.rs#L5) and
+during the final synchronisation. Keep the prior view usable and account for any
+accepted work. If Add succeeded, report that the page exists and retry only the visit
+by page identity. Check that one page Undo removes just that addition and that Redo,
+save and reopen preserve the earlier edits, page identities and order. Keep this
+item open until the successful, failed and retried routes have regression coverage.
+
+### Keeping a table together across pages
+
+**Publisher decision recorded · [Repair 2, R2.16](plans/REPAIR_2_TECHNICAL_INSERTS.md#r216-variants).**
+John approved uninterrupted tables by default. Defer movable automatic
+contents siblings until after the table continuations. Respect a fixed
+start. With fixed contents offer a new start. If both are fixed ask the
+publisher. An interruption requires explicit permission. Keep the table and
+all added pages in one artwork edit. General placement priorities and locks
+for other formats remain separate under Contracts 5 and 6.
+
+### Deliberate replacement of an existing edition
+
+**TD71 · Deferred by John.** In Alpha, first save, Save As, recovery and
+conversion of older publications must use a free name. Ordinary Save
+continues to append to the verified current journal. A collision must
+preserve the other edition and leave this session available for retry.
+
+Revisit after Alpha. Confirm how Record Wri 3 applies and obtain any
+required amendment. Require explicit consent for the exact reviewed
+version, a separately verified archive and storage that protects the
+occupant through commit. Prove continuous availability across interruption
+and refuse changed or recreated occupants. See [4B.1](plans/REPAIR_4B_1_SAFE_FILE_INSTALLATION.md)
+F09–12 and the [review](reviews/REPAIR_4B_1_SAFE_FILE_INSTALLATION_REVIEW.md).
+The [Alpha implementation record](reviews/REPAIR_4B_1_ALPHA_IMPLEMENTATION.md)
+separates the tested new-name path from remaining release checks.
+
+### Docket keyboard lockout after refused text
+
+**TD72 · Verified on the tested routes.** The [original investigation](reviews/REPAIR_1A_E03B_DOCKET.md)
+found a loop between Escape and F5. The [correction](reviews/REPAIR_1A_TD72_EXIT.md)
+keeps the Docket available for inspection after a text refusal. Escape or
+Cancel discards only an already open Docket entry. The paragraph and any
+additional uninserted text remain available. Retry cannot replay Add.
+See [TD73](#unfinished-edits-during-text-recovery) for the remaining controls.
+
+### Unfinished edits during text recovery
+
+**TD73 · Verified for the first ordinary refusal.** The [investigation](reviews/REPAIR_1A_E03B_CONTROLS.md)
+reproduced lost controls, premature history changes and a displaced caret.
+The [repair](reviews/REPAIR_1A_TD73_EXIT.md) preserves the earlier text
+and provides a separate confirmation or cancellation for the preview.
+Automatic linked resize requires explicit cancellation before Retry.
+Separate recovery work remains for failures after flow or local installation.

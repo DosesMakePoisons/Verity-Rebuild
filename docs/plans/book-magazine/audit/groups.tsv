@@ -1,0 +1,150 @@
+prefix	responsibility	reason	evidence
+desktop/	Desktop package manifest and readme	Fallback for files outside src. The manifest is its own workspace linking Document, Door, Numbers, Package, Record, Studio and Window with pinned Windows, image and Typst libraries	-
+desktop/Recheck.ps1	Local rerun script	PowerShell entry around invoke-verityrun kept outside the Rust build, so it adds no crate dependency and writes no publication state	-
+desktop/src/	Desktop shell fallback	Host integration for the editor, toolbars, events and display belongs in the desktop executable.	-
+desktop/src/main.rs	Event loop entry	winit callbacks forward window events and proof keys to the app and hold no publication decision	-
+desktop/src/launch	Launch dispatch	start, book_app, open and sample_app send one parsed request to exactly one constructor before a window or proof runs, and requests.rs supplies the argument list	PUB-63 PUB-77 PUB-126 PUB-127
+desktop/src/launch/intent.rs	Launch request parsing	parse, set_request, validate and their setters check the whole request and reject competitors before the filesystem is touched	PUB-04 PUB-124 PUB-125
+desktop/src/paper.rs	Fixed page facts	page_size, fits and text_frame keep the version 1 page counts and frame limits together as pure checks	PUB-26 PUB-62 PUB-140
+desktop/src/pointer.rs	Pointer routing and layout finish	Hover, wheel and press routing share event state with finish_layout, which publishes a changed frame only after the editor finishes it	PUB-28
+desktop/src/input	Input mode routing and window frame events	route_input, publish_input and captured_input share one mode dispatch, and input/frame keeps window drag and resize follow state local to the view	-
+desktop/src/font	Font loading, shaping and line composition	load, shape, measure, breaks and raster keep the ab_glyph and rustybuzz calls behind one measurement surface	-
+desktop/src/editing/	Editing records and staged completion	Pending drafts, docket access, gestures, interruption markers, the completion queue and the recovery stage model are session records read by acceptance and resume	PUB-17 PUB-18 PUB-112
+desktop/src/editing/acceptance	Acceptance order	accept_with runs flow, sync, refusal clearing, history, artwork capture, pagination, final sync and unsaved state in fixed order behind hooks, and acceptance_tests.rs drives the same hooks	PUB-08
+desktop/src/editing/permission.rs	Editing permission	decide is the single answer for file, page and retry requests from pending work and the private owner	PUB-13
+desktop/src/editor	Editor core	Caret, selection, hit testing, painting, bindings, the private boundary, tools and test probes act on one bound story and stay with the editor type	-
+desktop/src/editor/restore.rs	Bound editor restore	restore_bound and prepare_story build the frame plan and local story from a binding and refuse leftover text	PUB-64 PUB-109
+desktop/src/editor/editing.rs	Text edits and Tab	paste, commit and both Tab paths decide paragraph steps inside the editor before any publication	PUB-143 PUB-144
+desktop/src/editor/formatting	Character and paragraph formatting	Selection mix and format_actions share range helpers, and paragraph.rs keeps both existing indent step tables	PUB-27 PUB-141 PUB-142
+desktop/src/editor/history.rs	Editor history export and replay	Undo steps, fragment floors and growth history stay with the editor that records them	PUB-31
+desktop/src/editor/resize	Private frame resize gesture	drag geometry, preview, finish and cancel form one gesture lifecycle on private editor state	PUB-145 PUB-146 PUB-147 PUB-148
+desktop/src/editor/resize_fault.rs	Resize fault probes	Test hooks arm and stop an interrupted drag so the retained gesture can be checked	PUB-148
+desktop/src/book.rs	Book state and assembly	Book holds the current session and adapter state. Its helpers remain available to the subtree.	-
+desktop/src/book/	Book fallback	These adapters share the session. Inspect individual registered roles and writers before moving one.	-
+desktop/src/book/acceptance	Book acceptance adapter	publish variants, retry_input, settle_before_change and the isolated queue supply Book effects to the fixed acceptance order	PUB-08 PUB-20 PUB-106
+desktop/src/book/acceptance/resume.rs	Staged live acceptance and resume	accept_live, retry_edit and verify keep the resume point beside the linked edit it protects	PUB-17 PUB-18 PUB-112
+desktop/src/book/acceptance/choices.rs	Close and withdraw consent	close_window and withdraw ask for separate Leave and loss confirmation against the same stopped work	PUB-188
+desktop/src/book/pending	Pending input guards	refuse_page_input, loss messages and the answers in access.rs read the same recovery scope, pending resize and private owner	PUB-14 PUB-19 PUB-20 PUB-103 PUB-104 PUB-105
+desktop/src/book/refusal.rs	First sync refusal evidence	capture_draft, remember_refusal, matches_drafts and check_retry share one record of refused drafts and their host pages	PUB-15 PUB-16 PUB-110 PUB-111
+desktop/src/book/native	Live document sync and VPUB records	sync, prepare_sync, encode and unpack adopt editor text and convert native records, and stacks, rows, ownership, linked measurement and gestures feed the same accepted revision	PUB-07 PUB-53 PUB-107 PUB-129
+desktop/src/book/native/history.rs	Accepted revision and page archive	accept_revision splits detached pages before replacing the live document and archive	PUB-108
+desktop/src/book/native/reflow_history.rs	Linked growth undo	story_history releases or restores only continuation pages that hold no other work	PUB-31
+desktop/src/book/native/release.rs	Frame release and assignment	Protected frames, role owners and chain checks decide which pages a release may detach	PUB-31
+desktop/src/book/native/gestures/rescue.rs	Resize layout candidates	layouts builds Before and Resized independently and adds Current for competing work	PUB-151
+desktop/src/book/native/combined	Combined trials, replay and records	capture, replay, resume and record sealing for combined story and picture work share the checkpoint used by page replay	PUB-115 PUB-134
+desktop/src/book/native/combined/journal.rs	Combined journal install and save	recover_copy, install and save_pending_as reach storage through verified install and Record base journals	PUB-35 PUB-70
+desktop/src/book/native/combined/sequence.rs	Replay state sequence	Orders replay states for history and stays a separate type from the saved page sequence	-
+desktop/src/book/native/combined/settlement	Settled pages and reference targets	Candidate measurement checks layout before adoption. The live table resolves published labels with the same reading policy.	PUB-153 PUB-162
+desktop/src/book/native/combined/settlement/live	Confirmed reading table	live_table and reading_positions share one cached table cleared by explicit invalidation	PUB-39
+desktop/src/book/native/combined/settlement/live/legacy.rs	Legacy magazine numbering	reading_policy and same_numbering keep the registered publication_base comparison at its owner	PUB-40
+desktop/src/book/native/combined/settlement/live/routes.rs	Page and content routes	page_route, route and destination_slot resolve native identity against the confirmed table for display, jumps and proofs	PUB-159 PUB-160 PUB-161
+desktop/src/book/opening	Opening and binding	open_file, bind, open_body and load_editors hold the file through storage setup and bind the decoded body with editor and native checks	PUB-05 PUB-12 PUB-130 PUB-131
+desktop/src/book/opening/reader.rs	Container reader	read, file_body and optional_record decode journal, VPUB and legacy JSON bodies, check version and seal, and keep optional records untouched	PUB-01 PUB-11 PUB-54 PUB-73 PUB-128
+desktop/src/book/parts.rs	Part inventory and stacks	magazine_parts, finish_parts, store_stack and read_stack keep one inventory between Save and private replay	PUB-72 PUB-74 PUB-134 PUB-135
+desktop/src/book/creation.rs	Fresh publication	fresh builds independent empty text frames with no sample records	PUB-78
+desktop/src/book/tideline.rs	Tideline sample	link, bound_to and tideline open the embedded sample and look up its labels by stable story identity	PUB-06 PUB-79 PUB-80
+desktop/src/book/saving	Save and close	save, write_mode, save_before_close and store run private-work checks, publication and the write in that order, with revision.rs marking saved	PUB-34
+desktop/src/book/saving/revision.rs	Saved state and original check	mark_saved and check_original clear unsaved state only after a verified write or open and verify the source fingerprint	PUB-37 PUB-65
+desktop/src/book/journal	Journal writer and attempts	claim_writer, append_journal, freeze and rescue keep one writer and one pending attempt per open file	PUB-36 PUB-137
+desktop/src/book/journal/reconciliation.rs	Interrupted write reconciliation	reconcile_save, failed, confirm_previous and finish_backup reconcile once against Record before any new attempt	PUB-36 PUB-137 PUB-138 PUB-139
+desktop/src/book/recovery	Backup naming and save failure fixtures	named_backup, sibling and link errors name staged copies, and failures holds the CL13 interruption fixtures	PUB-35
+desktop/src/book/recovery/installation.rs	Verified install	install and confirm adopt a copy only at a free name with one link, a verified journal and a durable directory	PUB-35 PUB-136
+desktop/src/book/recovery/directory.rs	Drive and directory guard	local_ntfs sends only the drive letter to one PowerShell call, and the directory stays pinned through the save	PUB-60
+desktop/src/book/resize_recovery	Resize layout recovery	recover_layouts, choose and install_set adopt a layout only after comparison, folder choice and verification of every copy, with compare.ps1 as the dialog adapter	PUB-29 PUB-149 PUB-150
+desktop/src/book/dialogs	Dialog adapter	exchange and choice cross to PowerShell and return replies for file, image, layout and review dialogs	PUB-38 PUB-61
+desktop/src/book/dialogs/commands.rs	File command dialogs	Open, Save, export and import dialogs check close permission, publication access and nonempty replies around the chooser	PUB-183 PUB-184 PUB-185 PUB-186
+desktop/src/book/form	Short field form	edit returns no edits for Cancel or unchanged values, and form.ps1 renders the fields	PUB-58
+desktop/src/book/docks	Dock layout and page sheets	Dock layout, input and painting share workspace geometry, and sheets.rs is the dock route into the page command	PUB-19
+desktop/src/book/pages	Page command	page_action, enabled, remove and preparation keep Add and removal readable top to bottom with batch installation of drafts	PUB-19
+desktop/src/book/pages/target.rs	Page request targets	verify, checked_sequence, resolve_page and check_page recheck the visible page and captured orders after typing	PUB-90 PUB-91 PUB-100 PUB-101
+desktop/src/book/pages/trial	Page trial checkpoint	try_page, capture, restore and try_replay share one checkpoint, and command.rs stages, publishes, protects tables and accepts in that order	PUB-21 PUB-22 PUB-92 PUB-113 PUB-114 PUB-115
+desktop/src/book/pages/follow_up.rs	Missed visit follow-up	finish_page, follow_up, capture and resolve keep the one-use offer for an accepted result	PUB-23 PUB-24 PUB-118 PUB-119
+desktop/src/book/page_draft.rs	Page drafts	blank, empty_page, duplicate, copy_story and remap build detached candidates with fresh identities	PUB-25 PUB-96 PUB-97 PUB-98 PUB-99
+desktop/src/book/page_order.rs	Saved page order	validate, initial and move_manual keep the stored sequence on the first sheet with one set of unique slots	PUB-93 PUB-94 PUB-95
+desktop/src/book/page_feedback.rs	Page command report	report_page names the original page and appends any outstanding overflow warning	PUB-102
+desktop/src/book/destination.rs	Visit planning and display	plan_visit and display_visit plan against page identity and caret stops and show the plan once	PUB-09 PUB-116
+desktop/src/book/scroll/visit.rs	Visit preparation	prepare_visit and show_visit block private work, publish ordinary typing and recheck the page before the viewport moves	PUB-10 PUB-117
+desktop/src/book/overflow	Pagination passes	repaginate, settle, pagination_inputs, order planning, continuation and outcome checks share one pass limit and one rollback	PUB-30 PUB-152 PUB-153 PUB-154 PUB-155 PUB-156 PUB-157 PUB-158
+desktop/src/book/fields	Fields and equations	Field order, binding, resolution and display read the confirmed table through one module	PUB-39
+desktop/src/book/threads	Inline links and contents	replacements_with, resolve_link, find_dest and contents flow keep link occurrences tied to stored heading identity	PUB-75 PUB-162 PUB-163
+desktop/src/book/art	Artwork history and Add	object_history, stack validation, Add stages, insert replay probes and growth checks act on the artwork history stack	PUB-115 PUB-120 PUB-121 PUB-122
+desktop/src/book/art/undo_add.rs	Missed Add undo	undo_missed_add and check allow removal only while the entry and its dependencies are unchanged	PUB-33 PUB-123
+desktop/src/book/history_command.rs	Undo routing	history routes Undo to artwork or story history after the pending input check	PUB-32
+desktop/src/book/object	Object eligibility and actions	check_object, object_target and object_actions decide actions from object kind and link state	PUB-41 PUB-164 PUB-165
+desktop/src/book/library	Shared library items	bind_shared, place_shared and artwork propagation share one shared-link model	PUB-56 PUB-167 PUB-168 PUB-169
+desktop/src/book/library/definitions.rs	Library definitions	kind, validate and definitions classify stored definitions and refuse duplicates or mismatched links	PUB-55 PUB-57 PUB-166
+desktop/src/book/assets	Picture assets and preview	replacing, metadata, panel and decode keep placement, preview and original bytes consistent, and read.ps1 reads photo metadata	PUB-66 PUB-170
+desktop/src/book/assets/import.rs	Picture import	import_photo keeps original bytes as a new asset at the default rectangle unless it replaces the selection	PUB-42
+desktop/src/book/assets/exchange	Caption exchange	execute, read and compare change one independent Title picture only after claiming the journal writer	PUB-43 PUB-171 PUB-172
+desktop/src/book/package	Duotone package	load, apply_duotone, original and render rewrite a picture only from its kept original and a compatible installed package	PUB-44 PUB-67 PUB-173 PUB-174
+desktop/src/book/insert	Technical insert model	Grids, formulas, series, commands, session and continuity retain the submitted model for typesetting and correction	PUB-175 PUB-178
+desktop/src/book/insert/submission.rs	Insert submission	submit verifies the target, typesets and installs only after earlier typing is published	PUB-45
+desktop/src/book/insert/dialog.rs	Insert editor dialog	run_dialog sends base64 JSON on stdin and treats an empty reply as Cancel	PUB-59
+desktop/src/book/insert/editor.ps1	Insert editor script	PowerShell grid editor reached only through run_dialog	PUB-59
+desktop/src/book/insert/target.rs	Insert target check	verify and unchanged recheck page, selection and group members and skip composition for an unchanged model	PUB-176 PUB-177
+desktop/src/book/insert/runs.rs	Neighbouring table protection	protect_tables keeps surviving parts of another continuous table from being split	PUB-48
+desktop/src/book/insert/trial	Insert trial	install_trial, parts and placement restore pages, stories, order, assets and flags when any check fails	PUB-46 PUB-47 PUB-179 PUB-180
+desktop/src/book/insert/typeset.rs	Typst typesetting	compose and render keep the typst calls for tables, math and charts in one file	-
+desktop/src/book/workspace	Workspace chrome and status	Menus, chrome clicks, status messages and drawing turn pointer positions into workspace actions	PUB-181
+desktop/src/book/workspace/actions.rs	Workspace dispatch	execute and class handle pending resize, cancellation and dispatch permission by action class	PUB-49 PUB-187
+desktop/src/book/workspace/search	Search palette	The catalog resolve and focus check recheck the captured target and context before a result runs	PUB-50 PUB-182
+desktop/src/book/proofs.rs	Page proof export	export_pages runs only with no pending refusal, settled pagination and resolved fields	PUB-51
+desktop/src/book/publication	Reading edition export	export, publish_range and edition build EPUB from one file opened from disk and bind it to that seal	PUB-52 PUB-192 PUB-193
+desktop/src/book/reading	Reading text	reading_range, reading_frame and the range checks read the selected span of the current order	PUB-189 PUB-190 PUB-191 PUB-194
+desktop/src/book/transform	Artwork transform and docket	Selection, marquee, rotation, context menus and docket editing share transform state for the view	-
+desktop/src/book/regression.rs	Regression harness	issue, key, pointer and pixel helpers drive the app for registered regressions	-
+desktop/src/book/regression/	Regression fixtures	Keep test helpers with the cases that call them. Named register links cover only some of these cases.	-
+crates/cli/	Command line fallback	lib, main and output parse arguments and format answers and refusals for outside callers	-
+crates/cli/src/exchange.rs	Outside caption change	change accepts an outside caption change once with the token from its own review	PUB-03
+crates/document/	Document crate fallback	Identities, order trees, rows, counts, formats, calculations and refusals hold authored content and its value checks	-
+crates/document/src/story	Story content and session	Story text, rules, boundaries and the proposed, accepted and undo session hold the authored text that sync adopts	PUB-07
+crates/document/src/validation	Document validation	check, facts and local soundness refuse invalid rows and links before a change is accepted	-
+crates/document/src/pagination.rs	Pagination policy facts	Keywords, inheritance, page roles and frame checks state the stored pagination policy	PUB-40
+crates/document/src/links.rs	Page and format links	Page and format sources and users are tracked together for replay and refresh	-
+crates/document/src/fixtures.rs	Document fixtures	fixture, book and with_story build test publications	-
+crates/door/	Door crate fallback	Draft, group, proposal, query, scope, trial and evidence operations form the checked outside interface	-
+crates/door/src/extensions.rs	Extension and record name checks	present and supported check the object extension version and recognise optional and native record names before decoding	PUB-71
+crates/door/src/measure.rs	Outside length review	checked saves an outside length only for the reviewed seal, path, name, value and actor	PUB-76
+crates/door/src/caption.rs	Outside caption review	seal, preview and accept bind a caption change to its reviewed file	PUB-03 PUB-43
+crates/door/src/story	Story door operations	Story reading, the editing session, linked hosts, measurement and selection expose checked story operations to the desktop	PUB-07 PUB-17
+crates/door/src/lines.rs	Line output	write_read, listing and finding helpers format answers as text lines	-
+crates/record/	Record crate fallback	Changes, export, fields, grammar, project, snapshot, journal, wire and types decode and encode saved records	-
+crates/record/src/publication_session	Publication journal session	read, base, save_magazine and their links, extents, transfer, verify and recovery helpers turn journal bytes into one document with named parts	PUB-02 PUB-68 PUB-70
+crates/record/src/publication_session/evidence.rs	Claimed replacement	replace_checked replaces only the claimed disk revision with the complete part inventory	PUB-69
+crates/record/src/publication_session/replay.rs	Frame replay	frame and replay validate seal order and payloads and build part locations only for a writer claim	PUB-132 PUB-133
+crates/record/src/append	Journal append	append, grouped encoding, trial appends, append_io and append_wire share locking, rollback and wire sizes	-
+crates/record/src/inspect	File inspection	Scan, parts, chain, assets, versions and recovery findings inspect a file without writing it	-
+crates/record/src/write	Fresh file writes	create_new, staging and publish link a staged file and report collisions and recovery evidence	PUB-35 PUB-136
+crates/record/src/digest.rs	Seal digest	fingerprint and seal compute the hash used for seals and asset fingerprints	PUB-65 PUB-73
+crates/studio/	Studio crate fallback	Panels, page commands, dockets and page roles share studio rows	-
+crates/studio/src/code	Docket code language	parse, tokens, units, bindings, focus, paper and plan read and plan authored docket code	-
+crates/studio/src/code/picture_trial	Picture trial edits	Geometry, borders, edges, links, palette and sharing read and preview picture properties before a docket edit	-
+crates/studio/src/code/picture_trial/regions	Region geometry	Boolean, bezier, tracing, joins and measures compute region outlines for picture trials	-
+crates/studio/src/pagination	Studio pagination	Allocation, flow, contraction, protection, settle and session plan page allocation and settle the reading order	PUB-153 PUB-156
+crates/studio/src/pagination/destinations.rs	Destination confirmation	confirm_destinations and confirm_sequence resolve references against the magazine or docket sequence	PUB-39 PUB-40
+crates/numbers/	Exact numbers	Angle, decimal, length, ratio and skew types round through the shared working and rounding helpers	-
+crates/package/	Output package values	pixel, numerator and needs_render describe a render request for the picture package	PUB-44
+crates/placement/	Frame placement	place, columns and placed views locate text rows and carets in frames	-
+crates/shapes/	Exact shape geometry	Paths, bounds, intervals, strips and transforms compute exact outlines and obstacles	-
+crates/stand-in/	Stand-in line composer	identity, break_line and wrap supply a simple composer with the same entry names as text-seam flow	-
+crates/text-seam/	Text composition seam	Breaks, cache, cursor and flow compose paragraphs into frames incrementally	-
+crates/window/	Window drawing primitives	Raster, letters, camera and input draw and edit text bands	-
+xtask/	Build tool fallback	budget, error, faults, maps, parts, proofs, report, steps and walk run repository checks and write no product state	-
+xtask/src/gate.rs	Gate run	run_gate, check_tree and verdict run steps, budgets and maps under one lock	-
+xtask/src/hook.rs	Edit hook guard	Edited paths and locked worktrees are checked for agent edits	-
+xtask/src/hygiene	Source hygiene	check_file, length checks and code scanning enforce the code standard on text files	-
+xtask/src/manifest.rs	Manifest rules	read_manifest and scope checks read dependency headers and approved exceptions	-
+desktop/src/book/regression/page_baseline	Page regression support	Check requests, trial effects, history and recovery in the same live session.	PUB-19 PUB-21 PUB-24
+desktop/src/book/regression/growth	Linked growth and recovery cases	Keep interrupted publication, retry and replay assertions with their editor fixtures.	PUB-20 PUB-32
+desktop/src/book/regression/optional	Stored parts tests	Keep outside edits and complete saves comparable against the same inventory.	PUB-68 PUB-69
+desktop/src/book/regression/fields_and_links	Number and destination cases	Compare visible labels with stored targets on the actual publication.	PUB-39 PUB-40 PUB-160
+desktop/src/book/regression/publishing	Published output tests	Check reading order and proof rendering against controlled edits.	PUB-51 PUB-52
+desktop/src/book/regression/keyboard	Keyboard and toolbar cases	Exercise alternate entry points to the same desktop commands.	PUB-49 PUB-50
+desktop/src/book/regression/docket	Docket edit cases	Keep private edits and saved policy assertions with the real panel fixtures.	-
+desktop/src/book/regression/journal_retry	Interrupted file operations	Inspect recovery and retry across file and backup fault phases.	PUB-37 PUB-139
+desktop/src/book/painting	Page rendering	Use one painter for canvas and proof. Interaction and publication flags distinguish their effects.	PUB-51
+desktop/src/book/studio	Studio controls	Controls and navigator use command dispatch and draw the current view.	PUB-49
+desktop/src/book/navigation	Field and navigation adapters	Resolve confirmed targets for display and visits before acting on them.	PUB-39 PUB-160
+desktop/src/book/scroll	Page navigation	Select a destination and handle navigation refusals separately from page commands.	PUB-09 PUB-10
+desktop/src/book/verification	Headless comparison	Drive existing commands and inspect results without defining another document format.	-
+desktop/src/book/interaction	Pointer actions	Interpret gestures and focus requests in the desktop session.	-
