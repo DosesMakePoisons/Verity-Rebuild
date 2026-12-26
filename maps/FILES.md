@@ -23,7 +23,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | CLAUDE.md | 5 |
 | Cargo.toml | 43 |
 | README.md | 52 |
-| _typos.toml | 48 |
+| _typos.toml | 50 |
 | clippy.toml | 8 |
 | crates/cli/Cargo.toml | 15 |
 | crates/cli/src/exchange.rs | 82 |
@@ -911,7 +911,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 1615 |
+| docs/TECH_DEBT.md | 1695 |
 | docs/WORDS.md | 1190 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |

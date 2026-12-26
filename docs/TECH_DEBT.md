@@ -1,9 +1,10 @@
 # Technical debt register
 
-**73 entries.** The original 70 were reviewed against main at `48e8271`.
+**77 entries.** The original 70 were reviewed against main at `48e8271`.
 TD71 records John's subsequent Alpha decision. TD72 records the Docket
 keyboard lockout reproduced during Repair 1A. TD73 covers the other
-editing controls during recovery. The numbers preserve the
+editing controls during recovery. TD74 to TD77 record John's rulings of
+26 December 2026 on formats and page blueprints. The numbers preserve the
 original order. Select an ID to read the original evidence, including John's
 wording, the reason for a decision and the proposed time to revisit it.
 
@@ -11,9 +12,9 @@ wording, the reason for a decision and the proposed time to revisit it.
 |---|---:|---:|---:|---:|---:|---:|
 | [Defects](#defects) | 3 | 2 | 0 | 0 | 3 | 8 |
 | [Technical debt](#technical-debt) | 6 | 10 | 0 | 1 | 0 | 17 |
-| [Provisional design decisions](#provisional-design-decisions) | 18 | 21 | 1 | 0 | 0 | 40 |
+| [Provisional design decisions](#provisional-design-decisions) | 22 | 21 | 1 | 0 | 0 | 44 |
 | [Deferred capabilities](#deferred-capabilities) | 1 | 4 | 3 | 0 | 0 | 8 |
-| **Total** | **28** | **37** | **4** | **1** | **3** | **73** |
+| **Total** | **32** | **37** | **4** | **1** | **3** | **77** |
 
 Each item has one primary category. **Verified** means the named issue has
 evidence of resolution on the stated route. **Partial** means a specific part
@@ -22,7 +23,7 @@ remains. **Deferred** records a conscious postponement. **Watch** names an
 event that would require review again. The historical “Open” labels below
 describe the earlier register.
 
-John asked to revisit items in all four categories. The 40 design entries
+John asked to revisit items in all four categories. The 44 design entries
 count those whose main remaining task is a design choice. Several entries
 can share one repair or trial. The [evidence and limits](#evidence-and-limits)
 explain what was tested. The last column of each table gives the next check
@@ -208,6 +209,10 @@ Decisions to try on real work or settle before they become permanent. The notes 
 | [TD60](#finding-has-two-senses-the-breakers-and-a-reviewers) · **Findings and flags** | Partial | [Finding and start](BUILD_GUIDE.md#L107) are defined. The mapping from findings to visible flags remains unproved. | C3/C6/C9. Pair each finding with the action and message tested in TD50. |
 | [TD64](#the-line-operations-are-committed-before-the-owner-has-read-their-comments) · **John's review of Numbers comments** | Partial | [Review follow-up](plans/NUMBERS_LINE_TWIN_NOTES.md#L52) records accuracy corrections. [Allocation](../crates/numbers/src/line.rs#L116) still reserves the full list. | Outside the nine. John retains final wording, the meaning of ceiling and the allocation-limit decision. Combine with TD32 and TD34. |
 | [TD66](#a-fifth-refusal-piece_range-was-ruled-when-the-orders-were-written) · **Which values trigger piece_range?** | Partial | [Brief](briefs/TEXT_ENGINE_BRIEF.md#L1234) separates a piece from a line width. [Check order](handoffs/BREAKER_BUILDER.md#L381) is specified for builders. | C6. Compare multiple invalid values in both builds. Revisit the diagnosis when letter spacing becomes adjustable. |
+| [TD74](#how-a-page-follows-its-blueprint-is-ruled-before-a-page-has-been-tried) · **How a page follows its page blueprint** | Open | Ruled provisionally on paper. [Page facts](../crates/document/src/model.rs#L204) keep a page's own size and a link to a one-field format. Nothing is built. | C5/C6. Try it in the trials, settle it before the save design is signed, and try it by hand once pages are editable. |
+| [TD75](#the-order-in-which-places-win-is-ruled-on-a-trial-of-seven-cases) · **Which place wins when settings disagree** | Open | Ruled on a disposable trial of seven cases. [Pagination](../crates/document/src/pagination.rs#L191) is the only layered answer in code. | C5. Check it against the first real caller. Record the resolving order in a saved project before files depend on it. |
+| [TD76](#the-edition-order-is-provisional) · **Where an edition's choices rank** | Open | Ruled provisionally on a disposable trial. No edition exists in code. | C5/C9. Let a stored setting name its edition in the save design. Try the order on real pages before it is relied on. |
+| [TD77](#page-blueprint-is-a-name-taken-for-now) · **The name page blueprint** | Open | Ruled "for now". The guide says working format and the code says `PageFormat`. | C5. Confirm or replace the name when the names go into the guide. |
 
 ## Deferred capabilities
 
@@ -1613,3 +1618,78 @@ The [repair](reviews/REPAIR_1A_TD73_EXIT.md) preserves the earlier text
 and provides a separate confirmation or cancellation for the preview.
 Automatic linked resize requires explicit cancellation before Retry.
 Separate recovery work remains for failures after flow or local installation.
+
+### How a page follows its blueprint is ruled before a page has been tried
+
+**TD74 · Open. Revisit before the save design is signed.** The owner ruled on December 26, 2026,
+provisionally. His words: "Can we go with your recomendations for now but leave it as tech debt
+and come back to it later". A page blueprint is the reusable page definition that pages share.
+
+What was taken for now: a page's size belongs to its blueprint and a page may hold an exception;
+a blueprint also carries where frames go, with authority set by who places in that medium, so
+frames the program places follow the blueprint and frames the author places are only what a new
+page starts with; parent pages stay a separate job; changing a page's blueprint does not protect
+it from removal; a page differs from its blueprint by an exception, by being left out of one
+edit, or by a variation, with no separate custom state.
+
+Not settled: what makes a page the author's, where a change lands by default, and what happens
+to a page's exceptions when its blueprint is switched. Two parts are costly to change once files
+exist: whether a page's size may be absent, meaning "as its blueprint says", and whether a frame
+records who placed it. Today linking or varying a page's format marks a generated page as the
+author's, which would stop its automatic removal.
+
+Revisit during the format trials, again before the save design is signed, and again when pages
+are editable enough to try it by hand.
+
+### The order in which places win is ruled on a trial of seven cases
+
+**TD75 · Open. Revisit when the resolver has a real caller.** The owner ruled on December 26,
+2026, after seeing a trial run on plain data under three orders. His words: "Yes, order A". A
+setting is answered from the medium, then the format, then the project, then a docket, then a
+single spot, and the narrower place wins. A change that has no visible effect says so at once
+and names what overrides it. He also said "yes to the set": a second source merges setting by
+setting; two sources setting one thing for one docket are refused unless merged on purpose;
+there is no "kind of docket" place for now; removing a source is shown first, each value falls
+to the next place, and it is one Undo; a docket may take styles and page blueprints from another
+format; reset removes the statement and never writes the inherited value in.
+
+The trial was seven invented cases and no real document. The orders differed in two of them.
+The order is code and costs nothing to store. Changing it after files exist would move pages in
+them, unless a project records which resolving order it was made under, as the rules number
+does for line breaking. The save design owes that record, the place each stored setting sits
+at, the source of each style, kind and page blueprint, and "not stated" kept apart from "stated
+and equal".
+
+Revisit when the resolver has its first real caller, and before the resolving order is first
+recorded in a saved project.
+
+### The edition order is provisional
+
+**TD76 · Open. Revisit once editions can be tried on real pages.** The owner ruled on December
+26, 2026. His words: "Yes order 1 and make sure everything that is needed for revisions foes
+into the designs for 8 and 9". He had asked for it to be "tech debt so we can revisit it".
+
+An edition is one output of a project, such as print or large print. The order taken for now:
+styles shared by every edition, then the edition's own styles, then hand changes shared by
+every edition, then hand changes made in one edition. A notice lists the hand changes that beat
+an edition. In the trial a caption set smaller by hand stayed small in large print, and a
+docket with its own body size took the edition's size like everything else.
+
+No edition exists in code. The save design must let a stored setting name the edition it
+belongs to; adding that after files exist means converting them. Deleting an edition removes
+only what was stated for it.
+
+Revisit once editions can be tried on real pages, and before any saved project holds one.
+
+### Page blueprint is a name taken for now
+
+**TD77 · Open. Revisit when the names go into the guide.** The owner ruled on December 26,
+2026: "Lets do page blueprint for now and move on". It names the reusable page definition that
+the guide calls a working format and the code calls `PageFormat`. He also ruled medium,
+template and format as names the same day.
+
+The risk noted when it was chosen: Verity brings in CAD drawings, where a blueprint is a
+technical drawing, and a building does not change when its blueprint is edited, while a shared
+edit must reach the pages that use it. The other candidate was page setup.
+
+Revisit when the four names go into the guide's word list.

@@ -36,6 +36,8 @@ extend-ignore-re = [
     "unparseable_fill",
     "a_run_the_probe_mis_estimates_\\w+",
     "indent, first_byte, continu",
+    # The owner's own words, quoted as he wrote them in the debt list.
+    'go with your recomendations for now',
     # An anchor made from the heading "The search's limits are guesses", and an element id.
     'the-searchs-limits-are-guesses',
     'id="pn"',
