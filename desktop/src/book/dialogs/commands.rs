@@ -12,8 +12,6 @@ pub(in crate::book) fn open_dialog<'a>(
         let path = dialog("open")?;
         if !path.is_empty() {
             let (new, ed) = Book::open_file(b.cap, path.into())?;
-            let mut new = new;
-            new.docket.open = b.docket.open;
             *b = new;
             *e = ed;
             *view = b.fitted(docks, view.size);

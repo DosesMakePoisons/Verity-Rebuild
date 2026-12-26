@@ -84,7 +84,7 @@ fn refuse_text(a: &mut App) -> R<()> {
     key(a, N::F6)?;
     key(a, N::Escape)?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.docket.open && b.accepts_text(a.docks.dragging()));
+    assert!(a.docks.docket_open && b.accepts_text(a.docks.dragging()));
     let t = &b.doc.stories[b.active];
     let last = t.frames.last().unwrap().page;
     assert!(last > t.frames[0].page);

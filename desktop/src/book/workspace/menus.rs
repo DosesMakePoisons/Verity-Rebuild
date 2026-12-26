@@ -187,7 +187,7 @@ pub(super) fn footer(b: &Book, docks: &Workspace, e: &Editor) -> Vec<Item> {
         w: 88,
         text: "Docket  F6".into(),
         action: Do::Docket,
-        on: b.docket.open,
+        on: docks.docket_open,
     });
     list
 }

@@ -25,7 +25,6 @@ fn data_button_y(height: i64) -> i64 {
 
 #[derive(Default)]
 pub(in crate::book) struct Pane {
-    pub(in crate::book) open: bool,
     edit: Option<Entry>,
     first: usize,
 }

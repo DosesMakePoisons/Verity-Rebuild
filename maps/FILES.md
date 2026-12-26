@@ -529,14 +529,14 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/creation.rs | 25 |
 | desktop/src/book/destination.rs | 148 |
 | desktop/src/book/detail.rs | 247 |
-| desktop/src/book/dialogs/commands.rs | 70 |
+| desktop/src/book/dialogs/commands.rs | 68 |
 | desktop/src/book/dialogs.rs | 158 |
 | desktop/src/book/docks/input.rs | 225 |
 | desktop/src/book/docks/paint.rs | 138 |
 | desktop/src/book/docks/rows.rs | 273 |
 | desktop/src/book/docks/sheets.rs | 233 |
 | desktop/src/book/docks/tests.rs | 74 |
-| desktop/src/book/docks.rs | 419 |
+| desktop/src/book/docks.rs | 421 |
 | desktop/src/book/fields/display.rs | 95 |
 | desktop/src/book/fields.rs | 389 |
 | desktop/src/book/form.rs | 61 |
@@ -799,7 +799,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/resize_recovery/choice.rs | 29 |
 | desktop/src/book/resize_recovery/comparison.rs | 52 |
 | desktop/src/book/resize_recovery/copies.rs | 27 |
-| desktop/src/book/resize_recovery.rs | 66 |
+| desktop/src/book/resize_recovery.rs | 65 |
 | desktop/src/book/saving/revision.rs | 32 |
 | desktop/src/book/saving/store.rs | 54 |
 | desktop/src/book/saving.rs | 126 |
@@ -818,8 +818,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/transform/changes.rs | 164 |
 | desktop/src/book/transform/context.rs | 395 |
 | desktop/src/book/transform/docket/input.rs | 384 |
-| desktop/src/book/transform/docket/paint.rs | 414 |
-| desktop/src/book/transform/docket.rs | 390 |
+| desktop/src/book/transform/docket/paint.rs | 411 |
+| desktop/src/book/transform/docket.rs | 389 |
 | desktop/src/book/transform/marquee.rs | 212 |
 | desktop/src/book/transform/render.rs | 78 |
 | desktop/src/book/transform/rotate.rs | 147 |

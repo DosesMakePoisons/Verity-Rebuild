@@ -209,7 +209,7 @@ impl Book<'_> {
         if bar.menu.is_none() {
             draw_quick(self, e, (ui, out), bar.hover);
         }
-        if bar.menu.is_none() {
+        if bar.menu.is_none() && docks.docket_open {
             self.draw_docket(e, ui, out);
         }
         self.draw_context(e, (ui, out));

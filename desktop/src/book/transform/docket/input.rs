@@ -112,8 +112,8 @@ impl App<'_> {
         self.finish_transform_field()?;
         let b = self.book.as_mut().ok_or("Open a publication")?;
         b.finish_docket(&mut self.editor)?;
-        b.docket.open = !b.docket.open;
-        if b.docket.open && !b.transform.enabled && b.single_art().is_none() {
+        self.docks.docket_open = !self.docks.docket_open;
+        if self.docks.docket_open && !b.transform.enabled && b.single_art().is_none() {
             self.enter_select()
         }
         self.redraw();
@@ -146,7 +146,7 @@ impl App<'_> {
             self.toggle_docket()?;
             return Ok(true);
         }
-        if !b.docket.open {
+        if !self.docks.docket_open {
             return Ok(false);
         }
         if *k == K::Named(N::F9) {
@@ -190,7 +190,7 @@ impl App<'_> {
         let Some(b) = &mut self.book else {
             return Ok(false);
         };
-        if !b.docket.open
+        if !self.docks.docket_open
             || self.drag
             || self.bar.proof.is_some()
             || self.bar.menu.is_some()

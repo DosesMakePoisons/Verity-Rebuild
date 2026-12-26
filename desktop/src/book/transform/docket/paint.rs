@@ -350,9 +350,6 @@ impl Book<'_> {
         }
     }
     pub(in crate::book) fn draw_docket(&self, e: &Editor, v: View, out: &mut [u32]) {
-        if !self.docket.open {
-            return;
-        }
         let mut s = Surface {
             v,
             out,

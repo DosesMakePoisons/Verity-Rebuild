@@ -170,6 +170,8 @@ pub(crate) struct Workspace {
     pub(super) panels_hidden: bool,
     /// Pages are shown in facing pairs.
     pub(super) facing: bool,
+    /// The Docket panel is showing.
+    pub(super) docket_open: bool,
     pub(super) library: bool,
     prefs: Prefs,
     path: Option<PathBuf>,

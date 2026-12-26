@@ -56,8 +56,7 @@ impl<'a> Book<'a> {
             return Ok(false);
         };
         let (selected, _guards) = copies::install_set(self.cap, &folder, layouts, target)?;
-        let (mut new, ed) = selected.ok_or("Missing recovery choice")?;
-        new.docket.open = self.docket.open;
+        let (new, ed) = selected.ok_or("Missing recovery choice")?;
         *view = new.fitted(docks, view.size);
         *self = new;
         *e = ed;
