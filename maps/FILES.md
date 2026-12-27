@@ -521,7 +521,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/assets/exchange/proposal.rs | 114 |
 | desktop/src/book/assets/exchange/tests/cl19.rs | 124 |
 | desktop/src/book/assets/exchange/tests.rs | 118 |
-| desktop/src/book/assets/exchange.rs | 79 |
+| desktop/src/book/assets/exchange.rs | 80 |
 | desktop/src/book/assets/import.rs | 51 |
 | desktop/src/book/assets/panel.rs | 250 |
 | desktop/src/book/assets/preview.rs | 22 |
@@ -560,7 +560,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/insert/typeset.rs | 280 |
 | desktop/src/book/insert.rs | 314 |
 | desktop/src/book/interaction.rs | 261 |
-| desktop/src/book/journal/reconciliation.rs | 155 |
+| desktop/src/book/journal/reconciliation.rs | 153 |
 | desktop/src/book/journal.rs | 271 |
 | desktop/src/book/library/artwork.rs | 50 |
 | desktop/src/book/library/commands.rs | 153 |
@@ -760,7 +760,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/page_baseline/pending/cl06.rs | 207 |
 | desktop/src/book/regression/page_baseline/pending/controls/page_commands.rs | 93 |
 | desktop/src/book/regression/page_baseline/pending/controls/recovery.rs | 336 |
-| desktop/src/book/regression/page_baseline/pending/controls/storage.rs | 335 |
+| desktop/src/book/regression/page_baseline/pending/controls/storage.rs | 336 |
 | desktop/src/book/regression/page_baseline/pending/controls.rs | 488 |
 | desktop/src/book/regression/page_baseline/pending/decisions.rs | 474 |
 | desktop/src/book/regression/page_baseline/pending/docket.rs | 395 |
@@ -800,7 +800,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/resize_recovery/comparison.rs | 52 |
 | desktop/src/book/resize_recovery/copies.rs | 27 |
 | desktop/src/book/resize_recovery.rs | 66 |
-| desktop/src/book/saving/revision.rs | 32 |
+| desktop/src/book/saving/revision.rs | 34 |
 | desktop/src/book/saving/store.rs | 55 |
 | desktop/src/book/saving.rs | 129 |
 | desktop/src/book/scroll/visit.rs | 112 |

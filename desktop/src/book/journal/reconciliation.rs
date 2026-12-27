@@ -1,5 +1,5 @@
 //! Decide what an interrupted save left on disk and settle the pending attempt.
-use super::{Pending, State};
+use super::{IssueFile, Pending, State};
 #[cfg(test)]
 use crate::book::regression;
 use crate::book::{Book, Editor, Page, R};
@@ -21,15 +21,15 @@ fn step(phase: Phase) -> &'static str {
     }
 }
 
-impl Book<'_> {
-    pub(super) fn failed(&mut self, attempt: Attempt, error: io::Error) {
-        self.disk.writer = None;
+impl IssueFile {
+    pub(super) fn failed(&mut self, attempt: Attempt, error: io::Error, pages: &[Page]) {
+        self.writer = None;
         let freeze = error.kind() == ErrorKind::InvalidData
             || matches!(attempt.phase(), Phase::Sync | Phase::MirrorSync);
-        self.disk.storage.pending = Some(Pending {
+        self.storage.pending = Some(Pending {
             cause: format!("{} failed. {error}", step(attempt.phase())),
             pages: if attempt.phase() == Phase::Read {
-                self.doc.pages.clone()
+                pages.to_vec()
             } else {
                 Vec::new()
             },
@@ -37,7 +37,7 @@ impl Book<'_> {
             state: State::Inspect,
         });
         if freeze {
-            self.disk.storage.freeze();
+            self.storage.freeze();
         }
     }
 
@@ -51,27 +51,26 @@ impl Book<'_> {
     ) -> R<Option<Vec<Page>>> {
         #[cfg(test)]
         regression::page_baseline::pending::storage_entry();
-        let Some(mut pending) = self.disk.storage.pending.take() else {
+        let Some(mut pending) = self.storage.pending.take() else {
             return Ok(None);
         };
         if pending.state == State::Frozen || (pending.state == State::Incomplete && !finish) {
-            self.disk.storage.pending = Some(pending);
-            return Err(self.disk.storage.message());
+            self.storage.pending = Some(pending);
+            return Err(self.storage.message());
         }
-        self.disk.writer = None;
+        self.writer = None;
         let result = self
-            .disk
             .storage
             .pins(path)
             .and_then(|pins| pins.inspect(&pending.attempt, finish));
         match result {
             Ok(Resolution::Retry(writer)) if requested => {
-                self.disk.writer = Some(writer);
+                self.writer = Some(writer);
                 Ok(None)
             }
             Ok(Resolution::Retry(_)) => {
                 pending.state = State::Retry;
-                self.disk.storage.pending = Some(pending);
+                self.storage.pending = Some(pending);
                 Ok(None)
             }
             Ok(Resolution::Saved(writer)) => {
@@ -79,12 +78,12 @@ impl Book<'_> {
                     .attempt
                     .intended()
                     .ok_or("Missing intended journal generation")?;
-                self.disk.writer = Some(writer);
-                self.disk.last_bytes = usize::try_from(length - self.disk.storage.length)
-                    .map_err(|e| e.to_string())?;
-                self.disk.hash = hash;
-                self.disk.storage.length = length;
-                self.disk.storage.notice = Some(format!(
+                self.writer = Some(writer);
+                self.last_bytes =
+                    usize::try_from(length - self.storage.length).map_err(|e| e.to_string())?;
+                self.hash = hash;
+                self.storage.length = length;
+                self.storage.notice = Some(format!(
                     "Save reported a problem. We checked the issue and its history. The save finished. {}",
                     pending.cause
                 ));
@@ -92,44 +91,43 @@ impl Book<'_> {
             }
             Ok(Resolution::Incomplete) => {
                 pending.state = State::Incomplete;
-                self.disk.storage.pending = Some(pending);
-                Err(self.disk.storage.message())
+                self.storage.pending = Some(pending);
+                Err(self.storage.message())
             }
             Ok(Resolution::Finished) => {
-                self.disk.storage.notice = Some(
+                self.storage.notice = Some(
                     "Backup finished. Your changes are still open. Save again to write them."
                         .into(),
                 );
                 pending.state = State::Retry;
                 // The mirror is now complete, so retire the interrupted prefix.
-                pending.attempt = Attempt::new(self.disk.storage.length, self.disk.hash);
-                self.disk.storage.pending = Some(pending);
+                pending.attempt = Attempt::new(self.storage.length, self.hash);
+                self.storage.pending = Some(pending);
                 Ok(None)
             }
             Err(e) => {
                 let freeze = e.kind() == ErrorKind::InvalidData;
                 pending.state = State::Inspect;
-                self.disk.storage.pending = Some(pending);
-                self.disk.storage.freeze_if(freeze);
-                Err(format!(
-                    "{} File check failed. {e}",
-                    self.disk.storage.message()
-                ))
+                self.storage.pending = Some(pending);
+                self.storage.freeze_if(freeze);
+                Err(format!("{} File check failed. {e}", self.storage.message()))
             }
         }
     }
+}
 
+impl Book<'_> {
     pub(in crate::book) fn finish_backup(&mut self, e: &Editor) -> R<()> {
         self.settle_before_change(e)?;
         if !self.disk.storage.incomplete() {
             return Err(self.disk.storage.message());
         }
         let path = self.disk.path.clone().ok_or("Missing original")?;
-        self.reconcile_save(&path, true, true).map(drop)
+        self.disk.reconcile_save(&path, true, true).map(drop)
     }
 
     pub(super) fn after_refusal(&mut self, path: &Path) -> R<()> {
-        if self.reconcile_save(path, false, false)?.is_some() {
+        if self.disk.reconcile_save(path, false, false)?.is_some() {
             self.mark_saved();
             return Ok(());
         }
@@ -138,7 +136,7 @@ impl Book<'_> {
     }
 
     pub(super) fn confirm_previous(&mut self, path: &Path, parts: &magazine::Parts) -> R<bool> {
-        let Some(pages) = self.reconcile_save(path, false, true)? else {
+        let Some(pages) = self.disk.reconcile_save(path, false, true)? else {
             return Ok(false);
         };
         self.saved_pages = pages;

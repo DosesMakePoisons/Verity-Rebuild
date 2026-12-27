@@ -40,6 +40,42 @@ impl IssueFile {
             last_bytes: 0,
         }
     }
+
+    pub(super) fn caption_failure(&self, error: String) -> String {
+        let Some(p) = &self.storage.pending else {
+            return error;
+        };
+        format!(
+            "Could not confirm the caption. {} Check the issue and its backup before submitting another proposal.",
+            p.cause
+        )
+    }
+
+    pub(super) fn claim_writer(&mut self, path: &Path) -> R<()> {
+        #[cfg(test)]
+        regression::page_baseline::pending::storage_entry();
+        if self.storage.pending() {
+            return Err(self.storage.message());
+        }
+        if self.writer.is_some() {
+            return Ok(());
+        }
+
+        let attempt = Attempt::new(self.storage.length, self.hash);
+        let claim = RecordSession::open_magazine(path, self.hash).and_then(|writer| {
+            let pins = self.storage.pins(path)?;
+            writer.check_claim(&mut |file, backup| pins.check(file, backup))?;
+            Ok(writer)
+        });
+        match claim {
+            Ok(writer) => self.writer = Some(writer),
+            Err(error) => {
+                self.failed(attempt, error, &[]);
+                return Err(self.storage.message());
+            }
+        }
+        Ok(())
+    }
 }
 
 #[derive(Default)]
@@ -203,42 +239,6 @@ impl Storage {
 }
 
 impl Book<'_> {
-    pub(super) fn caption_failure(&self, error: String) -> String {
-        let Some(p) = &self.disk.storage.pending else {
-            return error;
-        };
-        format!(
-            "Could not confirm the caption. {} Check the issue and its backup before submitting another proposal.",
-            p.cause
-        )
-    }
-
-    pub(super) fn claim_writer(&mut self, path: &Path) -> R<()> {
-        #[cfg(test)]
-        regression::page_baseline::pending::storage_entry();
-        if self.disk.storage.pending() {
-            return Err(self.disk.storage.message());
-        }
-        if self.disk.writer.is_some() {
-            return Ok(());
-        }
-
-        let attempt = Attempt::new(self.disk.storage.length, self.disk.hash);
-        let claim = RecordSession::open_magazine(path, self.disk.hash).and_then(|writer| {
-            let pins = self.disk.storage.pins(path)?;
-            writer.check_claim(&mut |file, backup| pins.check(file, backup))?;
-            Ok(writer)
-        });
-        match claim {
-            Ok(writer) => self.disk.writer = Some(writer),
-            Err(error) => {
-                self.failed(attempt, error);
-                return Err(self.disk.storage.message());
-            }
-        }
-        Ok(())
-    }
-
     pub(super) fn append_journal(&mut self, path: &Path, parts: magazine::Parts) -> R<()> {
         #[cfg(test)]
         regression::page_baseline::pending::storage_entry();
@@ -246,7 +246,7 @@ impl Book<'_> {
         if self.confirm_previous(path, &parts)? {
             return Ok(());
         }
-        self.claim_writer(path)?;
+        self.disk.claim_writer(path)?;
         let writer = self.disk.writer.as_mut().ok_or("Missing writer")?;
         let mut attempt = Attempt::new(self.disk.storage.length, self.disk.hash);
         let pins = ok(self.disk.storage.pins(path))?;
@@ -263,7 +263,7 @@ impl Book<'_> {
                 Ok(())
             }
             Err(error) => {
-                self.failed(attempt, error);
+                self.disk.failed(attempt, error, &self.doc.pages);
                 self.after_refusal(path)
             }
         }

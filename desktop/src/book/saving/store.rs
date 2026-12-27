@@ -25,7 +25,7 @@ impl Book<'_> {
             self.disk
                 .path
                 .as_deref()
-                .map(|source| self.check_original(source))
+                .map(|source| self.disk.check_original(source))
                 .transpose()?
         };
         let installation = recovery::install(path, &data)?;

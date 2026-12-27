@@ -73,7 +73,7 @@ impl<'a> Book<'a> {
                     .disk
                     .path
                     .as_deref()
-                    .is_some_and(|path| self.check_original(path).is_err());
+                    .is_some_and(|path| self.disk.check_original(path).is_err());
         if changed && dialog("rescue")? != "Yes" {
             return Ok(false);
         }
