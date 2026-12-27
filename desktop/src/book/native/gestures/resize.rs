@@ -33,6 +33,6 @@ impl FlowHost<'_> {
 
 impl Book<'_> {
     pub(crate) fn pending_resize(&self) -> Option<usize> {
-        self.resume.as_ref()?.resize
+        self.refused.resume.as_ref()?.resize
     }
 }

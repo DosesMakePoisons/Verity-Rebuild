@@ -45,7 +45,7 @@ impl<'a> Book<'a> {
         let browse = self.browse;
         let old_error = self.overflow_error.clone();
         let pagination = self.pagination.clone();
-        let warned = self.warned_close;
+        let warned = self.refused.warned_close;
         let result = self
             .apply_parts(e, (model, group.clone(), pictures), &mut keys)
             .and_then(|after| {
@@ -89,10 +89,10 @@ impl<'a> Book<'a> {
         self.positions = positions;
         self.browse = browse;
         self.pagination = pagination;
-        self.warned_close = warned;
+        self.refused.warned_close = warned;
         self.overflow_error = old_error;
         (self.changes.dirty, self.changes.history_dirty) = dirty;
-        Err(failure.withdraw(&mut self.failed_input))
+        Err(failure.withdraw(&mut self.refused.failed_input))
     }
     fn apply_parts(
         &mut self,

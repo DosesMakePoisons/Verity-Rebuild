@@ -149,7 +149,7 @@ fn verify06_false_saved_before_and_after_first_sync() -> R<()> {
     for _ in 0..2 {
         interrupt(&mut a, |a| a.execute(Do::Page(Add)));
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.failed_input.as_ref().unwrap().cause, "Page");
+        assert_eq!(b.refused.failed_input.as_ref().unwrap().cause, "Page");
         assert_eq!(status(&a), "Edit pending");
         assert_eq!(orders(b), before);
         assert!(a.editor.matches_draft(&stamp));

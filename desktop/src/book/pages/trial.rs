@@ -48,7 +48,11 @@ impl Checkpoint {
             order: b.order.clone(),
             positions: b.positions.clone(),
             browse: b.browse,
-            flags: (b.changes.dirty, b.changes.history_dirty, b.warned_close),
+            flags: (
+                b.changes.dirty,
+                b.changes.history_dirty,
+                b.refused.warned_close,
+            ),
             pagination: b.pagination.clone(),
             diagnostic: b.overflow_error.clone(),
         })
@@ -56,7 +60,7 @@ impl Checkpoint {
     fn refuse(self, b: &mut Book, failure: Failure) -> String {
         let appended = b.doc.pages.len() != self.art.observed.len();
         self.restore(b);
-        let reason = failure.withdraw(&mut b.failed_input);
+        let reason = failure.withdraw(&mut b.refused.failed_input);
         if appended {
             format!("The page command stopped. No page change was made. {reason}")
         } else {
@@ -74,7 +78,11 @@ impl Checkpoint {
         b.order = self.order;
         b.positions = self.positions;
         b.browse = self.browse;
-        (b.changes.dirty, b.changes.history_dirty, b.warned_close) = self.flags;
+        (
+            b.changes.dirty,
+            b.changes.history_dirty,
+            b.refused.warned_close,
+        ) = self.flags;
         b.pagination = self.pagination;
         b.overflow_error = self.diagnostic;
         b.invalidate_page_order();

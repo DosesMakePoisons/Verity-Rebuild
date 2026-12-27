@@ -1,7 +1,7 @@
 //! Acceptance records drafts here when the first sync fails. Retry checks
 //! each original editor and page before trying again. Pending feedback can
 //! read the story name without changing the evidence.
-use super::{Book, R, Room, Text};
+use super::{Book, R, Room, Text, acceptance};
 use crate::editing::pending::{Draft, Receipt, Refusal};
 use crate::editing::permission::Reason;
 use crate::editor::Editor;
@@ -9,6 +9,19 @@ use verity_document::{Document, Identity};
 use verity_door::story::Stamp;
 
 pub(super) type FailedInput = Refusal<Document, Evidence>;
+
+/// Edits that could not be finished and are waiting for Retry or Undo. Used by Book.
+#[derive(Default)]
+pub(super) struct Refused {
+    /// An edit that stopped after part of it was accepted.
+    pub(super) resume: Option<Box<acceptance::Stopped>>,
+    /// Typing that was refused before any of it was accepted.
+    pub(super) failed_input: Option<FailedInput>,
+    /// Close has already warned about the waiting edit.
+    pub(super) warned_close: bool,
+    #[cfg(test)]
+    pub(super) interrupted: Option<super::pending::Interruption>,
+}
 
 pub(super) struct Evidence {
     id: String,
@@ -77,7 +90,7 @@ impl Book<'_> {
         }
         self.hold_preview(e);
         let refusal = Refusal::new(self.live.document.clone(), drafts, cause);
-        Some(refusal.install(&mut self.failed_input))
+        Some(refusal.install(&mut self.refused.failed_input))
     }
 
     fn matches_drafts(&self, e: &Editor, expected: &[Draft<Evidence>]) -> bool {
@@ -91,14 +104,18 @@ impl Book<'_> {
             && drafts.next().is_none()
     }
     pub(super) fn check_retry(&mut self, e: &Editor) -> R<()> {
-        let Some(failed) = self.failed_input.as_ref() else {
+        let Some(failed) = self.refused.failed_input.as_ref() else {
             return Err(self.pending_error());
         };
         let result = failed.retry(&self.live.document, |expected| {
             self.matches_drafts(e, expected)
         });
         if result == Err(Reason::Changed) {
-            self.failed_input.as_mut().unwrap().note_changed_target();
+            self.refused
+                .failed_input
+                .as_mut()
+                .unwrap()
+                .note_changed_target();
         }
         result.map_err(|reason| self.explain(reason))
     }

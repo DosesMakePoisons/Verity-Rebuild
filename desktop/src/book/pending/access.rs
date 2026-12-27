@@ -6,21 +6,22 @@ use crate::editing::permission::{self, Command, Decision, Private, Request, deci
 impl Book<'_> {
     pub(in crate::book) fn recovery_scope(&self) -> Option<Scope> {
         #[cfg(test)]
-        if let Some(stop) = &self.interrupted {
+        if let Some(stop) = &self.refused.interrupted {
             return Some(stop.scope);
         }
-        if let Some(stop) = &self.resume {
+        if let Some(stop) = &self.refused.resume {
             return Some(stop.scope());
         }
-        self.failed_input.as_ref().map(|_| Scope::Unadopted)
+        self.refused.failed_input.as_ref().map(|_| Scope::Unadopted)
     }
     // Constant time on pointer and guard-only routes, even for parked editors.
     pub(crate) fn recovery_active(&self) -> bool {
         self.recovery_scope().is_some()
     }
     pub(crate) fn retry_available(&self) -> bool {
-        self.failed_input.is_some()
+        self.refused.failed_input.is_some()
             || self
+                .refused
                 .resume
                 .as_ref()
                 .is_some_and(|s| s.scope() != Scope::Uncertain)

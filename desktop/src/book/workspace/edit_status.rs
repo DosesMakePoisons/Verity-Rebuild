@@ -159,22 +159,27 @@ impl Book<'_> {
             return display.map(str::to_owned);
         }
         #[cfg(test)]
-        if let Some(stop) = &self.interrupted {
+        if let Some(stop) = &self.refused.interrupted {
             let message = interrupted_message(self, stop.scope);
             return Some(self.recovery_message(message, &stop.feedback));
         }
-        if let Some(stop) = self.resume.as_ref().filter(|stop| stop.resize.is_some()) {
+        if let Some(stop) = self
+            .refused
+            .resume
+            .as_ref()
+            .filter(|stop| stop.resize.is_some())
+        {
             let reason = stop.latest.as_ref().unwrap_or(&stop.cause);
             return Some(format!(
                 "Unsaved resize. {} Compare and recover (F7). {reason}",
                 self.resize_action()
             ));
         }
-        if let Some(stop) = &self.resume {
+        if let Some(stop) = &self.refused.resume {
             let message = self.stopped_message(stop);
             return Some(self.recovery_message(message, &stop.feedback));
         }
-        let refusal = self.failed_input.as_ref()?;
+        let refusal = self.refused.failed_input.as_ref()?;
         let failed = refusal.feedback();
         let mut message = String::from("Edit pending. Your text is still here. ");
         if failed.add_refused {

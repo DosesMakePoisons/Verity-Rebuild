@@ -318,7 +318,7 @@ fn typing(fail: bool) -> R<()> {
             b.changes.dirty, b.changes.history_dirty
         );
         assert!(result.unwrap_err().contains("No page was added"));
-        assert_eq!(b.failed_input.as_ref().unwrap().cause, "Page");
+        assert_eq!(b.refused.failed_input.as_ref().unwrap().cause, "Page");
         assert!(b.live.document == doc && b.doc.pages == pages);
         assert!(ok(fs::read(&path))? == disk);
         assert_eq!(before, (history(b)?, b.order.clone()));

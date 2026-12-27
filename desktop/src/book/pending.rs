@@ -44,50 +44,56 @@ impl Book<'_> {
         let mut describe = |id: &str, words: &str| {
             message.push_str(&format!("\r\n\r\nPending story {id}\r\n{words}"));
         };
-        for draft in self.resume.iter().flat_map(|stop| &stop.drafts) {
+        for draft in self.refused.resume.iter().flat_map(|stop| &stop.drafts) {
             describe(&draft.evidence, draft.words());
         }
-        for draft in self.failed_input.iter().flat_map(|failed| failed.drafts()) {
+        for draft in self
+            .refused
+            .failed_input
+            .iter()
+            .flat_map(|failed| failed.drafts())
+        {
             describe(draft.evidence.story_id(), draft.words());
         }
         message
     }
     pub(crate) fn hold_composition(&mut self, update: Composition) {
         #[cfg(test)]
-        if let Some(stop) = &mut self.interrupted {
+        if let Some(stop) = &mut self.refused.interrupted {
             stop.feedback.update(update);
             return;
         }
-        if let Some(stop) = &mut self.resume {
+        if let Some(stop) = &mut self.refused.resume {
             stop.feedback.update(update);
             return;
         }
-        if let Some(failed) = &mut self.failed_input {
+        if let Some(failed) = &mut self.refused.failed_input {
             failed.update(update);
         }
     }
     pub(super) fn copy_pending(&mut self, copy: impl FnOnce(&str) -> R<()>) -> R<()> {
         #[cfg(test)]
-        if let Some(stop) = &mut self.interrupted {
+        if let Some(stop) = &mut self.refused.interrupted {
             return stop.feedback.retrieve(&stop.drafts, copy);
         }
-        if let Some(stop) = &mut self.resume {
+        if let Some(stop) = &mut self.refused.resume {
             return stop.feedback.retrieve(&stop.drafts, copy);
         }
-        self.failed_input
+        self.refused
+            .failed_input
             .as_mut()
             .ok_or("No pending edit")?
             .retrieve(copy)
     }
     pub(super) fn refuse_page_input(&mut self, cmd: pages::Action, reason: String) -> String {
         if matches!(cmd, pages::Action::Add)
-            && let Some(stop) = &mut self.resume
+            && let Some(stop) = &mut self.refused.resume
         {
             stop.feedback.add_refused = true;
             return Self::add_stopped(&reason);
         }
         if matches!(cmd, pages::Action::Add)
-            && let Some(failed) = &mut self.failed_input
+            && let Some(failed) = &mut self.refused.failed_input
         {
             failed.note_add();
             return Self::add_stopped(&reason);
@@ -117,7 +123,7 @@ impl Book<'_> {
             })
             .flatten(),
         );
-        self.interrupted = Some(Interruption {
+        self.refused.interrupted = Some(Interruption {
             scope,
             feedback: Default::default(),
             drafts,

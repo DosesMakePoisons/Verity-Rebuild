@@ -25,10 +25,10 @@ impl<'a> Book<'a> {
         if !self.can_withdraw() {
             return Err(self.pending_error());
         }
-        let stop = self.resume.take().ok_or("No pending draft")?;
+        let stop = self.refused.resume.take().ok_or("No pending draft")?;
         let result = stop.withdraw(self, e);
         if !matches!(result, Ok(true)) {
-            self.resume = Some(stop);
+            self.refused.resume = Some(stop);
         }
         result
     }
@@ -41,11 +41,11 @@ impl<'a> Book<'a> {
         if self.recovery_active() && captured {
             return Err(self.pending_error());
         }
-        if !self.warned_close || self.private_choice(e) || !self.recovery_active() {
+        if !self.refused.warned_close || self.private_choice(e) || !self.recovery_active() {
             let result = self.close(e);
-            self.warned_close = result.is_err()
+            self.refused.warned_close = result.is_err()
                 && !self.private_choice(e)
-                && (self.resume.is_some() || self.failed_input.is_some());
+                && (self.refused.resume.is_some() || self.refused.failed_input.is_some());
             return result;
         }
         let basis = Current {
@@ -115,7 +115,7 @@ impl Stopped {
         // next Save, quiet publication must not clear that unsaved change.
         b.changes.history_dirty |= stale;
         b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
-        b.warned_close = false;
+        b.refused.warned_close = false;
         Ok(true)
     }
 }

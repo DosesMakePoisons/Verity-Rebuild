@@ -16,7 +16,7 @@ pub(super) fn during<'a>(
     b.simulate_interruption(scope, &a.editor);
     let result = without_storage(|| run(a));
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.interrupted.take().unwrap().scope, scope);
+    assert_eq!(b.refused.interrupted.take().unwrap().scope, scope);
     assert!(!b.recovery_active());
     result
 }
@@ -32,7 +32,7 @@ fn blocked(a: &mut App, target: &Path, expected: &str) {
     let original = b.disk.path.clone().unwrap();
     assert_eq!(
         b.retry_available(),
-        b.resume.is_some() && b.recovery_scope() != Some(Scope::Uncertain)
+        b.refused.resume.is_some() && b.recovery_scope() != Some(Scope::Uncertain)
     );
     refused(b.save(&a.editor, false), expected);
     refused(b.save(&a.editor, true), expected);

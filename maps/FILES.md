@@ -599,7 +599,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/object/eligibility.rs | 39 |
 | desktop/src/book/object.rs | 52 |
 | desktop/src/book/opening/reader.rs | 97 |
-| desktop/src/book/opening.rs | 219 |
+| desktop/src/book/opening.rs | 215 |
 | desktop/src/book/overflow/comparison.rs | 97 |
 | desktop/src/book/overflow/continuation.rs | 143 |
 | desktop/src/book/overflow/inputs.rs | 60 |
@@ -620,12 +620,12 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/pages/target.rs | 164 |
 | desktop/src/book/pages/trial/add.rs | 126 |
 | desktop/src/book/pages/trial/command.rs | 224 |
-| desktop/src/book/pages/trial.rs | 119 |
+| desktop/src/book/pages/trial.rs | 127 |
 | desktop/src/book/pages.rs | 72 |
 | desktop/src/book/painting.rs | 223 |
 | desktop/src/book/parts.rs | 44 |
-| desktop/src/book/pending/access.rs | 103 |
-| desktop/src/book/pending.rs | 126 |
+| desktop/src/book/pending/access.rs | 104 |
+| desktop/src/book/pending.rs | 132 |
 | desktop/src/book/proofs.rs | 47 |
 | desktop/src/book/publication/cl22.rs | 90 |
 | desktop/src/book/publication/epub.rs | 53 |
@@ -641,7 +641,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/recovery/failures.rs | 168 |
 | desktop/src/book/recovery/installation.rs | 179 |
 | desktop/src/book/recovery.rs | 246 |
-| desktop/src/book/refusal.rs | 105 |
+| desktop/src/book/refusal.rs | 122 |
 | desktop/src/book/regression/canvas.rs | 121 |
 | desktop/src/book/regression/cl01.rs | 153 |
 | desktop/src/book/regression/cl02.rs | 300 |
@@ -829,7 +829,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/verification.rs | 337 |
 | desktop/src/book/workspace/actions.rs | 138 |
 | desktop/src/book/workspace/chrome.rs | 49 |
-| desktop/src/book/workspace/edit_status.rs | 346 |
+| desktop/src/book/workspace/edit_status.rs | 351 |
 | desktop/src/book/workspace/menus.rs | 349 |
 | desktop/src/book/workspace/proof.rs | 90 |
 | desktop/src/book/workspace/resize.rs | 26 |
@@ -837,7 +837,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/workspace/search/focus.rs | 42 |
 | desktop/src/book/workspace/search.rs | 378 |
 | desktop/src/book/workspace.rs | 314 |
-| desktop/src/book.rs | 215 |
+| desktop/src/book.rs | 211 |
 | desktop/src/display.rs | 97 |
 | desktop/src/editing/acceptance.rs | 121 |
 | desktop/src/editing/acceptance_tests.rs | 136 |

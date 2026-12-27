@@ -127,11 +127,7 @@ impl Stored {
                 recovering,
                 ..journal::IssueFile::new(file, disk_hash)
             },
-            resume: None,
-            warned_close: false,
-            failed_input: None,
-            #[cfg(test)]
-            interrupted: None,
+            refused: Default::default(),
             browse: None,
 
             editors,

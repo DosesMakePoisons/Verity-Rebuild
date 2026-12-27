@@ -147,11 +147,7 @@ pub struct Book<'a> {
     live: native::Live,
     disk: journal::IssueFile,
     changes: saving::Changes,
-    resume: Option<Box<acceptance::Stopped>>,
-    warned_close: bool,
-    failed_input: Option<refusal::FailedInput>,
-    #[cfg(test)]
-    interrupted: Option<pending::Interruption>,
+    refused: refusal::Refused,
     browse: Option<usize>,
     previews: studio::Previews,
     editors: Vec<Option<Editor<'a>>>,

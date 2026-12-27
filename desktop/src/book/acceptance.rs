@@ -142,8 +142,8 @@ impl Session for Current<'_, '_, '_> {
     fn clear(&mut self) {
         #[cfg(test)]
         audit::hit(At::Clear);
-        self.book.failed_input = None;
-        self.book.warned_close = false;
+        self.book.refused.failed_input = None;
+        self.book.refused.warned_close = false;
     }
     fn text_history(&mut self, changed: bool) {
         #[cfg(test)]

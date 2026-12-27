@@ -116,7 +116,7 @@ impl Current<'_, '_, '_> {
         };
         let answer = work.finish(self, Ok)?;
         self.book.finish_proposal(self.editor);
-        self.book.warned_close = false;
+        self.book.refused.warned_close = false;
         Ok(answer)
     }
 
@@ -152,10 +152,10 @@ impl Current<'_, '_, '_> {
             self.book.original_binding(self.editor, &mut expected.live);
         }
         let mut feedback = Feedback::default();
-        if let Some(previous) = self.book.failed_input.take() {
+        if let Some(previous) = self.book.refused.failed_input.take() {
             feedback.add_refused = previous.feedback().add_refused;
         }
-        self.book.resume = Some(Box::new(Stopped {
+        self.book.refused.resume = Some(Box::new(Stopped {
             stage,
             expected,
             rebuilt: false,
@@ -172,7 +172,7 @@ impl Current<'_, '_, '_> {
 
 impl Book<'_> {
     pub(in crate::book) fn resize_competition(&mut self, e: &Editor) -> bool {
-        let Some(stop) = self.resume.take() else {
+        let Some(stop) = self.refused.resume.take() else {
             return true;
         };
         let changed = !Current {
@@ -180,7 +180,7 @@ impl Book<'_> {
             editor: e,
         }
         .same_work(&stop.expected);
-        self.resume = Some(stop);
+        self.refused.resume = Some(stop);
         changed
     }
     pub(super) fn accept_live(&mut self, e: &Editor) -> Result<native::PageReview, Failure> {
@@ -210,7 +210,7 @@ impl Book<'_> {
     }
 
     pub(in crate::book) fn can_withdraw(&self) -> bool {
-        self.resume.as_ref().is_some_and(|s| {
+        self.refused.resume.as_ref().is_some_and(|s| {
             s.withdraw && s.scope() == Scope::Unadopted && !s.feedback.has_composition()
         }) && !self.pending_docket()
             && !self.preview_held()
@@ -222,7 +222,7 @@ impl<'a> Book<'a> {
     // dragged rectangle. Only a verified, synchronous cancellation may
     // carry the same text checkpoint across that change.
     pub(in crate::book) fn before_cancel(&mut self, e: &Editor) -> bool {
-        let Some(stop) = self.resume.take() else {
+        let Some(stop) = self.refused.resume.take() else {
             return false;
         };
         let matches = Current {
@@ -230,31 +230,31 @@ impl<'a> Book<'a> {
             editor: e,
         }
         .same_work(&stop.expected);
-        self.resume = Some(stop);
+        self.refused.resume = Some(stop);
         matches
     }
 
     pub(in crate::book) fn after_cancel(&mut self, e: &Editor) {
-        if let Some(mut stop) = self.resume.take() {
+        if let Some(mut stop) = self.refused.resume.take() {
             stop.expected = Current {
                 book: self,
                 editor: e,
             }
             .basis();
-            self.resume = Some(stop);
+            self.refused.resume = Some(stop);
         }
     }
 
     pub(in crate::book) fn retry_edit(&mut self, e: &mut Editor<'a>) -> R<()> {
-        if self.resume.is_none() {
+        if self.refused.resume.is_none() {
             return self.retry_text(e);
         }
         self.request(Request::Retry, e)?;
-        let mut stop = self.resume.take().unwrap();
+        let mut stop = self.refused.resume.take().unwrap();
         let result = stop.resume(self, e);
         if let Err(err) = &result {
             stop.latest = Some(err.clone());
-            self.resume = Some(stop);
+            self.refused.resume = Some(stop);
         }
         result
     }

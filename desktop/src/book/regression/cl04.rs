@@ -44,7 +44,7 @@ fn cl04_dispatch_admits_routes_that_decide_and_publication_refuse() -> R<()> {
         assert_eq!(asked, expected, "{scope:?} work {:?}", b.input_work(e));
         // A decision names a check to run. It is never the receipt itself.
         assert!(!b.retry_available(), "{scope:?}");
-        b.interrupted = None;
+        b.refused.interrupted = None;
     }
     assert_eq!(b.recovery_scope(), None);
     assert_eq!(b.guard_publication(), Ok(()));
@@ -148,7 +148,7 @@ fn cl04_admitted_page_route_cannot_add_over_stopped_work() -> R<()> {
             assert_eq!(b.order, order, "{scope:?} {display:?}");
             assert!(b.live.document == doc, "{scope:?} {display:?}");
             assert_eq!(b.recovery_scope(), Some(scope));
-            b.interrupted = None;
+            b.refused.interrupted = None;
         }
     }
     // Control. The same route adds a page once nothing is stopped.
