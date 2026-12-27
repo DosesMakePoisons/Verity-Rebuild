@@ -48,7 +48,7 @@ impl Checkpoint {
             order: b.order.clone(),
             positions: b.positions.clone(),
             browse: b.browse,
-            flags: (b.dirty, b.history_dirty, b.warned_close),
+            flags: (b.changes.dirty, b.changes.history_dirty, b.warned_close),
             pagination: b.pagination.clone(),
             diagnostic: b.overflow_error.clone(),
         })
@@ -74,7 +74,7 @@ impl Checkpoint {
         b.order = self.order;
         b.positions = self.positions;
         b.browse = self.browse;
-        (b.dirty, b.history_dirty, b.warned_close) = self.flags;
+        (b.changes.dirty, b.changes.history_dirty, b.warned_close) = self.flags;
         b.pagination = self.pagination;
         b.overflow_error = self.diagnostic;
         b.invalidate_page_order();

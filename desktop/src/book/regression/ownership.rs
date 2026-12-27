@@ -140,7 +140,7 @@ fn ownership_branch_retry_and_backup() -> R<()> {
     assert_eq!(b.live.document.snapshot().counter, spent);
     ok(fs::create_dir(&backup))?;
     assert!(b.write(&a.editor, &file).is_err());
-    assert!(b.dirty && b.art.available(true));
+    assert!(b.changes.dirty && b.art.available(true));
     assert_eq!(ok(fs::read(&file))?, saved);
     ok(fs::remove_dir(&backup))?;
     b.write(&a.editor, &file)?;

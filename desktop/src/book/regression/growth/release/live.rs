@@ -59,7 +59,7 @@ fn reopen(a: &mut App, path: &Path) -> R<Saved> {
             editor.fragment_floor()
         )
     );
-    assert!(!book.dirty && !book.history_dirty);
+    assert!(!book.changes.dirty && !book.changes.history_dirty);
     assert_eq!(ok(fs::read(path))?, bytes);
     *b = book;
     a.editor = editor;

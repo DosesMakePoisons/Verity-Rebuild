@@ -111,8 +111,8 @@ impl<'a> Book<'a> {
         self.overflow_error = proof.diagnostic.clone();
         self.pagination = None;
         self.invalidate_page_order();
-        self.history_dirty = true;
-        self.dirty = true;
+        self.changes.history_dirty = true;
+        self.changes.dirty = true;
         Ok(())
     }
 }

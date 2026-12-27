@@ -1,9 +1,26 @@
 //! Handle Save and Close requests, choose a destination and request storage.
-use super::{Book, Editor, R, dialog, dialogs, native};
+use super::{Book, Editor, Page, R, dialog, dialogs, native};
 use std::path::Path;
 
 mod revision;
 mod store;
+
+/// What has changed since the last save. Used by Book and its edit, Undo and save steps.
+pub(super) struct Changes {
+    pub(super) dirty: bool,
+    pub(super) history_dirty: bool,
+    pub(super) saved_pages: Vec<Page>,
+}
+
+impl Changes {
+    pub(super) fn none(pages: &[Page]) -> Self {
+        Self {
+            dirty: false,
+            history_dirty: false,
+            saved_pages: pages.to_vec(),
+        }
+    }
+}
 
 enum Intent {
     Save,
@@ -117,7 +134,7 @@ impl<'a> Book<'a> {
     pub fn close(&mut self, e: &Editor) -> R<bool> {
         self.check_file_action(e)?;
         self.publish(e)?;
-        if !self.dirty && !self.disk.storage.pending() {
+        if !self.changes.dirty && !self.disk.storage.pending() {
             return Ok(true);
         }
         match dialog("close")?.as_str() {

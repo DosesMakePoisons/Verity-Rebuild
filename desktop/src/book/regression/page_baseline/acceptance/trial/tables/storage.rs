@@ -34,9 +34,9 @@ fn change(a: &mut App, path: &Path, stage: Stage) -> R<String> {
     }
     let b = a.book.as_ref().unwrap();
     if stage == Stage::SamePages {
-        assert!(b.doc.pages == b.saved_pages && b.art.available(true));
+        assert!(b.doc.pages == b.changes.saved_pages && b.art.available(true));
     }
-    assert!(b.dirty && b.history_dirty);
+    assert!(b.changes.dirty && b.changes.history_dirty);
     Ok(group)
 }
 
@@ -68,9 +68,9 @@ fn attempt(stage: Stage, point: Fault, defer: bool) -> R<()> {
     assert!(b.magazine_parts(&a.editor)? == parts);
     assert_eq!(b.selected_id(), prior.focus.3);
     if point == Fault::Read && !defer {
-        assert!(result? && !b.dirty && !b.history_dirty);
+        assert!(result? && !b.changes.dirty && !b.changes.history_dirty);
     } else {
-        assert!(result.is_err() && b.dirty && b.history_dirty);
+        assert!(result.is_err() && b.changes.dirty && b.changes.history_dirty);
         prior.check(b, &a.editor)?;
     }
     if defer {
@@ -80,7 +80,7 @@ fn attempt(stage: Stage, point: Fault, defer: bool) -> R<()> {
     let b = a.book.as_mut().unwrap();
     joint::check(b, &prior)?;
     assert_eq!(b.selected_id(), prior.focus.3);
-    assert!(!b.dirty && !b.history_dirty);
+    assert!(!b.changes.dirty && !b.changes.history_dirty);
     assert!(ok(fs::read(&backup))? == base);
     let bytes = ok(fs::read(&dest))?;
     assert!(dest != path || bytes == expected);
@@ -101,7 +101,7 @@ fn retry(
         Fault::MirrorPartial => {
             assert!(primary == base && mirror.len() < base.len());
             dialogs::replies([("finish", "Yes")]);
-            assert!(!b.save(&a.editor, false)? && b.dirty && writes()[0] == after[0]);
+            assert!(!b.save(&a.editor, false)? && b.changes.dirty && writes()[0] == after[0]);
             assert!(b.save(&a.editor, false)?);
         }
         Fault::Before => {
@@ -116,7 +116,9 @@ fn retry(
         Fault::Partial | Fault::Sync => {
             assert!(primary.len() > base.len() && mirror == base);
             assert_eq!(primary == expected, point == Fault::Sync);
-            assert!(b.save(&a.editor, false).is_err() && b.dirty && b.history_dirty);
+            assert!(
+                b.save(&a.editor, false).is_err() && b.changes.dirty && b.changes.history_dirty
+            );
             assert_eq!(writes(), after);
             let dest = path.with_file_name("rescued.v11");
             dialogs::replies([("rescue", "Yes"), ("save", dest.to_str().unwrap())]);

@@ -14,7 +14,12 @@ fn blocked(a: &mut App, path: &Path, reason: &str) -> R<()> {
     let b = a.book.as_ref().unwrap();
     let doc = b.live.document.clone();
     let pages = b.doc.pages.clone();
-    let saved = (b.disk.hash, b.dirty, b.history_dirty, b.disk.path.clone());
+    let saved = (
+        b.disk.hash,
+        b.changes.dirty,
+        b.changes.history_dirty,
+        b.disk.path.clone(),
+    );
     let original = ok(fs::read(path))?;
     let backup = path.with_extension("v11.bak");
     let mirror = ok(backup.try_exists())?
@@ -43,7 +48,12 @@ fn blocked(a: &mut App, path: &Path, reason: &str) -> R<()> {
     assert!(b.live.document == doc && b.doc.pages == pages);
     assert_eq!(
         saved,
-        (b.disk.hash, b.dirty, b.history_dirty, b.disk.path.clone())
+        (
+            b.disk.hash,
+            b.changes.dirty,
+            b.changes.history_dirty,
+            b.disk.path.clone()
+        )
     );
     assert!(ok(fs::read(path))? == original);
     match mirror {
@@ -76,7 +86,7 @@ fn save_never_accepts_a_docket_entry() -> R<()> {
             assert_eq!(page_art(&a).rect[2], 552);
         }
         shortcut(&mut a, "s")?;
-        assert!(!a.book.as_ref().unwrap().dirty);
+        assert!(!a.book.as_ref().unwrap().changes.dirty);
     }
     Ok(())
 }

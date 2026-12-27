@@ -157,11 +157,11 @@ fn failed_backup_leaves_live_frame_retryable() -> R<()> {
     assert_ne!(b.live.document, original);
     ok(fs::create_dir(&backup))?;
     assert!(b.write(&app.editor, &file).is_err());
-    assert!(b.dirty);
+    assert!(b.changes.dirty);
     assert_eq!(ok(fs::read(&file))?, before);
     ok(fs::remove_dir(&backup))?;
     b.write(&app.editor, &file)?;
-    assert!(!b.dirty);
+    assert!(!b.changes.dirty);
     let (mut reloaded, mut e) = Book::load(&cap, Some(file.clone()))?;
     reloaded.focus(&mut e, 2, b.active)?;
     assert_eq!(reloaded.live.document, b.live.document);

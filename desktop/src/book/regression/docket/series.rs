@@ -38,7 +38,7 @@ fn series_pressure_in_native_window() -> R<()> {
     let before = ok(fs::read(&path))?;
     let first = proof(&a, &dir, "4500")?;
     a.preview_screen(&dir.join("before.png"))?;
-    assert!(!a.book.as_ref().unwrap().dirty);
+    assert!(!a.book.as_ref().unwrap().changes.dirty);
     row(&mut a, 6, 328)?;
     let next = proof(&a, &dir, "8000")?;
     a.preview_screen(&dir.join("docket.png"))?;

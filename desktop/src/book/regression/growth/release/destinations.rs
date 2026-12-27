@@ -98,7 +98,7 @@ fn a_marked_paragraph_moves_without_rebinding_to_the_identical_heading() -> R<()
     let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
     assert_eq!(table(&b)?, moved);
     assert!(records == b.magazine_parts(&e)?);
-    assert!(!b.dirty && !b.history_dirty);
+    assert!(!b.changes.dirty && !b.changes.history_dirty);
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
     assert_eq!(table(&b)?, old);

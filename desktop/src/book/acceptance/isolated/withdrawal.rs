@@ -117,14 +117,14 @@ impl<'a> Draft<'a> {
             || x.stories != b.doc.stories
             || x.order != b.order
             || x.inline != b.inline
-            || x.saved != b.saved_pages
+            || x.saved != b.changes.saved_pages
             || x.assets != b.doc.assets
             || x.positions != b.positions
             || x.pagination != b.pagination
             || x.diagnostic != b.overflow_error
             || x.attempt != b.disk.storage.attempt_state()
-            || x.dirty.0 != b.history_dirty
-            || (x.dirty.1 && !b.dirty)
+            || x.dirty.0 != b.changes.history_dirty
+            || (x.dirty.1 && !b.changes.dirty)
             || !x.live.same_rows(&b.live)
             || x.pages.len() != b.doc.pages.len()
             || !same_pages(&x.pages, &b.doc.pages)
@@ -181,8 +181,8 @@ impl<'a> Draft<'a> {
             b.previews.borrow_mut().fill_with(|| None);
             // The allocator's high-water mark survives an abandoned
             // proposal. Keep it unsaved even through a quiet publish.
-            b.history_dirty |= self.original_counter != b.live.document.snapshot().counter;
-            b.dirty |= b.history_dirty || b.saved_pages != b.doc.pages;
+            b.changes.history_dirty |= self.original_counter != b.live.document.snapshot().counter;
+            b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
         }
         *e = restored;
         b.positions = positions;

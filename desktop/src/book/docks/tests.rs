@@ -66,7 +66,7 @@ fn stored_dockets_are_read_only_after_magazine_reopen() -> R<()> {
         .ok_or("Missing docket")?;
     assert!(cmd.is_none());
     assert!(grid.hit((rect[0], rect[1])).is_none());
-    assert!(!reopened.dirty);
+    assert!(!reopened.changes.dirty);
     assert_eq!(reopened.live.document.snapshot(), expected);
     drop(reopened);
     ok(fs::remove_file(file))?;

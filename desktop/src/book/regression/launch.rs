@@ -11,7 +11,7 @@ type Shape = (Vec<String>, usize, usize, Option<PathBuf>, bool);
 fn shape(a: &App) -> Shape {
     let b = a.book.as_ref().unwrap();
     let ids = b.doc.stories.iter().map(|t| t.id.clone()).collect();
-    (ids, b.page, b.active, b.disk.path.clone(), b.dirty)
+    (ids, b.page, b.active, b.disk.path.clone(), b.changes.dirty)
 }
 
 fn open_with(a: &mut App, name: &str) -> R<()> {

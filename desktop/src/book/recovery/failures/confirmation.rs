@@ -58,8 +58,8 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
         book.disk.recovering,
     );
     let status = book.save_status(e).label();
-    let flags = (book.dirty, book.history_dirty);
-    let saved = book.saved_pages.clone();
+    let flags = (book.changes.dirty, book.changes.history_dirty);
+    let saved = book.changes.saved_pages.clone();
     let doc = book.live.document.clone();
     let parts = book.magazine_parts(e)?;
     let expected = ok(magazine::base(&doc, &parts))?;
@@ -98,10 +98,12 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
                 book.disk.recovering
             )
     );
-    assert_eq!((book.dirty, book.history_dirty), flags);
+    assert_eq!((book.changes.dirty, book.changes.history_dirty), flags);
     assert_eq!(book.save_status(e).label(), status);
     assert!(
-        book.saved_pages == saved && book.live.document == doc && book.magazine_parts(e)? == parts
+        book.changes.saved_pages == saved
+            && book.live.document == doc
+            && book.magazine_parts(e)? == parts
     );
     println!(
         "copy07 held {status} bytes={} links={links} temporary visible, reopen error={reopen:?}, same identity, refused: {error}",
@@ -248,7 +250,7 @@ fn copy07_save_as_and_save_on_close_leave_the_unsaved_issue_open() -> R<()> {
             "{error}"
         );
         let b = a.book.as_ref().unwrap();
-        assert!(b.disk.path.is_none() && b.dirty && a.editor.matches_draft(&stamp));
+        assert!(b.disk.path.is_none() && b.changes.dirty && a.editor.matches_draft(&stamp));
         assert_eq!(b.save_status(&a.editor).label(), "Unsaved changes");
         let observed = reader.take().unwrap();
         drop(observed.file);

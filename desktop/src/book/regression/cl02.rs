@@ -257,8 +257,8 @@ fn cl02_refused_duplicate_keeps_identities_stories_and_slots() -> R<()> {
     );
     let counts = (b.editors.len(), b.inline.len(), b.previews.borrow().len());
     let state = (
-        b.dirty,
-        b.history_dirty,
+        b.changes.dirty,
+        b.changes.history_dirty,
         b.art.available(false),
         b.art.available(true),
     );
@@ -278,8 +278,8 @@ fn cl02_refused_duplicate_keeps_identities_stories_and_slots() -> R<()> {
     );
     assert_eq!(
         (
-            b.dirty,
-            b.history_dirty,
+            b.changes.dirty,
+            b.changes.history_dirty,
             b.art.available(false),
             b.art.available(true)
         ),

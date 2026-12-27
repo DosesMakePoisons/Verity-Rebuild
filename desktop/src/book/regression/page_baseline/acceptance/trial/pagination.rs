@@ -192,7 +192,7 @@ fn rejected_add(faults: [Fault; 3], typing: bool) -> R<()> {
     assert!(a.editor.matches_draft(&stamp));
     assert!(disk == ok(fs::read(file.path()))?);
     let b = a.book.as_ref().unwrap();
-    assert_eq!((b.dirty, b.history_dirty), (typing, typing));
+    assert_eq!((b.changes.dirty, b.changes.history_dirty), (typing, typing));
     if typing {
         assert_eq!(
             b.doc.stories[b.active].paragraphs[0].text,

@@ -168,7 +168,7 @@ fn refuse(a: &mut App, path: &Path) -> R<()> {
         (a.view, &mut pixels),
         (true, true, None),
     )?;
-    assert!(b.dirty && b.history_dirty);
+    assert!(b.changes.dirty && b.changes.history_dirty);
     assert!(b.pending_message().unwrap().contains("Retry Sync"));
     assert!(!a.exit_after_paint(Err("Interrupted".into())));
     assert!(!a.exit_after_paint(Ok(())));

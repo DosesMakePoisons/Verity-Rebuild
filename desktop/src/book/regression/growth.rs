@@ -67,13 +67,13 @@ fn late_growth_failure_discards_all_parts() -> R<()> {
     let slots = b.live.slots.clone();
     let pages = b.doc.pages.clone();
     let assets = b.doc.assets.clone();
-    let dirty = b.dirty;
+    let dirty = b.changes.dirty;
     assert!(b.install(&a.editor, model, uid()).is_err());
     assert_eq!(b.live.document, native);
     assert_eq!(b.live.slots, slots);
     assert_eq!(b.doc.assets, assets);
     assert!(b.doc.pages == pages);
-    assert_eq!(b.dirty, dirty);
+    assert_eq!(b.changes.dirty, dirty);
     Ok(())
 }
 

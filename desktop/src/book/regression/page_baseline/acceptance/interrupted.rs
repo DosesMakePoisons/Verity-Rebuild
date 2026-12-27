@@ -85,7 +85,7 @@ fn a04_native_success_loses_remaining_steps_on_quiet_completion() -> R<()> {
         result?;
         assert_eq!(trace, &TEXT[..count]);
         assert_ne!(before, b.live.document);
-        assert!(b.history_dirty && b.dirty && b.retry_available());
+        assert!(b.changes.history_dirty && b.changes.dirty && b.retry_available());
         assert_eq!(b.save_status(&a.editor).label(), "Edit pending");
         assert_eq!(b.live.invalidated.is_empty(), count >= 7);
         assert!(b.publish(&a.editor).is_err());

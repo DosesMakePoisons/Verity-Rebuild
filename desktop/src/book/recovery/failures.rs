@@ -123,7 +123,11 @@ fn refusal_keeps_the_original_until_every_step_is_verified() -> R<()> {
             FAIL.take().is_none() && message.contains("injected failure"),
             "{step:?} {message}"
         );
-        assert!(book.dirty && book.history_dirty && book.disk.path.as_ref() == Some(&home));
+        assert!(
+            book.changes.dirty
+                && book.changes.history_dirty
+                && book.disk.path.as_ref() == Some(&home)
+        );
         assert!(book.disk.hash == hash && ok(fs::read(&home))? == original);
         assert!(
             book.live.document == intended.0 && book.magazine_parts(&app.editor)? == intended.1

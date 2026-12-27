@@ -119,7 +119,7 @@ fn reject_stale_invalid_inexact_and_no_op_without_writing() -> R<()> {
     a.book.as_mut().unwrap().select_art(Some(1));
     replace(&mut a, 0, "44")?;
     let b = a.book.as_mut().unwrap();
-    assert!(!b.art.available(false) && !b.dirty);
+    assert!(!b.art.available(false) && !b.changes.dirty);
     assert!(old == ok(fs::read(&path))?);
     Ok(())
 }
@@ -207,7 +207,7 @@ fn fresh_process_docket_journal() -> R<()> {
         a.book.as_mut().unwrap().write(&a.editor, &file)?;
     } else {
         let (mut b, mut e) = Book::load(&cap, Some(file.clone()))?;
-        assert!(!b.dirty);
+        assert!(!b.changes.dirty);
         b.go(&mut e, 2)?;
         a.book = Some(b);
         a.editor = e;
@@ -236,7 +236,7 @@ fn fresh_process_docket_journal() -> R<()> {
             page_art(&a).rect[2],
             if matches!(step, 3 | 5 | 6) { 503 } else { 552 }
         );
-        assert!(!a.book.as_ref().unwrap().dirty);
+        assert!(!a.book.as_ref().unwrap().changes.dirty);
         let after = ok(fs::read(&file))?;
         if step < 6 {
             assert!(after.starts_with(&before) && after.len() > before.len());

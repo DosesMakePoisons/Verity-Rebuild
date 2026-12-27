@@ -224,7 +224,7 @@ fn gate08_dirty_thumbnail_close_saves_without_drop() -> R<()> {
     hold(&mut a, true)?;
     move_pointer(&mut a, (p.0 + 10, p.1 + 90))?;
     let b = a.book.as_ref().unwrap();
-    assert!(a.docks.sheet.is_some() && b.dirty);
+    assert!(a.docks.sheet.is_some() && b.changes.dirty);
     let before = orders(b);
     let page = b.page;
     let writes = counts();

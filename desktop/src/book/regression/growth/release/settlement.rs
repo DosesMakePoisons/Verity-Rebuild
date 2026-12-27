@@ -227,7 +227,7 @@ fn a_late_numbering_refusal_blocks_the_group_and_leaves_the_saved_issue_intact()
     assert_eq!(b.order, order);
     assert_eq!((b.page, b.active, e.locations(), e.fragment_floor()), focus);
     assert!(b.magazine_parts(&e)? == saved_parts);
-    assert!(!b.history_dirty && !b.dirty);
+    assert!(!b.changes.history_dirty && !b.changes.dirty);
     assert_eq!(ok(fs::read(&path))?, bytes);
     Ok(())
 }

@@ -79,7 +79,7 @@ fn fallback(f: Fault) -> R<()> {
     let words = e.draft_words()?;
     let prior = e.entire_history(&b.doc.stories[b.active])?;
     let native = b.live.document.clone();
-    assert!(b.dirty);
+    assert!(b.changes.dirty);
     e.drag21()?;
     e.move21(60)?;
     arm(Some(f));
@@ -96,7 +96,7 @@ fn fallback(f: Fault) -> R<()> {
     assert_eq!(binding, a.editor.binding());
     assert_eq!(native, b.live.document);
     assert!(prior == a.editor.entire_history(&b.doc.stories[b.active])?);
-    assert!(b.dirty);
+    assert!(b.changes.dirty);
     dialogs::replies([("close", "Cancel")]);
     assert!(!b.close(&a.editor)?);
     let i = b.active;

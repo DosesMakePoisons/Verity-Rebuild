@@ -114,8 +114,8 @@ impl Handoff {
         let adopted = session.flow()?;
         self.next = Pending::Uncertain;
         let book = &mut *session.book;
-        book.dirty = true;
-        book.history_dirty = true;
+        book.changes.dirty = true;
+        book.changes.history_dirty = true;
         observed.sequence.clone_from(&book.doc.pages[0].sequence);
         book.art.observed[0] = observed;
         if !adopted || !book.has_installed_proposal(session.editor, &self.expected.live) {
@@ -168,7 +168,7 @@ impl Handoff {
             self.next = Pending::Uncertain;
         }
         let synced = result?;
-        session.book.dirty |= linked || synced;
+        session.book.changes.dirty |= linked || synced;
         self.next = Pending::Uncertain;
         crate::editing::interruption::at(crate::editing::interruption::Point::ConfirmBatch)?;
         session.book.verify_batch(session.editor)?;

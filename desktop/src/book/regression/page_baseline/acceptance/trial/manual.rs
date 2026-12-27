@@ -22,7 +22,7 @@ pub(super) fn round_trip(a: &mut App, old: &Orders) -> R<()> {
     let text = ok(serde_json::to_vec(&b.doc.stories))?;
     let links = b.inline.clone();
     let steps = history(b)?;
-    assert!(steps[0] > 0 && steps[1] == 0 && b.dirty && b.history_dirty);
+    assert!(steps[0] > 0 && steps[1] == 0 && b.changes.dirty && b.changes.history_dirty);
     save(a, &path)?;
     reopen(a, &path)?;
     a.enter_select();

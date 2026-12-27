@@ -105,12 +105,12 @@ impl Before {
             pages: b.doc.pages.clone(),
             stories: ok(serde_json::to_vec(&b.doc.stories))?,
             observed: b.art.observed.clone(),
-            saved: b.saved_pages.clone(),
+            saved: b.changes.saved_pages.clone(),
             assets: b.doc.assets.clone(),
             images: b.images.keys().cloned().collect(),
             metadata: b.metadata.keys().cloned().collect(),
             focus: (b.page, b.active, b.browse, b.selected_id()),
-            dirty: (b.dirty, b.history_dirty),
+            dirty: (b.changes.dirty, b.changes.history_dirty),
             positions: b.positions.clone(),
             error: b.overflow_error.clone(),
             fields: fields(b),
@@ -122,14 +122,14 @@ impl Before {
         assert_eq!(b.live.slots, self.slots);
         assert_eq!(orders(b), self.orders);
         assert!(self.pages == b.doc.pages && self.observed == b.art.observed);
-        assert!(self.saved == b.saved_pages);
+        assert!(self.saved == b.changes.saved_pages);
         assert!(self.stories == ok(serde_json::to_vec(&b.doc.stories))?);
         assert!(self.assets == b.doc.assets);
         assert!(
             self.images.iter().eq(b.images.keys()) && self.metadata.iter().eq(b.metadata.keys())
         );
         assert_eq!(self.focus, (b.page, b.active, b.browse, b.selected_id()));
-        assert_eq!(self.dirty, (b.dirty, b.history_dirty));
+        assert_eq!(self.dirty, (b.changes.dirty, b.changes.history_dirty));
         assert_eq!(self.positions, b.positions);
         assert_eq!(self.error, b.overflow_error);
         assert_eq!(self.fields, fields(b));

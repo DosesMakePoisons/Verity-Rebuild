@@ -87,7 +87,7 @@ fn cl03_add_after_typing_reports_update_by_dock_and_search() -> R<()> {
         }
         let b = a.book.as_ref().unwrap();
         assert!(b.doc.pages.len() > pages && b.visible_page() == b.doc.pages.len() - 1);
-        assert!(a.bar.palette.is_none() && b.dirty && b.history_dirty);
+        assert!(a.bar.palette.is_none() && b.changes.dirty && b.changes.history_dirty);
         assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
         assert!(
             a.bar.report.starts_with(UPDATED),

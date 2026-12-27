@@ -197,7 +197,7 @@ fn a03_handoff_uncertain_batch_cannot_be_submitted_again() -> R<()> {
     for _ in 0..2 {
         let (result, trace) = observe(None, || work.complete(&mut b, &e));
         assert!(result.is_err() && trace.is_empty());
-        assert!(b.live == installed && b.history_dirty && b.dirty);
+        assert!(b.live == installed && b.changes.history_dirty && b.changes.dirty);
     }
     Ok(())
 }

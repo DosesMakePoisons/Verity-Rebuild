@@ -40,7 +40,7 @@ impl<'a> Book<'a> {
         let order = self.order.clone();
         let art = self.art.clone();
         let positions = self.positions.clone();
-        let dirty = (self.dirty, self.history_dirty);
+        let dirty = (self.changes.dirty, self.changes.history_dirty);
         let mut keys = Vec::new();
         let browse = self.browse;
         let old_error = self.overflow_error.clone();
@@ -91,7 +91,7 @@ impl<'a> Book<'a> {
         self.pagination = pagination;
         self.warned_close = warned;
         self.overflow_error = old_error;
-        (self.dirty, self.history_dirty) = dirty;
+        (self.changes.dirty, self.changes.history_dirty) = dirty;
         Err(failure.withdraw(&mut self.failed_input))
     }
     fn apply_parts(
@@ -157,8 +157,8 @@ impl<'a> Book<'a> {
             || !self.order.contains(&focus)
             || !self.doc.pages.starts_with(&expected)
             || self.art.observed != self.doc.pages
-            || !self.dirty
-            || !self.history_dirty
+            || !self.changes.dirty
+            || !self.changes.history_dirty
             || !stored.iter().all(|s| s.matches(self))
         {
             return Err(INVALID.to_string().into());

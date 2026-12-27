@@ -47,8 +47,8 @@ impl Blank {
             || b.live.story_count() != prior.stories + 2
             || b.editors.len() != prior.stories + 2
             || b.doc.stories.get(prior.stories..) != Some(self.stories.as_slice())
-            || !b.dirty
-            || !b.history_dirty
+            || !b.changes.dirty
+            || !b.changes.history_dirty
         {
             return Err(INVALID.into());
         }

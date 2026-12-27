@@ -37,9 +37,9 @@ fn attempt(f: Fault, point: Write, defer: bool) -> R<()> {
     });
     println!("Resize {f:?} write {point:?} deferred={defer} {answer:?}");
     if point == Write::Read && !defer {
-        assert!(answer? && !b.dirty);
+        assert!(answer? && !b.changes.dirty);
     } else {
-        assert!(answer.is_err() && b.dirty && b.history_dirty);
+        assert!(answer.is_err() && b.changes.dirty && b.changes.history_dirty);
     }
     let primary = ok(fs::read(&path))?;
     let backup = path.with_extension("v11.bak");
@@ -71,7 +71,7 @@ fn finish(a: &mut App, path: &Path, point: Write, primary: &[u8]) -> R<PathBuf> 
     match point {
         Write::MirrorPartial => {
             dialogs::replies([("finish", "Yes")]);
-            assert!(!b.save(&a.editor, false)? && b.dirty && writes()[0] == after[0]);
+            assert!(!b.save(&a.editor, false)? && b.changes.dirty && writes()[0] == after[0]);
         }
         Write::Before => {}
         Write::Read => {
@@ -80,7 +80,9 @@ fn finish(a: &mut App, path: &Path, point: Write, primary: &[u8]) -> R<PathBuf> 
             return Ok(path.to_path_buf());
         }
         Write::Partial | Write::Sync => {
-            assert!(b.save(&a.editor, false).is_err() && b.dirty && b.history_dirty);
+            assert!(
+                b.save(&a.editor, false).is_err() && b.changes.dirty && b.changes.history_dirty
+            );
             assert_eq!(writes(), after);
             let dest = path.with_file_name("recovered.v11");
             dialogs::replies([("rescue", "Yes"), ("save", dest.to_str().unwrap())]);

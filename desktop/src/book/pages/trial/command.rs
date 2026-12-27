@@ -164,8 +164,8 @@ impl Command {
             || !b.live.slots.starts_with(&self.slots)
             || b.live.story_count() != b.doc.stories.len()
             || b.editors.len() != b.doc.stories.len()
-            || !b.dirty
-            || !b.history_dirty
+            || !b.changes.dirty
+            || !b.changes.history_dirty
         {
             return Err(INVALID.into());
         }

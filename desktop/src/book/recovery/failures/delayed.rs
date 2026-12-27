@@ -157,10 +157,10 @@ fn facts(book: &Book, e: &Editor) -> Facts {
         flags: [
             book.disk.journal,
             book.disk.recovering,
-            book.dirty,
-            book.history_dirty,
+            book.changes.dirty,
+            book.changes.history_dirty,
         ],
-        pages: book.saved_pages.clone(),
+        pages: book.changes.saved_pages.clone(),
         status: book.save_status(e).label().to_string(),
     }
 }
@@ -189,7 +189,7 @@ fn fixture(cap: &Capture) -> R<Fixture<'_>> {
     app.editor.place_test_caret(0, 0)?;
     app.editor.paste("Delayed correction. ")?;
     book.publish(&app.editor)?;
-    assert!(book.dirty && book.disk.path.as_ref() == Some(&home));
+    assert!(book.changes.dirty && book.disk.path.as_ref() == Some(&home));
     Ok(Fixture {
         app,
         dir,
@@ -242,7 +242,7 @@ fn cl23s_save_as_adopts_a_copy_after_a_short_cleanup_delay() -> R<()> {
     let bytes = ok(fs::read(&target))?;
     assert!(bytes == expected && ok(fs::read(&f.home))? == f.original);
     assert!(book.disk.path.as_ref() == Some(&target) && book.disk.identity == d.id);
-    assert!(!book.dirty && book.disk.hash == fingerprint(&bytes));
+    assert!(!book.changes.dirty && book.disk.hash == fingerprint(&bytes));
     assert_eq!(book.save_status(&f.app.editor).label(), "Saved");
     assert!(temporaries(&target).is_empty());
     println!(

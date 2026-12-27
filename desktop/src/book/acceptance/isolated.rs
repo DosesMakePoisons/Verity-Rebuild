@@ -97,7 +97,7 @@ impl Checked for Current<'_, '_, '_> {
             live: b.live.clone(),
             pages: b.doc.pages.clone(),
             stories: b.doc.stories.clone(),
-            saved: b.saved_pages.clone(),
+            saved: b.changes.saved_pages.clone(),
             artwork: b.art.clone(),
             assets: b.doc.assets.clone(),
             inline: b.inline.clone(),
@@ -114,7 +114,7 @@ impl Checked for Current<'_, '_, '_> {
                 .collect(),
             order: b.order.clone(),
             owner: (b.active, b.page, b.browse),
-            dirty: (b.history_dirty, b.dirty),
+            dirty: (b.changes.history_dirty, b.changes.dirty),
             diagnostic: b.overflow_error.clone(),
             held: self.gesture_active(),
             file: (b.disk.path.clone(), b.disk.identity, b.disk.hash),
@@ -210,14 +210,14 @@ impl Current<'_, '_, '_> {
             && expected.live == b.live
             && expected.pages == b.doc.pages
             && expected.stories == b.doc.stories
-            && expected.saved == b.saved_pages
+            && expected.saved == b.changes.saved_pages
             && expected.artwork.same_history(&b.art)
             && expected.assets == b.doc.assets
             && expected.inline == b.inline
             && expected.positions == b.positions
             && expected.pagination == b.pagination
             && expected.order == b.order
-            && expected.dirty == (b.history_dirty, b.dirty)
+            && expected.dirty == (b.changes.history_dirty, b.changes.dirty)
             && expected.diagnostic == b.overflow_error
             && expected.held == self.gesture_active()
             && expected.file == (b.disk.path.clone(), b.disk.identity, b.disk.hash)

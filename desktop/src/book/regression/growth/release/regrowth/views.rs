@@ -120,13 +120,13 @@ fn settled(view: &mut TrialView, path: &Path) -> R<()> {
         assert_eq!(b.live.document, doc);
         assert_eq!(e.locations(), selection);
         assert!(warm == *b.previews.borrow());
-        assert!(!b.dirty && !b.history_dirty);
+        assert!(!b.changes.dirty && !b.changes.history_dirty);
         native.publish(&active)?;
         let mut saved = native.magazine_parts(&active)?;
         for key in [CONTROL, POSITIONS] {
             saved.insert(key.into(), parts[key].clone());
         }
-        assert!(!native.dirty && !native.history_dirty);
+        assert!(!native.changes.dirty && !native.changes.history_dirty);
         assert!(saved == parts);
         assert_eq!(
             ok(file.replace_magazine_parts(&native.live.document, saved))?,

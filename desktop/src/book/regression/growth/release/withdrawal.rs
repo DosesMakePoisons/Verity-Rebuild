@@ -14,7 +14,7 @@ fn spend(b: &mut Book) -> R<()> {
     let mut snapshot = b.live.document.snapshot();
     snapshot.counter += 1 << 32;
     b.live.document = verity_document::Document::open(snapshot).map_err(|e| format!("{e:?}"))?;
-    b.dirty = true;
+    b.changes.dirty = true;
     Ok(())
 }
 
@@ -198,7 +198,7 @@ fn a05b_withdraw_after_stale_plan_or_failed_rebuild_keeps_independent_work() -> 
         assert!(draft.withdraw(&mut b, &mut e, true)?);
         assert!(e.matches_draft(&stamp));
         assert!(b.editors[10].as_ref().unwrap().matches_draft(&parked));
-        assert!(b.live == live && b.doc.pages == pages && b.dirty);
+        assert!(b.live == live && b.doc.pages == pages && b.changes.dirty);
         assert_eq!(b.save_status(&e).label(), "Edit pending");
         b.publish(&e)?;
         assert!(b.doc.stories[10].paragraphs[0].text.starts_with("Lantern"));

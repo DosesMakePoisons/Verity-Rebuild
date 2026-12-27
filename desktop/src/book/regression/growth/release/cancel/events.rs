@@ -66,8 +66,8 @@ fn case(how: Exit, fault: Option<Fault>) -> R<()> {
     let old = a.editor.binding();
     let basis = (
         b.live.document.clone(),
-        b.dirty,
-        b.history_dirty,
+        b.changes.dirty,
+        b.changes.history_dirty,
         b.page,
         a.editor.revision,
     );
@@ -112,8 +112,8 @@ fn case(how: Exit, fault: Option<Fault>) -> R<()> {
     assert_eq!(
         (
             b.live.document.clone(),
-            b.dirty,
-            b.history_dirty,
+            b.changes.dirty,
+            b.changes.history_dirty,
             b.page,
             a.editor.revision
         ),

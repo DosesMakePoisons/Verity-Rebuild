@@ -138,7 +138,7 @@ fn live_rows_and_incremental_publication() -> R<()> {
     a.editor.place_test_caret(0, 0)?;
     type_in(&mut a, "Écho ")?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.dirty);
+    assert!(b.changes.dirty);
     assert_ne!(original, b.live.document);
     assert!(b.live.document.snapshot().rows.iter().any(
         |r| matches!(&r.own,verity_document::Own::Paragraph(p) if p.text.starts_with("Écho "))

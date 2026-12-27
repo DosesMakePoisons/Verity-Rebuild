@@ -10,8 +10,8 @@ fn a05b_clean_rebuild_refusal_keeps_allocation_unsaved() -> R<()> {
     e.select_all()?;
     let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
     spend(&mut b)?;
-    b.dirty = false;
-    assert!(!b.history_dirty);
+    b.changes.dirty = false;
+    assert!(!b.changes.history_dirty);
     let independent = b.live.clone();
     assert!(draft.submit(&mut b, &mut e).is_err());
     refuse_release(|| draft.retry(&mut b, &mut e));

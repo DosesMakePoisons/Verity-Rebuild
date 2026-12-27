@@ -140,7 +140,7 @@ impl Book<'_> {
     pub(in crate::book) fn save_status(&self, e: &Editor) -> Status {
         status(
             self.input_work(e),
-            self.dirty || self.history_dirty,
+            self.changes.dirty || self.changes.history_dirty,
             self.disk.path.is_some(),
             self.disk.storage.attempt_state(),
         )

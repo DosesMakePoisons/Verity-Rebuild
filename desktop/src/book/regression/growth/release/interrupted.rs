@@ -72,7 +72,7 @@ fn a03_adopted_story_can_look_saved_until_another_call() -> R<()> {
         );
         assert_eq!(membership(&b), b.order);
         assert_eq!(b.save_status(&e).label(), "Edit pending");
-        assert!(b.dirty && b.history_dirty && b.retry_available());
+        assert!(b.changes.dirty && b.changes.history_dirty && b.retry_available());
         assert!(b.publish(&e).is_err());
         let (result, trace) = observe(None, || b.retry_edit(&mut e));
         result?;
@@ -266,7 +266,7 @@ fn a04_finish_linked_growth_survives_repeated_stops() -> R<()> {
     let slots = b.live.slots.clone();
     let focus = (b.page, b.active, e.locations());
     assert_eq!(b.total(), 9);
-    assert!(b.history_dirty);
+    assert!(b.changes.history_dirty);
     assert_eq!(work.next(), Next::Positions);
     work.until(&mut b, &e, Next::Capture)?;
     work.step(&mut b, &e)?;
@@ -279,7 +279,7 @@ fn a04_finish_linked_growth_survives_repeated_stops() -> R<()> {
         assert_eq!(work.next(), Next::Final);
         assert_eq!(b.live.document, accepted);
         assert_eq!(b.live.slots, slots);
-        assert!(b.history_dirty);
+        assert!(b.changes.history_dirty);
     }
     let (result, trace) = observe(None, || work.finish(&mut b, &e));
     result?;
@@ -290,7 +290,7 @@ fn a04_finish_linked_growth_survives_repeated_stops() -> R<()> {
     assert_eq!(b.live.document, accepted);
     assert_eq!(b.live.slots, slots);
     assert_eq!((b.page, b.active, e.locations()), focus);
-    assert!(b.dirty && b.history_dirty);
+    assert!(b.changes.dirty && b.changes.history_dirty);
     assert!(disk == ok(fs::read(file.path()))?);
     unchanged(&mut b, &e)
 }

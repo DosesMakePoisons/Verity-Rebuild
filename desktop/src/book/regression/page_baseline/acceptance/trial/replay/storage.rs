@@ -25,7 +25,7 @@ fn replay16_backup_name_blocked() -> R<()> {
         ok(fs::create_dir(&backup))?;
         let initial = writes();
         assert!(b.save(&a.editor, false).is_err());
-        assert!(b.dirty && b.history_dirty && backup.is_dir());
+        assert!(b.changes.dirty && b.changes.history_dirty && backup.is_dir());
         assert!(writes() == initial && ok(fs::read(&path))? == base);
         order(b, &[0, 1, 2, 3, 9, 8, 4, 5, 6, 7], true)?;
         ok(fs::remove_dir(&backup))?;
@@ -91,9 +91,9 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
     assert!(expected.starts_with(&primary) && base.starts_with(&mirror));
     assert!(b.live.document == doc && b.magazine_parts(&a.editor)? == parts);
     if point == Fault::Read && !defer {
-        assert!(first? && !b.dirty && !b.history_dirty);
+        assert!(first? && !b.changes.dirty && !b.changes.history_dirty);
     } else {
-        assert!(first.is_err() && b.dirty && b.history_dirty);
+        assert!(first.is_err() && b.changes.dirty && b.changes.history_dirty);
     }
     if defer {
         assert!(b.disk.storage.pending());
@@ -103,7 +103,7 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
         Fault::Created => {
             assert!(primary == base && mirror.is_empty() && initial[0] == after[0]);
             dialogs::replies([("finish", "Yes")]);
-            assert!(!b.save(&a.editor, false)? && b.dirty && writes()[0] == after[0]);
+            assert!(!b.save(&a.editor, false)? && b.changes.dirty && writes()[0] == after[0]);
             assert!(b.save(&a.editor, false)?);
         }
         Fault::Before => {
@@ -119,7 +119,9 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
             assert!(primary.len() > base.len() && mirror == base);
             assert_eq!(primary == expected, point == Fault::Sync);
             for _ in 0..2 {
-                assert!(b.save(&a.editor, false).is_err() && b.dirty && b.history_dirty);
+                assert!(
+                    b.save(&a.editor, false).is_err() && b.changes.dirty && b.changes.history_dirty
+                );
                 assert_eq!(writes(), after);
             }
             dest = path.with_file_name("recovered.v11");
@@ -129,7 +131,7 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
         }
         _ => unreachable!(),
     }
-    assert!(!b.dirty && !b.history_dirty);
+    assert!(!b.changes.dirty && !b.changes.history_dirty);
     assert!(ok(fs::read(&backup))? == base);
     let bytes = ok(fs::read(&dest))?;
     if dest == path {

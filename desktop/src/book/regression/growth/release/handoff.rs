@@ -114,7 +114,7 @@ fn a03_handoff_resumes_at_first_then_positions_then_after_capture() -> R<()> {
         b.doc.pages[1].id = key;
         work.advance(&mut b, &e)?;
         assert_eq!(work.pending(), Pending::First { linked: true });
-        assert!(b.dirty && b.history_dirty && b.save_status(&e).label() != "Saved");
+        assert!(b.changes.dirty && b.changes.history_dirty && b.save_status(&e).label() != "Saved");
         assert_eq!(b.total(), 6 + words);
         let accepted = b.live.document.clone();
         let slots = b.live.slots.clone();
@@ -187,7 +187,7 @@ fn a03_handoff_keeps_both_drafts_through_failed_row_preparation() -> R<()> {
         assert_eq!(trace.iter().filter(|&&s| s == Step::First).count(), 1);
         assert!(b.doc.stories[10].paragraphs[0].text.starts_with("Lantern"));
         assert_eq!(b.live.slots, slots);
-        assert!(b.dirty && b.history_dirty);
+        assert!(b.changes.dirty && b.changes.history_dirty);
         unchanged(&mut b, &e)?;
     }
     Ok(())

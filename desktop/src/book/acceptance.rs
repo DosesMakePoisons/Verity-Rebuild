@@ -148,7 +148,7 @@ impl Session for Current<'_, '_, '_> {
     fn text_history(&mut self, changed: bool) {
         #[cfg(test)]
         audit::hit(At::History);
-        self.book.history_dirty |= changed;
+        self.book.changes.history_dirty |= changed;
     }
     fn refresh_positions(&mut self) -> R<()> {
         #[cfg(test)]
@@ -179,7 +179,7 @@ impl Session for Current<'_, '_, '_> {
         if changed {
             audit::hit(At::Artwork);
         }
-        b.history_dirty |= changed;
+        b.changes.history_dirty |= changed;
         changed
     }
     fn discard_destinations(&mut self) {
@@ -201,7 +201,7 @@ impl Session for Current<'_, '_, '_> {
         #[cfg(test)]
         audit::hit(At::Dirty);
         let b = &mut *self.book;
-        b.dirty = b.history_dirty || b.saved_pages != b.doc.pages;
+        b.changes.dirty = b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
     }
     fn review(&self) -> Self::Review {
         #[cfg(test)]

@@ -6,9 +6,9 @@ use verity_record::fingerprint;
 
 impl Book<'_> {
     pub(in crate::book) fn mark_saved(&mut self) {
-        self.dirty = false;
-        self.history_dirty = false;
-        self.saved_pages = self.doc.pages.clone();
+        self.changes.dirty = false;
+        self.changes.history_dirty = false;
+        self.changes.saved_pages = self.doc.pages.clone();
     }
 }
 

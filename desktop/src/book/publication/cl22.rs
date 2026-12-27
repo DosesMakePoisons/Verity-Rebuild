@@ -50,7 +50,7 @@ fn cl22_export_seals_the_saved_body_and_omits_later_typing() -> R<()> {
     // Positive control: the unsaved word is real live work.
     let b = a.book.as_mut().unwrap();
     assert!(b.reading_xhtml(&a.editor, false)?.contains("Zephyr"));
-    assert!(b.dirty);
+    assert!(b.changes.dirty);
     let epub = ok(fs::read(out.join("book.epub")))?;
     let mut zip = ok(zip::ZipArchive::new(Cursor::new(epub)))?;
     let page = entry(&mut zip, "reading.xhtml")?;

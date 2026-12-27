@@ -1,7 +1,7 @@
 //! Open a magazine file, bind its session and editors, and validate the restored state.
 use super::{
     Book, Issue, Page, R, art, assets, fields, journal, library, native, ok, page_order, recovery,
-    threads, transform,
+    saving::Changes, threads, transform,
 };
 use crate::editor::Editor;
 use std::{collections::BTreeMap, fs, path::PathBuf};
@@ -46,7 +46,7 @@ impl<'a> Book<'a> {
         book.focus(&mut editor, book.page, book.active)?;
         book.refresh_positions(&editor)?;
         book.publish(&editor)?;
-        if book.disk.journal && book.dirty {
+        if book.disk.journal && book.changes.dirty {
             return Err("Stored rows do not match the editor projection".into());
         }
         book.paginate();
@@ -109,8 +109,7 @@ impl Stored {
         let book = Book {
             session: std::sync::Arc::new(()),
             cap,
-            history_dirty: false,
-            saved_pages: doc.pages.clone(),
+            changes: Changes::none(&doc.pages),
             optional: self.optional,
             extension_required: self.extension_required,
             order,
@@ -128,7 +127,6 @@ impl Stored {
                 recovering,
                 ..journal::IssueFile::new(file, disk_hash)
             },
-            dirty: false,
             resume: None,
             warned_close: false,
             failed_input: None,

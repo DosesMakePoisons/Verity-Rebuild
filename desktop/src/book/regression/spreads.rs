@@ -36,7 +36,7 @@ fn facing_spreads_switch_scroll_and_edit() -> R<()> {
     )?;
     assert_eq!(a.book.as_ref().unwrap().page, 2);
     assert_eq!(a.view.offset.0, 640);
-    assert!(!a.book.as_ref().unwrap().dirty);
+    assert!(!a.book.as_ref().unwrap().changes.dirty);
     type_in(&mut a, "Q")?;
     assert!(before != full_page(&a, 2)?);
     shortcut(&mut a, "z")?;
@@ -134,7 +134,7 @@ fn nav_click_spread_and_outline() -> R<()> {
     key(&mut a, N::ArrowDown)?;
     key(&mut a, N::Enter)?;
     assert_eq!(a.book.as_ref().unwrap().active, 23);
-    assert!(!a.book.as_ref().unwrap().dirty);
+    assert!(!a.book.as_ref().unwrap().changes.dirty);
     Ok(())
 }
 

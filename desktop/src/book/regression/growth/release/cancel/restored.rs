@@ -31,7 +31,7 @@ fn after(reverse: bool, fault: Option<Fault>) -> R<()> {
     e.finish_resize(false)?;
     assert_eq!(b.page, page);
     assert_eq!(selection, e.state21());
-    assert!(!b.dirty && !b.history_dirty);
+    assert!(!b.changes.dirty && !b.changes.history_dirty);
     e.compare_layout(&cold)?;
     let arrow = if reverse { Key::Down } else { Key::Up };
     e.key(arrow, false)?;

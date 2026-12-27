@@ -28,7 +28,7 @@ fn insert_table_pages_and_history() -> R<()> {
         b.doc.assets.len() - assets
     );
     assert_eq!(b.doc.assets.len(), assets);
-    assert!(!b.dirty);
+    assert!(!b.changes.dirty);
     a.enter_select();
     a.capture_screen(&dir.join("table.png"), a.view)?;
     let b = a.book.as_mut().unwrap();

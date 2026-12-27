@@ -12,7 +12,7 @@ type Settled = (
 fn settled(a: &App, path: &Path) -> R<Settled> {
     let b = a.book.as_ref().unwrap();
     let (doc, disk) = (b.live.document.clone(), ok(fs::read(path))?);
-    let unsaved = b.dirty || b.history_dirty;
+    let unsaved = b.changes.dirty || b.changes.history_dirty;
     Ok((
         orders(b),
         history(b)?,

@@ -113,8 +113,8 @@ impl Stopped {
         b.previews.borrow_mut().fill_with(|| None);
         // An independent allocator advance survives withdrawal. Until the
         // next Save, quiet publication must not clear that unsaved change.
-        b.history_dirty |= stale;
-        b.dirty |= b.history_dirty || b.saved_pages != b.doc.pages;
+        b.changes.history_dirty |= stale;
+        b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
         b.warned_close = false;
         Ok(true)
     }

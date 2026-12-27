@@ -251,9 +251,9 @@ impl App<'_> {
             target,
             serial,
         });
-        b.history_dirty = true;
+        b.changes.history_dirty = true;
         b.destinations.take();
-        b.dirty = true;
+        b.changes.dirty = true;
         Ok(())
     }
 }

@@ -44,7 +44,10 @@ fn late_backup_blocks_adoption_and_keeps_the_original_pair() -> R<()> {
     });
     assert!(b.write(&app.editor, &target).is_err());
     assert!(
-        b.dirty && b.history_dirty && b.disk.hash == hash && b.disk.path.as_ref() == Some(&source)
+        b.changes.dirty
+            && b.changes.history_dirty
+            && b.disk.hash == hash
+            && b.disk.path.as_ref() == Some(&source)
     );
     assert!(ok(fs::read(&source))? == before);
     assert_eq!(ok(fs::read(&sibling))?, b"earlier issue");

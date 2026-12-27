@@ -139,15 +139,15 @@ impl Book<'_> {
         let Some(pages) = self.disk.reconcile_save(path, false, true)? else {
             return Ok(false);
         };
-        self.saved_pages = pages;
+        self.changes.saved_pages = pages;
         let writer = self.disk.writer.as_ref().ok_or("Missing verified writer")?;
         if writer.matches_magazine(&self.live.document, parts) {
             self.mark_saved();
             return Ok(true);
         }
         // The old revision landed while more work was accepted.
-        self.history_dirty = true;
-        self.dirty = true;
+        self.changes.history_dirty = true;
+        self.changes.dirty = true;
         Ok(false)
     }
 }

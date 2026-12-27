@@ -39,14 +39,14 @@ fn a04_finish_after_native_sync_preserves_redo() -> R<()> {
     a.editor.history(false)?;
     let b = a.book.as_mut().unwrap();
     let native = b.live.document.clone();
-    let saved = b.saved_pages.clone();
+    let saved = b.changes.saved_pages.clone();
     let mut work = start(b, &a.editor)?;
     assert_eq!(b.live.document, native);
-    assert!(b.history_dirty && b.save_status(&a.editor).label() != "Saved");
+    assert!(b.changes.history_dirty && b.save_status(&a.editor).label() != "Saved");
     let (answer, trace) = observe(None, || work.finish(b, &a.editor));
     answer?;
     assert_eq!(trace, &TEXT[4..]);
-    assert!(b.dirty && b.saved_pages == saved);
+    assert!(b.changes.dirty && b.changes.saved_pages == saved);
     a.editor.history(true)?;
     b.publish(&a.editor)?;
     assert_eq!(ok(serde_json::to_vec(&b.doc.stories[b.active]))?, draft);
@@ -102,7 +102,7 @@ fn a04_finish_every_boundary_matches_uninterrupted_text() -> R<()> {
     });
     result?;
     assert_eq!(trace, TEXT);
-    assert!(b.dirty && b.history_dirty);
+    assert!(b.changes.dirty && b.changes.history_dirty);
     unchanged(b, &a.editor)
 }
 
@@ -321,8 +321,8 @@ fn a04_finish_matches_old_contents_and_drops_a_warm_preview() -> R<()> {
     assert_eq!(history(b)?, history(control)?);
     assert_eq!(b.positions, control.positions);
     assert_eq!(
-        (b.history_dirty, b.dirty),
-        (control.history_dirty, control.dirty)
+        (b.changes.history_dirty, b.changes.dirty),
+        (control.changes.history_dirty, control.changes.dirty)
     );
     assert!(b.doc.pages[..8] == control.doc.pages[..8]);
     assert!(b.doc.assets == control.doc.assets);

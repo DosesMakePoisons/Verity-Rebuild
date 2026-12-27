@@ -36,7 +36,7 @@ fn dock_workspace_rearrange_and_persist() -> R<()> {
     a.execute(workspace::Do::Preset(5))?;
     assert!(workspace_pixels(&a)? != start);
     assert!(bytes(&mut a)? == initial);
-    assert!(!a.book.as_ref().unwrap().dirty);
+    assert!(!a.book.as_ref().unwrap().changes.dirty);
     Ok(())
 }
 #[test]

@@ -73,8 +73,8 @@ impl Current<'_, '_, '_> {
         let linked = self.flow()?;
         if linked {
             *stage = Stage::Uncertain;
-            self.book.dirty = true;
-            self.book.history_dirty = true;
+            self.book.changes.dirty = true;
+            self.book.changes.history_dirty = true;
             before
                 .as_ref()
                 .is_none_or(|before| self.book.check_installation(self.editor, before))
@@ -103,7 +103,7 @@ impl Current<'_, '_, '_> {
             after_growth(linked)?;
             let synced = self.sync(Pass::First)?;
             *stage = Stage::Uncertain;
-            self.book.dirty |= linked || synced;
+            self.book.changes.dirty |= linked || synced;
             #[cfg(test)]
             at(Point::ConfirmBatch)?;
             self.confirm(linked)?;
@@ -137,8 +137,8 @@ impl Current<'_, '_, '_> {
         }));
         let resize = self.editor.sync_origin();
         if resize.is_some() {
-            self.book.dirty = true;
-            self.book.history_dirty = true;
+            self.book.changes.dirty = true;
+            self.book.changes.history_dirty = true;
         }
         let mut expected = self.basis();
         let withdraw = resize.is_none()

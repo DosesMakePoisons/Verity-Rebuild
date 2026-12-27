@@ -198,7 +198,7 @@ fn unchanged_and_refused_revisions_keep_the_warm_dock_intact() -> R<()> {
     );
     assert_eq!(editor.locations(), e.locations());
     assert_eq!(book.visible_page(), 0);
-    assert!(!book.dirty && !book.history_dirty);
+    assert!(!book.changes.dirty && !book.changes.history_dirty);
     assert!(draw == panel(&view, v)?);
     assert_eq!(ok(fs::read(&path))?, bytes);
     assert_eq!(ok(fs::read(path.with_extension("live.v11")))?, ordinary);

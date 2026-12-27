@@ -18,7 +18,7 @@ fn continuous_scroll_turn_and_edit() -> R<()> {
     scroll_by(&mut a, -240.)?;
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 3);
     assert_eq!(a.book.as_ref().unwrap().page, 2);
-    assert!(!a.book.as_ref().unwrap().dirty);
+    assert!(!a.book.as_ref().unwrap().changes.dirty);
     scroll_by(&mut a, 580.)?;
     assert_eq!(a.view.offset, start);
     assert!(bytes(&mut a)? == before);
@@ -84,7 +84,7 @@ fn continuous_scroll_sweep() -> R<()> {
     println!("14 magazine views in {:?}", start.elapsed());
     scroll_by(&mut a, 7. * pitch as f64)?;
     assert!(first == workspace_pixels(&a)?);
-    assert!(!a.book.as_ref().unwrap().dirty);
+    assert!(!a.book.as_ref().unwrap().changes.dirty);
     a.input(Event::MouseWheel {
         device_id: winit::event::DeviceId::dummy(),
         delta: MouseScrollDelta::LineDelta(0., -1.),

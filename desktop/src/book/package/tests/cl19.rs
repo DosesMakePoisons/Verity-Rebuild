@@ -156,7 +156,7 @@ fn cl19_failed_decode_leaves_placement_preview_and_original() -> R<()> {
         let metadata = book.metadata.clone();
         let previews = book.images.clone();
         let selected = book.selected_picture();
-        let (art, dirty) = (book.art.clone(), book.history_dirty);
+        let (art, dirty) = (book.art.clone(), book.changes.history_dirty);
         let dir = offer(&bad, "Broken.png")?;
         assert!(import_dialog(book, target).is_err());
         ok(fs::remove_dir_all(dir))?;
@@ -166,7 +166,7 @@ fn cl19_failed_decode_leaves_placement_preview_and_original() -> R<()> {
         assert!(book.images == previews);
         assert_eq!(book.selected_picture(), selected);
         assert!(book.art.same_history(&art));
-        assert_eq!(book.history_dirty, dirty);
+        assert_eq!(book.changes.history_dirty, dirty);
     }
     // Control: the same route accepts a sound picture.
     let count = book.doc.assets.len();

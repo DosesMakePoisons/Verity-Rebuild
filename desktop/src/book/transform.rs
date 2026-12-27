@@ -330,7 +330,7 @@ impl Book<'_> {
         self.apply_frames(e, &changes, true)?;
         self.art.transformed(self.page, &page, changes);
         self.doc.pages[self.page] = page;
-        self.history_dirty = true;
+        self.changes.history_dirty = true;
         Ok(true)
     }
 }

@@ -59,7 +59,7 @@ fn history(b: &Book) -> R<[usize; 2]> {
 fn save(a: &mut App, path: &Path) -> R<()> {
     let b = a.book.as_mut().unwrap();
     b.write(&a.editor, path)?;
-    assert!(!b.dirty && !b.history_dirty);
+    assert!(!b.changes.dirty && !b.changes.history_dirty);
     Ok(())
 }
 
@@ -128,7 +128,7 @@ fn add(a: &mut App, path: &Path, panel: bool, siblings: bool) -> R<Checkpoint> {
     );
     assert!(a.transforming());
     assert_eq!(b.visible_page(), n);
-    assert!(b.dirty && b.history_dirty);
+    assert!(b.changes.dirty && b.changes.history_dirty);
     assert_eq!(b.live.slots.len(), n + 1);
     let id = b.live.slots[n];
     let key = b.doc.pages[n].id.clone();
@@ -315,7 +315,7 @@ fn typing(fail: bool) -> R<()> {
         status = Some(b.save_status(&a.editor).label());
         println!(
             "Sync refusal {result:?}, dirty={}, history_dirty={}, status={status:?}",
-            b.dirty, b.history_dirty
+            b.changes.dirty, b.changes.history_dirty
         );
         assert!(result.unwrap_err().contains("No page was added"));
         assert_eq!(b.failed_input.as_ref().unwrap().cause, "Page");

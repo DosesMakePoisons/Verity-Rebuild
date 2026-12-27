@@ -103,7 +103,7 @@ impl<'a> Book<'a> {
         }
         self.live.sync(&mut self.doc, &self.editors, e)?;
         self.advance_artwork(usize::from(redo))?;
-        self.dirty = true;
+        self.changes.dirty = true;
         Ok((visit, changed))
     }
 }

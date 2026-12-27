@@ -164,7 +164,7 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_ref().unwrap();
     let original = b.live.document.clone();
-    let saved = b.saved_pages.clone();
+    let saved = b.changes.saved_pages.clone();
     let story = b.active;
     let old = orders(b);
     let prior = history(b)?;
@@ -182,7 +182,7 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(status(&a), "Edit pending");
         assert_eq!(b.live.document, original);
-        assert!(b.saved_pages == saved && b.doc.pages == saved);
+        assert!(b.changes.saved_pages == saved && b.doc.pages == saved);
         assert_eq!(b.disk.hash, hash);
         assert_eq!(history(b)?, prior);
         assert_eq!(orders(b), old);

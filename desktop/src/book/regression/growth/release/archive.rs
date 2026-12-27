@@ -151,7 +151,7 @@ fn combined_leaves_saved_links_picture_and_both_histories_intact() -> R<()> {
     }
     archive.replay_records(records)?;
     assert_eq!(ok(fs::read(&path))?, original);
-    assert!(!b.dirty);
+    assert!(!b.changes.dirty);
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
     for (redo, doc, endpoints) in [(false, before, selection), (true, short, caret)] {

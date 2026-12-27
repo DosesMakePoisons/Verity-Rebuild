@@ -40,7 +40,7 @@ fn fail_add(a: &mut App, point: Point) -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), count + 1);
     assert_eq!(history(b)?, [before[0] + 1, 0]);
-    assert!(a.transforming() && b.dirty && !b.retry_available());
+    assert!(a.transforming() && b.changes.dirty && !b.retry_available());
     assert!(
         b.editors[b.active].is_none() && b.editors.iter().flatten().count() + 1 == b.editors.len()
     );
@@ -235,7 +235,7 @@ fn visit15_saved_retry_is_view_only() -> R<()> {
     result?;
     assert!(trace.is_empty());
     let b = a.book.as_ref().unwrap();
-    assert!(!b.dirty && !b.history_dirty);
+    assert!(!b.changes.dirty && !b.changes.history_dirty);
     assert_eq!(doc, b.live.document);
     assert!(before == parts(b, &a.editor)?);
     assert_eq!(b.page, 8);

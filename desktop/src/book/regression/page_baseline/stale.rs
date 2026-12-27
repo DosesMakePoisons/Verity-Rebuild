@@ -35,7 +35,7 @@ fn reflow(cmd: Action) -> R<()> {
     assert_eq!(orders(b), c.orders);
     assert_eq!(history(b)?, prior);
     assert_eq!(b.live.slots, c.slots);
-    assert!(b.dirty && b.history_dirty);
+    assert!(b.changes.dirty && b.changes.history_dirty);
     assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
     assert!(ok(serde_json::to_vec(&b.doc.stories))? == c.stories);
     if matches!(cmd, Add) {
@@ -129,7 +129,7 @@ fn interrupted(cmd: Action, late: bool, probe: Probe) -> R<()> {
         history(b)?
     );
     assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
-    assert!(b.dirty && b.history_dirty);
+    assert!(b.changes.dirty && b.changes.history_dirty);
     assert!(ok(fs::read(&path))? == original);
     assert!(result.is_err(), "A stale page request was accepted");
     assert_eq!(orders(b), c.orders);

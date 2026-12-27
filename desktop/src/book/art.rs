@@ -228,7 +228,7 @@ impl<'a> Book<'a> {
         let original = self.art.stacks[side].pop().ok_or("Missing artwork step")?;
         self.art.stacks[1 - side].push(original);
         self.art.epoch = self.art.epoch.wrapping_add(1);
-        self.history_dirty = true;
+        self.changes.history_dirty = true;
         Ok(())
     }
 

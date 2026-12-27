@@ -117,7 +117,7 @@ fn cl12_desktop_save_replaces_the_exact_inventory_and_an_omitted_part_is_gone() 
     let whole = (book.live.document.clone(), book.magazine_parts(&editor)?);
     let saved = ok(fs::read(&path))?;
     assert!(saved.starts_with(&mid) && saved.len() == mid.len() + book.disk.last_bytes);
-    assert!(!book.dirty && book.disk.hash == fingerprint(&saved));
+    assert!(!book.changes.dirty && book.disk.hash == fingerprint(&saved));
     drop(book);
     assert!(ok(magazine::read(&saved))? == whole);
     let (doc, parts) = whole;

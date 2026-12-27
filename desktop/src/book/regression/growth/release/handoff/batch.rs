@@ -52,14 +52,14 @@ fn a03_handoff_quiet_pass_leaves_incomplete_backup_alone() -> R<()> {
     let primary = ok(fs::read(&path))?;
     let partial = ok(fs::read(&backup))?;
     assert!(b.disk.storage.incomplete() && partial.len() < primary.len());
-    let saved = b.saved_pages.clone();
+    let saved = b.changes.saved_pages.clone();
     crate::book::regression::page_baseline::pending::without_storage(|| {
         let mut work = start(b, &a.editor)?;
         assert_eq!(work.next(), Next::Drain);
         work.until(b, &a.editor, Next::Dirty)?;
         work.finish(b, &a.editor)
     })?;
-    assert!(b.disk.storage.incomplete() && b.dirty && b.saved_pages == saved);
+    assert!(b.disk.storage.incomplete() && b.changes.dirty && b.changes.saved_pages == saved);
     assert!(ok(fs::read(path))? == primary && ok(fs::read(backup))? == partial);
     Ok(())
 }
@@ -110,8 +110,8 @@ fn a03_handoff_matches_original_with_earlier_art_and_parked_redo() -> R<()> {
     assert_eq!(b.positions, control.positions);
     assert_eq!(e.locations(), original.locations());
     assert_eq!(
-        (b.dirty, b.history_dirty),
-        (control.dirty, control.history_dirty)
+        (b.changes.dirty, b.changes.history_dirty),
+        (control.changes.dirty, control.changes.history_dirty)
     );
     let mut actual = parts(&b, &e)?;
     let expected = parts(&control, &original)?;

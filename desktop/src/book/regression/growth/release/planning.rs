@@ -82,7 +82,7 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
         ),
         focus
     );
-    assert!(!book.dirty && !book.history_dirty);
+    assert!(!book.changes.dirty && !book.changes.history_dirty);
     assert!(book.magazine_parts(&editor)? == parts);
     assert!(ok(fs::read(&path))? == bytes);
     assert!(ok(fs::read(backup))? == backup_bytes);

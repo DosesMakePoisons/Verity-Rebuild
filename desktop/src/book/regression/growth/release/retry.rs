@@ -20,7 +20,10 @@ fn unchanged(issue: &mut TrialJournal, expected: &Snapshot, prior: Receipt, dirt
     assert_eq!(issue.receipt(), prior);
     assert!(issue.snapshot()? == *expected);
     let (book, editor) = issue.current();
-    assert_eq!((book.dirty, book.history_dirty), (dirty, dirty));
+    assert_eq!(
+        (book.changes.dirty, book.changes.history_dirty),
+        (dirty, dirty)
+    );
     assert_eq!(book.live.document, expected.0);
     assert_eq!(
         book.linked_selection(editor)?.unwrap(),
@@ -147,7 +150,7 @@ fn native_retry(cap: &Capture, live: &Path, before: &[u8]) -> R<()> {
     let order = book.order.clone();
     assert_eq!(order.len(), 12);
     assert!(book.write(&editor, live).is_err());
-    assert!(book.dirty && book.history_dirty);
+    assert!(book.changes.dirty && book.changes.history_dirty);
     assert_eq!(book.disk.hash, fingerprint(before));
     assert!(book.magazine_parts(&editor)? == expected);
     assert_eq!(ok(fs::read(live))?, before);
@@ -155,7 +158,7 @@ fn native_retry(cap: &Capture, live: &Path, before: &[u8]) -> R<()> {
     drop(lock);
     assert!(saved(&mut book, &editor, live)? == expected);
     assert_eq!(book.order, order);
-    assert!(!book.dirty && !book.history_dirty);
+    assert!(!book.changes.dirty && !book.changes.history_dirty);
     assert_eq!(ok(fs::read(backup))?, before);
     Ok(())
 }

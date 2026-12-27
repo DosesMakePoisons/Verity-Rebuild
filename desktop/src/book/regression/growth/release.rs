@@ -263,7 +263,7 @@ fn release_rejects_a_frame_on_another_owners_page() -> R<()> {
     let caret = e.locations();
     assert!(b.story_history(&mut e, false).is_err());
     assert_eq!(e.locations(), caret);
-    assert!(!b.dirty);
+    assert!(!b.changes.dirty);
     assert_eq!(b.live.document, other);
     b.live.document = doc;
     b.story_history(&mut e, false)?;

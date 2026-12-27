@@ -60,7 +60,7 @@ impl<'a> Book<'a> {
         self.doc.stories[self.active] = text;
         self.doc.pages[0].sequence = Some(order);
         self.art.observed[0] = self.doc.pages[0].clone();
-        self.history_dirty = true;
+        self.changes.history_dirty = true;
         self.invalidate_shared_text();
         self.refresh_positions(e)?;
         self.reset_order()?;

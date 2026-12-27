@@ -40,11 +40,11 @@ fn attempt(fault: Fault, warm: bool) -> R<()> {
     match fault {
         Fault::Read | Fault::Length => {
             first?;
-            assert!(primary == expected && mirror == before && !b.dirty);
+            assert!(primary == expected && mirror == before && !b.changes.dirty);
             assert!(app.bar.report.contains("checked"));
         }
         Fault::Before | Fault::Name | Fault::MirrorRead => {
-            assert!(first.is_err() && b.dirty && primary == before && mirror == before);
+            assert!(first.is_err() && b.changes.dirty && primary == before && mirror == before);
             assert!(b.disk.writer.is_none());
             save_dialog(b, &app.editor, false, &mut app.bar)?;
         }
@@ -55,11 +55,15 @@ fn attempt(fault: Fault, warm: bool) -> R<()> {
             assert!(ok(fs::read(&sibling))? == mirror);
             dialogs::replies([("finish", "Yes")]);
             assert!(!b.save(&app.editor, false)?);
-            assert!(b.dirty && ok(fs::read(&path))? == before && ok(fs::read(&sibling))? == before);
+            assert!(
+                b.changes.dirty
+                    && ok(fs::read(&path))? == before
+                    && ok(fs::read(&sibling))? == before
+            );
             assert!(b.save(&app.editor, false)?);
         }
         Fault::MirrorSync | Fault::First | Fault::Partial | Fault::Sync => {
-            assert!(first.is_err() && b.dirty && b.history_dirty);
+            assert!(first.is_err() && b.changes.dirty && b.changes.history_dirty);
             for _ in 0..2 {
                 assert!(b.save(&app.editor, false).is_err());
             }
@@ -73,7 +77,7 @@ fn attempt(fault: Fault, warm: bool) -> R<()> {
         Fault::Inspect => unreachable!(),
     }
     save_dialog(b, &app.editor, false, &mut app.bar)?;
-    assert!(b.disk.last_bytes == 0 && !b.dirty && !b.history_dirty);
+    assert!(b.disk.last_bytes == 0 && !b.changes.dirty && !b.changes.history_dirty);
     assert!(ok(fs::read(path))? == expected && ok(fs::read(sibling))? == before);
     Ok(())
 }
@@ -102,7 +106,12 @@ fn earlier_save_is_checked_before_saving_newer_work() -> R<()> {
         let b = app.book.as_mut().unwrap();
         let first =
             magazine::trials::sequence(fault, Some(Fault::Inspect), || b.save(&app.editor, false));
-        assert!(first.is_err() && b.dirty && b.disk.storage.pending() && b.disk.writer.is_none());
+        assert!(
+            first.is_err()
+                && b.changes.dirty
+                && b.disk.storage.pending()
+                && b.disk.writer.is_none()
+        );
         let earlier = ok(fs::read(&path))?;
         type_in(&mut app, " and revised")?;
         let b = app.book.as_mut().unwrap();
@@ -183,7 +192,7 @@ fn cancellation_and_failed_open_keep_the_live_redo() -> R<()> {
     let redo = b.live.document.clone();
     app.editor.history(false)?;
     b.publish(&app.editor)?;
-    assert!(b.history_dirty && b.live.document != redo);
+    assert!(b.changes.history_dirty && b.live.document != redo);
     let expected = b.magazine_parts(&app.editor)?;
     dialogs::replies([("close", "Yes")]);
     assert!(
@@ -197,7 +206,7 @@ fn cancellation_and_failed_open_keep_the_live_redo() -> R<()> {
     let missing = dir.0.join("missing.v11");
     dialogs::replies([("close", "No"), ("open", missing.to_str().unwrap())]);
     assert!(open_dialog(b, &mut app.editor, (&mut app.view, &app.docks)).is_err());
-    assert!(b.disk.storage.pending() && b.dirty && ok(fs::read(&path))? == saved);
+    assert!(b.disk.storage.pending() && b.changes.dirty && ok(fs::read(&path))? == saved);
     assert!(b.save(&app.editor, false)?);
     assert!(ok(magazine::read(&ok(fs::read(&path))?))?.1 == expected);
     drop(app);

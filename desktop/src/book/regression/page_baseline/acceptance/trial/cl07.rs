@@ -84,7 +84,7 @@ fn cl07_replay_restores_the_unsaved_checkpoint_both_ways() -> R<()> {
             (orders(b) == added, b.total()),
             (redo, 8 + usize::from(redo))
         );
-        assert!(b.dirty && b.history_dirty);
+        assert!(b.changes.dirty && b.changes.history_dirty);
         assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
     }
     // Neither refusal nor either replay reached the file. Typing and the page save together.

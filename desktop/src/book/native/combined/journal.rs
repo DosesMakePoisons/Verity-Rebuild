@@ -67,7 +67,7 @@ impl<'a> TrialJournal<'a> {
     // revision separately without touching or replaying the old journal.
     pub(in crate::book) fn save_pending_as(&mut self, path: &Path) -> R<()> {
         recovery::destination(path)?;
-        if self.path == path || !self.book.dirty {
+        if self.path == path || !self.book.changes.dirty {
             return Err("Choose a new file for the unsaved edit".into());
         }
         *self = Self::install(self.book.cap, path, self.snapshot()?)?;
@@ -159,10 +159,10 @@ impl<'a> TrialJournal<'a> {
 
     fn accept(&mut self, next: (Document, Parts)) -> R<()> {
         let mut checked = Self::bind(self.book.cap, &self.path, self.receipt(), next)?;
-        checked.book.history_dirty = true;
+        checked.book.changes.history_dirty = true;
         checked.book.publish(&checked.editor)?;
         checked.snapshot()?;
-        checked.book.saved_pages = std::mem::take(&mut self.book.saved_pages);
+        checked.book.changes.saved_pages = std::mem::take(&mut self.book.changes.saved_pages);
         checked.book.disk.writer = self.book.disk.writer.take();
         checked.book.disk.storage = std::mem::take(&mut self.book.disk.storage);
         checked.book.disk.path = self.book.disk.path.clone();

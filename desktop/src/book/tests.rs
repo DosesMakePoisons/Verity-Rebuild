@@ -293,7 +293,7 @@ fn docket_drafts_leave_live_publication_and_history_untouched() -> R<()> {
     assert!(plan_docket_edit(doc, docket, &format!("{added} extra")).is_err());
     assert_eq!(doc.snapshot(), snapshot);
     assert!(history(&mut book)? == before);
-    assert!(!book.dirty && !book.history_dirty);
+    assert!(!book.changes.dirty && !book.changes.history_dirty);
     assert!(ok(fs::read(&file))? == saved);
     drop(book);
     ok(fs::remove_file(file))

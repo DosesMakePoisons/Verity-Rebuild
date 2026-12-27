@@ -50,7 +50,7 @@ fn refused(app: &mut App, target: &Path, fresh: bool) -> R<String> {
     book.publish(&app.editor)?;
     let before = (
         book.disk.path.clone(),
-        book.dirty,
+        book.changes.dirty,
         book.disk.journal,
         book.disk.hash,
     );
@@ -60,7 +60,7 @@ fn refused(app: &mut App, target: &Path, fresh: bool) -> R<String> {
         before
             == (
                 book.disk.path.clone(),
-                book.dirty,
+                book.changes.dirty,
                 book.disk.journal,
                 book.disk.hash
             )
@@ -93,7 +93,7 @@ fn an_occupied_name_refuses_and_keeps_the_dirty_issue_with_redo() -> R<()> {
     let listed = names(&dir)?;
     for fresh in [false, true] {
         refused(&mut app, &other, fresh)?;
-        assert!(live(&app)?.dirty);
+        assert!(live(&app)?.changes.dirty);
         assert_eq!(ok(fs::read(&other))?, OCCUPANT);
         assert!(ok(fs::read(&home))? == first);
         assert_eq!(names(&dir)?, listed, "no archive, backup or temporary file");
@@ -102,7 +102,7 @@ fn an_occupied_name_refuses_and_keeps_the_dirty_issue_with_redo() -> R<()> {
     assert!(bytes(&mut app)? == redo);
     assert!(ctrl_s(&mut app)?);
     let active = live(&app)?.active;
-    assert!(!live(&app)?.dirty);
+    assert!(!live(&app)?.changes.dirty);
     drop(app);
     assert!(ok(fs::read(home.with_extension("v11.bak")))? == first);
     assert_eq!(ok(fs::read(&other))?, OCCUPANT);
@@ -121,18 +121,18 @@ fn one_session_wins_a_new_name_and_the_loser_retries_elsewhere() -> R<()> {
     let originals = (ok(fs::read(&a_home))?, ok(fs::read(&b_home))?);
     save_to(&mut a, &spring)?;
     let won = ok(fs::read(&spring))?;
-    assert!(live(&a)?.disk.path.as_deref() == Some(spring.as_path()) && !live(&a)?.dirty);
+    assert!(live(&a)?.disk.path.as_deref() == Some(spring.as_path()) && !live(&a)?.changes.dirty);
     ok(fs::copy(&spring, &twin))?;
     let listed = names(&dir)?;
     refused(&mut b, &spring, false)?;
-    assert!(live(&b)?.dirty && live(&b)?.disk.path.as_deref() == Some(b_home.as_path()));
+    assert!(live(&b)?.changes.dirty && live(&b)?.disk.path.as_deref() == Some(b_home.as_path()));
     // The winner's own unchanged work meets identical bytes and stays clean on Spring.
     refused(&mut a, &twin, false)?;
-    assert!(!live(&a)?.dirty);
+    assert!(!live(&a)?.changes.dirty);
     assert!(ok(fs::read(&spring))? == won && ok(fs::read(&twin))? == won);
     assert_eq!(names(&dir)?, listed);
     save_to(&mut b, &second)?;
-    assert!(live(&b)?.disk.path.as_deref() == Some(second.as_path()) && !live(&b)?.dirty);
+    assert!(live(&b)?.disk.path.as_deref() == Some(second.as_path()) && !live(&b)?.changes.dirty);
     let active = live(&b)?.active;
     drop((a, b));
     assert!(originals == (ok(fs::read(&a_home))?, ok(fs::read(&b_home))?));
@@ -152,7 +152,7 @@ fn a_waiting_backup_reserves_its_free_name() -> R<()> {
     let listed = names(&dir)?;
     for (target, fresh) in [(&issue, false), (&issue, true), (&backup, false)] {
         refused(&mut app, target, fresh)?;
-        assert!(live(&app)?.dirty);
+        assert!(live(&app)?.changes.dirty);
         assert_eq!(ok(fs::read(&backup))?, OCCUPANT);
         assert_eq!(names(&dir)?, listed);
     }
@@ -177,7 +177,7 @@ fn a_legacy_file_converts_only_under_a_new_name() -> R<()> {
     }
     book.write(&editor, &converted)?;
     let first = ok(fs::read(&converted))?;
-    assert!(book.disk.path.as_deref() == Some(converted.as_path()) && !book.dirty);
+    assert!(book.disk.path.as_deref() == Some(converted.as_path()) && !book.changes.dirty);
     book.optional.insert("optional/probe".into(), vec![7]);
     book.write(&editor, &converted)?;
     drop(book);
@@ -198,13 +198,13 @@ fn a_forced_fresh_save_never_lands_on_the_current_journal() -> R<()> {
     let first = ok(fs::read(&home))?;
     let listed = names(&dir)?;
     refused(&mut app, &home, true)?;
-    assert!(live(&app)?.dirty);
+    assert!(live(&app)?.changes.dirty);
     assert!(ok(fs::read(&home))? == first);
     assert_eq!(names(&dir)?, listed);
     // Ordinary Save still appends to the same verified journal.
     assert!(ctrl_s(&mut app)?);
     let active = live(&app)?.active;
-    assert!(!live(&app)?.dirty);
+    assert!(!live(&app)?.changes.dirty);
     drop(app);
     assert!(ok(fs::read(home.with_extension("v11.bak")))? == first);
     assert_saved(&cap, &home, active, "edition A")?;
@@ -232,7 +232,7 @@ fn a_file_arriving_at_the_link_is_kept_and_the_save_refused() -> R<()> {
             "inconclusive: nothing arrived before the installation"
         );
         assert!(error.contains("taken"), "{error}");
-        assert!(live(&app)?.dirty);
+        assert!(live(&app)?.changes.dirty);
         assert_eq!(ok(fs::read(&target))?, ARRIVAL);
         assert!(ok(fs::read(&home))? == first);
         assert_eq!(
@@ -242,7 +242,9 @@ fn a_file_arriving_at_the_link_is_kept_and_the_save_refused() -> R<()> {
         );
     }
     save_to(&mut app, &retry)?;
-    assert!(live(&app)?.disk.path.as_deref() == Some(retry.as_path()) && !live(&app)?.dirty);
+    assert!(
+        live(&app)?.disk.path.as_deref() == Some(retry.as_path()) && !live(&app)?.changes.dirty
+    );
     let active = live(&app)?.active;
     drop(app);
     assert!(ok(fs::read(&home))? == first);
