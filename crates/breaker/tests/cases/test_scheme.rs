@@ -243,6 +243,7 @@ impl TestScheme {
             vec![Try {
                 allows: vec![BreakKind::Space, BreakKind::TypedHyphen],
                 added: Length::ZERO,
+                split_charge: None,
             }]
         } else {
             Vec::new()

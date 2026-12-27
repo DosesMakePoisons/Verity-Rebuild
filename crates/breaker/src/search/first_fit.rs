@@ -7,7 +7,8 @@
 //! chosen line is asked questions 2 to 5 and 7. A line past the scheme's declared ranges does
 //! not fit; the overrun is asked even so, and a refusal the scheme gives is passed on.
 //!
-//! Used by: `break_paragraph`, for the author's own first fit and as the fallback.
+//! Used by: `break_paragraph`, for the author's own first fit and as the fallback;
+//! `search/whole_paragraph.rs`, for one line where the search is stuck.
 
 use crate::answer::{Finding, LineEnd};
 use crate::limits::Work;
@@ -17,11 +18,16 @@ use crate::scheme::{Cost, Declaration, EndKind, Memory, Scheme};
 use crate::search::line;
 use crate::search::walk::{Chosen, End, Slot, Walk, Walked, add_cost};
 
-/// Where a line starts: its first piece, its slot and the memory before it.
-struct Start {
-    at: usize,
-    slot: Slot,
-    memory: Memory,
+/// Where a line starts.
+///
+/// Used by: `take_line`, `search/whole_paragraph.rs`.
+pub(crate) struct Start {
+    /// Its first piece.
+    pub(crate) at: usize,
+    /// Its slot.
+    pub(crate) slot: Slot,
+    /// The memory before it.
+    pub(crate) memory: Memory,
 }
 
 /// Sets the paragraph's lines by first fit from its start, with the scheme's first try,
@@ -80,9 +86,15 @@ pub(crate) fn run(
     })
 }
 
-/// Walks the ends of one line, chooses one, and costs it. Gives the line and the memory
-/// after it.
-fn take_line(
+/// Walks the ends of one line, chooses one, and costs it. The walk takes last-resort break
+/// points besides the `ordinary` kinds. Gives the line and the memory after it.
+///
+/// # Errors
+///
+/// As `run`, for the one line.
+///
+/// Used by: `run`, `search/whole_paragraph.rs`.
+pub(crate) fn take_line(
     walk: &Walk<'_>,
     from: &Start,
     ordinary: &[BreakKind],

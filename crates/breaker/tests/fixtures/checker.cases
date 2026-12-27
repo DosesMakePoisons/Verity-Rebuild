@@ -19,19 +19,24 @@
 #           `repeat` (the last width repeats) or `end` (no more room).
 # settings  step, tab interval, line charge (field 9), uneven neighbours (10), lone last word
 #           (11), the last line (12: free or judged), loosest strain allowed (4: none or a
-#           ratio), each after its word.
+#           ratio), each after its word; then `extra 7` for an extra give (reading 31), nought
+#           when it is not written.
 # asked     `ends` and the indexes of the break points the lines end at, for `cost_of_set`;
 #           or `cheapest`, for `cheapest_set`.
 # expected  Each line as end:cost:set or end:cost:unset, the end an index or `end` for the
-#           paragraph's end, the cost with four decimal places; then ` = ` and the total. The
-#           set of no lines is `= 0.0000`. Or the refusal's name.
+#           paragraph's end, the cost with four decimal places; then ` = ` and the total. For
+#           `cheapest` a line may also stand as `split`, set and ended at a last-resort break
+#           (reading 37), or as a line kept where its start is stuck (reading 34): `kept` at a
+#           last-resort break, or `over21`, an overrun of 21. ` +7` after the total says the
+#           second try's set stands, and the give it adds. The set of no lines is `= 0.0000`. Or
+#           the refusal's name.
 
 # Examples A and B of the plan's section 2.6, each a paragraph of one line.
 decision 51 example A, the last line judged | B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:506.2500:set = 506.2500
 reading 8 example A, the last line free, costs the line charge alone | B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:100.0000:set = 100.0000
 decision 51 example B, a tight line | B25 G12+6-4 sp B25 G12+6-4 sp B25 G12+6-4 sp B25 G12+6-4 sp B25 G12+6-4 sp B24 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:365.1921:set = 365.1921
 decision 41 example B, the line that cannot be set | B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B26 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:15815.5776:unset = 15815.5776
-decision 41 example B, no legal set | B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B26 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => NoLegalSet
+reading 34 example B, its only line too wide, is kept as an overrun of 21 | B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B26 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => end:15815.5776:over21 = 15815.5776
 control example B's line marked settable | B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B26 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:15815.5776:set = 15815.5776
 
 # Example C: nine words, every line 134 wide.
@@ -85,8 +90,9 @@ reading 6 a lone word, the loosest strain none | B6 sp B4 | 10 repeat | step 1/1
 reading 6 a lone word, the loosest strain 2 | B6 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 2/1 | ends 1 => 1:656100.0000:set end:5600.0000:set = 661700.0000
 reading 7 a lone last word is charged when the last line is judged | B10 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends 1 => 1:100.0000:set end:100205600.0000:set = 100205700.0000
 waiting reading 6 one box alone that falls short can be set | B9 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100202600.0000:set = 100202600.0000
-reading 9 two boxes joined by glue with no give, of the same width, cannot | B4 G1+0-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100200100.0000:unset = 100200100.0000
-reading 9 no give, a shortfall above nought and some glue | B4 G1+0-0 B4 sp B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 3 => 3:100200100.0000:unset end:5600.0000:set = 100205700.0000
+reading 30 two boxes joined by glue with no give, of the same width, can be set too | B4 G1+0-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100200100.0000:set = 100200100.0000
+reading 30 no give, a shortfall above nought and some glue | B4 G1+0-0 B4 sp B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 3 => 3:100200100.0000:set end:5600.0000:set = 100205700.0000
+reading 30 the same with the loosest strain 2: the badness of 2, 800.00, not 10,000.00 | B4 G1+0-0 B4 sp B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 2/1 | ends 3 => 3:656100.0000:set end:5600.0000:set = 661700.0000
 reading 8 a free last line with no give that falls short is set | B4 G1+0-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:100.0000:set = 100.0000
 reading 8 a free last line that must be squeezed is judged, and a strain of minus one can be set | B6 G2+0-2 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:12100.0000:set = 12100.0000
 reading 26 a free last line that falls short can be set past the loosest strain | B4 G1+1-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 1/2 | ends => end:100.0000:set = 100.0000
@@ -98,7 +104,7 @@ decision 42 a break point's own charge is added outside the square, and its widt
 ruling A2 a break point's charge of 1,000,000 is inside | B10 sp$1000000 B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:1000100.0000:set end:2600.0000:set = 1002700.0000
 decision 62 a shortfall and a give of 2^37 are inside | B0 G0+137438953472-0 B0 | 137438953472 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:12100.0000:set = 12100.0000
 decision 62 a shortfall past 2^37 is refused in a set | B137438953472 B1 | 0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => OutsideItsReading
-decision 62 a shortfall past 2^37 makes its set not legal | B137438953472 B1 | 0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => NoLegalSet
+waiting readings 11 and 34 a first end past 2^37 too wide is still kept as an overrun, since nothing can take its place | B137438953472 B1 | 0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => end:100202600.0000:over137438953473 = 100202600.0000
 decision 62 a give past 2^37 is refused in a set | B0 G0+137438953472-0 G0+1-0 B0 | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => OutsideItsReading
 reading 27 a free last line's stretch past 2^37 is tested though not used | B0 G0+137438953472-0 G0+1-0 B0 | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
 reading 27 at a shortfall of nought no give is tested | B0 G0+137438953472-0 G0+1-0 B0 | 0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
@@ -120,9 +126,9 @@ reading 28 a standing give's natural width does not move a tab's start | T B2 G1
 
 # The kinds of break point: any kind in `cost_of_set`, spaces and typed hyphens in the try.
 ruling A1 a last-resort break may end a line of a set | B6 lr$1000000 B6 | 6 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:1000100.0000:set end:2600.0000:set = 1002700.0000
-ruling A1 the try takes no last-resort break | B6 lr$1000000 B6 | 6 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => NoLegalSet
+reading 37 a word too wide for every line is split at its last-resort break | B6 lr$1000000 B6 | 6 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 1:1000100.0000:split end:2600.0000:set = 1002700.0000
 ruling A1 an added hyphen may end a line of a set | B9 ah+1 B3 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:100.0000:set end:2600.0000:set = 2700.0000
-ruling A1 the try takes no added hyphen | B9 ah+1 B3 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => NoLegalSet
+waiting readings 34 and 37 no try takes an added hyphen, even in a word too wide for every line, which is kept as an overrun | B9 ah+1 B3 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => end:100202600.0000:over2 = 100202600.0000
 
 # What is not a set, and how many break points are too many.
 order an end that names a box is not a set | B6 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 0 => NotASet
@@ -175,3 +181,14 @@ reading 29 a loosest strain with a top past 2^37 | B6 | 10 repeat | step 1/1 tab
 reading 29 a loosest strain with a bottom past 2^37 | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 1/137438953473 | ends => OutsideItsReading
 reading 29 a loosest strain of 2^37 is inside | B5 G1+4-0 B2 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest 137438953472/1 | ends => end:506.2500:set = 506.2500
 ruling A3 the fields at the ends of their ranges are inside | B6 sp B6 | 6 repeat | step 1/1 tab 137438953472 line 1000 uneven 1000000 lone 10000000 last judged loosest 1/137438953472 | ends 1 => 1:1000000.0000:set end:11000000.0000:set = 12000000.0000
+reading 31 an extra give past 2^37 | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none extra 137438953473 | ends => OutsideItsReading
+reading 31 an extra give below nought | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none extra -1 | ends => OutsideItsReading
+
+# Starts that are stuck, words too wide for every line, and the second try (addendum 4).
+reading 34 a word that fits the widest slot is not open: its narrow slot keeps the last last-resort break that fits | B5 G2+2-1 sp B10 lr B10 G2+2-1 sp B5 | 17 17 22 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 2:100200100.0000:set 4:100200100.0000:kept end:3100.0000:set = 200403300.0000
+reading 37 the same word, too wide for every slot, is split partway along line one | B5 G2+2-1 sp B10 lr B10 G2+2-1 sp B5 | 17 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 4:100.0000:split end:100.0000:set = 200.0000
+control the same split with its line marked as kept | B5 G2+2-1 sp B10 lr B10 G2+2-1 sp B5 | 17 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 4:100.0000:kept end:100.0000:set = 200.0000
+reading 35 two ruined lines with none kept go before one perfect line and one kept | B5 G2+2-1 sp B5 G2+2-1 sp B20 | 12 12 22 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 2:100200100.0000:set 5:100200100.0000:set end:5600.0000:set = 200405800.0000
+reading 32 the second try stands, and moves both breaks | B2 G2+1-0 sp B20 G2+1-0 sp B8 G2+1-0 sp B20 G2+1-0 sp B8 | 30 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none extra 10 | cheapest => 5:688.0129:set 11:100.0000:set end:2600.0000:set = 3388.0129 +10
+reading 31 the same with no extra give | B2 G2+1-0 sp B20 G2+1-0 sp B8 G2+1-0 sp B20 G2+1-0 sp B8 | 30 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 2:100200100.0000:set 8:3100.0000:set end:100.0000:set = 100203300.0000
+reading 36 a loosest strain too strict on both tries leaves no set | B10 G2+2-1 sp B10 G2+2-1 sp B10 G2+2-1 sp B10 | 30~G0+1-0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 1/2 extra 1 | cheapest => NoLegalSet

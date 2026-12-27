@@ -63,7 +63,7 @@ pub struct Glue {
     pub natural: Length,
     /// How far it may stretch, by order.
     pub stretch: Stretch,
-    /// How far it may shrink.
+    /// How far it may shrink. It never closes up past nought, so no more than `natural` counts.
     pub shrink: Length,
 }
 
@@ -99,8 +99,8 @@ pub struct BreakPoint {
 
 /// The kinds of break point.
 ///
-/// Used by: `BreakPoint`, `EndKind`, `Try`, `search/first_fit.rs`, `search/walk.rs`, Exact's one
-/// try; the builder's checks.
+/// Used by: `BreakPoint`, `EndKind`, `Try`, `search/first_fit.rs`, `search/walk.rs`,
+/// `search/whole_paragraph.rs`, Exact's tries; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BreakKind {
     /// After the last space of a run.
@@ -109,7 +109,8 @@ pub enum BreakKind {
     TypedHyphen,
     /// At a hyphen the measurer adds.
     AddedHyphen,
-    /// Inside a word, taken only when nothing else fits.
+    /// Inside a word, taken only when nothing else fits, or when the word is too wide for
+    /// some line.
     LastResort,
 }
 
@@ -128,7 +129,9 @@ pub struct Charge(pub i64);
 pub struct Width {
     /// The width the line must fill.
     pub width: Length,
-    /// The give the line has of its own, whatever is set on it.
+    /// The give the line has of its own, whatever is set on it. Text that is not justified has
+    /// spaces with no stretch, so its give must stand here: without it every line but the last
+    /// scores the worst, and the search cannot tell a full line from a short one.
     pub standing_give: Glue,
 }
 
@@ -168,7 +171,8 @@ pub struct RequestParts {
     pub widths: Vec<Width>,
     /// What follows the last width.
     pub after: AfterWidths,
-    /// How far apart the tab stops stand, from the line's start.
+    /// How far apart the tab stops stand, from the line's start. At nought a tab takes no room,
+    /// so the text on either side of it touches.
     pub tab_every: Length,
     /// The way of searching the author chose.
     pub way_of_searching: WayOfSearching,

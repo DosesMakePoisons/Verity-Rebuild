@@ -33,9 +33,9 @@
 //!    and at a shortfall of nought there is none to test. A try that adds give is not reckoned;
 //!    no case uses one.
 //! 5. The line ends at the last allowed end that fits. If none fits, the word is too wide: the
-//!    line ends at the last last-resort point that fits before the word's end (the first allowed
-//!    end), and the finding `last_resort_break` is reported (the brief, section 6). If none of
-//!    those fits either, the line takes the first end it can, last-resort points included, and
+//!    line ends at the last last-resort point that fits, and the finding `last_resort_break` is
+//!    reported (the brief, section 6; the task list, section 4.4, step 4, as reading 34 repeats
+//!    it). If none of those fits either, the line takes the first end it can, last-resort points included, and
 //!    is an overrun when its natural width passes its width, the excess being that difference.
 //!    Such a line that ends at a last-resort point is given both findings, in that order; the
 //!    brief does not settle this, so no named case leans on it.
@@ -125,9 +125,7 @@ enum EndUse {
 struct Ends {
     /// The last allowed end that fits.
     fitting: Option<EndOfLine>,
-    /// Whether an allowed end has been met.
-    met_allowed: bool,
-    /// The last last-resort point that fits, before the first allowed end.
+    /// The last last-resort point that fits.
     last_resort: Option<usize>,
     /// The first end met, with its natural width and whether it is a last-resort point.
     first: Option<(EndOfLine, i128, bool)>,
@@ -218,11 +216,10 @@ impl Ends {
             self.first = Some((end, natural, !allowed));
         }
         if allowed {
-            self.met_allowed = true;
             self.fitting = fits.then_some(end).or(self.fitting);
             return;
         }
-        if let (false, true, EndOfLine::Break(at)) = (self.met_allowed, fits, end) {
+        if let (true, EndOfLine::Break(at)) = (fits, end) {
             self.last_resort = Some(at);
         }
     }

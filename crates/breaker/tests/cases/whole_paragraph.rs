@@ -1,18 +1,22 @@
 //! What the whole-paragraph cases share (task T16): asking for the whole paragraph under Exact,
 //! and what the answer must be, worked without the breaker.
 //!
-//! **What the answer must be** (the brief, sections 4 and 6; decisions 9, 29, 30, 58 and 61):
+//! **What the answer must be** (the brief, sections 4 and 6; decisions 9, 29, 30, 58 and 61;
+//! readings 30 to 38):
 //!
-//! - where the checker finds a set whose every line can be set, the lines and costs of its
-//!   cheapest set, by the method `whole_paragraph`, with no fallback reason and no finding;
-//! - where the checker finds no such set, T12's first fit from the paragraph's start, by the
+//! - where the checker finds a set, its lines, costs and findings, by the method
+//!   `whole_paragraph`, with the reason `fell_back_no_legal_answer` when a line carries a finding
+//!   and no reason when none does (reading 36);
+//! - where the checker finds none, T12's first fit from the paragraph's start, by the
 //!   method `first_fit`, with the reason `fell_back_no_legal_answer`, at the checker's cost of
 //!   the same breaks;
 //! - when the room ends, the same lines cut to the widths given, and the first piece not placed.
+//!   Reading 36 speaks of a line given back, so a finding on a line left out gives no reason.
 //!   The brief does not say what the total of a cut answer counts, so it is not compared.
 //!
-//! The findings of a fallback line that both overruns and ends at a last-resort point are left
-//! out, as in `first_fit_scan.rs`, since the brief does not settle them.
+//! The findings of a line of first fit's that both overruns and ends at a last-resort point are
+//! left out, as in `first_fit_scan.rs`, since the brief does not settle them. Reading 34 settles
+//! them for a line the search keeps: an overrun alone.
 
 use verity_breaker::exact::Exact;
 use verity_breaker::piece::{AfterWidths, RequestParts, WayOfSearching};
@@ -20,7 +24,9 @@ use verity_breaker::piece::{AfterWidths, RequestParts, WayOfSearching};
 use super::expect;
 use super::first_fit_reckoning::{EXACT_TRY, EndOfLine, FindingSeen, Reckoned, ends_of, first_fit};
 use super::request_text::{Written, fields, parts};
-use super::seen::{AnswerSeen, CheckedLine, checked_cheapest, checked_cost, published, run};
+use super::seen::{
+    AnswerSeen, Checked, CheckedLine, checked_cheapest, checked_cost, published, run,
+};
 
 /// The work limit at its ceiling (ruling A3).
 pub(crate) const MOST_WORK: u64 = 2_000_000;
@@ -77,15 +83,25 @@ pub(crate) fn lines_ending(ends: &[EndOfLine]) -> Vec<Reckoned> {
     lines
 }
 
-/// The lines, costs and total of the checker's cheapest set.
-fn found(lines: &[CheckedLine], total: i128) -> Wanted {
-    let ends: Vec<EndOfLine> = lines.iter().map(|line| line.end).collect();
+/// The reason of an answer the search gives with these lines (reading 36).
+fn reason_of(lines: &[Reckoned]) -> Option<&'static str> {
+    let has_finding = lines.iter().any(|line| !line.findings.is_empty());
+    has_finding.then_some("fell_back_no_legal_answer")
+}
+
+/// The lines, costs, findings and total of the checker's set.
+fn found(checked: &[CheckedLine], total: i128) -> Wanted {
+    let ends: Vec<EndOfLine> = checked.iter().map(|line| line.end).collect();
+    let mut lines = lines_ending(&ends);
+    for (line, checked) in lines.iter_mut().zip(checked) {
+        line.findings = checked.finding.into_iter().collect();
+    }
     Wanted {
-        lines: lines_ending(&ends),
-        costs: Some(lines.iter().map(|line| line.cost).collect()),
+        fallback: reason_of(&lines),
+        lines,
+        costs: Some(checked.iter().map(|line| line.cost).collect()),
         total: Some(total),
         method: "whole_paragraph",
-        fallback: None,
         rest: None,
     }
 }
@@ -109,7 +125,12 @@ pub(crate) fn fallen_back(written: &Written<'_>, reason: &'static str) -> Result
 
 /// What the whole-paragraph answer to a written request must be, when its last width repeats.
 pub(crate) fn wanted(written: &Written<'_>) -> Result<Wanted, String> {
-    match checked_cheapest(written)? {
+    wanted_from(written, checked_cheapest(written)?)
+}
+
+/// What the answer must be, from what the checker gives for the same request.
+pub(crate) fn wanted_from(written: &Written<'_>, checked: Checked) -> Result<Wanted, String> {
+    match checked {
         Ok((lines, total)) => Ok(found(&lines, total)),
         Err("no legal set") => fallen_back(written, "fell_back_no_legal_answer"),
         Err(why) => Err(format!("the checker gives no cheapest set: {why}")),
@@ -122,6 +143,9 @@ pub(crate) fn cut_to_room(mut whole: Wanted, widths: usize) -> Wanted {
         return whole;
     }
     whole.lines.truncate(widths);
+    if whole.method == "whole_paragraph" {
+        whole.fallback = reason_of(&whole.lines);
+    }
     if let Some(costs) = &mut whole.costs {
         costs.truncate(widths);
     }

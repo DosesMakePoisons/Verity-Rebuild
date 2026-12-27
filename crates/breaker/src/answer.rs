@@ -78,7 +78,7 @@ pub enum Method {
     WholeParagraph,
 }
 
-/// Why the lines were set by the fallback, under a published name.
+/// Why the fallback set the lines, or some of them, under a published name.
 ///
 /// Used by: `Answer`, `Answer::fallback_reason`, `lib.rs`, `search/whole_paragraph.rs`; the
 /// builder's checks.
@@ -86,7 +86,8 @@ pub enum Method {
 pub enum FallbackReason {
     /// `fell_back_out_of_budget`: the search went past a limit.
     OutOfBudget,
-    /// `fell_back_no_legal_answer`: no set of breaks kept every line within its limits.
+    /// `fell_back_no_legal_answer`: no set of breaks kept every line within its limits, or each
+    /// that did was so badly spaced that a long word was split instead.
     NoLegalAnswer,
 }
 
@@ -96,8 +97,9 @@ pub enum FallbackReason {
 /// builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Finding {
-    /// `last_resort_break`: first fit ended the line at a last-resort break, since no other
-    /// end fitted. An overrun that ends at one is reported as an overrun alone.
+    /// `last_resort_break`: the line ends at a last-resort break. Either first fit set it and no
+    /// other end fitted, or it splits a word too wide for some line. An overrun that ends at
+    /// one is reported as an overrun alone.
     LastResortBreak,
     /// `overrun`: nothing in the line could be broken, and it runs past its edge.
     Overrun {
@@ -157,7 +159,8 @@ impl Answer {
         self.method
     }
 
-    /// Why the fallback set the lines, or none when it did not.
+    /// Why the fallback set the lines, or none when it did not. With the method
+    /// `whole_paragraph` it set only the lines that have a finding.
     ///
     /// Used by: the builder's checks.
     pub fn fallback_reason(&self) -> Option<FallbackReason> {

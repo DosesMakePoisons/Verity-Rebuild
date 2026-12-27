@@ -2,8 +2,11 @@
 //! brief, sections 4 and 4a; decisions 28, 41, 42, 51, 52, 57 to 59; rulings A1 and A3).
 //!
 //! Its settings are the resolved numbers of a preset, checked once by `Exact::new`. It
-//! makes one try, spaces and typed hyphens allowed, and remembers only the last line's
-//! class. Its one rounding is Numbers' `line_badness`, taken inside `line::badness`.
+//! makes one try, spaces and typed hyphens allowed. When it is given an extra give it has two
+//! more, each for a paragraph the try before left with a ruined line: one with that give added
+//! to every line, and one that may also split a word too wide for only some lines (addendum
+//! 4). It remembers only the last line's class. Its one rounding is
+//! Numbers' `line_badness`, taken inside `line::badness`.
 //!
 //! Used by: none outside the crate yet; the builder's checks in `tests/cases/build_cases.rs`.
 
@@ -52,6 +55,13 @@ pub struct ExactFields {
     pub lone_last_word: i64,
     /// Field 12: how the paragraph's last line is judged.
     pub last_line: LastLine,
+    /// The give the tries after the first add to every line, nought to 2^37 units; at nought
+    /// there is only the first (readings 31 and 38). Badness stops rising at a strain of about
+    /// 4.6, so past it the first try cannot tell a loose line from a far looser one, nor, where
+    /// a long word is split, a full line of letters from one half empty. A twentieth of the
+    /// narrowest line's width is enough to tell them apart; a twentieth of a far wider line
+    /// hides a ruined line in the narrow ones.
+    pub extra_give: Length,
 }
 
 /// How the paragraph's last line is judged, field 12.
@@ -65,12 +75,14 @@ pub enum LastLine {
     Judged,
 }
 
-/// The Exact scheme, made from checked settings, with its one try and its declaration.
+/// The Exact scheme, made from checked settings, with its tries and its declaration.
 ///
 /// Used by: none outside the crate yet; the builder's checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Exact {
     fields: ExactFields,
+    /// The worst score the settings allow: the ceiling, or the badness of the loosest strain.
+    worst: Score,
     tries: Vec<Try>,
     declaration: Declaration,
 }
@@ -82,10 +94,9 @@ enum Spacing {
     FreeLastLine,
     /// A shortfall of nought: a perfect line, whatever its give.
     Perfect,
-    /// A line that falls short, with no give and no glue that takes room (reading 6).
-    LoneWord,
-    /// A line that falls short, with no give and some glue that takes room (reading 9).
-    GlueWithoutGive,
+    /// A line that falls short, with no give: a lone word, words before a tab, or words
+    /// joined by glue that cannot stretch (readings 6 and 30).
+    NoGive,
     /// A line too wide, with no shrink (reading 25).
     NothingToShrink,
     /// Any other line: its shortfall and its give, the give above nought.
@@ -100,8 +111,9 @@ impl Exact {
     /// `setting_range` for the first field outside its range (reading 3): a loosest strain
     /// not above nought, or whose top or bottom is past 2^37 (reading 29); a line charge
     /// outside 0 to 1,000; an uneven-neighbours charge outside 0 to 1,000,000; a
-    /// lone-last-word charge outside 0 to 10,000,000. `working_fault`, from Numbers, for no
-    /// input: the step and the bound it declares are always a ratio and a length.
+    /// lone-last-word charge outside 0 to 10,000,000; an extra give outside 0 to 2^37.
+    /// `working_fault`, from Numbers, for no input: the step and the bound it declares are
+    /// always a ratio and a length.
     ///
     /// Used by: the builder's checks.
     pub fn new(fields: ExactFields) -> Result<Self, Refusal> {
@@ -114,6 +126,7 @@ impl Exact {
             (fields.line_charge, 1_000),
             (fields.uneven_neighbours, 1_000_000),
             (fields.lone_last_word, 10_000_000),
+            (fields.extra_give.count(), MOST_SIZE),
         ];
         if ranges
             .iter()
@@ -142,13 +155,22 @@ impl Exact {
             },
             most_memory_difference: None,
         };
-        let one_try = Try {
+        let worst = fields.loosest.map_or(Ok(CEILING), badness)?;
+        let with = |added, split_charge| Try {
             allows: vec![BreakKind::Space, BreakKind::TypedHyphen],
-            added: Length::ZERO,
+            added,
+            split_charge,
         };
+        let mut tries = vec![with(Length::ZERO, None)];
+        if fields.extra_give > Length::ZERO {
+            let ruined = squared(fields.line_charge, worst);
+            tries.push(with(fields.extra_give, None));
+            tries.push(with(fields.extra_give, Some(Cost(ruined.div_euclid(2)))));
+        }
         Ok(Self {
             fields,
-            tries: vec![one_try],
+            worst,
+            tries,
             declaration,
         })
     }
@@ -173,12 +195,26 @@ impl Exact {
         }
         match (shortfall.signum(), give) {
             (0, _) => Spacing::Perfect,
-            (1, 0) if line.glue_pieces == 0 => Spacing::LoneWord,
-            (1, 0) => Spacing::GlueWithoutGive,
+            (1, 0) => Spacing::NoGive,
             (_, 0) => Spacing::NothingToShrink,
             _ => Spacing::Strained { shortfall, give },
         }
     }
+}
+
+/// The line charge plus the score, squared, in ten-thousandths: a line's cost before any
+/// break's charge.
+fn squared(line_charge: i64, score: Score) -> i128 {
+    // The score is an i64 and the line charge at most 1,000, so the sum is below 2^64 in size
+    // and its square below 2^127 - 2^80.
+    let base = i128::from(line_charge).saturating_mul(HUNDREDTHS);
+    let judged = base.saturating_add(i128::from(score.0));
+    judged.saturating_mul(judged)
+}
+
+/// The badness of a strain, in hundredths, rounded under `line_badness`.
+fn badness(strain: Ratio) -> Result<Score, Refusal> {
+    Ok(Score(line::badness(strain)?.result().digits()))
 }
 
 impl Scheme for Exact {
@@ -189,14 +225,18 @@ impl Scheme for Exact {
         self.declaration
     }
 
-    /// One try: spaces and typed hyphens allowed, no give added (ruling A1).
+    /// Spaces and typed hyphens allowed, no give added (ruling A1); then, when the settings
+    /// hold an extra give, the same with it added (reading 31); then that again, with half a
+    /// ruined line's cost as the charge for splitting a word too wide for only some lines
+    /// (reading 38).
     fn tries(&self) -> &[Try] {
         &self.tries
     }
 
-    /// First fit from the paragraph's start.
+    /// First fit for a line alone where the search is stuck, such as at a word wider than its
+    /// line (reading 34).
     fn fallback(&self) -> FallbackRun {
-        FallbackRun::FirstFitFromStart
+        FallbackRun::FirstFitWhereStuck
     }
 
     /// Decision 29's order.
@@ -209,14 +249,14 @@ impl Scheme for Exact {
         Memory([0, 0, 0, 0])
     }
 
-    /// Yes for a free last line that falls short, a perfect line and a lone word; no for a
-    /// line with glue but no give, and for one too wide with no shrink; otherwise yes when
-    /// the strain is from minus one up to the loosest strain allowed, if one is set. Never
-    /// "stop considering this start".
+    /// Yes for a free last line that falls short, a perfect line and a line that falls short
+    /// with no give (reading 30); no for one too wide with no shrink; otherwise yes when the
+    /// strain is from minus one up to the loosest strain allowed, if one is set. Never "stop
+    /// considering this start".
     fn can_set(&self, line: &LineFacts) -> Settable {
         let settable = match self.spacing(line) {
-            Spacing::FreeLastLine | Spacing::Perfect | Spacing::LoneWord => true,
-            Spacing::GlueWithoutGive | Spacing::NothingToShrink => false,
+            Spacing::FreeLastLine | Spacing::Perfect | Spacing::NoGive => true,
+            Spacing::NothingToShrink => false,
             Spacing::Strained { shortfall, give } if shortfall < 0 => {
                 shortfall.unsigned_abs() <= give.unsigned_abs()
             }
@@ -234,42 +274,38 @@ impl Scheme for Exact {
     }
 
     /// The badness in hundredths: nought for a free last line that falls short and for a
-    /// perfect line; for a lone word the worst the settings allow, 10,000.00 or the badness
-    /// of the loosest strain; 10,000.00 for a line with glue but no give and for one too wide
-    /// with no shrink; otherwise the badness of the strain, by `line::badness`, which rounds
-    /// under `line_badness`.
+    /// perfect line; for a line that falls short with no give the worst the settings allow,
+    /// 10,000.00 or the badness of the loosest strain; 10,000.00 for one too wide with no
+    /// shrink; otherwise the badness of the strain, by `line::badness`, which rounds under
+    /// `line_badness`.
     ///
     /// # Errors
     ///
     /// `strain_range`, passed on from Numbers, for a strain whose top or bottom is past 2^37
     /// in lowest terms; `working_fault`, from Numbers, for no input.
     fn score(&self, line: &LineFacts) -> Result<Score, Refusal> {
-        let strain = match self.spacing(line) {
-            Spacing::FreeLastLine | Spacing::Perfect => return Ok(Score(0)),
-            Spacing::GlueWithoutGive | Spacing::NothingToShrink => return Ok(CEILING),
-            Spacing::LoneWord => match self.fields.loosest {
-                Some(loosest) => loosest,
-                None => return Ok(CEILING),
-            },
+        match self.spacing(line) {
+            Spacing::FreeLastLine | Spacing::Perfect => Ok(Score(0)),
+            Spacing::NothingToShrink => Ok(CEILING),
+            Spacing::NoGive => Ok(self.worst),
             Spacing::Strained { shortfall, give } => {
                 // A top or bottom past 64 bits is far past 2^37.
                 let past = |_| Refusal::Number(NumberRefusal::StrainRange);
                 let top = i64::try_from(shortfall).map_err(past)?;
-                Ratio::new(top, i64::try_from(give).map_err(past)?)?
+                badness(Ratio::new(top, i64::try_from(give).map_err(past)?)?)
             }
-        };
-        Ok(Score(line::badness(strain)?.result().digits()))
+        }
     }
 
     /// Drawn on the strain, with no rounding: normal within a strain of one half either way,
     /// edges included; loose above one half up to one; very loose above one; tight when
     /// squeezed by more than one half. A free last line that falls short and a perfect line
-    /// are normal, a lone word and a line with glue but no give very loose, a line too wide
-    /// with no shrink tight.
+    /// are normal, a line that falls short with no give very loose, a line too wide with no
+    /// shrink tight.
     fn class(&self, line: &LineFacts, _score: Score) -> Class {
         match self.spacing(line) {
             Spacing::FreeLastLine | Spacing::Perfect => NORMAL,
-            Spacing::LoneWord | Spacing::GlueWithoutGive => VERY_LOOSE,
+            Spacing::NoGive => VERY_LOOSE,
             Spacing::NothingToShrink => TIGHT,
             Spacing::Strained { shortfall, give } => {
                 // Twice a size below 2^56 fits.
@@ -293,12 +329,9 @@ impl Scheme for Exact {
     /// not squared (decision 42), in ten-thousandths: (100 x line charge + score) squared,
     /// plus 10,000 x charge.
     fn cost(&self, line: &LineFacts, score: Score) -> Cost {
-        // The score is an i64 and the line charge at most 1,000, so the sum is below 2^64 in
-        // size, its square below 2^127 - 2^80, and 10,000 times a charge below 2^77.
-        let base = i128::from(self.fields.line_charge).saturating_mul(HUNDREDTHS);
-        let judged = base.saturating_add(i128::from(score.0));
+        // 10,000 times a charge is below 2^77, so it fits beside the square.
         let charge = i128::from(line.charge.0).saturating_mul(TEN_THOUSANDTHS);
-        Cost(judged.saturating_mul(judged).saturating_add(charge))
+        Cost(squared(self.fields.line_charge, score).saturating_add(charge))
     }
 
     /// The uneven-neighbours charge when the last line's class, if one is remembered, is
@@ -339,5 +372,11 @@ impl Scheme for Exact {
     /// The builder's reading: a try succeeds when it found any way to the paragraph's end.
     fn succeeded(&self, _attempt: &Try, ways: &[WayOfBreaking<'_>]) -> bool {
         !ways.is_empty()
+    }
+
+    /// Yes when the winner has a ruined line, one with the worst score the settings allow
+    /// (readings 32 and 38).
+    fn may_improve(&self, _attempt: &Try, winner: &WayOfBreaking<'_>) -> bool {
+        winner.worst >= self.worst
     }
 }

@@ -18,8 +18,8 @@ decision 58 a line with no give that fits exactly has a strain of nought | b50 g
 decision 58 a line of glue with no give that fits exactly has a strain of nought | b20 g10/0/0 b20 g10/0/0 s b40 | 50 | - | 4 end | 1000000 26000000 | 27000000
 decision 58 reading 6 addendum 1 a lone word on a justified line, its space at the taken break taking no room, scores 10,000.00 and is very loose | b30 g12/6/4 s b40 | 50 | - | 2 end | 1002001000000 56000000 | 1002057000000
 decision 58 reading 6 a lone word scores the badness of field 4's strain, 3/2, when field 4 is set | b30 g12/6/4 s b40 | 50 | loosest=3/2 | 2 end | 1207562500 56000000 | 1263562500
-reading 9 addendum 1 two boxes joined by glue with no give score 10,000.00 and are very loose | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000
-reading 9 addendum 1 two boxes joined by glue with no give score 10,000.00 even when field 4 is set, unlike a lone word | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | loosest=3/2 | 4 end | 1002001000000 56000000 | 1002057000000
+reading 30 two boxes joined by glue with no give score 10,000.00 and are very loose | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000
+reading 30 two boxes joined by glue with no give score the badness of field 4's strain, 3/2, when field 4 is set, as a lone word does | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | loosest=3/2 | 4 end | 1207562500 56000000 | 1263562500
 reading 7 addendum 1 a last line of two boxes joined by glue with no give pays no lone-last-word charge | b30 g12/6/4 s b20 g5/0/0 b20 | 50 | - | 2 end | 1002001000000 31000000 | 1002032000000
 merged 7 class edge at a strain of exactly 1: loose, one class from the free last line, so no neighbour charge | b40 g10/10/0 s b40 g10/10/0 s b60 | 100 | - | 5 end | 121000000 26000000 | 147000000
 merged 7 class edge just above a strain of 1 (11/10): very loose, so the last line pays the neighbour charge | b40 g10/10/0 s b40 g10/10/0 s b60 | 101 | - | 5 end | 204776100 56000000 | 260776100
@@ -41,8 +41,8 @@ reading 8 addendum 1 a free last line whose strain is above nought but whose bad
 reading 8 addendum 1 the same line judged scores 0.00 too, and costs the same | b40 g10/100/0 b40 | 91 | last=judged | end | 1000000 | 1000000
 addendum 3 point 2 reading 7 a last word followed by a space: the space takes no room at the paragraph's end, so the lone-last-word charge applies | b30 g12/6/4 s b40 g12/6/4 | 50 | - | 2 end | 1002001000000 56000000 | 1002057000000
 addendum 3 point 3 glue at the paragraph's beginning takes room, so the first line cannot reach its second break | g10/5/0 b30 g10/5/0 s b5 g10/5/0 s b40 | 50 | - | 3 6 end | 6561000000 1002001000000 56000000 | 1008618000000
-addendum 3 point 4 reading 9 a line that falls short with shrink and no stretch has no give | b10 g5/0/100 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000
-addendum 3 point 4 reading 9 the same with field 4 set: still 10,000.00 | b10 g5/0/100 b10 g5/0/0 s b30 | 40 | loosest=3/2 | 4 end | 1002001000000 56000000 | 1002057000000
+addendum 3 point 4 reading 30 a line that falls short with shrink and no stretch has no give | b10 g5/0/100 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000
+addendum 3 point 4 reading 30 the same with field 4 set: the badness of 3/2 | b10 g5/0/100 b10 g5/0/0 s b30 | 40 | loosest=3/2 | 4 end | 1207562500 56000000 | 1263562500
 reading 27 a free last line whose stretch passes 2^37 is ruled out alone, so the first line ends one word sooner | b10 g5/68719476737/0 s b10 g5/68719476737/0 b10 g5/0/0 b10 | 1000 | - | 2 end | 1002001000000 31000000 | 1002032000000
 reading 27 a line with a shortfall of nought has no give to test, so its stretch past 2^37 does not rule it out | b10 g5/0/0 s b10 g5/68719476737/0 b10 g5/68719476737/0 b10 g5/0/0 s b30 | 55 | - | 9 end | 1000000 26000000 | 27000000
 reading 28 a standing give of natural width 5 stands after the last piece: the tab still stops at 40, and the line fits at 55 | b10 t b10 g5/5/0 s b20 | 70+5/0/0 | tab=40 | 4 end | 1002001000000 56000000 | 1002057000000

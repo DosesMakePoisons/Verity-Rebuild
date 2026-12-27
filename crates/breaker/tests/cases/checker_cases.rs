@@ -27,8 +27,9 @@ use verity_numbers::length::Length;
 use verity_numbers::ratio::Ratio;
 
 use super::checker::{
-    CheckerEnd, CheckerLine, CheckerRefusal, CheckerSet, cheapest_set, cost_of_set,
+    CheckerEnd, CheckerFinding, CheckerLine, CheckerRefusal, CheckerSet, cost_of_set,
 };
+use super::checker_ways::cheapest_set;
 
 const ROWS: &str = include_str!("../fixtures/checker.cases");
 
@@ -180,8 +181,10 @@ fn widths_of(written: &str) -> Option<(Vec<Width>, AfterWidths)> {
 }
 
 /// The step, the tab interval and Exact's fields, each after its word and in this order:
-/// `step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none`.
+/// `step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none`, then `extra 7` for an
+/// extra give, which is nought when it is not written.
 fn settings_of(written: &str) -> Option<(Ratio, Length, ExactFields)> {
+    let (written, extra) = written.split_once(" extra ").unwrap_or((written, "0"));
     let words: Vec<&str> = written.split_whitespace().collect();
     let [
         "step",
@@ -217,6 +220,7 @@ fn settings_of(written: &str) -> Option<(Ratio, Length, ExactFields)> {
         uneven_neighbours: uneven_neighbours.parse().ok()?,
         lone_last_word: lone_last_word.parse().ok()?,
         last_line,
+        extra_give: length_of(extra.trim())?,
     };
     Some((ratio_of(step)?, length_of(tab)?, fields))
 }
@@ -248,7 +252,10 @@ fn refusal_of(written: &str) -> Option<CheckerRefusal> {
 }
 
 /// One line a row expects, written `end:cost:set`: the index of the break point it ends at,
-/// or `end` for the paragraph's end; its cost; and `set` or `unset`.
+/// or `end` for the paragraph's end; its cost; and how it stands. A line stands as `set` or
+/// `unset`, as `split` when it is set and ends at a last-resort break (reading 37), or, when it is
+/// kept where a start is stuck (reading 34), as `kept` at a last-resort break or as `over21`, an
+/// overrun of 21.
 fn line_of(token: &str) -> Option<CheckerLine> {
     let mut parts = token.split(':');
     let end = match parts.next()? {
@@ -256,20 +263,28 @@ fn line_of(token: &str) -> Option<CheckerLine> {
         index => CheckerEnd::Break(index.parse().ok()?),
     };
     let cost = ten_thousandths_of(parts.next()?)?;
-    let settable = match parts.next()? {
-        "set" => true,
-        "unset" => false,
-        _ => return None,
+    let last_resort = Some(CheckerFinding::LastResortBreak);
+    let (settable, finding, is_kept) = match parts.next()? {
+        "set" => (true, None, false),
+        "unset" => (false, None, false),
+        "split" => (true, last_resort, false),
+        "kept" => (true, last_resort, true),
+        over => {
+            let excess = over.strip_prefix("over")?.parse().ok()?;
+            (false, Some(CheckerFinding::Overrun(excess)), true)
+        }
     };
     parts.next().is_none().then_some(CheckerLine {
         end,
         cost,
         settable,
+        finding,
+        is_kept,
     })
 }
 
-/// What a row expects: a refusal, or the lines, ` = ` and the total. The set of no lines is
-/// written `= 0.0000`.
+/// What a row expects: a refusal, or the lines, ` = ` and the total, then ` +7` when the second
+/// try's set stands, with the give it adds. The set of no lines is written `= 0.0000`.
 fn want_of(written: &str) -> Option<Given> {
     if let Some(refusal) = refusal_of(written) {
         return Some(Err(refusal));
@@ -280,9 +295,12 @@ fn want_of(written: &str) -> Option<Given> {
         .split_whitespace()
         .map(line_of)
         .collect::<Option<Vec<CheckerLine>>>()?;
+    let (total, added) = total.split_once(" +").unwrap_or((total, "0"));
     Some(Ok(CheckerSet {
         lines,
         total: ten_thousandths_of(total)?,
+        added: added.parse().ok()?,
+        worst: 0,
     }))
 }
 
@@ -320,12 +338,13 @@ fn rows() -> impl Iterator<Item = &'static str> {
         .filter(|row| !row.is_empty() && !row.starts_with('#'))
 }
 
-/// What the checker gives for a row.
+/// What the checker gives for a row. No row writes a set's worst score, so it is left out.
 fn given(row: &Row<'_>) -> Given {
-    match &row.asked {
+    let set = match &row.asked {
         Asked::Ends(ends) => cost_of_set(&row.parts, &row.fields, ends),
         Asked::Cheapest => cheapest_set(&row.parts, &row.fields),
-    }
+    };
+    set.map(|set| CheckerSet { worst: 0, ..set })
 }
 
 /// The indexes of the break points a set's lines end at, the paragraph's end left out.
@@ -369,7 +388,13 @@ fn checker_worked_cases() {
     finish(&failures);
 }
 
-/// W1: the cheapest set, costed again alone from its own ends, is the same set.
+/// Each line's end and cost, and the total.
+fn costs_of(set: &CheckerSet) -> (Vec<(CheckerEnd, i128)>, i128) {
+    let lines = set.lines.iter().map(|line| (line.end, line.cost));
+    (lines.collect(), set.total)
+}
+
+/// W1: the first try's cheapest set, costed again alone from its own ends, costs the same.
 #[test]
 fn checker_cheapest_costed_alone_cases() {
     let mut failures = Vec::new();
@@ -377,8 +402,13 @@ fn checker_cheapest_costed_alone_cases() {
         let Ok(cheapest) = cheapest_set(&row.parts, &row.fields) else {
             continue;
         };
+        if cheapest.added > 0 {
+            continue;
+        }
         let alone = cost_of_set(&row.parts, &row.fields, &break_ends_of(&cheapest));
-        if alone.as_ref() != Ok(&cheapest) {
+        let is_past_range = alone == Err(CheckerRefusal::OutsideItsReading);
+        let is_overrun_alone = is_past_range && cheapest.lines.iter().any(|line| line.is_kept);
+        if !is_overrun_alone && alone.as_ref().map(costs_of) != Ok(costs_of(&cheapest)) {
             failures.push(format!(
                 "{}: the cheapest set is {cheapest:?}, but alone it is {alone:?}",
                 row.name

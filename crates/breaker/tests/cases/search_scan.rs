@@ -5,35 +5,49 @@
 //! `whole_paragraph.rs` works out from the checker, so the tie order is held too. Every fourth
 //! draw is asked again as if the room ended after its last width.
 //!
-//! **What is counted.** `KINDS` names each kind of draw the order asks for. Every kind but the
-//! last two counts only draws with a set whose every line can be set, since the fallback would
-//! prove nothing of the search. An exact tie is counted only when listing every set of a coarse
-//! or even draw shows two or more at the lowest total. The scan states each count in a file in
-//! the build folder, and fails if a count is not the one `KINDS` states, none of which is
-//! nought. The counts depend on the draws and the checker alone, never on the build.
+//! The wide, ragged and strict draws of `wide_draws.rs` hold the same comparison to the readings of
+//! addendum 4: words too wide for their lines, lines with no give, and the later tries. Few of them
+//! reach the third try, which `split_scan.rs` holds on draws of its own.
+//!
+//! **What is counted.** `KINDS` names each kind of draw the orders ask for. The first eight kinds
+//! count only draws with a set whose every line can be set and none of whose lines has a finding.
+//! An exact tie is counted only when listing every set of a coarse or even draw shows two or more
+//! at the lowest total. The kinds of addendum 4 are read from the checker's set, and from the set
+//! it gives the same draw with no extra give. The scan states each count in a file in the build
+//! folder, and fails if a count is not the one `KINDS` states, none of which is nought. The counts
+//! depend on the draws and the checker alone, never on the build.
 
 use std::path::PathBuf;
 
 use verity_breaker::piece::AfterWidths;
+use verity_numbers::length::Length;
 
+use super::checker::{CheckerFinding, CheckerLine, CheckerRefusal, CheckerSet, worst_allowed};
+use super::checker_ways::{cheapest_set, meets_a_refused_fit};
 use super::draws::{Drawn, corners};
 use super::finish;
-use super::request_text::Written;
+use super::request_text::{Written, fields, parts};
 use super::search_draws::{coarse, even, spread};
 use super::seeded::Seeded;
-use super::seen::checked_cost;
-use super::whole_paragraph::{answer_to, cut_to_room, differences, wanted, whole_parts};
+use super::seen::{checked_cost, checked_of};
+use super::whole_paragraph::{
+    Wanted, answer_to, cut_to_room, differences, wanted_from, whole_parts,
+};
+use super::wide_draws::{ragged, strict, wide};
 
 /// The seed of the scan.
 const SEED: u64 = 20_261_226;
 
 /// The sorts of draw, in the order they are made, with how many of each and whether ties are
 /// looked for, which lists every set again.
-const SORTS: [Sort; 4] = [
+const SORTS: [Sort; 7] = [
     ("spread", spread, 600, false),
     ("coarse", coarse, 100, true),
     ("even", even, 240, true),
     ("corners", corners, 60, false),
+    ("wide", wide, 1_800, false),
+    ("ragged", ragged, 600, false),
+    ("strict", strict, 600, false),
 ];
 
 /// One sort of draw: its name, how it is made, how many, and whether ties are looked for.
@@ -43,17 +57,27 @@ type Sort = (&'static str, fn(&mut Seeded) -> Drawn, usize, bool);
 const NAMED: usize = 5;
 
 /// How many draws of each kind the scan runs from `SEED`.
-const KINDS: [(&str, usize); 10] = [
-    ("widths that differ by line", 438),
-    ("a tab", 288),
-    ("a standing give", 228),
-    ("a charged break point", 485),
-    ("a typed hyphen", 355),
-    ("a loosest strain, field 4", 185),
-    ("a judged last line", 466),
+const KINDS: [(&str, usize); 20] = [
+    ("widths that differ by line", 884),
+    ("a tab", 416),
+    ("a standing give", 850),
+    ("a charged break point", 706),
+    ("a typed hyphen", 776),
+    ("a loosest strain, field 4", 761),
+    ("a judged last line", 739),
     ("an exact tie for the lowest total", 74),
-    ("no set whose every line can be set", 80),
-    ("the room ends before the paragraph", 139),
+    ("no set whose every line can be set", 1_958),
+    ("the room ends before the paragraph", 738),
+    ("a line that splits a word too wide for its line", 1_154),
+    ("a line kept at a last-resort break", 82),
+    ("a line kept as an overrun", 1_086),
+    ("two or more lines kept", 488),
+    ("the whole paragraph set by first fit", 322),
+    ("a later try's winner standing", 1_003),
+    ("a later try moving a break", 199),
+    ("the first winner standing, no later try with a way", 62),
+    ("an extra give and no second try, no line being ruined", 391),
+    ("a first end too wide and a later one that fits refused", 55),
 ];
 
 /// The number a break point's token writes as its charge, nought if it writes none.
@@ -122,7 +146,7 @@ fn has_tie(written: &Written<'_>) -> Result<bool, String> {
 /// The counts so far and the failing draws named so far.
 #[derive(Default)]
 struct Seen {
-    counts: [usize; 10],
+    counts: [usize; KINDS.len()],
     named: Vec<String>,
     failing: usize,
 }
@@ -150,6 +174,49 @@ impl Seen {
     }
 }
 
+/// The nine kinds of addendum 4 a draw holds, in `KINDS`' order, from what the checker gives it.
+fn addendum_kinds(
+    written: &Written<'_>,
+    set: &Result<CheckerSet, CheckerRefusal>,
+) -> Result<[bool; 9], String> {
+    let Ok(set) = set else {
+        let is_first_fit = *set == Err(CheckerRefusal::NoLegalSet);
+        return Ok([
+            false,
+            false,
+            false,
+            false,
+            is_first_fit,
+            false,
+            false,
+            false,
+            false,
+        ]);
+    };
+    let mut exact = fields(written)?;
+    let worst = worst_allowed(&exact).ok_or("no worst score")?;
+    let has_extra = exact.extra_give.count() > 0;
+    let is_second = set.added > 0;
+    exact.extra_give = Length::ZERO;
+    let once = cheapest_set(&parts(written)?, &exact);
+    let ends = |set: &CheckerSet| set.lines.iter().map(|line| line.end).collect::<Vec<_>>();
+    let is_moved = is_second && once.is_ok_and(|once| ends(&once) != ends(set));
+    let kept = || set.lines.iter().filter(|line| line.is_kept);
+    let at_last_resort = Some(CheckerFinding::LastResortBreak);
+    let is_split = |line: &CheckerLine| !line.is_kept && line.finding == at_last_resort;
+    Ok([
+        set.lines.iter().any(is_split),
+        kept().any(|line| line.finding == at_last_resort),
+        kept().any(|line| line.finding != at_last_resort),
+        kept().count() > 1,
+        false,
+        is_second,
+        is_moved,
+        has_extra && !is_second && set.worst >= worst,
+        has_extra && !is_second && set.worst < worst,
+    ])
+}
+
 /// Runs one draw, counts its kinds, and gives its failures.
 fn walk_draw(
     (index, looks_for_ties): (usize, bool),
@@ -157,7 +224,9 @@ fn walk_draw(
     seen: &mut Seen,
 ) -> Result<Vec<String>, String> {
     let written = drawn.written();
-    let want = wanted(&written)?;
+    let set = cheapest_set(&parts(&written)?, &fields(&written)?);
+    let addendum = addendum_kinds(&written, &set)?;
+    let want: Wanted = wanted_from(&written, checked_of(set))?;
     let is_found = want.fallback.is_none();
     let has_tie = looks_for_ties && is_found && has_tie(&written)?;
     let mut failures = differences(
@@ -175,7 +244,11 @@ fn walk_draw(
         ));
     }
     let held = holds(drawn).map(|holds| holds && is_found);
-    seen.count(held.into_iter().chain([has_tie, !is_found, is_cut]));
+    let is_refused = meets_a_refused_fit(&parts(&written)?, &fields(&written)?)
+        .ok_or("the checker cannot measure a line")?;
+    let others = [has_tie, !is_found, is_cut];
+    let kinds = held.into_iter().chain(others).chain(addendum);
+    seen.count(kinds.chain([is_refused]));
     Ok(failures)
 }
 

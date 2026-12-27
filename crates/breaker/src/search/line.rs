@@ -161,6 +161,14 @@ impl Running {
         line
     }
 
+    /// The least width of what has been taken, squeezed as far as it goes, with `adds` after it.
+    ///
+    /// Used by: `search/walk.rs`.
+    pub(crate) fn narrowest(&self, adds: Length) -> i128 {
+        let least = self.kept.natural.saturating_sub(self.kept.shrink);
+        least.saturating_add(count(adds))
+    }
+
     /// A box or tab has come: the glue waiting takes room, unless it stands before the
     /// first box or tab of a line after a taken break.
     fn settle(&mut self) {
@@ -214,7 +222,7 @@ pub(crate) fn stretch_of(glue: &Glue) -> [i128; 4] {
 
 /// A glue's shrink, counted at most to its natural width.
 ///
-/// Used by: `Measure::add_give`, `set.rs`.
+/// Used by: `Measure::add_give`, `search/walk.rs`, `set.rs`.
 pub(crate) fn shrink_of(glue: &Glue) -> i128 {
     count(glue.shrink).min(count(glue.natural))
 }

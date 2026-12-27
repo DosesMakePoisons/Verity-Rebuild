@@ -1,5 +1,5 @@
 //! Exact's judging of one line, read through the `Scheme` trait (task T13; the brief, sections 4,
-//! 4a and 6; readings 6 to 9, 11, 25 and 26; addenda 1 to 3; X1, X2, X4): whether the line can be
+//! 4a and 6; readings 6 to 8, 11, 25, 26 and 30; X1, X2, X4): whether the line can be
 //! set (question 1), its score (question 2) and its class (question 3). Its cost, its charges and
 //! its setting are in `exact_cost_cases.rs`. The lines are made by `exact_cases.rs`. A score is
 //! in hundredths of a badness (the order, "Units").
@@ -144,10 +144,10 @@ const CAN_SET: [(&str, &str, Asked, &str); 16] = [
         "yes",
     ),
     (
-        "reading 9 addendum 1 a line of glue with no give, falling short, cannot be set",
+        "reading 30 a line of glue with no give, falling short, can be set",
         "-",
         with_glue(20, 0, 1),
-        "no",
+        "yes",
     ),
     (
         "reading 25 a line too wide with nothing to shrink cannot be set",
@@ -250,16 +250,16 @@ const SCORES: [(&str, &str, Asked, Result<i64, &str>); 16] = [
         Ok(33_750),
     ),
     (
-        "reading 9 a line of glue with no give scores 10,000.00 when field 4 is none",
+        "reading 30 a line of glue with no give scores 10,000.00 when field 4 is none",
         "-",
         with_glue(20, 0, 1),
         Ok(1_000_000),
     ),
     (
-        "reading 9 addendum 1 a line of glue with no give scores 10,000.00 when field 4 is set, unlike a lone word",
+        "reading 30 a line of glue with no give scores the badness of field 4's strain, 3/2: 337.50",
         "loosest=3/2",
         with_glue(20, 0, 1),
-        Ok(1_000_000),
+        Ok(33_750),
     ),
     (
         "reading 25 a line too wide with nothing to shrink scores 10,000.00",
@@ -322,7 +322,7 @@ const LONE_LINES: [(&str, &str, Asked, (i64, u8)); 4] = [
         (1_000_000, 3),
     ),
     (
-        "reading 9 addendum 1 two boxes joined by glue with no give, kept: 10,000.00, very loose",
+        "reading 30 two boxes joined by glue with no give: 10,000.00, very loose",
         "-",
         with_glue(20, 0, 1),
         (1_000_000, 3),

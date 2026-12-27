@@ -1,7 +1,7 @@
 //! The one test program for the breaker (X3), the case writer's part. The lead joins it with the
 //! builders' own line (`build_cases.rs`) when the cases are brought in. It calls only the public
 //! interface fixed in `docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md`, section 4.1, with
-//! addenda 1 to 3 (among them `LineFacts::glue_pieces`, `Scheme::is_set_at_natural_width` and
+//! addenda 1 to 4 (among them `LineFacts::glue_pieces`, `Scheme::is_set_at_natural_width` and
 //! `answer::Place`), and uses nothing but the breaker, Numbers and the standard library.
 //!
 //! **How a test reports.** Every case names the rule and the statement it proves (X4). A test
@@ -23,10 +23,13 @@
 //! - `whole_paragraph.rs` works out what a whole-paragraph answer must be, from the checker and
 //!   T12. `whole_paragraph_cases.rs`, `search_limit_cases.rs` and `search_long_cases.rs` are task
 //!   T16's named cases, and `search_scan.rs` its seeded scan, on draws from `search_draws.rs`.
+//! - `tries_cases.rs` and `improve_cases.rs` hold addendum 4's second try, `third_try_cases.rs` and
+//!   the seeded `split_scan.rs` its third, and `wide_draws.rs` the draws of words too wide for
+//!   their lines. `checker.rs`, `checker_ways.rs` and `checker_splits.rs` are the checker of task
+//!   T11, and `checker_cases.rs` its own cases. It was written apart from these cases; the case
+//!   writer brought both into line with addendum 4.
 //! - `search_scheme.rs` and `search_scheme_cases.rs` are the rest of task T14, with T16's cases
 //!   that need a scheme of the case writer's own.
-//! - `checker.rs` is the checker of task T11, written apart; these cases call it through its
-//!   fixed interface and do not read it.
 //!
 //! Every expected answer was worked by the case writer from the brief, apart from either build;
 //! the method is in `docs/proofs/BREAKER_CASE_NOTES.md` (X7).
@@ -41,6 +44,10 @@ mod build_whole_paragraph_cases;
 mod checker;
 #[path = "cases/checker_cases.rs"]
 mod checker_cases;
+#[path = "cases/checker_splits.rs"]
+mod checker_splits;
+#[path = "cases/checker_ways.rs"]
+mod checker_ways;
 #[path = "cases/draws.rs"]
 mod draws;
 #[path = "cases/exact_cases.rs"]
@@ -55,6 +62,8 @@ mod first_fit_cases;
 mod first_fit_reckoning;
 #[path = "cases/first_fit_scan.rs"]
 mod first_fit_scan;
+#[path = "cases/improve_cases.rs"]
+mod improve_cases;
 #[path = "cases/long_cases.rs"]
 mod long_cases;
 #[path = "cases/name_cases.rs"]
@@ -81,14 +90,22 @@ mod seeded;
 mod seen;
 #[path = "cases/setting_cases.rs"]
 mod setting_cases;
+#[path = "cases/split_scan.rs"]
+mod split_scan;
 #[path = "cases/test_scheme.rs"]
 mod test_scheme;
 #[path = "cases/test_scheme_cases.rs"]
 mod test_scheme_cases;
+#[path = "cases/third_try_cases.rs"]
+mod third_try_cases;
+#[path = "cases/tries_cases.rs"]
+mod tries_cases;
 #[path = "cases/whole_paragraph.rs"]
 mod whole_paragraph;
 #[path = "cases/whole_paragraph_cases.rs"]
 mod whole_paragraph_cases;
+#[path = "cases/wide_draws.rs"]
+mod wide_draws;
 
 use std::fmt::Debug;
 

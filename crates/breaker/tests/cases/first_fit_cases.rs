@@ -75,7 +75,7 @@ fn line_of(token: &str) -> Option<(EndOfLine, Vec<FindingSeen>)> {
 
 /// The lines the table writes, each with its first piece: the first line starts at piece 0 and
 /// each later one after the break before it.
-fn written_lines(text: &str) -> Option<Vec<Reckoned>> {
+pub(crate) fn written_lines(text: &str) -> Option<Vec<Reckoned>> {
     let mut lines = Vec::new();
     let mut first = 0_usize;
     for token in text.split_whitespace() {
@@ -252,16 +252,19 @@ fn checker_cheapest_cases() {
             end: EndOfLine::Break(11),
             cost: 46_063_369,
             settable: true,
+            finding: None,
         },
         CheckedLine {
             end: EndOfLine::Break(23),
             cost: 46_063_369,
             settable: true,
+            finding: None,
         },
         CheckedLine {
             end: EndOfLine::ParagraphEnd,
             cost: 26_000_000,
             settable: true,
+            finding: None,
         },
     ];
     expect(
@@ -304,9 +307,9 @@ fn checker_settable_cases() {
             Ok(Some(true)),
         ),
         (
-            "reading 9 addendum 1 the checker marks two boxes joined by glue with no give not settable",
+            "reading 30 the checker marks two boxes joined by glue with no give settable too",
             first_settable(&rigid, 4),
-            Ok(Some(false)),
+            Ok(Some(true)),
         ),
     ];
     for (case, got, want) in &cases {

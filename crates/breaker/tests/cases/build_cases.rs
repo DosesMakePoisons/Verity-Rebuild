@@ -245,6 +245,7 @@ fn exact_and_facts(text: &str) -> Result<(ExactFields, LineFacts), String> {
         uneven_neighbours: 3_000,
         lone_last_word: 2_500,
         last_line: LastLine::Free,
+        extra_give: Length::ZERO,
     };
     let mut line = LineFacts {
         attempt: 0,
@@ -377,8 +378,8 @@ fn exact_declaration() -> Result<(), Refusal> {
         scores: DeclaredRange { least: Score(0), most: Score(1000000) }, \
         costs: DeclaredRange { least: Cost(0), most: Cost(1220000000000) }, \
         most_memory_difference: None } \
-        [Try { allows: [Space, TypedHyphen], added: Length { count: 0 } }] \
-        FirstFitFromStart Exact Memory([0, 0, 0, 0]) \
+        [Try { allows: [Space, TypedHyphen], added: Length { count: 0 }, split_charge: None }] \
+        FirstFitWhereStuck Exact Memory([0, 0, 0, 0]) \
         [Memory([1, 0, 0, 0]), Memory([1, 1, 0, 0]), Memory([1, 2, 0, 0]), Memory([1, 3, 0, 0])]";
     finish(&if got == want {
         Vec::new()
@@ -502,8 +503,8 @@ fn places() {
 }
 
 /// A scheme for these checks alone. Its declaration and tries are set by the case. It can set
-/// every line that fits when fully squeezed, gives the score it holds, and its cost spells out the line facts it was handed:
-/// the line's number times 10^8, 10^7 when the widths are the same ahead, 10^6 for the first
+/// every line that fits when fully squeezed, gives the score it holds, and its cost spells
+/// out the line facts it was handed: the line's number times 10^8, 10^7 when the widths are the same ahead, 10^6 for the first
 /// line, 10^4 times its memory's first number, 100 times the glue that takes room, and the
 /// charge. Its memory counts the lines. When `is_bare`, its cost is the charge alone; when
 /// `stops`, it stops considering a start at the first line it cannot set.
@@ -583,8 +584,8 @@ impl Scheme for TestScheme {
 /// step; `bound-1` its memory bound; `charges1,0`, `scores1,0` and `costs1,0` its ranges;
 /// `most-1` its largest shortfall or give; `refuse` refuses infinite stretch; `score11` the
 /// score it gives; `notries` leaves it no try, `typed` lets its one try end at typed hyphens
-/// too, and `twotries` adds a second try that takes added hyphens; `bare` and `stops` set those; `costspast`, `costsbelow` and `costsedge` set
-/// its costs at and past the bound of reading 22. By default its step is one unit, it takes
+/// too, `splits` at last-resort points, and `twotries` adds a second try that takes added
+/// hyphens; `bare` and `stops` set those; `costspast`, `costsbelow` and `costsedge` set its costs at and past the bound of reading 22. By default its step is one unit, it takes
 /// up to 2^37, reads infinite stretch, takes charges from -1,000,000 to 1,000,000, scores
 /// from 0 to 10, costs from nought to 10^12, and makes one try allowing spaces.
 fn test_scheme(text: &str) -> Result<(TestScheme, String), String> {
@@ -611,6 +612,7 @@ fn test_scheme(text: &str) -> Result<(TestScheme, String), String> {
         tries: vec![Try {
             allows: vec![BreakKind::Space],
             added: Length::ZERO,
+            split_charge: None,
         }],
         score: Score(0),
         is_bare: false,
@@ -630,6 +632,7 @@ fn allowing(kind: BreakKind) -> Try {
     Try {
         allows: vec![BreakKind::Space, kind],
         added: Length::ZERO,
+        split_charge: None,
     }
 }
 
@@ -674,6 +677,7 @@ fn declare(scheme: &mut TestScheme, word: &str) -> Result<bool, String> {
         "score" => scheme.score = Score(first),
         "notries" => scheme.tries.clear(),
         "typed" => scheme.tries = vec![allowing(BreakKind::TypedHyphen)],
+        "splits" => scheme.tries = vec![allowing(BreakKind::LastResort)],
         "twotries" => scheme.tries.push(allowing(BreakKind::AddedHyphen)),
         "bare" => scheme.is_bare = true,
         "stops" => scheme.stops = true,

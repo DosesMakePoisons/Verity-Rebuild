@@ -206,6 +206,7 @@ fn tries_of(exact: &Exact) -> TriesSeen {
     kinds.sort_unstable();
     let fallback = match exact.fallback() {
         FallbackRun::FirstFitFromStart => "first fit from the start",
+        FallbackRun::FirstFitWhereStuck => "first fit where stuck",
     };
     let tie_order = match exact.tie_order() {
         TieOrder::Exact => "exact",
@@ -217,10 +218,10 @@ fn tries_of(exact: &Exact) -> TriesSeen {
 #[test]
 fn exact_try_cases() {
     let mut failures = Vec::new();
-    let want: TriesSeen = (1, vec![0, 1], Some(0), "first fit from the start", "exact");
+    let want: TriesSeen = (1, vec![0, 1], Some(0), "first fit where stuck", "exact");
     expect(
         &mut failures,
-        "A1 brief 4a questions 6 and 8 Exact makes one try, allowing spaces and typed hyphens and adding no give; it falls back to first fit from the start and ties by decision 29",
+        "A1 brief 4a questions 6 and 8 readings 31 and 34 Exact with no extra give makes one try, allowing spaces and typed hyphens and adding no give; it falls back to first fit where a start is stuck and ties by decision 29",
         &exact_with("-").map(|exact| tries_of(&exact)),
         &Ok(want),
     );

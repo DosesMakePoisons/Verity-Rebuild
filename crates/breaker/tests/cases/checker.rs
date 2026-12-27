@@ -2,25 +2,29 @@
 //! out in full").
 //!
 //! For a small paragraph it lists every set of breaks, costs each whole set by its own reading
-//! of the Exact scheme, and picks the cheapest by the Exact tie order. It is test code of the
-//! breaker's one test program. It shares nothing with the builds but the brief: it calls no
-//! function of `verity_breaker` and reads only the plain data of `RequestParts` and
-//! `ExactFields`. From Numbers it takes `line::badness`. Nothing is kept from one set to the
-//! next: every line of every set is added up afresh from its own pieces.
+//! of the Exact scheme, and picks the cheapest by the Exact tie order. This file holds how one
+//! line and one set are reckoned; `checker_ways.rs` lists the sets, makes the tries and picks one;
+//! `checker_splits.rs` says where a line may split a word. It is test code of the breaker's one
+//! test program. It shares nothing with the builds but the brief: it calls no function of
+//! `verity_breaker` and reads only the plain data of `RequestParts` and `ExactFields`. From
+//! Numbers it takes `line::badness`. Nothing is kept from one set to the next: every line of every
+//! set is added up afresh from its own pieces.
 //!
 //! Its reading of Exact, rule by rule, with every worked example, is in
 //! `docs/proofs/BREAKER_CHECKER_NOTES.md`. A "reading" cited below is one of the numbered
-//! readings of the order `docs/handoffs/BREAKER_CHECKER.md`, or of its addenda 1 to 3
-//! (`docs/handoffs/BREAKER_ADDENDUM_3.md` holds readings 25 to 29). A "ruling" A1 to A5 is in
+//! readings of the order `docs/handoffs/BREAKER_CHECKER.md`, or of its addenda 1 to 4
+//! (`docs/handoffs/BREAKER_ADDENDUM_3.md` holds readings 25 to 29, and
+//! `docs/handoffs/BREAKER_ADDENDUM_4.md` readings 30 to 38). A "ruling" A1 to A5 is in
 //! section 2 of `docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md`. A "decision" is the
 //! brief's.
 //!
-//! Used by: `checker_cases.rs`, and the breaker's cases that hold a build to it.
+//! Used by: `checker_ways.rs`, `checker_splits.rs`, `checker_cases.rs`, and the breaker's cases
+//! that hold a build to it.
 
 use std::cmp::Ordering;
 
 use verity_breaker::exact::{ExactFields, LastLine};
-use verity_breaker::piece::{AfterWidths, BreakKind, BreakPoint, Glue, Piece, RequestParts, Width};
+use verity_breaker::piece::{AfterWidths, BreakPoint, Glue, Piece, RequestParts, Width};
 use verity_numbers::length::Length;
 use verity_numbers::line;
 use verity_numbers::ratio::Ratio;
@@ -35,6 +39,16 @@ pub(crate) enum CheckerEnd {
     ParagraphEnd,
 }
 
+/// What is reported about a line: that it ends at a last-resort break (readings 34, 37 and 38),
+/// or that it overruns, and by how many units (reading 34).
+///
+/// Used by: `CheckerLine`, `Taken`; the cases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CheckerFinding {
+    LastResortBreak,
+    Overrun(i128),
+}
+
 /// One line of a set, as the checker reckons it.
 ///
 /// Used by: `CheckerSet`; the cases.
@@ -44,9 +58,13 @@ pub(crate) struct CheckerLine {
     pub(crate) end: CheckerEnd,
     /// All the line adds to the total, in ten-thousandths.
     pub(crate) cost: i128,
-    /// Whether Exact's one try could set this line, by its shortfall and its give alone. The
-    /// kind of break point it ends at is not looked at.
+    /// Whether Exact's try could set this line, by its shortfall and its give alone. The kind of
+    /// break point it ends at is not looked at.
     pub(crate) settable: bool,
+    /// What is reported about it. `cost_of_set` costs lines and reports nothing.
+    pub(crate) finding: Option<CheckerFinding>,
+    /// Whether it is a line kept where a start is stuck (reading 34).
+    pub(crate) is_kept: bool,
 }
 
 /// One set of breaks with its lines in order, and their total in ten-thousandths.
@@ -56,6 +74,11 @@ pub(crate) struct CheckerLine {
 pub(crate) struct CheckerSet {
     pub(crate) lines: Vec<CheckerLine>,
     pub(crate) total: i128,
+    /// The give the try adds to every line: nought on the first try (readings 31 and 38).
+    pub(crate) added: i128,
+    /// The highest score among its lines, in hundredths, leaving out lines kept where a start is
+    /// stuck; nought when it has no others (reading 33).
+    pub(crate) worst: i128,
 }
 
 /// Why the checker gives no set.
@@ -63,11 +86,12 @@ pub(crate) struct CheckerSet {
 /// Used by: `cost_of_set`, `cheapest_set`; the cases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CheckerRefusal {
-    /// `cheapest_set` only: more than 16 break points the try allows.
+    /// `cheapest_set` only: more than 16 break points the try allows, or more than 65,536 sets.
     TooManyBreakPoints,
     /// `ends` names a piece that is no break point, or is out of order.
     NotASet,
-    /// `cheapest_set` only: no set has every line settable.
+    /// `cheapest_set` only: no try has a way to the paragraph's end, even with lines kept where
+    /// a start is stuck.
     NoLegalSet,
     /// No widths, and the last width is to repeat.
     NoWidths,
@@ -79,7 +103,7 @@ pub(crate) enum CheckerRefusal {
 ///
 /// `ends` names each break point by its index in the pieces, in order; the last line ends at
 /// the paragraph's end. An end may be a break point of any kind. Each line is marked with
-/// whether Exact's one try could set it. With `NoMoreRoom` every line is given, as if the last
+/// whether Exact's first try could set it. With `NoMoreRoom` every line is given, as if the last
 /// width repeated; with `NoMoreRoom` and no widths, no line is set, and the set of no lines is
 /// given (decision 61).
 ///
@@ -100,53 +124,19 @@ pub(crate) fn cost_of_set(
     if parts.widths.is_empty() {
         return Ok(set_of_no_lines());
     }
-    reckon_set(parts, fields, ends).ok_or(CheckerRefusal::OutsideItsReading)
-}
-
-/// Finds the cheapest set of breaks by trying every set.
-///
-/// It tries every set of the `Space` and `TypedHyphen` break points (ruling A1: Exact's one
-/// try). A choice of break points that leaves a line with no box is not a set (addendum 3).
-/// A set is legal when every line of it is settable and no line's shortfall or give passes
-/// 2^37 units in size. Among the legal sets it gives the first by the Exact tie order
-/// (decision 29, reading 15). With `NoMoreRoom` and no widths it gives the set of no lines.
-///
-/// It refuses, in this order: `OutsideItsReading` for an input outside its reading;
-/// `NoWidths`; `TooManyBreakPoints`; and `NoLegalSet`.
-///
-/// Used by: `checker_cases.rs`; the breaker's cases.
-pub(crate) fn cheapest_set(
-    parts: &RequestParts,
-    fields: &ExactFields,
-) -> Result<CheckerSet, CheckerRefusal> {
-    refuse_uncovered(parts, fields)?;
-    if parts.widths.is_empty() {
-        return Ok(set_of_no_lines());
-    }
-    let allowed = break_points_of_the_try(&parts.pieces);
-    if allowed.len() > MOST_BREAK_POINTS {
-        return Err(CheckerRefusal::TooManyBreakPoints);
-    }
-    let mut cheapest: Option<CheckerSet> = None;
-    for ends in every_set(&allowed) {
-        let reckoned = if is_set(&parts.pieces, &ends) {
-            reckon_set(parts, fields, &ends)
-        } else {
-            None
-        };
-        let Some(set) = reckoned else {
-            continue;
-        };
-        let is_legal = set.lines.iter().all(|line| line.settable);
-        let is_first = match &cheapest {
-            Some(kept) => comes_first(&parts.pieces, &set, kept),
-            None => true,
-        };
-        if is_legal && is_first {
-            cheapest = Some(set);
-        }
-    }
-    cheapest.ok_or(CheckerRefusal::NoLegalSet)
+    let taken: Vec<Taken> = ends
+        .iter()
+        .map(|index| CheckerEnd::Break(*index))
+        .chain([CheckerEnd::ParagraphEnd])
+        .map(Taken::plain)
+        .collect();
+    let first_try = Trial {
+        parts,
+        fields,
+        added: 0,
+        split_charge: None,
+    };
+    reckon_set(&first_try, &taken).ok_or(CheckerRefusal::OutsideItsReading)
 }
 
 /// The largest width, stretch, shrink, shortfall or give Exact takes: 2^37 units (ruling A2;
@@ -156,12 +146,47 @@ const MOST_UNITS: i128 = 137_438_953_472;
 /// The ceiling of a badness, 10,000.00, as a count of hundredths.
 const CEILING: i128 = 1_000_000;
 
-/// The most break points `cheapest_set` tries every set of.
-const MOST_BREAK_POINTS: usize = 16;
+/// One try of Exact's over a paragraph: the request, the settings, the give the try adds to
+/// every line, and what a line pays, in ten-thousandths, to split a word too wide for only some
+/// slots, or nothing when the try splits no such word (reading 38).
+///
+/// Used by: `cost_of_set`; `checker_ways.rs`, `checker_splits.rs`.
+#[derive(Clone, Copy)]
+pub(crate) struct Trial<'a> {
+    pub(crate) parts: &'a RequestParts,
+    pub(crate) fields: &'a ExactFields,
+    pub(crate) added: i128,
+    pub(crate) split_charge: Option<i128>,
+}
+
+/// A line a set takes: where it ends, what is reported about it, whether it is kept where its
+/// start is stuck (reading 34), and what it pays to split a word too wide for only some slots,
+/// nought when it splits none (reading 38).
+///
+/// Used by: `cost_of_set`; `checker_ways.rs`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Taken {
+    pub(crate) end: CheckerEnd,
+    pub(crate) finding: Option<CheckerFinding>,
+    pub(crate) is_kept: bool,
+    pub(crate) paid: i128,
+}
+
+impl Taken {
+    /// A line that ends at `end` with nothing to report.
+    fn plain(end: CheckerEnd) -> Taken {
+        Taken {
+            end,
+            finding: None,
+            is_kept: false,
+            paid: 0,
+        }
+    }
+}
 
 /// A line's class, in the order the charge for uneven neighbours counts classes apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Class {
+pub(crate) enum Class {
     Tight,
     Normal,
     Loose,
@@ -169,37 +194,42 @@ enum Class {
 }
 
 /// One line of a set, before it is judged.
-struct Line<'a> {
+pub(crate) struct Line<'a> {
     /// The pieces from the line's start to its end, the break point at its end left out.
-    pieces: &'a [Piece],
+    pub(crate) pieces: &'a [Piece],
     /// The break point the line ends at; none at the paragraph's end.
-    end: Option<&'a BreakPoint>,
+    pub(crate) end: Option<&'a BreakPoint>,
     /// Whether the line starts after a taken break, and not at the paragraph's beginning.
-    follows_break: bool,
+    pub(crate) follows_break: bool,
     /// The class of the line before; none before line one (decision 57).
-    class_before: Option<Class>,
+    pub(crate) class_before: Option<Class>,
     /// The width the line must fill, with its standing give.
-    width: &'a Width,
+    pub(crate) width: &'a Width,
+    /// The give the try adds to it.
+    pub(crate) added: i128,
+    /// Whether it is kept where its start is stuck. Nothing can take its place, so it is judged
+    /// even past Exact's ranges (readings 11 and 34).
+    pub(crate) is_kept: bool,
 }
 
 /// What a line holds, added up in units.
-struct Sums {
-    natural: i128,
+pub(crate) struct Sums {
+    pub(crate) natural: i128,
     stretch: i128,
-    shrink: i128,
-    /// Whether the line holds any glue piece that takes room (readings 6, 7, 9 and 12).
+    pub(crate) shrink: i128,
+    /// Whether the line holds any glue piece that takes room (readings 7 and 12).
     has_glue: bool,
 }
 
-/// A line judged: its score in hundredths, its class, and whether the one try could set it.
-struct JudgedLine {
+/// A line judged: its score in hundredths, its class, and whether the try could set it.
+pub(crate) struct JudgedLine {
     score: i128,
     class: Class,
-    settable: bool,
+    pub(crate) settable: bool,
 }
 
 /// A length as a count of units, wide enough to add up.
-fn units(length: Length) -> i128 {
+pub(crate) fn units(length: Length) -> i128 {
     i128::from(length.count())
 }
 
@@ -235,7 +265,8 @@ fn is_covered_piece(piece: &Piece) -> bool {
 }
 
 /// Whether every field of Exact's settings is in its range (ruling A3). A loosest strain is
-/// above nought, with a top and a bottom of at most 2^37 (reading 29).
+/// above nought, with a top and a bottom of at most 2^37 (reading 29). An extra give is within
+/// nought to 2^37 (reading 31).
 fn has_covered_fields(fields: &ExactFields) -> bool {
     let is_loosest_covered = match fields.loosest {
         Some(strain) => {
@@ -248,11 +279,15 @@ fn has_covered_fields(fields: &ExactFields) -> bool {
         && (0..=1_000).contains(&fields.line_charge)
         && (0..=1_000_000).contains(&fields.uneven_neighbours)
         && (0..=10_000_000).contains(&fields.lone_last_word)
+        && is_in_range(fields.extra_give)
 }
 
 /// Refuses a request or settings outside the checker's reading, then a list of no widths whose
 /// last width is to repeat. No widths with no more room is not refused: it sets no line.
-fn refuse_uncovered(parts: &RequestParts, fields: &ExactFields) -> Result<(), CheckerRefusal> {
+pub(crate) fn refuse_uncovered(
+    parts: &RequestParts,
+    fields: &ExactFields,
+) -> Result<(), CheckerRefusal> {
     let is_one_unit = parts.step.top() == 1 && parts.step.bottom() == 1;
     let is_covered = is_one_unit
         && has_covered_fields(fields)
@@ -271,10 +306,12 @@ fn refuse_uncovered(parts: &RequestParts, fields: &ExactFields) -> Result<(), Ch
 }
 
 /// The set of no lines: what no widths and no more room give (decision 61).
-fn set_of_no_lines() -> CheckerSet {
+pub(crate) fn set_of_no_lines() -> CheckerSet {
     CheckerSet {
         lines: Vec::new(),
         total: 0,
+        added: 0,
+        worst: 0,
     }
 }
 
@@ -310,7 +347,7 @@ fn lines_of<'a>(pieces: &'a [Piece], ends: &[usize]) -> Option<Vec<&'a [Piece]>>
 }
 
 /// Whether a box stands among `pieces`.
-fn holds_box(pieces: &[Piece]) -> bool {
+pub(crate) fn holds_box(pieces: &[Piece]) -> bool {
     pieces.iter().any(|piece| match piece {
         Piece::Box { .. } => true,
         Piece::Glue(_) | Piece::BreakPoint(_) | Piece::Tab => false,
@@ -318,91 +355,63 @@ fn holds_box(pieces: &[Piece]) -> bool {
 }
 
 /// The break point at `index` in the pieces, if that piece is one.
-fn break_point_at(pieces: &[Piece], index: usize) -> Option<&BreakPoint> {
+pub(crate) fn break_point_at(pieces: &[Piece], index: usize) -> Option<&BreakPoint> {
     match pieces.get(index)? {
         Piece::BreakPoint(break_point) => Some(break_point),
         Piece::Box { .. } | Piece::Glue(_) | Piece::Tab => None,
     }
 }
 
-/// How many kinds come before this one in the tie order's last step: a space, a typed hyphen,
-/// an added hyphen, a last-resort break.
-fn kinds_before(kind: BreakKind) -> u8 {
-    match kind {
-        BreakKind::Space => 0,
-        BreakKind::TypedHyphen => 1,
-        BreakKind::AddedHyphen => 2,
-        BreakKind::LastResort => 3,
-    }
-}
-
-/// The indexes of the break points Exact's one try allows: spaces and typed hyphens (ruling
-/// A1). Added hyphens and last-resort breaks are left out.
-fn break_points_of_the_try(pieces: &[Piece]) -> Vec<usize> {
-    let mut allowed = Vec::new();
-    for (index, piece) in pieces.iter().enumerate() {
-        let is_allowed = match piece {
-            Piece::BreakPoint(break_point) => match break_point.kind {
-                BreakKind::Space | BreakKind::TypedHyphen => true,
-                BreakKind::AddedHyphen | BreakKind::LastResort => false,
-            },
-            Piece::Box { .. } | Piece::Glue(_) | Piece::Tab => false,
-        };
-        if is_allowed {
-            allowed.push(index);
-        }
-    }
-    allowed
-}
-
-/// Every choice of the break points `allowed`. Each break point in turn is left out or taken,
-/// so `n` break points give 2^n choices, each in the order of the pieces. `cheapest_set` drops
-/// a choice that is not a set.
-fn every_set(allowed: &[usize]) -> Vec<Vec<usize>> {
-    let mut sets = vec![Vec::new()];
-    for index in allowed {
-        let mut taking_it = sets.clone();
-        for ends in &mut taking_it {
-            ends.push(*index);
-        }
-        sets.append(&mut taking_it);
-    }
-    sets
-}
-
-/// The lines of the set `ends` and their total. Nothing when a line's shortfall or give passes
-/// 2^37 units in size. A sum that does not fit 128 bits gives nothing too; no input within
-/// the ranges makes one.
-fn reckon_set(parts: &RequestParts, fields: &ExactFields, ends: &[usize]) -> Option<CheckerSet> {
-    let mut lines = Vec::new();
-    let mut total = 0_i128;
+/// The lines a set takes, each reckoned with what it pays to split a word, and their total.
+/// Nothing when a line that is not kept has a shortfall or give past 2^37 units in size, or when
+/// Numbers gives no badness for one that is. A sum that does not fit 128 bits gives nothing too;
+/// no input within the ranges makes one.
+///
+/// Used by: `cost_of_set`; `checker_ways.rs`.
+pub(crate) fn reckon_set(trial: &Trial<'_>, taken: &[Taken]) -> Option<CheckerSet> {
+    let pieces = &trial.parts.pieces;
+    let widths = &trial.parts.widths;
+    let ends = taken.iter().filter_map(|line| match line.end {
+        CheckerEnd::Break(index) => Some(index),
+        CheckerEnd::ParagraphEnd => None,
+    });
+    let ends: Vec<usize> = ends.collect();
+    let mut set = CheckerSet {
+        added: trial.added,
+        ..set_of_no_lines()
+    };
     let mut class_before = None;
-    let line_ends = ends.iter().map(|index| CheckerEnd::Break(*index));
-    let line_ends = line_ends.chain([CheckerEnd::ParagraphEnd]);
-    let lines_cut = lines_of(&parts.pieces, ends)?;
-    for (number, (pieces, end)) in lines_cut.into_iter().zip(line_ends).enumerate() {
-        let end_break = match end {
-            CheckerEnd::Break(index) => break_point_at(&parts.pieces, index),
-            CheckerEnd::ParagraphEnd => None,
-        };
+    let lines_cut = lines_of(pieces, &ends)?;
+    for (number, (on_line, taken)) in lines_cut.into_iter().zip(taken).enumerate() {
         let line = Line {
-            pieces,
-            end: end_break,
+            pieces: on_line,
+            end: match taken.end {
+                CheckerEnd::Break(index) => break_point_at(pieces, index),
+                CheckerEnd::ParagraphEnd => None,
+            },
             follows_break: number > 0,
             class_before,
             // The slot's own width, or the last width once the list runs out.
-            width: parts.widths.get(number).or(parts.widths.last())?,
+            width: widths.get(number).or(widths.last())?,
+            added: trial.added,
+            is_kept: taken.is_kept,
         };
-        let (cost, judged) = reckon_line(&line, units(parts.tab_every), fields)?;
-        total = total.checked_add(cost)?;
-        lines.push(CheckerLine {
-            end,
+        let (cost, judged) = reckon_line(&line, units(trial.parts.tab_every), trial.fields)?;
+        let cost = cost.checked_add(taken.paid)?;
+        set.total = set.total.checked_add(cost)?;
+        set.lines.push(CheckerLine {
+            end: taken.end,
             cost,
             settable: judged.settable,
+            finding: taken.finding,
+            is_kept: taken.is_kept,
         });
+        if !taken.is_kept {
+            set.worst = set.worst.max(judged.score);
+        }
         class_before = Some(judged.class);
     }
-    Some(CheckerSet { lines, total })
+    Some(set)
 }
 
 /// One line's cost in ten-thousandths, and the line judged.
@@ -460,7 +469,7 @@ fn classes_above_tight(class: Class) -> u8 {
 ///
 /// A tab starts at the place the pieces before it on the line reach. The standing give stands
 /// after the line's last piece, so its natural width moves no tab's start (reading 28).
-fn sums_of(line: &Line, tab_every: i128) -> Option<Sums> {
+pub(crate) fn sums_of(line: &Line, tab_every: i128) -> Option<Sums> {
     let mut sums = Sums {
         natural: 0,
         stretch: 0,
@@ -543,17 +552,21 @@ fn tab_advance(place: i128, tab_every: i128) -> Option<i128> {
     tab_every.checked_sub(place.checked_rem(tab_every)?)
 }
 
-/// Judges a line from its sums: whether the one try could set it, its score and its class.
-/// Nothing when its shortfall or its give passes 2^37 units in size. The give tested is the
-/// one the shortfall selects, also on a free last line that does not use it (reading 27).
-fn judge(line: &Line, sums: &Sums, fields: &ExactFields) -> Option<JudgedLine> {
+/// Judges a line from its sums: whether the try could set it, its score and its class. Nothing
+/// when its shortfall or its give passes 2^37 units in size, unless it is a line kept where its
+/// start is stuck. The give tested is the one the shortfall selects, also on a free last line
+/// that does not use it (reading 27). What the try adds counts as stretch alone (reading 32).
+///
+/// Used by: `reckon_line`; `checker_ways.rs`.
+pub(crate) fn judge(line: &Line, sums: &Sums, fields: &ExactFields) -> Option<JudgedLine> {
     let shortfall = units(line.width.width).checked_sub(sums.natural)?;
     let give = match shortfall.cmp(&0) {
-        Ordering::Greater => sums.stretch,
+        Ordering::Greater => sums.stretch.checked_add(line.added)?,
         Ordering::Less => sums.shrink,
         Ordering::Equal => 0,
     };
-    if shortfall.unsigned_abs() > MOST_UNITS.unsigned_abs() || give > MOST_UNITS {
+    let is_past_range = shortfall.unsigned_abs() > MOST_UNITS.unsigned_abs() || give > MOST_UNITS;
+    if is_past_range && !line.is_kept {
         return None;
     }
     let is_free = match fields.last_line {
@@ -570,14 +583,15 @@ fn judge(line: &Line, sums: &Sums, fields: &ExactFields) -> Option<JudgedLine> {
         });
     }
     if give == 0 {
-        judge_without_give(shortfall, sums.has_glue, fields)
+        judge_without_give(shortfall, fields)
     } else {
         judge_with_give(shortfall, give, fields)
     }
 }
 
-/// Judges a line whose give is nought and whose shortfall is not.
-fn judge_without_give(shortfall: i128, has_glue: bool, fields: &ExactFields) -> Option<JudgedLine> {
+/// Judges a line whose give is nought and whose shortfall is not. Whether glue takes room on it
+/// makes no difference (reading 30).
+fn judge_without_give(shortfall: i128, fields: &ExactFields) -> Option<JudgedLine> {
     if shortfall < 0 {
         // Reading 25: too wide with nothing to shrink.
         return Some(JudgedLine {
@@ -586,24 +600,22 @@ fn judge_without_give(shortfall: i128, has_glue: bool, fields: &ExactFields) -> 
             settable: false,
         });
     }
-    if has_glue {
-        // Reading 9.
-        return Some(JudgedLine {
-            score: CEILING,
-            class: Class::VeryLoose,
-            settable: false,
-        });
-    }
-    // Reading 6: a lone word is scored as the worst line the settings allow.
-    let score = match fields.loosest {
-        Some(strain) => badness_of(strain)?,
-        None => CEILING,
-    };
     Some(JudgedLine {
-        score,
+        score: worst_allowed(fields)?,
         class: Class::VeryLoose,
         settable: true,
     })
+}
+
+/// The worst score the settings allow, in hundredths: 10,000.00 when they name no loosest
+/// strain, else that strain's badness (readings 6 and 30).
+///
+/// Used by: `judge_without_give`; `checker_ways.rs`.
+pub(crate) fn worst_allowed(fields: &ExactFields) -> Option<i128> {
+    match fields.loosest {
+        Some(strain) => badness_of(strain),
+        None => Some(CEILING),
+    }
 }
 
 /// Judges a line by its strain, the shortfall over a give above nought.
@@ -649,60 +661,4 @@ fn class_of(shortfall: i128, give: i128) -> Option<Class> {
 fn badness_of(strain: Ratio) -> Option<i128> {
     let badness = line::badness(strain).ok()?.result();
     (badness.places() == 2).then(|| i128::from(badness.digits()))
-}
-
-/// Whether the set `set` comes before the set `kept` in the Exact tie order (decision 29).
-///
-/// The lower total comes first; then the set of fewer lines; then the two are told apart at
-/// the first line end where they differ, by `breaks_first`.
-fn comes_first(pieces: &[Piece], set: &CheckerSet, kept: &CheckerSet) -> bool {
-    if set.total != kept.total {
-        return set.total < kept.total;
-    }
-    if set.lines.len() != kept.lines.len() {
-        return set.lines.len() < kept.lines.len();
-    }
-    let mut ends = set.lines.iter().zip(&kept.lines);
-    let differing = ends.find(|(line, kept_line)| line.end != kept_line.end);
-    match differing {
-        Some((line, kept_line)) => breaks_first(pieces, line.end, kept_line.end),
-        None => false,
-    }
-}
-
-/// Whether the line end `end` comes before the different line end `kept` in the tie order.
-///
-/// The break later in the text comes first. Break points at one position are told apart by
-/// kind: a space, a typed hyphen, an added hyphen, a last-resort break. Two of one kind at
-/// one position are settled by the later in the pieces (reading 15).
-fn breaks_first(pieces: &[Piece], end: CheckerEnd, kept: CheckerEnd) -> bool {
-    let (CheckerEnd::Break(index), CheckerEnd::Break(kept_index)) = (end, kept) else {
-        // Sets of one count of lines never pair a break with the paragraph's end.
-        return false;
-    };
-    let (position, kept_position) = (position_of(pieces, index), position_of(pieces, kept_index));
-    if position != kept_position {
-        return position > kept_position;
-    }
-    let kind = break_point_at(pieces, index).map(|break_point| kinds_before(break_point.kind));
-    let kept_kind =
-        break_point_at(pieces, kept_index).map(|break_point| kinds_before(break_point.kind));
-    if kind != kept_kind {
-        return kind < kept_kind;
-    }
-    index > kept_index
-}
-
-/// A break point's position in the text: the count of pieces before it that are not break
-/// points, so break points with only break points between them share one position (reading
-/// 15).
-fn position_of(pieces: &[Piece], index: usize) -> usize {
-    pieces
-        .iter()
-        .take(index)
-        .filter(|piece| match piece {
-            Piece::BreakPoint(_) => false,
-            Piece::Box { .. } | Piece::Glue(_) | Piece::Tab => true,
-        })
-        .count()
 }

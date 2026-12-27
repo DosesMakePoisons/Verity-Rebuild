@@ -13,14 +13,21 @@ lone0 whole work1 b9 y2 b1 w10 => 0-e total 1000000 work 2 fell_back_out_of_budg
 lone0 whole work13 b10 t b10 s b10 tab48 w100 => 0-e total 1000000 work 13 whole_paragraph
 lone0 whole work12 b10 t b10 s b10 tab48 w100 => 0-e total 1000000 work 11 fell_back_out_of_budget
 # A shrink counts at most its glue's natural width, in the line facts and in the stop.
-lone0 whole work9 b9 g1,0,5 b4 w10 => 0-e!overrun(4) total 410881000000 work 1 fell_back_no_legal_answer
+lone0 whole work9 b9 g1,0,5 b4 w10 => 0-e!overrun(4) total 410881000000 work 2 whole_paragraph fell_back_no_legal_answer
 lone0 whole work9 b9 g1,0,1 b1 w10 => 0-e total 121000000 work 1 whole_paragraph
-lone0 whole work9 b11 g1,0,5 s b1 w10 => 0-2!overrun(1) 3-e total 1002002000000 work 2 fell_back_no_legal_answer
-# No legal answer (decision 58): glue that cannot stretch leaves no line that can be set.
-lone0 whole work9 b3 g1 b3 s b3 w8 => 0-3 4-e total 1002032000000 work 3 fell_back_no_legal_answer
+lone0 whole work9 b11 g1,0,5 s b1 w10 => 0-2!overrun(1) 3-e total 1002002000000 work 3 whole_paragraph fell_back_no_legal_answer
+# A start with one end that can be set, squeezed, is not stuck, though a later end cannot be.
+lone0 whole work9 g4,0,2 b8 s b5 w10 => 0-2 3-e total 122000000 work 3 whole_paragraph
+# A run too wide for every line (reading 37). A break point after the last box ends no line and
+# no run, so the tab counts in the first; the glue after a taken break counts in neither.
+lone0 whole work20 b7 r5 b8 s t tab5 w18 => 0-1!last_resort_break 2-e total 1002032050000 work 11 whole_paragraph fell_back_no_legal_answer
+lone0 whole work9 b5 s g9 b4 r b5 w10 => 0-1 2-e total 1002032000000 work 3 whole_paragraph
+# Glue that cannot stretch: the line can be set, at the worst score (reading 30).
+lone0 whole work9 b3 g1 b3 s b3 w8 => 0-3 4-e total 1002032000000 work 3 whole_paragraph
 # Line numbers count as one only once every width left is the same (decision 54): line four
-# alone can hold the last box.
-lone0 whole work99 b10 s b6 s b4 s b10 w10,0,10 w10,0,10 w4 w10 => 0-1 2-3 4-5 6-e total 5689600 work 9 whole_paragraph
+# alone can hold the last box. A last box on line three overruns: walking that line again and
+# comparing the two ways cost one unit each (readings 34 and 35).
+lone0 whole work99 b10 s b6 s b4 s b10 w10,0,10 w10,0,10 w4 w10 => 0-1 2-3 4-5 6-e total 5689600 work 11 whole_paragraph
 # The tie order (decision 29): fewer lines, then the later break where two routes first differ,
 # which may stand far back.
 lone0 judged whole work8 b2 s b2 s b2 w4,0,4 => 0-3 4-e total 6062500 work 8 whole_paragraph
@@ -45,6 +52,8 @@ whole work9 b5 g4,0,2 b5 w13 => 0+0 5+0 9-1 14-1
 # Question 1's stop ends this start, and may miss a line that fits (the brief, section 4a).
 typed whole work9 b9 y2 b1 w10 => 0-e:111070000 total 111070000 work 2 whole_paragraph
 typed stops whole work1 b9 y2 b1 w10 => 0-e:111070000 total 111070000 work 2 fell_back_no_legal_answer
+# A try that itself allows last-resort breaks reports none (reading 36).
+splits whole work9 b3 r b3 w4 => 0-1:111070000 2-e:110080000 total 221150000 work 3 whole_paragraph
 # Each try after the first costs one unit when it begins (decision 36).
 twotries whole work5 b3 a1 b3 w4 => 0-1:111070000 2-e:110080000 total 221150000 work 5 whole_paragraph
 twotries whole work4 b3 a1 b3 w4 => 0-e!overrun(2):111070000 total 111070000 work 1 fell_back_out_of_budget

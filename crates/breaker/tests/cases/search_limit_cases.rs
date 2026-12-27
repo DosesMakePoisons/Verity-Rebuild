@@ -29,7 +29,7 @@ const EXAMPLE_D: &str = "b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s
 /// the settings. The first has one legal set, so its last unit of work is a line judged; a judged
 /// last line leaves candidates of several classes at the paragraph's end, so the last unit of the
 /// one after example C may be a comparison.
-const ANSWERED: [(&str, &str, &str, &str); 6] = [
+const ANSWERED: [(&str, &str, &str, &str); 8] = [
     ("one legal set", "b10 s b10", "10", "-"),
     ("example C", EXAMPLE_C, "134", "-"),
     (
@@ -50,6 +50,18 @@ const ANSWERED: [(&str, &str, &str, &str); 6] = [
         "b10 g5/5/2 s b10 s t b10 g5/5/2 s b20 g5/5/2 s b10 g5/5/2 s b15",
         "50",
         "tab=20",
+    ),
+    (
+        "a word kept as an overrun, reading 34",
+        "b8 g2/1/1 s b25 g2/1/1 s b8",
+        "20",
+        "-",
+    ),
+    (
+        "a word split where a line reaches it, reading 37",
+        "b8 g2/1/1 s b10 r b20 r b20 g2/2/1 s b8",
+        "20",
+        "-",
     ),
 ];
 

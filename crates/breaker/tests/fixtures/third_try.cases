@@ -1,0 +1,84 @@
+# The worked cases of Exact's third try (addendum 4, reading 38), read by `third_try_cases.rs`. A
+# row is written as one of `whole_paragraph.cases` is. The working stands above each row, or above
+# the first of a group. No row was read from a build.
+#
+# In all of them, unless a row's settings say otherwise: a perfect line costs 1000 x 1000 =
+# 1,000,000 (a line charge of 10 is 1000 hundredths). A ruined line scores 10,000.00 and costs
+# 1,001,000 x 1,001,000 = 1,002,001,000,000, so a split is charged 501,000,500,000. A last line of
+# one word that falls short costs 1,000,000 + 25,000,000 for the lone word, and 30,000,000 more after
+# a very loose line. `L` is the long word with a last-resort break in it.
+#
+# Narrow lines that open into a wide one.
+# L = 3 + 8 = 11 is too wide for 10 and fits 30. Unsplit it waits for line three, so the words of 2
+# and 3 stand alone, short by 8 and 7 with a give of 1: two ruined lines, 2,004,058,000,000. Split:
+# 2+1+3+1+3 = 10 is perfect and pays 501,000,500,000, and 8 is left for line two.
+reading 38 narrow lines open into a wide one: the split saves two ruined lines | b2 g1/0/0 s b3 g1/0/0 s b3 r b8 | 10,10,30 | extra=1 | 7!lr end | 501001500000 26000000 | 501027500000 | flagged
+# With no extra give there is one try, and no split.
+reading 38 the same with no extra give makes one try | b2 g1/0/0 s b3 g1/0/0 s b3 r b8 | 10,10,30 | - | 2 5 end | 1002001000000 1002001000000 56000000 | 2004058000000 | found
+#
+# The charge in the total.
+# A line charge of 25: a ruined line is 1,002,500 squared = 1,005,006,250,000, half of it
+# 502,503,125,000; a perfect line is 2,500 squared = 6,250,000.
+reading 38 a line charge of 25 is part of the charge for a split | b2 g1/0/0 s b3 g1/0/0 s b3 r b8 | 10,10,30 | extra=1 line=25 | 7!lr end | 502509375000 31250000 | 502540625000 | flagged
+# A loosest strain of 3/4 has a badness of 42.19 (100 x 27/64 = 42.1875), so a ruined line is
+# 5,219 squared = 27,237,961, half of it 13,618,980 and a half, rounded down. On the second try, with
+# a give of 12, the word of 1 stands at 9/12 = 3/4, ruined, and the word of 3 at 7/12: 19.85, 2,985
+# squared = 8,910,225. With the last line's 26,000,000 that is 62,148,186. L = 4 + 8 = 12.
+reading 38 an odd ruined cost is halved and rounded down | b1 g1/0/0 s b3 g1/0/0 s b4 r b8 | 10,10,30 | loosest=3/4 extra=12 | 7!lr end | 14618980 26000000 | 40618980 | flagged
+# With a line charge of 7 a ruined line is 4,919 squared = 24,196,561, half of it 12,098,280 and a
+# half; a perfect line is 490,000.
+reading 38 the same with a line charge of 7 | b1 g1/0/0 s b3 g1/0/0 s b4 r b8 | 10,10,30 | loosest=3/4 extra=12 line=7 | 7!lr end | 12588280 25490000 | 38078280 | flagged
+#
+# A saving just above what the charge allows, and just below. The split costs 40,618,980 and the
+# break's own charge, against 62,148,186 unsplit: 21,529,206 is left. A charge of 2,152 adds
+# 21,520,000, so the split is cheaper by 9,206; 2,153 adds 21,530,000, so it is dearer by 794.
+reading 38 a split that saves 9,206 more than its charge is made, and pays its break's charge of 2,152 too | b1 g1/0/0 s b3 g1/0/0 s b4 r/2152/0 b8 | 10,10,30 | loosest=3/4 extra=12 | 7!lr end | 36138980 26000000 | 62138980 | flagged
+reading 38 a split that saves 794 less than its charge is not made | b1 g1/0/0 s b3 g1/0/0 s b4 r/2153/0 b8 | 10,10,30 | loosest=3/4 extra=12 | 2 5 end | 27237961 8910225 26000000 | 62148186 | found
+#
+# The slot after. L = 9 + 7 = 16 fits 20 and not 10. The word of 10 alone in 20 is ruined.
+reading 38 a wide line before a narrow one: L fits line one's slot and not the next, so line one may split it | b10 g1/0/0 s b9 r b7 | 20,10 | extra=1 | 4!lr end | 501001500000 26000000 | 501027500000 | flagged
+# The third try is made, since 10 is too narrow, but line one may not end inside L, though that
+# would cost half as much.
+reading 38 L fits line one's slot and the next, and only the third is too narrow: line one may not split it | b10 g1/0/0 s b9 r b7 | 20,20,10 | extra=1 | 2 end | 1002001000000 56000000 | 1002057000000 | found
+# Line two stands in the last width, 20, and the slot after it is 20 again: L fits both. It costs
+# 30,000,000 more for a very loose line after a perfect one.
+reading 38 the slot after the last width is the last width, not the first: line two may not split L | b10 g1/0/0 s b10 g1/0/0 s b9 r b7 | 10,20 | extra=1 | 2 5 end | 1000000 1002031000000 56000000 | 1002088000000 | found
+# L = 6 + 9 = 15. Line two, and in the next row line three, is as narrow as the last width.
+reading 38 a line in the last width splits L, too wide for it and for the last width again | b20 g1/0/0 s b3 g1/0/0 s b6 r b9 | 20,10 | extra=1 | 2 7!lr end | 1000000 501001500000 26000000 | 501028500000 | flagged
+reading 38 a line past the last width splits L | b20 g1/0/0 s b10 g1/0/0 s b3 g1/0/0 s b6 r b9 | 20,10 | extra=1 | 2 5 10!lr end | 1000000 1000000 501001500000 26000000 | 501029500000 | flagged
+#
+# What a stretch measures. L = 4 + 6 = 10 fits every width. A standing give 1 wide on line one makes
+# it 11 there, and line one 1+1+2+1+4 and 1 = 10, perfect.
+reading 38 a word that fits every width is never split, and the third try is not made | b1 g1/0/0 s b2 g1/0/0 s b4 r b6 | 10,10,30 | extra=1 | 5 end | 1002001000000 56000000 | 1002057000000 | found
+reading 38 a standing give 1 wide on line one alone makes L too wide there | b1 g1/0/0 s b2 g1/0/0 s b4 r b6 | 10+1/0/0,10,30 | extra=1 | 7!lr end | 501001500000 26000000 | 501027500000 | flagged
+#
+# L = 4 + 8 = 12 is too wide for 10 alone, and 1 + 30 = 31 for every width. Both are split on the
+# third try: line one pays, and line two, 8+1+1 = 10, does not.
+reading 38 on one try a word too wide for some widths is charged and one too wide for all is not | b1 g1/0/0 s b3 g1/0/0 s b4 r b8 g1/0/0 s b1 r b30 | 10,10,30 | extra=1 | 7!lr 12!lr end | 501001500000 1000000 26000000 | 501028500000 | flagged
+#
+# When the tries before have no way. A loosest strain of 1/2 has a badness of 12.50, so a ruined line
+# is 2,250 squared = 5,062,500 and a split 2,531,250. With a give of 1, or 2 on the later tries,
+# lines short by 9 or 5 are too loose. The first row's line one is 1+1+3+1+4 = 10, perfect. In the
+# second it is 8, short by 2, a strain of 1: still too loose, and first fit sets it all, at the cost
+# of the first try: 5 over 1 and 8 over 1, both 10,000.00.
+reading 38 the first two tries have no way and the third has | b1 g1/0/0 s b3 g1/0/0 s b4 r b8 | 10+0/1/0,10+0/1/0,30 | loosest=1/2 extra=1 | 7!lr end | 3531250 26000000 | 29531250 | flagged
+reading 38 no try has a way | b1 g1/0/0 s b3 g1/0/0 s b2 r b10 | 10+0/1/0,10+0/1/0,30 | loosest=1/2 extra=1 | 5 7!lr end | 1002001000000 1002001000000 56000000 | 2004058000000 | no_legal
+# The word of 10 in 30 has no give on the first try, so it scores 12.50; on the later ones 20 over 1
+# is too loose. The word of 30 in 20 is kept, too wide by 10 with nothing to shrink: 1,002,001,000,000,
+# with 30,000,000 for a tight line after a very loose one and 25,000,000 for the lone word.
+reading 38 only the first try has a way, so its winner stands | b10 g2/1/0 s b30 | 30,20 | loosest=1/2 extra=1 | 2 end!over10 | 5062500 1002056000000 | 1002061062500 | flagged
+#
+# Lines kept by reading 34, beside the third try. L = 4 + 8 = 12 starts line one, 10 wide. The second
+# try keeps its first piece, uncharged, and the word of 8 alone in 30 is ruined. On the third the
+# start is not stuck, since the line of 4 can be set: it is short by 6 over 1, ruined, and pays:
+# 1,002,001,000,000 + 501,000,500,000. That set keeps no line, so it goes first at the same breaks.
+reading 38 a line the second try kept is a line that pays on the third | b4 r b8 g1/0/0 s b30 | 10,30 | extra=1 | 1!lr 4 end | 1503001500000 1002001000000 56000000 | 2505058500000 | flagged
+# L = 12 + 10 = 22 fits 30 alone, and a give of 8 is added. The second try sets 10 and 18 on line one,
+# squeezed by all of 2: 100.00, above the 12.50 of 1/2, so ruined. It keeps the 12 of L on line two.
+# On the third that 12 is an end for line two and fits, but 8 over 8 is too loose, so that start is
+# not stuck and has no line. What is left is 10 / 18 / L: 20 over 108, 0.64, 1,064 squared; 2 over 8,
+# 1.56, 1,156 squared; and L in 11, kept at its first end, the last-resort break, too wide by 1, which
+# pays nothing. That is 1,002,029,468,432, and the second try's 298,000,000 is lower with as many
+# lines kept, so the second stands: 10,000 + 1,000 squared, 121,000,000, with 151,000,000 for the
+# kept 12 in 20 (12.50 again, and 30,000,000 for a very loose line after a tight one).
+reading 38 a third try that is dearer with as many lines kept does not stand | b10 g4/0/2 s b18 g1/0/0 s b12 r b10 | 30+0/100/0,20,11,30 | loosest=1/2 extra=8 | 5 7!lr end | 121000000 151000000 26000000 | 298000000 | flagged

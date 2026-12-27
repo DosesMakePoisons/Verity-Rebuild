@@ -60,6 +60,13 @@ pub trait Scheme {
     fn is_set_at_natural_width(&self, line: &LineFacts) -> bool;
     /// Question 6: whether a try succeeded, given the open ways to the paragraph's end.
     fn succeeded(&self, attempt: &Try, ways: &[WayOfBreaking<'_>]) -> bool;
+    /// Question 6: whether the next try is made too, though this one succeeded, since its
+    /// winner is poor. Asked only when a try is left. If no later try finishes with a way to
+    /// the end, this winner is used (reading 33). So it is when the later try differs only by
+    /// a charge for splitting words, and does no better (reading 38).
+    fn may_improve(&self, _attempt: &Try, _winner: &WayOfBreaking<'_>) -> bool {
+        false
+    }
 }
 
 /// What the search tells a scheme about one line.
@@ -148,7 +155,8 @@ pub enum Settable {
 
 /// A line's score, as a whole count on the scheme's own scale, before any charges.
 ///
-/// Used by: `Scheme`, `Declaration`, `Exact`'s answers and declaration; the builder's checks.
+/// Used by: `Scheme`, `Declaration`, `WayOfBreaking`, `search/walk.rs`,
+/// `search/whole_paragraph.rs`, `Exact`'s answers and declaration; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Score(pub i64);
 
@@ -176,7 +184,8 @@ pub struct Cost(pub i128);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Memory(pub [u16; 4]);
 
-/// One try: the kinds of break point it allows, and the give it adds to every line.
+/// One try: the kinds of break point it allows, the give it adds to every line, and whether it
+/// may split a word too wide for only some lines.
 ///
 /// Used by: `Scheme::tries`, `Scheme::succeeded`, `search/whole_paragraph.rs`, `Exact`; the
 /// builder's checks.
@@ -186,15 +195,27 @@ pub struct Try {
     pub allows: Vec<BreakKind>,
     /// The give the try adds to every line.
     pub added: Length,
+    /// What a line pays, besides its own cost, to split a word that is too wide for its own
+    /// slot or the next but not for every slot; none when this try splits no such word
+    /// (reading 38). It lies within the scheme's declared costs, and is read only under
+    /// `FallbackRun::FirstFitWhereStuck`.
+    pub split_charge: Option<Cost>,
 }
 
 /// The ways the search provides to run when a scheme's last try fails.
 ///
-/// Used by: `Scheme::fallback`, `Exact`'s answer to it, `lib.rs`; the builder's checks.
+/// Used by: `Scheme::fallback`, `Exact`'s answer to it, `lib.rs`, `search/whole_paragraph.rs`;
+/// the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FallbackRun {
     /// Setting the lines by first fit from the paragraph's start.
     FirstFitFromStart,
+    /// Letting any line split a word too wide for every line, and on a try with a charge for it
+    /// one too wide for only some; and setting by first fit only a line that starts where no
+    /// end can be set, because even the first is too wide, then searching on from its end. If
+    /// the search still finds no way to the paragraph's end, or passes a limit, first fit from
+    /// the paragraph's start.
+    FirstFitWhereStuck,
 }
 
 /// The tie orders the search provides.
@@ -208,10 +229,11 @@ pub enum TieOrder {
     Exact,
 }
 
-/// One open way to the paragraph's end, as handed to `Scheme::succeeded`.
+/// One open way to the paragraph's end, as handed to `Scheme::succeeded` and
+/// `Scheme::may_improve`.
 ///
-/// Used by: `Scheme::succeeded`, `Exact`'s answer to it, `search/whole_paragraph.rs`; the
-/// builder's checks.
+/// Used by: `Scheme::succeeded`, `Scheme::may_improve`, `Exact`'s answers to them,
+/// `search/whole_paragraph.rs`; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WayOfBreaking<'a> {
     /// Its total cost.
@@ -220,6 +242,9 @@ pub struct WayOfBreaking<'a> {
     pub lines: u32,
     /// The break points its lines end at, in order.
     pub route: &'a [usize],
+    /// The highest score among its lines, leaving out those first fit set where the search was
+    /// stuck; nought when it has no others.
+    pub worst: Score,
 }
 
 /// A range a declaration states, from its least to its most, both included.

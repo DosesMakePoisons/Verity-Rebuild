@@ -192,3 +192,74 @@ past what a length holds.
 
 T31's timings on ordinary paragraphs, and a debug build's breaks against a release build's, are
 not yet recorded.
+
+## After the blind attack, and the fixes the owner asked for (the lead, 2026-12-27)
+
+A fresh reviewer who was told no earlier finding tried to break the engine. It gave no wrong
+answer by its rules, but some rules gave a reader bad lines. The owner said "Yes fix". The new
+rules are `docs/handoffs/BREAKER_ADDENDUM_4.md`, readings 30 to 37.
+
+| Weakness | Before | After |
+|---|---|---|
+| Of 400 paragraphs of 60 words, those with a line far looser than first fit's, at 150 pt | 57 | 1 |
+| The same at 110 pt | 215 | 5 |
+| Lines past a full stretch in 300 words at 330 pt with a word 407 pt wide | 43% | 0% |
+| 96,002 pieces, mostly space break points with no box between | 8.3 s | 0.02 s |
+| Two words, a tab and a word that fit one line | two lines | one line |
+
+The first two rows need `extra_give`; they were measured with a twentieth of the line's width.
+**J1 must pass it,** as a twentieth of the *narrowest* line's width: at nought there is no
+second try. The widths of letters were estimates, not
+a real font's.
+
+A case writer who did not read the engine wrote the new cases and the checker's new rules. 4,000
+draws in the ordinary run and 160,000 more from 40 other seeds agree with the checker. They found
+one fault, a line looser than the settings allow and not reported, which is fixed. Of 51 planted
+faults 47 were caught. Of the other four, three change no answer, and the fourth now has a row.
+
+Of the points listed above, 1 is fixed. Points 2, 3, 5 and 6 stand. Point 4 no longer sets the
+whole paragraph by first fit, but a tab at the end of a line too full to hold it still moves the
+last word down or reports an overrun. Two more stand: a one-letter edit can move lines above it, as
+a whole-paragraph search does, and text with a different width for every line passes the work
+limit at about 80 lines.
+
+**After the second blinded review** (the lead, 2026-12-27). The reviewer matched the engine with a
+reference of their own on 6,000,000 random paragraphs, and found ordinary paragraphs unchanged from
+the first commit, work included, on 600,000. Fixed: a tab after the last word could hide that the
+word was too wide for every line; comments that had gone stale; two rules without a test. The
+review also found that a narrow run of lines opening into a wider one could set one word to a line,
+to keep a long word whole for the wide line. The owner said "Yes, fix it first", and reading 38 does:
+a last try may split such a word, at a charge. Six texts set in 540 shapes of narrow and wide lines
+each, with an extra give of a twentieth of the narrow width and estimated letter widths, gave these
+counts of lines over a fifth empty with no space in them:
+
+| Text | Before | After |
+|---|---|---|
+| A long web address | 204 | 0 |
+| Two web addresses | 368 | 28 |
+| A long chemical name | 310 | 24 |
+| A long German word | 462 | 0 |
+| Many long words | 453 | 212 |
+| Plain words | 24 | 24 |
+
+Plain paragraphs came out the same, work included, on 99,996 random draws. Two points about the
+rules stand, for the owner:
+
+- **A split can leave one letter alone** at the edge of a line. The window can prevent it by
+  offering no last-resort break within two letters of either end of a word.
+- **Without `extra_give`, a split word can leave a half-empty line.** J1 must pass it.
+
+Two break points side by side with equal totals are taken by the later one, whatever their kinds.
+It cannot be seen in print.
+
+**After the third blinded review**, of reading 38 (the lead, 2026-12-27). The reviewer's own
+reference agreed on 10,000,000 random paragraphs, and 300,000 draws from three other seeds agree
+with the checker. Fixed: two faults no Exact paragraph can reach, in how a charge of nought is
+range-checked and in which earlier winner a charged try is held against. Standing:
+
+- **Widths that keep alternating** between narrow and wide, for 60 lines, with many long words,
+  can pass the work limit. The second try's lines then stand, after about a third of a second on
+  every edit. One narrow run beside a picture took 6 to 77 ms for 150 to 2,500 words.
+- **Columns about 5 em wide** split ordinary words of 10 to 14 letters about twice as often as
+  before, and about a quarter of those splits leave one or two letters before the break. Where no
+  line is under 8 em, no such word was split.

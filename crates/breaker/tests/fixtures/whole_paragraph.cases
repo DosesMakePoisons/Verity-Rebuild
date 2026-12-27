@@ -2,8 +2,10 @@
 # `whole_paragraph_cases.rs`. One row per case: the rule and statement; the pieces, the widths and
 # the settings in the text form of `request_text.rs`; the lines, each written as the index of the
 # break point it ends at or `end` for the paragraph's end; each line's cost and the total, in
-# ten-thousandths; then `found`, or `no_legal` where the paragraph falls back to first fit because
-# no set of breaks keeps every line possible. Every row was worked from the brief
+# ten-thousandths; then `found`; or `flagged` where the search answers and a line carries a finding
+# (reading 36), written after its end as `!lr` for a last-resort break or `!over20` for an overrun
+# of 20; or `no_legal` where the paragraph falls back to first fit because no set of breaks
+# reaches its end. Every row was worked from the brief
 # (docs/proofs/BREAKER_CASE_NOTES.md); none was read from a build.
 decision 6 plan 2.6 example C: a b c d / e f g h / i at 11,812.6738, not first fit's a b c / d e f / g h i | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 11 23 end | 46063369 46063369 26000000 | 118126738 | found
 decision 54 plan 2.6 example D, widths 134, 96, 134: a b c d / e f g / h at 9,930.133, a word more on line one so that line two fills its narrow width | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b22 g12/6/4 s b30 g12/6/4 s b26 g12/6/4 s b24 | 134,96,134 | - | 11 20 end | 46063369 27237961 26000000 | 99301330 | found
@@ -19,8 +21,65 @@ decision 41 a strain of exactly -1 can be set, so the line is squeezed to its le
 decision 41 a strain just past -1 cannot, so the first word is set alone | b40 g20/5/10 s b50 g5/5/0 s b20 | 99 | - | 2 end | 1002001000000 31000000 | 1002032000000 | found
 field 4 a strain of exactly the loosest, 3/2, can be set | b40 g10/10/0 s b35 g10/10/0 s b60 | 100 | loosest=3/2 | 5 end | 1207562500 56000000 | 1263562500 | found
 field 4 a strain just past the loosest, 16/10, cannot, though it would cost less than the two lone words chosen | b40 g10/10/0 s b35 g10/10/0 s b60 | 101 | loosest=3/2 | 2 5 end | 1207562500 1207562500 56000000 | 2471125000 | found
-decision 58 no legal answer: two boxes joined by glue with no give fall short, so the paragraph is set by first fit and says so | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000 | no_legal
-decisions 9 30 58 example C with a word of 200 after it, in lines of 134: the whole paragraph is set by first fit from its start, a b c / d e f / g h i, not the lines example C has alone, then an overrun of 66 | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 g12/6/4 s b200 | 134 | - | 8 17 26 end | 10549960369 16393473369 137915676900 1002056000000 | 1166915110638 | no_legal
-decisions 9 30 58 the word of 200 in the middle: first fit before it and after it, and an overrun of 66 between | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b200 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 8 11 14 23 end | 10549960369 1002001000000 1002031000000 10579960369 31000000 | 2025192920738 | no_legal
-decisions 9 30 58 A1 the word of 200 made of two boxes of 100 joined at a last-resort point charged 500: the ordinary search may not use that point, so the paragraph falls back, and first fit breaks the word there and says so | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b100 r/500/0 b100 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 8 11 13 16 25 end | 10549960369 1002001000000 1002006000000 1002001000000 10549960369 31000000 | 3027138920738 | no_legal
-decisions 9 30 58 the word of 200 first: an overrun of 66, then first fit | b200 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 2 11 end | 1002001000000 10579960369 31000000 | 1012611960369 | no_legal
+reading 30 two boxes joined by glue with no give fall short and can be set, so the search answers with nothing to report | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000 | found
+readings 34 36 example C with a word of 200 after it, in lines of 134: a b c / d e f / g h i, the cheapest lines before it, then an overrun of 66 | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 g12/6/4 s b200 | 134 | - | 8 17 26 end!over66 | 10549960369 16393473369 137915676900 1002056000000 | 1166915110638 | flagged
+readings 34 35 36 the word of 200 in the middle: a b c d before it, an overrun of 66, then a b c d / i after it | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b200 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 11 14!over66 26 end | 46063369 1002001000000 46063369 26000000 | 1002119126738 | flagged
+reading 37 the word of 200 made of two boxes of 100 joined at a last-resort point charged 500: too wide for every line, it starts on the line of d and is split there, so d and 100 fill line two at a strain of -1/2 | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b100 r/500/0 b100 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 8 13!lr 16 28 end | 10549960369 40062500 1002031000000 76063369 26000000 | 1012723086238 | flagged
+readings 34 36 the word of 200 first: an overrun of 66, then a b c d / i | b200 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 2!over66 14 end | 1002001000000 46063369 26000000 | 1002073063369 | flagged
+# A line with no give (reading 30).
+reading 30 A5 two words and a tab that fit stay on one line, though the tab leaves the glue before it no give | b10 g5/5/0 s b10 s t b10 g5/0/0 s b50 | 60 | tab=40 | 8 end | 1002001000000 56000000 | 1002057000000 | found
+reading 30 four words of 10 with rigid spaces of 2 in lines of 30 and no standing give: two words to a line, not one | b10 g2/0/0 s b10 g2/0/0 s b10 g2/0/0 s b10 | 30 | - | 5 end | 1002001000000 31000000 | 1002032000000 | found
+reading 30 a loosest strain of 3/2: the line of rigid spaces scores the badness of 3/2, 337.50 | b10 g2/0/0 s b10 g2/0/0 s b10 g2/0/0 s b10 | 30 | loosest=3/2 | 5 end | 1207562500 31000000 | 1238562500 | found
+#
+# A word wider than its line with no last-resort point inside (readings 34, 35 and 36).
+readings 34 36 one word of 200 in the middle: a b c d / e f g h before it and a b c d / i after it are the cheapest legal lines, and only the word's own line carries a finding | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b200 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 11 23 26!over66 38 end | 46063369 46063369 1002001000000 46063369 26000000 | 1002165190107 | flagged
+readings 34 36 two words of 200 side by side: each is kept, and the lines round them stay legal | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b200 g12/6/4 s b200 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 11 14!over66 17!over66 29 end | 46063369 1002001000000 1002001000000 46063369 26000000 | 2004120126738 | flagged
+reading 35 widths 12, 12, 22: the word of 20 fits line three alone, so two ruined lines and none kept beat one perfect line and an overrun | b5 g2/2/1 s b5 g2/2/1 s b20 | 12,12,22 | - | 2 5 end | 1002001000000 1002001000000 56000000 | 2004058000000 | found
+reading 34 a word of three boxes with one too wide for its line: its first piece is split off, the wide box is an overrun, and what follows goes on | b10 g2/2/1 s b8 r b25 r b10 g2/2/1 s b8 | 20 | - | 4!lr 6!over5 end | 1000000 1002001000000 1000000 | 1002003000000 | flagged
+reading 34 the last last-resort end that fits is taken though an open end, a hyphen that adds 6, comes before it | b5 h/0/6 b1 r b10 g2/1/1 s b5 | 10,12 | - | 3!lr 6 end | 1002001000000 1002001000000 56000000 | 2004058000000 | flagged
+#
+# A word too wide for every line, split wherever a line reaches it (reading 37).
+reading 37 the overlong word starts partway along line one and needs three lines, all perfect | b8 g2/1/1 s b10 r b20 r b20 g2/2/1 s b8 | 20 | - | 4!lr 6!lr 9 end | 1000000 1000000 1000000 26000000 | 29000000 | flagged
+reading 37 the overlong word starts a line and needs three lines | b20 g2/1/1 s b20 r b20 r b20 g2/2/1 s b8 | 20 | - | 2 4!lr 6!lr 9 end | 1000000 1000000 1000000 1000000 26000000 | 30000000 | flagged
+reading 37 the overlong word first | b20 r b20 g2/2/1 s b8 | 20 | - | 1!lr 4 end | 1000000 1000000 26000000 | 28000000 | flagged
+reading 37 the overlong word last | b8 g2/1/1 s b10 r b20 | 20 | - | 4!lr end | 1000000 26000000 | 27000000 | flagged
+reading 37 the overlong word alone | b20 r b20 | 20 | - | 1!lr end | 1000000 26000000 | 27000000 | flagged
+reading 37 two overlong words, each split where a line reaches it | b20 r b8 g2/2/1 s b10 r b20 | 20 | - | 1!lr 6!lr end | 1000000 1000000 26000000 | 28000000 | flagged
+reading 37 decision 42 a split pays its break's charge of 7 | b20 r/7/0 b20 | 20 | - | 1!lr end | 1070000 26000000 | 27070000 | flagged
+reading 37 a word of 20 in lines of 17 may be split partway along line one | b5 g2/2/1 s b10 r b10 g2/2/1 s b5 | 17 | - | 4!lr end | 1000000 1000000 | 2000000 | flagged
+reading 34 not 37 the same word with a third line of 22, which it fits: line one may not split it, and line two keeps its first half | b5 g2/2/1 s b10 r b10 g2/2/1 s b5 | 17,17,22 | - | 2 4!lr end | 1002001000000 1002001000000 31000000 | 2004033000000 | flagged
+reading 37 two boxes of 10 fit a line of 20, but the tab to 10 before them makes the run 30 wide, so line one splits it | b5 s t b10 r b10 g2/2/1 s b5 | 20 | tab=10 | 4!lr end | 1000000 1000000 | 2000000 | flagged
+reading 37 an ordinary word of 20 in lines of 22 is never split, though splitting it would make line one perfect | b10 g2/1/1 s b10 r b10 | 22 | - | 2 end | 1002001000000 56000000 | 1002057000000 | found
+reading 37 a word of 24 that shrinks 2 is not too wide for 22: it is squeezed onto its own line and not split | b1 g1/1/0 s b10 g4/0/2 b5 r b5 | 22 | - | 2 end | 1002001000000 151000000 | 1002152000000 | found
+reading 37 the same word is too wide for 21, one unit less | b1 g1/1/0 s b10 g4/0/2 b5 r b5 | 21 | - | 6!lr end | 1000000 26000000 | 27000000 | flagged
+reading 37 the same word in 22 is too wide once a standing give 1 wide stands on every line | b1 g1/1/0 s b10 g4/0/2 b5 r b5 | 22+1/0/0 | - | 6!lr end | 1000000 26000000 | 27000000 | flagged
+reading 37 the same word in 22 is too wide once the hyphen it ends at adds 1 | b1 g1/1/0 s b10 g4/0/2 b5 r b5 h/0/1 b3 | 22 | - | 6!lr end | 121000000 26000000 | 147000000 | flagged
+reading 37 the glue of 3 at the paragraph's start makes 20 too wide for 22, so its split line counts as ruined and the second try runs | g3/0/0 b10 r b10 | 22 | extra=9 | 2!lr end | 121000000 26000000 | 147000000 | flagged
+#
+# No way to the end even so (reading 36).
+reading 36 a loosest strain too strict for every line, each with a little give: all of it is set by first fit | b10 g2/2/1 s b10 g2/2/1 s b10 g2/2/1 s b10 | 30+0/1/0 | loosest=1/2 | 5 end | 36339796900 31000000 | 36370796900 | no_legal
+reading 36 the same with a word of 40 after it: first fit still sets all of it | b10 g2/2/1 s b10 g2/2/1 s b10 g2/2/1 s b10 g2/2/1 s b40 | 30+0/1/0 | loosest=1/2 | 5 11 end!over10 | 36339796900 36339796900 1002056000000 | 1074735593800 | no_legal
+#
+# The second try (readings 31, 32 and 33).
+reading 32 a line ruined at a strain of 8 scores 38.47 with a give of 10 added | b10 g2/1/1 s b10 g2/2/1 s b30 | 30 | extra=10 | 5 end | 23493409 26000000 | 49493409 | found
+reading 31 with no extra give the first try's winner stands | b2 g2/1/0 s b20 g2/1/0 s b8 g2/1/0 s b20 g2/1/0 s b8 | 30 | - | 2 8 end | 1002001000000 31000000 1000000 | 1002033000000 | found
+reading 32 with an extra give of 10 the second try moves both breaks, and its own costs are given | b2 g2/1/0 s b20 g2/1/0 s b8 g2/1/0 s b20 g2/1/0 s b8 | 30 | extra=10 | 5 11 end | 6880129 1000000 26000000 | 33880129 | found
+reading 32 no line is ruined, so there is no second try, though the added give would lower the cost | b40 g10/10/0 s b40 g10/10/0 s b60 | 100 | extra=10 | 5 end | 121000000 26000000 | 147000000 | found
+reading 32 a strain of 4.641 scores 9,996.19, just short of the worst: no second try | b5000 g0/1000/0 s b359 g0/0/0 s b10000 | 10000 | extra=5000 | 5 end | 1001238383161 56000000 | 1001294383161 | found
+reading 32 a strain of 4.642 scores 10,000.00, the worst: the second try runs | b5000 g0/1000/0 s b358 g0/0/0 s b10000 | 10000 | extra=5000 | 5 end | 31708161 26000000 | 57708161 | found
+reading 32 with a loosest strain of 3/2 a line at exactly 3/2 is ruined: the second try runs | b40 g10/10/0 s b35 g10/10/0 s b60 | 100 | loosest=3/2 extra=10 | 5 end | 27237961 26000000 | 53237961 | found
+reading 32 the second try finds no way, since an added give of 1 makes the lone word too loose: the first winner stands | b10 g2/1/0 s b30 | 30 | loosest=1/2 extra=1 | 2 end | 5062500 56000000 | 61062500 | found
+reading 32 the first try has no way and the second has | b10 g2/2/1 s b10 g2/2/1 s b10 g2/2/1 s b10 | 30+0/1/0 | loosest=1/2 extra=40 | 5 end | 1132096 1000000 | 2132096 | found
+reading 32 the second try stands though it costs more: lone words the first try sets at a strain of 1/2 are too loose for it | b10 g4/2/2 s b18 g4/4/2 s b10 g4/8/2 s b14 g4/4/2 s b30 | 30 | loosest=1/2 uneven=0 extra=8 | 5 11 end | 121000000 1040400 26000000 | 148040400 | found
+reading 32 as read here, a line that scores above the worst a loosest strain of 1/2 allows is ruined too: the tight line one, at 100.00 | b10 g4/2/2 s b18 g4/4/2 s b10 g4/8/2 s b14 g4/4/2 s b30 | 30 | loosest=1/2 uneven=1000000 extra=8 | 5 11 end | 121000000 1040400 26000000 | 148040400 | found
+readings 32 34 as read here, a line kept on the second try is costed with the added give too: 7 over 12 | b5 g2/2/1 s b10 r b10 g2/2/1 s b5 | 17,17,22 | extra=12 | 2 4!lr end | 121000000 8910225 1000000 | 130910225 | flagged
+readings 11 27 31 at the largest extra give, 2^37, a line with a stretch of 1 of its own passes the range and is ruled out alone, and lone words do not | b10 g2/1/1 s b10 g2/2/1 s b30 | 30 | extra=137438953472 | 2 5 end | 1000000 1000000 26000000 | 28000000 | found
+reading 32 a ruined line before an overrun: the second try runs, and the overrun is kept again | b10 g2/1/0 s b10 g2/1/0 s b40 | 30 | extra=10 | 5 end!over10 | 23493409 1002056000000 | 1002079493409 | flagged
+readings 32 34 the overrun scores 10,000.00 but is no ruined line, so there is no second try, though line three would be cheaper | b30 g2/1/0 s b40 g2/1/0 s b10 g2/4/0 s b10 g2/1/0 s b30 | 30 | extra=10 | 2 5!over10 11 end | 1000000 1002001000000 6591000000 56000000 | 1008649000000 | flagged
+#
+# A squeezed line whose standing give shrinks too; its places are in `tries_cases.rs`.
+decision 35 readings 10 28 a line squeezed by 3, a third of it taken by the standing give's own shrink of 3 | b40 g10/5/6 s b50 g10/5/6 s b30 | 100+3/0/3 | - | 5 end | 1876900 26000000 | 27876900 | found
+readings 34 36 the first end, a hyphen that adds 6, is too wide by 1, and the next fits at 7 but is looser than 1/2 allows, a strain of 3: the start is not stuck, no line is kept, and first fit sets it all | b5 h/0/6 g1/1/0 b1 s b4 | 10 | loosest=1/2 | 4 end | 73441000000 56000000 | 73497000000 | no_legal
+readings 32 34 the same with an extra give of 5: the first try has no way, and on the second the line at 7 has a strain of 1/2 and stands | b5 h/0/6 g1/1/0 b1 s b4 | 10 | loosest=1/2 extra=5 | 4 end | 5062500 26000000 | 31062500 | found
+readings 34 37 a last-resort end open to the try fits and is too loose, a strain of 6, so the start is not stuck; first fit then takes that end by its own rule | b2 g1/1/0 b1 r b9 | 10 | loosest=1/2 | 3!lr end | 1002001000000 56000000 | 1002057000000 | no_legal
+readings 34 36 a later start that is not stuck ends every way through it, though the first line is perfect | b10 s b5 h/0/6 g1/1/0 b1 s b4 | 10 | loosest=1/2 | 1 6 end | 1000000 73471000000 56000000 | 73528000000 | no_legal

@@ -28,15 +28,18 @@ use search::walk::Walked;
 use search::whole_paragraph::{self, NotFound};
 
 /// The most a declared cost may be in size: (2^127 - 1) / 200,000 rounded down, so that no
-/// total of 100,000 lines of two costs each passes 128 bits (reading 22).
+/// total of 100,000 lines of two costs each passes 128 bits (reading 22). A line that pays to
+/// split a word has three; a total past 128 bits is refused when it is added up.
 const MOST_COST: i128 = 850_705_917_302_346_158_658_436_518_579_420;
 
 /// Breaks a paragraph into lines: checks the scheme and the request, before any work, then
 /// chooses the breaks by the way of searching asked for and places each piece along its line.
 ///
 /// A whole-paragraph search that cannot finish, or finds no legal answer, falls back to the
-/// scheme's fallback. The answer then has the method `first_fit`, the reason, and the
-/// fallback's own work.
+/// scheme's fallback. When first fit sets the whole paragraph, the answer has the method
+/// `first_fit`, the reason, and first fit's own work. When only some lines split a word too
+/// wide for its line, or overrun, the method stays `whole_paragraph`, the reason is
+/// `fell_back_no_legal_answer`, and each such line has a finding.
 ///
 /// # Errors
 ///
@@ -105,10 +108,17 @@ fn choose_lines(
         WayOfSearching::FirstFit => None,
         WayOfSearching::WholeParagraph => {
             match whole_paragraph::run(request, scheme, declaration) {
-                Ok(walked) => return Ok((walked, Method::WholeParagraph, None)),
+                Ok(walked) => {
+                    // Only a line that splits a word too wide for it, or overruns, has a finding.
+                    let is_legal = walked.lines.iter().all(|line| line.finding.is_none());
+                    let reason = (!is_legal).then_some(FallbackReason::NoLegalAnswer);
+                    return Ok((walked, Method::WholeParagraph, reason));
+                }
                 Err(NotFound::Refused(refusal)) => return Err(refusal),
                 Err(NotFound::FellBack(reason)) => match scheme.fallback() {
-                    FallbackRun::FirstFitFromStart => Some(reason),
+                    FallbackRun::FirstFitFromStart | FallbackRun::FirstFitWhereStuck => {
+                        Some(reason)
+                    }
                 },
             }
         }

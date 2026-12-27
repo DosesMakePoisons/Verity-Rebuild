@@ -77,6 +77,12 @@ reading 29 field 4 with a top of 2^37 is accepted | b10 | 100 | loosest=13743895
 reading 29 field 4 with a top of 2^37 + 1 is setting_range | b10 | 100 | loosest=137438953473/1 | exact | setting_range
 reading 29 field 4 with a bottom of 2^37 is accepted | b10 | 100 | loosest=1/137438953472 | exact | answer
 reading 29 field 4 with a bottom of 2^37 + 1 is setting_range | b10 | 100 | loosest=1/137438953473 | exact | setting_range
+reading 31 an extra give of nought is accepted | b10 | 100 | extra=0 | exact | answer
+reading 31 an extra give of 1 is accepted | b10 | 100 | extra=1 | exact | answer
+reading 31 an extra give of 2^37 is accepted | b10 | 100 | extra=137438953472 | exact | answer
+reading 31 an extra give of 2^37 + 1 is setting_range | b10 | 100 | extra=137438953473 | exact | setting_range
+reading 31 an extra give of -1 is setting_range | b10 | 100 | extra=-1 | exact | setting_range
+reading 31 an extra give and field 4 out: both are setting_range, so no input shows which is checked first | b10 | 100 | loosest=0/1 extra=-1 | exact | setting_range
 #
 # break_paragraph: the step (step_differs), the scheme's ranges (piece_range, width_range).
 guide s2 declaration a request stating 3,175/4,096 of a unit, under Exact's one unit, is step_differs | b10 | 100 | step=3175/4096 | exact | step_differs

@@ -1,27 +1,32 @@
 //! The named cases of the whole-paragraph search under Exact (task T16; decisions 6, 9, 29, 30,
-//! 41, 53, 54, 56 and 58; X1, X2, X4). The rows are in `fixtures/whole_paragraph.cases`. For each
-//! row, what the row writes is first held to `whole_paragraph.rs`'s own working from the checker,
-//! so a slip in the table shows as the case writer's; then the build's answer is held to the
-//! row. Then every row of `fixtures/first_fit.cases` whose costs are settled is asked again for
-//! the whole paragraph, and three paragraphs of one line, whose costs wait for the owner.
+//! 41, 53, 54, 56 and 58; readings 30 to 37; X1, X2, X4). The rows are in
+//! `fixtures/whole_paragraph.cases`. For each row, what the row writes is first held to
+//! `whole_paragraph.rs`'s own working from the checker, so a slip in the table shows as the case
+//! writer's; then the build's answer is held to the row. Then every row of
+//! `fixtures/first_fit.cases` whose costs are settled is asked again for the whole paragraph, and
+//! three paragraphs of one line, whose costs wait for the owner.
 //!
 //! No row tries step 5 of the tie order, the kind of break. It needs two break points at one
 //! position in the text, and the brief does not say when two pieces are at one position.
 
-use super::first_fit_reckoning::{EXACT_TRY, EndOfLine, FindingSeen, Reckoned, first_fit};
-use super::request_text::{Written, parts};
-use super::whole_paragraph::{
-    Wanted, differences, has_overrun, lines_ending, wanted, whole_answer,
-};
+use super::first_fit_cases::written_lines;
+use super::first_fit_reckoning::{EndOfLine, FindingSeen, Reckoned};
+use super::request_text::Written;
+use super::whole_paragraph::{Wanted, differences, has_overrun, wanted, whole_answer};
 use super::{expect, finish};
 
 const ROWS: &str = include_str!("../fixtures/whole_paragraph.cases");
+
+/// How many rows it holds.
+const WALKED: usize = 65;
 
 /// First fit's own table, asked again here for the whole paragraph.
 const FIRST_FIT_ROWS: &str = include_str!("../fixtures/first_fit.cases");
 
 /// The rows of a table, without its comments.
-fn rows(table: &str) -> impl Iterator<Item = &str> {
+///
+/// Used by: this file; `third_try_cases.rs`.
+pub(crate) fn rows(table: &str) -> impl Iterator<Item = &str> {
     table
         .lines()
         .filter(|line| !line.starts_with('#') && !line.is_empty())
@@ -32,35 +37,19 @@ fn columns(row: &str) -> Vec<&str> {
     row.split(" | ").collect()
 }
 
-/// The ends a row writes, `8` or `end`.
-fn ends_written(text: &str) -> Option<Vec<EndOfLine>> {
-    text.split(' ')
-        .map(|token| {
-            if token == "end" {
-                return Some(EndOfLine::ParagraphEnd);
-            }
-            token.parse().ok().map(EndOfLine::Break)
-        })
-        .collect()
-}
-
-/// The answer the row writes for `written`: its lines, costs, total and outcome. A fallback's
-/// findings are T12's.
-fn row_wanted(written: &Written<'_>, answer: [&str; 4]) -> Result<Wanted, String> {
+/// The answer the row writes: its lines with their findings, costs, total and outcome.
+///
+/// Used by: `walk_row`; `third_try_cases.rs`.
+pub(crate) fn row_wanted(answer: [&str; 4]) -> Result<Wanted, String> {
     let [ends, costs, total, outcome] = answer;
-    let mut lines = lines_ending(&ends_written(ends).ok_or("its ends cannot be read")?);
+    let lines = written_lines(ends).ok_or("its ends cannot be read")?;
     let costs: Option<Vec<i128>> = costs.split(' ').map(|cost| cost.parse().ok()).collect();
     let (method, fallback) = match outcome {
         "found" => ("whole_paragraph", None),
+        "flagged" => ("whole_paragraph", Some("fell_back_no_legal_answer")),
         "no_legal" => ("first_fit", Some("fell_back_no_legal_answer")),
         _ => return Err(format!("`{outcome}` is no outcome")),
     };
-    if fallback.is_some() {
-        let reckoned = first_fit(&parts(written)?, EXACT_TRY)?;
-        for (line, by_rule) in lines.iter_mut().zip(reckoned) {
-            line.findings = by_rule.findings;
-        }
-    }
     Ok(Wanted {
         lines,
         costs: Some(costs.ok_or("its costs cannot be read")?),
@@ -76,7 +65,9 @@ fn row_wanted(written: &Written<'_>, answer: [&str; 4]) -> Result<Wanted, String
 }
 
 /// The failures of one row.
-fn walk_row(row: &str) -> Result<Vec<String>, String> {
+///
+/// Used by: this file; `third_try_cases.rs`.
+pub(crate) fn walk_row(row: &str) -> Result<Vec<String>, String> {
     let &[case, pieces, widths, settings, ends, costs, total, outcome] = columns(row).as_slice()
     else {
         return Err(format!("the row cannot be cut into eight columns: {row}"));
@@ -87,7 +78,7 @@ fn walk_row(row: &str) -> Result<Vec<String>, String> {
         settings,
     };
     let in_case = |why: String| format!("{case}: {why}");
-    let want = row_wanted(&written, [ends, costs, total, outcome]).map_err(in_case)?;
+    let want = row_wanted([ends, costs, total, outcome]).map_err(in_case)?;
     let mut failures = Vec::new();
     expect(
         &mut failures,
@@ -108,7 +99,7 @@ fn whole_paragraph_table_cases() {
         walked = walked.saturating_add(1);
         failures.extend(walk_row(row).unwrap_or_else(|why| vec![why]));
     }
-    expect(&mut failures, "X2 every row is walked", &walked, &19);
+    expect(&mut failures, "X2 every row is walked", &walked, &WALKED);
     finish(&failures);
 }
 
@@ -189,10 +180,10 @@ const ONE_LINE: [OneLine; 3] = [
         None,
     ),
     (
-        "decision 58 one box of 12 in a line of 10: no legal answer, then an overrun of 2",
+        "readings 34 36 one box of 12 in a line of 10: the search keeps it as an overrun of 2",
         "b12",
         &[FindingSeen::Overrun(2)],
-        "first_fit",
+        "whole_paragraph",
         Some("fell_back_no_legal_answer"),
     ),
 ];

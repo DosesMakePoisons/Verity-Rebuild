@@ -21,7 +21,7 @@ const ROWS: &str = include_str!("../fixtures/places.cases");
 type SharedPlace = Option<(i64, Lost, Cause)>;
 
 /// A place a row writes: `40`, or `40+3~1/2`.
-fn place_of(text: &str) -> Option<PlaceSeen> {
+pub(crate) fn place_of(text: &str) -> Option<PlaceSeen> {
     let Some((natural, shared)) = text.split_once('+') else {
         return Some(PlaceSeen {
             natural: text.parse().ok()?,

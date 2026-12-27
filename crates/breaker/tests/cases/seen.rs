@@ -12,7 +12,8 @@ use verity_breaker::refusal::Refusal;
 use verity_breaker::scheme::Scheme;
 use verity_numbers::rounding::{Cause, Loss};
 
-use super::checker::{CheckerEnd, CheckerRefusal, CheckerSet, cheapest_set, cost_of_set};
+use super::checker::{CheckerEnd, CheckerFinding, CheckerRefusal, CheckerSet, cost_of_set};
+use super::checker_ways::cheapest_set;
 use super::first_fit_reckoning::{EndOfLine, FindingSeen, Reckoned};
 use super::request_text::{Written, fields, parts};
 
@@ -165,12 +166,14 @@ pub(crate) fn run_exact(written: &Written<'_>) -> Result<Outcome, String> {
     Ok(run(parts(written)?, &exact))
 }
 
-/// One line as the checker gives it: its end, its cost, and whether Exact's one try could set it.
+/// One line as the checker gives it: its end, its cost, whether Exact's try could set it, and what
+/// is reported about it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct CheckedLine {
     pub(crate) end: EndOfLine,
     pub(crate) cost: i128,
     pub(crate) settable: bool,
+    pub(crate) finding: Option<FindingSeen>,
 }
 
 /// A set of breaks as the checker gives it: its lines and its total, or why it gives none.
@@ -187,8 +190,19 @@ fn checker_refusal(refusal: CheckerRefusal) -> &'static str {
     }
 }
 
+/// What the checker reports about a line, as a case compares it. No case overruns by more than a
+/// length holds.
+fn checked_finding(finding: CheckerFinding) -> FindingSeen {
+    match finding {
+        CheckerFinding::LastResortBreak => FindingSeen::LastResortBreak,
+        CheckerFinding::Overrun(excess) => {
+            FindingSeen::Overrun(i64::try_from(excess).unwrap_or(i64::MAX))
+        }
+    }
+}
+
 /// A set the checker gave, read whole.
-fn checked_of(set: Result<CheckerSet, CheckerRefusal>) -> Checked {
+pub(crate) fn checked_of(set: Result<CheckerSet, CheckerRefusal>) -> Checked {
     let set = set.map_err(checker_refusal)?;
     let lines = set
         .lines
@@ -200,6 +214,7 @@ fn checked_of(set: Result<CheckerSet, CheckerRefusal>) -> Checked {
             },
             cost: line.cost,
             settable: line.settable,
+            finding: line.finding.map(checked_finding),
         })
         .collect();
     Ok((lines, set.total))

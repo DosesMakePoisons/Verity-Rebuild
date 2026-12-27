@@ -21,7 +21,7 @@
 //! (one unit), `tab=` (48 points, 2,438,400 units, ruling A5), `work=` (2,000,000, ruling A3);
 //! and Exact's fields at their ruled starting values (A3): `loosest=a/b` or `loosest=none`
 //! (none), `line=` (10), `uneven=` (3,000), `lone=` (2,500), `last=free` or `last=judged`
-//! (free). The way of searching is always first fit (reading 1 of the order).
+//! (free); and `extra=` (0, reading 31). The way of searching is always first fit (reading 1 of the order).
 
 use verity_breaker::exact::{ExactFields, LastLine};
 use verity_breaker::piece::{
@@ -56,10 +56,11 @@ pub(crate) struct Settings {
     pub(crate) uneven_neighbours: i64,
     pub(crate) lone_last_word: i64,
     pub(crate) last_line_judged: bool,
+    pub(crate) extra_give: i64,
 }
 
 /// The starting values: one unit, the ruled tab interval and work limit, and Exact's ruled
-/// starting fields (A3).
+/// starting fields (A3), with no extra give, so Exact makes one try (reading 31).
 const STARTING: Settings = Settings {
     step: (1, 1),
     tab_every: TAB_EVERY,
@@ -69,6 +70,7 @@ const STARTING: Settings = Settings {
     uneven_neighbours: 3_000,
     lone_last_word: 2_500,
     last_line_judged: false,
+    extra_give: 0,
 };
 
 /// The whole number written as `text`.
@@ -220,6 +222,7 @@ fn set(settings: &mut Settings, key: &str, value: &str) -> Result<(), String> {
         "line" => settings.line_charge = whole(value)?,
         "uneven" => settings.uneven_neighbours = whole(value)?,
         "lone" => settings.lone_last_word = whole(value)?,
+        "extra" => settings.extra_give = whole(value)?,
         "last" if value == "judged" => settings.last_line_judged = true,
         "last" if value == "free" => settings.last_line_judged = false,
         _ => return Err(format!("`{key}={value}` is not a setting")),
@@ -275,5 +278,6 @@ pub(crate) fn fields(written: &Written<'_>) -> Result<ExactFields, String> {
         uneven_neighbours: settings.uneven_neighbours,
         lone_last_word: settings.lone_last_word,
         last_line,
+        extra_give: length_of(settings.extra_give)?,
     })
 }

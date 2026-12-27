@@ -66,7 +66,7 @@ fn reached(boxes: usize, between: &str) -> Result<(Method, Option<FallbackReason
 }
 
 // Decision 36: 100,000 pieces, and 50,000 candidates kept, are within the limits, and one more
-// falls back. With one box to a line each break point keeps one candidate, and the start and
+// falls back; one line of 100,000 boxes only overruns. With one box to a line each break point keeps one candidate, and the start and
 // the end one each, so 49,999 boxes keep 50,000.
 #[test]
 fn limits() {
@@ -82,7 +82,7 @@ fn limits() {
         (
             "100,000 pieces",
             reached(100_000, " "),
-            fell(FallbackReason::NoLegalAnswer),
+            Ok((Method::WholeParagraph, Some(FallbackReason::NoLegalAnswer))),
         ),
         (
             "100,001 pieces",

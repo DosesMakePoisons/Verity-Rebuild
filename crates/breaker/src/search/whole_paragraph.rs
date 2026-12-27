@@ -10,20 +10,28 @@
 //!
 //! Nothing here assumes that a total cannot fall, or that a memory has a known meaning.
 //!
+//! If the scheme's fallback allows, a word too wide for every line may be split by any line
+//! that reaches it, and a try with a charge for it may split a word too wide for only some.
+//! Where a line still starts with no end that can be set, first fit sets that one line, and the
+//! search goes on from its end. A way with fewer such lines goes before any with more, so a
+//! legal answer is always kept (addendum 4).
+//!
 //! Used by: `break_paragraph`.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use crate::answer::{FallbackReason, LineEnd};
-use crate::limits::{Budget, MOST_PIECES, OutOfBudget};
-use crate::piece::{AfterWidths, Request};
+use crate::limits::{Budget, MOST_PIECES, OutOfBudget, Work};
+use crate::piece::{AfterWidths, BreakKind, Request};
 use crate::refusal::Refusal;
 use crate::scheme::{
-    Cost, Declaration, LineFacts, Memory, Scheme, Settable, TieOrder, Try, WayOfBreaking,
+    Cost, Declaration, FallbackRun, LineFacts, Memory, Scheme, Score, Settable, TieOrder, Try,
+    WayOfBreaking,
 };
+use crate::search::first_fit::{self, Start};
 use crate::search::line;
-use crate::search::walk::{Chosen, End, LineWalk, Walk, Walked, add_cost};
+use crate::search::walk::{Chosen, End, LineWalk, Slot, Walk, Walked, add_cost};
 
 /// Why the search gave no lines.
 ///
@@ -67,6 +75,10 @@ struct Candidate {
     total: Cost,
     /// How many lines it has.
     lines: usize,
+    /// How many of them first fit set, where the search was stuck.
+    stuck: usize,
+    /// The highest score among the others, or nought.
+    worst: Score,
     /// The memory after its last line.
     memory: Memory,
 }
@@ -80,7 +92,34 @@ struct Reached {
     place: Option<usize>,
     total: Cost,
     lines: usize,
+    stuck: usize,
+    worst: Score,
     memory: Memory,
+}
+
+/// What first fit needs to set a line where the search is stuck.
+struct WhereStuck<'a> {
+    /// The try's walk, with last-resort break points taken as ends too.
+    walk: Walk<'a>,
+    /// The kinds the try itself allows.
+    ordinary: Vec<BreakKind>,
+}
+
+/// The winner of a try, held while a later try may better it.
+struct Held {
+    /// The try's number, counted from nought.
+    attempt: usize,
+    stuck: usize,
+    total: Cost,
+    lines: Vec<Chosen>,
+}
+
+impl Held {
+    /// Whether this winner is better than one from a try alike but for a charge: with fewer
+    /// lines set where the search was stuck, or as many and a lower total.
+    fn betters(&self, held: &Self) -> bool {
+        (self.stuck, self.total) < (held.stuck, held.total)
+    }
 }
 
 /// One try of the search.
@@ -88,6 +127,10 @@ struct Search<'a> {
     request: &'a Request,
     scheme: &'a dyn Scheme,
     walk: Walk<'a>,
+    /// None when the scheme's fallback sets no line where the search is stuck.
+    where_stuck: Option<WhereStuck<'a>>,
+    /// Whether the try has a charge for words too wide for only some slots, and there are none.
+    lacks_charged_splits: bool,
     /// Every candidate kept, each at a fixed place. A candidate is replaced only before its
     /// break point is visited, so no link leads to one that is later replaced.
     candidates: Vec<Candidate>,
@@ -98,17 +141,19 @@ struct Search<'a> {
 }
 
 /// Sets the paragraph's lines by the cheapest set of breaks, on the first of the scheme's
-/// tries that succeeds. With no more room it plans as if the last width repeated and gives
-/// back only the lines in real slots.
+/// tries that succeeds and that the scheme would not improve on. When it would, the last
+/// winner stands if no later try finishes with one, or if one that only splits more words does
+/// no better. With no more room it plans as if the last
+/// width repeated and gives back only the lines in real slots.
 ///
 /// # Errors
 ///
-/// `FellBack` with `OutOfBudget` when one more unit of work is needed at the work limit, when
-/// a try keeps more than 50,000 candidates, or for more than 100,000 pieces; with
-/// `NoLegalAnswer` when no try succeeds. `Refused` for a refusal the scheme gives, passed on;
-/// with `scheme_range`, for a number it gives back outside its declared ranges, or a total
-/// past 128 bits; and with `piece_range`, for a count of lines past 32 bits, which the limit
-/// on pieces rules out.
+/// Unless an earlier try left a winner, `FellBack` with `OutOfBudget` when one more unit of
+/// work is needed at the work limit, when a try keeps more than 50,000 candidates, or for
+/// more than 100,000 pieces; with `NoLegalAnswer` when no try succeeds. `Refused` for a
+/// refusal the scheme gives, passed on; with `scheme_range`, for a number it gives back
+/// outside its declared ranges, or a total past 128 bits; and with `piece_range`, for a
+/// count of lines past 32 bits, which the limit on pieces rules out.
 ///
 /// Used by: `break_paragraph`.
 pub(crate) fn run(
@@ -124,25 +169,98 @@ pub(crate) fn run(
     if request.widths().is_empty() {
         return Ok(in_real_slots(request, Vec::new(), &budget)?);
     }
-    for (attempt, allowed) in scheme.tries().iter().enumerate() {
-        budget.open_try(attempt)?;
-        let mut search = Search {
+    let mut held: Option<Held> = None;
+    let tries = scheme.tries();
+    for (attempt, allowed) in tries.iter().enumerate() {
+        let mut search = Search::new(request, scheme, declaration, attempt);
+        let search_splits = search.where_stuck.is_some();
+        // Whether this try is try `earlier` with only a charge for splitting words added.
+        let only_adds_splits = |earlier: usize| {
+            let earlier = tries.get(earlier).filter(|_| search_splits);
+            earlier.is_some_and(|earlier| adds_only_splits(earlier, allowed))
+        };
+        let repeats = attempt.checked_sub(1).is_some_and(only_adds_splits);
+        if repeats && search.lacks_charged_splits {
+            continue;
+        }
+        let best = match search.best_way(attempt, allowed, &mut budget) {
+            Ok(best) => best,
+            Err(NotFound::FellBack(_)) if held.is_some() => break,
+            Err(error) => return Err(error),
+        };
+        let Some((best, winner)) = best.and_then(|at| Some((at, search.candidates.get(at)?)))
+        else {
+            continue;
+        };
+        let made = Held {
+            attempt,
+            stuck: winner.stuck,
+            total: winner.total,
+            lines: search.lines(best),
+        };
+        let stands = |held: &Held| only_adds_splits(held.attempt) && !made.betters(held);
+        if held.as_ref().is_none_or(|held| !stands(held)) {
+            held = Some(made);
+        }
+        let has_next = attempt.saturating_add(1) < tries.len();
+        if !has_next || !search.may_improve(allowed, best)? {
+            break;
+        }
+    }
+    let held = held.ok_or(NotFound::FellBack(FallbackReason::NoLegalAnswer))?;
+    Ok(in_real_slots(request, held.lines, &budget)?)
+}
+
+impl<'a> Search<'a> {
+    /// The search on try number `attempt`, with nothing kept yet.
+    fn new(
+        request: &'a Request,
+        scheme: &'a dyn Scheme,
+        declaration: &'a Declaration,
+        attempt: usize,
+    ) -> Self {
+        let new_walk = || Walk::new(request, scheme, declaration, attempt);
+        let mut walk = new_walk();
+        let mut lacks_charged_splits = false;
+        let where_stuck = match scheme.fallback() {
+            FallbackRun::FirstFitFromStart => None,
+            FallbackRun::FirstFitWhereStuck => {
+                lacks_charged_splits = !walk.split_too_wide();
+                let mut stuck = new_walk();
+                let ordinary = stuck.kinds.clone();
+                stuck.kinds.push(BreakKind::LastResort);
+                Some(WhereStuck {
+                    walk: stuck,
+                    ordinary,
+                })
+            }
+        };
+        Self {
             request,
             scheme,
-            walk: Walk::new(request, scheme, declaration, attempt),
+            walk,
+            where_stuck,
+            lacks_charged_splits,
             candidates: Vec::new(),
             open: BTreeMap::new(),
             ends: BTreeMap::new(),
-        };
-        search.visit_all(&mut budget)?;
-        if !search.has_succeeded(allowed)? {
-            continue;
-        }
-        if let Some(best) = search.best_end(&mut budget)? {
-            return Ok(in_real_slots(request, search.lines(best), &budget)?);
         }
     }
-    Err(NotFound::FellBack(FallbackReason::NoLegalAnswer))
+
+    /// Makes the try, and gives the place of its winner, or none when it did not succeed.
+    fn best_way(
+        &mut self,
+        attempt: usize,
+        allowed: &Try,
+        budget: &mut Budget,
+    ) -> Result<Option<usize>, NotFound> {
+        budget.open_try(attempt)?;
+        self.visit_all(budget)?;
+        if !self.has_succeeded(allowed)? {
+            return Ok(None);
+        }
+        Ok(self.best_end(budget)?)
+    }
 }
 
 impl Search<'_> {
@@ -154,6 +272,8 @@ impl Search<'_> {
             place: None,
             total: Cost(0),
             lines: 0,
+            stuck: 0,
+            worst: Score(0),
             memory: self.scheme.first_memory(),
         };
         self.visit(&paragraph_start, budget)?;
@@ -174,52 +294,89 @@ impl Search<'_> {
             place: Some(place),
             total: candidate.total,
             lines: candidate.lines,
+            stuck: candidate.stuck,
+            worst: candidate.worst,
             memory: candidate.memory,
         })
     }
 
     /// Tries every end of the next line, until the walk's last end or the scheme says to stop
-    /// considering this start.
+    /// considering this start. When none can be set and even the first is too wide, the
+    /// search is stuck here, and first fit may set the line.
     fn visit(&mut self, from: &Reached, budget: &mut Budget) -> Result<(), NotFound> {
         let Some(slot) = self.walk.slot(from.lines)? else {
             return Ok(());
         };
         let mut line = self.walk.open(from.start, slot);
-        let mut goes_on = true;
-        while goes_on {
-            let end = self.walk.next_end(&mut line);
+        let mut end = self.walk.next_end(&mut line);
+        let mut is_stuck = end.measure.natural > line::count(slot.width.width);
+        budget.count(end.units)?;
+        let mut answer = self.judge(from, (&line, &end), budget)?;
+        while !end.is_last && answer != Settable::StopThisStart {
+            is_stuck = is_stuck && answer != Settable::Yes;
+            end = self.walk.next_end(&mut line);
             budget.count(end.units)?;
-            goes_on = self.judge(from, (&line, &end), budget)? && !end.is_last;
+            answer = self.judge(from, (&line, &end), budget)?;
+        }
+        is_stuck = is_stuck && answer != Settable::Yes;
+        if is_stuck {
+            self.keep_first_fit(from, slot, budget)?;
         }
         Ok(())
     }
 
+    /// Keeps the line first fit sets from a start where the search is stuck, if the scheme's
+    /// fallback allows it. A line it can set with nothing to report is left out: the start is
+    /// not stuck for want of width, and the scheme refused that line. So is a line first fit
+    /// cannot state or score: if no way reaches the end without it, first fit from the
+    /// paragraph's start gives the refusal.
+    fn keep_first_fit(
+        &mut self,
+        from: &Reached,
+        slot: Slot,
+        budget: &mut Budget,
+    ) -> Result<(), NotFound> {
+        let Some(stuck) = &self.where_stuck else {
+            return Ok(());
+        };
+        let start = Start {
+            at: from.start,
+            slot,
+            memory: from.memory,
+        };
+        let mut work = Work::new();
+        let taken = first_fit::take_line(&stuck.walk, &start, &stuck.ordinary, &mut work);
+        budget.count(work.done())?;
+        let reported = taken.ok().filter(|(chosen, _)| chosen.finding.is_some());
+        let Some((chosen, memory)) = reported else {
+            return Ok(());
+        };
+        let made = Candidate {
+            stuck: from.stuck.saturating_add(1),
+            worst: from.worst,
+            ..candidate_after(from, chosen, memory)?
+        };
+        self.keep(&made, budget)?;
+        Ok(())
+    }
+
     /// Asks whether the line up to one end can be set and, if so, costs it and keeps the
-    /// candidate it makes. Gives whether a later end from this start may be tried.
+    /// candidate it makes. Gives the scheme's answer; a line past its declared ranges is a no.
     fn judge(
         &mut self,
         from: &Reached,
         (line, end): (&LineWalk, &End),
         budget: &mut Budget,
-    ) -> Result<bool, NotFound> {
+    ) -> Result<Settable, NotFound> {
         let Some(facts) = self.facts(line, end, from.memory) else {
-            return Ok(true);
+            return Ok(Settable::No);
         };
-        match self.scheme.can_set(&facts) {
-            Settable::Yes => {}
-            Settable::No => return Ok(true),
-            Settable::StopThisStart => return Ok(false),
+        let answer = self.scheme.can_set(&facts);
+        if answer == Settable::Yes {
+            let (chosen, memory) = self.walk.cost(line, end, facts)?;
+            self.keep(&candidate_after(from, chosen, memory)?, budget)?;
         }
-        let (chosen, memory) = self.walk.cost(line, end, facts)?;
-        let made = Candidate {
-            line: chosen,
-            before: from.place,
-            total: add_cost(from.total, chosen.cost)?,
-            lines: from.lines.saturating_add(1),
-            memory,
-        };
-        self.keep(&made, budget)?;
-        Ok(true)
+        Ok(answer)
     }
 
     /// The facts of a line, or none for a line past the scheme's declared ranges, which is
@@ -233,8 +390,8 @@ impl Search<'_> {
         }
     }
 
-    /// Keeps a new candidate if none stands at its key, or if it goes before the one there
-    /// in the scheme's tie order, which is one comparison however long the routes.
+    /// Keeps a new candidate if none stands at its key, or if it goes before the one there,
+    /// which is one comparison however long the routes.
     fn keep(&mut self, made: &Candidate, budget: &mut Budget) -> Result<(), OutOfBudget> {
         let number = made.lines.min(self.walk.tail_from);
         let (kept, start) = match made.line.end {
@@ -257,7 +414,8 @@ impl Search<'_> {
         Ok(())
     }
 
-    /// Whether `made` goes before the candidate at `place` in the scheme's tie order. Under
+    /// Whether `made` goes before the candidate at `place`: with fewer lines set by first fit
+    /// where the search was stuck, or with as many and first in the scheme's tie order. Under
     /// decision 29's order: the lower total, then fewer lines, then the later break where the
     /// two first differ. No slot is left empty in this build, and one break point has one
     /// kind, so that order's last two steps never decide.
@@ -272,7 +430,7 @@ impl Search<'_> {
                 .then(made.lines.cmp(&standing.lines))
                 .then_with(|| self.later_break_first(made, standing)),
         };
-        order == Ordering::Less
+        made.stuck.cmp(&standing.stuck).then(order) == Ordering::Less
     }
 
     /// Orders two candidates with one end and equally many lines by their first differing
@@ -299,13 +457,18 @@ impl Search<'_> {
             found.map(|end| (end, self.breaks_before(end))).collect();
         let mut ways = Vec::with_capacity(routes.len());
         for (end, route) in &routes {
-            ways.push(WayOfBreaking {
-                total: end.total,
-                lines: line::count_of(end.lines)?,
-                route,
-            });
+            ways.push(way(end, route)?);
         }
         Ok(self.scheme.succeeded(allowed, &ways))
+    }
+
+    /// Asks the scheme whether to make the next try too, given the winner of this one.
+    fn may_improve(&self, allowed: &Try, best: usize) -> Result<bool, Refusal> {
+        let Some(winner) = self.candidates.get(best) else {
+            return Ok(false);
+        };
+        let route = self.breaks_before(winner);
+        Ok(self.scheme.may_improve(allowed, &way(winner, &route)?))
     }
 
     /// The break points of the lines before a candidate's last line, in text order.
@@ -355,6 +518,36 @@ impl Search<'_> {
         lines.reverse();
         lines
     }
+}
+
+/// Whether a try differs from the one before it only by a charge for splitting words too wide
+/// for only some lines (reading 38).
+fn adds_only_splits(before: &Try, allowed: &Try) -> bool {
+    let is_alike = before.allows == allowed.allows && before.added == allowed.added;
+    is_alike && before.split_charge.is_none() && allowed.split_charge.is_some()
+}
+
+/// The candidate one more line makes, as if the search itself had set the line.
+fn candidate_after(from: &Reached, line: Chosen, memory: Memory) -> Result<Candidate, Refusal> {
+    Ok(Candidate {
+        line,
+        before: from.place,
+        total: add_cost(from.total, line.cost)?,
+        lines: from.lines.saturating_add(1),
+        stuck: from.stuck,
+        worst: from.worst.max(line.score),
+        memory,
+    })
+}
+
+/// A candidate at the paragraph's end, as the scheme is told of it.
+fn way<'a>(end: &Candidate, route: &'a [usize]) -> Result<WayOfBreaking<'a>, Refusal> {
+    Ok(WayOfBreaking {
+        total: end.total,
+        lines: line::count_of(end.lines)?,
+        route,
+        worst: end.worst,
+    })
 }
 
 /// The break point a candidate's last line ends at, or none at the paragraph's end.
