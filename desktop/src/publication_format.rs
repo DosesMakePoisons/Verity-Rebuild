@@ -1,7 +1,9 @@
 //! What a publication's format supplies when the program makes something new: the frames
-//! and paper of a new page, where pictures land and how far Tab indents. The Publication carries one and the
-//! code asks it. Nothing here is saved, and changing it leaves finished pages alone. The
-//! sizes and limits every saved file must pass are in `paper`.
+//! and paper of a new page, where pictures land and how far Tab indents. The Publication
+//! carries one, and code working on it asks that one. A new or opened publication, and an
+//! editor built only to measure or replay, start from `BUILT_IN`. Nothing here is saved, and
+//! changing it leaves finished pages alone. The sizes and limits every saved file must pass
+//! are in `paper`.
 
 /// A text frame that a page starts with: its place, first text and type size.
 #[derive(Debug)]

@@ -2,8 +2,8 @@
 //!
 //! Pure rules over plain values. The caller supplies the paragraph's current
 //! overrides, the requested change and the indent steps to use.
-//! Controls, selection, history and the choice of steps stay with the callers
-//! in `formatting`. `IndentStep` and the typed `First` and `Left` fields are two
+//! Controls, selection and history stay with the callers in `formatting`. The
+//! steps come from the editor, which is given them when built. `IndentStep` and the typed `First` and `Left` fields are two
 //! separate indent paths, each with its own limits. Keep them separate.
 use super::super::{Format, Length, Overrides, len};
 use crate::publication_format::IndentSteps;

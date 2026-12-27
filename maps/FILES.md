@@ -902,7 +902,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/paper.rs | 78 |
 | desktop/src/pointer.rs | 399 |
 | desktop/src/preview.rs | 56 |
-| desktop/src/publication_format.rs | 91 |
+| desktop/src/publication_format.rs | 93 |
 | desktop/src/view.rs | 213 |
 | desktop/src/window.rs | 163 |
 | desktop/src/window_tests.rs | 190 |
