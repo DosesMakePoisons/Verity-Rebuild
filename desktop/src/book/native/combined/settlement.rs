@@ -266,8 +266,13 @@ impl<'b, 'a> Measurement<'b, 'a> {
             .collect::<R<Vec<_>>>()?;
         let binding = Binding::shared(self.doc.clone(), pages)?;
         let label = &self.side(source.frames[0].page)?.label;
-        let editor = Editor::restore_bound(self.book.cap, display, &binding)
-            .map_err(|why| format!("Text on page {label} could not settle. {why}"))?;
+        let editor = Editor::restore_bound(
+            self.book.cap,
+            display,
+            &binding,
+            self.book.work.format.indent,
+        )
+        .map_err(|why| format!("Text on page {label} could not settle. {why}"))?;
         let mut occupied = BTreeSet::new();
         for (page, end) in editor.line_breaks(display)? {
             self.layout.fragments.push(Fragment { owner, page, end });
@@ -327,7 +332,12 @@ impl<'b, 'a> Measurement<'b, 'a> {
             .map(|line| navigation::generated_line(frame, line.clone(), true))
             .collect();
         let binding = Binding::shared(self.doc.clone(), vec![page])?;
-        let editor = Editor::restore_bound(self.book.cap, &display, &binding)?;
+        let editor = Editor::restore_bound(
+            self.book.cap,
+            &display,
+            &binding,
+            self.book.work.format.indent,
+        )?;
         let breaks = editor.line_breaks(&display)?;
         let length = breaks.last().ok_or("Contents did not fit")?.1;
         self.layout

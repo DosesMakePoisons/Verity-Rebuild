@@ -81,7 +81,7 @@ fn a03_handoff_only_original_editors_can_finish_the_installed_pages() -> R<()> {
     work.advance(&mut b, &e)?;
     let before = b.work.live.clone();
     let pages = b.work.doc.pages.clone();
-    let other = b.work.live.editor(b.cap, &b.work.doc.stories[10])?;
+    let other = b.work.editor(b.cap, &b.work.doc.stories[10])?;
     let original = b.editors[10].replace(other);
     assert!(work.complete(&mut b, &e).is_err());
     b.editors[10] = original;

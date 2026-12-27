@@ -4,7 +4,11 @@ use super::binding::{Binding, restore_actions};
 use super::publication::restore_plan;
 use super::tools::Tools;
 use super::{Editor, ok};
-use crate::{book::Text, font::Fonts};
+use crate::{
+    book::Text,
+    font::Fonts,
+    publication_format::{IndentSteps, PublicationFormat},
+};
 use std::num::NonZeroU32;
 #[cfg(test)]
 use verity_door::story::Identity;
@@ -22,7 +26,7 @@ impl<'a> Editor<'a> {
     /// Temporary measurement without native artwork slots.
     pub fn restore(cap: &'a Capture, t: &Text) -> Result<Self, String> {
         let binding = Binding::temporary(cap, t)?;
-        Self::restore_bound(cap, t, &binding)
+        Self::restore_bound(cap, t, &binding, PublicationFormat::BUILT_IN.indent)
     }
     // An invalid binding or story is an error. Only a measured remainder
     // means the proposed contents rows do not fit this frame.
@@ -44,12 +48,13 @@ impl<'a> Editor<'a> {
             cap.publication_base(),
             (0..t.frames.len()).map(slot).collect::<Result<_, _>>()?,
         )?;
-        Self::restore_bound(cap, t, &binding)
+        Self::restore_bound(cap, t, &binding, PublicationFormat::BUILT_IN.indent)
     }
     pub(crate) fn restore_bound(
         cap: &'a Capture,
         t: &Text,
         binding: &Binding,
+        indent: IndentSteps,
     ) -> Result<Self, String> {
         let (story, plan) = prepare_story(cap, t, binding)?;
         let font = Fonts::load()?;
@@ -73,6 +78,7 @@ impl<'a> Editor<'a> {
                 origin: Point::new(Length::ZERO, Length::ZERO),
             },
             magazine: true,
+            indent,
             preferred: first.point.x,
             selection: (first, first),
             tools: Tools::default(),

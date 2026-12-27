@@ -20,7 +20,7 @@ impl Book<'_> {
         ];
         let mut editors = vec![];
         for t in &mut stories {
-            let e = live.editor(self.cap, t)?;
+            let e = live.editor(self.cap, t, format.indent)?;
             e.snapshot(t)?;
             editors.push(Some(e));
         }

@@ -44,7 +44,7 @@ impl<'a> Editor<'a> {
         binding: &Binding,
     ) -> Result<Self, String> {
         let context = self.edit_context()?;
-        let mut copy = Self::restore_bound(cap, text, binding)?;
+        let mut copy = Self::restore_bound(cap, text, binding, self.indent)?;
         let [past, future] = self.entire_history(text)?;
         copy.import_steps((cap, binding), past, future)?;
         copy.reserve_fragments(self.fragment_floor());

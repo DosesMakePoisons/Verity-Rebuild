@@ -109,7 +109,12 @@ impl Checkpoint {
         let mut text = rows::project_story(doc, story.clone(), &self.slots)?;
         let binding = ownership::binding(doc, &self.slots, &text)?;
         let history = self.take_history(step)?;
-        let mut editor = Editor::restore_bound(cap, &text, &binding)?;
+        let mut editor = Editor::restore_bound(
+            cap,
+            &text,
+            &binding,
+            crate::publication_format::PublicationFormat::BUILT_IN.indent,
+        )?;
         history.restore((cap, &binding), &text, &mut editor)?;
         editor.resume(self.current.selection)?;
         editor.history(step.redo)?;

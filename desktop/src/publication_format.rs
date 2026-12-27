@@ -1,5 +1,5 @@
 //! What a publication's format supplies when the program makes something new: the frames
-//! and paper of a new page, and where pictures land. The Publication carries one and the
+//! and paper of a new page, where pictures land and how far Tab indents. The Publication carries one and the
 //! code asks it. Nothing here is saved, and changing it leaves finished pages alone. The
 //! sizes and limits every saved file must pass are in `paper`.
 
@@ -20,6 +20,16 @@ pub(crate) struct ContentsPage {
     pub(crate) body: StartingFrame,
 }
 
+/// How the indent step command moves a paragraph's first line.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct IndentSteps {
+    pub(crate) step: i64,
+    /// The furthest a forward step may reach. Typed indents have a separate limit.
+    pub(crate) limit: i64,
+    /// Where a reverse step from the limit lands.
+    pub(crate) back_from_limit: i64,
+}
+
 /// One format's choices. Used by Publication.
 #[derive(Debug)]
 pub(crate) struct PublicationFormat {
@@ -37,6 +47,8 @@ pub(crate) struct PublicationFormat {
     pub(crate) picture: [i64; 4],
     /// Where a CAD detail lands, as (left, top).
     pub(crate) detail_origin: (i64, i64),
+    /// What Tab and Shift+Tab do to a paragraph. Each text editor is given a copy.
+    pub(crate) indent: IndentSteps,
 }
 
 impl PublicationFormat {
@@ -70,5 +82,10 @@ impl PublicationFormat {
         },
         picture: [110, 260, 420, 320],
         detail_origin: (80, 240),
+        indent: IndentSteps {
+            step: 48,
+            limit: 120,
+            back_from_limit: 96,
+        },
     };
 }

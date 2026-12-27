@@ -1,6 +1,6 @@
 //! The open publication: its pages, text and pictures, its page and artwork Undo, and where
 //! everything falls. The window, the text editors and the file stay in Book.
-use super::{Issue, art, magazine, native, overflow, threads};
+use super::{Capture, Editor, Issue, R, Text, art, magazine, native, overflow, threads};
 use crate::publication_format::PublicationFormat;
 
 /// The work itself, apart from how it is shown or saved. Used by Book.
@@ -20,4 +20,11 @@ pub(super) struct Publication {
     /// plainer file has none.
     pub(super) optional: magazine::Parts,
     pub(super) extension_required: bool,
+}
+
+impl Publication {
+    /// A text editor for one of this work's stories, following its format.
+    pub(super) fn editor<'a>(&self, cap: &'a Capture, t: &Text) -> R<Editor<'a>> {
+        self.live.editor(cap, t, self.format.indent)
+    }
 }

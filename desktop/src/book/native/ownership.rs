@@ -1,5 +1,6 @@
 //! Artwork and its history use append-only slots. Docket order can differ.
 use super::*;
+use crate::publication_format::IndentSteps;
 use std::collections::BTreeSet;
 
 pub(super) const SLOTS: &str = "page-slots";
@@ -113,9 +114,14 @@ impl Source {
     }
 }
 impl Live {
-    pub(in crate::book) fn editor<'a>(&self, cap: &'a Capture, t: &Text) -> R<Editor<'a>> {
+    pub(in crate::book) fn editor<'a>(
+        &self,
+        cap: &'a Capture,
+        t: &Text,
+        indent: IndentSteps,
+    ) -> R<Editor<'a>> {
         let binding = binding(&self.document, &self.slots, t)?;
-        Editor::restore_bound(cap, t, &binding)
+        Editor::restore_bound(cap, t, &binding, indent)
     }
 }
 

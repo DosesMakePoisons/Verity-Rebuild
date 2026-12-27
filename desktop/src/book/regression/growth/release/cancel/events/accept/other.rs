@@ -111,7 +111,7 @@ fn resize22_title() -> R<()> {
         let mut a = issue(&cap)?;
         let b = a.book.as_mut().unwrap();
         let t = overflow::frame(0, [40, 60, 240, 60], "City news", 14);
-        let ed = b.work.live.editor(b.cap, &t)?;
+        let ed = b.work.editor(b.cap, &t)?;
         b.work.doc.stories.push(t);
         b.editors.push(Some(ed));
         let e = &mut a.editor;

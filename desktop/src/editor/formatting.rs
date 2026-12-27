@@ -1,6 +1,5 @@
 //! Selection bounds, mixed state and formatting commands.
 use super::*;
-use crate::paper::{MAGAZINE_INDENT, PLAIN_INDENT};
 use std::ops::Range;
 mod paragraph;
 use paragraph::paragraph_style;
@@ -197,11 +196,6 @@ fn format_actions(
 ) -> Result<Vec<Action<'static>>, String> {
     use Format::*;
     let read = ok(ed.story.read(&ed.story.stamp()))?;
-    let steps = if ed.is_magazine() {
-        &MAGAZINE_INDENT
-    } else {
-        &PLAIN_INDENT
-    };
     let mut actions = vec![];
     for i in ed.selected_paragraphs() {
         let p = ok(read.paragraph(i))?;
@@ -215,7 +209,7 @@ fn format_actions(
             )?;
             continue;
         }
-        let Some(local) = paragraph_style(f, change, steps)? else {
+        let Some(local) = paragraph_style(f, change, &ed.indent)? else {
             continue;
         };
         if matches!(change, Leading(_)) {

@@ -6,7 +6,7 @@
 //! in `formatting`. `IndentStep` and the typed `First` and `Left` fields are two
 //! separate indent paths, each with its own limits. Keep them separate.
 use super::super::{Format, Length, Overrides, len};
-use crate::paper::IndentSteps;
+use crate::publication_format::IndentSteps;
 pub(super) fn paragraph_style(
     mut f: Overrides,
     change: Format,

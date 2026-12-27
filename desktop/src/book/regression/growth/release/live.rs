@@ -24,7 +24,7 @@ fn thread<'a>(
         rect: [40, top, 500, 120],
         anchor: None,
     });
-    let editor = b.work.live.editor(b.cap, &t)?;
+    let editor = b.work.editor(b.cap, &t)?;
     let i = b.work.doc.stories.len();
     b.work.doc.stories.push(t);
     b.editors.push(Some(editor));

@@ -128,8 +128,8 @@ impl<'doc> Editor<'doc> {
         past: Vec<Saved>,
         future: Vec<Saved>,
     ) -> Result<(), String> {
-        let (undo, left) = restore_history(cap, binding, past)?;
-        let (redo, right) = restore_history(cap, binding, future)?;
+        let (undo, left) = restore_history((cap, binding), past, self.indent)?;
+        let (redo, right) = restore_history((cap, binding), future, self.indent)?;
         ok(self.story.install_history(undo, redo))?;
         self.undo = left;
         self.redo = right;
@@ -188,9 +188,9 @@ fn export_history(
     Ok(steps)
 }
 fn restore_history<'a>(
-    cap: &'a Capture,
-    binding: &Binding,
+    (cap, binding): (&'a Capture, &Binding),
     items: Vec<Saved>,
+    indent: IndentSteps,
 ) -> Result<(Vec<Story<'a>>, Vec<Step>), String> {
     let mut sessions = vec![];
     let mut steps = vec![];
@@ -212,7 +212,7 @@ fn restore_history<'a>(
             slots: binding.slots.clone(),
             pages,
         };
-        let editor = Editor::restore_bound(cap, &t, &prior)?;
+        let editor = Editor::restore_bound(cap, &t, &prior, indent)?;
         let sel = editor.locate([a, b])?;
         sessions.push(editor.story);
         steps.push(Step::Scaled(editor.plan, sel, growth));

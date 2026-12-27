@@ -104,7 +104,7 @@ impl<'a> Book<'a> {
             .into_iter()
             .map(|text| generated_line(t, text, contents))
             .collect();
-        let item = self.work.live.editor(self.cap, &generated).map_err(|err| {
+        let item = self.work.editor(self.cap, &generated).map_err(|err| {
             let reason = err.replace("Overflow", "Overset");
             format!(
                 "{reason} in generated text on page {}",

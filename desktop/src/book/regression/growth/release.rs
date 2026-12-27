@@ -81,7 +81,7 @@ fn add_story_on<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, (first, page): (usize,
         rect: [72, 96, 48, 28],
         anchor: None,
     });
-    let editor = b.work.live.editor(b.cap, &text)?;
+    let editor = b.work.editor(b.cap, &text)?;
     b.work.doc.stories.push(text);
     b.editors.push(Some(editor));
     b.focus(e, page, b.editors.len() - 1)?;

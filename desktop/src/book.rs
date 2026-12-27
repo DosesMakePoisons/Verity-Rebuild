@@ -152,7 +152,7 @@ impl<'a> Book<'a> {
         if t.paragraphs.len() != 1 {
             return Err("Use Ctrl-drag for single paragraph titles".into());
         }
-        self.work.live.editor(self.cap, &t)
+        self.work.editor(self.cap, &t)
     }
 }
 fn uid() -> String {

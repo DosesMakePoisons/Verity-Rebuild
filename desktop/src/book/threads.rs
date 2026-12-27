@@ -95,7 +95,7 @@ impl<'a> Book<'a> {
         {
             return Ok(None);
         }
-        copy.map(|text| self.work.live.editor(self.cap, &text))
+        copy.map(|text| self.work.editor(self.cap, &text))
             .transpose()
     }
 }

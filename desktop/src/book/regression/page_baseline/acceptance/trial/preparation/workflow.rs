@@ -35,7 +35,7 @@ pub(in crate::book::regression::page_baseline::acceptance::trial) fn seed(
         anchor: None,
     });
     let i = b.work.doc.stories.len();
-    b.editors.push(Some(b.work.live.editor(b.cap, &drag)?));
+    b.editors.push(Some(b.work.editor(b.cap, &drag)?));
     b.work.doc.stories.push(drag);
     let typed = linked_ready(&mut a, path, 1)?;
     Ok((typed, i))

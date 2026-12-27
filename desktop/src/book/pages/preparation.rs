@@ -36,7 +36,7 @@ impl<'a> Batch<'a> {
         for story in &mut draft.stories {
             #[cfg(test)]
             at(b, EditorAt(slot, editors.len()))?;
-            let editor = self.live.editor(b.cap, story)?;
+            let editor = self.live.editor(b.cap, story, b.work.format.indent)?;
             #[cfg(test)]
             at(b, Snapshot(slot, editors.len()))?;
             editor.snapshot(story)?;

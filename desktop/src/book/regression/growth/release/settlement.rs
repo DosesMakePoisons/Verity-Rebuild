@@ -89,7 +89,7 @@ fn ends(layout: &Layout, id: Identity) -> Vec<(Identity, usize)> {
 
 fn add_field(b: &mut Book, page: usize, role: Role) -> R<usize> {
     let field = overflow::frame(page, [40, 45, 550, 360], "X", 14);
-    let editor = b.work.live.editor(b.cap, &field)?;
+    let editor = b.work.editor(b.cap, &field)?;
     let index = b.work.doc.stories.len();
     b.work.doc.pages[page].fields.insert(field.id.clone(), role);
     b.work.doc.stories.push(field);

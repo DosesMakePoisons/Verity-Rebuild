@@ -95,12 +95,12 @@ fn four_linked_frames() -> R<()> {
     }
     let mut wrong = t.clone();
     wrong.frames[3].page = 0;
-    assert!(b.work.live.editor(&cap, &wrong).is_err());
+    assert!(b.work.editor(&cap, &wrong).is_err());
     let expected = (
         b.work.live.document.dockets().nth(1).unwrap(),
         [2, 2, 4, slot].map(|i| b.work.live.slots[i]).to_vec(),
     );
-    let editor = b.work.live.editor(&cap, &t)?;
+    let editor = b.work.editor(&cap, &t)?;
     assert_eq!(editor.binding(), expected);
     let key = t.id.clone();
     b.work.doc.stories.push(t);
@@ -163,7 +163,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
         anchor: None,
     });
     let name = t.id.clone();
-    let mut item = b.work.live.editor(&cap, &t)?;
+    let mut item = b.work.editor(&cap, &t)?;
     item.show_slot(1)?;
     b.work.doc.stories.push(t);
     b.editors.push(Some(item));

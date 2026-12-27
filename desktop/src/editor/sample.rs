@@ -9,6 +9,13 @@ pub(super) const THIRD: &str = "On the deck a boy in a blue coat held a paper bo
 pub(super) const FOURTH: &str = "For a little while the two boats floated side by side. Then the tide caught the little one and carried it out past the light.";
 pub(super) const FIFTH: &str = "We stood there until the deck lamps went out, watching the last white fold vanish into the dark.";
 
+/// The sample's own indent steps. No publication uses them.
+const INDENT: IndentSteps = IndentSteps {
+    step: 18,
+    limit: 120,
+    back_from_limit: 102,
+};
+
 fn frames(page: Identity) -> Result<Plan<'static>, String> {
     let make = |key, x, y, w, h| -> Result<Frame<'static>, String> {
         Ok(Frame {
@@ -70,6 +77,7 @@ pub fn sample(cap: &Capture) -> Result<Editor<'_>, String> {
         page,
         camera,
         magazine: false,
+        indent: INDENT,
         preferred: first.point.x,
         selection,
         tools: Tools::default(),

@@ -74,18 +74,14 @@ impl<'a> Book<'a> {
             p.serial = 0;
             p.origins.clear()
         }
-        self.work
-            .live
-            .editor(self.cap, &t)
-            .map(Some)
-            .map_err(|err| {
-                format!(
-                    "{} on page {} / {}",
-                    l.name,
-                    self.work.number(t.frames[0].page),
-                    err.replace("Overflow", "Overset")
-                )
-            })
+        self.work.editor(self.cap, &t).map(Some).map_err(|err| {
+            format!(
+                "{} on page {} / {}",
+                l.name,
+                self.work.number(t.frames[0].page),
+                err.replace("Overflow", "Overset")
+            )
+        })
     }
     fn chosen(&self) -> R<String> {
         if self.insert_selected() {

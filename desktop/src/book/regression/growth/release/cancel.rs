@@ -20,7 +20,7 @@ fn narrow<'a>(cap: &'a Capture) -> R<App<'a>> {
         rect: [72, 96, 48, 28],
         anchor: None,
     });
-    let ed = b.work.live.editor(b.cap, &t)?;
+    let ed = b.work.editor(b.cap, &t)?;
     b.work.doc.stories.push(t);
     b.editors.push(Some(ed));
     b.focus(&mut a.editor, 0, b.editors.len() - 1)?;

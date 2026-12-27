@@ -3,7 +3,10 @@ use super::{
     Book, Issue, Page, R, art, assets, fields, journal, library, native, ok, overflow, page_order,
     recovery, saving::Changes, threads, transform, viewing::Viewing, work::Publication,
 };
-use crate::{editor::Editor, publication_format::PublicationFormat};
+use crate::{
+    editor::Editor,
+    publication_format::{IndentSteps, PublicationFormat},
+};
 use std::{collections::BTreeMap, fs, path::PathBuf};
 use verity_door::Capture;
 use verity_record::{fingerprint, magazine};
@@ -76,7 +79,7 @@ struct Stored {
 }
 
 impl Stored {
-    fn editors<'a>(&mut self, cap: &'a Capture) -> R<Vec<Option<Editor<'a>>>> {
+    fn editors<'a>(&mut self, cap: &'a Capture, indent: IndentSteps) -> R<Vec<Option<Editor<'a>>>> {
         let legacy;
         let projection = if let Some(stored) = &self.source {
             stored
@@ -84,7 +87,7 @@ impl Stored {
             legacy = native::Source::legacy(cap, self.doc.pages.len())?;
             &legacy
         };
-        let editors = load_editors(cap, &mut self.doc, &self.history, projection)?;
+        let editors = load_editors(cap, &mut self.doc, (&self.history, projection), indent)?;
         validate_pages(&self.doc, &self.images, projection)?;
         library::validate(&self.doc)?;
         Ok(editors)
@@ -96,7 +99,8 @@ impl Stored {
         disk_hash: [u8; 32],
         (file, recovering): (Option<PathBuf>, bool),
     ) -> R<(Book<'a>, Editor<'a>)> {
-        let mut editors = self.editors(cap)?;
+        let format = PublicationFormat::BUILT_IN;
+        let mut editors = self.editors(cap, format.indent)?;
         let doc = self.doc;
         let order = page_order::initial(&doc)?;
         let first = order[0];
@@ -114,7 +118,7 @@ impl Stored {
             changes: Changes::none(&doc.pages),
             viewing: Viewing::new(&doc.pages),
             work: Publication {
-                format: PublicationFormat::BUILT_IN,
+                format,
                 doc,
                 live,
                 inline: self.inline,
@@ -147,8 +151,8 @@ impl Stored {
 fn load_editors<'a>(
     cap: &'a Capture,
     doc: &mut Issue,
-    history: &[native::History],
-    source: &native::Source,
+    (history, source): (&[native::History], &native::Source),
+    indent: IndentSteps,
 ) -> R<Vec<Option<Editor<'a>>>> {
     let mut editors = Vec::new();
     for (i, t) in doc.stories.iter().enumerate() {
@@ -159,7 +163,7 @@ fn load_editors<'a>(
             return Err("Invalid story".into());
         }
         let binding = source.binding(t)?;
-        let mut e = Editor::restore_bound(cap, t, &binding).map_err(|err| {
+        let mut e = Editor::restore_bound(cap, t, &binding, indent).map_err(|err| {
             format!(
                 "Story {i} on {} {:?}: {err}",
                 doc.pages[t.frames[0].page].name,

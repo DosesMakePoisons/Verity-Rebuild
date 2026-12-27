@@ -50,7 +50,7 @@ fn a05b_only_restored_target_can_resume() -> R<()> {
     blocked(&mut draft, &mut b, &mut e)?;
     e.place_test_caret(0, 5)?;
     assert_eq!(selection, e.locations());
-    let mut other = b.work.live.editor(b.cap, &b.work.doc.stories[i])?;
+    let mut other = b.work.editor(b.cap, &b.work.doc.stories[i])?;
     other.revision = e.revision;
     blocked(&mut draft, &mut b, &mut other)?;
     draft.retry(&mut b, &mut e)?.finish(&mut b, &e)?;

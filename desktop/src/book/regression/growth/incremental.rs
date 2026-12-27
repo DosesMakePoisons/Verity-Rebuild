@@ -31,7 +31,7 @@ fn fixture_with_break(
             anchor: None,
         });
     }
-    let item = b.work.live.editor(cap, &t)?;
+    let item = b.work.editor(cap, &t)?;
     b.work.doc.stories.push(t);
     b.editors.push(Some(item));
     b.focus(&mut e, 0, b.editors.len() - 1)?;
@@ -80,7 +80,7 @@ fn automatic_local_and_cascading_work() -> R<()> {
         hot.1.compare_frames(&full.1)?;
         assert_eq!(hot.0.work.paging.order, full.0.work.paging.order);
         let current = &hot.0.work.doc.stories[hot.0.active];
-        let restored = hot.0.work.live.editor(&cap, current)?;
+        let restored = hot.0.work.editor(&cap, current)?;
         hot.1.compare_frames(&restored)?;
     }
     assert!(hot.0.work.doc.stories[hot.0.active].frames.len() > 4);
@@ -111,7 +111,6 @@ fn automatic_keep_resize_and_cancel_match_fresh() -> R<()> {
         hot.1.compare_frames(
             &hot.0
                 .work
-                .live
                 .editor(&cap, &hot.0.work.doc.stories[hot.0.active])?,
         )?;
     }

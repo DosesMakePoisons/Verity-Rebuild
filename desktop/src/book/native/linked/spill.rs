@@ -353,7 +353,12 @@ fn editor_word_spills_and_replays() -> Test {
     let mut text = host.text(doc)?;
     let slots: Vec<_> = doc.pages().collect();
     let binding = crate::editor::Binding::new(doc.clone(), slots[..2].to_vec())?;
-    let mut e = Editor::restore_bound(&cap, &text, &binding)?;
+    let mut e = Editor::restore_bound(
+        &cap,
+        &text,
+        &binding,
+        crate::publication_format::PublicationFormat::BUILT_IN.indent,
+    )?;
     e.flow = crate::book::FlowHost::new(&cap, (doc.clone(), slots), text.clone(), host.run.owner)?;
     e.show_slot(1)?;
     e.place_test_caret(0, TEXT.len())?;

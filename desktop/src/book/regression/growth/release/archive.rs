@@ -322,7 +322,7 @@ fn combined_restores_the_counter_after_an_unrelated_story_was_added() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = grown(&cap)?;
     let caption = overflow::frame(2, [80, 100, 160, 30], "River", 14);
-    b.editors.push(Some(b.work.live.editor(&cap, &caption)?));
+    b.editors.push(Some(b.work.editor(&cap, &caption)?));
     b.work.doc.stories.push(caption);
     b.publish(&e)?;
     update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;

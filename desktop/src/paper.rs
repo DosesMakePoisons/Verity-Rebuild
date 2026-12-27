@@ -28,28 +28,6 @@ pub(crate) const STARTING_PAGES: usize = 8;
 /// saved detail of any other size fails its scale check.
 pub(crate) const DETAIL_SIZE: [i64; 2] = [180, 36];
 
-/// How the indent step command moves a paragraph's first line.
-#[derive(Debug)]
-pub(crate) struct IndentSteps {
-    pub(crate) step: i64,
-    /// The furthest a forward step may reach. Typed indents have a separate limit.
-    pub(crate) limit: i64,
-    /// Where a reverse step from the limit lands.
-    pub(crate) back_from_limit: i64,
-}
-/// Indent steps when the editor's magazine flag is set.
-pub(crate) const MAGAZINE_INDENT: IndentSteps = IndentSteps {
-    step: 48,
-    limit: 120,
-    back_from_limit: 96,
-};
-/// Indent steps when the flag is not set.
-pub(crate) const PLAIN_INDENT: IndentSteps = IndentSteps {
-    step: 18,
-    limit: 120,
-    back_from_limit: 102,
-};
-
 pub(crate) fn counts() -> (i64, i64) {
     (i64::from(SIZE.0), i64::from(SIZE.1))
 }

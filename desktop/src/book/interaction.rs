@@ -51,7 +51,7 @@ impl<'a> Book<'a> {
                 advance: vec![],
             }],
         };
-        let item = self.work.live.editor(self.cap, &t)?;
+        let item = self.work.editor(self.cap, &t)?;
         self.work.doc.stories.push(t);
         self.editors.push(Some(item));
         self.focus(e, self.page, self.editors.len() - 1)?;

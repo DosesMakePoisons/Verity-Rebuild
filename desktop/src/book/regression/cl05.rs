@@ -59,7 +59,7 @@ fn cl05_ordinary_and_bound_restore_place_the_same_text() -> R<()> {
     let t = linked();
     let before = b.work.live.clone();
     let ordinary = Editor::restore(&cap, &t)?;
-    let bound = b.work.live.editor(&cap, &t)?;
+    let bound = b.work.editor(&cap, &t)?;
     assert!(!ordinary.overset()? && !bound.overset()?);
     let lines = placement(&bound, &t)?;
     assert_eq!(placement(&ordinary, &t)?, lines);
@@ -90,7 +90,7 @@ fn cl05_incomplete_placement_refuses_without_an_editor_or_adoption() -> R<()> {
     let before = b.work.live.clone();
     let stories = (b.work.doc.stories.len(), b.editors.len());
     let ordinary = Editor::restore(&cap, &t).err();
-    let bound = b.work.live.editor(&cap, &t).err();
+    let bound = b.work.editor(&cap, &t).err();
     for cause in [&ordinary, &bound] {
         let cause = cause.as_deref().ok_or("Overset text was installed")?;
         assert!(cause.starts_with("Overflow at"), "{ordinary:?} {bound:?}");
@@ -105,16 +105,11 @@ fn cl05_incomplete_placement_refuses_without_an_editor_or_adoption() -> R<()> {
     // A missing host is an invalid plan. It must not read as overflow.
     let mut wrong = t.clone();
     wrong.frames[0].page = b.work.live.slots.len();
-    let cause = b
-        .work
-        .live
-        .editor(&cap, &wrong)
-        .err()
-        .ok_or("Missing host")?;
+    let cause = b.work.editor(&cap, &wrong).err().ok_or("Missing host")?;
     assert!(!cause.contains("Overflow"), "{cause}");
     // Control. The same words in a taller frame are placed by both routes.
     t.frames[0].rect[3] = 280;
-    let bound = b.work.live.editor(&cap, &t)?;
+    let bound = b.work.editor(&cap, &t)?;
     assert_eq!(
         placement(&Editor::restore(&cap, &t)?, &t)?,
         placement(&bound, &t)?

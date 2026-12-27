@@ -1,4 +1,4 @@
-use crate::{font::Fonts, view::View};
+use crate::{font::Fonts, publication_format::IndentSteps, view::View};
 use std::num::{NonZeroU32, NonZeroU64};
 use verity_door::story::Composition;
 use verity_door::story::{Story, placement::Caret};
@@ -75,6 +75,7 @@ pub struct Editor<'a> {
     page: Identity,
     pub camera: Camera,
     magazine: bool,
+    indent: IndentSteps,
     preferred: Length,
     selection: Selection,
     pub tools: Tools,

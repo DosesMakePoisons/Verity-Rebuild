@@ -360,7 +360,7 @@ fn linked_ready(a: &mut App, path: &Path, host: usize) -> R<usize> {
         rect: [72, 96, 48, 28],
         anchor: None,
     });
-    let e = b.work.live.editor(b.cap, &t)?;
+    let e = b.work.editor(b.cap, &t)?;
     let i = b.work.doc.stories.len();
     b.work.doc.stories.push(t);
     b.editors.push(Some(e));
