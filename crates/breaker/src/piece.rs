@@ -5,7 +5,8 @@
 //! request carries is checked once, against the published ranges, by `Request::new`.
 //!
 //! Used by: `lib.rs`, `scheme.rs`, `exact.rs`, `search/line.rs`, `search/first_fit.rs`,
-//! `search/walk.rs`, `search/whole_paragraph.rs` and `set.rs`; the builder's checks in
+//! `search/walk.rs`, `search/whole_paragraph.rs` and `set.rs`; the desktop host's
+//! comparison of lines, `desktop/src/font/pieces.rs`; the builder's checks in
 //! `tests/cases/build_cases.rs`.
 
 use verity_numbers::length::Length;
@@ -23,14 +24,15 @@ const WORK_CEILING: u64 = 2_000_000;
 /// One item in the list a paragraph is turned into for the breaker.
 ///
 /// Used by: `Request`, `RequestParts`, `Request::pieces`, `search/line.rs`, `search/walk.rs`,
-/// `set.rs` and the way in's checks in `lib.rs`; the builder's checks.
+/// `set.rs` and the way in's checks in `lib.rs`; the desktop host's comparison of lines; the
+/// builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Piece {
     /// A piece of fixed width that cannot be broken, such as a word or part of one.
     Box {
         /// Its width.
         width: Length,
-        /// How far its letters may widen and narrow; nought in this build.
+        /// How far its letters may widen and narrow (reading 39).
         letters: LetterGive,
     },
     /// A space that may stretch or shrink.
@@ -41,22 +43,23 @@ pub enum Piece {
     Tab,
 }
 
-/// How far a box's letters may widen and narrow in all. Letters give nothing in this build,
-/// so both are nought (decision 60).
+/// How far the gap between a box and the next one on its line may widen and narrow. Neither
+/// limit is ever passed (decision 59; readings 39 and 40).
 ///
-/// Used by: `Piece::Box`, `LineFacts`, `search/walk.rs`; the builder's checks.
+/// Used by: `Piece::Box`, `LineFacts`, `search/line.rs`; the desktop host's comparison of
+/// lines; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LetterGive {
-    /// How far the letters may widen.
+    /// How far the gap may widen.
     pub widen: Length,
-    /// How far the letters may narrow.
+    /// How far it may narrow; no more than the box's own width counts.
     pub narrow: Length,
 }
 
 /// A space: its natural width, its stretch by order and its shrink.
 ///
-/// Used by: `Piece::Glue`, `Width`, `search/line.rs`, `set.rs`, the way in's checks in `lib.rs`;
-/// the builder's checks.
+/// Used by: `Piece::Glue`, `Width`, `search/line.rs`, `set.rs`, the way in's checks in
+/// `lib.rs`; the desktop host's comparison of lines; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Glue {
     /// Its width when neither stretched nor shrunk.
@@ -70,7 +73,7 @@ pub struct Glue {
 /// A stretch by order: the finite stretch, and the three orders of infinite stretch.
 ///
 /// Used by: `Glue`, `LineFacts`, `search/line.rs`, `set.rs`, the way in's checks in `lib.rs`,
-/// Exact's answers; the builder's checks.
+/// Exact's answers; the desktop host's comparison of lines; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Stretch {
     /// The finite stretch.
@@ -85,8 +88,8 @@ pub struct Stretch {
 
 /// A place where a line may end: its kind, its own charge, and the width it adds if taken.
 ///
-/// Used by: `Piece::BreakPoint`, `search/walk.rs`, the way in's checks in `lib.rs`; the builder's
-/// checks.
+/// Used by: `Piece::BreakPoint`, `search/walk.rs`, the way in's checks in `lib.rs`; the desktop
+/// host's comparison of lines; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BreakPoint {
     /// What kind of break it is.
@@ -100,7 +103,8 @@ pub struct BreakPoint {
 /// The kinds of break point.
 ///
 /// Used by: `BreakPoint`, `EndKind`, `Try`, `search/first_fit.rs`, `search/walk.rs`,
-/// `search/whole_paragraph.rs`, Exact's tries; the builder's checks.
+/// `search/whole_paragraph.rs`, Exact's tries; the desktop host's comparison of lines; the
+/// builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BreakKind {
     /// After the last space of a run.
@@ -117,14 +121,15 @@ pub enum BreakKind {
 /// A charge, as a whole count on the scheme's own scale. Below nought, it rewards.
 ///
 /// Used by: `BreakPoint`, `LineFacts`, `Declaration`, `search/walk.rs`, the way in's checks in
-/// `lib.rs`, Exact's answers and declaration; the builder's checks.
+/// `lib.rs`, Exact's answers and declaration; the desktop host's comparison of lines; the
+/// builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Charge(pub i64);
 
 /// One slot's width, and the give the line in it has of its own.
 ///
-/// Used by: `RequestParts`, `search/walk.rs`, the way in's checks in `lib.rs`; the builder's
-/// checks.
+/// Used by: `RequestParts`, `search/walk.rs`, the way in's checks in `lib.rs`; the desktop
+/// host's comparison of lines; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Width {
     /// The width the line must fill.
@@ -137,8 +142,8 @@ pub struct Width {
 
 /// What follows the last width in the list.
 ///
-/// Used by: `RequestParts`, `Request::new`, `search/first_fit.rs`, `search/whole_paragraph.rs`; the
-/// builder's checks.
+/// Used by: `RequestParts`, `Request::new`, `search/first_fit.rs`, `search/whole_paragraph.rs`;
+/// the desktop host's comparison of lines; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AfterWidths {
     /// The last width repeats for every later line.
@@ -149,7 +154,8 @@ pub enum AfterWidths {
 
 /// The choice between first fit and whole paragraph.
 ///
-/// Used by: `RequestParts`, `lib.rs`; the builder's checks.
+/// Used by: `RequestParts`, `lib.rs`; the desktop host's comparison of lines; the builder's
+/// checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WayOfSearching {
     /// Take as much as fits on each line, in turn.
@@ -160,7 +166,7 @@ pub enum WayOfSearching {
 
 /// The parts of a request, as the caller writes them, before they are checked.
 ///
-/// Used by: `Request::new`; the builder's checks.
+/// Used by: `Request::new`; the desktop host's comparison of lines; the builder's checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RequestParts {
     /// The step its numbers are counted in, in guide units.
@@ -185,7 +191,8 @@ pub struct RequestParts {
 /// beside it.
 ///
 /// Used by: `break_paragraph`, `search/first_fit.rs`, `search/walk.rs`,
-/// `search/whole_paragraph.rs`, `set.rs`; the builder's checks.
+/// `search/whole_paragraph.rs`, `set.rs`; the desktop host's comparison of lines; the builder's
+/// checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Request {
     step: Ratio,
@@ -207,12 +214,12 @@ impl Request {
     /// found outside its range decides (reading 3). Every piece, in list order, each piece's
     /// numbers in field order: `piece_range` for a width, natural width, stretch, shrink or
     /// `adds` outside nought to 2^37, a charge outside -1,000,000 to 1,000,000, or a letter
-    /// give that is not nought. Then `no_widths` for no widths while the last is to repeat.
+    /// give outside nought to 2^37. Then `no_widths` for no widths while the last is to repeat.
     /// Then every width, in list order: `width_range` for a width, or any number of its
     /// standing give, outside nought to 2^37. Then `piece_range` for a tab interval outside
     /// nought to 2^37. Then `setting_range` for a work limit above 2,000,000.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn new(parts: RequestParts) -> Result<Self, Refusal> {
         for piece in &parts.pieces {
             check_piece(piece)?;
@@ -299,9 +306,8 @@ fn check_piece(piece: &Piece) -> Result<(), Refusal> {
     match piece {
         Piece::Box { width, letters } => {
             check_length(*width, refusal)?;
-            // Letters give nothing in this build (decision 60).
-            let gives_nothing = letters.widen == Length::ZERO && letters.narrow == Length::ZERO;
-            if gives_nothing { Ok(()) } else { Err(refusal) }
+            check_length(letters.widen, refusal)?;
+            check_length(letters.narrow, refusal)
         }
         Piece::Glue(glue) => check_glue(glue, refusal),
         Piece::BreakPoint(point) => {

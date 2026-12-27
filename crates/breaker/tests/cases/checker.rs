@@ -1,25 +1,26 @@
 //! The checker for the breaker's two builds (roster W1; brief section 10, "small cases worked
 //! out in full").
 //!
-//! For a small paragraph it lists every set of breaks, costs each whole set by its own reading
-//! of the Exact scheme, and picks the cheapest by the Exact tie order. This file holds how one
-//! line and one set are reckoned; `checker_ways.rs` lists the sets, makes the tries and picks one;
-//! `checker_splits.rs` says where a line may split a word. It is test code of the breaker's one
-//! test program. It shares nothing with the builds but the brief: it calls no function of
-//! `verity_breaker` and reads only the plain data of `RequestParts` and `ExactFields`. From
-//! Numbers it takes `line::badness`. Nothing is kept from one set to the next: every line of every
-//! set is added up afresh from its own pieces.
+//! For a small paragraph it lists every set of breaks, costs each whole set by its own reading of
+//! the Exact scheme, and picks the cheapest by the Exact tie order. This file holds how one line
+//! is judged and one set costed; `checker_sums.rs` adds a line up; `checker_ways.rs` lists the
+//! sets, makes the tries and picks one; `checker_splits.rs` says where a line may split a word. It
+//! is test code of the breaker's one test program. It shares nothing with the builds but the
+//! brief: it calls no function of `verity_breaker` and reads only the plain data of `RequestParts`
+//! and `ExactFields`. From Numbers it takes `line::badness`. Nothing is kept from one set to the
+//! next: every line of every set is added up afresh from its own pieces.
 //!
 //! Its reading of Exact, rule by rule, with every worked example, is in
-//! `docs/proofs/BREAKER_CHECKER_NOTES.md`. A "reading" cited below is one of the numbered
-//! readings of the order `docs/handoffs/BREAKER_CHECKER.md`, or of its addenda 1 to 4
-//! (`docs/handoffs/BREAKER_ADDENDUM_3.md` holds readings 25 to 29, and
-//! `docs/handoffs/BREAKER_ADDENDUM_4.md` readings 30 to 38). A "ruling" A1 to A5 is in
-//! section 2 of `docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md`. A "decision" is the
+//! `docs/proofs/BREAKER_CHECKER_NOTES.md`. A "reading" cited below is one of the numbered readings
+//! of the order `docs/handoffs/BREAKER_CHECKER.md`, or of its addenda 1 to 5
+//! (`docs/handoffs/BREAKER_ADDENDUM_3.md` holds readings 25 to 29,
+//! `docs/handoffs/BREAKER_ADDENDUM_4.md` readings 30 to 38, and
+//! `docs/handoffs/BREAKER_ADDENDUM_5.md` readings 39 to 43, how letters give). A "ruling" A1 to A5
+//! is in section 2 of `docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md`. A "decision" is the
 //! brief's.
 //!
-//! Used by: `checker_ways.rs`, `checker_splits.rs`, `checker_cases.rs`, and the breaker's cases
-//! that hold a build to it.
+//! Used by: `checker_sums.rs`, `checker_ways.rs`, `checker_splits.rs`, `checker_cases.rs`, and the
+//! breaker's cases that hold a build to it.
 
 use std::cmp::Ordering;
 
@@ -28,6 +29,8 @@ use verity_breaker::piece::{AfterWidths, BreakPoint, Glue, Piece, RequestParts, 
 use verity_numbers::length::Length;
 use verity_numbers::line;
 use verity_numbers::ratio::Ratio;
+
+use super::checker_sums::{Sums, holds_box, sums_of};
 
 /// Where a line ends: at a break point, named by its index in the pieces, or at the
 /// paragraph's end.
@@ -212,15 +215,6 @@ pub(crate) struct Line<'a> {
     pub(crate) is_kept: bool,
 }
 
-/// What a line holds, added up in units.
-pub(crate) struct Sums {
-    pub(crate) natural: i128,
-    stretch: i128,
-    pub(crate) shrink: i128,
-    /// Whether the line holds any glue piece that takes room (readings 7 and 12).
-    has_glue: bool,
-}
-
 /// A line judged: its score in hundredths, its class, and whether the try could set it.
 pub(crate) struct JudgedLine {
     score: i128,
@@ -250,11 +244,12 @@ fn is_covered_glue(glue: &Glue) -> bool {
 }
 
 /// Whether a piece is one the checker's reading covers: every width in range, a break point's
-/// charge within nought to 1,000,000 (ruling A2, Exact's range), and no letter give.
+/// charge within nought to 1,000,000 (ruling A2, Exact's range), and each letter give in range
+/// (reading 39).
 fn is_covered_piece(piece: &Piece) -> bool {
     match piece {
         Piece::Box { width, letters } => {
-            is_in_range(*width) && units(letters.widen) == 0 && units(letters.narrow) == 0
+            is_in_range(*width) && is_in_range(letters.widen) && is_in_range(letters.narrow)
         }
         Piece::Glue(glue) => is_covered_glue(glue),
         Piece::BreakPoint(break_point) => {
@@ -344,14 +339,6 @@ fn lines_of<'a>(pieces: &'a [Piece], ends: &[usize]) -> Option<Vec<&'a [Piece]>>
         first_piece = after_last_piece.checked_add(1)?;
     }
     Some(lines)
-}
-
-/// Whether a box stands among `pieces`.
-pub(crate) fn holds_box(pieces: &[Piece]) -> bool {
-    pieces.iter().any(|piece| match piece {
-        Piece::Box { .. } => true,
-        Piece::Glue(_) | Piece::BreakPoint(_) | Piece::Tab => false,
-    })
 }
 
 /// The break point at `index` in the pieces, if that piece is one.
@@ -464,105 +451,21 @@ fn classes_above_tight(class: Class) -> u8 {
     }
 }
 
-/// Adds up what a line holds: its boxes, its glue that takes room, its tabs' advances, what
-/// its break point adds, and its standing give.
-///
-/// A tab starts at the place the pieces before it on the line reach. The standing give stands
-/// after the line's last piece, so its natural width moves no tab's start (reading 28).
-pub(crate) fn sums_of(line: &Line, tab_every: i128) -> Option<Sums> {
-    let mut sums = Sums {
-        natural: 0,
-        stretch: 0,
-        shrink: 0,
-        has_glue: false,
-    };
-    for (index, piece) in line.pieces.iter().enumerate() {
-        let (before, from_here) = line.pieces.split_at_checked(index)?;
-        let after = from_here.get(1..)?;
-        match piece {
-            Piece::Box { width, .. } => add_natural(&mut sums, units(*width))?,
-            Piece::Tab => {
-                let advance = tab_advance(sums.natural, tab_every)?;
-                add_natural(&mut sums, advance)?;
-            }
-            Piece::Glue(glue) if takes_room(line.follows_break, before, after) => {
-                sums.has_glue = true;
-                add_glue(&mut sums, glue, after)?;
-            }
-            Piece::Glue(_) | Piece::BreakPoint(_) => {}
-        }
-    }
-    if let Some(break_point) = line.end {
-        add_natural(&mut sums, units(break_point.adds))?;
-    }
-    add_glue(&mut sums, &line.width.standing_give, &[])?;
-    Some(sums)
-}
-
-/// Adds a width to a line's natural width.
-fn add_natural(sums: &mut Sums, width: i128) -> Option<()> {
-    sums.natural = sums.natural.checked_add(width)?;
-    Some(())
-}
-
-/// Adds a glue's natural width to a line, and its stretch and shrink unless a tab stands
-/// among `after`, the pieces after it on the line (ruling A5). A glue never closes up past
-/// nought, so its shrink counts at most its natural width (brief, section 3).
-fn add_glue(sums: &mut Sums, glue: &Glue, after: &[Piece]) -> Option<()> {
-    add_natural(sums, units(glue.natural))?;
-    let is_before_tab = after.iter().any(|piece| match piece {
-        Piece::Tab => true,
-        Piece::Box { .. } | Piece::Glue(_) | Piece::BreakPoint(_) => false,
-    });
-    if !is_before_tab {
-        sums.stretch = sums.stretch.checked_add(units(glue.stretch.finite))?;
-        sums.shrink = sums
-            .shrink
-            .checked_add(units(glue.shrink).min(units(glue.natural)))?;
-    }
-    Some(())
-}
-
-/// Whether a glue piece takes room on its line (reading 12), given the pieces before it and
-/// after it on the line.
-///
-/// It takes room when a box or a tab stands after it, and, on a line that follows a taken
-/// break, a box or a tab stands before it too. The paragraph's end is a taken break, and its
-/// beginning is not (ruling A5).
-fn takes_room(follows_break: bool, before: &[Piece], after: &[Piece]) -> bool {
-    let is_past_line_start = !follows_break || holds_box_or_tab(before);
-    is_past_line_start && holds_box_or_tab(after)
-}
-
-/// Whether a box or a tab stands among `pieces`.
-fn holds_box_or_tab(pieces: &[Piece]) -> bool {
-    pieces.iter().any(|piece| match piece {
-        Piece::Box { .. } | Piece::Tab => true,
-        Piece::Glue(_) | Piece::BreakPoint(_) => false,
-    })
-}
-
-/// How far a tab that starts at `place` moves the line on: to the first stop strictly after
-/// it, stops every `tab_every` from the line's start (ruling A5). An interval of nought takes
-/// no room (reading 5).
-fn tab_advance(place: i128, tab_every: i128) -> Option<i128> {
-    if tab_every == 0 {
-        return Some(0);
-    }
-    tab_every.checked_sub(place.checked_rem(tab_every)?)
-}
-
 /// Judges a line from its sums: whether the try could set it, its score and its class. Nothing
 /// when its shortfall or its give passes 2^37 units in size, unless it is a line kept where its
 /// start is stuck. The give tested is the one the shortfall selects, also on a free last line
-/// that does not use it (reading 27). What the try adds counts as stretch alone (reading 32).
+/// that does not use it (reading 27). What the try adds counts as stretch alone (reading 32), and
+/// the letters' give counts with the glue's (reading 43).
 ///
 /// Used by: `reckon_line`; `checker_ways.rs`.
 pub(crate) fn judge(line: &Line, sums: &Sums, fields: &ExactFields) -> Option<JudgedLine> {
     let shortfall = units(line.width.width).checked_sub(sums.natural)?;
     let give = match shortfall.cmp(&0) {
-        Ordering::Greater => sums.stretch.checked_add(line.added)?,
-        Ordering::Less => sums.shrink,
+        Ordering::Greater => sums
+            .stretch
+            .checked_add(line.added)?
+            .checked_add(sums.widen)?,
+        Ordering::Less => sums.shrink.checked_add(sums.narrow)?,
         Ordering::Equal => 0,
     };
     let is_past_range = shortfall.unsigned_abs() > MOST_UNITS.unsigned_abs() || give > MOST_UNITS;
@@ -582,10 +485,20 @@ pub(crate) fn judge(line: &Line, sums: &Sums, fields: &ExactFields) -> Option<Ju
             settable: true,
         });
     }
+    // Past all the give, the letters are at their limit and the rest falls on the glue and what
+    // the try adds (reading 41).
+    let (room, give) = if shortfall > give {
+        (
+            shortfall.checked_sub(sums.widen)?,
+            give.checked_sub(sums.widen)?,
+        )
+    } else {
+        (shortfall, give)
+    };
     if give == 0 {
         judge_without_give(shortfall, fields)
     } else {
-        judge_with_give(shortfall, give, fields)
+        judge_with_give(room, give, fields)
     }
 }
 
@@ -618,7 +531,8 @@ pub(crate) fn worst_allowed(fields: &ExactFields) -> Option<i128> {
     }
 }
 
-/// Judges a line by its strain, the shortfall over a give above nought.
+/// Judges a line by its strain, `shortfall` over a give above nought: the line's own, or what is
+/// left of both past the letters' limit.
 ///
 /// The try can set it when the strain is from minus one up to the loosest strain allowed,
 /// both ends included, with no upper end when the settings name none.

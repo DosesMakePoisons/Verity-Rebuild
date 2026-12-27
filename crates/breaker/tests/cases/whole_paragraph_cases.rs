@@ -18,7 +18,7 @@ use super::{expect, finish};
 const ROWS: &str = include_str!("../fixtures/whole_paragraph.cases");
 
 /// How many rows it holds.
-const WALKED: usize = 65;
+const WALKED: usize = 67;
 
 /// First fit's own table, asked again here for the whole paragraph.
 const FIRST_FIT_ROWS: &str = include_str!("../fixtures/first_fit.cases");

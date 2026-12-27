@@ -779,6 +779,11 @@ paragraphs reach the state of no legal answer. Try letter give on real pages, in
 columns especially, before the first rules number is frozen, since switching it on changes
 lines. Decide then its limit and whether tightening letters is firm at the same figure.
 
+Letter give was built on December 27, 2026 (`docs/handoffs/BREAKER_ADDENDUM_5.md`), and tried
+on real type beside today's lines at the limits today's engine has: a gap opens by up to 1/80
+of the type size and closes by up to 1/125. Both ways are firm. Still to do: try it on whole
+pages in Verity's window, and rule the limits by eye. The two in a hundred was not tried.
+
 ### The names an author is told are fixed before any state has been seen
 
 The owner ruled on December 19, 2026 that the engine's answer carries the method used and, if

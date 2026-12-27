@@ -40,13 +40,14 @@ use verity_breaker::exact::ExactFields;
 use verity_breaker::piece::{BreakKind, Piece, RequestParts};
 
 use super::checker::{
-    CheckerEnd, CheckerFinding, CheckerRefusal, CheckerSet, Taken, Trial, break_point_at,
-    holds_box, judge, reckon_set, refuse_uncovered, set_of_no_lines, sums_of, units, worst_allowed,
+    CheckerEnd, CheckerFinding, CheckerRefusal, CheckerSet, Taken, Trial, break_point_at, judge,
+    reckon_set, refuse_uncovered, set_of_no_lines, units, worst_allowed,
 };
 use super::checker_splits::{
     Opening, Stretch, break_points_of_the_try, index_of, line_between, opening_of, stretch_around,
     stretches_of,
 };
+use super::checker_sums::{holds_box, sums_of};
 
 /// The most break points of the try a paragraph may hold.
 const MOST_BREAK_POINTS: usize = 16;

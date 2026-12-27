@@ -3,13 +3,16 @@
 # answer wanted. How the words are read is in the opening comment of `build_cases.rs`.
 
 [request_ranges]
-# Ruling A2, decision 60 and readings 3 and 4: every number a request carries, at its edge
+# Ruling A2 and readings 3, 4 and 39: every number a request carries, at its edge
 # and one past it. 137438953472 is 2^37.
 b137438953472 w137438953472 => made
 b137438953473 w10 => piece_range
 b-1 w10 => piece_range
-B0,1,0 w10 => piece_range
-B0,0,1 w10 => piece_range
+B0,137438953472,137438953472 w10 => made
+B0,137438953473,0 w10 => piece_range
+B0,0,137438953473 w10 => piece_range
+B0,-1,0 w10 => piece_range
+B0,0,-1 w10 => piece_range
 g137438953472,137438953472,137438953472,137438953472,137438953472,137438953472 w10 => made
 g137438953473 w10 => piece_range
 g-1 w10 => piece_range

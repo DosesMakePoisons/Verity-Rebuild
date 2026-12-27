@@ -1,7 +1,7 @@
 //! Task T12: the case writer's own first fit, which gives the breaks for any small request. It
 //! reads the plain parts of a request and Numbers' `Length::count` alone, and calls nothing of
 //! the breaker, so a misreading in a build cannot reach it. It was written from the brief's rule
-//! and the readings of the order and its two addenda, never from a build, and the task list's
+//! and the readings of the order and its addenda, never from a build, and the task list's
 //! section 4.4 was not read.
 //!
 //! **The rule** (the brief, section 6, "How a fallback finishes"; decisions 9 and 30): "on each
@@ -30,7 +30,9 @@
 //!    the shortfall and the give themselves"). The give tested is the one the shortfall selects
 //!    (reading 27). A line that fits has a shortfall of nought or above, so that give is the
 //!    finite stretch of its glue that takes room after its last tab and of the standing give,
-//!    and at a shortfall of nought there is none to test. A try that adds give is not reckoned;
+//!    with, where that is above nought, the widening of each box after that tab that another box
+//!    follows on the line (addendum 5, readings 39, 40 and 43); and at a shortfall of nought
+//!    there is none to test. A try that adds give is not reckoned;
 //!    no case uses one.
 //! 5. The line ends at the last allowed end that fits. If none fits, the word is too wide: the
 //!    line ends at the last last-resort point that fits, and the finding `last_resort_break` is
@@ -104,6 +106,10 @@ struct LineSoFar {
     stretch: i128,
     /// The finite stretch of the glue in `pending`.
     pending_stretch: i128,
+    /// The widening of each box since the last tab that another box follows.
+    letters: i128,
+    /// The widening of the last box, which counts only once another box follows.
+    pending_letters: i128,
     /// Whether glue now takes room: from the paragraph's beginning, and after a taken break once
     /// a box or a tab has been met.
     started: bool,
@@ -167,8 +173,11 @@ pub(crate) fn kind_number(kind: BreakKind) -> u8 {
 }
 
 impl LineSoFar {
-    /// Adds a box `width` wide: the glue before it now takes room.
-    fn add_box(&mut self, width: i128) -> Result<(), String> {
+    /// Adds a box `width` wide whose letters may widen `widen`: the glue before it now takes room,
+    /// and the box before it now has a gap after it.
+    fn add_box(&mut self, width: i128, widen: i128) -> Result<(), String> {
+        self.letters = plus(self.letters, self.pending_letters)?;
+        self.pending_letters = widen;
         self.content = plus(plus(self.content, self.pending)?, width)?;
         self.stretch = plus(self.stretch, self.pending_stretch)?;
         self.pending = 0;
@@ -199,6 +208,8 @@ impl LineSoFar {
         self.pending = 0;
         self.stretch = 0;
         self.pending_stretch = 0;
+        self.letters = 0;
+        self.pending_letters = 0;
         self.started = true;
         Ok(())
     }
@@ -287,9 +298,14 @@ impl LineRoom<'_> {
     ) -> Result<(), String> {
         let natural = plus(plus(so_far.content, adds)?, self.standing)?;
         let stretch = plus(so_far.stretch, self.standing_stretch)?;
+        let give = if stretch > 0 {
+            plus(stretch, so_far.letters)?
+        } else {
+            0
+        };
         let shortfall = self.room.saturating_sub(natural);
         let most = self.first_try.most;
-        let in_range = shortfall <= most && (shortfall == 0 || stretch <= most);
+        let in_range = shortfall <= most && (shortfall == 0 || give <= most);
         let fits = natural <= self.room && in_range;
         ends.offer(end, self.use_of(kind), (natural, fits));
         Ok(())
@@ -318,7 +334,9 @@ fn one_line(
     let rest = parts.pieces.get(first..).unwrap_or_default();
     for (at, piece) in (first..).zip(rest) {
         match piece {
-            Piece::Box { width, .. } => so_far.add_box(count(*width))?,
+            Piece::Box { width, letters } => {
+                so_far.add_box(count(*width), count(letters.widen))?;
+            }
             Piece::Glue(glue) => {
                 so_far.add_glue(count(glue.natural), count(glue.stretch.finite))?;
             }

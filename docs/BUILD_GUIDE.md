@@ -551,6 +551,7 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 - The core is the rows from Numbers to the door.
 - The current [Windows host](../desktop/README.md) is a separate Cargo workspace.
   It consumes Numbers, Document, Record, Door, Studio, Window and the outside package.
+  Its tests also use the breaker, to compare its lines with today's.
   Only this host uses its existing pinned UI, file and rendering dependencies.
   See [the manifest](../desktop/Cargo.toml) and [parts check](../xtask/src/parts.rs).
   The Full gate runs its Clippy and the Deep gate also runs its tests. **(ruled

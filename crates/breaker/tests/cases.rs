@@ -1,7 +1,7 @@
 //! The one test program for the breaker (X3), the case writer's part. The lead joins it with the
 //! builders' own line (`build_cases.rs`) when the cases are brought in. It calls only the public
 //! interface fixed in `docs/plans/BREAKER_MILESTONE_1_TASKS_2026-12-20.md`, section 4.1, with
-//! addenda 1 to 4 (among them `LineFacts::glue_pieces`, `Scheme::is_set_at_natural_width` and
+//! addenda 1 to 5 (among them `LineFacts::glue_pieces`, `Scheme::is_set_at_natural_width` and
 //! `answer::Place`), and uses nothing but the breaker, Numbers and the standard library.
 //!
 //! **How a test reports.** Every case names the rule and the statement it proves (X4). A test
@@ -25,9 +25,11 @@
 //!   T16's named cases, and `search_scan.rs` its seeded scan, on draws from `search_draws.rs`.
 //! - `tries_cases.rs` and `improve_cases.rs` hold addendum 4's second try, `third_try_cases.rs` and
 //!   the seeded `split_scan.rs` its third, and `wide_draws.rs` the draws of words too wide for
-//!   their lines. `checker.rs`, `checker_ways.rs` and `checker_splits.rs` are the checker of task
-//!   T11, and `checker_cases.rs` its own cases. It was written apart from these cases; the case
-//!   writer brought both into line with addendum 4.
+//!   their lines. `checker.rs`, `checker_sums.rs`, `checker_ways.rs` and `checker_splits.rs` are
+//!   the checker of task T11, and `checker_cases.rs` its own cases. It was written apart from these cases; the case
+//!   writer brought both into line with addenda 4 and 5.
+//! - `letter_cases.rs` and the seeded `letter_scan.rs` hold addendum 5, how letters give, on draws
+//!   given letters by `letter_draws.rs`. `letter_places.rs` works out where each piece must stand.
 //! - `search_scheme.rs` and `search_scheme_cases.rs` are the rest of task T14, with T16's cases
 //!   that need a scheme of the case writer's own.
 //!
@@ -46,6 +48,8 @@ mod checker;
 mod checker_cases;
 #[path = "cases/checker_splits.rs"]
 mod checker_splits;
+#[path = "cases/checker_sums.rs"]
+mod checker_sums;
 #[path = "cases/checker_ways.rs"]
 mod checker_ways;
 #[path = "cases/draws.rs"]
@@ -64,6 +68,14 @@ mod first_fit_reckoning;
 mod first_fit_scan;
 #[path = "cases/improve_cases.rs"]
 mod improve_cases;
+#[path = "cases/letter_cases.rs"]
+mod letter_cases;
+#[path = "cases/letter_draws.rs"]
+mod letter_draws;
+#[path = "cases/letter_places.rs"]
+mod letter_places;
+#[path = "cases/letter_scan.rs"]
+mod letter_scan;
 #[path = "cases/long_cases.rs"]
 mod long_cases;
 #[path = "cases/name_cases.rs"]

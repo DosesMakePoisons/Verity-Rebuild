@@ -89,7 +89,8 @@ pub struct LineFacts {
     pub stretch: Stretch,
     /// Its shrink, the standing give's included.
     pub shrink: Length,
-    /// How far its letters may widen and narrow.
+    /// How far its letters may widen and narrow in all, as far as they count on this line
+    /// (readings 39 and 40).
     pub letters: LetterGive,
     /// How many glue pieces on the line take room.
     pub glue_pieces: u32,

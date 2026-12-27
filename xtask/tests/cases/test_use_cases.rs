@@ -93,8 +93,10 @@ fn desktop_dependencies_are_scoped_to_the_native_host() {
         reader("verity-c11", "extra = \"=1.0.0\"").as_slice(),
         [Violation::UnapprovedOutsideCode { .. }]
     ));
+    assert!(reader("verity-c11", "verity-breaker = \"=0.0.0\"").is_empty());
     for (consumer, dependency) in [
-        ("verity-c11", "verity-breaker"),
+        ("verity-c11", "verity-placement"),
+        ("verity-door", "verity-breaker"),
         ("verity", "verity-c11"),
         ("verity-door", "verity-c11"),
     ] {

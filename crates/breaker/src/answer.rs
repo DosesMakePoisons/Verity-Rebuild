@@ -5,7 +5,8 @@
 //! them. Every number is counted in the request's step.
 //!
 //! Used by: `lib.rs`, `search/first_fit.rs`, `search/walk.rs`, `search/whole_paragraph.rs`,
-//! `set.rs`; the builder's checks in `tests/cases/build_cases.rs`
+//! `set.rs`; the desktop host's comparison of lines, `desktop/src/font/pieces.rs`; the
+//! builder's checks in `tests/cases/build_cases.rs`
 //! and `tests/cases/whole_paragraph_cases.rs`.
 
 use verity_numbers::length::Length;
@@ -16,7 +17,7 @@ use crate::scheme::Cost;
 /// What the breaker gives back for a request: the lines, the method and any fallback
 /// reason, the total, the work done, and where the text stopped if the room ended.
 ///
-/// Used by: `break_paragraph`; the builder's checks.
+/// Used by: `break_paragraph`; the desktop host's comparison of lines; the builder's checks.
 #[must_use]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Answer {
@@ -31,7 +32,8 @@ pub struct Answer {
 /// One line of an answer: where it starts and ends, where each piece stands on it, what it
 /// costs and what is reported about it.
 ///
-/// Used by: `Answer`, `Answer::lines`, `set.rs`; the builder's checks.
+/// Used by: `Answer`, `Answer::lines`, `set.rs`; the desktop host's comparison of lines; the
+/// builder's checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Line {
     pub(crate) first: usize,
@@ -45,10 +47,12 @@ pub struct Line {
 /// and the share of the shortfall placed before it. The place is their sum, and its loss is
 /// the shared part's alone (reading 16).
 ///
-/// Used by: `Line::places`, `set.rs`; the builder's checks.
+/// Used by: `Line::places`, `set.rs`; the desktop host's comparison of lines; the builder's
+/// checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Place {
-    /// The natural length before the piece on the line.
+    /// The natural length before the piece on the line, with the whole give of the letters
+    /// before it on a line loose enough to use it all (reading 42).
     pub natural: Length,
     /// The shortfall shared out before it, under `line_place`; none on a line set at its
     /// natural width.
@@ -58,7 +62,8 @@ pub struct Place {
 /// Where a line ends.
 ///
 /// Used by: `Line`, `Line::end`, `search/first_fit.rs`, `search/walk.rs`,
-/// `search/whole_paragraph.rs`, `set.rs`; the builder's checks.
+/// `search/whole_paragraph.rs`, `set.rs`; the desktop host's comparison of lines; the builder's
+/// checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LineEnd {
     /// At the break point with this place in the pieces.
@@ -94,7 +99,7 @@ pub enum FallbackReason {
 /// Something the answer reports about one line, under a published name.
 ///
 /// Used by: `Line`, `Line::findings`, `search/first_fit.rs`, `search/walk.rs`, `set.rs`; the
-/// builder's checks.
+/// desktop host's comparison of lines; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Finding {
     /// `last_resort_break`: the line ends at a last-resort break. Either first fit set it and no
@@ -111,7 +116,7 @@ pub enum Finding {
 impl Method {
     /// The method's published name.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn name(self) -> &'static str {
         match self {
             Self::FirstFit => "first_fit",
@@ -123,7 +128,7 @@ impl Method {
 impl FallbackReason {
     /// The fallback reason's published name.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn name(self) -> &'static str {
         match self {
             Self::OutOfBudget => "fell_back_out_of_budget",
@@ -147,14 +152,14 @@ impl Finding {
 impl Answer {
     /// The lines, in order.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn lines(&self) -> &[Line] {
         &self.lines
     }
 
     /// How the lines were reached.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn method(&self) -> Method {
         self.method
     }
@@ -162,7 +167,7 @@ impl Answer {
     /// Why the fallback set the lines, or none when it did not. With the method
     /// `whole_paragraph` it set only the lines that have a finding.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn fallback_reason(&self) -> Option<FallbackReason> {
         self.fallback_reason
     }
@@ -192,14 +197,14 @@ impl Answer {
 impl Line {
     /// The first piece after the line's start.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn first(&self) -> usize {
         self.first
     }
 
     /// Where the line ends.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn end(&self) -> LineEnd {
         self.end
     }
@@ -208,7 +213,7 @@ impl Line {
     /// ends at, or to the last piece at the paragraph's end, then one for where the line
     /// ends (reading 16).
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn places(&self) -> &[Place] {
         &self.places
     }
@@ -222,7 +227,7 @@ impl Line {
 
     /// What is reported about the line.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines; the builder's checks.
     pub fn findings(&self) -> &[Finding] {
         &self.findings
     }

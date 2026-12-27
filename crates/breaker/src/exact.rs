@@ -8,7 +8,8 @@
 //! 4). It remembers only the last line's class. Its one rounding is
 //! Numbers' `line_badness`, taken inside `line::badness`.
 //!
-//! Used by: none outside the crate yet; the builder's checks in `tests/cases/build_cases.rs`.
+//! Used by: the desktop host's comparison of lines, `desktop/src/font/pieces.rs`;
+//! the builder's checks in `tests/cases/build_cases.rs`.
 
 use verity_numbers::length::Length;
 use verity_numbers::line;
@@ -42,7 +43,8 @@ const HOLDS_CLASS: u16 = 1;
 /// Exact's settings, the fields of the line breaking settings it reads (the brief, section 5;
 /// ruling A3).
 ///
-/// Used by: `Exact::new`; the builder's checks.
+/// Used by: `Exact::new`; the desktop host's comparison of lines;
+/// the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ExactFields {
     /// Field 4: the loosest strain allowed, an exact fraction above nought, or none.
@@ -58,15 +60,16 @@ pub struct ExactFields {
     /// The give the tries after the first add to every line, nought to 2^37 units; at nought
     /// there is only the first (readings 31 and 38). Badness stops rising at a strain of about
     /// 4.6, so past it the first try cannot tell a loose line from a far looser one, nor, where
-    /// a long word is split, a full line of letters from one half empty. A twentieth of the
-    /// narrowest line's width is enough to tell them apart; a twentieth of a far wider line
+    /// a long word is split, a full line of letters from one half empty. A fiftieth of the
+    /// narrowest line's width is enough to tell them apart; a fiftieth of a far wider line
     /// hides a ruined line in the narrow ones.
     pub extra_give: Length,
 }
 
 /// How the paragraph's last line is judged, field 12.
 ///
-/// Used by: `ExactFields`, `Exact`'s answers; the builder's checks.
+/// Used by: `ExactFields`, `Exact`'s answers; the desktop host's comparison of lines;
+/// the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LastLine {
     /// Unscored for falling short; still classed, and still charged as a neighbour.
@@ -77,7 +80,8 @@ pub enum LastLine {
 
 /// The Exact scheme, made from checked settings, with its tries and its declaration.
 ///
-/// Used by: none outside the crate yet; the builder's checks.
+/// Used by: the desktop host's comparison of lines, `desktop/src/font/pieces.rs`;
+/// the builder's checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Exact {
     fields: ExactFields,
@@ -115,7 +119,8 @@ impl Exact {
     /// `working_fault`, from Numbers, for no input: the step and the bound it declares are
     /// always a ratio and a length.
     ///
-    /// Used by: the builder's checks.
+    /// Used by: the desktop host's comparison of lines;
+    /// the builder's checks.
     pub fn new(fields: ExactFields) -> Result<Self, Refusal> {
         let in_range =
             |strain: Ratio| strain.top() > 0 && strain.top().max(strain.bottom()) <= MOST_SIZE;
@@ -177,17 +182,25 @@ impl Exact {
 
     /// Sorts a line into the cases Exact tells apart. The give is the one the shortfall
     /// selects: the stretch, with the try's and the letters', when it is above nought; the
-    /// shrink, with the letters', when below (the brief, section 4). Only the finite order of
-    /// stretch is read: Exact refuses any other before work.
+    /// shrink, with the letters', when below (the brief, section 4). A shortfall past all the
+    /// stretch leaves the letters at their limit, so both sides lose what they took (reading
+    /// 41). Only the finite order of stretch is read: Exact refuses any other before work.
     fn spacing(&self, line: &LineFacts) -> Spacing {
         let count = |length: Length| i128::from(length.count());
         // Each length is below 2^53 in size, so no sum or difference here passes 2^56.
         let shortfall = count(line.width).saturating_sub(count(line.natural));
         let stretch = count(line.stretch.finite).saturating_add(count(line.added));
-        let give = match shortfall.signum() {
-            1 => stretch.saturating_add(count(line.letters.widen)),
-            -1 => count(line.shrink).saturating_add(count(line.letters.narrow)),
-            _ => 0,
+        let widen = count(line.letters.widen);
+        let (shortfall, give) = match shortfall.signum() {
+            1 if shortfall > stretch.saturating_add(widen) => {
+                (shortfall.saturating_sub(widen), stretch)
+            }
+            1 => (shortfall, stretch.saturating_add(widen)),
+            -1 => {
+                let narrow = count(line.letters.narrow);
+                (shortfall, count(line.shrink).saturating_add(narrow))
+            }
+            _ => (shortfall, 0),
         };
         let is_last = line.end == EndKind::ParagraphEnd;
         if is_last && self.fields.last_line == LastLine::Free && shortfall > 0 {

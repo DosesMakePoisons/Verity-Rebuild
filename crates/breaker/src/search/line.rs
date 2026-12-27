@@ -18,7 +18,7 @@
 use verity_numbers::length::Length;
 use verity_numbers::refusal::Refusal as NumberRefusal;
 
-use crate::piece::{Glue, Piece, Stretch};
+use crate::piece::{Glue, LetterGive, Piece, Stretch};
 use crate::refusal::Refusal;
 
 /// The totals of a line, or of the glue waiting on one. The stretch is by order: finite,
@@ -33,7 +33,24 @@ pub(crate) struct Measure {
     pub(crate) shrink: i128,
     /// How many glue pieces take room.
     pub(crate) glue_pieces: usize,
+    /// How far the letters widen and narrow.
+    pub(crate) letters: Letters,
 }
+
+/// How far a run of letters widens and narrows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Letters {
+    /// How far it widens.
+    pub(crate) widen: i128,
+    /// How far it narrows, each box's counted at most to its width.
+    pub(crate) narrow: i128,
+}
+
+/// Letters that give nothing.
+const FIXED: Letters = Letters {
+    widen: 0,
+    narrow: 0,
+};
 
 /// No width, no give and no glue.
 const NOTHING: Measure = Measure {
@@ -41,6 +58,7 @@ const NOTHING: Measure = Measure {
     stretch: [0; 4],
     shrink: 0,
     glue_pieces: 0,
+    letters: FIXED,
 };
 
 impl Measure {
@@ -85,6 +103,31 @@ impl Measure {
             filll: length_of(filll)?,
         })
     }
+
+    /// The letters' give as lengths.
+    ///
+    /// # Errors
+    ///
+    /// `length_range`, from Numbers, for a give past a length's limits.
+    ///
+    /// Used by: `search/walk.rs`.
+    pub(crate) fn letter_lengths(&self) -> Result<LetterGive, Refusal> {
+        Ok(LetterGive {
+            widen: length_of(self.letters.widen)?,
+            narrow: length_of(self.letters.narrow)?,
+        })
+    }
+
+    /// Leaves the letters only the give that helps a space (reading 40).
+    fn letters_help_spaces(&mut self) {
+        let [finite, ..] = self.stretch;
+        if finite == 0 {
+            self.letters.widen = 0;
+        }
+        if self.shrink == 0 {
+            self.letters.narrow = 0;
+        }
+    }
 }
 
 /// The running totals of a line, from its start up to the piece last taken.
@@ -94,6 +137,8 @@ pub(crate) struct Running {
     kept: Measure,
     /// The glue since the last box or tab, which takes room only if a box or tab follows.
     waiting: Measure,
+    /// The give after the last box, which counts only if another box follows (reading 39).
+    after_last_box: Letters,
     /// Whether glue before the line's first box or tab takes room: only on the first line.
     keeps_leading: bool,
     /// Whether a box or tab has been taken.
@@ -112,6 +157,7 @@ impl Running {
         Self {
             kept: NOTHING,
             waiting: NOTHING,
+            after_last_box: FIXED,
             keeps_leading: at_paragraph_start,
             has_solid: false,
             has_tab: false,
@@ -127,15 +173,22 @@ impl Running {
     pub(crate) fn take(&mut self, piece: &Piece) {
         match piece {
             Piece::Glue(glue) => self.waiting.add_glue(glue),
-            Piece::Box { width, .. } => {
+            Piece::Box { width, letters } => {
                 self.settle();
                 self.kept.natural = self.kept.natural.saturating_add(count(*width));
+                self.kept.letters = self.all_letters();
+                self.after_last_box = Letters {
+                    widen: count(letters.widen),
+                    narrow: narrow_of(*width, letters),
+                };
             }
             Piece::Tab => {
                 self.settle();
                 self.kept.natural = next_stop(self.kept.natural, self.tab_every);
                 self.kept.stretch = [0; 4];
                 self.kept.shrink = 0;
+                self.kept.letters = FIXED;
+                self.after_last_box = FIXED;
                 self.has_tab = true;
             }
             Piece::BreakPoint(_) => {}
@@ -158,15 +211,40 @@ impl Running {
         let mut line = self.kept;
         line.natural = line.natural.saturating_add(count(adds));
         line.add_give(standing);
+        line.letters_help_spaces();
         line
     }
 
-    /// The least width of what has been taken, squeezed as far as it goes, with `adds` after it.
+    /// The letters' give since the last tab, the last box's included.
+    fn all_letters(&self) -> Letters {
+        let kept = self.kept.letters;
+        let last = self.after_last_box;
+        Letters {
+            widen: kept.widen.saturating_add(last.widen),
+            narrow: kept.narrow.saturating_add(last.narrow),
+        }
+    }
+
+    /// The most the letters taken so far may ever narrow, whatever follows (reading 43).
     ///
     /// Used by: `search/walk.rs`.
-    pub(crate) fn narrowest(&self, adds: Length) -> i128 {
+    pub(crate) fn most_narrowing(&self) -> i128 {
+        self.all_letters().narrow
+    }
+
+    /// The least width of what has been taken, squeezed as far as it goes, with `adds` after
+    /// it. The letters narrow beside glue of its own that shrinks, or in a slot whose standing
+    /// give shrinks (reading 40).
+    ///
+    /// Used by: `search/walk.rs`.
+    pub(crate) fn narrowest(&self, adds: Length, slot_shrinks: bool) -> i128 {
         let least = self.kept.natural.saturating_sub(self.kept.shrink);
-        least.saturating_add(count(adds))
+        let least = least.saturating_add(count(adds));
+        if slot_shrinks || self.kept.shrink > 0 {
+            least.saturating_sub(self.kept.letters.narrow)
+        } else {
+            least
+        }
     }
 
     /// A box or tab has come: the glue waiting takes room, unless it stands before the
@@ -182,8 +260,8 @@ impl Running {
 
 /// Whether a line's numbers lie within the scheme's declared ranges: the size of its
 /// shortfall, and the give the shortfall selects (reading 27). Above nought that is the
-/// finite stretch with the try's added give, and each infinite order alone; below nought the
-/// shrink; at nought, none.
+/// finite stretch with the try's added give and the letters', and each infinite order alone;
+/// below nought the shrink with the letters'; at nought, none.
 ///
 /// Used by: `search/walk.rs`.
 pub(crate) fn is_within(line: &Measure, width: Length, added: Length, most: Length) -> bool {
@@ -194,8 +272,11 @@ pub(crate) fn is_within(line: &Measure, width: Length, added: Length, most: Leng
     }
     let [finite, fil, fill, filll] = line.stretch;
     let gives = match shortfall.signum() {
-        1 => vec![finite.saturating_add(count(added)), fil, fill, filll],
-        -1 => vec![line.shrink],
+        1 => {
+            let finite = finite.saturating_add(count(added));
+            vec![finite.saturating_add(line.letters.widen), fil, fill, filll]
+        }
+        -1 => vec![line.shrink.saturating_add(line.letters.narrow)],
         _ => Vec::new(),
     };
     gives.iter().all(|give| *give <= most)
@@ -225,6 +306,13 @@ pub(crate) fn stretch_of(glue: &Glue) -> [i128; 4] {
 /// Used by: `Measure::add_give`, `search/walk.rs`, `set.rs`.
 pub(crate) fn shrink_of(glue: &Glue) -> i128 {
     count(glue.shrink).min(count(glue.natural))
+}
+
+/// How far the gap after a box narrows, counted at most to the box's width.
+///
+/// Used by: `Running::take`, `set.rs`.
+pub(crate) fn narrow_of(width: Length, letters: &LetterGive) -> i128 {
+    count(letters.narrow).min(count(width))
 }
 
 /// A length's count, in 128 bits.

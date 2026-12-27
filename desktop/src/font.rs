@@ -227,6 +227,10 @@ impl Fonts {
 }
 mod composition;
 #[cfg(test)]
+mod comparison_tests;
+#[cfg(test)]
+mod pieces;
+#[cfg(test)]
 use composition::{choose, paragraph_breaks};
 impl Fonts {
     pub fn title_metrics(&self, p: &Paragraph, size: i64) -> Result<(i64, i64, i64), String> {

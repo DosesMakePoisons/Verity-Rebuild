@@ -263,3 +263,35 @@ range-checked and in which earlier winner a charged try is held against. Standin
 - **Columns about 5 em wide** split ordinary words of 10 to 14 letters about twice as often as
   before, and about a quarter of those splits leave one or two letters before the break. Where no
   line is under 8 em, no such word was split.
+
+## Letters give, step L1 (the lead, 2026-12-27)
+
+The owner said "Yes, start" to teaching the engine to adjust the spacing between letters. The
+rules are `docs/handoffs/BREAKER_ADDENDUM_5.md`, readings 39 to 44. Beside today's engine, on 400
+mixed paragraphs of real type at each width, these lines were a lone word or had spaces over
+three times their usual width. The new engine's last column has letters and an extra give of a
+fiftieth, which **J1 should now pass** in place of a twentieth.
+
+| Column | Today's engine | New, before | New, after |
+|---|---|---|---|
+| 12 ems | 872 of 4,940 | 1,808 of 4,951 | 992 of 4,891 |
+| 16 ems | 266 of 3,524 | 624 of 3,532 | 323 of 3,496 |
+| 24 ems | 38 of 2,200 | 88 of 2,205 | 38 of 2,178 |
+| 32 ems | 2 of 1,577 | 18 of 1,578 | 2 of 1,555 |
+| 40 ems | 0 of 1,216 | 5 of 1,211 | 0 of 1,204 |
+
+From 24 ems up the two now do as well as each other. In narrower columns the new engine leaves
+more lines over three times and fewer alone or over five times: 341 against 427 at 12 ems, and 67
+against 107 at 16. It shares a line's room between spaces and letters from the start, where
+today's moves the spaces first, so more of its lines have their letters moved a little.
+
+A case writer who did not read the engine found one fault, now fixed: in a slot whose standing
+give shrinks, a word that fits once its letters close could still be split. The checker then
+agreed on 7,200 random paragraphs in the ordinary run. The blinded reviewer's own reference agreed
+on 5,600,000 more, and with no letter give the engine answers exactly as before, work included, on
+3,000,000. Of 30 planted faults 29 were caught, and the last now has a row. One older fault stands:
+
+- **With a loosest strain and an extra give both set,** the second try can put a line that is too
+  wide in place of a first answer that was legal, against reading 36. For example, widths 100, 50
+  and 100, loosest 1/2, extra give 10, boxes of 60, 40 and 70 with fixed glue of nought between.
+  Nothing sets a loosest strain today. Fix it before anything does.

@@ -72,7 +72,7 @@ Each of these is refused as `OutsideItsReading`, by both functions:
 - a box's width, a glue's natural width, stretch or shrink, what a break point adds, or the tab
   interval, outside nought to 2^37 units;
 - a break point's charge outside nought to 1,000,000, of any kind of break point;
-- a letter give that is not nought (so example E's second half is refused);
+- a letter give outside nought to 2^37 (reading 39; until addendum 5 any but nought);
 - a stretch of an infinite order that is not nought, on a glue or a standing give;
 - field 9 outside 0 to 1,000; field 10 outside 0 to 1,000,000; field 11 outside 0 to
   10,000,000; field 4 not above nought, or with a top or a bottom above 2^37 (reading 29).
@@ -164,7 +164,7 @@ Squares used: 22.5 squared = 506.25. 19.11 squared = 365.1921. 125.76 squared = 
 | E, judged: boxes 85 and 85, one space | 182 | 18 | 6 | 3 | 2,700.00 | very loose | 7,344,100 |
 
 B's paragraph that cannot be set has no break point, so it has one set, and `cheapest_set`
-gives `NoLegalSet`. E with letters that give is refused.
+gives `NoLegalSet`. E with letters that give was refused until addendum 5.
 
 ### Example C (every line 134 wide)
 

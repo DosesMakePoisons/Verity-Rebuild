@@ -17,7 +17,7 @@ use std::ops::Range;
 use verity_numbers::length::Length;
 
 use crate::answer::{Finding, LineEnd};
-use crate::piece::{BreakKind, BreakPoint, Charge, LetterGive, Piece, Request, Width};
+use crate::piece::{BreakKind, BreakPoint, Charge, Piece, Request, Width};
 use crate::refusal::Refusal;
 use crate::scheme::{
     Cost, Declaration, DeclaredRange, EndKind, LineFacts, LineOrder, Memory, Scheme, Score,
@@ -71,8 +71,8 @@ pub(crate) struct Slot {
     pub(crate) width: Width,
     line: u32,
     ahead: WidthsAhead,
-    /// The room a word has here or in the next slot, whichever is less.
-    least_room: i128,
+    /// The width and standing give of the slot after it.
+    next: Width,
 }
 
 /// The pieces from one end the walk takes to the next: a word, as far as breaking goes.
@@ -80,17 +80,30 @@ pub(crate) struct Slot {
 struct Run {
     /// From its first piece up to its end.
     pieces: Range<usize>,
-    /// The least width it has at the start of a line.
+    /// The least width it has at the start of a line whose standing give does not shrink.
     narrowest: i128,
+    /// The least width it has where the standing give shrinks, so that its letters narrow.
+    narrowest_beside_give: i128,
+}
+
+impl Run {
+    /// Whether it fits a slot, squeezed.
+    fn fits(&self, slot: &Width) -> bool {
+        if shrinks(slot) {
+            self.narrowest_beside_give <= room_in(slot)
+        } else {
+            self.narrowest <= room_in(slot)
+        }
+    }
 }
 
 /// The runs of pieces too wide for a line, whose last-resort break points are ends too.
 struct Splits {
     /// The runs, in text order.
     runs: Vec<Run>,
-    /// The most room any slot has. A run wider than this must be split somewhere, so any line
+    /// The roomiest slots. A run that fits none of them must be split somewhere, so any line
     /// may split it at no charge (reading 37).
-    most_room: i128,
+    roomiest: Vec<Width>,
     /// What a line pays to split a run that some slot has room for (reading 38).
     charge: Option<Cost>,
 }
@@ -195,18 +208,20 @@ impl<'a> Walk<'a> {
     ///
     /// Used by: `search/whole_paragraph.rs`.
     pub(crate) fn split_too_wide(&mut self) -> bool {
-        let rooms = || self.request.widths().iter().map(room_in);
-        let (Some(least_room), Some(most_room)) = (rooms().min(), rooms().max()) else {
-            return false;
-        };
+        let roomiest = extremes(self.request.widths(), |room| room);
         let charge = self.scheme.tries().get(self.attempt);
         let charge = charge.and_then(|allowed| allowed.split_charge);
-        let floor = charge.map_or(most_room, |_| least_room);
-        let runs = runs_wider_than(floor, self.request, &self.kinds, self.last_box);
-        let has_charged = runs.iter().any(|run| run.narrowest <= most_room);
+        let must_fit = match charge {
+            Some(_) => extremes(self.request.widths(), i128::saturating_neg),
+            None => Vec::new(),
+        };
+        let mut runs = runs_of(self.request, &self.kinds, self.last_box);
+        let fits_some = |run: &Run| roomiest.iter().any(|slot| run.fits(slot));
+        runs.retain(|run| !fits_some(run) || must_fit.iter().any(|slot| !run.fits(slot)));
+        let has_charged = runs.iter().any(fits_some);
         self.splits = Some(Splits {
             runs,
-            most_room,
+            roomiest,
             charge,
         });
         has_charged
@@ -221,10 +236,11 @@ impl<'a> Walk<'a> {
         let run = splits.runs.get(before)?;
         if !run.pieces.contains(&at) {
             None
-        } else if run.narrowest > splits.most_room {
+        } else if !splits.roomiest.iter().any(|room| run.fits(room)) {
             Some(Cost(0))
         } else {
-            splits.charge.filter(|_| run.narrowest > slot.least_room)
+            let fits_both = run.fits(&slot.width) && run.fits(&slot.next);
+            splits.charge.filter(|_| !fits_both)
         }
     }
 
@@ -251,7 +267,7 @@ impl<'a> Walk<'a> {
             } else {
                 WidthsAhead::Differ
             },
-            least_room: room_in(width).min(room_in(next)),
+            next: *next,
         }))
     }
 
@@ -325,6 +341,7 @@ impl<'a> Walk<'a> {
         // the end's own width, is wider than the line, and no later end can be narrower.
         let narrowest = measure.natural.saturating_sub(line::count(adds));
         let narrowest = narrowest.saturating_sub(measure.shrink);
+        let narrowest = narrowest.saturating_sub(walk.running.most_narrowing());
         End {
             at: point.map_or(LineEnd::ParagraphEnd, |_| LineEnd::Break(walk.next)),
             kind: point.map_or(EndKind::ParagraphEnd, |point| EndKind::At(point.kind)),
@@ -366,11 +383,7 @@ impl<'a> Walk<'a> {
             natural: line::length_of(measure.natural)?,
             stretch: measure.stretch_lengths()?,
             shrink: line::length_of(measure.shrink)?,
-            // Letters give nothing in this build (decision 60).
-            letters: LetterGive {
-                widen: Length::ZERO,
-                narrow: Length::ZERO,
-            },
+            letters: measure.letter_lengths()?,
             glue_pieces: line::count_of(measure.glue_pieces)?,
             added: self.added,
             end: end.kind,
@@ -488,16 +501,35 @@ fn room_in(slot: &Width) -> i128 {
     line::count(slot.width).saturating_sub(least)
 }
 
+/// Whether a slot's standing give shrinks.
+fn shrinks(slot: &Width) -> bool {
+    line::shrink_of(&slot.standing_give) > 0
+}
+
+/// The slot of the greatest `measure` of its room among those whose standing give shrinks, and
+/// among those whose does not. A run's fit in every slot is known from these.
+fn extremes(slots: &[Width], measure: impl Fn(i128) -> i128) -> Vec<Width> {
+    let extreme = |is_shrinking: bool| {
+        let of_kind = slots.iter().filter(|slot| shrinks(slot) == is_shrinking);
+        of_kind.max_by_key(|slot| measure(room_in(slot)))
+    };
+    [extreme(false), extreme(true)]
+        .into_iter()
+        .flatten()
+        .copied()
+        .collect()
+}
+
 /// The runs of pieces, each from one break point of these kinds to the next, or from the
-/// paragraph's start or to its end, whose least width at a line's start is above `room`.
-/// A break point after the paragraph's last box ends no line, and so no run.
-fn runs_wider_than(
-    room: i128,
-    request: &Request,
-    kinds: &[BreakKind],
-    last_box: Option<usize>,
-) -> Vec<Run> {
+/// paragraph's start or to its end, with their least widths at a line's start. A break point
+/// after the paragraph's last box ends no line, and so no run.
+fn runs_of(request: &Request, kinds: &[BreakKind], last_box: Option<usize>) -> Vec<Run> {
     let pieces = request.pieces();
+    let run = |pieces: Range<usize>, running: &Running, adds: Length| Run {
+        pieces,
+        narrowest: running.narrowest(adds, false),
+        narrowest_beside_give: running.narrowest(adds, true),
+    };
     let mut runs = Vec::new();
     let mut running = Running::new(true, request.tab_every());
     let mut start = 0;
@@ -507,15 +539,11 @@ fn runs_wider_than(
             running.take(piece);
             continue;
         };
-        let narrowest = running.narrowest(point.adds);
-        let pieces = start..at;
-        runs.extend((narrowest > room).then_some(Run { pieces, narrowest }));
+        runs.push(run(start..at, &running, point.adds));
         running = Running::new(false, request.tab_every());
         start = at.saturating_add(1);
     }
-    let narrowest = running.narrowest(Length::ZERO);
-    let pieces = start..pieces.len();
-    runs.extend((narrowest > room).then_some(Run { pieces, narrowest }));
+    runs.push(run(start..pieces.len(), &running, Length::ZERO));
     runs
 }
 

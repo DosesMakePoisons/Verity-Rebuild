@@ -35,8 +35,10 @@ const NAMED: usize = 5;
 type Costs = (Vec<(EndOfLine, i128)>, i128);
 
 /// Whether the checker must give a set for every draw of a scan.
+///
+/// Used by: `walk_draw`, `scan`; `letter_scan.rs`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Checker {
+pub(crate) enum Checker {
     Always,
     WhereItCovers,
 }
@@ -53,7 +55,9 @@ fn settled(mut lines: Vec<Reckoned>, reckoned: &[Reckoned]) -> Vec<Reckoned> {
 }
 
 /// The failures of one draw.
-fn walk_draw(drawn: &Drawn, checker: Checker) -> Result<Vec<String>, String> {
+///
+/// Used by: `scan`; `letter_scan.rs`.
+pub(crate) fn walk_draw(drawn: &Drawn, checker: Checker) -> Result<Vec<String>, String> {
     let written = drawn.written();
     let mut failures = Vec::new();
     let reckoned = first_fit(&parts(&written)?, EXACT_TRY)?;

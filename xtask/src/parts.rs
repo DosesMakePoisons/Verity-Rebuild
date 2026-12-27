@@ -204,6 +204,7 @@ pub fn allowed_for(krate: &str) -> Option<Vec<&'static str>> {
             RECORD,
             DOOR,
             WINDOW,
+            BREAKER,
             "verity-studio",
             "verity-out-package",
         ]);

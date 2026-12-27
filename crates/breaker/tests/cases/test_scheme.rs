@@ -50,6 +50,9 @@ pub(crate) struct Declared {
     pub(crate) units_per_step: i64,
     /// Whether it makes its one try, or none (reading 19).
     pub(crate) makes_a_try: bool,
+    /// Whether a line's cost spells out its letters' give: 1,000 times how far they may widen,
+    /// plus how far they may narrow.
+    pub(crate) costs_letters: bool,
 }
 
 /// The plain variant: one unit, every range wide, infinite orders read.
@@ -63,6 +66,7 @@ pub(crate) const PLAIN: Declared = Declared {
     bound: None,
     units_per_step: 1,
     makes_a_try: true,
+    costs_letters: false,
 };
 
 /// Exact's own ranges for charges, with infinite orders refused, as the order checks use.
@@ -77,7 +81,7 @@ const COSTS_PAST: i128 = 850_705_917_302_346_158_658_436_518_579_421;
 
 /// Every variant, by the name the tables write; each changes one thing of `PLAIN` or of
 /// `REFUSING`.
-const VARIANTS: [(&str, Declared); 23] = [
+const VARIANTS: [(&str, Declared); 24] = [
     ("test", PLAIN),
     (
         "test-thousand",
@@ -217,6 +221,13 @@ const VARIANTS: [(&str, Declared); 23] = [
             ..PLAIN
         },
     ),
+    (
+        "test-letters",
+        Declared {
+            costs_letters: true,
+            ..PLAIN
+        },
+    ),
 ];
 
 /// The variant called `name`, as the tables write it.
@@ -347,6 +358,10 @@ impl Scheme for TestScheme {
     }
 
     fn cost(&self, line: &LineFacts, score: Score) -> Cost {
+        if self.declared.costs_letters {
+            let widen = i128::from(line.letters.widen.count()).saturating_mul(1_000);
+            return Cost(widen.saturating_add(i128::from(line.letters.narrow.count())));
+        }
         // The charge is read at the paragraph's end too, so a case shows the charge of nought
         // reading 20 hands it.
         Cost(i128::from(score.0).saturating_add(i128::from(line.charge.0)))

@@ -33,10 +33,15 @@ A2 reading 4 a piece's charge of -1,000,000 is accepted where the scheme rewards
 A2 reading 4 a piece's charge of -1,000,001 is piece_range whatever the scheme | b10 g5/5/0 s/-1000001/0 b10 | 100 | - | test | piece_range
 A2 reading 4 a piece's charge of 1,000,000 is accepted | b10 g5/5/0 s/1000000/0 b10 | 100 | - | test | answer
 A2 reading 4 a piece's charge of 1,000,001 is piece_range whatever the scheme | b10 g5/5/0 s/1000001/0 b10 | 100 | - | test | piece_range
-A2 reading 4 decision 60 letters that widen 1 while letters give nothing are piece_range | b10~1/0 | 100 | - | exact | piece_range
-A2 reading 4 decision 60 letters that narrow 1 are piece_range | b10~0/1 | 100 | - | exact | piece_range
-A2 reading 4 decision 60 a letter give of -1 is not nought, so piece_range | b10~-1/0 | 100 | - | exact | piece_range
-A2 reading 4 decision 60 a letter give of nought is accepted | b10~0/0 | 100 | - | exact | answer
+reading 39 letters that widen 1 are accepted | b10~1/0 | 100 | - | exact | answer
+reading 39 letters that narrow 1 are accepted | b10~0/1 | 100 | - | exact | answer
+reading 39 letters that widen 2^37 are accepted | b10~137438953472/0 | 100 | - | exact | answer
+reading 39 letters that widen 2^37 + 1 are piece_range | b10~137438953473/0 | 100 | - | exact | piece_range
+reading 39 letters that widen -1 are piece_range | b10~-1/0 | 100 | - | exact | piece_range
+reading 39 letters that narrow 2^37, past their box's width, are accepted | b10~0/137438953472 | 100 | - | exact | answer
+reading 39 letters that narrow 2^37 + 1 are piece_range | b10~0/137438953473 | 100 | - | exact | piece_range
+reading 39 letters that narrow -1 are piece_range | b10~0/-1 | 100 | - | exact | piece_range
+reading 39 a letter give of nought is accepted | b10~0/0 | 100 | - | exact | answer
 A2 reading 4 a tab interval of 2^37 is accepted | b10 | 100 | tab=137438953472 | exact | answer
 A2 reading 4 a tab interval of 2^37 + 1 is piece_range | b10 | 100 | tab=137438953473 | exact | piece_range
 A2 reading 4 a tab interval of -1 is piece_range | b10 | 100 | tab=-1 | exact | piece_range

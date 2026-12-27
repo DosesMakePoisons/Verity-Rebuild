@@ -3,9 +3,10 @@
 //!
 //! The ends of a try cut the paragraph into stretches: from its start or the piece after an end,
 //! to the next end or the paragraph's end. A stretch is measured as a line of its own in every
-//! width listed. It is too wide for a slot when its natural width less its shrink is wider than
-//! the slot; what the end adds, the slot's standing give and, at the paragraph's start, the glue
-//! before it all count. A last-resort break point inside a stretch is:
+//! width listed. It is too wide for a slot when its natural width, less its shrink and its letters'
+//! narrowing (reading 43), is wider than the slot; what the end adds, the slot's standing give and,
+//! at the paragraph's start, the glue before it all count. A last-resort break point inside a
+//! stretch is:
 //!
 //! - when the stretch is too wide for every slot, an end for every line, at no charge
 //!   (reading 37);
@@ -20,7 +21,8 @@
 
 use verity_breaker::piece::{BreakKind, Piece};
 
-use super::checker::{CheckerEnd, Line, Trial, break_point_at, sums_of, units};
+use super::checker::{CheckerEnd, Line, Trial, break_point_at, units};
+use super::checker_sums::sums_of;
 
 /// The pieces between two neighbouring ends of a try, and the slots they are too wide for.
 ///
@@ -109,7 +111,10 @@ pub(crate) fn stretches_of(trial: &Trial<'_>) -> Option<Vec<Stretch>> {
         for slot in 0..trial.parts.widths.len() {
             let line = line_between(trial, (first, end), slot)?;
             let sums = sums_of(&line, units(trial.parts.tab_every))?;
-            let narrowest = sums.natural.checked_sub(sums.shrink)?;
+            let narrowest = sums
+                .natural
+                .checked_sub(sums.shrink)?
+                .checked_sub(sums.narrow)?;
             too_wide.push(narrowest > units(line.width.width));
         }
         let last = index_of(pieces, end);

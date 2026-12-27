@@ -3720,6 +3720,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "verity-breaker"
+version = "0.0.0"
+dependencies = [
+ "verity-numbers",
+]
+
+[[package]]
 name = "verity-c11"
 version = "0.0.0"
 dependencies = [
@@ -3736,6 +3743,7 @@ dependencies = [
  "typst-kit",
  "typst-layout",
  "typst-render",
+ "verity-breaker",
  "verity-document",
  "verity-door",
  "verity-numbers",
