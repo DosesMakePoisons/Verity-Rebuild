@@ -14,14 +14,18 @@ fn table26_reflow() -> R<()> {
         a.execute(Do::AddText)?;
         type_in(&mut a, &format!("Appendix {j}"))?;
         a.assign(fields::Action::Heading(2))?;
-        if a.book.as_ref().unwrap().paging.order.len() > 12 {
+        if a.book.as_ref().unwrap().work.paging.order.len() > 12 {
             break;
         }
     }
     let b = a.book.as_mut().unwrap();
     b.check_overflow()?;
-    assert_eq!(b.paging.order, [0, 1, 8, 10, 11, 9, 12, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        b.work.paging.order,
+        [0, 1, 8, 10, 11, 9, 12, 2, 3, 4, 5, 6, 7]
+    );
     let ids = b
+        .work
         .doc
         .stories
         .iter()
@@ -31,13 +35,13 @@ fn table26_reflow() -> R<()> {
         })
         .map(|t| t.id.clone())
         .collect::<Vec<_>>();
-    for page in &mut b.doc.pages {
+    for page in &mut b.work.doc.pages {
         page.fields.retain(|key, _| !ids.contains(key));
     }
     b.publish(&a.editor)?;
     b.check_overflow()?;
-    assert_eq!(b.paging.order, [0, 1, 8, 10, 11, 2, 3, 4, 5, 6, 7]);
-    assert!(b.doc.pages[9].auto.is_some() && b.doc.pages[12].auto.is_some());
+    assert_eq!(b.work.paging.order, [0, 1, 8, 10, 11, 2, 3, 4, 5, 6, 7]);
+    assert!(b.work.doc.pages[9].auto.is_some() && b.work.doc.pages[12].auto.is_some());
     Ok(())
 }
 
@@ -65,13 +69,13 @@ fn table26_edit_shrink() -> R<()> {
     let group = uid();
     apply(&mut a, choice("AllowGap")?, &group)?;
     let b = a.book.as_mut().unwrap();
-    let before = b.doc.pages.clone();
+    let before = b.work.doc.pages.clone();
     controls::interrupt(Output::Pages(3));
     assert!(
         b.edit_group(&a.editor, choice("AfterContents")?, group.clone())
             .is_err()
     );
-    assert!(before == b.doc.pages);
+    assert!(before == b.work.doc.pages);
     controls::interrupt(Output::Pages(3));
     b.edit_group(&a.editor, table(), group.clone())?;
     check(b, &group, 8, true);
@@ -81,7 +85,7 @@ fn table26_edit_shrink() -> R<()> {
     check(b, &group, 8, true);
     b.edit_group(&a.editor, insert::Model::new("Table"), group.clone())?;
     assert_eq!(b.insert_parts(&group), [(0, 8)]);
-    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]);
     b.object_history(&mut a.editor, false)?;
     check(b, &group, 8, true);
     Ok(())
@@ -94,8 +98,10 @@ fn table26_alternate_stale() -> R<()> {
     controls::script([Reply::Apply(m.clone()), Reply::Cancel]);
     controls::interrupt(Output::Pages(3));
     crate::book::regression::page_baseline::CHANGE.set(Some(|b, _| {
-        b.doc.pages[9].id = uid();
-        b.art.observed[9].id.clone_from(&b.doc.pages[9].id);
+        b.work.doc.pages[9].id = uid();
+        b.work.art.observed[9]
+            .id
+            .clone_from(&b.work.doc.pages[9].id);
         Ok(())
     }));
     a.technical(Some(insert::Kind::Table))?;

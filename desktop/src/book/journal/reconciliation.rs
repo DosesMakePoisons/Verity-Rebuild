@@ -141,7 +141,7 @@ impl Book<'_> {
         };
         self.changes.saved_pages = pages;
         let writer = self.disk.writer.as_ref().ok_or("Missing verified writer")?;
-        if writer.matches_magazine(&self.live.document, parts) {
+        if writer.matches_magazine(&self.work.live.document, parts) {
             self.mark_saved();
             return Ok(true);
         }

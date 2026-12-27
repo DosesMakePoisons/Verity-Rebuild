@@ -36,6 +36,7 @@ mod tideline;
 mod transform;
 mod viewing;
 pub(crate) use viewing::{FrameDisplay, InsertDisplay};
+mod work;
 mod workspace;
 use base64::{Engine, engine::general_purpose::STANDARD};
 pub(crate) use docks::Workspace;
@@ -129,10 +130,7 @@ pub struct Book<'a> {
     pub(crate) viewing: viewing::Viewing,
     session: std::sync::Arc<()>,
     cap: &'a Capture,
-    doc: Issue,
-    paging: overflow::Paging,
-    inline: Vec<threads::Inline>,
-    live: native::Live,
+    work: work::Publication,
     disk: journal::IssueFile,
     changes: saving::Changes,
     refused: refusal::Refused,
@@ -140,10 +138,7 @@ pub struct Book<'a> {
     pictures: assets::Pictures,
     active: usize,
     pub page: usize,
-    optional: magazine::Parts,
-    extension_required: bool,
     gesture: Option<interaction::ArtworkDrag>,
-    art: art::History,
     transform: transform::Session,
     docket: transform::docket::Pane,
 }
@@ -151,12 +146,12 @@ const OLD_MAGIC: &[u8] = b"Verity-C11-1\n";
 const MAGIC: &[u8] = b"Verity-C11-2\n";
 impl<'a> Book<'a> {
     pub fn proxy(&self, e: &Editor) -> R<Editor<'a>> {
-        let mut t = self.doc.stories[self.active].clone();
+        let mut t = self.work.doc.stories[self.active].clone();
         e.snapshot(&mut t)?;
         if t.paragraphs.len() != 1 {
             return Err("Use Ctrl-drag for single paragraph titles".into());
         }
-        self.live.editor(self.cap, &t)
+        self.work.live.editor(self.cap, &t)
     }
 }
 fn uid() -> String {

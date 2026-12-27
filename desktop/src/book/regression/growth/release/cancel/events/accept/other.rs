@@ -36,7 +36,7 @@ fn resize22_composition() -> R<()> {
             e.finish_resize(true)?;
             b.publish(e)?;
             assert_eq!(e.state21().3, [state.3[0] + 1, 0]);
-            assert_eq!(b.doc.pages.len(), 9);
+            assert_eq!(b.work.doc.pages.len(), 9);
         }
         a.editor.compare_layout(&cold)?;
         assert_eq!(a.editor.binding(), cold.binding());
@@ -82,11 +82,11 @@ fn resize22_protected_and_draw() -> R<()> {
         update_policy(b, |p| p.contraction = verity_document::Contraction::Remove)?;
         add_photo(b)?;
         if protect {
-            let key = transform::key(&b.doc.stories[b.active].frames[2].id, true);
-            b.doc.pages[8].angles.insert(key, 300);
+            let key = transform::key(&b.work.doc.stories[b.active].frames[2].id, true);
+            b.work.doc.pages[8].angles.insert(key, 300);
         }
         b.publish(e)?;
-        let pages = b.doc.pages.clone();
+        let pages = b.work.doc.pages.clone();
         b.prepare_flow(e)?;
         e.range21(false)?;
         e.drag21()?;
@@ -95,12 +95,12 @@ fn resize22_protected_and_draw() -> R<()> {
         assert!(!a.exit_after_paint(Err("Display".into())));
         assert!(!a.exit_after_paint(Ok(())));
         assert_eq!(a.editor.state21().3, [1, 0]);
-        assert!(a.book.as_ref().unwrap().doc.pages == pages);
+        assert!(a.book.as_ref().unwrap().work.doc.pages == pages);
         a.editor.drag21()?;
         a.editor.move21(60)?;
         a.finish_layout(true)?;
         assert_eq!(a.editor.binding().1.len(), if protect { 3 } else { 2 });
-        assert!(a.book.as_ref().unwrap().doc.pages == pages);
+        assert!(a.book.as_ref().unwrap().work.doc.pages == pages);
     }
     Ok(())
 }
@@ -111,14 +111,14 @@ fn resize22_title() -> R<()> {
         let mut a = issue(&cap)?;
         let b = a.book.as_mut().unwrap();
         let t = overflow::frame(0, [40, 60, 240, 60], "City news", 14);
-        let ed = b.live.editor(b.cap, &t)?;
-        b.doc.stories.push(t);
+        let ed = b.work.live.editor(b.cap, &t)?;
+        b.work.doc.stories.push(t);
         b.editors.push(Some(ed));
         let e = &mut a.editor;
         b.focus(e, 0, b.editors.len() - 1)?;
         b.publish(e)?;
         b.prepare_flow(e)?;
-        let before = b.live.document.clone();
+        let before = b.work.live.document.clone();
         e.drag21()?;
         assert!(e.can_scale() && e.flow.is_none());
         e.proxy = Some(Box::new(b.proxy(e)?));
@@ -135,7 +135,7 @@ fn resize22_title() -> R<()> {
         }
         assert_eq!(e.draft_words()?, "City news");
         if !commit {
-            assert_eq!(before, b.live.document);
+            assert_eq!(before, b.work.live.document);
         }
     }
     Ok(())
@@ -150,17 +150,17 @@ fn resize22_newer() -> R<()> {
             let b = a.book.as_mut().unwrap();
             match change {
                 0 => change_owner(b)?,
-                1 => b.live.slots.swap(0, 1),
-                _ => b.doc.stories[b.active].frames[0].rect[0] += 1,
+                1 => b.work.live.slots.swap(0, 1),
+                _ => b.work.doc.stories[b.active].frames[0].rect[0] += 1,
             }
-            let newer = b.live.clone();
+            let newer = b.work.live.clone();
             let trial = a.editor.state21();
             let result = a.finish_layout(commit);
             assert!(result.is_err(), "stale {commit} {change} accepted");
             let _ = key(&mut a, N::F5);
             let _ = key(&mut a, N::F6);
             let b = a.book.as_ref().unwrap();
-            assert!(b.live == newer);
+            assert!(b.work.live == newer);
             assert!(b.recovery_active() || a.editor.cancel_pending());
             assert_eq!(a.editor.state21().3[0], trial.3[0]);
             assert!(!a.window_close());

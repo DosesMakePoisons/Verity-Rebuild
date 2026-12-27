@@ -9,9 +9,9 @@ pub(super) struct Comparison {
 pub(super) fn describe(name: &'static str, b: &Book, e: &Editor) -> Comparison {
     let mut pages = vec![];
     let mut proofs = vec![];
-    let story = &b.doc.stories[b.active];
-    for (i, &slot) in b.paging.order.iter().enumerate() {
-        let p = &b.doc.pages[slot];
+    let story = &b.work.doc.stories[b.active];
+    for (i, &slot) in b.work.paging.order.iter().enumerate() {
+        let p = &b.work.doc.pages[slot];
         let mut detail = format!("{}   {}   ({} objects)", i + 1, p.name, p.objects.len());
         for (n, f) in story
             .frames

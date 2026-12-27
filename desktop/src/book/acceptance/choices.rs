@@ -109,12 +109,12 @@ impl Stopped {
         crate::editing::interruption::at(crate::editing::interruption::Point::RestoreDraft)?;
         e.withdraw_linked()?;
         // Positions have not advanced before adoption.
-        b.paging.destinations.take();
+        b.work.paging.destinations.take();
         b.viewing.previews.borrow_mut().fill_with(|| None);
         // An independent allocator advance survives withdrawal. Until the
         // next Save, quiet publication must not clear that unsaved change.
         b.changes.history_dirty |= stale;
-        b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
+        b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.work.doc.pages;
         b.refused.warned_close = false;
         Ok(true)
     }

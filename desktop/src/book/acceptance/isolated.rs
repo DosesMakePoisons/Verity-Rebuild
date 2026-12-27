@@ -94,28 +94,28 @@ impl Checked for Current<'_, '_, '_> {
         let b = &self.book;
         Basis {
             session: b.session.clone(),
-            live: b.live.clone(),
-            pages: b.doc.pages.clone(),
-            stories: b.doc.stories.clone(),
+            live: b.work.live.clone(),
+            pages: b.work.doc.pages.clone(),
+            stories: b.work.doc.stories.clone(),
             saved: b.changes.saved_pages.clone(),
-            artwork: b.art.clone(),
-            assets: b.doc.assets.clone(),
-            inline: b.inline.clone(),
-            positions: b.paging.positions.clone(),
-            pagination: b.paging.inputs.clone(),
+            artwork: b.work.art.clone(),
+            assets: b.work.doc.assets.clone(),
+            inline: b.work.inline.clone(),
+            positions: b.work.paging.positions.clone(),
+            pagination: b.work.paging.inputs.clone(),
             editors: b
                 .editors
                 .iter()
-                .zip(&b.doc.stories)
+                .zip(&b.work.doc.stories)
                 .map(|(slot, text)| match slot {
                     Some(e) => Version::read(e, text),
                     None => Version::read(self.editor, text),
                 })
                 .collect(),
-            order: b.paging.order.clone(),
+            order: b.work.paging.order.clone(),
             owner: (b.active, b.page, b.viewing.browse),
             dirty: (b.changes.history_dirty, b.changes.dirty),
-            diagnostic: b.paging.overflow_error.clone(),
+            diagnostic: b.work.paging.overflow_error.clone(),
             held: self.gesture_active(),
             file: (b.disk.path.clone(), b.disk.identity, b.disk.hash),
             attempt: b.disk.storage.attempt_state(),
@@ -133,20 +133,20 @@ impl Checked for Current<'_, '_, '_> {
             && self.same_work(expected)
     }
     fn queued(&self) -> bool {
-        !self.book.live.invalidated.is_empty()
+        !self.book.work.live.invalidated.is_empty()
     }
     fn validate_queue(&self) -> R<()> {
         let b = &self.book;
         let cache = b.viewing.previews.borrow();
         let valid = |&i: &usize| {
             i < cache.len()
-                && i < b.live.slots.len()
-                && i < b.doc.pages.len()
+                && i < b.work.live.slots.len()
+                && i < b.work.doc.pages.len()
                 && cache[i]
                     .as_ref()
-                    .is_none_or(|entry| entry.0.id == b.doc.pages[i].id)
+                    .is_none_or(|entry| entry.0.id == b.work.doc.pages[i].id)
         };
-        if !b.live.invalidated.iter().all(valid) {
+        if !b.work.live.invalidated.iter().all(valid) {
             return Err("Unverified preview slot".into());
         }
         Ok(())
@@ -207,18 +207,18 @@ impl Current<'_, '_, '_> {
         let b = &self.book;
         Arc::ptr_eq(&expected.session, &b.session)
             && expected.owner == (b.active, b.page, b.viewing.browse)
-            && expected.live == b.live
-            && expected.pages == b.doc.pages
-            && expected.stories == b.doc.stories
+            && expected.live == b.work.live
+            && expected.pages == b.work.doc.pages
+            && expected.stories == b.work.doc.stories
             && expected.saved == b.changes.saved_pages
-            && expected.artwork.same_history(&b.art)
-            && expected.assets == b.doc.assets
-            && expected.inline == b.inline
-            && expected.positions == b.paging.positions
-            && expected.pagination == b.paging.inputs
-            && expected.order == b.paging.order
+            && expected.artwork.same_history(&b.work.art)
+            && expected.assets == b.work.doc.assets
+            && expected.inline == b.work.inline
+            && expected.positions == b.work.paging.positions
+            && expected.pagination == b.work.paging.inputs
+            && expected.order == b.work.paging.order
             && expected.dirty == (b.changes.history_dirty, b.changes.dirty)
-            && expected.diagnostic == b.paging.overflow_error
+            && expected.diagnostic == b.work.paging.overflow_error
             && expected.held == self.gesture_active()
             && expected.file == (b.disk.path.clone(), b.disk.identity, b.disk.hash)
             && expected.attempt == b.disk.storage.attempt_state()
@@ -227,8 +227,8 @@ impl Current<'_, '_, '_> {
                 let slot = b.editors[i].as_ref();
                 slot.is_none() == (i == b.active)
                     && match slot {
-                        Some(e) => version.matches(e, &b.doc.stories[i]),
-                        None => version.matches(self.editor, &b.doc.stories[i]),
+                        Some(e) => version.matches(e, &b.work.doc.stories[i]),
+                        None => version.matches(self.editor, &b.work.doc.stories[i]),
                     }
             })
     }

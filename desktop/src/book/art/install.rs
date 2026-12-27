@@ -84,17 +84,17 @@ impl Installation {
     pub(in crate::book) fn accept(self, b: &mut Book) -> R<()> {
         #[cfg(test)]
         probe::pushed(b)?;
-        let step = self.step(&mut b.art)?;
+        let step = self.step(&mut b.work.art)?;
         if step.insert.is_some() {
             return Err(INVALID.into());
         }
         if let Some(insert) = &self.insert {
-            insert.check(step, &b.live.slots)?;
+            insert.check(step, &b.work.live.slots)?;
             step.insert = Some(insert.clone());
         }
         #[cfg(test)]
         probe::grouped(b)?;
-        let step = self.step(&mut b.art)?;
+        let step = self.step(&mut b.work.art)?;
         if step.insert != self.insert {
             return Err(INVALID.into());
         }

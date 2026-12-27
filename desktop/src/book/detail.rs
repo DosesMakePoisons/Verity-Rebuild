@@ -97,7 +97,7 @@ impl Book<'_> {
         let png = o
             .asset
             .as_ref()
-            .and_then(|k| self.doc.assets.get(k))
+            .and_then(|k| self.work.doc.assets.get(k))
             .ok_or("Missing detail")?;
         let mm = length(&saved.dxf)?;
         // A valid source and a valid PNG can still come from different revisions.
@@ -134,7 +134,7 @@ impl Book<'_> {
         };
         let mm = length(&dxf)?;
         self.publish(e)?;
-        let sheet = self.doc.pages.get(page).ok_or("Missing sheet")?;
+        let sheet = self.work.doc.pages.get(page).ok_or("Missing sheet")?;
         let mut slots = sheet
             .objects
             .iter()
@@ -172,7 +172,7 @@ impl Book<'_> {
         let (pixels, info) = decode(&bytes)?;
         let encoded = STANDARD.encode(bytes);
         let key = uid();
-        if self.doc.assets.contains_key(&key) {
+        if self.work.doc.assets.contains_key(&key) {
             return Err("Existing asset key".into());
         }
         let state = Source {
@@ -185,14 +185,14 @@ impl Book<'_> {
             .insert(ID.into(), ok(serde_json::to_string(&state))?);
         object.asset = Some(key.clone());
         if let Some((i, _)) = prior {
-            self.doc.pages[page].objects[i] = object;
+            self.work.doc.pages[page].objects[i] = object;
         } else {
-            self.doc.pages[page].objects.push(object);
+            self.work.doc.pages[page].objects.push(object);
         }
-        self.extension_required = true;
+        self.work.extension_required = true;
         self.pictures.images.insert(key.clone(), pixels);
         self.pictures.metadata.insert(key.clone(), info);
-        self.doc.assets.insert(key, encoded);
+        self.work.doc.assets.insert(key, encoded);
         self.publish(e)
     }
 }
@@ -220,7 +220,7 @@ pub(crate) fn command() -> Option<R<()>> {
             .and_then(|s| s.parse::<usize>().ok())
             .and_then(|n| n.checked_sub(1))
             .ok_or("Expected page number")?;
-        let page = *book.paging.order.get(idx).ok_or("Missing sheet")?;
+        let page = *book.work.paging.order.get(idx).ok_or("Missing sheet")?;
         let placement = if revise {
             Placement::Revise(page)
         } else {

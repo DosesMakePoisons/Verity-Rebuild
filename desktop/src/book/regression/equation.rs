@@ -10,7 +10,7 @@ fn equation_target_is_durable() -> R<()> {
     let group = uid();
     b.install(&a.editor, insert::Model::new("Equation"), group.clone())?;
     let page = b.page;
-    let target = b.doc.pages[page].objects.last().unwrap().id.clone();
+    let target = b.work.doc.pages[page].objects.last().unwrap().id.clone();
     let key = fingerprint(target.as_bytes());
     a.execute(workspace::Do::AddText)?;
     let index = a.book.as_ref().unwrap().active;
@@ -28,7 +28,7 @@ fn equation_target_is_durable() -> R<()> {
     assert!(a.assign(fields::Action::Equation([0; 32])).is_err());
     let b = a.book.as_mut().unwrap();
     let check = |b: &Book, n: usize| -> R<()> {
-        let t = &b.doc.stories[index];
+        let t = &b.work.doc.stories[index];
         let role = b.role(t).ok_or("lost binding")?;
         assert!(matches!(role,fields::Role::Equation(id) if *id==target));
         assert_eq!(b.resolve(t, role)?, [format!("Equation {n}")]);
@@ -45,8 +45,8 @@ fn equation_target_is_durable() -> R<()> {
     b.install(&e, insert::Model::new("Equation"), uid())?;
     let earlier = b.page;
     assert!(b.rank(earlier) < b.rank(page));
-    let first = b.doc.pages[earlier].objects.len() - 1;
-    let second = b.doc.pages[page]
+    let first = b.work.doc.pages[earlier].objects.len() - 1;
+    let second = b.work.doc.pages[page]
         .objects
         .iter()
         .position(|o| o.id == target)
@@ -58,14 +58,14 @@ fn equation_target_is_durable() -> R<()> {
     check(&b, 2)?;
     let valid = b.export_pages(&e, &dir)?;
     assert!(valid.join("page-01.png").is_file());
-    let other = b.doc.pages[earlier].objects[first].id.clone();
-    b.doc.pages[earlier].objects[first].id = target.clone();
+    let other = b.work.doc.pages[earlier].objects[first].id.clone();
+    b.work.doc.pages[earlier].objects[first].id = target.clone();
     assert_eq!(
         b.field(index).err().as_deref(),
         Some("Ambiguous equation target")
     );
-    b.doc.pages[earlier].objects[first].id = other;
-    let removed = b.doc.pages[page].objects.remove(second);
+    b.work.doc.pages[earlier].objects[first].id = other;
+    let removed = b.work.doc.pages[page].objects.remove(second);
     assert_eq!(
         b.field(index).err().as_deref(),
         Some("Missing equation target")
@@ -76,7 +76,7 @@ fn equation_target_is_durable() -> R<()> {
         Some("Missing equation target")
     );
     assert_eq!(ok(fs::read_dir(&blocked))?.count(), 0);
-    b.doc.pages[page].objects.insert(second, removed);
+    b.work.doc.pages[page].objects.insert(second, removed);
     check(&b, 2)?;
     Ok(())
 }
@@ -110,7 +110,12 @@ fn equation_preview_follows_object_history() -> R<()> {
     let b = a.book.as_mut().unwrap();
     b.install(&a.editor, insert::Model::new("Equation"), uid())?;
     let target_page = b.page;
-    let target = b.doc.pages[target_page].objects.last().unwrap().id.clone();
+    let target = b.work.doc.pages[target_page]
+        .objects
+        .last()
+        .unwrap()
+        .id
+        .clone();
     a.page_action(pages::Action::Add)?;
     a.execute(workspace::Do::AddText)?;
     a.assign(fields::Action::Equation(fingerprint(target.as_bytes())))?;
@@ -121,7 +126,7 @@ fn equation_preview_follows_object_history() -> R<()> {
     let original = thumbnail(&a, page)?;
     let b = a.book.as_mut().unwrap();
     b.select_art(
-        b.doc.pages[target_page]
+        b.work.doc.pages[target_page]
             .objects
             .iter()
             .position(|o| o.id == target),
@@ -168,22 +173,22 @@ fn equation_copy_tracks_its_own_target_in_reading_order() -> R<()> {
     let b = a.book.as_mut().unwrap();
     b.install(&a.editor, insert::Model::new("Equation"), uid())?;
     let source = b.page;
-    let target = b.doc.pages[source].objects.last().unwrap().id.clone();
+    let target = b.work.doc.pages[source].objects.last().unwrap().id.clone();
     a.execute(workspace::Do::AddText)?;
     a.assign(fields::Action::Equation(fingerprint(target.as_bytes())))?;
     a.page_action(Duplicate)?;
     let b = a.book.as_ref().unwrap();
     let copy = b.page;
-    assert_ne!(target, b.doc.pages[copy].objects.last().unwrap().id);
+    assert_ne!(target, b.work.doc.pages[copy].objects.last().unwrap().id);
     let check = |b: &Book, n: usize, number: usize| -> R<()> {
-        let p = &b.doc.pages[n];
+        let p = &b.work.doc.pages[n];
         let (key, role) = p
             .fields
             .iter()
             .find(|(_, role)| matches!(role, fields::Role::Equation(_)))
             .ok_or("lost reference")?;
         assert!(matches!(role, fields::Role::Equation(id) if *id == p.objects.last().unwrap().id));
-        let text = &b.doc.stories[b.destination(key).ok_or("lost frame")?];
+        let text = &b.work.doc.stories[b.destination(key).ok_or("lost frame")?];
         assert_eq!(b.resolve(text, role)?, [format!("Equation {number}")]);
         Ok(())
     };

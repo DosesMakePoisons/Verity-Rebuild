@@ -1,7 +1,7 @@
 //! Open a magazine file, bind its session and editors, and validate the restored state.
 use super::{
     Book, Issue, Page, R, art, assets, fields, journal, library, native, ok, overflow, page_order,
-    recovery, saving::Changes, threads, transform, viewing::Viewing,
+    recovery, saving::Changes, threads, transform, viewing::Viewing, work::Publication,
 };
 use crate::editor::Editor;
 use std::{collections::BTreeMap, fs, path::PathBuf};
@@ -50,7 +50,9 @@ impl<'a> Book<'a> {
             return Err("Stored rows do not match the editor projection".into());
         }
         book.paginate();
-        book.live.sync(&mut book.doc, &book.editors, &editor)?;
+        book.work
+            .live
+            .sync(&mut book.work.doc, &book.editors, &editor)?;
         if let Some(bytes) = selection {
             book.restore_linked_selection(&mut editor, &bytes)?;
         }
@@ -110,13 +112,16 @@ impl Stored {
             session: std::sync::Arc::new(()),
             cap,
             changes: Changes::none(&doc.pages),
-            optional: self.optional,
-            extension_required: self.extension_required,
-            paging: overflow::Paging::new(order),
             viewing: Viewing::new(&doc.pages),
-            doc,
-            inline: self.inline,
-            live,
+            work: Publication {
+                doc,
+                live,
+                inline: self.inline,
+                art: self.art,
+                paging: overflow::Paging::new(order),
+                optional: self.optional,
+                extension_required: self.extension_required,
+            },
             disk: journal::IssueFile {
                 journal: self.journal,
                 recovering,
@@ -132,7 +137,6 @@ impl Stored {
             active,
             page: first,
             gesture: None,
-            art: self.art,
             transform: Default::default(),
             docket: Default::default(),
         };

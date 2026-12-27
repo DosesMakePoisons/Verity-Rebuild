@@ -26,7 +26,7 @@ fn insert18_six_commands_on_added_blank() -> R<()> {
         a.execute(Do::Page(Add))?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.page, 8);
-        let previous = b.doc.pages.clone();
+        let previous = b.work.doc.pages.clone();
         let order = orders(b);
         let steps = history(b)?[0];
         script([Native]);
@@ -39,7 +39,7 @@ fn insert18_six_commands_on_added_blank() -> R<()> {
         assert_eq!(orders(b), order);
         assert_eq!(b.page, 8);
         assert_eq!(history(b)?, [steps + 1, 0]);
-        let object = &b.doc.pages[8].objects[b.single_art().unwrap()];
+        let object = &b.work.doc.pages[8].objects[b.single_art().unwrap()];
         assert!(matches(object, &Model::new(kind.name())));
         assert_eq!(
             object.kind,
@@ -54,12 +54,12 @@ fn insert18_six_commands_on_added_blank() -> R<()> {
                 .images
                 .contains_key(object.asset.as_ref().unwrap())
         );
-        let installed = b.doc.pages.clone();
+        let installed = b.work.doc.pages.clone();
         assert_eq!(installed[8].objects.len(), 1);
         b.object_history(&mut a.editor, false)?;
-        assert!(previous == b.doc.pages);
+        assert!(previous == b.work.doc.pages);
         b.object_history(&mut a.editor, true)?;
-        assert!(installed == b.doc.pages);
+        assert!(installed == b.work.doc.pages);
     }
     Ok(())
 }
@@ -129,7 +129,7 @@ fn insert18_limit_owns_twenty_three_pages() -> R<()> {
         assert_eq!(*slot, index + 7);
     }
     assert_eq!(history(b)?, [steps[0] + 1, 0]);
-    assert_eq!(b.paging.order.len(), 31);
+    assert_eq!(b.work.paging.order.len(), 31);
     b.object_history(&mut a.editor, false)?;
     assert_eq!(orders(b), order);
     b.object_history(&mut a.editor, true)?;
@@ -168,7 +168,7 @@ fn correct(a: &mut App, failure: Option<Reply>) -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(history(b)?, [1, 0]);
     assert!(matches(
-        &b.doc.pages[b.page].objects[b.single_art().unwrap()],
+        &b.work.doc.pages[b.page].objects[b.single_art().unwrap()],
         &fixed
     ));
     Ok(())
@@ -205,10 +205,13 @@ fn insert18_real_linked_growth_precedes_table() -> R<()> {
     apply(&mut a, Kind::Table)?;
     seen();
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 9, 10, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 9, 10, 8, 2, 3, 4, 5, 6, 7]);
     b.object_history(&mut a.editor, false)?;
-    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(b.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        b.work.doc.stories[story].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     Ok(())
 }
 #[test]
@@ -216,13 +219,13 @@ fn insert18_frameless_browse_refuses_before_dialog() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
-    for room in b.doc.stories.iter_mut().flat_map(|s| &mut s.frames) {
+    for room in b.work.doc.stories.iter_mut().flat_map(|s| &mut s.frames) {
         if room.page == 0 {
             room.page = 1;
         }
     }
     b.viewing.browse = Some(0);
-    let old = b.doc.pages.clone();
+    let old = b.work.doc.pages.clone();
     let active = b.active;
     script([]);
     assert!(
@@ -233,7 +236,7 @@ fn insert18_frameless_browse_refuses_before_dialog() -> R<()> {
     assert!(seen().is_empty());
     let b = a.book.as_ref().unwrap();
     assert_eq!((b.page, b.active, b.viewing.browse), (2, active, Some(0)));
-    assert!(b.doc.pages == old);
+    assert!(b.work.doc.pages == old);
     Ok(())
 }
 #[test]
@@ -242,6 +245,7 @@ fn insert18_failed_activation_keeps_old_editor() -> R<()> {
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
     let slot = b
+        .work
         .doc
         .stories
         .iter()
@@ -288,7 +292,7 @@ fn insert18_interrupted_typing_remains_recoverable() -> R<()> {
     paragraph(&mut a)?;
     let draft = bytes(&mut a)?;
     let b = a.book.as_ref().unwrap();
-    let previous = (history(b)?, b.doc.assets.clone(), b.active);
+    let previous = (history(b)?, b.work.doc.assets.clone(), b.active);
     script([Apply(table()), Cancel]);
     let (result, trace) = observe(Some(Final), || apply(&mut a, Kind::Table));
     result?;
@@ -296,17 +300,23 @@ fn insert18_interrupted_typing_remains_recoverable() -> R<()> {
     assert!(calls[1].0 == table() && !calls[1].1.is_empty());
     assert!(!trace.contains(&Enter));
     let b = a.book.as_mut().unwrap();
-    assert!(b.retry_available() && b.doc.assets == previous.1);
+    assert!(b.retry_available() && b.work.doc.assets == previous.1);
     assert_eq!(history(b)?, previous.0);
     b.retry_edit(&mut a.editor)?;
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[previous.2]))?, draft);
+    assert_eq!(
+        ok(serde_json::to_vec(&b.work.doc.stories[previous.2]))?,
+        draft
+    );
     script([Apply(table())]);
     apply(&mut a, Kind::Table)?;
     assert_eq!(seen().len(), 1);
     let b = a.book.as_mut().unwrap();
     b.object_history(&mut a.editor, false)?;
     assert_eq!(history(b)?, [previous.0[0], 1]);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[previous.2]))?, draft);
+    assert_eq!(
+        ok(serde_json::to_vec(&b.work.doc.stories[previous.2]))?,
+        draft
+    );
     Ok(())
 }
 

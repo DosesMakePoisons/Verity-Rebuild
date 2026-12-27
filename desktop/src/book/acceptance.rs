@@ -89,7 +89,7 @@ impl Book<'_> {
     }
 
     fn settle_input(&mut self, e: &Editor) -> Result<native::PageReview, Failure> {
-        if self.live.story_count() == self.doc.stories.len()
+        if self.work.live.story_count() == self.work.doc.stories.len()
             && (self.has_input(e) || self.has_proposal(e))
         {
             return self.accept_live(e);
@@ -126,8 +126,9 @@ impl Session for Current<'_, '_, '_> {
             }
         }
         self.book
+            .work
             .live
-            .sync(&mut self.book.doc, &self.book.editors, self.editor)
+            .sync(&mut self.book.work.doc, &self.book.editors, self.editor)
     }
     fn remember(&mut self, cause: &str) -> Option<Receipt> {
         #[cfg(test)]
@@ -163,7 +164,7 @@ impl Session for Current<'_, '_, '_> {
     fn drain_previews(&mut self) {
         #[cfg(test)]
         audit::hit(At::Previews);
-        for i in self.book.live.invalidated.drain(..) {
+        for i in self.book.work.live.invalidated.drain(..) {
             self.book.viewing.previews.borrow_mut()[i] = None;
         }
     }
@@ -174,7 +175,7 @@ impl Session for Current<'_, '_, '_> {
         #[cfg(test)]
         audit::hit(At::Capture);
         let b = &mut *self.book;
-        let changed = b.art.capture(&mut b.doc.pages, b.page);
+        let changed = b.work.art.capture(&mut b.work.doc.pages, b.page);
         #[cfg(test)]
         if changed {
             audit::hit(At::Artwork);
@@ -185,7 +186,7 @@ impl Session for Current<'_, '_, '_> {
     fn discard_destinations(&mut self) {
         #[cfg(test)]
         audit::hit(At::Destinations);
-        self.book.paging.destinations.take();
+        self.book.work.paging.destinations.take();
     }
     fn paginate(&mut self) {
         #[cfg(test)]
@@ -201,7 +202,7 @@ impl Session for Current<'_, '_, '_> {
         #[cfg(test)]
         audit::hit(At::Dirty);
         let b = &mut *self.book;
-        b.changes.dirty = b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
+        b.changes.dirty = b.changes.history_dirty || b.changes.saved_pages != b.work.doc.pages;
     }
     fn review(&self) -> Self::Review {
         #[cfg(test)]

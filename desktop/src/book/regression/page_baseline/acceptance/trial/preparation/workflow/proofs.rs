@@ -27,7 +27,7 @@ pub(super) fn render(a: &App) -> R<Vec<Vec<u32>>> {
 pub(super) fn retry(a: &mut App) -> R<()> {
     let b = a.book.as_mut().unwrap();
     let before = Before::read(b, &a.editor)?;
-    let key = b.doc.pages[9].objects[0].asset.clone().unwrap();
+    let key = b.work.doc.pages[9].objects[0].asset.clone().unwrap();
     let image = b.pictures.images.remove(&key).unwrap();
     let failed = render(a).map(drop);
     assert!(failed.is_err() && !a.exit_after_paint(failed));

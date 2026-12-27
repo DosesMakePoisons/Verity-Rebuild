@@ -33,7 +33,7 @@ fn facts(book: &Book) -> Facts {
 }
 
 fn words(book: &Book, editor: &Editor) -> R<Vec<String>> {
-    let mut story = book.doc.stories[book.active].clone();
+    let mut story = book.work.doc.stories[book.active].clone();
     editor.snapshot(&mut story)?;
     Ok(story.paragraphs.into_iter().map(|p| p.text).collect())
 }
@@ -88,7 +88,7 @@ fn settle(cap: &Capture, mut f: Fixture, name: &str) -> R<Vec<u8>> {
     assert!(
         !book.changes.dirty
             && !book.changes.history_dirty
-            && book.changes.saved_pages == book.doc.pages
+            && book.changes.saved_pages == book.work.doc.pages
     );
     assert!(book.disk.hash == fingerprint(&bytes) && book.disk.last_bytes == bytes.len());
     assert!(book.disk.identity == Some(identity(&ok(fs::File::open(&fresh))?)?));
@@ -139,7 +139,7 @@ fn cl13_interruption_after_link_leaves_the_copy_unadopted_until_a_fresh_retry() 
     let mut f = fixture(&cap)?;
     let book = f.app.book.as_mut().ok_or("Missing book")?;
     let parts = book.magazine_parts(&f.app.editor)?;
-    let intended = ok(magazine::base(&book.live.document, &parts))?;
+    let intended = ok(magazine::base(&book.work.live.document, &parts))?;
     let before = facts(book);
     let linked = f.dir.join("linked.v11");
     FAIL.set(Some(Step::Linked));
@@ -169,7 +169,7 @@ fn cl13_changed_source_fingerprint_refuses_save_as_before_any_destination() -> R
     let mut f = fixture(&cap)?;
     let book = f.app.book.as_mut().ok_or("Missing book")?;
     let parts = book.magazine_parts(&f.app.editor)?;
-    let outside = ok(magazine::base(&book.live.document, &parts))?;
+    let outside = ok(magazine::base(&book.work.live.document, &parts))?;
     assert!(outside != f.original);
     // Another program rewrites the body in place. The file keeps its identity.
     ok(fs::write(&f.home, &outside))?;

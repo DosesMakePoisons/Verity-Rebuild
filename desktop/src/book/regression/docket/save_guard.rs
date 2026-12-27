@@ -12,8 +12,8 @@ fn refuse<T>(result: R<T>, reason: &str) {
 
 fn blocked(a: &mut App, path: &Path, reason: &str) -> R<()> {
     let b = a.book.as_ref().unwrap();
-    let doc = b.live.document.clone();
-    let pages = b.doc.pages.clone();
+    let doc = b.work.live.document.clone();
+    let pages = b.work.doc.pages.clone();
     let saved = (
         b.disk.hash,
         b.changes.dirty,
@@ -45,7 +45,7 @@ fn blocked(a: &mut App, path: &Path, reason: &str) -> R<()> {
         a.mods = ModifiersState::empty();
     });
     let b = a.book.as_ref().unwrap();
-    assert!(b.live.document == doc && b.doc.pages == pages);
+    assert!(b.work.live.document == doc && b.work.doc.pages == pages);
     assert_eq!(
         saved,
         (
@@ -144,7 +144,9 @@ mod interrupted {
     fn interrupt(a: &mut App, path: &Path) -> R<()> {
         let b = a.book.as_mut().unwrap();
         b.write(&a.editor, path)?;
-        b.optional.insert("optional/pending".into(), vec![4, 2]);
+        b.work
+            .optional
+            .insert("optional/pending".into(), vec![4, 2]);
         assert!(during(Fault::Created, || b.save(&a.editor, false)).is_err());
         assert!(b.disk.storage.incomplete());
         assert!(ok(fs::read(path.with_extension("v11.bak")))?.is_empty());
@@ -164,7 +166,8 @@ mod interrupted {
         let bytes = ok(fs::read(path))?;
         assert!(bytes.starts_with(&original) && bytes.len() > original.len());
         assert!(
-            ok(magazine::read(&bytes))? == (b.live.document.clone(), b.magazine_parts(&a.editor)?)
+            ok(magazine::read(&bytes))?
+                == (b.work.live.document.clone(), b.magazine_parts(&a.editor)?)
         );
         assert!(b.save(&a.editor, false)? && b.disk.last_bytes == 0);
         Ok(())

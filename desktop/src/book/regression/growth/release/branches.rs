@@ -17,7 +17,7 @@ pub(super) fn replace<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, words: usize) ->
     e.paste(&vec!["Hello"; words].join(" "))?;
     b.publish(e)?;
     b.follow(e)?;
-    assert_eq!(b.doc.stories[b.active].frames.len(), words.max(2));
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), words.max(2));
     Ok(())
 }
 
@@ -28,7 +28,7 @@ pub(super) fn start(cap: &Capture, path: &Path) -> R<()> {
     e.edit(Command::Text(" Hello Hello"))?;
     b.publish(&e)?;
     b.follow(&mut e)?;
-    assert_eq!(b.doc.stories[b.active].frames.len(), 6);
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 6);
     replace(&mut b, &mut e, 5)?;
     write_trial(&mut b, &e, path)?;
     Ok(())
@@ -70,10 +70,10 @@ pub(super) fn compare(cap: &Capture, path: &Path, pages: usize) -> R<Snapshot> {
     let live = path.with_extension("live.v11");
     let (ordinary, editor) = Book::load(cap, Some(live.clone()))?;
     let (mut full, restored) = resume(cap, &ok(fs::read(path))?)?;
-    assert_eq!(ordinary.paging.order.len(), 12);
-    assert_eq!(full.live.document, ordinary.live.document);
-    assert_eq!(full.paging.order, ordinary.paging.order);
-    assert_eq!(full.live.slots, ordinary.live.slots);
+    assert_eq!(ordinary.work.paging.order.len(), 12);
+    assert_eq!(full.work.live.document, ordinary.work.live.document);
+    assert_eq!(full.work.paging.order, ordinary.work.paging.order);
+    assert_eq!(full.work.live.slots, ordinary.work.live.slots);
     assert_eq!(restored.locations(), editor.locations());
     assert_eq!(restored.fragment_floor(), editor.fragment_floor());
     assert!(full.magazine_parts(&restored)? == read(&live)?.1);
@@ -82,14 +82,14 @@ pub(super) fn compare(cap: &Capture, path: &Path, pages: usize) -> R<Snapshot> {
     let mut order = vec![0, 1];
     order.extend(8..pages);
     order.extend(2..8);
-    assert_eq!(b.paging.order, order);
-    assert_eq!(b.live.document, actual.0);
-    assert_eq!(b.live.slots, full.live.slots);
+    assert_eq!(b.work.paging.order, order);
+    assert_eq!(b.work.live.document, actual.0);
+    assert_eq!(b.work.live.slots, full.work.live.slots);
     assert_eq!(e.locations(), editor.locations());
-    assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
-    assert!(b.field_dest(&b.doc.stories[11]) == Some(threads::Dest(b.active, Some(0))));
-    assert!(b.doc.pages[8] == ordinary.doc.pages[8]);
-    let photo = b.doc.pages[8].objects[0]
+    assert!(b.inline_at(&b.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
+    assert!(b.field_dest(&b.work.doc.stories[11]) == Some(threads::Dest(b.active, Some(0))));
+    assert!(b.work.doc.pages[8] == ordinary.work.doc.pages[8]);
+    let photo = b.work.doc.pages[8].objects[0]
         .asset
         .as_ref()
         .ok_or("Missing photo")?;

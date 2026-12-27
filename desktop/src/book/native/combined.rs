@@ -65,8 +65,8 @@ impl<'b, 'a> Combined<'b, 'a> {
             Some((plan, fragments)) => (plan.hosts, Some(fragments)),
             None => (Vec::new(), None),
         };
-        let live = &book.live;
-        let story = &book.doc.stories[book.active];
+        let live = &book.work.live;
+        let story = &book.work.doc.stories[book.active];
         let (index, undo) = editor.undo_step(story)?;
         let valid_frames = if hosts.is_empty() {
             undo.0.frames == story.frames
@@ -114,7 +114,7 @@ impl<'b, 'a> Combined<'b, 'a> {
 
     pub(in crate::book) fn replay_records(&self, records: Parts) -> R<(Version, Version)> {
         let cap = self.book.cap;
-        let measured = Some(&self.book.live.document);
+        let measured = Some(&self.book.work.live.document);
         let (undo, inverse) = replay(
             cap,
             (&self.short.document, measured),
@@ -122,7 +122,7 @@ impl<'b, 'a> Combined<'b, 'a> {
             false,
         )?;
         if &undo.document != self.before
-            || undo.order != self.book.paging.order
+            || undo.order != self.book.work.paging.order
             || undo.selection != self.step.1
             || undo.shown != self.before_shown
             || !undo.archive.is_empty()
@@ -203,7 +203,7 @@ impl RemovalGroup {
         }
         // A slot is permanent, but its reading position can change.
         hosts.sort_by_key(|h| h.position);
-        let data = serde_json::to_vec(&(&book.doc.pages, &book.inline)).ok()?;
+        let data = serde_json::to_vec(&(&book.work.doc.pages, &book.work.inline)).ok()?;
         Some(Self {
             hosts,
             resources: fingerprint(&data),
@@ -220,19 +220,23 @@ impl Host {
     }
 
     fn new(book: &Book, owner: Identity, page: Identity) -> R<Self> {
-        let live = &book.live;
+        let live = &book.work.live;
         let facts = live.document.page_facts(page).map_err(|e| e.sentence())?;
         if facts.role != (PageRole::Continuation { owner }) {
             return Err("The continuation owner changed".into());
         }
         let position = book
+            .work
             .paging
             .order
             .iter()
             .position(|&i| live.slots.get(i) == Some(&page))
             .ok_or("Missing continuation")?;
         let prior = position.checked_sub(1).ok_or("Missing preceding page")?;
-        let growth = live.growth(book.paging.order[position], book.paging.order[prior])?;
+        let growth = live.growth(
+            book.work.paging.order[position],
+            book.work.paging.order[prior],
+        )?;
         Ok(Self {
             owner: owner.value(),
             position,
@@ -244,8 +248,8 @@ impl Host {
 impl Version {
     fn measured(book: &Book, selection: [Location; 2]) -> Self {
         Self {
-            document: book.live.document.clone(),
-            order: book.paging.order.clone(),
+            document: book.work.live.document.clone(),
+            order: book.work.paging.order.clone(),
             archive: Archive::default(),
             selection,
             shown: None,
@@ -305,7 +309,7 @@ impl Combined<'_, '_> {
     pub(in crate::book) fn check_last_refusal(&self) -> R<()> {
         let mut version = Version::measured(self.book, self.short.selection);
         let measured = version.clone();
-        let slots = &self.book.live.slots;
+        let slots = &self.book.work.live.slots;
         let mut hosts = self.positions.clone();
         let last = hosts.first_mut().ok_or("Empty plan")?;
         // Only the final page claims to follow itself.

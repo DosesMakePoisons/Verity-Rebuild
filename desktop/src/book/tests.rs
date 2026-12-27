@@ -70,6 +70,7 @@ fn measured_type() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = Book::load(&cap, None)?;
     let target = b
+        .work
         .doc
         .stories
         .iter()
@@ -118,6 +119,7 @@ fn measured_type() -> R<()> {
     }
     let temp = std::env::temp_dir().join(format!("type-{}.v11", uid()));
     let mast = b
+        .work
         .doc
         .stories
         .iter()
@@ -149,6 +151,7 @@ fn boundary_trace() -> R<()> {
     for cmd in [Command::Backspace, Command::Delete] {
         let (mut b, mut e) = Book::load(&cap, None)?;
         let target = b
+            .work
             .doc
             .stories
             .iter()
@@ -176,6 +179,7 @@ fn page_four_keys() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = Book::load(&cap, None)?;
     let target = b
+        .work
         .doc
         .stories
         .iter()
@@ -271,12 +275,15 @@ fn docket_drafts_leave_live_publication_and_history_untouched() -> R<()> {
     book.write(&editor, &file)?;
     let saved = ok(fs::read(&file))?;
     let history = |b: &mut Book| -> R<magazine::Parts> {
-        let mut parts = b.live.parts(&cap, &b.doc, (&b.editors, &editor))?;
-        b.art.store(&mut parts)?;
+        let mut parts = b
+            .work
+            .live
+            .parts(&cap, &b.work.doc, (&b.editors, &editor))?;
+        b.work.art.store(&mut parts)?;
         Ok(parts)
     };
     let before = history(&mut book)?;
-    let doc = &book.live.document;
+    let doc = &book.work.live.document;
     let snapshot = doc.snapshot();
     let docket = doc.dockets().next().ok_or("No docket")?;
     let text = format_docket(doc, docket)?;

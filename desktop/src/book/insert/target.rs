@@ -28,6 +28,7 @@ pub(super) struct Target {
 
 fn address(b: &Book, slot: usize) -> R<EditTarget> {
     let page = b
+        .work
         .paging
         .order
         .iter()
@@ -47,6 +48,7 @@ pub(super) fn requested(b: &Book, e: &Editor, dragging: bool) -> R<EditTarget> {
     let slot = b.visible_page();
     let page = address(b, slot)?;
     if !b
+        .work
         .doc
         .stories
         .iter()
@@ -78,6 +80,7 @@ fn members<'a>(intent: &Intent, b: &'a Book) -> R<Vec<Located<'a>>> {
     let mut slots = BTreeSet::new();
     let mut parts = Vec::new();
     let objects = b
+        .work
         .doc
         .pages
         .iter()

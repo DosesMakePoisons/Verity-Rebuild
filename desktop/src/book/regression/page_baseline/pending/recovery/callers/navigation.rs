@@ -45,7 +45,7 @@ fn g2_rejected_linked_plan_survives_the_next_event() -> R<()> {
     let i = linked(&mut a, &file.path())?;
     let prior = view(&a);
     let stamp = a.editor.draft_stamp();
-    a.book.as_mut().unwrap().live.slots.swap(0, 1);
+    a.book.as_mut().unwrap().work.live.slots.swap(0, 1);
     for attempt in 0..4 {
         let result = match attempt {
             0 => a.visit(3),
@@ -80,12 +80,15 @@ fn g2_rejected_linked_plan_survives_the_next_event() -> R<()> {
     );
     assert_eq!(view(&a), prior);
     assert!(a.editor.matches_draft(&stamp));
-    a.book.as_mut().unwrap().live.slots.swap(0, 1);
+    a.book.as_mut().unwrap().work.live.slots.swap(0, 1);
     assert!(a.visit(3).is_err());
     retry(&mut a)?;
     a.visit(3)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.doc.stories[i].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(
+        b.work.doc.stories[i].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     assert_eq!(b.total(), 9);
     Ok(())
 }
@@ -123,7 +126,9 @@ fn g2_hidden_return_keeps_old_editor_on_failure() -> R<()> {
     let prior = view(&a);
     let stamp = a.editor.draft_stamp();
     let b = a.book.as_mut().unwrap();
-    b.doc.pages[1].fields.remove(&b.doc.stories[10].id);
+    b.work.doc.pages[1]
+        .fields
+        .remove(&b.work.doc.stories[10].id);
     stop(Point::BeforeVisit, || a.sync_page(a.editor.slot_index()));
     assert_eq!(view(&a), prior);
     assert!(a.editor.matches_draft(&stamp));
@@ -166,6 +171,7 @@ fn g2_missing_target_frame_leaves_the_original_view() -> R<()> {
     let stamp = a.editor.draft_stamp();
     let b = a.book.as_mut().unwrap();
     let t = b
+        .work
         .doc
         .stories
         .iter_mut()
@@ -191,10 +197,12 @@ fn g2_no_fallback_when_contents_hides_the_requested_page() -> R<()> {
     a.assign(fields::Action::Contents(3))?;
     let prior = view(&a);
     let b = a.book.as_mut().unwrap();
-    assert!(b.paging.order.contains(&8));
-    b.doc.pages[1].fields.remove(&b.doc.stories[10].id);
+    assert!(b.work.paging.order.contains(&8));
+    b.work.doc.pages[1]
+        .fields
+        .remove(&b.work.doc.stories[10].id);
     assert!(a.visit(8).is_err());
-    assert!(!a.book.as_ref().unwrap().paging.order.contains(&8));
+    assert!(!a.book.as_ref().unwrap().work.paging.order.contains(&8));
     assert_eq!(view(&a), prior);
     Ok(())
 }

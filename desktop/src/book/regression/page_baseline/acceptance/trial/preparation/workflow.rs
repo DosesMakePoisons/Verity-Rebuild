@@ -17,6 +17,7 @@ pub(in crate::book::regression::page_baseline::acceptance::trial) fn seed(
     let b = a.book.as_mut().unwrap();
     ownership::prepare(b)?;
     let mut photo = b
+        .work
         .doc
         .pages
         .iter()
@@ -25,7 +26,7 @@ pub(in crate::book::regression::page_baseline::acceptance::trial) fn seed(
         .unwrap()
         .clone();
     photo.id = uid();
-    b.doc.pages[6].objects.push(photo);
+    b.work.doc.pages[6].objects.push(photo);
     let mut drag = overflow::frame(0, [40, 60, 48, 60], "Hello Hello Hello", 14);
     drag.frames.push(Room {
         id: uid(),
@@ -33,27 +34,28 @@ pub(in crate::book::regression::page_baseline::acceptance::trial) fn seed(
         rect: [72, 96, 48, 28],
         anchor: None,
     });
-    let i = b.doc.stories.len();
-    b.editors.push(Some(b.live.editor(b.cap, &drag)?));
-    b.doc.stories.push(drag);
+    let i = b.work.doc.stories.len();
+    b.editors.push(Some(b.work.live.editor(b.cap, &drag)?));
+    b.work.doc.stories.push(drag);
     let typed = linked_ready(&mut a, path, 1)?;
     Ok((typed, i))
 }
 pub(in crate::book::regression::page_baseline::acceptance::trial) fn appendix(
     b: &Book,
 ) -> R<Vec<u8>> {
-    let doc = &b.live.document;
+    let doc = &b.work.live.document;
     let id = doc.dockets().last().unwrap();
     let order = doc.row(id).unwrap().order().collect::<Vec<_>>();
-    assert_eq!(order, b.live.slots[5..8]);
+    assert_eq!(order, b.work.live.slots[5..8]);
     let texts = b
+        .work
         .doc
         .stories
         .iter()
         .filter(|s| (5..8).contains(&s.frames[0].page))
         .collect::<Vec<_>>();
     assert!(!texts.is_empty());
-    let photo = b.doc.pages[6]
+    let photo = b.work.doc.pages[6]
         .objects
         .last()
         .unwrap()
@@ -61,9 +63,9 @@ pub(in crate::book::regression::page_baseline::acceptance::trial) fn appendix(
         .as_ref()
         .unwrap();
     ok(serde_json::to_vec(&(
-        &b.doc.pages[5..8],
+        &b.work.doc.pages[5..8],
         texts,
-        &b.doc.assets[photo],
+        &b.work.doc.assets[photo],
     )))
 }
 
@@ -95,8 +97,11 @@ fn add(a: &mut App, story: usize, fault: bool) -> R<()> {
     }
     let b = a.book.as_ref().unwrap();
     assert_eq!((b.page, b.visible_page()), (9, 9));
-    assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
-    assert_eq!(b.doc.stories[story].frames.last().unwrap().page, 8);
+    assert_eq!(
+        b.work.doc.stories[story].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
+    assert_eq!(b.work.doc.stories[story].frames.last().unwrap().page, 8);
     assert_eq!(history(b)?, [2, 0]);
     check_page(b, &a.editor, 9, 1)
 }

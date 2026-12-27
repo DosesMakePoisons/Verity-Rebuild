@@ -11,7 +11,7 @@ impl Book<'_> {
         let key = self.chosen().ok();
         let selected = key
             .as_ref()
-            .and_then(|k| self.doc.pages[self.page].shared.get(k));
+            .and_then(|k| self.work.doc.pages[self.page].shared.get(k));
         if let Some(l) = selected {
             rows.extend(selection(
                 l,
@@ -61,10 +61,11 @@ fn entry(
     use Action::*;
     let mut rows = vec![];
     let count = b
+        .work
         .paging
         .order
         .iter()
-        .flat_map(|&n| b.doc.pages[n].shared.values())
+        .flat_map(|&n| b.work.doc.pages[n].shared.values())
         .filter(|v| v.source == l.source)
         .count()
         .saturating_sub(1);
@@ -74,11 +75,11 @@ fn entry(
         &format!("p{}   {}   >", b.number(n), l.name),
         Source(i),
     ));
-    let k = kind(&b.doc, n, &l.source).unwrap_or_default();
+    let k = kind(&b.work.doc, n, &l.source).unwrap_or_default();
     if k != "Text" && !l.style {
         rows.push(row("Place linked copy", Place(i)))
     }
-    if key.is_some_and(|id| kind(&b.doc, b.page, id) == Ok(k)) {
+    if key.is_some_and(|id| kind(&b.work.doc, b.page, id) == Ok(k)) {
         rows.push(row(
             if l.style {
                 "Apply style to selection"
@@ -135,7 +136,7 @@ impl App<'_> {
         if let Some(j) = b.destination(&l.source) {
             return self.jump_heading(j);
         }
-        let j = b.doc.pages[n]
+        let j = b.work.doc.pages[n]
             .objects
             .iter()
             .position(|o| o.id == l.source)

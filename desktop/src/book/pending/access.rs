@@ -34,7 +34,7 @@ impl Book<'_> {
         work(
             scope,
             scope.is_none()
-                && (self.live.story_count() != self.doc.stories.len()
+                && (self.work.live.story_count() != self.work.doc.stories.len()
                     || self.changed_editors(e, |_, _| ()).next().is_some()),
         )
     }

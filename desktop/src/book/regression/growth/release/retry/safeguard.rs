@@ -12,7 +12,7 @@ fn discarded_growth_still_blocks_a_new_release_after_recovery() -> R<()> {
     control.grow(|b, e| replace(b, e, 6))?;
     control.edit(shorten)?;
     assert_eq!(
-        control.current().0.paging.order,
+        control.current().0.work.paging.order,
         [0, 1, 8, 2, 3, 4, 5, 6, 7]
     );
 
@@ -21,7 +21,7 @@ fn discarded_growth_still_blocks_a_new_release_after_recovery() -> R<()> {
     issue.history(false)?;
     issue.grow(|b, e| replace(b, e, 6))?;
     let tip = issue.snapshot()?;
-    let slots = &issue.current().0.live.slots;
+    let slots = &issue.current().0.work.live.slots;
     assert_eq!(slots.len(), 15);
     for page in &slots[10..12] {
         assert!(tip.0.row(*page).is_none());
@@ -57,15 +57,15 @@ fn refused_after_open(cap: &Capture, path: &Path, tip: &Snapshot) -> R<()> {
     let pixels = thumbnail(issue.current().0, issue.current().1)?;
     let result = issue.edit(|b, e| {
         shorten(b, e)?;
-        b.check_retired_growth(e, &b.live.slots[10..12]);
+        b.check_retired_growth(e, &b.work.live.slots[10..12]);
         let parts = b.magazine_parts(e)?;
-        for id in &b.live.slots[10..12] {
+        for id in &b.work.live.slots[10..12] {
             let key = format!("detached-owner/{}", id.value());
             assert_eq!(parts.get(&key), tip.1.get(&key));
         }
         let (advice, trial) = b.combined_review(e);
         let expected =
-            [8, 12, 13, 14].map(|i| (b.live.slots[i], Decision::Unresolved(Unknown::Host)));
+            [8, 12, 13, 14].map(|i| (b.work.live.slots[i], Decision::Unresolved(Unknown::Host)));
         assert_eq!(advice, expected);
         assert!(trial.is_none());
         Ok(())

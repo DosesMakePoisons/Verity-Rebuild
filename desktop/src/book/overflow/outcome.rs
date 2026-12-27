@@ -48,19 +48,19 @@ fn coverage(b: &Book, problem: &Problem) -> Option<Vec<(String, std::ops::Range<
     let mut tails = BTreeMap::new();
     let mut ranges = vec![];
     for i in leads(b) {
-        let t = &b.doc.stories[i];
+        let t = &b.work.doc.stories[i];
         let flow = measure(b, i).ok()?;
         let affected = matches!(problem,Problem::Zero{source,..} if source==&t.id);
         if (flow.start < flow.lines.len()) != affected {
             return None;
         }
         for (&index, range) in &flow.ranges {
-            ranges.push((b.doc.stories[index].id.clone(), range.clone()));
+            ranges.push((b.work.doc.stories[index].id.clone(), range.clone()));
         }
         let tail = collect_pages(b, flow, &mut used, t.frames[0].page);
         tails.insert(t.id.clone(), tail);
     }
-    (!tails.is_empty() && arrange_pages(b, used, tails) == b.paging.order).then_some(ranges)
+    (!tails.is_empty() && arrange_pages(b, used, tails) == b.work.paging.order).then_some(ranges)
 }
 
 fn evidence(b: &Book, problem: &Problem) -> Option<Evidence> {
@@ -70,17 +70,18 @@ fn evidence(b: &Book, problem: &Problem) -> Option<Evidence> {
     let mut inputs = b.pagination_inputs()?;
     let ranges = coverage(b, problem)?;
     let mut pages = vec![];
-    for (i, p) in b.doc.pages.iter().enumerate() {
+    for (i, p) in b.work.doc.pages.iter().enumerate() {
         if p.auto.is_some()
             || inputs.frames.iter().any(|f| f.page == i)
             || inputs.rows.iter().any(|r| r.2 == i)
         {
-            pages.push((p.id.clone(), *b.live.slots.get(i)?, p.auto.clone()));
+            pages.push((p.id.clone(), *b.work.live.slots.get(i)?, p.auto.clone()));
         }
     }
     // A blank adds an uncustomized manual slot, never a contents input.
     inputs.custom.truncate(
-        b.doc
+        b.work
+            .doc
             .pages
             .iter()
             .rposition(|p| p.auto.is_some())
@@ -90,7 +91,7 @@ fn evidence(b: &Book, problem: &Problem) -> Option<Evidence> {
         .rows
         .iter()
         .map(|(Dest(i, j), ..)| {
-            let t = &b.doc.stories[*i];
+            let t = &b.work.doc.stories[*i];
             (t.id.clone(), j.map(|n| t.paragraphs[n].serial))
         })
         .collect();
@@ -136,12 +137,12 @@ impl Book<'_> {
     // visible automatic siblings. Repeated evidence must still prove their
     // content, placement and coverage independently.
     pub(in crate::book) fn standing_sequence(&self) -> Option<Standing> {
-        let warning = self.paging.overflow_error.as_ref()?;
+        let warning = self.work.paging.overflow_error.as_ref()?;
         warning.evidence.as_ref()?;
         let mut tails = BTreeMap::new();
-        let mut used = self.paging.order.iter().copied().collect();
+        let mut used = self.work.paging.order.iter().copied().collect();
         for i in leads(self) {
-            let t = &self.doc.stories[i];
+            let t = &self.work.doc.stories[i];
             let tail = collect_pages(self, self.flow(t).ok()?, &mut used, t.frames[0].page);
             tails.insert(t.id.clone(), tail);
         }
@@ -157,23 +158,23 @@ impl Book<'_> {
         let mut used = std::collections::BTreeSet::new();
         let mut tails = BTreeMap::new();
         for i in leads(self) {
-            let t = &self.doc.stories[i];
+            let t = &self.work.doc.stories[i];
             let flow = self.flow(t)?;
             complete &= flow.start == flow.lines.len();
             let tail = collect_pages(self, flow, &mut used, t.frames[0].page);
             tails.insert(t.id.clone(), tail);
         }
-        let valid = (first..self.doc.pages.len()).all(|n| {
+        let valid = (first..self.work.doc.pages.len()).all(|n| {
             used.contains(&n)
                 && !self.customized(n)
-                && self.doc.pages[n]
+                && self.work.doc.pages[n]
                     .auto
                     .as_ref()
-                    .is_some_and(|a| self.live.assigned_to(n, &a.source))
+                    .is_some_and(|a| self.work.live.assigned_to(n, &a.source))
         });
-        if (!complete && self.paging.overflow_error.is_none())
+        if (!complete && self.work.paging.overflow_error.is_none())
             || !valid
-            || arrange_pages(self, used, tails) != self.paging.order
+            || arrange_pages(self, used, tails) != self.work.paging.order
         {
             return Err(CHANGED.into());
         }
@@ -181,9 +182,9 @@ impl Book<'_> {
     }
 
     pub(in crate::book) fn reset_candidate(&mut self, standing: Option<&Standing>) -> R<()> {
-        self.paging.order = page_order::initial(&self.doc)?;
+        self.work.paging.order = page_order::initial(&self.work.doc)?;
         if let Some(s) = standing {
-            self.paging.order.clone_from(&s.expected);
+            self.work.paging.order.clone_from(&s.expected);
         }
         self.invalidate_page_order();
         self.check_candidate(standing)
@@ -192,16 +193,16 @@ impl Book<'_> {
     pub(in crate::book) fn check_candidate(&mut self, standing: Option<&Standing>) -> R<()> {
         // The enclosing page/insert trial owns rollback, including earlier
         // candidate appends and changes to already existing pages.
-        let count = self.doc.pages.len();
-        self.paging.overflow_error = match settle(self) {
+        let count = self.work.doc.pages.len();
+        self.work.paging.overflow_error = match settle(self) {
             Ok(()) => None,
             Err(problem) => Some(repeated(self, standing, count, problem)?),
         };
-        self.paging.inputs = self.pagination_inputs();
+        self.work.paging.inputs = self.pagination_inputs();
         if self
             .viewing
             .browse
-            .is_some_and(|p| !self.paging.order.contains(&p))
+            .is_some_and(|p| !self.work.paging.order.contains(&p))
         {
             self.viewing.browse = None;
         }
@@ -219,7 +220,10 @@ fn repeated(
         return Err(problem.into());
     };
     let warning = Diagnostic::record(b, problem);
-    if count != b.doc.pages.len() || b.paging.order != prior.expected || warning != prior.warning {
+    if count != b.work.doc.pages.len()
+        || b.work.paging.order != prior.expected
+        || warning != prior.warning
+    {
         return Err(warning.message());
     }
     Ok(warning)

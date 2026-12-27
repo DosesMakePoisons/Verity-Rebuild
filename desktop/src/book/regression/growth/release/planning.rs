@@ -10,7 +10,10 @@ fn example(cap: &Capture) -> R<(Book<'_>, Editor<'_>)> {
     editor.edit(Command::Text(" Hello Hello"))?;
     book.publish(&editor)?;
     book.follow(&mut editor)?;
-    assert_eq!(book.paging.order, [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        book.work.paging.order,
+        [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]
+    );
     Ok((book, editor))
 }
 
@@ -19,10 +22,10 @@ fn incomplete_evidence_on_one_page_stops_the_whole_plan() -> R<()> {
     let cap = capture()?;
     let (mut book, mut editor) = example(&cap)?;
     shorten(&mut book, &mut editor)?;
-    let measured = book.live.document.clone();
+    let measured = book.work.live.document.clone();
     let plan = book.plan_removals(&editor).ok_or("Missing plan")?;
-    book.doc.pages[8].paper ^= 1;
-    book.art.observed[8].paper ^= 1;
+    book.work.doc.pages[8].paper ^= 1;
+    book.work.art.observed[8].paper ^= 1;
     assert!(plan.rehearse(&book).is_err());
     let (advice, trial) = book.combined_review(&editor);
     let unknown = Decision::Unresolved(Unknown::Host);
@@ -30,16 +33,16 @@ fn incomplete_evidence_on_one_page_stops_the_whole_plan() -> R<()> {
     let expected = [unknown, picture, unknown, unknown];
     assert_eq!(
         advice,
-        book.live.slots[8..]
+        book.work.live.slots[8..]
             .iter()
             .copied()
             .zip(expected)
             .collect::<Vec<_>>()
     );
     assert!(trial.is_none());
-    assert_eq!(book.live.document, measured);
-    book.doc.pages[8].paper ^= 1;
-    book.art.observed[8].paper ^= 1;
+    assert_eq!(book.work.live.document, measured);
+    book.work.doc.pages[8].paper ^= 1;
+    book.work.art.observed[8].paper ^= 1;
     plan.rehearse(&book)?;
     Ok(())
 }
@@ -49,16 +52,16 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
     let cap = capture()?;
     let (mut book, mut editor) = example(&cap)?;
     let path = transform_dir()?.join("planned.v11");
-    let before = book.live.document.clone();
+    let before = book.work.live.document.clone();
     saved(&mut book, &editor, &path)?;
     shorten(&mut book, &mut editor)?;
     let parts = saved(&mut book, &editor, &path)?;
     let bytes = ok(fs::read(&path))?;
     let backup = path.with_extension("v11.bak");
     let backup_bytes = ok(fs::read(&backup))?;
-    let measured = book.live.document.clone();
-    let order = book.paging.order.clone();
-    let slots = book.live.slots.clone();
+    let measured = book.work.live.document.clone();
+    let order = book.work.paging.order.clone();
+    let slots = book.work.live.slots.clone();
     let focus = (
         book.page,
         book.active,
@@ -70,9 +73,9 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
     let records = trial.records()?;
     trial.check_last_refusal()?;
     assert!(trial.records()? == records);
-    assert_eq!(book.live.document, measured);
-    assert_eq!(book.paging.order, order);
-    assert_eq!(book.live.slots, slots);
+    assert_eq!(book.work.live.document, measured);
+    assert_eq!(book.work.paging.order, order);
+    assert_eq!(book.work.live.slots, slots);
     assert_eq!(
         (
             book.page,
@@ -94,8 +97,8 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
     for (redo, expected) in [(false, before), (true, measured)] {
         book.story_history(&mut editor, redo)?;
         book.publish(&editor)?;
-        assert_eq!(book.live.document, expected);
-        assert_eq!(book.paging.order, order);
+        assert_eq!(book.work.live.document, expected);
+        assert_eq!(book.work.paging.order, order);
     }
     Ok(())
 }
@@ -105,7 +108,7 @@ fn an_old_plan_refuses_same_length_text_counter_policy_and_slot_changes() -> R<(
     let cap = capture()?;
     let (mut book, mut editor) = example(&cap)?;
     shorten(&mut book, &mut editor)?;
-    let measured = book.live.document.clone();
+    let measured = book.work.live.document.clone();
     let plan = book.plan_removals(&editor).ok_or("Missing plan")?;
     let mut changed = measured.snapshot();
     let paragraph = changed
@@ -120,16 +123,16 @@ fn an_old_plan_refuses_same_length_text_counter_policy_and_slot_changes() -> R<(
     let mut spent = measured.snapshot();
     spent.counter += 1;
     for snapshot in [changed, spent] {
-        book.live.document = Document::open(snapshot).map_err(|err| format!("{err:?}"))?;
+        book.work.live.document = Document::open(snapshot).map_err(|err| format!("{err:?}"))?;
         assert!(plan.rehearse(&book).is_err());
     }
-    book.live.document = measured.clone();
+    book.work.live.document = measured.clone();
     update_policy(&mut book, |p| p.contraction = Contraction::Retain)?;
     assert!(plan.rehearse(&book).is_err());
-    book.live.document = measured;
-    book.live.slots.swap(8, 10);
+    book.work.live.document = measured;
+    book.work.live.slots.swap(8, 10);
     assert!(plan.rehearse(&book).is_err());
-    book.live.slots.swap(8, 10);
+    book.work.live.slots.swap(8, 10);
     plan.rehearse(&book)?;
     Ok(())
 }
@@ -139,20 +142,20 @@ fn an_old_plan_rechecks_links_artwork_and_new_dependencies() -> R<()> {
     let cap = capture()?;
     let (mut book, mut editor) = example(&cap)?;
     shorten(&mut book, &mut editor)?;
-    let measured = book.live.document.clone();
+    let measured = book.work.live.document.clone();
     let plan = book.plan_removals(&editor).ok_or("Missing plan")?;
-    let link = book.inline.pop().ok_or("Missing link")?;
+    let link = book.work.inline.pop().ok_or("Missing link")?;
     assert!(plan.rehearse(&book).is_err());
-    book.inline.push(link);
+    book.work.inline.push(link);
     // The photo page is still protected, but its placement has changed.
-    book.doc.pages[9].objects[0].rect[0] += 1;
-    book.art.observed[9] = book.doc.pages[9].clone();
+    book.work.doc.pages[9].objects[0].rect[0] += 1;
+    book.work.art.observed[9] = book.work.doc.pages[9].clone();
     assert!(plan.rehearse(&book).is_err());
-    book.doc.pages[9].objects[0].rect[0] -= 1;
-    book.art.observed[9] = book.doc.pages[9].clone();
+    book.work.doc.pages[9].objects[0].rect[0] -= 1;
+    book.work.art.observed[9] = book.work.doc.pages[9].clone();
     place_photo(&mut book, 8)?;
     book.publish(&editor)?;
-    assert_eq!(book.live.document, measured);
+    assert_eq!(book.work.live.document, measured);
     assert!(plan.rehearse(&book).is_err());
     let (advice, updated) = book.combined_review(&editor);
     assert_eq!(advice[0].1, Decision::Retain(Keep::Host(HostUse::Artwork)));
@@ -165,8 +168,9 @@ fn an_old_plan_rechecks_links_artwork_and_new_dependencies() -> R<()> {
 fn reservation_and_photo_separate_the_planned_pages() -> R<()> {
     let cap = capture()?;
     let (mut book, mut editor) = example(&cap)?;
-    let [first, photo, reserved, last] = std::array::from_fn(|i| book.live.slots[i + 8]);
+    let [first, photo, reserved, last] = std::array::from_fn(|i| book.work.live.slots[i + 8]);
     let PageRole::Continuation { owner } = book
+        .work
         .live
         .document
         .page_facts(reserved)
@@ -180,6 +184,7 @@ fn reservation_and_photo_separate_the_planned_pages() -> R<()> {
         allowed_owner: Some(owner),
     };
     let Outcome::Done(revised, ..) = book
+        .work
         .live
         .document
         .apply(Change::SetPageRole(reserved, role))
@@ -187,7 +192,7 @@ fn reservation_and_photo_separate_the_planned_pages() -> R<()> {
     else {
         return Err("Missing reservation".into());
     };
-    book.live.document = revised.clone();
+    book.work.live.document = revised.clone();
     shorten(&mut book, &mut editor)?;
     let (advice, trial) = book.combined_review(&editor);
     assert_eq!(
@@ -202,9 +207,11 @@ fn reservation_and_photo_separate_the_planned_pages() -> R<()> {
     let (undo, redo) = trial.ok_or("Missing trial")?.replay()?;
     assert_eq!(undo.document, revised);
     assert_eq!(redo.order, [0, 1, 9, 10, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(book.live.document.pages().count(), 12);
-    assert!(book.field_dest(&book.doc.stories[11]) == Some(threads::Dest(book.active, Some(0))));
-    assert!(book.inline_at(&book.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
+    assert_eq!(book.work.live.document.pages().count(), 12);
+    assert!(
+        book.field_dest(&book.work.doc.stories[11]) == Some(threads::Dest(book.active, Some(0)))
+    );
+    assert!(book.inline_at(&book.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
     Ok(())
 }
 
@@ -219,11 +226,11 @@ fn a_second_story_occupied_host_and_empty_neighbor_stay_in_place() -> R<()> {
     editor.edit(Command::Text(" Hello"))?;
     book.publish(&editor)?;
     book.follow(&mut editor)?;
-    let other = book.live.slots[12];
+    let other = book.work.live.slots[12];
     book.focus(&mut editor, 0, first)?;
-    let doc = &book.live.document;
+    let doc = &book.work.live.document;
     let docket = doc
-        .page_place(book.live.slots[8])
+        .page_place(book.work.live.slots[8])
         .map_err(|e| e.sentence())?
         .docket;
     let Some(Own::Docket(mut neighbor)) = doc.row(docket).map(|r| r.own.clone()) else {
@@ -238,7 +245,7 @@ fn a_second_story_occupied_host_and_empty_neighbor_stay_in_place() -> R<()> {
         return Err("No empty docket".into());
     };
     let empty = before.dockets().nth(at).unwrap();
-    book.live.document = before.clone();
+    book.work.live.document = before.clone();
     book.prepare_flow(&mut editor)?;
     editor.select_all()?;
     editor.paste("Hello Hello Hello")?;
@@ -250,13 +257,13 @@ fn a_second_story_occupied_host_and_empty_neighbor_stay_in_place() -> R<()> {
     assert_eq!(advice.len(), 3);
     assert_eq!(short.order, [0, 1, 8, 9, 2, 3, 12, 4, 5, 6, 7]);
     let layout = book.settle_pages(&short.document, 2)?;
-    check_demand(&short.document, &layout, [book.live.slots[8], other])?;
+    check_demand(&short.document, &layout, [book.work.live.slots[8], other])?;
     assert!(!layout.blanks.contains(&empty));
     assert_eq!(short.document.row(other), before.row(other));
     assert_eq!(short.document.row(empty), before.row(empty));
     assert_eq!(short.document.row(empty).unwrap().order().count(), 0);
-    assert_eq!(book.doc.stories[first].frames.last().unwrap().page, 8);
-    assert_eq!(book.live.document.pages().count(), 13);
+    assert_eq!(book.work.doc.stories[first].frames.last().unwrap().page, 8);
+    assert_eq!(book.work.live.document.pages().count(), 13);
     Ok(())
 }
 

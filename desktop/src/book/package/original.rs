@@ -43,7 +43,12 @@ impl Book<'_> {
     }
 
     fn asset_hash(&self, key: &str) -> R<[u8; 32]> {
-        let encoded = self.doc.assets.get(key).ok_or("Missing Duotone asset")?;
+        let encoded = self
+            .work
+            .doc
+            .assets
+            .get(key)
+            .ok_or("Missing Duotone asset")?;
         Ok(fingerprint(encoded.as_bytes()))
     }
 }

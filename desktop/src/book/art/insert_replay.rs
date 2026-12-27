@@ -45,7 +45,7 @@ impl<'a> Book<'a> {
         } else if !select {
             self.select_art(changed.filter(|_| self.viewing.browse.is_none()));
         } else if self.selected_targets().iter().any(|target| match target {
-            verity_studio::Target::Object(id) => !self.doc.pages[self.page]
+            verity_studio::Target::Object(id) => !self.work.doc.pages[self.page]
                 .objects
                 .iter()
                 .any(|o| o.id == *id),
@@ -64,30 +64,31 @@ impl<'a> Book<'a> {
     ) -> R<(Option<Destination>, Option<usize>)> {
         let (from, to) = step.transition(redo);
         let page = self
+            .work
             .doc
             .pages
             .iter()
             .position(|p| p == from)
             .ok_or("Artwork history changed")?;
-        let peers = check_peers(&self.doc.pages, step, redo)?;
+        let peers = check_peers(&self.work.doc.pages, step, redo)?;
         if let Some(insert) = &step.insert {
-            insert.check(step, &self.live.slots)?;
-            insert.replay(&mut self.live, redo)?;
+            insert.check(step, &self.work.live.slots)?;
+            insert.replay(&mut self.work.live, redo)?;
         }
-        self.doc.pages[page].clone_from(to);
-        self.art.observed[page].clone_from(to);
+        self.work.doc.pages[page].clone_from(to);
+        self.work.art.observed[page].clone_from(to);
         for (slot, target) in peers {
-            self.doc.pages[slot].clone_from(target);
-            self.art.observed[slot].clone_from(target);
+            self.work.doc.pages[slot].clone_from(target);
+            self.work.art.observed[slot].clone_from(target);
         }
         self.invalidate_page_order();
-        let count = self.doc.pages.len();
+        let count = self.work.doc.pages.len();
         if step.insert.is_some() {
             self.reset_candidate(None)?;
         } else {
             self.check_candidate(None)?;
         }
-        if self.doc.pages.len() != count || self.doc.pages != self.art.observed {
+        if self.work.doc.pages.len() != count || self.work.doc.pages != self.work.art.observed {
             return Err("The contents changed during insert replay.".into());
         }
         self.verify_contents_order(count)?;
@@ -101,7 +102,7 @@ impl<'a> Book<'a> {
             use regression::page_baseline::acceptance::trial::tables;
             tables::stop(tables::Stop::Sync)?;
         }
-        self.live.sync(&mut self.doc, &self.editors, e)?;
+        self.work.live.sync(&mut self.work.doc, &self.editors, e)?;
         self.advance_artwork(usize::from(redo))?;
         self.changes.dirty = true;
         Ok((visit, changed))

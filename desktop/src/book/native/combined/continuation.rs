@@ -7,8 +7,8 @@ impl Checkpoint {
     fn source(&self, book: &Book, before: &Document) -> R<()> {
         if fingerprint(&self.native_bytes()?) != book.disk.hash
             || self.current.document != *before
-            || self.current.order != book.paging.order
-            || self.slots != book.live.slots
+            || self.current.order != book.work.paging.order
+            || self.slots != book.work.live.slots
         {
             return Err("The new edit does not follow this saved revision".into());
         }
@@ -85,12 +85,12 @@ impl Book<'_> {
         let (doc, source) = ok(magazine::read(prior))?;
         let mut previous = Checkpoint::read(&doc, source)?;
         let mut parts = self.magazine_parts(editor)?;
-        records::write_slots(&mut parts, &self.live.slots)?;
-        if self.live.slots.len() > previous.slots.len() {
+        records::write_slots(&mut parts, &self.work.live.slots)?;
+        if self.work.live.slots.len() > previous.slots.len() {
             return previous.record_growth(self, editor, parts);
         }
         previous.expand(None)?;
-        let (doc, result) = if previous.current.document == self.live.document {
+        let (doc, result) = if previous.current.document == self.work.live.document {
             previous.picture_step(self, parts)?
         } else {
             self.story_step(editor, previous, parts)?
@@ -110,8 +110,8 @@ impl Book<'_> {
         let edit = match trial {
             Some(release) => release,
             None if review.is_empty() => {
-                let story = &self.doc.stories[self.active];
-                let base = self.live.bases.get(&story.id).ok_or("Missing story")?;
+                let story = &self.work.doc.stories[self.active];
+                let base = self.work.live.bases.get(&story.id).ok_or("Missing story")?;
                 Combined::capture(self, editor, (&before, local(*base, 0)?), None)?
             }
             None => return Err("Incomplete page review".into()),
@@ -123,7 +123,7 @@ impl Book<'_> {
 #[cfg(test)]
 impl Checkpoint {
     fn picture_step(mut self, book: &Book, next: Parts) -> R<(Document, Parts)> {
-        self.source(book, &book.live.document)?;
+        self.source(book, &book.work.live.document)?;
         let (pages, before, after) = moved_pictures(&self.parts, &next)?;
         let archived = self.applied()?;
         let surviving = |slot: usize| {
@@ -154,7 +154,7 @@ impl Checkpoint {
         self.current.detach(&self.slots, &self.applied()?)?;
         records::replace_order(&mut self.parts, &order, &self.current.order)?;
         self.command
-            .push((focus, action), &book.live.document, &self.current);
+            .push((focus, action), &book.work.live.document, &self.current);
         self.command.check(&self.hosts)?;
         let (version, parts) = self.finish()?;
         Ok((version.document, parts))

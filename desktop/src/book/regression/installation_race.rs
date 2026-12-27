@@ -48,7 +48,7 @@ fn contender(dir: &Path, id: u8) -> R<()> {
     }
     let saved = b.disk.path.as_ref().unwrap();
     let snapshot = ok(magazine::read(&ok(fs::read(saved))?))?;
-    assert!(snapshot.0 == b.live.document && snapshot.1 == b.magazine_parts(&a.editor)?);
+    assert!(snapshot.0 == b.work.live.document && snapshot.1 == b.magazine_parts(&a.editor)?);
     ok(fs::File::create_new(dir.join(if result.is_ok() {
         "won"
     } else {
@@ -89,6 +89,7 @@ fn two_editors() -> R<()> {
         let cap = capture()?;
         let (book, _) = Book::load(&cap, Some(dir.join(file)))?;
         let story = book
+            .work
             .doc
             .stories
             .iter()

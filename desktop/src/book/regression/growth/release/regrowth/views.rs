@@ -25,21 +25,26 @@ pub(super) fn check(
     let (book, editor) = view.current();
     assert_eq!((book.page, book.visible_page()), (caret, displayed));
     assert_eq!(
-        book.doc.stories[book.active].frames[editor.slot_index()].page,
+        book.work.doc.stories[book.active].frames[editor.slot_index()].page,
         caret
     );
-    assert_eq!(book.viewing.previews.borrow().len(), book.live.slots.len());
+    assert_eq!(
+        book.viewing.previews.borrow().len(),
+        book.work.live.slots.len()
+    );
     assert!(book.viewing.previews.borrow().iter().all(Option::is_none));
     let cold = TrialView::open(book.cap, &bytes, (window(), view.docks.facing))?;
     let (fresh, other) = cold.current();
     assert_eq!(book.active, fresh.active);
     assert_eq!(editor.locations(), other.locations());
-    assert_eq!(book.paging.order, fresh.paging.order);
+    assert_eq!(book.work.paging.order, fresh.work.paging.order);
     assert!(panel(view, window())? == panel(&cold, window())?);
     assert!(*book.viewing.previews.borrow() == *fresh.viewing.previews.borrow());
-    assert!(book.inline_at(&book.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
-    assert!(book.field_dest(&book.doc.stories[11]) == Some(threads::Dest(book.active, Some(0))));
-    let photo = book.doc.pages[8].objects[0].asset.as_ref().unwrap();
+    assert!(book.inline_at(&book.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
+    assert!(
+        book.field_dest(&book.work.doc.stories[11]) == Some(threads::Dest(book.active, Some(0)))
+    );
+    let photo = book.work.doc.pages[8].objects[0].asset.as_ref().unwrap();
     assert!(book.pictures.images.contains_key(photo));
     Ok(())
 }
@@ -117,7 +122,7 @@ fn settled(view: &mut TrialView, path: &Path) -> R<()> {
         assert!(!view.refresh(&bytes, window())?);
         let (b, e) = view.current();
         assert!(b.settle_pages(&doc, 8)? == layout);
-        assert_eq!(b.live.document, doc);
+        assert_eq!(b.work.live.document, doc);
         assert_eq!(e.locations(), selection);
         assert!(warm == *b.viewing.previews.borrow());
         assert!(!b.changes.dirty && !b.changes.history_dirty);
@@ -129,7 +134,7 @@ fn settled(view: &mut TrialView, path: &Path) -> R<()> {
         assert!(!native.changes.dirty && !native.changes.history_dirty);
         assert!(saved == parts);
         assert_eq!(
-            ok(file.replace_magazine_parts(&native.live.document, saved))?,
+            ok(file.replace_magazine_parts(&native.work.live.document, saved))?,
             (stamp, 0)
         );
     }
@@ -167,9 +172,10 @@ fn a_new_story_path_replaces_both_pending_steps_at_the_same_tile() -> R<()> {
     write_more(&cap, &path, Some(7), 5)?;
     check(&mut view, &path, (11, 7))?;
     let (old, _) = view.current();
-    let slots = old.live.slots.clone();
-    let spent = old.live.document.snapshot().counter;
-    let PageRole::Continuation { owner } = old.live.document.page_facts(slots[11]).unwrap().role
+    let slots = old.work.live.slots.clone();
+    let spent = old.work.live.document.snapshot().counter;
+    let PageRole::Continuation { owner } =
+        old.work.live.document.page_facts(slots[11]).unwrap().role
     else {
         return Err("Missing growth owner".into());
     };
@@ -198,10 +204,14 @@ fn a_new_story_path_replaces_both_pending_steps_at_the_same_tile() -> R<()> {
     write_more(&cap, &path, None, 5)?;
     check(&mut view, &path, (13, 13))?;
     let (new, editor) = view.current();
-    assert!(new.live.slots.starts_with(&slots));
+    assert!(new.work.live.slots.starts_with(&slots));
     assert_eq!(new.rank(13), rank);
     assert!(new.resolve_page(&target).is_err());
-    assert!(new.live.slots[12..].iter().all(|id| id.value() > spent));
+    assert!(
+        new.work.live.slots[12..]
+            .iter()
+            .all(|id| id.value() > spent)
+    );
     assert!(editor.fragment_floor() > floor);
     assert!(editor.page_step(true).is_empty());
     let tip = snapshot(&path)?;
@@ -222,7 +232,7 @@ fn walk_replacement(view: &mut TrialView, path: &Path, tip: &Snapshot) -> R<()> 
         let state = snapshot(path)?;
         assert_eq!(state.0.snapshot().counter, tip.0.snapshot().counter);
         for slot in [10, 11] {
-            let id = book.live.slots[slot];
+            let id = book.work.live.slots[slot];
             assert!(state.0.row(id).is_none());
             assert!(state.1.contains_key(&format!("detached/{}", id.value())));
             assert!(
@@ -230,7 +240,7 @@ fn walk_replacement(view: &mut TrialView, path: &Path, tip: &Snapshot) -> R<()> 
                     .1
                     .contains_key(&format!("detached-owner/{}", id.value()))
             );
-            assert!(!book.paging.order.contains(&slot));
+            assert!(!book.work.paging.order.contains(&slot));
             assert!(book.viewing.previews.borrow()[slot].is_none());
         }
         if page == 8 {
@@ -251,27 +261,27 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
     let group = grow_with_control(&cap, &path, Addition::Table, "initial.v11")?;
     check(&mut view, &path, (8, 8))?;
     let (table, _) = view.current();
-    let slots = table.live.slots.clone();
-    let spent = table.live.document.snapshot().counter;
-    let assets = table.doc.assets.clone();
+    let slots = table.work.live.slots.clone();
+    let spent = table.work.live.document.snapshot().counter;
+    let assets = table.work.doc.assets.clone();
     let target = table.page_target(table.rank(10)).unwrap();
     assert!(table.insert_parts(&group).len() >= 3);
     advance(&cap, &path, false)?;
     check(&mut view, &path, (8, 8))?;
-    assert!(view.current().0.art.available(true));
+    assert!(view.current().0.work.art.available(true));
     let replacement = grow_again(&cap, &path, Addition::Table)?;
     check(&mut view, &path, (8, 8))?;
     let (branch, _) = view.current();
     let members = branch.insert_parts(&replacement);
     assert!(members.len() >= 3);
     assert!(branch.insert_parts(&group).is_empty());
-    assert!(branch.live.slots.starts_with(&slots));
+    assert!(branch.work.live.slots.starts_with(&slots));
     assert!(
-        branch.live.slots[slots.len()..]
+        branch.work.live.slots[slots.len()..]
             .iter()
             .all(|id| id.value() > spent)
     );
-    assert!(!branch.art.available(true));
+    assert!(!branch.work.art.available(true));
     let tip = snapshot(&path)?;
     assert!(!tip.1.keys().any(|k| k.starts_with("art/1/")));
     for (redo, page) in [(false, 8), (false, 9), (true, 8), (true, 8)] {
@@ -280,15 +290,19 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
         let (b, _) = view.current();
         assert!(b.insert_parts(&group).is_empty());
         assert!(b.resolve_page(&target).is_err());
-        assert!(assets.iter().all(|(k, v)| b.doc.assets.get(k) == Some(v)));
+        assert!(
+            assets
+                .iter()
+                .all(|(k, v)| b.work.doc.assets.get(k) == Some(v))
+        );
         for slot in 10..slots.len() {
-            assert!(!b.paging.order.contains(&slot));
+            assert!(!b.work.paging.order.contains(&slot));
             assert!(b.viewing.previews.borrow()[slot].is_none());
         }
     }
     assert_eq!(view.current().0.insert_parts(&replacement), members);
     assert!(snapshot(&path)? == tip);
-    assert!(!view.current().0.art.available(true));
+    assert!(!view.current().0.work.art.available(true));
     branches::boundary(&cap, &path, true)?;
     settled(&mut view, &path)
 }
@@ -305,19 +319,19 @@ fn one_spent_page_among_fresh_pages_refuses_the_whole_branch() -> R<()> {
     let saved = ok(fs::read(&backup))?;
     let mut view = open(&cap, &path, false)?;
     let (mut b, mut e) = reopen(&cap, &path)?;
-    let spent = b.live.slots[10];
-    let counter = b.live.document.snapshot().counter;
+    let spent = b.work.live.slots[10];
+    let counter = b.work.live.document.snapshot().counter;
     branches::replace(&mut b, &mut e, 5)?;
-    let fresh = b.live.slots[12];
-    assert!(b.live.slots[13].value() > counter);
+    let fresh = b.work.live.slots[12];
+    assert!(b.work.live.slots[13].value() > counter);
     // Corrupt only the first new slot. The greatest identity still grew.
-    b.live.slots[12] = spent;
+    b.work.live.slots[12] = spent;
     let error = b.next_trial(&e, &bytes).err().ok_or("Reused a page")?;
     assert_eq!(error, "Page growth reused a spent identity");
     assert_eq!(ok(fs::read(&path))?, bytes);
     assert_eq!(ok(fs::read(&backup))?, saved);
     settled(&mut view, &path)?;
-    b.live.slots[12] = fresh;
+    b.work.live.slots[12] = fresh;
     let (doc, parts) = b.next_trial(&e, &bytes)?;
     append(&path, &bytes, &doc, parts)?;
     check(&mut view, &path, (13, 13))?;

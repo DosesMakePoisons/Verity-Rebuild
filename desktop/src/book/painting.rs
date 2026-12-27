@@ -89,7 +89,7 @@ pub(super) fn paint_page(
     (number, interaction, published): (usize, Option<(bool, bool)>, bool),
 ) -> R<()> {
     v.paper(out)?;
-    let page = &book.doc.pages[number];
+    let page = &book.work.doc.pages[number];
     let selected = book.selected();
     use crate::display::{Command, DisplayList, screen_color, srgb};
     let mut list = DisplayList(Vec::new());
@@ -134,18 +134,25 @@ pub(super) fn paint_page(
             book.caption(e, (v, out), (page, &page.objects[index - 1]));
         }
     }
-    for (i, slot) in book.doc.stories.iter().enumerate().filter_map(|(i, t)| {
-        t.frames
-            .iter()
-            .position(|r| r.page == number)
-            .map(|slot| (i, slot))
-    }) {
+    for (i, slot) in book
+        .work
+        .doc
+        .stories
+        .iter()
+        .enumerate()
+        .filter_map(|(i, t)| {
+            t.frames
+                .iter()
+                .position(|r| r.page == number)
+                .map(|slot| (i, slot))
+        })
+    {
         // A rejected shortening keeps the old page in the publication.
         // The draft has no text to paint there. Never ask for a removed slot.
         if i == book.active && book.draft_omits_frame(e, slot) {
             continue;
         }
-        let f = &book.doc.stories[i].frames[slot];
+        let f = &book.work.doc.stories[i].frames[slot];
         let a = transform::angle(page, &f.id, true);
         let live = !published
             && i == book.active
@@ -153,7 +160,7 @@ pub(super) fn paint_page(
             && !book.transform.enabled
             && (book.has_inline(i) || book.styled_instance(i))
             && matches!(
-                book.role(&book.doc.stories[i]),
+                book.role(&book.work.doc.stories[i]),
                 None | Some(fields::Role::Plain | fields::Role::Heading(_))
             );
         let generated = if live && book.styled_instance(i) {
@@ -163,16 +170,16 @@ pub(super) fn paint_page(
         } else if published {
             book.field(i)?
         } else if (book.shared_link(i).is_some()
-            || book.role(&book.doc.stories[i]).is_some()
+            || book.role(&book.work.doc.stories[i]).is_some()
             || book.has_inline(i)
-            || book.value(&book.doc.stories[i]).is_some())
+            || book.value(&book.work.doc.stories[i]).is_some())
             && (book.transform.enabled
                 || i != book.active
                 || interaction.is_none()
                 || book.content_copy())
         {
             book.field(i)
-                .unwrap_or_else(|_| book.editing_link(&book.doc.stories[i]))
+                .unwrap_or_else(|_| book.editing_link(&book.work.doc.stories[i]))
         } else {
             None
         };

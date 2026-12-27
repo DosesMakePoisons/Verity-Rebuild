@@ -116,7 +116,7 @@ impl<'a> TrialJournal<'a> {
         parts.extend(self.private.clone());
         // Verify the stored command against the rebuilt parts before
         // returning them. Pass image bytes through without cloning them.
-        let checked = Checkpoint::read(&self.book.live.document, parts)?;
+        let checked = Checkpoint::read(&self.book.work.live.document, parts)?;
         let (current, records) = checked.finish()?;
         Ok((current.document, records))
     }
@@ -202,10 +202,10 @@ impl<'a> TrialJournal<'a> {
 impl Book<'_> {
     // Test the two resource checks on exactly the same measured rows.
     pub(in crate::book) fn check_retired_growth(&self, editor: &Editor, pages: &[Identity]) {
-        let archive = &self.live.archive;
+        let archive = &self.work.live.archive;
         assert_eq!(archive.page_count(), pages.len());
         assert!(pages.iter().all(|page| archive.contains(page)));
-        let doc = &self.live.document;
+        let doc = &self.work.live.document;
         assert!(self.replay_resources(doc, editor).is_some());
         assert!(self.release_resources(doc, editor).is_none());
     }

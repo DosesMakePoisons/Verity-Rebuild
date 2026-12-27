@@ -35,7 +35,7 @@ impl Destination {
             Do::Jump(d) | Do::Inline(d) | Do::Assign(Paragraph(d, _)) => d,
             _ => return Some(Self::Current),
         };
-        let story = b.doc.stories.get(i)?;
+        let story = b.work.doc.stories.get(i)?;
         let serial = match paragraph {
             Some(j) => Some(story.paragraphs.get(j)?.serial),
             None => None,
@@ -53,8 +53,9 @@ impl ResultRow {
         };
         let mut ranks = Vec::new();
         if entries.iter().any(|(_, cmd)| matches!(cmd, Do::Visit(_))) {
-            ranks.resize(b.doc.pages.len(), None);
-            b.paging
+            ranks.resize(b.work.doc.pages.len(), None);
+            b.work
+                .paging
                 .order
                 .iter()
                 .enumerate()
@@ -182,8 +183,12 @@ pub(super) fn catalog(b: &Book, docks: &Workspace) -> Vec<Entry> {
     rows.extend(b.field_commands());
     for i in 0..b.total() {
         rows.push((
-            format!("Page {}   /   {}", i + 1, b.page_name(b.paging.order[i])),
-            Do::Visit(b.paging.order[i]),
+            format!(
+                "Page {}   /   {}",
+                i + 1,
+                b.page_name(b.work.paging.order[i])
+            ),
+            Do::Visit(b.work.paging.order[i]),
         ));
     }
     let mut commands = docks::rows::arrange_rows();

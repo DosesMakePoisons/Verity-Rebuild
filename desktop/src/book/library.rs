@@ -37,6 +37,7 @@ fn styled(p: &mut ParagraphData, s: &ParagraphData) {
 impl<'a> Book<'a> {
     pub(super) fn invalidate_shared_text(&self) {
         for (i, _) in self
+            .work
             .doc
             .pages
             .iter()
@@ -54,8 +55,8 @@ impl<'a> Book<'a> {
         Ok(item)
     }
     pub(super) fn shared_link(&self, i: usize) -> Option<&Link> {
-        let t = &self.doc.stories[i];
-        self.doc.pages[t.frames[0].page]
+        let t = &self.work.doc.stories[i];
+        self.work.doc.pages[t.frames[0].page]
             .shared
             .get(&t.id)
             .filter(|l| l.source != t.id)
@@ -67,8 +68,9 @@ impl<'a> Book<'a> {
         let Some(l) = self.shared_link(i) else {
             return Ok(None);
         };
-        let src = &self.doc.stories[self.destination(&l.source).ok_or("Missing text source")?];
-        let mut t = self.doc.stories[i].clone();
+        let src =
+            &self.work.doc.stories[self.destination(&l.source).ok_or("Missing text source")?];
+        let mut t = self.work.doc.stories[i].clone();
         if l.style {
             t.paragraphs
                 .iter_mut()
@@ -80,25 +82,29 @@ impl<'a> Book<'a> {
             p.serial = 0;
             p.origins.clear()
         }
-        self.live.editor(self.cap, &t).map(Some).map_err(|err| {
-            format!(
-                "{} on page {} / {}",
-                l.name,
-                self.number(t.frames[0].page),
-                err.replace("Overflow", "Overset")
-            )
-        })
+        self.work
+            .live
+            .editor(self.cap, &t)
+            .map(Some)
+            .map_err(|err| {
+                format!(
+                    "{} on page {} / {}",
+                    l.name,
+                    self.number(t.frames[0].page),
+                    err.replace("Overflow", "Overset")
+                )
+            })
     }
     fn chosen(&self) -> R<String> {
         if self.insert_selected() {
             return Err("Use Edit for a technical insert".into());
         }
         if let Some(j) = self.single_art() {
-            return Ok(self.doc.pages[self.page].objects[j].id.clone());
+            return Ok(self.work.doc.pages[self.page].objects[j].id.clone());
         }
         let i = self.field_index()?;
-        let t = &self.doc.stories[i];
-        if self.doc.pages[self.page].levels.contains_key(&t.id)
+        let t = &self.work.doc.stories[i];
+        if self.work.doc.pages[self.page].levels.contains_key(&t.id)
             || self.has_inline(i)
             || self.value(t).is_some()
             || !matches!(self.role(t), None | Some(fields::Role::Plain))
@@ -109,17 +115,17 @@ impl<'a> Book<'a> {
     }
     fn create_shared(&mut self, style: bool) -> R<()> {
         let source = self.chosen()?;
-        let p = &mut self.doc.pages[self.page];
+        let p = &mut self.work.doc.pages[self.page];
         if p.shared.contains_key(&source) {
             return Err("Detach first".into());
         }
         let title = if let Some(o) = p.art_by_id(&source) {
             title(o)
         } else {
-            navigation::headline(&self.doc.stories[self.single_text().unwrap()])
+            navigation::headline(&self.work.doc.stories[self.single_text().unwrap()])
         };
         let name = short_name(&title);
-        self.doc.pages[self.page].shared.insert(
+        self.work.doc.pages[self.page].shared.insert(
             source.clone(),
             Link {
                 source,
@@ -132,11 +138,11 @@ impl<'a> Book<'a> {
     fn bind_shared(&mut self, i: usize) -> R<()> {
         let (n, l) = self.definition(i)?;
         let id = self.chosen()?;
-        if kind(&self.doc, self.page, &id)? != kind(&self.doc, n, &l.source)? {
+        if kind(&self.work.doc, self.page, &id)? != kind(&self.work.doc, n, &l.source)? {
             return Err("Choose the same type of frame".into());
         }
-        let src = self.doc.pages[n].art_by_id(&l.source).cloned();
-        let p = &mut self.doc.pages[self.page];
+        let src = self.work.doc.pages[n].art_by_id(&l.source).cloned();
+        let p = &mut self.work.doc.pages[self.page];
         if p.shared.contains_key(&id) {
             return Err("Detach first".into());
         }
@@ -151,34 +157,35 @@ impl<'a> Book<'a> {
         if let Some(i) = self.destination(&id)
             && let Err(err) = self.projection(i)
         {
-            self.doc.pages[self.page].shared.remove(&id);
+            self.work.doc.pages[self.page].shared.remove(&id);
             return Err(err);
         }
         Ok(())
     }
     fn detach_shared(&mut self) -> R<()> {
         let k = self.chosen()?;
-        let link = self.doc.pages[self.page]
+        let link = self.work.doc.pages[self.page]
             .shared
             .get(&k)
             .ok_or("Select a linked item")?;
         if link.source == k {
-            self.doc
+            self.work
+                .doc
                 .pages
                 .iter_mut()
                 .for_each(|p| p.shared.retain(|_, v| v.source != k));
         } else {
-            self.doc.pages[self.page].shared.remove(&k);
+            self.work.doc.pages[self.page].shared.remove(&k);
         }
         Ok(())
     }
     fn place_shared(&mut self, i: usize) -> R<()> {
         let (n, l) = self.definition(i)?;
-        let mut o = self.doc.pages[n]
+        let mut o = self.work.doc.pages[n]
             .art_by_id(&l.source)
             .ok_or("Link a standalone text frame")?
             .clone();
-        let rotation = transform::angle(&self.doc.pages[n], &o.id, false);
+        let rotation = transform::angle(&self.work.doc.pages[n], &o.id, false);
         o.id = uid();
         let (width, _) = crate::paper::counts();
         if !o.has_docket() && rotation == 0 && n == self.page && o.rect[0] + o.rect[2] + 16 <= width
@@ -186,7 +193,7 @@ impl<'a> Book<'a> {
             o.rect[0] += 16
         }
         self.leave_select();
-        let p = &mut self.doc.pages[self.page];
+        let p = &mut self.work.doc.pages[self.page];
         if rotation != 0 {
             p.angles.insert(transform::key(&o.id, false), rotation);
         }
@@ -201,7 +208,7 @@ impl<'a> Book<'a> {
 impl Book<'_> {
     fn rename_shared(&mut self) -> R<bool> {
         let key = self.chosen()?;
-        let l = self.doc.pages[self.page]
+        let l = self.work.doc.pages[self.page]
             .shared
             .get(&key)
             .ok_or("Select a linked frame")?;
@@ -218,6 +225,7 @@ impl Book<'_> {
         }
         let source = l.source.clone();
         for link in self
+            .work
             .doc
             .pages
             .iter_mut()
@@ -232,8 +240,11 @@ impl Book<'_> {
         self.selected().is_none() && self.shared_link(self.active).is_some_and(|v| !v.style)
     }
     pub(super) fn check_local_text(&self) -> R<()> {
-        let t = &self.doc.stories[self.active];
-        if self.doc.pages[t.frames[0].page].shared.contains_key(&t.id) {
+        let t = &self.work.doc.stories[self.active];
+        if self.work.doc.pages[t.frames[0].page]
+            .shared
+            .contains_key(&t.id)
+        {
             return Err("Unlink this frame in Assets / Library first".into());
         }
         Ok(())

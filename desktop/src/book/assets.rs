@@ -144,11 +144,12 @@ impl Book<'_> {
         self.pictures.metadata.get(o.asset.as_ref()?)
     }
     pub(super) fn placements(&self) -> Vec<(usize, usize)> {
-        self.paging
+        self.work
+            .paging
             .order
             .iter()
             .flat_map(|&n| {
-                self.doc.pages[n]
+                self.work.doc.pages[n]
                     .objects
                     .iter()
                     .enumerate()
@@ -242,7 +243,7 @@ impl App<'_> {
         if let Action::Reuse(n, i) = cmd {
             let copy = b.reused_picture(n, i);
             b.leave_select();
-            let objects = &mut b.doc.pages[b.page].objects;
+            let objects = &mut b.work.doc.pages[b.page].objects;
             let i = objects.len();
             objects.push(copy);
             b.select_art(Some(i));
@@ -260,7 +261,7 @@ impl App<'_> {
         if matches!(cmd, Action::Duotone) {
             return b.edit_duotone(&self.editor);
         }
-        let obj = &mut b.doc.pages[b.page].objects[i];
+        let obj = &mut b.work.doc.pages[b.page].objects[i];
         match cmd {
             Action::Fit(fit) => obj.fit = fit,
             Action::Caption(c) => obj.photo.caption = c,
@@ -298,13 +299,13 @@ fn clean(s: &str) -> String {
 
 impl Book<'_> {
     fn reused_picture(&mut self, n: usize, i: usize) -> Object {
-        let mut copy = self.doc.pages[n].objects[i].clone();
-        let angle = transform::angle(&self.doc.pages[n], &copy.id, false);
+        let mut copy = self.work.doc.pages[n].objects[i].clone();
+        let angle = transform::angle(&self.work.doc.pages[n], &copy.id, false);
         copy.id = uid();
         if !copy.has_docket() {
             copy.rect = crate::paper::PICTURE;
         } else if angle != 0 {
-            self.doc.pages[self.page]
+            self.work.doc.pages[self.page]
                 .angles
                 .insert(transform::key(&copy.id, false), angle);
         }

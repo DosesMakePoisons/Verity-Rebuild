@@ -12,23 +12,23 @@ impl Book<'_> {
         self.find_dest(&l.target, l.serial)
     }
     pub(in crate::book) fn inline_targets_resolve(&self) -> bool {
-        self.inline.iter().all(|link| {
+        self.work.inline.iter().all(|link| {
             self.destination(&link.source)
-                .and_then(|i| find_link(&self.doc.stories[i], link))
+                .and_then(|i| find_link(&self.work.doc.stories[i], link))
                 .is_some()
                 && self.resolve_link(link).is_some()
         })
     }
     pub(in crate::book) fn find_dest(&self, key: &str, serial: Option<u64>) -> Option<Dest> {
         let i = self.destination(key)?;
-        self.entries(3)
-            .into_iter()
-            .map(|(d, _)| d)
-            .find(|d| d.0 == i && d.1.map(|j| self.doc.stories[i].paragraphs[j].serial) == serial)
+        self.entries(3).into_iter().map(|(d, _)| d).find(|d| {
+            d.0 == i && d.1.map(|j| self.work.doc.stories[i].paragraphs[j].serial) == serial
+        })
     }
     pub(in crate::book) fn inline_at(&self, t: &Text, (j, byte): (usize, usize)) -> Option<Dest> {
         let p = t.paragraphs.get(j)?;
         let link = self
+            .work
             .inline
             .iter()
             .filter(|l| l.source == t.id)

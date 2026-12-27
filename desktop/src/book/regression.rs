@@ -16,6 +16,7 @@ use super::*;
 pub(super) fn issue(cap: &Capture) -> R<App<'_>> {
     let (mut book, mut editor) = Book::tideline(cap)?;
     let target = book
+        .work
         .doc
         .stories
         .iter()
@@ -41,7 +42,7 @@ pub(super) fn issue(cap: &Capture) -> R<App<'_>> {
 }
 fn current(a: &mut App) -> R<Text> {
     let b = a.book.as_mut().unwrap();
-    let mut t = b.doc.stories[b.active].clone();
+    let mut t = b.work.doc.stories[b.active].clone();
     a.editor.snapshot(&mut t)?;
     Ok(t)
 }
@@ -64,7 +65,7 @@ fn visible(a: &App) {
     let b = a.book.as_ref().unwrap();
     assert_eq!(
         b.page,
-        b.doc.stories[b.active].frames[a.editor.slot_index()].page,
+        b.work.doc.stories[b.active].frames[a.editor.slot_index()].page,
         "off-page caret"
     )
 }
@@ -159,12 +160,13 @@ fn number(a: &mut App, i: i64, value: &str) -> R<()> {
     key(a, N::Enter)
 }
 fn page_art<'a>(a: &'a App) -> &'a Object {
-    &a.book.as_ref().unwrap().doc.pages[2].objects[1]
+    &a.book.as_ref().unwrap().work.doc.pages[2].objects[1]
 }
 fn caption<'a>(a: &'a App) -> &'a Room {
     a.book
         .as_ref()
         .unwrap()
+        .work
         .doc
         .stories
         .iter()
@@ -246,7 +248,7 @@ fn menu_click(a: &mut App, name: &str) -> R<()> {
 }
 fn art_angle(a: &App) -> i32 {
     transform::angle(
-        &a.book.as_ref().unwrap().doc.pages[2],
+        &a.book.as_ref().unwrap().work.doc.pages[2],
         &page_art(a).id,
         false,
     )
@@ -274,6 +276,7 @@ fn field_menu(a: &mut App, query: &str) -> R<()> {
 }
 fn continued(b: &Book, n: usize) -> R<Vec<threads::Dest>> {
     let t = b
+        .work
         .doc
         .stories
         .iter()

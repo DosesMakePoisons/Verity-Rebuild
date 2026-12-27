@@ -29,7 +29,7 @@ fn interrupted_add(point: Point, message: &str) -> R<()> {
     assert!(a.editor.matches_draft(&stamp));
     let b = a.book.as_ref().unwrap();
     assert_eq!(
-        b.doc.stories[b.active].paragraphs[0].text,
+        b.work.doc.stories[b.active].paragraphs[0].text,
         "A paragraph before Add."
     );
     assert_eq!(b.total(), if point == Point::ManualPublish { 8 } else { 9 });

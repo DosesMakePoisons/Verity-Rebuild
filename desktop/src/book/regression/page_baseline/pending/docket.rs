@@ -53,10 +53,10 @@ fn e03b_width_first_intercepts_add() -> R<()> {
         draft_width(&mut a)?;
         let b = a.book.as_ref().unwrap();
         let before = orders(b);
-        let accepted = b.live.document.clone();
+        let accepted = b.work.live.document.clone();
         without_storage(|| dock_drag(&mut a, (82, 56), (82, 56)))?;
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.live.document, accepted);
+        assert_eq!(b.work.live.document, accepted);
         assert!(b.pending_docket() && !b.retry_available());
         assert_eq!(orders(b), before);
         assert!(a.bar.message.contains("Docket entry"), "{}", a.bar.message);
@@ -70,7 +70,7 @@ fn e03b_width_first_intercepts_add() -> R<()> {
         assert_eq!(page_art(&a).rect[2], if apply { 510 } else { 552 });
         dock_drag(&mut a, (82, 56), (82, 56))?;
         assert_eq!(
-            a.book.as_ref().unwrap().paging.order.len(),
+            a.book.as_ref().unwrap().work.paging.order.len(),
             before.display.len() + 1
         );
         println!("Width first: Add intercepted, {route} succeeded, fresh Add worked");
@@ -85,12 +85,12 @@ fn refuse_text(a: &mut App) -> R<()> {
     key(a, N::Escape)?;
     let b = a.book.as_ref().unwrap();
     assert!(a.docks.docket_open && b.accepts_text(a.docks.dragging()));
-    let t = &b.doc.stories[b.active];
+    let t = &b.work.doc.stories[b.active];
     let last = t.frames.last().unwrap().page;
     assert!(last > t.frames[0].page);
-    let rest = a.book.as_mut().unwrap().live.slots.split_off(last);
+    let rest = a.book.as_mut().unwrap().work.live.slots.split_off(last);
     let result = without_storage(|| a.input(Event::Ime(Ime::Commit("Lantern".into()))));
-    a.book.as_mut().unwrap().live.slots.extend(rest);
+    a.book.as_mut().unwrap().work.live.slots.extend(rest);
     assert_eq!(result.unwrap_err(), "Page");
     assert!(a.book.as_ref().unwrap().retry_available());
     assert!(
@@ -165,7 +165,7 @@ fn e03b_refusal_then_width_blocked_retry_save_and_reopen() -> R<()> {
     let disk = ok(fs::read(&path))?;
     let original = bytes(&mut a)?;
     let b = a.book.as_ref().unwrap();
-    let accepted = b.live.document.clone();
+    let accepted = b.work.live.document.clone();
     let story = b.active;
     let before = orders(b);
     let art = history(b)?;
@@ -181,7 +181,7 @@ fn e03b_refusal_then_width_blocked_retry_save_and_reopen() -> R<()> {
         assert!(a.book.as_mut().unwrap().close(&a.editor).is_err());
         let b = a.book.as_ref().unwrap();
         assert!(b.retry_available() && !b.pending_docket());
-        assert_eq!(b.live.document, accepted);
+        assert_eq!(b.work.live.document, accepted);
         assert_eq!(a.editor.cursor_source(), caret);
         assert_eq!(a.editor.revision, rev);
         assert_eq!(bytes(&mut a)?, text);
@@ -192,7 +192,7 @@ fn e03b_refusal_then_width_blocked_retry_save_and_reopen() -> R<()> {
     assert_eq!(history(b)?, art);
     assert_eq!(orders(b), before);
     assert_eq!(page_art(&a).rect[2], 552);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[story]))?, text);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[story]))?, text);
     assert!(ok(fs::read(&path))? == disk);
     key(&mut a, N::Escape)?;
     shortcut(&mut a, "z")?;
@@ -205,7 +205,7 @@ fn e03b_refusal_then_width_blocked_retry_save_and_reopen() -> R<()> {
     assert_eq!(orders(b), before);
     assert_eq!(history(b)?, art);
     assert_eq!(page_art(&a).rect[2], 552);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[story]))?, text);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[story]))?, text);
     assert_eq!(status(&a), "Saved");
     println!("Width refused, F5 recovered text once, Undo, Redo, Save and reopen verified");
     Ok(())
@@ -243,7 +243,7 @@ fn cancel_width(keyboard: bool) -> R<()> {
     let b = a.book.as_ref().unwrap();
     let before = orders(b);
     let story = b.active;
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let width = b.docket_source()?;
     a.editor.paste("Earlier text")?;
     let draft = bytes(&mut a)?;
@@ -252,7 +252,7 @@ fn cancel_width(keyboard: bool) -> R<()> {
     without_storage(|| -> R<()> {
         protect_both_drafts(&mut a)?;
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.live.document, doc);
+        assert_eq!(b.work.live.document, doc);
         assert_eq!(b.docket_source()?, width);
         assert_eq!(orders(b), before);
         assert_eq!(bytes(&mut a)?, draft);
@@ -267,7 +267,7 @@ fn cancel_width(keyboard: bool) -> R<()> {
         }
         let b = a.book.as_ref().unwrap();
         assert!(b.retry_available() && !b.pending_docket());
-        assert_eq!(b.live.document, doc);
+        assert_eq!(b.work.live.document, doc);
         assert_eq!(bytes(&mut a)?, draft);
         assert_eq!(page_art(&a).rect[2], 552);
         if keyboard {
@@ -277,7 +277,7 @@ fn cancel_width(keyboard: bool) -> R<()> {
     })?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(orders(b), before);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[story]))?, draft);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[story]))?, draft);
     assert_eq!(page_art(&a).rect[2], 552);
     assert!(ok(fs::read(path))? == disk);
     println!("Direct Add: both drafts intact until explicit Cancel discarded width 510");
@@ -318,7 +318,7 @@ fn e03b_browsing_cannot_retarget_an_unfinished_transform() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert!(b.field_active());
     let asset = b.single_art().unwrap();
-    let accepted = b.live.document.clone();
+    let accepted = b.work.live.document.clone();
     // Stage a direct Add like the two-draft probe above.
     a.editor.paste("Earlier text")?;
     let draft = bytes(&mut a)?;
@@ -331,7 +331,7 @@ fn e03b_browsing_cannot_retarget_an_unfinished_transform() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.single_art(), Some(asset));
         assert!(b.field_active() && b.retry_available());
-        assert_eq!(b.live.document, accepted);
+        assert_eq!(b.work.live.document, accepted);
         assert_eq!(bytes(&mut a)?, draft);
         Ok(())
     })
@@ -365,9 +365,9 @@ fn a04_scope_docket_cancel_only_by_key_and_mouse() -> R<()> {
         for mouse in [false, true] {
             let mut a = issue(&cap)?;
             draft_width(&mut a)?;
-            let before = a.book.as_ref().unwrap().live.document.clone();
+            let before = a.book.as_ref().unwrap().work.live.document.clone();
             super::recovery::during(&mut a, scope, |a| cancel_only(a, mouse))?;
-            assert_eq!(a.book.as_ref().unwrap().live.document, before);
+            assert_eq!(a.book.as_ref().unwrap().work.live.document, before);
             assert_eq!(page_art(&a).rect[2], 552);
         }
     }

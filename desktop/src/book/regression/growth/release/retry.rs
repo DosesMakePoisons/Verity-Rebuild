@@ -24,17 +24,19 @@ fn unchanged(issue: &mut TrialJournal, expected: &Snapshot, prior: Receipt, dirt
         (book.changes.dirty, book.changes.history_dirty),
         (dirty, dirty)
     );
-    assert_eq!(book.live.document, expected.0);
+    assert_eq!(book.work.live.document, expected.0);
     assert_eq!(
         book.linked_selection(editor)?.unwrap(),
         expected.1["linked-selection"]
     );
-    assert!(book.inline_at(&book.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
-    assert!(book.field_dest(&book.doc.stories[11]) == Some(threads::Dest(book.active, Some(0))));
-    let photo = book.doc.pages[8].objects[0].asset.as_ref().unwrap();
+    assert!(book.inline_at(&book.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
+    assert!(
+        book.field_dest(&book.work.doc.stories[11]) == Some(threads::Dest(book.active, Some(0)))
+    );
+    let photo = book.work.doc.pages[8].objects[0].asset.as_ref().unwrap();
     assert!(book.pictures.images.contains_key(photo));
     assert_eq!(
-        ok(STANDARD.decode(&book.doc.assets[photo]))?,
+        ok(STANDARD.decode(&book.work.doc.assets[photo]))?,
         expected.1[&format!("asset/{photo}")]
     );
     Ok(())
@@ -43,7 +45,7 @@ fn unchanged(issue: &mut TrialJournal, expected: &Snapshot, prior: Receipt, dirt
 // Two unrelated changes cannot enter the journal as one linked story step.
 fn mixed<'a>(book: &mut Book<'a>, editor: &mut Editor<'a>) -> R<()> {
     replace(book, editor, 1)?;
-    book.doc.pages[2].paper ^= 1;
+    book.work.doc.pages[2].paper ^= 1;
     book.publish(editor)
 }
 
@@ -147,7 +149,7 @@ fn native_retry(cap: &Capture, live: &Path, before: &[u8]) -> R<()> {
     let lock = ok(RecordSession::open_magazine(live, fingerprint(before)))?;
     replace(&mut book, &mut editor, 2)?;
     let expected = book.magazine_parts(&editor)?;
-    let order = book.paging.order.clone();
+    let order = book.work.paging.order.clone();
     assert_eq!(order.len(), 12);
     assert!(book.write(&editor, live).is_err());
     assert!(book.changes.dirty && book.changes.history_dirty);
@@ -157,7 +159,7 @@ fn native_retry(cap: &Capture, live: &Path, before: &[u8]) -> R<()> {
     assert_eq!(ok(fs::read(&backup))?, earlier);
     drop(lock);
     assert!(saved(&mut book, &editor, live)? == expected);
-    assert_eq!(book.paging.order, order);
+    assert_eq!(book.work.paging.order, order);
     assert!(!book.changes.dirty && !book.changes.history_dirty);
     assert_eq!(ok(fs::read(backup))?, before);
     Ok(())

@@ -70,14 +70,14 @@ impl Book<'_> {
         let i = self
             .single_text()
             .ok_or("Select one text frame for Fields")?;
-        let t = &self.doc.stories[i];
+        let t = &self.work.doc.stories[i];
         if t.frames.len() != 1 || t.frames[0].page != self.page {
             return Err("Fields need a standalone text frame".into());
         }
         Ok(i)
     }
     pub(super) fn role(&self, t: &Text) -> Option<&Role> {
-        self.doc.pages[t.frames[0].page].fields.get(&t.id)
+        self.work.doc.pages[t.frames[0].page].fields.get(&t.id)
     }
     pub(super) fn level(&self, t: &Text) -> Option<u8> {
         match self.role(t) {
@@ -88,25 +88,27 @@ impl Book<'_> {
     }
     pub(super) fn headings(&self, max: u8) -> Vec<usize> {
         let mut rows: Vec<_> = self
+            .work
             .doc
             .stories
             .iter()
             .enumerate()
             .filter(|(_, t)| {
-                self.paging.order.contains(&t.frames[0].page)
+                self.work.paging.order.contains(&t.frames[0].page)
                     && self.level(t).is_some_and(|n| n <= max)
             })
             .map(|(i, _)| i)
             .collect();
-        rows.sort_by_key(|i| self.order(&self.doc.stories[*i]));
+        rows.sort_by_key(|i| self.order(&self.work.doc.stories[*i]));
         rows
     }
     // Use publication order followed by retained object order within each page.
     fn equations(&self) -> impl Iterator<Item = &str> {
-        self.paging
+        self.work
+            .paging
             .order
             .iter()
-            .flat_map(|&n| self.doc.pages[n].equation_ids())
+            .flat_map(|&n| self.work.doc.pages[n].equation_ids())
     }
     pub(super) fn equation_number(&self, target: &str) -> R<usize> {
         if target.is_empty() {
@@ -123,10 +125,16 @@ impl Book<'_> {
         Ok(index + 1)
     }
     fn lengths(&self) -> impl Iterator<Item = &str> {
-        self.optional
+        self.work
+            .optional
             .keys()
             .filter_map(|k| k.strip_prefix(verity_door::measure::PREFIX))
-            .filter(|key| matches!(verity_door::measure::read(&self.optional, key), Ok(Some(_))))
+            .filter(|key| {
+                matches!(
+                    verity_door::measure::read(&self.work.optional, key),
+                    Ok(Some(_))
+                )
+            })
     }
     fn matches_field(&self, current: Option<&Role>, action: Action) -> bool {
         match action {
@@ -148,7 +156,7 @@ impl Book<'_> {
         }
         let mut rows = vec![];
         let mut add = |label: String, action: Action| {
-            let chosen = self.matches_field(self.role(&self.doc.stories[i]), action);
+            let chosen = self.matches_field(self.role(&self.work.doc.stories[i]), action);
             rows.push((
                 format!("{}{}", if chosen { "•  " } else { "" }, label),
                 Do::Assign(action),
@@ -158,7 +166,7 @@ impl Book<'_> {
         self.reference_fields(i, &mut add);
         self.contents_fields(&mut add);
         if matches!(
-            self.role(&self.doc.stories[i]),
+            self.role(&self.work.doc.stories[i]),
             None | Some(Role::Plain | Role::Heading(_))
         ) {
             rows.extend(self.text_commands(i));
@@ -184,7 +192,7 @@ impl Book<'_> {
         );
         for n in [3, 1, 2]
             .into_iter()
-            .filter(|_| self.doc.pages[self.page].auto.is_none())
+            .filter(|_| self.work.doc.pages[self.page].auto.is_none())
         {
             add(
                 format!("Contents frame   /   Through heading {n}"),
@@ -209,7 +217,7 @@ impl Book<'_> {
 
     fn reference_fields(&self, i: usize, add: &mut impl FnMut(String, Action)) {
         for j in self.headings(3).into_iter().filter(|j| *j != i) {
-            let t = &self.doc.stories[j];
+            let t = &self.work.doc.stories[j];
             let target = format!("{}  {}", self.link_label(Dest(j, None)), headline(t));
             add(
                 format!("Cross-reference   /   {target}"),
@@ -234,8 +242,8 @@ impl Book<'_> {
     }
 
     fn contents_fields(&self, add: &mut impl FnMut(String, Action)) {
-        for (j, _) in self.doc.stories.iter().enumerate().filter(|(_, t)| {
-            self.paging.order.contains(&t.frames[0].page)
+        for (j, _) in self.work.doc.stories.iter().enumerate().filter(|(_, t)| {
+            self.work.paging.order.contains(&t.frames[0].page)
                 && self.rank(t.frames[0].page) < self.rank(self.page)
                 && matches!(self.role(t), Some(Role::Contents(_)))
         }) {
@@ -250,7 +258,7 @@ impl Book<'_> {
         }
         for n in [3, 1, 2]
             .into_iter()
-            .filter(|_| self.doc.pages[self.page].auto.is_none())
+            .filter(|_| self.work.doc.pages[self.page].auto.is_none())
         {
             add(
                 format!("Start flowing contents through heading {n}"),
@@ -264,16 +272,18 @@ impl Book<'_> {
             Action::Measurement(digest) => Role::Measurement(unique_name(self.lengths(), digest)?),
             Action::Equation(digest) => Role::Equation(unique_name(self.equations(), digest)?),
             Action::Paragraph(d, title) => {
-                let t = &self.doc.stories[d.0];
+                let t = &self.work.doc.stories[d.0];
                 Role::Paragraph(t.id.clone(), t.paragraphs[d.1?].serial, title)
             }
             Action::Plain => Role::Plain,
             Action::Heading(n) => Role::Heading(n),
             Action::Number(long) => Role::Number(long),
             Action::Running => Role::Running,
-            Action::Continue(j) => Role::Continue(self.doc.stories[j].id.clone()),
+            Action::Continue(j) => Role::Continue(self.work.doc.stories[j].id.clone()),
             Action::Start(n) | Action::Contents(n) => Role::Contents(n),
-            Action::Reference(i, title) => Role::Reference(self.doc.stories[i].id.clone(), title),
+            Action::Reference(i, title) => {
+                Role::Reference(self.work.doc.stories[i].id.clone(), title)
+            }
         })
     }
     #[cfg(test)]
@@ -285,9 +295,10 @@ impl Book<'_> {
             Role::Template(_, id) => self
                 .destination(id)
                 .filter(|i| {
-                    self.paging
+                    self.work
+                        .paging
                         .order
-                        .contains(&self.doc.stories[*i].frames[0].page)
+                        .contains(&self.work.doc.stories[*i].frames[0].page)
                 })
                 .map(|i| Dest(i, None)),
             Role::Reference(id, _) => self
@@ -304,7 +315,7 @@ impl Book<'_> {
             Role::Plain | Role::Heading(_) => return Ok(vec![]),
             Role::Measurement(name) => format!(
                 "{} mm",
-                ok(verity_door::measure::read(&self.optional, name))?
+                ok(verity_door::measure::read(&self.work.optional, name))?
                     .ok_or("Missing named measurement")?
             ),
             Role::Equation(target) => format!("Equation {}", self.equation_number(target)?),
@@ -333,8 +344,8 @@ impl App<'_> {
     pub(super) fn assign(&mut self, a: Action) -> R<()> {
         let b = self.book.as_mut().unwrap();
         let i = b.field_index()?;
-        let key = b.doc.stories[i].id.clone();
-        if b.doc.pages[b.page].shared.contains_key(&key) {
+        let key = b.work.doc.stories[i].id.clone();
+        if b.work.doc.pages[b.page].shared.contains_key(&key) {
             return Err("Unlink this frame first".into());
         }
         let role = b.binding(a);
@@ -344,11 +355,11 @@ impl App<'_> {
         if matches!(a, Action::Equation(_)) && role.is_none() {
             return Err("Equation target changed".into());
         }
-        if b.doc.pages[b.page].auto.is_some() && matches!(role, Some(Role::Contents(_))) {
+        if b.work.doc.pages[b.page].auto.is_some() && matches!(role, Some(Role::Contents(_))) {
             return Err("Start contents on an original page".into());
         }
-        let old = b.doc.pages[b.page].fields.clone();
-        let fields = &mut b.doc.pages[b.page].fields;
+        let old = b.work.doc.pages[b.page].fields.clone();
+        let fields = &mut b.work.doc.pages[b.page].fields;
         if let Some(r) = role {
             fields.insert(key, r);
         } else {
@@ -357,7 +368,7 @@ impl App<'_> {
         if !matches!(a, Action::Start(_) | Action::Continue(_))
             && let Err(err) = b.field(i)
         {
-            b.doc.pages[b.page].fields = old;
+            b.work.doc.pages[b.page].fields = old;
             return Err(err);
         }
         b.publish(&self.editor)?;

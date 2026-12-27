@@ -15,7 +15,7 @@ impl App<'_> {
         b.check_overflow()?;
         for page in 0..b.total() {
             let mut out = vec![0; 640 * 840];
-            check_page(b, e, (v, &mut out), b.paging.order[page])?;
+            check_page(b, e, (v, &mut out), b.work.paging.order[page])?;
             let pixels: Vec<u8> = out
                 .iter()
                 .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])
@@ -37,6 +37,7 @@ impl App<'_> {
             art.object_history(&mut ed, true)?;
             assert!(art.serialize(&ed)? == saved_art, "Artwork Redo mismatch");
             let linked = b
+                .work
                 .doc
                 .stories
                 .iter()
@@ -122,6 +123,7 @@ impl App<'_> {
             .book
             .as_ref()
             .unwrap()
+            .work
             .doc
             .stories
             .iter()
@@ -163,6 +165,7 @@ impl App<'_> {
             .book
             .as_ref()
             .unwrap()
+            .work
             .doc
             .stories
             .iter()
@@ -245,6 +248,7 @@ impl App<'_> {
         let caption = |a: &App| -> i64 {
             let b = a.book.as_ref().unwrap();
             let i = b
+                .work
                 .doc
                 .stories
                 .iter()
@@ -329,7 +333,7 @@ fn check_page<'a>(
     (v, out): (View, &mut [u32]),
     page: usize,
 ) -> R<()> {
-    if page < b.doc.pages.len() {
+    if page < b.work.doc.pages.len() {
         b.go(e, page)?;
         return b.paint(e, (v, out), (false, false));
     }

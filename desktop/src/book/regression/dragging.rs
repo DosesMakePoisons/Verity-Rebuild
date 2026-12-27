@@ -25,9 +25,9 @@ fn studio_transform_drag_origin_cancel_rotate_and_undo() -> R<()> {
     hold(&mut a, true)?;
     move_pointer(&mut a, (x + 35, y - 19))?;
     hold(&mut a, false)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.pages[2].angles.len(), 1);
+    assert_eq!(a.book.as_ref().unwrap().work.doc.pages[2].angles.len(), 1);
     shortcut(&mut a, "z")?;
-    assert!(a.book.as_ref().unwrap().doc.pages[2].angles.is_empty());
+    assert!(a.book.as_ref().unwrap().work.doc.pages[2].angles.is_empty());
     let (x, y) = a.view.screen(596, 479);
     move_pointer(&mut a, (x, y))?;
     hold(&mut a, true)?;
@@ -69,7 +69,7 @@ fn studio_transform_quarter_turn_image_at_left_edge() -> R<()> {
     number(&mut a, 4, "90")?;
     studio_press(&mut a, 170, 101)?;
     let b = a.book.as_mut().unwrap();
-    let image = &b.doc.pages[3].objects[1];
+    let image = &b.work.doc.pages[3].objects[1];
     assert_eq!(image.rect[0], -153);
     let path = transform_dir()?.join("edge.v11");
     b.write(&a.editor, &path)?;
@@ -85,6 +85,9 @@ fn studio_transform_quarter_turn_image_at_left_edge() -> R<()> {
         .as_mut()
         .unwrap()
         .object_history(&mut a.editor, false)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.pages[3].objects[1].rect[0], 44);
+    assert_eq!(
+        a.book.as_ref().unwrap().work.doc.pages[3].objects[1].rect[0],
+        44
+    );
     Ok(())
 }

@@ -29,7 +29,7 @@ pub(super) fn commands(b: &Book, docks: &Workspace, width: i64) -> Vec<Item> {
         if visit
             .undo
             .as_ref()
-            .is_some_and(|proof| proof.available(&b.art))
+            .is_some_and(|proof| proof.available(&b.work.art))
         {
             button("Undo page addition", 148, action(Undo), false);
         }
@@ -213,8 +213,16 @@ pub(super) fn row_at(a: &App, b: &Book, y: i64) -> Option<Vec<Item>> {
 pub(super) fn object_row(b: &Book, i: usize) -> Vec<Item> {
     use ObjectAction::*;
     let mut actions = vec![
-        ("Undo artwork", Do::Artwork(false), b.art.available(false)),
-        ("Redo artwork", Do::Artwork(true), b.art.available(true)),
+        (
+            "Undo artwork",
+            Do::Artwork(false),
+            b.work.art.available(false),
+        ),
+        (
+            "Redo artwork",
+            Do::Artwork(true),
+            b.work.art.available(true),
+        ),
     ];
     actions.extend(
         b.object_actions(i)
@@ -225,7 +233,7 @@ pub(super) fn object_row(b: &Book, i: usize) -> Vec<Item> {
         (
             "Assets",
             Do::Show(docks::Panel::Assets),
-            b.doc.pages[b.page].objects[i].picture(),
+            b.work.doc.pages[b.page].objects[i].picture(),
         ),
         ("Fit page", Do::Tool(Tool::Zoom(0)), false),
         ("Zoom out", Do::Tool(Tool::Zoom(-1)), false),

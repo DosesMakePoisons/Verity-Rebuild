@@ -11,13 +11,13 @@ fn a03_scope_blocks_publication_and_trial_before_any_effect() -> R<()> {
         paragraph(&mut a)?;
         let text = bytes(&mut a)?;
         let before = orders(a.book.as_ref().unwrap());
-        let old = a.book.as_ref().unwrap().live.document.clone();
+        let old = a.book.as_ref().unwrap().work.live.document.clone();
         during(&mut a, scope, |a| {
             publication_routes(a);
             assert!(a.visit(1).is_err());
             assert!(a.execute(Do::AddText).is_err());
             assert_eq!(orders(a.book.as_ref().unwrap()), before);
-            assert_eq!(a.book.as_ref().unwrap().live.document, old);
+            assert_eq!(a.book.as_ref().unwrap().work.live.document, old);
             assert_eq!(bytes(a)?, text);
             Ok(())
         })?;
@@ -169,12 +169,12 @@ fn a03_scope_keeps_active_and_parked_words_after_partial_acceptance() -> R<()> {
     let expected = format!("{first}\r\n\r\n{second}");
     stop(Point::AfterFlow, || b.publish(&a.editor));
     assert_eq!(b.total(), 9);
-    let old = b.live.document.clone();
+    let old = b.work.live.document.clone();
     assert_eq!(b.recovery_scope(), Some(Scope::Partial));
     {
         assert!(b.copy_pending(|_| Err("busy".into())).is_err());
         b.copy_pending(|s| copied(s, &expected))?;
-        assert_eq!(b.live.document, old);
+        assert_eq!(b.work.live.document, old);
         Ok(())
     }
 }
@@ -197,7 +197,7 @@ fn a03_existing_refusal_guards_direct_preparation_and_exchange_then_retries() ->
     without_storage(|| retry(&mut a))?;
     let b = a.book.as_mut().unwrap();
     assert!(!b.recovery_active());
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[prior]))?, draft);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[prior]))?, draft);
     b.prepare_flow(&mut a.editor)?;
     b.focus(&mut a.editor, 1, 10)?;
     assert_eq!(b.active, 10);

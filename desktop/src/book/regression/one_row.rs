@@ -38,7 +38,7 @@ fn pinned(a: &mut App) -> R<i64> {
         );
     }
     let b = a.book.as_ref().unwrap();
-    assert_eq!((b.paging.order.len(), b.visible_page()), (1, b.page));
+    assert_eq!((b.work.paging.order.len(), b.visible_page()), (1, b.page));
     Ok(y)
 }
 
@@ -47,7 +47,7 @@ fn pinned(a: &mut App) -> R<i64> {
 fn scroll_rows_one_page_wheel_odd_room() -> R<()> {
     let cap = capture()?;
     let mut a = trimmed(&cap, (1000, 900), 1)?;
-    assert_eq!(a.book.as_ref().unwrap().paging.order, [7]);
+    assert_eq!(a.book.as_ref().unwrap().work.paging.order, [7]);
     assert_eq!(
         (a.view.scale, a.view.sheet_height(), room(&a)),
         (102, 857, 43)
@@ -113,7 +113,7 @@ fn scroll_rows_two_pages_odd_room() -> R<()> {
     let cap = capture()?;
     let mut a = trimmed(&cap, (1000, 900), 2)?;
     assert_eq!(
-        (a.book.as_ref().unwrap().paging.order.clone(), room(&a)),
+        (a.book.as_ref().unwrap().work.paging.order.clone(), room(&a)),
         (vec![6, 7], 43)
     );
     scroll_by(&mut a, -10.)?;

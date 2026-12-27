@@ -24,9 +24,10 @@ impl Book<'_> {
             .map(|c| (c, c.get()))
             .collect::<Vec<_>>();
         let result = self
+            .work
             .live
             .clone()
-            .parts(self.cap, &self.doc, (&self.editors, e));
+            .parts(self.cap, &self.work.doc, (&self.editors, e));
         for (c, n) in cursors {
             c.set(n);
         }
@@ -40,10 +41,10 @@ impl Book<'_> {
         let checkpoint = Checkpoint {
             parts: {
                 let mut p = self.private_parts(e)?;
-                selection(&mut p, &self.doc.stories[self.active], e.locations())?;
+                selection(&mut p, &self.work.doc.stories[self.active], e.locations())?;
                 p
             },
-            pages: self.doc.pages.clone(),
+            pages: self.work.doc.pages.clone(),
             selection: e.locations(),
             proposed: None,
         };
@@ -70,7 +71,7 @@ impl Book<'_> {
                 ok(serde_json::to_vec(p))?,
             );
         }
-        let mut live = self.live.clone();
+        let mut live = self.work.live.clone();
         live.document = stage.doc.clone();
         live.slots.clone_from(&stage.slots);
         proposed.remove(ownership::SLOTS);
@@ -97,8 +98,8 @@ impl Book<'_> {
     }
 
     fn competing_layout(&self, e: &Editor, host: &FlowHost, prior: &Checkpoint) -> R<Layout> {
-        let mut doc = self.live.document.clone();
-        let current = &self.doc.stories[self.active];
+        let mut doc = self.work.live.document.clone();
+        let current = &self.work.doc.stories[self.active];
         let stage = host.staged.as_ref().ok_or("Missing layout")?;
         let mut parts = self.private_parts(e)?;
         let base = host.run.owner.value();
@@ -116,7 +117,7 @@ impl Book<'_> {
         };
         let expected = project_story(original, story.clone(), slots)?;
         let differs = current != &expected
-            && !evidence::matches_story(&doc, host.run.owner, current, &self.live.slots);
+            && !evidence::matches_story(&doc, host.run.owner, current, &self.work.live.slots);
         if differs && doc != *original {
             return Err("Two different story changes need checking".into());
         }
@@ -125,8 +126,8 @@ impl Book<'_> {
             diff_rows(&doc, base, story_rows(current, base, slots)?, &mut edits)?;
             doc = checked(doc.replay(&edits, Direction::Forward))?;
         }
-        if self.live.slots != *slots {
-            remap_history(self.cap, &mut parts, &self.live, slots)?;
+        if self.work.live.slots != *slots {
+            remap_history(self.cap, &mut parts, &self.work.live, slots)?;
         }
         layout("Current", &doc, parts)
     }

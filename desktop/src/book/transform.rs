@@ -161,13 +161,14 @@ enum Edit {
 }
 impl Book<'_> {
     fn items(&self) -> Vec<Item> {
-        let p = &self.doc.pages[self.page];
+        let p = &self.work.doc.pages[self.page];
         let artwork = |o: &Object| Item {
             key: Target::Object(o.id.clone()),
             angle: angle(p, &o.id, false),
             rect: o.rect,
         };
         let frames = self
+            .work
             .doc
             .stories
             .iter()
@@ -197,13 +198,13 @@ impl Book<'_> {
     }
     pub(super) fn select_art(&mut self, index: Option<usize>) {
         self.transform.ids = index
-            .map(|i| Target::Object(self.doc.pages[self.page].objects[i].id.clone()))
+            .map(|i| Target::Object(self.work.doc.pages[self.page].objects[i].id.clone()))
             .into_iter()
             .collect();
     }
     pub(super) fn selected_picture(&self) -> Option<usize> {
         self.single_art()
-            .filter(|&i| self.doc.pages[self.page].objects[i].picture())
+            .filter(|&i| self.work.doc.pages[self.page].objects[i].picture())
     }
     pub(super) fn clear_object_selection(&mut self) {
         self.transform.ids.clear();
@@ -211,7 +212,7 @@ impl Book<'_> {
     }
     pub(super) fn single_art(&self) -> Option<usize> {
         let target = single(&self.transform.ids)?;
-        object_index(&self.doc.pages[self.page], target)
+        object_index(&self.work.doc.pages[self.page], target)
     }
     pub(super) fn single_text(&self) -> Option<usize> {
         if !self.transform.enabled {
@@ -220,7 +221,7 @@ impl Book<'_> {
         let Target::Frame(frame) = single(&self.transform.ids)? else {
             return None;
         };
-        self.doc.stories.iter().position(|t| {
+        self.work.doc.stories.iter().position(|t| {
             t.frames
                 .iter()
                 .any(|f| &f.id == frame && f.page == self.page)
@@ -250,7 +251,7 @@ impl Book<'_> {
         self.before_release(e)?;
         let drag = self.gesture.as_ref().ok_or("No artwork move")?;
         let i = self.selected().ok_or("No selected artwork")?;
-        let page = &self.doc.pages[self.page];
+        let page = &self.work.doc.pages[self.page];
         if drag.page != page.id || drag.object != page.objects[i].id {
             return Err("Artwork selection changed. Escape cancels the preview.".into());
         }
@@ -259,18 +260,18 @@ impl Book<'_> {
     }
     fn cancel_art_drag(&mut self) {
         if let Some(drag) = self.gesture.take()
-            && let Some(p) = self.doc.pages.iter_mut().find(|p| p.id == drag.page)
+            && let Some(p) = self.work.doc.pages.iter_mut().find(|p| p.id == drag.page)
             && let Some(o) = p.objects.iter_mut().find(|o| o.id == drag.object)
         {
             o.rect = drag.original;
         }
     }
     fn install_art_drag(&mut self, e: &mut Editor, i: usize, original: Rect) -> R<()> {
-        let proposed = self.doc.pages[self.page].clone();
-        self.doc.pages[self.page].objects[i].rect = original;
+        let proposed = self.work.doc.pages[self.page].clone();
+        self.work.doc.pages[self.page].objects[i].rect = original;
         // Plan the photograph and its anchors as one artwork history entry.
         if let Err(reason) = self.install_transform(e, &[], proposed.clone()) {
-            self.doc.pages[self.page] = proposed;
+            self.work.doc.pages[self.page] = proposed;
             return Err(reason);
         }
         self.gesture = None;
@@ -293,22 +294,20 @@ impl Book<'_> {
                 .field_origin
                 .as_ref()
                 .is_some_and(|(id, items)| {
-                    *id != self.doc.pages[self.page].id || *items != original
+                    *id != self.work.doc.pages[self.page].id || *items != original
                 })
         {
             return Err("The selection changed. Cancel and select the asset again.".into());
         }
         self.publish(e)?;
         if original != self.picked()
-            || self
-                .transform
-                .drag
-                .as_ref()
-                .is_some_and(|d| d.page != self.doc.pages[self.page].id || d.origin != original)
+            || self.transform.drag.as_ref().is_some_and(|d| {
+                d.page != self.work.doc.pages[self.page].id || d.origin != original
+            })
         {
             return Err("The selection changed. Check it before applying.".into());
         }
-        let page = docket::visual(&self.doc.pages[self.page], &mut items)?;
+        let page = docket::visual(&self.work.doc.pages[self.page], &mut items)?;
         let changed = self.install_transform(e, &items, page)?;
         // Local history owns the edit now, even if the following sync fails.
         self.transform.drag = None;
@@ -324,12 +323,12 @@ impl Book<'_> {
     }
     fn install_transform(&mut self, e: &mut Editor, items: &[Item], page: Page) -> R<bool> {
         let changes = frame_changes(self, items, &page)?;
-        if page == self.doc.pages[self.page] && changes.is_empty() {
+        if page == self.work.doc.pages[self.page] && changes.is_empty() {
             return Ok(false);
         }
         self.apply_frames(e, &changes, true)?;
-        self.art.transformed(self.page, &page, changes);
-        self.doc.pages[self.page] = page;
+        self.work.art.transformed(self.page, &page, changes);
+        self.work.doc.pages[self.page] = page;
         self.changes.history_dirty = true;
         Ok(true)
     }
@@ -339,19 +338,19 @@ impl Book<'_> {
         self.text_at(self.page, point)
     }
     pub(super) fn text_at(&self, page: usize, point: Pt) -> Option<usize> {
-        let p = &self.doc.pages[page];
-        self.doc.stories.iter().rposition(|t| {
+        let p = &self.work.doc.pages[page];
+        self.work.doc.stories.iter().rposition(|t| {
             t.frames
                 .iter()
                 .any(|f| f.page == page && contains(f.rect, angle(p, &f.id, true), point))
         })
     }
     pub(super) fn rotated_frame(&self) -> Option<(Rect, i32)> {
-        let f = self.doc.stories[self.active]
+        let f = self.work.doc.stories[self.active]
             .frames
             .iter()
             .find(|f| f.page == self.page)?;
-        let a = angle(&self.doc.pages[self.page], &f.id, true);
+        let a = angle(&self.work.doc.pages[self.page], &f.id, true);
         (a != 0 && self.selected().is_none()).then_some((f.rect, a))
     }
     pub(crate) fn guide_point(&self, v: View, p: Pt, inverse: bool) -> Pt {

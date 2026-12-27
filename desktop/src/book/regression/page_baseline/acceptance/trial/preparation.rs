@@ -32,7 +32,7 @@ pub(in crate::book) fn begin<'a>(b: &Book<'a>, e: &Editor<'a>) -> R<()> {
         ATTEMPT.set(Some(Attempt {
             stop: FAULT.take(),
             before: Before::read(b, e)?,
-            live: b.live.clone(),
+            live: b.work.live.clone(),
             steps: vec![],
             counts: vec![],
         }));
@@ -44,7 +44,7 @@ pub(in crate::book) fn at(b: &Book, step: Stop) -> R<()> {
     if let Some(mut trial) = ATTEMPT.take() {
         trial.steps.push(step);
         if matches!(step, Native(_)) {
-            trial.counts.push(b.doc.pages.len());
+            trial.counts.push(b.work.doc.pages.len());
         }
         let fail = trial.stop == Some(step);
         ATTEMPT.set(Some(trial));
@@ -82,9 +82,9 @@ fn page(n: usize) -> [Stop; 7] {
 }
 
 fn check_page<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize, source: usize) -> R<()> {
-    let doc = &b.live.document;
-    let id = b.live.slots[n];
-    let prior = b.live.slots[source];
+    let doc = &b.work.live.document;
+    let id = b.work.live.slots[n];
+    let prior = b.work.live.slots[source];
     let place = doc.page_place(id).unwrap();
     let original = doc.page_place(prior).unwrap();
     assert_eq!(place.docket, original.docket);
@@ -95,6 +95,7 @@ fn check_page<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize, source: usize) -> R<()
     );
     let mut ids = vec![];
     for (i, t) in b
+        .work
         .doc
         .stories
         .iter()
@@ -111,9 +112,9 @@ fn check_page<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize, source: usize) -> R<()
     }
     assert_eq!(ids.len(), 2);
     assert_ne!(ids[0], ids[1]);
-    assert!(b.doc.pages[n].fields.contains_key(ids[1]));
-    assert!(b.art.observed[n] == b.doc.pages[n]);
-    assert_eq!(b.viewing.previews.borrow().len(), b.doc.pages.len());
+    assert!(b.work.doc.pages[n].fields.contains_key(ids[1]));
+    assert!(b.work.art.observed[n] == b.work.doc.pages[n]);
+    assert_eq!(b.viewing.previews.borrow().len(), b.work.doc.pages.len());
     Ok(())
 }
 
@@ -124,7 +125,7 @@ fn rollback(a: &App, trial: &Attempt, stop: Stop, result: R<()>) -> R<()> {
         format!("Preparation interrupted at {stop:?}")
     );
     assert_eq!(trial.steps.last(), Some(&stop));
-    assert!(b.live == trial.live);
+    assert!(b.work.live == trial.live);
     assert!(trial.before.dirty.0 && trial.before.dirty.1);
     assert!(trial.before.history[1] > 0);
     trial.before.check(b, &a.editor)
@@ -134,7 +135,7 @@ fn with_redo<'a>(cap: &'a verity_door::Capture, path: &Path) -> R<App<'a>> {
     let mut a = issue(cap)?;
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
-    b.doc.pages[b.page].objects[1].rect[0] += 7;
+    b.work.doc.pages[b.page].objects[1].rect[0] += 7;
     b.publish(&a.editor)?;
     b.object_history(&mut a.editor, false)?;
     save(&mut a, path)?;
@@ -163,7 +164,7 @@ fn prepare12_add_second_editor_snapshot_and_native_stops() -> R<()> {
         assert_eq!(retry.steps, page(8));
         let b = a.book.as_ref().unwrap();
         assert_eq!(history(b)?, [trial.before.history[0] + 1, 0]);
-        assert_eq!(b.doc.pages.len(), 9);
+        assert_eq!(b.work.doc.pages.len(), 9);
         check_page(b, &a.editor, 8, 2)?;
     }
     Ok(())
@@ -244,7 +245,7 @@ fn prepare12_table_on_sequence_sheet_selected_photo_and_fresh_blank() -> R<()> {
         }
         let before = b.selected_id();
         let prior = orders(b);
-        let first = b.doc.pages.len();
+        let first = b.work.doc.pages.len();
         let h = history(b)?;
         let group = uid();
         install(&mut a, &group)?;
@@ -267,8 +268,8 @@ fn prepare12_table_on_sequence_sheet_selected_photo_and_fresh_blank() -> R<()> {
         );
         check_page(b, &a.editor, first, source)?;
         check_page(b, &a.editor, second, first)?;
-        let slots = b.live.slots.clone();
-        let drawn = b.doc.pages.clone();
+        let slots = b.work.live.slots.clone();
+        let drawn = b.work.doc.pages.clone();
         let selected = b.selected_id().ok_or("No selection after table")?;
         assert_ne!(before.as_ref(), Some(&selected));
         b.object_history(&mut a.editor, false)?;
@@ -276,12 +277,12 @@ fn prepare12_table_on_sequence_sheet_selected_photo_and_fresh_blank() -> R<()> {
         assert_eq!(b.selected_id(), before);
         assert!(b.insert_parts(&group).is_empty());
         for &id in &slots[first..] {
-            assert!(b.live.document.row(id).is_none());
+            assert!(b.work.live.document.row(id).is_none());
         }
         b.object_history(&mut a.editor, true)?;
         assert_eq!(orders(b), expected);
-        assert_eq!(b.live.slots, slots);
-        assert!(b.doc.pages == drawn);
+        assert_eq!(b.work.live.slots, slots);
+        assert!(b.work.doc.pages == drawn);
         assert_eq!(b.selected_id(), Some(selected));
     }
     Ok(())
@@ -297,7 +298,7 @@ fn install19_typed_continuation_then_add_then_table() -> R<()> {
         a.execute(Do::Page(Add))?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.page, 9);
-        let text = b.doc.stories[story].clone();
+        let text = b.work.doc.stories[story].clone();
         assert_eq!(text.paragraphs[0].text, "Hello Hello Hello");
         assert_eq!(text.frames.last().unwrap().page, 8);
         let prior = history(b)?[0];
@@ -330,7 +331,7 @@ fn install19_typed_continuation_then_add_then_table() -> R<()> {
             assert_eq!(&state.display, order);
             assert_eq!(&state.manual, order);
             assert_eq!(&state.native, order);
-            assert!(text == b.doc.stories[story]);
+            assert!(text == b.work.doc.stories[story]);
             assert_eq!(history(b)?[0], count);
             assert_eq!(
                 b.insert_parts(&group).len(),

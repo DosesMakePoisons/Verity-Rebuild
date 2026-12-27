@@ -11,8 +11,8 @@ fn g2_artwork_history_reveals_only_after_success() -> R<()> {
     shortcut(&mut a, "z")?;
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 2);
     let b = a.book.as_mut().unwrap();
-    let paper = b.doc.pages[2].paper;
-    b.doc.pages[2].paper = paper ^ 0xff;
+    let paper = b.work.doc.pages[2].paper;
+    b.work.doc.pages[2].paper = paper ^ 0xff;
     b.publish(&a.editor)?;
     assert_eq!(history(b)?, [1, 0]);
     for key in ["z", "y"] {
@@ -24,7 +24,7 @@ fn g2_artwork_history_reveals_only_after_success() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.visible_page(), 2);
         assert_eq!(
-            b.doc.pages[2].paper,
+            b.work.doc.pages[2].paper,
             if key == "z" { paper } else { paper ^ 0xff }
         );
     }
@@ -37,6 +37,7 @@ fn g2_assets_without_an_editor_cannot_select_on_another_page() -> R<()> {
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
     for frame in b
+        .work
         .doc
         .stories
         .iter_mut()

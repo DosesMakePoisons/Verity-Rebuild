@@ -18,7 +18,7 @@ fn attempt(fault: Fault, warm: bool) -> R<()> {
     type_in(&mut app, "second")?;
     let b = app.book.as_mut().unwrap();
     let first = during(fault, || save_dialog(b, &app.editor, false, &mut app.bar));
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let parts = b.magazine_parts(&app.editor)?;
     let reference = dir.0.join("reference.v11");
     ok(fs::write(&reference, &before))?;
@@ -115,14 +115,16 @@ fn earlier_save_is_checked_before_saving_newer_work() -> R<()> {
         let earlier = ok(fs::read(&path))?;
         type_in(&mut app, " and revised")?;
         let b = app.book.as_mut().unwrap();
-        b.optional.insert("optional/late".into(), vec![1, 2, 3]);
+        b.work
+            .optional
+            .insert("optional/late".into(), vec![1, 2, 3]);
         assert!(b.save(&app.editor, false)?);
         let latest = ok(fs::read(&path))?;
         assert!(latest.starts_with(&earlier) && latest.len() > earlier.len());
         assert!(ok(fs::read(path.with_extension("v11.bak")))? == earlier);
         assert!(
             ok(magazine::read(&latest))?
-                == (b.live.document.clone(), b.magazine_parts(&app.editor)?)
+                == (b.work.live.document.clone(), b.magazine_parts(&app.editor)?)
         );
         assert!(b.save(&app.editor, false)? && b.disk.last_bytes == 0);
     }
@@ -135,7 +137,7 @@ fn optional_only_failure_survives_publish_and_close() -> R<()> {
     let cap = capture()?;
     let (mut b, e) = Book::load(&cap, None)?;
     b.write(&e, &dir.path())?;
-    b.optional.insert("optional/only".into(), vec![4, 2]);
+    b.work.optional.insert("optional/only".into(), vec![4, 2]);
     assert!(during(Fault::Name, || b.save(&e, false)).is_err());
     b.publish(&e)?;
     assert_eq!(b.save_status(&e).label(), "Check save");
@@ -189,10 +191,10 @@ fn cancellation_and_failed_open_keep_the_live_redo() -> R<()> {
     type_in(&mut app, "undo this")?;
     let b = app.book.as_mut().unwrap();
     assert!(during(Fault::Before, || b.save(&app.editor, false)).is_err());
-    let redo = b.live.document.clone();
+    let redo = b.work.live.document.clone();
     app.editor.history(false)?;
     b.publish(&app.editor)?;
-    assert!(b.changes.history_dirty && b.live.document != redo);
+    assert!(b.changes.history_dirty && b.work.live.document != redo);
     let expected = b.magazine_parts(&app.editor)?;
     dialogs::replies([("close", "Yes")]);
     assert!(
@@ -214,7 +216,7 @@ fn cancellation_and_failed_open_keep_the_live_redo() -> R<()> {
     book.focus(&mut editor, 2, story)?;
     editor.history(true)?;
     book.publish(&editor)?;
-    assert_eq!(book.live.document, redo);
+    assert_eq!(book.work.live.document, redo);
     Ok(())
 }
 
@@ -232,7 +234,10 @@ fn no_completion_without_creation_evidence_in_this_opening() -> R<()> {
     assert!(b.disk.storage.incomplete());
     drop(app);
     let (mut reopened, e) = Book::load(&cap, Some(path.clone()))?;
-    reopened.optional.insert("optional/new".into(), vec![2]);
+    reopened
+        .work
+        .optional
+        .insert("optional/new".into(), vec![2]);
     assert!(reopened.save(&e, false).is_err());
     assert!(!reopened.disk.storage.incomplete());
     assert!(

@@ -19,13 +19,13 @@ fn a05_direct_history_cannot_change_a_stopped_story() -> R<()> {
             let b = a.book.as_mut().unwrap();
             let stamp = a.editor.draft_stamp();
             let before = parts(b, &a.editor)?;
-            let record = b.live.clone();
+            let record = b.work.live.clone();
             let result = b.story_history(&mut a.editor, redo);
             assert!(
                 a.editor.matches_draft(&stamp),
                 "Direct history changed the stopped story"
             );
-            assert!(record == b.live && before == parts(b, &a.editor)?);
+            assert!(record == b.work.live && before == parts(b, &a.editor)?);
             refused(result, &b.pending_error());
             Ok(())
         })?;
@@ -49,12 +49,12 @@ fn a05_growth_history_refuses_before_detach_or_restore() -> R<()> {
         assert!(!a.editor.page_step(redo).is_empty());
         during(&mut a, Scope::Partial, |a| {
             let b = a.book.as_mut().unwrap();
-            let before = b.live.clone();
+            let before = b.work.live.clone();
             let order = orders(b);
             let stamp = a.editor.draft_stamp();
             let result = b.story_history(&mut a.editor, redo);
             assert!(
-                before == b.live
+                before == b.work.live
                     && stamp.owner() == a.editor.draft_stamp().owner()
                     && a.editor.matches_draft(&stamp),
                 "Late focus refusal after page mutation"
@@ -101,8 +101,11 @@ fn g2_visit_publishes_linked_growth_on_its_original_editor() -> R<()> {
     assert_eq!(b.page, 3);
     assert!(b.editors[i].as_ref().unwrap().matches_draft(&stamp));
     assert_eq!(b.total(), 9);
-    assert_eq!(b.doc.stories[i].frames.len(), 3);
-    assert_eq!(b.doc.stories[i].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(b.work.doc.stories[i].frames.len(), 3);
+    assert_eq!(
+        b.work.doc.stories[i].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     Ok(())
 }
 
@@ -115,8 +118,8 @@ fn g2_finished_story_can_be_revisited_without_adoption_or_replay() -> R<()> {
     let b = a.book.as_mut().unwrap();
     start(b, &a.editor)?.finish(b, &a.editor)?;
     let stamp = a.editor.draft_stamp();
-    let before = b.live.clone();
-    let previous = a.editor.entire_history(&b.doc.stories[i])?;
+    let before = b.work.live.clone();
+    let previous = a.editor.entire_history(&b.work.doc.stories[i])?;
     a.visit(3)?;
     a.visit(8)?;
     let b = a.book.as_mut().unwrap();
@@ -124,7 +127,9 @@ fn g2_finished_story_can_be_revisited_without_adoption_or_replay() -> R<()> {
     for _ in 0..2 {
         let (result, trace) = observe(None, || start(b, &a.editor)?.finish(b, &a.editor));
         assert!(result?.is_empty());
-        assert!(before == b.live && previous == a.editor.entire_history(&b.doc.stories[i])?);
+        assert!(
+            before == b.work.live && previous == a.editor.entire_history(&b.work.doc.stories[i])?
+        );
         assert_eq!(
             trace
                 .iter()

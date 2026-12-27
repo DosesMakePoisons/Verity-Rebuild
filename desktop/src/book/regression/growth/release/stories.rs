@@ -32,12 +32,12 @@ fn base(doc: &Document, story: &Selection) -> u64 {
 }
 
 fn selection(b: &Book, e: &Editor) -> Selection {
-    (b.doc.stories[b.active].id.clone(), e.locations())
+    (b.work.doc.stories[b.active].id.clone(), e.locations())
 }
 
 fn set_focus<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, at: &Selection) -> R<()> {
     let i = b.destination(&at.0).ok_or("Missing test story")?;
-    let page = b.doc.stories[i].frames[0].page;
+    let page = b.work.doc.stories[i].frames[0].page;
     b.focus(e, page, i)?;
     e.resume(at.1)?;
     b.follow(e)
@@ -47,6 +47,7 @@ fn apply<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, gesture: Gesture) -> R<Record
     let before = match gesture {
         Gesture::Write(page, words) => {
             let i = b
+                .work
                 .doc
                 .stories
                 .iter()
@@ -64,7 +65,7 @@ fn apply<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, gesture: Gesture) -> R<Record
             from
         }
         Gesture::MovePhoto => {
-            b.doc.pages[8].objects[0].rect[0] += 12;
+            b.work.doc.pages[8].objects[0].rect[0] += 12;
             selection(b, e)
         }
     };
@@ -93,7 +94,10 @@ fn start(cap: &Capture, path: &Path) -> R<Recorded> {
         .map_err(|s| format!("Second growth: {s}"))?;
     b.publish(&e)?;
     b.follow(&mut e)?;
-    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 2, 3, 11, 12, 4, 5, 6, 7]);
+    assert_eq!(
+        b.work.paging.order,
+        [0, 1, 8, 9, 10, 2, 3, 11, 12, 4, 5, 6, 7]
+    );
     let first = apply(&mut b, &mut e, Gesture::Write(0, "Hello Hello Hello Hello"))?;
     write_trial(&mut b, &e, path).map_err(|s| format!("Initial save: {s}"))?;
     Ok(first)
@@ -119,10 +123,10 @@ fn compare(cap: &Capture, path: &Path, absent: &[usize]) -> R<Snapshot> {
     let (ordinary, editor) = Book::load(cap, Some(live.clone()))?;
     let (mut full, restored) = resume(cap, &ok(fs::read(path))?)?;
     let (doc, expected) = ok(magazine::read(&ok(fs::read(live))?))?;
-    assert_eq!(full.live.document, doc);
-    assert_eq!(ordinary.paging.order.len(), 13);
-    assert_eq!(full.paging.order, ordinary.paging.order);
-    assert_eq!(full.live.slots, ordinary.live.slots);
+    assert_eq!(full.work.live.document, doc);
+    assert_eq!(ordinary.work.paging.order.len(), 13);
+    assert_eq!(full.work.paging.order, ordinary.work.paging.order);
+    assert_eq!(full.work.live.slots, ordinary.work.live.slots);
     assert_eq!(selection(&full, &restored), selection(&ordinary, &editor));
     let actual = full.magazine_parts(&restored)?;
     assert_eq!(actual.len(), expected.len());
@@ -134,31 +138,33 @@ fn compare(cap: &Capture, path: &Path, absent: &[usize]) -> R<Snapshot> {
     }
     let (b, e) = reopen(cap, path)?;
     let order: Vec<_> = ordinary
+        .work
         .paging
         .order
         .iter()
         .copied()
         .filter(|i| !absent.contains(i))
         .collect();
-    assert_eq!(b.paging.order, order);
-    assert_eq!(b.live.slots, full.live.slots);
+    assert_eq!(b.work.paging.order, order);
+    assert_eq!(b.work.live.slots, full.work.live.slots);
     assert_eq!(selection(&b, &e), selection(&ordinary, &editor));
-    assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
+    assert!(b.inline_at(&b.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
     let first = b
+        .work
         .doc
         .stories
         .iter()
         .position(|s| s.frames[0].rect == [40, 60, 48, 28] && s.frames[0].page == 0)
         .unwrap();
-    assert!(b.field_dest(&b.doc.stories[11]) == Some(threads::Dest(first, Some(0))));
-    assert!(b.doc.pages[8] == ordinary.doc.pages[8]);
-    let photo = b.doc.pages[8].objects[0]
+    assert!(b.field_dest(&b.work.doc.stories[11]) == Some(threads::Dest(first, Some(0))));
+    assert!(b.work.doc.pages[8] == ordinary.work.doc.pages[8]);
+    let photo = b.work.doc.pages[8].objects[0]
         .asset
         .as_ref()
         .ok_or("Missing photo")?;
     assert!(b.pictures.images.contains_key(photo));
     let snapshot = ok(magazine::read(&ok(fs::read(path))?))?;
-    assert_eq!(b.live.document, snapshot.0);
+    assert_eq!(b.work.live.document, snapshot.0);
     Ok(snapshot)
 }
 
@@ -173,7 +179,7 @@ fn walk(cap: &Capture, path: &Path, step: &Recorded, next: Option<&Selection>) -
             set_focus(&mut b, &mut e, next.unwrap_or(&step.before))?;
         }
         Gesture::Write(..) => {
-            if !redo && b.doc.stories[b.active].id != step.after.0 {
+            if !redo && b.work.doc.stories[b.active].id != step.after.0 {
                 set_focus(&mut b, &mut e, &step.after)?;
             }
             b.story_history(&mut e, redo)?;
@@ -247,7 +253,7 @@ fn stories_branch_preserves_the_other_story_and_artwork_redo() -> R<()> {
     let changed = extend(&cap, &path, Write(0, "Hello Hello"))?;
     let tip = compare(&cap, &path, &[9, 10])?;
     let (mut b, mut e) = resume(&cap, &ok(fs::read(&path))?)?;
-    let owner = base(&b.live.document, &second.before);
+    let owner = base(&b.work.live.document, &second.before);
     for key in [format!("step/{owner}/1/0"), "art/1/0".into()] {
         assert!(before.1.contains_key(&key) && tip.1.get(&key) == before.1.get(&key));
     }
@@ -256,12 +262,12 @@ fn stories_branch_preserves_the_other_story_and_artwork_redo() -> R<()> {
     b.story_history(&mut e, true)?;
     b.publish(&e)?;
     assert_eq!(selection(&b, &e), second.after);
-    let x = b.doc.pages[8].objects[0].rect[0];
+    let x = b.work.doc.pages[8].objects[0].rect[0];
     let active = selection(&b, &e);
     for redo in [true, false, true] {
         b.object_history(&mut e, redo)?;
         assert_eq!(
-            b.doc.pages[8].objects[0].rect[0],
+            b.work.doc.pages[8].objects[0].rect[0],
             x + if redo { 12 } else { 0 }
         );
         assert_eq!(b.visible_page(), 8);

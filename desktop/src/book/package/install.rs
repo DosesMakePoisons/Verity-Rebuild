@@ -57,7 +57,8 @@ fn example(folder: &Path) -> R<()> {
     let (mut book, mut editor) = Book::tideline(&cap)?;
     let page = usize::from(m.example.page) - 1;
     let object = usize::from(m.example.object) - 1;
-    book.doc
+    book.work
+        .doc
         .pages
         .get(page)
         .and_then(|p| p.objects.get(object))

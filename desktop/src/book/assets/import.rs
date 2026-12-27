@@ -22,7 +22,7 @@ impl Book<'_> {
         }
         let (image, info) = decode(data)?;
         let key = uid();
-        let objects = &mut self.doc.pages[self.page].objects;
+        let objects = &mut self.work.doc.pages[self.page].objects;
         if let Some(i) = target {
             objects[i].photo = photo.replacing(&objects[i].photo);
             objects[i].kind = "Image".into();
@@ -42,10 +42,10 @@ impl Book<'_> {
             });
             self.select_art(Some(i));
         }
-        self.changes.history_dirty |= self.art.capture(&mut self.doc.pages, self.page);
+        self.changes.history_dirty |= self.work.art.capture(&mut self.work.doc.pages, self.page);
         self.pictures.metadata.insert(key.clone(), info);
         self.pictures.images.insert(key.clone(), image);
-        self.doc.assets.insert(key, STANDARD.encode(data));
+        self.work.doc.assets.insert(key, STANDARD.encode(data));
         Ok(())
     }
 }

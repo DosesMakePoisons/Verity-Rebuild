@@ -37,7 +37,7 @@ fn cl20_second_gap_table_keeps_first_whole() -> R<()> {
     assert_eq!(parts.len(), 3);
     for (_, n) in parts {
         assert!(
-            b.doc.pages[n]
+            b.work.doc.pages[n]
                 .objects
                 .iter()
                 .any(|o| controls::matches(o, &own))
@@ -45,6 +45,6 @@ fn cl20_second_gap_table_keeps_first_whole() -> R<()> {
     }
     b.object_history(&mut a.editor, false)?;
     check(b, &group, 8, true);
-    assert!(b.doc.pages == before.pages);
+    assert!(b.work.doc.pages == before.pages);
     Ok(())
 }

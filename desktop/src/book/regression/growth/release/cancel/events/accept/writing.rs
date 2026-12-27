@@ -26,7 +26,7 @@ fn attempt(f: Fault, point: Write, defer: bool) -> R<()> {
     let b = a.book.as_mut().unwrap();
     let binding = a.editor.binding();
     let parts = b.magazine_parts(&a.editor)?;
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let reference = path.with_file_name("control.v11");
     ok(fs::write(&reference, &base))?;
     let mut writer = ok(RecordSession::open_magazine(&reference, fingerprint(&base)))?;

@@ -62,7 +62,7 @@ fn example(cap: &Capture) -> R<(App<'_>, Fields)> {
 }
 
 fn check_field(b: &Book, field: usize, target: Dest, line: &str) -> R<()> {
-    let t = &b.doc.stories[field];
+    let t = &b.work.doc.stories[field];
     assert_eq!(t.paragraphs[0].text, "Type here");
     assert_eq!(displayed(b, field)?, line);
     assert!(b.field_dest(t) == Some(target));
@@ -108,7 +108,10 @@ impl Fields {
         // physical sides one and four. The next two headers are both on 43.
         for (i, slot, physical) in [(self.first, 0, 1), (self.second, 2, 4)] {
             let route = b.route(self.target(i))?;
-            assert_eq!((route.page, route.physical), (b.live.slots[slot], physical));
+            assert_eq!(
+                (route.page, route.physical),
+                (b.work.live.slots[slot], physical)
+            );
             assert!(route.side.visible);
             assert_eq!(route.side.label, "42");
             assert_eq!(b.page_side(slot + 1)?.label, "43");

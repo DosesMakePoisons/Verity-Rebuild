@@ -19,7 +19,7 @@ fn reject(cmd: Action, f: Fault) -> R<()> {
     }
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
-    b.doc.pages[2].objects[1].rect[0] += 2;
+    b.work.doc.pages[2].objects[1].rect[0] += 2;
     b.publish(&a.editor)?;
     b.object_history(&mut a.editor, false)?;
     if f == Replacement {
@@ -30,7 +30,7 @@ fn reject(cmd: Action, f: Fault) -> R<()> {
     save(&mut a, &path)?;
     let b = a.book.as_ref().unwrap();
     let before = Before::read(b, &a.editor)?;
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     let disk = ok(fs::read(&path))?;
     assert!(before.history[1] > 0);
     probe::arm(f);
@@ -39,7 +39,7 @@ fn reject(cmd: Action, f: Fault) -> R<()> {
     assert!(probe::fired() && result.is_err(), "{f:?} {result:?}");
     let b = a.book.as_ref().unwrap();
     before.check(b, &a.editor)?;
-    assert!(b.live == live && ok(fs::read(&path))? == disk);
+    assert!(b.work.live == live && ok(fs::read(&path))? == disk);
     a.page_action(cmd)?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(history(b)?, [before.history[0] + 1, 0]);

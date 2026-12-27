@@ -21,8 +21,8 @@ fn cl07_add_faults_share_one_typing_checkpoint() -> R<()> {
     b.publish(&a.editor)?;
     let before = Before::read(b, &a.editor)?;
     let trial = (
-        b.live.clone(),
-        b.paging.inputs.clone(),
+        b.work.live.clone(),
+        b.work.paging.inputs.clone(),
         b.refused.warned_close,
     );
     assert_eq!((before.dirty, before.history), ((true, true), [0, 0]));
@@ -44,7 +44,9 @@ fn cl07_add_faults_share_one_typing_checkpoint() -> R<()> {
         let b = a.book.as_ref().unwrap();
         before.check(b, &a.editor)?;
         assert!(
-            b.live == trial.0 && b.paging.inputs == trial.1 && b.refused.warned_close == trial.2
+            b.work.live == trial.0
+                && b.work.paging.inputs == trial.1
+                && b.refused.warned_close == trial.2
         );
         assert!(!b.recovery_active() && ok(fs::read(&path))? == disk);
         assert!(bytes(&mut a)? == text);
@@ -55,7 +57,7 @@ fn cl07_add_faults_share_one_typing_checkpoint() -> R<()> {
     assert_eq!(c.history, before.history);
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), 9);
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     Ok(())
 }
 
@@ -76,8 +78,8 @@ fn cl07_replay_restores_the_unsaved_checkpoint_both_ways() -> R<()> {
         let b = a.book.as_mut().unwrap();
         let before = Before::read(b, &a.editor)?;
         let trial = (
-            b.live.clone(),
-            b.paging.inputs.clone(),
+            b.work.live.clone(),
+            b.work.paging.inputs.clone(),
             b.refused.warned_close,
         );
         assert_eq!((before.dirty, before.history), ((true, true), steps));
@@ -86,7 +88,9 @@ fn cl07_replay_restores_the_unsaved_checkpoint_both_ways() -> R<()> {
         assert!(reason.contains(&format!("{point:?}")), "{reason}");
         before.check(b, &a.editor)?;
         assert!(
-            b.live == trial.0 && b.paging.inputs == trial.1 && b.refused.warned_close == trial.2
+            b.work.live == trial.0
+                && b.work.paging.inputs == trial.1
+                && b.refused.warned_close == trial.2
         );
         assert!(a.transforming() && ok(fs::read(&path))? == disk);
         shortcut(&mut a, if redo { "y" } else { "z" })?;
@@ -97,7 +101,7 @@ fn cl07_replay_restores_the_unsaved_checkpoint_both_ways() -> R<()> {
             (redo, 8 + usize::from(redo))
         );
         assert!(b.changes.dirty && b.changes.history_dirty);
-        assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+        assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     }
     // Neither refusal nor either replay reached the file. Typing and the page save together.
     assert!(ok(fs::read(&path))? == disk);
@@ -105,6 +109,6 @@ fn cl07_replay_restores_the_unsaved_checkpoint_both_ways() -> R<()> {
     reopen(&mut a, &path)?;
     let b = a.book.as_ref().unwrap();
     assert_eq!((orders(b), history(b)?), (added, [1, 0]));
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     Ok(())
 }

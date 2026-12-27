@@ -77,6 +77,7 @@ fn anchored(f: &Room, old: &Page, new: &Page) -> Rect {
 pub(super) fn frame_changes(book: &Book, items: &[Item], page: &Page) -> R<Vec<Change>> {
     let mut changes = vec![];
     for f in book
+        .work
         .doc
         .stories
         .iter()
@@ -87,7 +88,7 @@ pub(super) fn frame_changes(book: &Book, items: &[Item], page: &Page) -> R<Vec<C
             .iter()
             .find(|it| matches!(&it.key,Target::Frame(id) if id==&f.id))
             .map_or_else(
-                || anchored(f, &book.doc.pages[book.page], page),
+                || anchored(f, &book.work.doc.pages[book.page], page),
                 |it| it.rect,
             );
         if rect != f.rect {
@@ -111,6 +112,7 @@ pub(super) fn prepare(
     let mut plans: Vec<(usize, crate::editor::Prepared)> = vec![];
     for change in changes {
         let (i, slot) = book
+            .work
             .doc
             .stories
             .iter()
@@ -128,7 +130,7 @@ pub(super) fn prepare(
             (change.after, change.before)
         };
         valid(to, true)?;
-        if book.doc.stories[i].frames[slot].rect != from {
+        if book.work.doc.stories[i].frames[slot].rect != from {
             return Err("Undo the newer text frame change first".into());
         }
 

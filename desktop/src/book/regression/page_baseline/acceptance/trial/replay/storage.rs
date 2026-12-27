@@ -20,8 +20,8 @@ fn replay16_backup_name_blocked() -> R<()> {
             a.page_action(Add)?;
         }
         let b = a.book.as_mut().unwrap();
-        let expected = (b.live.document.clone(), b.magazine_parts(&a.editor)?);
-        let story = ok(serde_json::to_vec(&b.doc.stories[i]))?;
+        let expected = (b.work.live.document.clone(), b.magazine_parts(&a.editor)?);
+        let story = ok(serde_json::to_vec(&b.work.doc.stories[i]))?;
         ok(fs::create_dir(&backup))?;
         let initial = writes();
         assert!(b.save(&a.editor, false).is_err());
@@ -43,7 +43,7 @@ fn replay16_backup_name_blocked() -> R<()> {
         shortcut(&mut a, "y")?;
         let b = a.book.as_ref().unwrap();
         order(b, &[0, 1, 2, 3, 9, 8, 4, 5, 6, 7], true)?;
-        assert!(ok(serde_json::to_vec(&b.doc.stories[i]))? == story);
+        assert!(ok(serde_json::to_vec(&b.work.doc.stories[i]))? == story);
     }
     Ok(())
 }
@@ -65,15 +65,15 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
     assert_eq!(b.visible_page(), if miss { 3 } else { 9 });
     let added = [0, 1, 2, 3, 9, 8, 4, 5, 6, 7];
     order(b, &added, true)?;
-    let t = &b.doc.stories[i];
+    let t = &b.work.doc.stories[i];
     assert_eq!(t.paragraphs[0].text, "Hello Hello Hello");
     assert_eq!(
         t.frames.iter().map(|r| r.page).collect::<Vec<_>>(),
         [3, 3, 8]
     );
     let story = ok(serde_json::to_vec(t))?;
-    let slots = b.live.slots.clone();
-    let doc = b.live.document.clone();
+    let slots = b.work.live.slots.clone();
+    let doc = b.work.live.document.clone();
     let parts = b.magazine_parts(&a.editor)?;
     let reference = path.with_file_name("reference.v11");
     ok(fs::write(&reference, &base))?;
@@ -89,7 +89,7 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
     let after = writes();
     println!("{point:?} deferred={defer} missed={miss} writes {initial:?} -> {after:?} {first:?}");
     assert!(expected.starts_with(&primary) && base.starts_with(&mirror));
-    assert!(b.live.document == doc && b.magazine_parts(&a.editor)? == parts);
+    assert!(b.work.live.document == doc && b.magazine_parts(&a.editor)? == parts);
     if point == Fault::Read && !defer {
         assert!(first? && !b.changes.dirty && !b.changes.history_dirty);
     } else {
@@ -141,16 +141,16 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
     reopen(&mut a, &dest)?;
     let b = a.book.as_ref().unwrap();
     order(b, &added, true)?;
-    assert!(b.doc.pages[9].objects.is_empty() && b.doc.pages[9].auto.is_none());
+    assert!(b.work.doc.pages[9].objects.is_empty() && b.work.doc.pages[9].auto.is_none());
     a.enter_select();
     shortcut(&mut a, "z")?;
     let b = a.book.as_ref().unwrap();
     order(b, &[0, 1, 2, 3, 8, 4, 5, 6, 7], false)?;
-    assert!(ok(serde_json::to_vec(&b.doc.stories[i]))? == story);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[i]))? == story);
     shortcut(&mut a, "y")?;
     let b = a.book.as_ref().unwrap();
     order(b, &added, true)?;
-    assert!(ok(serde_json::to_vec(&b.doc.stories[i]))? == story && b.live.slots == slots);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[i]))? == story && b.work.live.slots == slots);
     Ok(())
 }
 fn both(point: Fault, defer: bool) -> R<()> {

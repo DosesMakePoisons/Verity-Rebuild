@@ -27,24 +27,24 @@ impl<'a> Book<'a> {
         #[cfg(test)]
         audit::trial::pagination::start(self, e)?;
 
-        if self.art.observed != self.doc.pages
-            || self.live.slots.len() != self.doc.pages.len()
+        if self.work.art.observed != self.work.doc.pages
+            || self.work.live.slots.len() != self.work.doc.pages.len()
             || pictures.is_empty()
         {
             return Err(INVALID.into());
         }
-        let live = self.live.clone();
-        let inline = self.inline.clone();
+        let live = self.work.live.clone();
+        let inline = self.work.inline.clone();
         let focus = (self.page, self.active);
-        let stories = self.doc.stories.clone();
-        let order = self.paging.order.clone();
-        let art = self.art.clone();
-        let positions = self.paging.positions.clone();
+        let stories = self.work.doc.stories.clone();
+        let order = self.work.paging.order.clone();
+        let art = self.work.art.clone();
+        let positions = self.work.paging.positions.clone();
         let dirty = (self.changes.dirty, self.changes.history_dirty);
         let mut keys = Vec::new();
         let browse = self.viewing.browse;
-        let old_error = self.paging.overflow_error.clone();
-        let pagination = self.paging.inputs.clone();
+        let old_error = self.work.paging.overflow_error.clone();
+        let pagination = self.work.paging.inputs.clone();
         let warned = self.refused.warned_close;
         let result = self
             .apply_parts(e, (model, group.clone(), pictures), &mut keys)
@@ -54,13 +54,13 @@ impl<'a> Book<'a> {
             });
         let failure = match result {
             Ok(after)
-                if self.doc.stories.starts_with(&stories)
-                    && self.inline == inline
-                    && self.live.slots.starts_with(&live.slots)
+                if self.work.doc.stories.starts_with(&stories)
+                    && self.work.inline == inline
+                    && self.work.live.slots.starts_with(&live.slots)
                     && (self.page, self.active) == focus
                     && self.viewing.browse == browse =>
             {
-                let selected = self.doc.pages[self.page]
+                let selected = self.work.doc.pages[self.page]
                     .objects
                     .iter()
                     .position(|o| Some(&o.id) == after.as_ref());
@@ -71,26 +71,26 @@ impl<'a> Book<'a> {
             Ok(_) => Failure::from(INVALID.to_owned()),
             Err(failure) => failure,
         };
-        self.live = live;
-        self.art = art;
-        self.paging.order = order;
-        self.doc.pages.clone_from(&self.art.observed);
-        self.inline = inline;
+        self.work.live = live;
+        self.work.art = art;
+        self.work.paging.order = order;
+        self.work.doc.pages.clone_from(&self.work.art.observed);
+        self.work.inline = inline;
         (self.page, self.active) = focus;
-        self.doc.stories = stories;
-        self.editors.truncate(self.doc.stories.len());
+        self.work.doc.stories = stories;
+        self.editors.truncate(self.work.doc.stories.len());
         self.invalidate_page_order();
         self.pictures.prints.0.get_mut().clear();
         for k in keys {
             self.pictures.images.remove(&k);
             self.pictures.metadata.remove(&k);
-            self.doc.assets.remove(&k);
+            self.work.doc.assets.remove(&k);
         }
-        self.paging.positions = positions;
+        self.work.paging.positions = positions;
         self.viewing.browse = browse;
-        self.paging.inputs = pagination;
+        self.work.paging.inputs = pagination;
         self.refused.warned_close = warned;
-        self.paging.overflow_error = old_error;
+        self.work.paging.overflow_error = old_error;
         (self.changes.dirty, self.changes.history_dirty) = dirty;
         Err(failure.withdraw(&mut self.refused.failed_input))
     }
@@ -114,8 +114,8 @@ impl<'a> Book<'a> {
         audit::trial::candidate(self, At::Grown)?;
         let mut expected = plan.baseline(self)?;
         for &(_, n) in parts.iter().skip(pictures.len()) {
-            remove_part(&mut expected[n], &group, &self.doc)?;
-            self.doc.pages[n].clone_from(&expected[n]);
+            remove_part(&mut expected[n], &group, &self.work.doc)?;
+            self.work.doc.pages[n].clone_from(&expected[n]);
         }
         #[cfg(test)]
         probe::stop(Stop::Removed)?;
@@ -133,12 +133,12 @@ impl<'a> Book<'a> {
             after = (n == focus)
                 .then(|| expected[n].objects[i].id.clone())
                 .or(after);
-            self.doc.pages[n].clone_from(&expected[n]);
+            self.work.doc.pages[n].clone_from(&expected[n]);
             stored.push(picture);
         }
         #[cfg(test)]
         probe::placed(self, &stored.last().ok_or_else(|| INVALID.to_string())?.key)?;
-        let entry = self.art.begin_install(
+        let entry = self.work.art.begin_install(
             &expected,
             plan.growth.clone(),
             (focus, [before, after.clone()]),
@@ -154,9 +154,9 @@ impl<'a> Book<'a> {
         model.verify_table(self, &parts[..stored.len()])?;
         if self.page != focus
             || self.visible_page() != focus
-            || !self.paging.order.contains(&focus)
-            || !self.doc.pages.starts_with(&expected)
-            || self.art.observed != self.doc.pages
+            || !self.work.paging.order.contains(&focus)
+            || !self.work.doc.pages.starts_with(&expected)
+            || self.work.art.observed != self.work.doc.pages
             || !self.changes.dirty
             || !self.changes.history_dirty
             || !stored.iter().all(|s| s.matches(self))

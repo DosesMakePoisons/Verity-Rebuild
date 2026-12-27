@@ -48,18 +48,18 @@ impl<'a> Book<'a> {
         crate::editing::interruption::at(crate::editing::interruption::Point::ManualPublish)?;
         let allowed = standing
             .as_ref()
-            .filter(|_| self.paging.overflow_error.is_some());
+            .filter(|_| self.work.paging.overflow_error.is_some());
         self.publish_candidate(e, allowed)?;
         self.protect_tables(&prior.order, None)?;
         command.accept(self, prior, n)?;
-        let focus = if self.paging.order.contains(&next) {
+        let focus = if self.work.paging.order.contains(&next) {
             next
         } else {
-            self.paging.order[rank.min(self.total() - 1)]
+            self.work.paging.order[rank.min(self.total() - 1)]
         };
         // A removed editing page cannot be the view left behind by a
         // failed visit. Prove a surviving editor while rollback is possible.
-        let fallback = (!self.paging.order.contains(&self.page))
+        let fallback = (!self.work.paging.order.contains(&self.page))
             .then(|| self.surviving_view(e, focus))
             .transpose()?;
         Ok(Some(Accepted {
@@ -101,7 +101,7 @@ impl Command {
             .then(|| add::Blank::prepared(b, prior, n, next))
             .transpose()?;
         let growth = matches!(cmd, Action::Add | Action::Duplicate)
-            .then(|| b.live.growth(next, n))
+            .then(|| b.work.live.growth(next, n))
             .transpose()?;
         if matches!(cmd, Action::Duplicate) {
             add::check_native(b, prior, n, growth.as_ref().ok_or(INVALID)?)?;
@@ -109,7 +109,7 @@ impl Command {
         let mut cover = prior.art.observed[0].clone();
         cover.sequence = Some(seq);
         let entry = b.begin_page(cmd, copy.as_ref().map(|d| &d.page))?;
-        b.doc.pages[0].clone_from(&cover);
+        b.work.doc.pages[0].clone_from(&cover);
         Ok(Some(Self {
             next,
             cover,
@@ -117,8 +117,8 @@ impl Command {
             blank,
             copy,
             growth,
-            slots: b.live.slots.clone(),
-            native: b.live.document.clone(),
+            slots: b.work.live.slots.clone(),
+            native: b.work.live.document.clone(),
         }))
     }
 
@@ -130,7 +130,7 @@ impl Command {
         let growth = self
             .growth
             .as_ref()
-            .map(|_| b.live.growth(self.next, source))
+            .map(|_| b.work.live.growth(self.next, source))
             .transpose()?;
         #[cfg(test)]
         let growth = growth.map(art::add_probes::growth).transpose()?;
@@ -151,21 +151,24 @@ impl Command {
             .as_ref()
             .map(|blank| &blank.growth)
             .or(self.growth.as_ref());
-        self.entry
-            .accept(&mut b.art, (&prior.art.observed[0], &self.cover), expected)
+        self.entry.accept(
+            &mut b.work.art,
+            (&prior.art.observed[0], &self.cover),
+            expected,
+        )
     }
 
     fn verify(&self, b: &Book, prior: &Checkpoint) -> R<()> {
         let old = &prior.art.observed;
-        let pages = &b.doc.pages;
+        let pages = &b.work.doc.pages;
         let first = self.slots.len();
-        if b.art.observed != *pages
+        if b.work.art.observed != *pages
             || pages[0] != self.cover
             || pages.get(1..old.len()) != Some(&old[1..])
-            || b.live.slots.len() != pages.len()
-            || !b.live.slots.starts_with(&self.slots)
-            || b.live.story_count() != b.doc.stories.len()
-            || b.editors.len() != b.doc.stories.len()
+            || b.work.live.slots.len() != pages.len()
+            || !b.work.live.slots.starts_with(&self.slots)
+            || b.work.live.story_count() != b.work.doc.stories.len()
+            || b.editors.len() != b.work.doc.stories.len()
             || !b.changes.dirty
             || !b.changes.history_dirty
         {
@@ -175,12 +178,12 @@ impl Command {
         if let Some(draft) = &self.copy {
             self.verify_copy(b, prior, draft)?;
             stories += draft.stories.len();
-        } else if b.inline.len() != prior.links
-            || (pages.len() == first && b.live.document != self.native)
+        } else if b.work.inline.len() != prior.links
+            || (pages.len() == first && b.work.live.document != self.native)
         {
             return Err(INVALID.into());
         }
-        if b.doc.stories.len() != stories + 3 * (pages.len() - first) {
+        if b.work.doc.stories.len() != stories + 3 * (pages.len() - first) {
             return Err(INVALID.into());
         }
         b.verify_contents_order(first)
@@ -189,17 +192,22 @@ impl Command {
     fn verify_copy(&self, b: &Book, prior: &Checkpoint, draft: &Draft) -> R<()> {
         let n = self.next;
         let id = self.slots[n];
-        let place = b.live.document.page_place(id).map_err(|e| e.sentence())?;
+        let place = b
+            .work
+            .live
+            .document
+            .page_place(id)
+            .map_err(|e| e.sentence())?;
         let expected = self.native.page_place(id).map_err(|e| e.sentence())?;
         if n != prior.art.observed.len()
             || place != expected
-            || b.doc.pages[n] != draft.page
+            || b.work.doc.pages[n] != draft.page
             || draft.page.auto.is_some()
             || draft.page.sequence.is_some()
-            || !b.paging.order.contains(&n)
+            || !b.work.paging.order.contains(&n)
             || prior.art.observed.iter().any(|p| p.id == draft.page.id)
-            || !b.doc.stories[prior.stories..].starts_with(&draft.stories)
-            || b.inline[prior.links..] != draft.links
+            || !b.work.doc.stories[prior.stories..].starts_with(&draft.stories)
+            || b.work.inline[prior.links..] != draft.links
         {
             return Err(INVALID.into());
         }
@@ -212,7 +220,7 @@ impl Command {
         }) {
             return Err(INVALID.into());
         }
-        library::validate(&b.doc)
+        library::validate(&b.work.doc)
     }
 }
 

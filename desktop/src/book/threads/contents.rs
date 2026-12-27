@@ -4,7 +4,7 @@ use super::*;
 use fields::Role;
 impl Book<'_> {
     pub(in crate::book) fn location(&self, d: Dest) -> (usize, i64, i64, usize) {
-        self.locate_heading(d, &self.paging.positions)
+        self.locate_heading(d, &self.work.paging.positions)
     }
 
     pub(in crate::book) fn locate_heading(
@@ -12,7 +12,7 @@ impl Book<'_> {
         d: Dest,
         positions: &BTreeMap<(usize, u64), usize>,
     ) -> (usize, i64, i64, usize) {
-        let t = &self.doc.stories[d.0];
+        let t = &self.work.doc.stories[d.0];
         let slot =
             d.1.and_then(|j| positions.get(&(d.0, t.paragraphs[j].serial)))
                 .copied()
@@ -42,15 +42,26 @@ impl Book<'_> {
         let mut list: Vec<_> = self
             .headings(depth)
             .into_iter()
-            .map(|i| (Dest(i, None), self.level(&self.doc.stories[i]).unwrap()))
+            .map(|i| {
+                (
+                    Dest(i, None),
+                    self.level(&self.work.doc.stories[i]).unwrap(),
+                )
+            })
             .collect();
-        list.extend(self.paging.positions.keys().filter_map(|&(i, serial)| {
-            let t = &self.doc.stories[i];
-            let n = self.doc.pages[t.frames[0].page].levels[&t.id][&serial];
-            let j = t.paragraphs.iter().position(|p| p.serial == serial)?;
-            (n <= depth).then_some((Dest(i, Some(j)), n))
-        }));
-        list.retain(|(d, _)| self.paging.order.contains(&self.location(*d).0));
+        list.extend(
+            self.work
+                .paging
+                .positions
+                .keys()
+                .filter_map(|&(i, serial)| {
+                    let t = &self.work.doc.stories[i];
+                    let n = self.work.doc.pages[t.frames[0].page].levels[&t.id][&serial];
+                    let j = t.paragraphs.iter().position(|p| p.serial == serial)?;
+                    (n <= depth).then_some((Dest(i, Some(j)), n))
+                }),
+        );
+        list.retain(|(d, _)| self.work.paging.order.contains(&self.location(*d).0));
         list.sort_by_key(|(d, _)| rank(*d));
         list
     }
@@ -61,22 +72,29 @@ impl Book<'_> {
             _ => &t.id,
         };
         let start = self.destination(key).ok_or("Missing contents frame")?;
-        let Some(Role::Contents(depth)) = self.role(&self.doc.stories[start]) else {
+        let Some(Role::Contents(depth)) = self.role(&self.work.doc.stories[start]) else {
             return Err("Restore the first contents frame".into());
         };
         let plan = self.sequence();
         let mut chain = vec![start];
-        chain.extend(self.doc.stories.iter().enumerate().filter_map(|(i, s)| {
-            (plan.enabled(self, s.frames[0].page)
-                && matches!(self.role(s),Some(Role::Continue(k)) if k==key))
-            .then_some(i)
-        }));
+        chain.extend(
+            self.work
+                .doc
+                .stories
+                .iter()
+                .enumerate()
+                .filter_map(|(i, s)| {
+                    (plan.enabled(self, s.frames[0].page)
+                        && matches!(self.role(s),Some(Role::Continue(k)) if k==key))
+                    .then_some(i)
+                }),
+        );
         chain[1..].sort_by_key(|i| {
             let loc = self.location(Dest(*i, None));
-            let auto = self.doc.pages[loc.0].auto.is_some();
+            let auto = self.work.doc.pages[loc.0].auto.is_some();
             (
                 auto,
-                self.doc.pages[loc.0]
+                self.work.doc.pages[loc.0]
                     .auto
                     .as_ref()
                     .map_or_else(|| self.reading(Dest(*i, None)), |_| loc),
@@ -119,9 +137,10 @@ impl Book<'_> {
 
         let mut start = 0;
         let mut ranges = BTreeMap::new();
-        let tail = self.doc.stories[*chain.last().ok_or("Missing contents frame")?].frames[0].page;
+        let tail =
+            self.work.doc.stories[*chain.last().ok_or("Missing contents frame")?].frames[0].page;
         for i in chain {
-            let frame = &self.doc.stories[i];
+            let frame = &self.work.doc.stories[i];
             let end = start + self.capacity(frame, &lines[start..])?;
             ranges.insert(i, start..end);
             start = end;
@@ -137,10 +156,14 @@ impl Book<'_> {
     pub(in crate::book) fn partition(&self, t: &Text) -> R<(Vec<String>, Vec<Dest>)> {
         if let Some(Role::Continue(k)) = self.role(t)
             && !self.destination(k).is_some_and(|i| {
-                self.paging
+                self.work
+                    .paging
                     .order
-                    .contains(&self.doc.stories[i].frames[0].page)
-                    && matches!(self.role(&self.doc.stories[i]), Some(Role::Contents(_)))
+                    .contains(&self.work.doc.stories[i].frames[0].page)
+                    && matches!(
+                        self.role(&self.work.doc.stories[i]),
+                        Some(Role::Contents(_))
+                    )
             })
         {
             return Ok((vec![" ".into()], vec![]));

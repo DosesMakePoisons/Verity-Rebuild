@@ -3,7 +3,7 @@
 use super::*;
 
 fn occurrence(b: &Book, byte: usize, dest: Dest) -> R<u64> {
-    let t = &b.doc.stories[b.active];
+    let t = &b.work.doc.stories[b.active];
     let p = &t.paragraphs[0];
     assert!(b.inline_at(t, (0, byte)) == Some(dest));
     assert!(b.inline_at(t, (0, byte - 1)).is_none());
@@ -32,7 +32,7 @@ fn replacement_at_the_same_offset_keeps_its_own_origin_and_exact_history() -> R<
     move_page(&mut a, 7)?;
     a.jump_heading(first)?;
     let b = a.book.as_ref().unwrap();
-    let byte = b.doc.stories[first].paragraphs[0].text.len();
+    let byte = b.work.doc.stories[first].paragraphs[0].text.len();
     let id = settlement::owner(b, first).value();
     let future = format!("step/{id}/1/");
     let old = Dest(50, None);

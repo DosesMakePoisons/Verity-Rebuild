@@ -30,7 +30,7 @@ fn sample(path: &Path) -> R<()> {
     a.page_action(pages::Action::Add)?;
     let b = a.book.as_mut().unwrap();
     b.install(&a.editor, insert::Model::new("Equation"), uid())?;
-    let target = b.doc.pages[b.page]
+    let target = b.work.doc.pages[b.page]
         .equation_ids()
         .next()
         .ok_or("Missing equation")?;
@@ -50,7 +50,7 @@ fn sample(path: &Path) -> R<()> {
         detail::Placement::Place(page),
         include_str!("../../../samples/detail.dxf").into(),
     )?;
-    let picture = b.doc.pages[page].objects.last_mut().unwrap();
+    let picture = b.work.doc.pages[page].objects.last_mut().unwrap();
     picture.rect[0] += 12;
     picture.photo = assets::Photo::new("Deck_section_A.dxf".into());
     picture.photo.caption = assets::Caption::Title;
@@ -105,7 +105,7 @@ fn graph_revision(a: &mut App, path: &Path) -> R<()> {
     let group = uid();
     b.install(&a.editor, notebook_graph("first", FIRST)?, group.clone())?;
     let page = b.page;
-    let prior = b.doc.pages[page]
+    let prior = b.work.doc.pages[page]
         .objects
         .last()
         .ok_or("Missing graph")?
@@ -116,11 +116,11 @@ fn graph_revision(a: &mut App, path: &Path) -> R<()> {
     assert!(text.contains("<td>3</td><td>4500</td>"));
     assert_eq!(text.matches(">2000 mm<").count(), 2);
     assert!(text.contains("Deck section A · 2000 mm at 1:50"));
-    let cad = b.paging.order[4];
-    let old = b.doc.pages[cad].objects.last().unwrap().clone();
+    let cad = b.work.paging.order[4];
+    let old = b.work.doc.pages[cad].objects.last().unwrap().clone();
     let revision = include_str!("../../../samples/revised.dxf");
     b.detail(&a.editor, detail::Placement::Revise(cad), revision.into())?;
-    let revised = b.doc.pages[cad].objects.last().unwrap();
+    let revised = b.work.doc.pages[cad].objects.last().unwrap();
     assert_eq!(old.id, revised.id);
     assert_eq!(old.rect, revised.rect);
     assert!(old.photo == revised.photo);
@@ -143,7 +143,7 @@ fn graph_revision(a: &mut App, path: &Path) -> R<()> {
         group.clone(),
     )?;
     assert_eq!(b.insert_parts(&group), [(0, page)]);
-    let current = b.doc.pages[page]
+    let current = b.work.doc.pages[page]
         .objects
         .last()
         .ok_or("Missing replacement")?;
@@ -236,7 +236,7 @@ fn native_reading() -> R<()> {
             .write_all(&ok(fs::read(path))?)
             .map_err(|e| e.to_string())?;
     }
-    b.optional.remove("optional/exchange/mm/span");
+    b.work.optional.remove("optional/exchange/mm/span");
     assert!(b.reading_xhtml(&e, false).is_err());
     Ok(())
 }
@@ -296,7 +296,7 @@ fn reading_range_requires_equation_even_without_title() -> R<()> {
     a.page_action(pages::Action::Add)?;
     let b = a.book.as_mut().unwrap();
     b.install(&a.editor, insert::Model::new("Equation"), uid())?;
-    let id = b.doc.pages[b.page].equation_ids().next().unwrap();
+    let id = b.work.doc.pages[b.page].equation_ids().next().unwrap();
     let binding = fields::Action::Equation(fingerprint(id.as_bytes()));
     a.page_action(pages::Action::Add)?;
     a.execute(workspace::Do::AddText)?;

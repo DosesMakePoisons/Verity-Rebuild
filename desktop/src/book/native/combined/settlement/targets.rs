@@ -11,6 +11,7 @@ impl Measurement<'_, '_> {
     ) -> R<(Identity, usize)> {
         let text = self
             .book
+            .work
             .doc
             .stories
             .get(index)
@@ -38,7 +39,7 @@ impl Measurement<'_, '_> {
         positions: &Positions,
         visible: Option<&[usize]>,
     ) -> R<()> {
-        let stories = &self.book.doc.stories;
+        let stories = &self.book.work.doc.stories;
         let included = |t: &Text| visible.is_none_or(|order| order.contains(&t.frames[0].page));
         for text in stories.iter().filter(|t| included(t)) {
             self.place(text, None, 0)?;
@@ -50,6 +51,7 @@ impl Measurement<'_, '_> {
         let sides = &self.sides;
         let pages = self
             .book
+            .work
             .live
             .slots
             .iter()
@@ -78,11 +80,11 @@ impl Measurement<'_, '_> {
 
     fn place(&mut self, text: &Text, serial: Option<u64>, frame: usize) -> R<()> {
         let first = text.frames.first().ok_or("Missing story frame")?;
-        if self.book.live.archived_slot(first.page) {
+        if self.book.work.live.archived_slot(first.page) {
             return Ok(());
         }
         let owner = self.identity(text, 0)?;
-        let target = self.book.live.content_key(self.doc, text, serial)?;
+        let target = self.book.work.live.content_key(self.doc, text, serial)?;
         let room = text.frames.get(frame).ok_or("Missing destination frame")?;
         let id = rows::frame_id(owner.value(), frame)?;
         let Some(Own::Frame(host)) = self.doc.row(id).map(|r| &r.own) else {
@@ -124,6 +126,7 @@ fn artwork(
     page: Identity,
 ) -> R<()> {
     let host = book
+        .work
         .doc
         .pages
         .get(index)
@@ -137,14 +140,16 @@ fn artwork(
 // The legacy heading sorter indexes frames by cached position. Check
 // its inputs before the first measurement can visit a stale heading.
 pub(super) fn check_headings(book: &Book) -> R<()> {
-    for (&(index, serial), &frame) in &book.paging.positions {
+    for (&(index, serial), &frame) in &book.work.paging.positions {
         let text = book
+            .work
             .doc
             .stories
             .get(index)
             .ok_or("Missing destination story")?;
         let first = text.frames.first().ok_or("Missing story frame")?;
         let levels = book
+            .work
             .doc
             .pages
             .get(first.page)

@@ -23,6 +23,7 @@ fn e04_add_explanation_belongs_to_the_current_failure() -> R<()> {
     assert!(b.pending_message().unwrap().contains("target changed"));
     // Fail the sync itself, after validating the original story hosts.
     let last = b
+        .work
         .doc
         .stories
         .iter()
@@ -30,11 +31,16 @@ fn e04_add_explanation_belongs_to_the_current_failure() -> R<()> {
         .map(|f| f.page)
         .max()
         .unwrap();
-    assert!(b.doc.stories[b.active].frames.iter().all(|f| f.page < last));
-    b.live.invalidate();
-    let rest = b.live.slots.split_off(last);
+    assert!(
+        b.work.doc.stories[b.active]
+            .frames
+            .iter()
+            .all(|f| f.page < last)
+    );
+    b.work.live.invalidate();
+    let rest = b.work.live.slots.split_off(last);
     let r = without_storage(|| retry(&mut a));
-    a.book.as_mut().unwrap().live.slots.extend(rest);
+    a.book.as_mut().unwrap().work.live.slots.extend(rest);
     assert_eq!(r.unwrap_err(), "Page");
     assert!(
         !a.book
@@ -121,11 +127,11 @@ fn e01b_direct_export_uses_dispatch_guard_before_chooser() -> R<()> {
     );
     paragraph(&mut a)?;
     let draft = bytes(&mut a)?;
-    let accepted = a.book.as_ref().unwrap().live.document.clone();
+    let accepted = a.book.as_ref().unwrap().work.live.document.clone();
     dialogs::replies([("export", "")]);
     a.execute(Do::Export)?;
     assert_eq!(status(&a), "Edit pending");
-    assert_eq!(a.book.as_ref().unwrap().live.document, accepted);
+    assert_eq!(a.book.as_ref().unwrap().work.live.document, accepted);
     interrupt(&mut a, |a| a.execute(Do::Page(Add)));
     let warning = a.book.as_ref().unwrap().pending_message().unwrap();
     without_storage(|| {
@@ -137,7 +143,7 @@ fn e01b_direct_export_uses_dispatch_guard_before_chooser() -> R<()> {
             warning
         );
     });
-    assert_eq!(a.book.as_ref().unwrap().live.document, accepted);
+    assert_eq!(a.book.as_ref().unwrap().work.live.document, accepted);
     assert_eq!(bytes(&mut a)?, draft);
     retry(&mut a)
 }
@@ -151,7 +157,7 @@ fn e01_visit_still_publishes_an_ordinary_paragraph() -> R<()> {
     let story = a.book.as_ref().unwrap().active;
     without_storage(|| a.visit(1))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[story]))?, draft);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[story]))?, draft);
     assert_eq!(status(&a), "Unsaved changes");
     Ok(())
 }
@@ -166,13 +172,13 @@ fn e04_retry_checks_each_original_binding_and_editor() -> R<()> {
         paragraph(&mut a)?;
         interrupt(&mut a, |a| a.execute(Do::Page(Add)));
         let b = a.book.as_mut().unwrap();
-        let t = &mut b.doc.stories[b.active];
+        let t = &mut b.work.doc.stories[b.active];
         let page = t.frames[0].page;
         match change {
             "id" => t.id = uid(),
             "frame" => t.frames[0].rect[0] += 1,
-            "page" => b.doc.pages[page].id = uid(),
-            "hosts" => b.live.slots.swap(page, page + 1),
+            "page" => b.work.doc.pages[page].id = uid(),
+            "hosts" => b.work.live.slots.swap(page, page + 1),
             "basis" => crate::book::regression::growth::automatic(b)?,
             "revision" => a.editor.revision += 1,
             "stamp" => {
@@ -185,10 +191,10 @@ fn e04_retry_checks_each_original_binding_and_editor() -> R<()> {
             _ => unreachable!(),
         }
         let draft = bytes(&mut a)?;
-        let doc = a.book.as_ref().unwrap().live.document.clone();
+        let doc = a.book.as_ref().unwrap().work.live.document.clone();
         let reason = without_storage(|| retry(&mut a)).unwrap_err();
         assert!(reason.contains("changed"), "{change} {reason}");
-        assert_eq!(a.book.as_ref().unwrap().live.document, doc);
+        assert_eq!(a.book.as_ref().unwrap().work.live.document, doc);
         assert_eq!(bytes(&mut a)?, draft);
         assert!(a.book.as_ref().unwrap().retry_available());
     }
@@ -268,7 +274,7 @@ fn e01_display_cannot_grant_permission() -> R<()> {
         paragraph(&mut a)?;
         let draft = bytes(&mut a)?;
         interrupt(&mut a, |a| a.execute(Do::Save));
-        let before = a.book.as_ref().unwrap().live.document.clone();
+        let before = a.book.as_ref().unwrap().work.live.document.clone();
         workspace::edit_status::with_display(display, || {
             assert_eq!(
                 a.book.as_ref().unwrap().pending_message().as_deref(),
@@ -277,7 +283,7 @@ fn e01_display_cannot_grant_permission() -> R<()> {
             assert!(!workspace_pixels(&a).unwrap().is_empty());
             without_storage(|| denied_routes(&mut a));
         });
-        assert_eq!(a.book.as_ref().unwrap().live.document, before);
+        assert_eq!(a.book.as_ref().unwrap().work.live.document, before);
         assert_eq!(bytes(&mut a)?, draft);
         assert_eq!(ok(fs::read(trial.path()))?, disk);
         retry(&mut a)?;
@@ -287,7 +293,7 @@ fn e01_display_cannot_grant_permission() -> R<()> {
             let story = a.book.as_ref().unwrap().active;
             without_storage(|| a.visit(1))?;
             let b = a.book.as_mut().unwrap();
-            assert_eq!(ok(serde_json::to_vec(&b.doc.stories[story]))?, draft);
+            assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[story]))?, draft);
             b.publish(&a.editor)?;
             a.press_pointer(true)?;
             a.execute(Do::Page(Add))?;
@@ -383,8 +389,8 @@ fn e08_reopen_only_sees_new_text_after_a_separate_save() -> R<()> {
     save(&mut a, &path)?;
     let b = a.book.as_mut().unwrap();
     let story = b.active;
-    let old = ok(serde_json::to_vec(&b.doc.stories[story]))?;
-    b.optional.insert("optional/trial".into(), vec![1, 2]);
+    let old = ok(serde_json::to_vec(&b.work.doc.stories[story]))?;
+    b.work.optional.insert("optional/trial".into(), vec![1, 2]);
     assert!(during(Fault::Created, || b.save(&a.editor, false)).is_err());
     assert!(b.disk.storage.incomplete());
     paragraph(&mut a)?;
@@ -398,7 +404,7 @@ fn e08_reopen_only_sees_new_text_after_a_separate_save() -> R<()> {
     for expected in [old, new] {
         let (reopened, _) = Book::load(&cap, Some(path.clone()))?;
         assert_eq!(
-            ok(serde_json::to_vec(&reopened.doc.stories[story]))?,
+            ok(serde_json::to_vec(&reopened.work.doc.stories[story]))?,
             expected
         );
         drop(reopened);
@@ -434,7 +440,7 @@ fn e02_real_attempts_lead_and_stale_reports_cannot_hide_pending_work() -> R<()> 
         let mut a = issue(&cap)?;
         save(&mut a, &trial.path())?;
         let b = a.book.as_mut().unwrap();
-        b.optional.insert("optional/trial".into(), vec![1, 2]);
+        b.work.optional.insert("optional/trial".into(), vec![1, 2]);
         assert!(sequence(fault, next, || b.save(&a.editor, false)).is_err());
         assert!(b.disk.storage.attempt_state() == Some(state), "{fault:?}");
         let disk = ok(fs::read(trial.path()))?;

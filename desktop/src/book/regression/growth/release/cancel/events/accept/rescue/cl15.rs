@@ -9,7 +9,7 @@ fn conflict<'a>(cap: &'a Capture, path: &Path) -> R<App<'a>> {
     begin(&mut a)?;
     let b = a.book.as_mut().unwrap();
     let i = b.active;
-    b.doc.stories[i].frames[0].rect[0] += 1;
+    b.work.doc.stories[i].frames[0].rect[0] += 1;
     assert!(exit(&mut a, Release).is_err());
     let b = a.book.as_ref().unwrap();
     assert!(a.editor.frame_conflict() || b.pending_resize().is_some());
@@ -25,7 +25,7 @@ fn copies(cap: &Capture, issue: &Path, current: bool) -> R<()> {
     }
     if current {
         let (b, e) = Book::load(cap, Some(issue.with_file_name("Current.v11")))?;
-        assert_eq!(b.doc.stories[b.active].frames[0].rect[0], 41);
+        assert_eq!(b.work.doc.stories[b.active].frames[0].rect[0], 41);
         assert_eq!(e.draft_words()?, "aHello Hello Hello");
     }
     Ok(())
@@ -39,7 +39,7 @@ fn cl15_rescue_occupied_last_copy_adopts_nothing_until_retry() -> R<()> {
     let mut a = conflict(&cap, &path)?;
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_ref().unwrap();
-    let (live, file) = (b.live.clone(), b.disk.path.clone());
+    let (live, file) = (b.work.live.clone(), b.disk.path.clone());
     let (state, shown) = (a.editor.state21(), a.editor.binding());
     let full = Trial::new()?;
     let taken = full.path().with_file_name("Current.v11");
@@ -53,7 +53,7 @@ fn cl15_rescue_occupied_last_copy_adopts_nothing_until_retry() -> R<()> {
     assert_eq!(ok(fs::read(&taken))?, b"Occupied");
     let b = a.book.as_ref().unwrap();
     assert!(
-        b.live == live && b.disk.path == file,
+        b.work.live == live && b.disk.path == file,
         "Before opened too early"
     );
     assert_eq!(a.editor.state21(), state);
@@ -87,7 +87,7 @@ fn cl15_rescue_cancelled_folder_and_unknown_choice_keep_recovery() -> R<()> {
     let mut a = conflict(&cap, &path)?;
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_ref().unwrap();
-    let (live, file) = (b.live.clone(), b.disk.path.clone());
+    let (live, file) = (b.work.live.clone(), b.disk.path.clone());
     let (state, shown) = (a.editor.state21(), a.editor.binding());
     dialogs::replies([("compare", "Before"), ("recovery-folder", "")]);
     key(&mut a, N::F7)?;
@@ -99,7 +99,7 @@ fn cl15_rescue_cancelled_folder_and_unknown_choice_keep_recovery() -> R<()> {
         assert!(!ok(path.with_file_name(name).try_exists())?, "{name}");
     }
     let b = a.book.as_ref().unwrap();
-    assert!(b.live == live && b.disk.path == file);
+    assert!(b.work.live == live && b.disk.path == file);
     assert_eq!(a.editor.state21(), state);
     assert_eq!(a.editor.binding(), shown);
     assert!(a.editor.frame_conflict() || b.pending_resize().is_some());

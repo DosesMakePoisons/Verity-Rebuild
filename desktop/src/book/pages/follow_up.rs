@@ -35,21 +35,21 @@ impl Missed {
             target: b
                 .edit_target(b.rank(page))
                 .filter(|t| b.resolve_edit(t) == Ok(page)),
-            display: b.paging.order.clone(),
-            sequence: b.doc.pages[0].sequence.clone(),
-            native: b.live.document.pages().collect(),
-            slots: b.live.slots.clone(),
-            keys: b.doc.pages.iter().map(|p| p.id.clone()).collect(),
+            display: b.work.paging.order.clone(),
+            sequence: b.work.doc.pages[0].sequence.clone(),
+            native: b.work.live.document.pages().collect(),
+            slots: b.work.live.slots.clone(),
+            keys: b.work.doc.pages.iter().map(|p| p.id.clone()).collect(),
             undo,
         }
     }
     fn resolve(&self, b: &Book) -> R<usize> {
         const STALE: &str = "The page order changed. Choose the page again.";
-        if self.display != b.paging.order
-            || self.sequence != b.doc.pages[0].sequence
-            || self.slots != b.live.slots
-            || b.live.document.pages().ne(self.native.iter().copied())
-            || self.keys.iter().ne(b.doc.pages.iter().map(|p| &p.id))
+        if self.display != b.work.paging.order
+            || self.sequence != b.work.doc.pages[0].sequence
+            || self.slots != b.work.live.slots
+            || b.work.live.document.pages().ne(self.native.iter().copied())
+            || self.keys.iter().ne(b.work.doc.pages.iter().map(|p| &p.id))
         {
             return Err(STALE.into());
         }

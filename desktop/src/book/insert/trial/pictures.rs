@@ -22,7 +22,7 @@ impl Stored {
         let key = uid();
         if b.pictures.images.contains_key(&key)
             || b.pictures.metadata.contains_key(&key)
-            || b.doc.assets.contains_key(&key)
+            || b.work.doc.assets.contains_key(&key)
         {
             return Err("This picture name is already in use. Apply again.".into());
         }
@@ -41,7 +41,7 @@ impl Stored {
         b.pictures.metadata.insert(key.clone(), info);
         #[cfg(test)]
         probe::stop(Stop::Metadata)?;
-        b.doc.assets.insert(key, bytes);
+        b.work.doc.assets.insert(key, bytes);
         #[cfg(test)]
         probe::stop(Stop::Asset)?;
         Ok(stored)
@@ -51,7 +51,8 @@ impl Stored {
             && b.pictures.images.get(&self.key).is_some_and(|i| {
                 i.dimensions() == self.dimensions && fingerprint(i.as_raw()) == self.pixels
             })
-            && b.doc
+            && b.work
+                .doc
                 .assets
                 .get(&self.key)
                 .is_some_and(|s| fingerprint(s.as_bytes()) == self.encoded)

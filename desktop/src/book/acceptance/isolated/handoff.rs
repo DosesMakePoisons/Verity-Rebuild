@@ -36,12 +36,15 @@ impl Handoff {
     pub(in crate::book) fn begin(book: &mut Book, editor: &Editor) -> R<Self> {
         book.guard_publication()?;
         if book.active >= book.editors.len()
-            || book.editors.len() != book.doc.stories.len()
-            || book.doc.pages.is_empty()
-            || book.live.slots.len() != book.doc.pages.len()
-            || book.doc.stories.iter().any(|story| {
+            || book.editors.len() != book.work.doc.stories.len()
+            || book.work.doc.pages.is_empty()
+            || book.work.live.slots.len() != book.work.doc.pages.len()
+            || book.work.doc.stories.iter().any(|story| {
                 story.frames.is_empty()
-                    || story.frames.iter().any(|f| f.page >= book.doc.pages.len())
+                    || story
+                        .frames
+                        .iter()
+                        .any(|f| f.page >= book.work.doc.pages.len())
             })
         {
             return Err("Unverified editor ownership".into());
@@ -110,14 +113,16 @@ impl Handoff {
     fn install(&mut self, session: &mut Current) -> R<()> {
         // Growth owns only the sequence on the first page. Keep the
         // independent before-image for the ordinary artwork capture.
-        let mut observed = session.book.art.observed[0].clone();
+        let mut observed = session.book.work.art.observed[0].clone();
         let adopted = session.flow()?;
         self.next = Pending::Uncertain;
         let book = &mut *session.book;
         book.changes.dirty = true;
         book.changes.history_dirty = true;
-        observed.sequence.clone_from(&book.doc.pages[0].sequence);
-        book.art.observed[0] = observed;
+        observed
+            .sequence
+            .clone_from(&book.work.doc.pages[0].sequence);
+        book.work.art.observed[0] = observed;
         if !adopted || !book.has_installed_proposal(session.editor, &self.expected.live) {
             return Err("Cannot verify installed linked story".into());
         }
@@ -156,10 +161,10 @@ impl Handoff {
         };
         self.verify(session)?;
         let result = if let Some(index) = missing {
-            let page = &mut session.book.doc.stories[index].frames[0].page;
+            let page = &mut session.book.work.doc.stories[index].frames[0].page;
             let original = std::mem::replace(page, usize::MAX);
             let result = session.sync(Pass::First);
-            session.book.doc.stories[index].frames[0].page = original;
+            session.book.work.doc.stories[index].frames[0].page = original;
             result
         } else {
             session.sync(Pass::First)

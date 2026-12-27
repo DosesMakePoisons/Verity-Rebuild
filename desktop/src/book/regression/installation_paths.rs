@@ -52,7 +52,7 @@ fn late_backup_blocks_adoption_and_keeps_the_original_pair() -> R<()> {
     assert!(ok(fs::read(&source))? == before);
     assert_eq!(ok(fs::read(&sibling))?, b"earlier issue");
     let observed = ok(magazine::read(&ok(fs::read(&target))?))?;
-    assert!(observed.0 == b.live.document && observed.1 == b.magazine_parts(&app.editor)?);
+    assert!(observed.0 == b.work.live.document && observed.1 == b.magazine_parts(&app.editor)?);
     ok(fs::remove_file(target))?;
     drop(app);
     ok(fs::remove_file(source))?;

@@ -32,7 +32,7 @@ impl Book<'_> {
             Type => rows.push(action("Return to type", Deselect)),
             Arrange => rows.extend(arrange_rows()),
             Story => {
-                let t = &self.doc.stories[self.active];
+                let t = &self.work.doc.stories[self.active];
                 rows.push(heading("Story thread"));
                 rows.push(heading(&format!(
                     "{} paragraphs    {} frames",
@@ -43,7 +43,7 @@ impl Book<'_> {
                     t.frames
                         .iter()
                         .enumerate()
-                        .filter(|(_, f)| self.paging.order.contains(&f.page))
+                        .filter(|(_, f)| self.work.paging.order.contains(&f.page))
                         .map(|p| frame_row(self, p)),
                 );
             }
@@ -64,6 +64,7 @@ impl Book<'_> {
     }
     fn output_rows(&self, e: &Editor) -> R<Vec<Row>> {
         let missing = self
+            .work
             .doc
             .pages
             .iter()
@@ -86,19 +87,19 @@ impl Book<'_> {
         let mut overset = vec![];
         for i in 0..self.editors.len() {
             overset.push(
-                self.doc.stories[i]
+                self.work.doc.stories[i]
                     .frames
                     .iter()
-                    .any(|f| self.paging.order.contains(&f.page))
+                    .any(|f| self.work.paging.order.contains(&f.page))
                     && self.story_overflow(i, e)?,
             );
         }
         for (i, _) in overset.iter().enumerate().filter(|(_, v)| **v) {
-            let n = self.doc.stories[i]
+            let n = self.work.doc.stories[i]
                 .frames
                 .iter()
                 .rev()
-                .find(|f| self.paging.order.contains(&f.page))
+                .find(|f| self.work.paging.order.contains(&f.page))
                 .ok_or("No frame")?
                 .page;
             rows.push(action(
@@ -118,7 +119,7 @@ impl Book<'_> {
         ]);
         // Stored dockets are independent of the legacy artwork reading sequence.
         rows.push(heading("Dockets (read only)"));
-        for entry in verity_studio::pages::dockets::ordered(&self.live.document) {
+        for entry in verity_studio::pages::dockets::ordered(&self.work.live.document) {
             let (_, facts) = entry.map_err(|reason| reason.sentence())?;
             let ink = Ink {
                 family: 1,
@@ -190,11 +191,11 @@ fn frame_row(book: &Book, (i, f): (usize, &Room)) -> Row {
 
 pub(in crate::book) fn page_warnings(b: &Book) -> Vec<Row> {
     let mut warnings = vec![];
-    for (i, t) in b.doc.stories.iter().enumerate() {
+    for (i, t) in b.work.doc.stories.iter().enumerate() {
         let Some(n) = t
             .frames
             .iter()
-            .find(|f| b.paging.order.contains(&f.page))
+            .find(|f| b.work.paging.order.contains(&f.page))
             .map(|f| f.page)
         else {
             continue;
@@ -205,7 +206,10 @@ pub(in crate::book) fn page_warnings(b: &Book) -> Vec<Row> {
                 Do::Visit(n),
             ))
         }
-        let broken = t.frames.iter().any(|f| !b.paging.order.contains(&f.page));
+        let broken = t
+            .frames
+            .iter()
+            .any(|f| !b.work.paging.order.contains(&f.page));
         let link = matches!(
             b.role(t),
             Some(
@@ -235,7 +239,7 @@ fn asset_warnings(b: &Book) -> Vec<Row> {
     b.placements()
         .into_iter()
         .filter_map(|(n, i)| {
-            let o = &b.doc.pages[n].objects[i];
+            let o = &b.work.doc.pages[n].objects[i];
             let ppi = b.info(o)?.ppi(o);
             (ppi < 300.).then(|| {
                 action(

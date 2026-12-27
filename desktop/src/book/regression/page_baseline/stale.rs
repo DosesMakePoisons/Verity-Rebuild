@@ -34,10 +34,13 @@ fn reflow(cmd: Action) -> R<()> {
     assert!(result.unwrap_err().contains("Choose the target again"));
     assert_eq!(orders(b), c.orders);
     assert_eq!(history(b)?, prior);
-    assert_eq!(b.live.slots, c.slots);
+    assert_eq!(b.work.live.slots, c.slots);
     assert!(b.changes.dirty && b.changes.history_dirty);
-    assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
-    assert!(ok(serde_json::to_vec(&b.doc.stories))? == c.stories);
+    assert_eq!(
+        b.work.doc.stories[story].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories))? == c.stories);
     if matches!(cmd, Add) {
         a.visit(2)?;
         add(&mut a, &path, false, false)?;
@@ -50,14 +53,14 @@ fn reflow(cmd: Action) -> R<()> {
         };
         expected.retain(|&i| i != from);
         expected.insert(expected.iter().position(|&i| i == to).unwrap(), from);
-        assert_eq!(b.paging.order, expected);
+        assert_eq!(b.work.paging.order, expected);
         assert_eq!(history(b)?, [prior[0] + 1, 0]);
     }
     Ok(())
 }
 
 fn replace_endpoint(b: &mut Book, e: &Editor) -> R<()> {
-    b.doc.pages[0].id = uid();
+    b.work.doc.pages[0].id = uid();
     checkpoint(b, e)
 }
 
@@ -76,7 +79,7 @@ fn last_manual(b: &mut Book, e: &Editor) -> R<()> {
     let mut seq = b.sequence();
     seq.removed = seq.pages.iter().copied().filter(|&p| p != source).collect();
     seq.pages = vec![source];
-    b.doc.pages[0].sequence = Some(seq);
+    b.work.doc.pages[0].sequence = Some(seq);
     b.reset_order()?;
     b.publish(e)?;
     assert!(b.check_page(Delete, false).is_err());
@@ -98,7 +101,7 @@ fn r1_04_delete_eligibility() -> R<()> {
     assert!(result.is_err());
     assert_eq!(orders(b), c.orders);
     assert_eq!(history(b)?, c.history);
-    assert_eq!(b.live.slots, c.slots);
+    assert_eq!(b.work.live.slots, c.slots);
     Ok(())
 }
 
@@ -128,15 +131,18 @@ fn interrupted(cmd: Action, late: bool, probe: Probe) -> R<()> {
         c.history,
         history(b)?
     );
-    assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(
+        b.work.doc.stories[story].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     assert!(b.changes.dirty && b.changes.history_dirty);
     assert!(ok(fs::read(&path))? == original);
     assert!(result.is_err(), "A stale page request was accepted");
     assert_eq!(orders(b), c.orders);
     assert_eq!(history(b)?, c.history);
     assert_eq!(b.visible_page(), c.source);
-    assert_eq!(b.live.slots, c.slots);
-    assert!(ok(serde_json::to_vec(&b.doc.stories))? == c.stories);
+    assert_eq!(b.work.live.slots, c.slots);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories))? == c.stories);
     assert!(!a.transforming());
     Ok(())
 }
@@ -152,10 +158,10 @@ fn hide(b: &mut Book, e: &Editor, slot: usize) -> R<()> {
     let mut seq = b.sequence();
     seq.pages.retain(|&p| p != slot);
     seq.removed.push(slot);
-    b.doc.pages[0].sequence = Some(seq);
+    b.work.doc.pages[0].sequence = Some(seq);
     b.reset_order()?;
     b.publish(e)?;
-    assert!(!b.paging.order.contains(&slot));
+    assert!(!b.work.paging.order.contains(&slot));
     checkpoint(b, e)
 }
 
@@ -168,7 +174,7 @@ fn r1_04_focus_follows_continuation() -> R<()> {
 fn r1_04_target_replaced_at_same_rank() -> R<()> {
     interrupted(Add, false, |b, e| {
         let n = b.visible_page();
-        b.doc.pages[n].id = uid();
+        b.work.doc.pages[n].id = uid();
         checkpoint(b, e)
     })
 }
@@ -199,13 +205,13 @@ fn r1_04_delete_new_library_source() -> R<()> {
     let text = bytes(&mut a)?;
     let i = a.book.as_ref().unwrap().active;
     INPUT.set(Some(|b, e| {
-        let page = &mut b.doc.pages[2];
+        let page = &mut b.work.doc.pages[2];
         let id = page.objects[1].id.clone();
         let link = ok(serde_json::from_value(serde_json::json!({
             "source":id,"style":false,"name":"Cover photograph"
         })))?;
         page.shared.insert(id, link);
-        library::validate(&b.doc)?;
+        library::validate(&b.work.doc)?;
         b.publish(e)?;
         assert!(b.check_page(Delete, false).is_err());
         checkpoint(b, e)
@@ -214,8 +220,8 @@ fn r1_04_delete_new_library_source() -> R<()> {
     let c = CHECKPOINT.take().unwrap();
     let b = a.book.as_ref().unwrap();
     println!("New library source {result:?}, {:?}", orders(b));
-    assert!(ok(serde_json::to_vec(&b.doc.stories[i]))? == text);
-    assert!(b.doc.pages[2].defines());
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[i]))? == text);
+    assert!(b.work.doc.pages[2].defines());
     assert!(result.is_err(), "Deleted a newly protected source");
     assert_eq!(orders(b), c.orders);
     assert_eq!(history(b)?, c.history);

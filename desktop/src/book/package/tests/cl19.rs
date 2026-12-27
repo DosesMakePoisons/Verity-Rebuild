@@ -49,7 +49,7 @@ fn offer(data: &[u8], name: &str) -> R<PathBuf> {
 // The stored asset is the exact file, the metadata describes it, the preview is reduced.
 fn retained(book: &Book, o: &Object, data: &[u8], size: (u32, u32)) -> R<()> {
     let key = o.asset.as_ref().ok_or("Missing asset")?;
-    assert!(ok(STANDARD.decode(&book.doc.assets[key]))? == data);
+    assert!(ok(STANDARD.decode(&book.work.doc.assets[key]))? == data);
     let full = ok(image::load_from_memory(data))?;
     let expected = assets::Info::new(&full, image::ImageFormat::Png, data.len());
     assert_eq!(expected.size, size);
@@ -63,7 +63,7 @@ fn retained(book: &Book, o: &Object, data: &[u8], size: (u32, u32)) -> R<()> {
 // The stored rendition is full size with the expected pixels. Only its preview is reduced.
 fn shown(book: &Book, o: &Object, want: [[u8; 4]; 4]) -> R<()> {
     let key = o.asset.as_ref().ok_or("Missing rendition")?;
-    let png = ok(STANDARD.decode(&book.doc.assets[key]))?;
+    let png = ok(STANDARD.decode(&book.work.doc.assets[key]))?;
     let full = ok(image::load_from_memory(&png))?.to_rgba8();
     assert_eq!(full.dimensions(), (3000, 2));
     for ((x, y, _), want) in SOURCE.into_iter().zip(want) {
@@ -78,7 +78,7 @@ fn shown(book: &Book, o: &Object, want: [[u8; 4]; 4]) -> R<()> {
 fn cl19_large_placement_retains_original_and_bounded_preview() -> R<()> {
     let cap = capture()?;
     let mut app = regression::issue(&cap)?;
-    let before = app.book.as_ref().unwrap().doc.assets.clone();
+    let before = app.book.as_ref().unwrap().work.doc.assets.clone();
     let data = wide(5)?;
     let dir = offer(&data, "Wide.png")?;
     app.asset_action(Action::Place)?;
@@ -87,17 +87,17 @@ fn cl19_large_placement_retains_original_and_bounded_preview() -> R<()> {
     let i = book
         .selected_picture()
         .ok_or("Placed picture is not selected")?;
-    let mut placed = book.doc.pages[book.page].objects[i].clone();
-    assert_eq!(i + 1, book.doc.pages[book.page].objects.len());
+    let mut placed = book.work.doc.pages[book.page].objects[i].clone();
+    assert_eq!(i + 1, book.work.doc.pages[book.page].objects.len());
     assert_eq!((placed.rect, placed.fit), ([110, 260, 420, 320], true));
     assert!(placed.extensions.is_empty());
     assert!(!before.contains_key(placed.asset.as_ref().unwrap()));
     retained(book, &placed, &data, (3000, 5))?;
-    assert_eq!(book.doc.assets.len(), before.len() + 1);
+    assert_eq!(book.work.doc.assets.len(), before.len() + 1);
     assert!(
         before
             .iter()
-            .all(|(key, value)| book.doc.assets.get(key) == Some(value))
+            .all(|(key, value)| book.work.doc.assets.get(key) == Some(value))
     );
     let info = book.info(&placed).unwrap();
     placed.photo.caption = Caption::Title;
@@ -116,13 +116,13 @@ fn cl19_large_replacement_keeps_slot_and_survives_reopen() -> R<()> {
     app.asset_action(Action::Jump(2, 1))?;
     app.asset_action(Action::Caption(Caption::Title))?;
     let book = app.book.as_ref().unwrap();
-    let old = book.doc.pages[2].objects[1].clone();
-    let prior = book.doc.assets[old.asset.as_ref().unwrap()].clone();
+    let old = book.work.doc.pages[2].objects[1].clone();
+    let prior = book.work.doc.assets[old.asset.as_ref().unwrap()].clone();
     let data = wide(5)?;
     let dir = offer(&data, "Wide.png")?;
     app.asset_action(Action::Replace)?;
     let book = app.book.as_mut().unwrap();
-    let new = book.doc.pages[2].objects[1].clone();
+    let new = book.work.doc.pages[2].objects[1].clone();
     assert_eq!((&new.id, new.rect, new.fit), (&old.id, old.rect, old.fit));
     assert_ne!(new.asset, old.asset);
     assert!(new.photo.caption == Caption::Title);
@@ -131,12 +131,12 @@ fn cl19_large_replacement_keeps_slot_and_survives_reopen() -> R<()> {
         "Long shore   /   A. Reed"
     );
     retained(book, &new, &data, (3000, 5))?;
-    assert!(book.doc.assets[old.asset.as_ref().unwrap()] == prior);
+    assert!(book.work.doc.assets[old.asset.as_ref().unwrap()] == prior);
     let path = dir.join("replaced.v11");
     book.write(&app.editor, &path)?;
     drop(app);
     let (back, editor) = Book::load(&cap, Some(path))?;
-    assert!(back.doc.pages[2].objects[1] == new);
+    assert!(back.work.doc.pages[2].objects[1] == new);
     retained(&back, &new, &data, (3000, 5))?;
     drop((back, editor));
     ok(fs::remove_dir_all(dir))
@@ -151,29 +151,29 @@ fn cl19_failed_decode_leaves_placement_preview_and_original() -> R<()> {
     let mut cut = wide(2)?;
     cut.truncate(60);
     for (bad, target) in [(b"not a picture".to_vec(), None), (cut, Some(1))] {
-        let pages = book.doc.pages.clone();
-        let originals = book.doc.assets.clone();
+        let pages = book.work.doc.pages.clone();
+        let originals = book.work.doc.assets.clone();
         let metadata = book.pictures.metadata.clone();
         let previews = book.pictures.images.clone();
         let selected = book.selected_picture();
-        let (art, dirty) = (book.art.clone(), book.changes.history_dirty);
+        let (art, dirty) = (book.work.art.clone(), book.changes.history_dirty);
         let dir = offer(&bad, "Broken.png")?;
         assert!(import_dialog(book, target).is_err());
         ok(fs::remove_dir_all(dir))?;
-        assert!(book.doc.pages == pages);
-        assert!(book.doc.assets == originals);
+        assert!(book.work.doc.pages == pages);
+        assert!(book.work.doc.assets == originals);
         assert!(book.pictures.metadata == metadata);
         assert!(book.pictures.images == previews);
         assert_eq!(book.selected_picture(), selected);
-        assert!(book.art.same_history(&art));
+        assert!(book.work.art.same_history(&art));
         assert_eq!(book.changes.history_dirty, dirty);
     }
     // Control: the same route accepts a sound picture.
-    let count = book.doc.assets.len();
+    let count = book.work.doc.assets.len();
     let dir = offer(&wide(2)?, "Wide.png")?;
     import_dialog(book, Some(1))?;
     ok(fs::remove_dir_all(dir))?;
-    assert_eq!(book.doc.assets.len(), count + 1);
+    assert_eq!(book.work.doc.assets.len(), count + 1);
     assert!(
         book.pictures
             .metadata
@@ -195,22 +195,22 @@ fn cl19_duotone_renders_the_retained_original_at_full_size() -> R<()> {
     app.asset_action(Action::Replace)?;
     ok(fs::remove_dir_all(dir))?;
     let book = app.book.as_mut().unwrap();
-    let source = book.doc.pages[2].objects[1].asset.clone().unwrap();
-    let raw = book.doc.assets[&source].clone();
+    let source = book.work.doc.pages[2].objects[1].asset.clone().unwrap();
+    let raw = book.work.doc.assets[&source].clone();
     book.apply_duotone(&app.editor, &m, 100)?;
-    let first = book.doc.pages[2].objects[1].clone();
+    let first = book.work.doc.pages[2].objects[1].clone();
     assert_ne!(first.asset.as_ref(), Some(&source));
     shown(book, &first, AT_100)?;
     // A second strength starts again from the original, never from the first rendition.
     book.apply_duotone(&app.editor, &m, 40)?;
-    let second = book.doc.pages[2].objects[1].clone();
+    let second = book.work.doc.pages[2].objects[1].clone();
     assert_ne!(second.asset, first.asset);
     shown(book, &second, AT_40)?;
     let state = settings(&second)?.ok_or("Missing Duotone settings")?;
     assert_eq!(state.source, source);
     assert_eq!(state.strength, 40);
     assert_eq!(state.original, fingerprint(raw.as_bytes()));
-    assert!(book.doc.assets[&source] == raw);
+    assert!(book.work.doc.assets[&source] == raw);
     assert!(ok(STANDARD.decode(&raw))? == data);
     assert_eq!(book.pictures.metadata[&source].size, (3000, 2));
     Ok(())

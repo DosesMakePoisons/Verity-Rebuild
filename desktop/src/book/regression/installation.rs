@@ -71,7 +71,7 @@ fn refused(app: &mut App, target: &Path, fresh: bool) -> R<String> {
 fn assert_saved(cap: &Capture, path: &Path, active: usize, words: &str) -> R<()> {
     let (mut book, mut editor) = Book::load(cap, Some(path.to_path_buf()))?;
     book.focus(&mut editor, 2, active)?;
-    let mut story = book.doc.stories[active].clone();
+    let mut story = book.work.doc.stories[active].clone();
     editor.snapshot(&mut story)?;
     assert_eq!(story.paragraphs[0].text, words);
     Ok(())
@@ -178,13 +178,13 @@ fn a_legacy_file_converts_only_under_a_new_name() -> R<()> {
     book.write(&editor, &converted)?;
     let first = ok(fs::read(&converted))?;
     assert!(book.disk.path.as_deref() == Some(converted.as_path()) && !book.changes.dirty);
-    book.optional.insert("optional/probe".into(), vec![7]);
+    book.work.optional.insert("optional/probe".into(), vec![7]);
     book.write(&editor, &converted)?;
     drop(book);
     assert!(ok(fs::read(converted.with_extension("v11.bak")))? == first);
     assert!(ok(fs::read(&path))? == old);
     let (reopened, _) = Book::load(&cap, Some(converted))?;
-    assert_eq!(reopened.optional["optional/probe"], [7]);
+    assert_eq!(reopened.work.optional["optional/probe"], [7]);
     drop(reopened);
     ok(fs::remove_dir_all(dir))
 }

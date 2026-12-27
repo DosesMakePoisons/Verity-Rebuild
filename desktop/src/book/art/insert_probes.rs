@@ -68,25 +68,25 @@ pub(in crate::book) fn placed(b: &mut Book, key: &str) -> R<()> {
         b.pictures.images.get_mut(key).unwrap().as_mut()[0] ^= 1;
     }
     if take(OtherPage) {
-        b.doc.pages[4].paper ^= 1;
+        b.work.doc.pages[4].paper ^= 1;
     }
     stop(Placed)
 }
 pub(in crate::book) fn pushed(b: &mut Book) -> R<()> {
     let Some(f) = NEXT.get() else { return Ok(()) };
-    let undo = &mut b.art.stacks[0];
+    let undo = &mut b.work.art.stacks[0];
     let step = undo.last_mut().unwrap();
     match f {
         Push => return stop(Push),
         Lookup => {
-            b.live.slots.pop();
+            b.work.live.slots.pop();
         }
         MissingPeer => {
             step.peers.pop().unwrap();
         }
         Duplicate => step.peers.push(step.peers[0].clone()),
         Unexpected => {
-            let p = b.doc.pages[5].clone();
+            let p = b.work.doc.pages[5].clone();
             step.peers.push((p.clone(), p));
         }
         WrongBefore => step.before.paper ^= 1,
@@ -98,8 +98,8 @@ pub(in crate::book) fn pushed(b: &mut Book) -> R<()> {
         }
         Detached => step.detached.push((uid(), uid())),
         Frames => step.frames = Some(vec![]),
-        Order => b.paging.order.swap(4, 5),
-        Story => b.doc.stories[0].frames[0].rect[0] += 1,
+        Order => b.work.paging.order.swap(4, 5),
+        Story => b.work.doc.stories[0].frames[0].rect[0] += 1,
         _ => return Ok(()),
     }
     NEXT.take();
@@ -108,7 +108,7 @@ pub(in crate::book) fn pushed(b: &mut Book) -> R<()> {
 pub(in crate::book) fn grouped(b: &mut Book) -> R<()> {
     stop(Group)?;
     let Some(f) = NEXT.get() else { return Ok(()) };
-    let step = b.art.stacks[0].last_mut().unwrap();
+    let step = b.work.art.stacks[0].last_mut().unwrap();
     let mut v = ok(serde_json::to_value(&*step))?;
     match f {
         Focus => v["insert"]["focus"] = 5.into(),

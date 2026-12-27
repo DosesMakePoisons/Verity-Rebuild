@@ -20,9 +20,9 @@ fn cl21_toggle_fit_refuses_stale_page_by_enter_and_click_then_runs_fresh() -> R<
         shortcut(&mut a, "k")?;
         type_in(&mut a, "toggle fit")?;
         let b = a.book.as_mut().unwrap();
-        let id = stale.then(|| std::mem::replace(&mut b.doc.pages[2].id, uid()));
-        let pages = b.doc.pages.clone();
-        let live = b.live.document.clone();
+        let id = stale.then(|| std::mem::replace(&mut b.work.doc.pages[2].id, uid()));
+        let pages = b.work.doc.pages.clone();
+        let live = b.work.live.document.clone();
         let result = dialogs::without_prompts(|| choose(&mut a));
         let b = a.book.as_ref().unwrap();
         assert!(a.bar.palette.is_none());
@@ -32,8 +32,8 @@ fn cl21_toggle_fit_refuses_stale_page_by_enter_and_click_then_runs_fresh() -> R<
             continue;
         };
         assert_eq!(result.unwrap_err(), "Search target changed. Reopen search.");
-        assert!(b.doc.pages == pages && b.live.document == live);
-        a.book.as_mut().unwrap().doc.pages[2].id = id;
+        assert!(b.work.doc.pages == pages && b.work.live.document == live);
+        a.book.as_mut().unwrap().work.doc.pages[2].id = id;
     }
     Ok(())
 }
@@ -49,7 +49,7 @@ fn cl21_declined_open_keeps_dirty_issue_on_each_route() -> R<()> {
     type_in(&mut a, "unsaved")?;
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
-    let live = b.live.document.clone();
+    let live = b.work.live.document.clone();
     let text = bytes(&mut a)?;
     let routes: [fn(&mut App) -> R<()>; 3] = [
         |a| shortcut(a, "o"),
@@ -70,7 +70,7 @@ fn cl21_declined_open_keeps_dirty_issue_on_each_route() -> R<()> {
         assert_eq!(dialogs::dialog(NONE)?, "");
         assert!(bytes(&mut a)? == text);
         let b = a.book.as_ref().unwrap();
-        assert!(b.changes.dirty && b.live.document == live && a.bar.palette.is_none());
+        assert!(b.changes.dirty && b.work.live.document == live && a.bar.palette.is_none());
         assert!(b.disk.path.as_deref() == Some(path.as_path()));
         assert!(ok(fs::read(&path))? == disk);
     }

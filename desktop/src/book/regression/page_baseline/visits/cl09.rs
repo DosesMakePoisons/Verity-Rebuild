@@ -4,10 +4,16 @@ use super::*;
 type Told = (String, Vec<usize>, Orders, [usize; 2], Page);
 fn told(a: &App, i: usize) -> R<Told> {
     let b = a.book.as_ref().unwrap();
-    let t = &b.doc.stories[i];
+    let t = &b.work.doc.stories[i];
     let rooms = t.frames.iter().map(|f| f.page).collect();
     let text = t.paragraphs[0].text.clone();
-    Ok((text, rooms, orders(b), history(b)?, b.doc.pages[3].clone()))
+    Ok((
+        text,
+        rooms,
+        orders(b),
+        history(b)?,
+        b.work.doc.pages[3].clone(),
+    ))
 }
 
 #[test]
@@ -19,10 +25,10 @@ fn cl09_growth_undo_and_redo_keep_unrelated_artwork() -> R<()> {
     let i = linked(&mut a, &path)?;
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
-    let (key, plain) = (b.doc.stories[i].id.clone(), b.doc.pages[3].paper);
-    b.doc.pages[3].paper ^= 0xff;
+    let (key, plain) = (b.work.doc.stories[i].id.clone(), b.work.doc.pages[3].paper);
+    b.work.doc.pages[3].paper ^= 0xff;
     b.publish(&a.editor)?;
-    let added = b.live.slots[8];
+    let added = b.work.live.slots[8];
     let grown = told(&a, i)?;
     assert_eq!(
         (grown.0.as_str(), &grown.1[..], grown.3),
@@ -60,7 +66,7 @@ fn cl09_growth_undo_and_redo_keep_unrelated_artwork() -> R<()> {
     b.focus(&mut a.editor, 1, j)?;
     a.history(true)?;
     assert!(grown == told(&a, j)?, "Redo lost the growth or the artwork");
-    assert!(a.book.as_ref().unwrap().live.slots[8] == added);
+    assert!(a.book.as_ref().unwrap().work.live.slots[8] == added);
     // The artwork entry is still the next one on its own stack.
     a.enter_select();
     shortcut(&mut a, "z")?;
@@ -75,8 +81,8 @@ fn cl09_stale_add_undo_spends_neither_stack() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
-    let (i, plain) = (b.active, b.doc.pages[3].paper);
-    b.doc.pages[3].paper ^= 0xff;
+    let (i, plain) = (b.active, b.work.doc.pages[3].paper);
+    b.work.doc.pages[3].paper ^= 0xff;
     b.publish(&a.editor)?;
     paragraph(&mut a)?;
     fail_add(&mut a, BeforeVisit)?;
@@ -88,18 +94,28 @@ fn cl09_stale_add_undo_spends_neither_stack() -> R<()> {
         shortcut(&mut a, key)?;
         assert!(button_x(&a, UNDO).is_err());
         let b = a.book.as_ref().unwrap();
-        let old = (parts(b, &a.editor)?, b.live.document.clone(), orders(b));
+        let old = (
+            parts(b, &a.editor)?,
+            b.work.live.document.clone(),
+            orders(b),
+        );
         let reason = a.execute(undo).unwrap_err();
         assert_eq!(reason.contains("was not undone"), key == "y", "{reason}");
         let b = a.book.as_ref().unwrap();
-        assert!(old == (parts(b, &a.editor)?, b.live.document.clone(), orders(b)));
+        assert!(
+            old == (
+                parts(b, &a.editor)?,
+                b.work.live.document.clone(),
+                orders(b)
+            )
+        );
         assert_eq!(history(b)?, steps);
-        assert!(b.visit_pending() && b.doc.pages[3].paper != plain);
+        assert!(b.visit_pending() && b.work.doc.pages[3].paper != plain);
     }
     let b = a.book.as_mut().unwrap();
     assert_eq!(grown, orders(b));
     assert_eq!(
-        b.doc.stories[i].paragraphs[0].text,
+        b.work.doc.stories[i].paragraphs[0].text,
         "A paragraph before Add."
     );
     b.focus(&mut a.editor, 2, i)?;
@@ -116,7 +132,7 @@ fn cl09_stale_add_undo_spends_neither_stack() -> R<()> {
         shortcut(&mut a, "z")?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(
-            (history(b)?, b.total(), b.doc.pages[3].paper),
+            (history(b)?, b.total(), b.work.doc.pages[3].paper),
             (steps, 8, paper)
         );
     }

@@ -35,9 +35,9 @@ fn load(path: &Path) -> R<()> {
     let mut added = GROWN.to_vec();
     added.insert(if follow { 5 } else { 4 }, 9);
     let b = a.book.as_ref().unwrap();
-    let slots = b.live.slots.clone();
+    let slots = b.work.live.slots.clone();
     assert_eq!(slots.len(), 10);
-    let text = ok(serde_json::to_vec(&b.doc.stories[story]))?;
+    let text = ok(serde_json::to_vec(&b.work.doc.stories[story]))?;
     a.enter_select();
     for action in [None, Some("z"), Some("y")] {
         if let Some(key) = action {
@@ -54,9 +54,9 @@ fn load(path: &Path) -> R<()> {
         assert_eq!(order.native, expected);
         assert_eq!(order.display, expected);
         assert_eq!(order.manual, expected);
-        assert_eq!(b.live.slots, slots);
+        assert_eq!(b.work.live.slots, slots);
         assert_eq!(history(b)?, if undo { [0, 1] } else { [1, 0] });
-        let t = &b.doc.stories[story];
+        let t = &b.work.doc.stories[story];
         assert_eq!(t.paragraphs[0].text, "Hello Hello Hello");
         assert_eq!(
             t.frames.iter().map(|f| f.page).collect::<Vec<_>>(),
@@ -64,7 +64,7 @@ fn load(path: &Path) -> R<()> {
         );
         assert_eq!(ok(serde_json::to_vec(t))?, text);
         assert!(
-            b.doc.stories[10].paragraphs[0]
+            b.work.doc.stories[10].paragraphs[0]
                 .text
                 .starts_with("Earlier copy. ")
         );

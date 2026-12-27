@@ -108,7 +108,7 @@ impl Book<'_> {
             editor,
             interactive,
             Edition {
-                pages: 0..self.paging.order.len(),
+                pages: 0..self.work.paging.order.len(),
                 title: None,
             },
         )
@@ -127,6 +127,7 @@ impl Book<'_> {
         let mut body = String::from(START);
         let mut controls = BTreeMap::new();
         let pages = self
+            .work
             .paging
             .order
             .get(range)
@@ -158,7 +159,7 @@ impl Book<'_> {
         let first = story
             .frames
             .iter()
-            .find(|f| self.paging.order.contains(&f.page))?;
+            .find(|f| self.work.paging.order.contains(&f.page))?;
         (first.page == page && !(omit_running && running_field(self.role(story)))).then_some(first)
     }
 
@@ -170,6 +171,7 @@ impl Book<'_> {
     ) -> R<String> {
         let mut blocks = vec![];
         let starts = self
+            .work
             .doc
             .stories
             .iter()
@@ -184,7 +186,7 @@ impl Book<'_> {
                 self.read_story(i, controls)?,
             ));
         }
-        for obj in &self.doc.pages[page].objects {
+        for obj in &self.work.doc.pages[page].objects {
             blocks.push(((obj.rect[1], obj.rect[0]), self.read_object(obj)?));
         }
         blocks.sort_by_key(|(position, _)| *position);
@@ -197,7 +199,7 @@ impl Book<'_> {
     }
 
     fn read_story(&self, i: usize, controls: &mut BTreeMap<String, u32>) -> R<String> {
-        let t = &self.doc.stories[i];
+        let t = &self.work.doc.stories[i];
         match self.role(t) {
             Some(Role::Equation(target)) => {
                 let n = self.equation_number(target)?;
@@ -205,7 +207,7 @@ impl Book<'_> {
             }
             Some(Role::Measurement(name)) => {
                 // The native reader validates names as ASCII identifiers.
-                let n = ok(verity_door::measure::read(&self.optional, name))?
+                let n = ok(verity_door::measure::read(&self.work.optional, name))?
                     .ok_or("Missing named measurement")?;
                 controls.insert(name.clone(), n);
                 return Ok(format!(
@@ -218,7 +220,7 @@ impl Book<'_> {
         if let Some(field) = self.field(i)? {
             field.snapshot(&mut text)?;
         }
-        let levels = self.doc.pages[t.frames[0].page].levels.get(&t.id);
+        let levels = self.work.doc.pages[t.frames[0].page].levels.get(&t.id);
         let mut out = String::new();
         for (j, p) in text.paragraphs.iter().enumerate() {
             let level = t

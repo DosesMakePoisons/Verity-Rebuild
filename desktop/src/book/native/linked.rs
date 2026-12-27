@@ -89,8 +89,9 @@ fn attach(doc: &Document, owner: Identity, at: usize, page: Identity) -> Test<Do
 
 fn publication(cap: &Capture) -> Test<Sample> {
     let (book, _) = Book::load(cap, None)?;
-    let live = &book.live;
+    let live = &book.work.live;
     let mut stories = book
+        .work
         .doc
         .stories
         .iter()

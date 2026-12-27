@@ -89,7 +89,7 @@ impl App<'_> {
                 self.drag = false;
             }
             Do::PageColor => {
-                choose_color(&mut b.doc.pages[b.page].paper)?;
+                choose_color(&mut b.work.doc.pages[b.page].paper)?;
                 b.publish(&self.editor)?;
             }
             Do::Justify | Do::FitTitle if b.selected().is_some() || b.transform.enabled => {

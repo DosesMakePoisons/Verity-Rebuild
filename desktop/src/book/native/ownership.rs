@@ -136,7 +136,7 @@ impl Book<'_> {
     pub(in crate::book) fn contents(&self, source: &str, tail: usize, ends: &[usize]) -> R<Live> {
         use verity_document::{DocketPagination, Overflow};
         use verity_studio::pagination::{Demand, allocate_contents};
-        let live = &self.live;
+        let live = &self.work.live;
         let owner = local(*live.bases.get(source).ok_or("Missing contents owner")?, 0)?;
         let last = *live.slots.get(tail).ok_or("Missing contents page")?;
         let draft = live.growth_base()?;

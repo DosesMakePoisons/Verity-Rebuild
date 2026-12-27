@@ -41,7 +41,7 @@ fn roundtrip(policy: &str, start: usize, together: bool) -> R<()> {
     let group = uid();
     let b = a.book.as_ref().unwrap();
     let original = orders(b);
-    let pages = b.doc.pages.clone();
+    let pages = b.work.doc.pages.clone();
     let depth = history(b)?[0];
     let m = if policy.is_empty() {
         table()
@@ -61,7 +61,7 @@ fn roundtrip(policy: &str, start: usize, together: bool) -> R<()> {
     check(b, &group, start, together);
     b.object_history(&mut a.editor, false)?;
     assert_eq!(orders(b), original);
-    assert!(b.doc.pages.starts_with(&pages));
+    assert!(b.work.doc.pages.starts_with(&pages));
     save(&mut a, &path)?;
     reopen(&mut a, &path)?;
     let b = a.book.as_mut().unwrap();
@@ -93,8 +93,8 @@ fn table26_refuse() -> R<()> {
         let mut a = warnings::siblings(&cap)?;
         let b = a.book.as_ref().unwrap();
         let original = orders(b);
-        let pages = b.doc.pages.clone();
-        let live = b.live.clone();
+        let pages = b.work.doc.pages.clone();
+        let live = b.work.live.clone();
         let depth = history(b)?;
         let m = choice(policy)?;
         controls::script([Reply::Apply(m.clone()), Reply::Cancel]);
@@ -108,7 +108,7 @@ fn table26_refuse() -> R<()> {
             "Both positions"
         }));
         let b = a.book.as_ref().unwrap();
-        assert!(b.doc.pages == pages && b.live == live);
+        assert!(b.work.doc.pages == pages && b.work.live == live);
         assert_eq!(orders(b), original);
         assert_eq!(history(b)?, depth);
     }

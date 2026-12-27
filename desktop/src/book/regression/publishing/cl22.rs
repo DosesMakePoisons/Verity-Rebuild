@@ -32,7 +32,7 @@ fn cl22_png_proof_follows_moved_order_and_live_text_without_selection() -> R<()>
     assert_eq!(kept, (2, Some(1)));
     let dir = b.export_pages(&a.editor, &std::env::temp_dir())?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.work.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert_eq!((b.page, b.selected()), kept);
     assert_eq!(ok(fs::read_dir(&dir))?.count(), b.total());
     assert!(same(&proof(&dir, 0)?, &full_page(&a, 5)?));
@@ -48,7 +48,7 @@ fn cl22_png_proof_follows_moved_order_and_live_text_without_selection() -> R<()>
     };
     let mut shown = vec![0; 1280 * 1680];
     b.paint(&a.editor, (v, &mut shown), (false, false))?;
-    let [x, y, ..] = b.doc.pages[2].objects[1].rect;
+    let [x, y, ..] = b.work.doc.pages[2].objects[1].rect;
     let (l, t) = v.screen(x, y);
     let at = (t * 1280 + l) as usize;
     assert_eq!(shown[at], 0x007df2);

@@ -10,7 +10,7 @@ fn table26_parent() -> R<()> {
     assert!(apply(&mut a, choice("FixedContents")?, &group).is_err());
     apply(&mut a, table(), &group)?;
     assert_eq!(
-        a.book.as_ref().unwrap().paging.order,
+        a.book.as_ref().unwrap().work.paging.order,
         [0, 1, 10, 11, 8, 9, 2, 3, 4, 5, 6, 7]
     );
     Ok(())
@@ -62,12 +62,12 @@ fn table26_later_growth() -> R<()> {
         let b = a.book.as_mut().unwrap();
         b.check_overflow()?;
         let expected = [0, 1, 8, 9, 10, 11, 12, 2, 3, 4, 5, 6, 7];
-        assert_eq!(b.paging.order, expected);
+        assert_eq!(b.work.paging.order, expected);
         controls::interrupt(Output::Pages(3));
         let mut revised = choice(value)?;
         revised.rows[0][0] = "Revised".into();
         b.edit_group(&a.editor, revised, group)?;
-        assert_eq!(b.paging.order, expected);
+        assert_eq!(b.work.paging.order, expected);
     }
     Ok(())
 }
@@ -76,21 +76,21 @@ fn table26_delete_first() -> R<()> {
     let cap = capture()?;
     let mut a = warnings::siblings(&cap)?;
     let b = a.book.as_mut().unwrap();
-    let mut photo = b.doc.pages[0].objects[0].clone();
+    let mut photo = b.work.doc.pages[0].objects[0].clone();
     photo.id = uid();
-    b.doc.pages[8].objects.push(photo);
+    b.work.doc.pages[8].objects.push(photo);
     b.publish(&a.editor)?;
     let group = uid();
     apply(&mut a, table(), &group)?;
     let b = a.book.as_mut().unwrap();
     b.remove_object(&a.editor, &b.selected_id().unwrap())?;
     let expected = [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7];
-    assert_eq!(b.paging.order, expected);
+    assert_eq!(b.work.paging.order, expected);
     let dir = Trial::new()?;
     save(&mut a, &dir.path())?;
     reopen(&mut a, &dir.path())?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.paging.order, expected);
+    assert_eq!(b.work.paging.order, expected);
     b.object_history(&mut a.editor, false)?;
     check(b, &group, 8, true);
     Ok(())
@@ -124,7 +124,7 @@ fn more_headings(a: &mut App) -> R<()> {
         a.execute(Do::AddText)?;
         type_in(a, &format!("Appendix {j}"))?;
         a.assign(fields::Action::Heading(2))?;
-        if a.book.as_ref().unwrap().paging.order.len() > 12 {
+        if a.book.as_ref().unwrap().work.paging.order.len() > 12 {
             break;
         }
     }

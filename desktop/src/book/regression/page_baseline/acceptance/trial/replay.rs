@@ -25,8 +25,8 @@ fn replay16_rank_and_text_undo() -> R<()> {
         a.page_action(Add)?;
         let b = a.book.as_ref().unwrap();
         let prior = orders(b);
-        let slots = b.live.slots.clone();
-        let pages = b.doc.pages.clone();
+        let slots = b.work.live.slots.clone();
+        let pages = b.work.doc.pages.clone();
         assert_eq!(b.visible_page(), 8);
         if text {
             a.set_mode(Mode::Text);
@@ -46,8 +46,8 @@ fn replay16_rank_and_text_undo() -> R<()> {
         shortcut(&mut a, "y")?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(orders(b), prior);
-        assert_eq!(b.live.slots, slots);
-        assert!(b.doc.pages == pages);
+        assert_eq!(b.work.live.slots, slots);
+        assert!(b.work.doc.pages == pages);
     }
     Ok(())
 }
@@ -59,23 +59,24 @@ fn replay16_missing_survivor_frame() -> R<()> {
     a.page_action(Add)?;
     let b = a.book.as_mut().unwrap();
     let i = b
+        .work
         .doc
         .stories
         .iter()
         .position(|t| t.frames.iter().any(|r| r.page == 3))
         .unwrap();
-    let frames = b.doc.stories[i].frames.clone();
+    let frames = b.work.doc.stories[i].frames.clone();
     let mut missing = frames[0].clone();
-    for f in &mut b.doc.stories[i].frames {
+    for f in &mut b.work.doc.stories[i].frames {
         f.page = 0;
     }
     missing.page = 3;
-    b.doc.stories[i].frames.push(missing);
+    b.work.doc.stories[i].frames.push(missing);
     b.publish(&a.editor)?;
     let before = Before::read(b, &a.editor)?;
     assert!(b.object_history(&mut a.editor, false).is_err());
     before.check(b, &a.editor)?;
-    b.doc.stories[i].frames = frames;
+    b.work.doc.stories[i].frames = frames;
     shortcut(&mut a, "z")?;
     order(a.book.as_ref().unwrap(), &[0, 1, 2, 3, 4, 5, 6, 7], false)
 }
@@ -94,12 +95,12 @@ fn interrupted(redo: bool, point: Point) -> R<()> {
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_mut().unwrap();
     let before = Before::read(b, &a.editor)?;
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     let reason =
         pending::without_storage(|| failure(point, || b.object_history(&mut a.editor, redo)));
     assert!(reason.contains(&format!("{point:?}")));
     assert!(
-        live == b.live,
+        live == b.work.live,
         "native state moved on refused {point:?} redo={redo}"
     );
     before.check(b, &a.editor)?;
@@ -164,8 +165,8 @@ fn replay16_special_matches_shortcut() -> R<()> {
     let expected = (
         orders(b),
         fields(b),
-        b.paging.overflow_error.clone(),
-        b.live.document.clone(),
+        b.work.paging.overflow_error.clone(),
+        b.work.live.document.clone(),
     );
     reopen(&mut a, &path)?;
     a.visit(2)?;
@@ -177,8 +178,8 @@ fn replay16_special_matches_shortcut() -> R<()> {
         (
             orders(b),
             fields(b),
-            b.paging.overflow_error.clone(),
-            b.live.document.clone()
+            b.work.paging.overflow_error.clone(),
+            b.work.live.document.clone()
         )
     );
     let ordinary = parts(b, &a.editor)?;
@@ -213,7 +214,7 @@ fn later_growth(keep: bool, conflict: bool) -> R<()> {
     b.publish(&a.editor)?;
     order(b, &[0, 1, 9, 2, 8, 3, 4, 5, 6, 7], true)?;
     assert_eq!(
-        b.doc.stories[i]
+        b.work.doc.stories[i]
             .frames
             .iter()
             .map(|f| f.page)
@@ -230,8 +231,13 @@ fn later_growth(keep: bool, conflict: bool) -> R<()> {
     save(&mut a, &path)?;
     let b = a.book.as_mut().unwrap();
     if conflict {
-        b.doc.pages[0].sequence.as_mut().unwrap().pages.swap(6, 7);
-        b.art.observed.clone_from(&b.doc.pages);
+        b.work.doc.pages[0]
+            .sequence
+            .as_mut()
+            .unwrap()
+            .pages
+            .swap(6, 7);
+        b.work.art.observed.clone_from(&b.work.doc.pages);
         b.reset_order()?;
         b.publish(&a.editor)?;
         let before = Before::read(b, &a.editor)?;
@@ -240,22 +246,22 @@ fn later_growth(keep: bool, conflict: bool) -> R<()> {
         return before.check(b, &a.editor);
     }
     let expected = orders(b).native;
-    let slots = b.live.slots.clone();
-    let story = ok(serde_json::to_vec(&b.doc.stories[i]))?;
+    let slots = b.work.live.slots.clone();
+    let story = ok(serde_json::to_vec(&b.work.doc.stories[i]))?;
     let mut undone = expected.clone();
     undone.retain(|&p| p != 8);
     shortcut(&mut a, "z")?;
     let b = a.book.as_ref().unwrap();
     order(b, &undone, false)?;
-    assert!(ok(serde_json::to_vec(&b.doc.stories[i]))? == story);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[i]))? == story);
     save(&mut a, &path)?;
     reopen(&mut a, &path)?;
     a.enter_select();
     shortcut(&mut a, "y")?;
     let b = a.book.as_ref().unwrap();
     order(b, &expected, true)?;
-    assert_eq!(slots, b.live.slots);
-    assert!(ok(serde_json::to_vec(&b.doc.stories[i]))? == story);
+    assert_eq!(slots, b.work.live.slots);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[i]))? == story);
     Ok(())
 }
 #[test]

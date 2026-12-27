@@ -11,7 +11,7 @@ impl App<'_> {
         };
         let mut ids = std::mem::take(&mut b.transform.ids);
         if ids.is_empty()
-            && let Some(f) = b.doc.stories[b.active]
+            && let Some(f) = b.work.doc.stories[b.active]
                 .frames
                 .iter()
                 .find(|f| f.page == b.page)
@@ -83,7 +83,7 @@ impl App<'_> {
         let items = b.picked();
         if !items.is_empty() {
             b.transform.field = Some((i, field_value(&items, i), true));
-            b.transform.field_origin = Some((b.doc.pages[b.page].id.clone(), items));
+            b.transform.field_origin = Some((b.work.doc.pages[b.page].id.clone(), items));
         }
     }
     pub(crate) fn finish_transform_field(&mut self) -> R<()> {

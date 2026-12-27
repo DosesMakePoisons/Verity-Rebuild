@@ -7,11 +7,11 @@ fn cl20_invalid_edit_then_unchanged_or_cancel_keeps_redo() -> R<()> {
     let mut a = issue(&cap)?;
     let group = prepare(&mut a)?;
     let b = a.book.as_mut().unwrap();
-    let moved = b.doc.pages[8].objects[0].rect[0] + 5;
-    b.doc.pages[8].objects[0].rect[0] = moved;
+    let moved = b.work.doc.pages[8].objects[0].rect[0] + 5;
+    b.work.doc.pages[8].objects[0].rect[0] = moved;
     b.publish(&a.editor)?;
     b.object_history(&mut a.editor, false)?;
-    assert!(b.art.available(true));
+    assert!(b.work.art.available(true));
     b.select_art(Some(0));
     let mut bad = table();
     bad.rows[1][3] = "=1/0".into();
@@ -38,9 +38,9 @@ fn cl20_invalid_edit_then_unchanged_or_cancel_keeps_redo() -> R<()> {
         before.check(a.book.as_ref().unwrap(), &a.editor)?;
     }
     let b = a.book.as_mut().unwrap();
-    assert!(b.art.available(true));
+    assert!(b.work.art.available(true));
     b.object_history(&mut a.editor, true)?;
-    assert_eq!(b.doc.pages[8].objects[0].rect[0], moved);
+    assert_eq!(b.work.doc.pages[8].objects[0].rect[0], moved);
     assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
     Ok(())
 }

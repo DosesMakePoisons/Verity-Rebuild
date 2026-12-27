@@ -5,7 +5,7 @@ use workspace::Do;
 fn blocked(a: &mut App, path: &Path) -> R<()> {
     let e = &a.editor;
     let b = a.book.as_ref().unwrap();
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let proposal = e.flow.as_ref().unwrap().proposal_id().unwrap();
     let state = e.state21();
     let slots = e.slots.clone();
@@ -45,7 +45,7 @@ fn blocked(a: &mut App, path: &Path) -> R<()> {
     assert!(b.write(&a.editor, path).is_err());
     assert!(b.export_pages(&a.editor, path).is_err());
     assert!(b.close(&a.editor).is_err());
-    assert_eq!(doc, b.live.document);
+    assert_eq!(doc, b.work.live.document);
     assert!(std::sync::Arc::ptr_eq(
         &proposal,
         &a.editor.flow.as_ref().unwrap().proposal_id().unwrap()
@@ -77,8 +77,8 @@ fn fallback(f: Fault) -> R<()> {
     let state = e.state21();
     let binding = e.binding();
     let words = e.draft_words()?;
-    let prior = e.entire_history(&b.doc.stories[b.active])?;
-    let native = b.live.document.clone();
+    let prior = e.entire_history(&b.work.doc.stories[b.active])?;
+    let native = b.work.live.document.clone();
     assert!(b.changes.dirty);
     e.drag21()?;
     e.move21(60)?;
@@ -94,8 +94,8 @@ fn fallback(f: Fault) -> R<()> {
     assert!(a.editor.active_frame().is_none());
     assert_eq!(state, a.editor.state21());
     assert_eq!(binding, a.editor.binding());
-    assert_eq!(native, b.live.document);
-    assert!(prior == a.editor.entire_history(&b.doc.stories[b.active])?);
+    assert_eq!(native, b.work.live.document);
+    assert!(prior == a.editor.entire_history(&b.work.doc.stories[b.active])?);
     assert!(b.changes.dirty);
     dialogs::replies([("close", "Cancel")]);
     assert!(!b.close(&a.editor)?);
@@ -104,7 +104,7 @@ fn fallback(f: Fault) -> R<()> {
     let (mut fresh, mut editor) = Book::load(&cap, Some(path))?;
     fresh.focus(&mut editor, 8, i)?;
     assert_eq!(words, editor.draft_words()?);
-    assert_eq!(native, fresh.live.document);
+    assert_eq!(native, fresh.work.live.document);
     fresh.story_history(&mut editor, false)?;
     assert_eq!(editor.draft_words()?, "Hello Hello");
     Ok(())

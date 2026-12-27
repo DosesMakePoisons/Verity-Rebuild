@@ -26,13 +26,17 @@ pub(in crate::book) fn parts(b: &Book, e: &Editor) -> R<magazine::Parts> {
         .chain(&e.cached)
         .map(|c| (c, c.get()))
         .collect::<Vec<_>>();
-    let result = b.live.clone().parts(b.cap, &b.doc, (&b.editors, e));
+    let result = b
+        .work
+        .live
+        .clone()
+        .parts(b.cap, &b.work.doc, (&b.editors, e));
     for (c, value) in cursors {
         c.set(value);
     }
     let mut p = result?;
-    b.art.store(&mut p)?;
-    store_stack(&mut p, "inline", &b.inline)?;
+    b.work.art.store(&mut p)?;
+    store_stack(&mut p, "inline", &b.work.inline)?;
     if let Some(bytes) = b.linked_selection(e)? {
         p.insert("linked-selection".into(), bytes);
     }
@@ -87,14 +91,14 @@ struct Before {
     history: [usize; 2],
 }
 fn fields(b: &Book) -> Vec<Vec<(usize, [u8; 32])>> {
-    (0..b.doc.pages.len()).map(|i| b.displays(i)).collect()
+    (0..b.work.doc.pages.len()).map(|i| b.displays(i)).collect()
 }
 impl Before {
     fn read<'a>(b: &Book<'a>, e: &Editor<'a>) -> R<Self> {
         assert!(!b.retry_available());
         Ok(Self {
-            doc: b.live.document.clone(),
-            slots: b.live.slots.clone(),
+            doc: b.work.live.document.clone(),
+            slots: b.work.live.slots.clone(),
             orders: orders(b),
             parts: parts(b, e)?,
             drafts: b
@@ -102,29 +106,29 @@ impl Before {
                 .iter()
                 .map(|s| Draft::read(s.as_ref().unwrap_or(e)))
                 .collect::<R<_>>()?,
-            pages: b.doc.pages.clone(),
-            stories: ok(serde_json::to_vec(&b.doc.stories))?,
-            observed: b.art.observed.clone(),
+            pages: b.work.doc.pages.clone(),
+            stories: ok(serde_json::to_vec(&b.work.doc.stories))?,
+            observed: b.work.art.observed.clone(),
             saved: b.changes.saved_pages.clone(),
-            assets: b.doc.assets.clone(),
+            assets: b.work.doc.assets.clone(),
             images: b.pictures.images.keys().cloned().collect(),
             metadata: b.pictures.metadata.keys().cloned().collect(),
             focus: (b.page, b.active, b.viewing.browse, b.selected_id()),
             dirty: (b.changes.dirty, b.changes.history_dirty),
-            positions: b.paging.positions.clone(),
-            error: b.paging.overflow_error.clone(),
+            positions: b.work.paging.positions.clone(),
+            error: b.work.paging.overflow_error.clone(),
             fields: fields(b),
             history: history(b)?,
         })
     }
     fn check<'a>(&self, b: &Book<'a>, e: &Editor<'a>) -> R<()> {
-        assert_eq!(b.live.document, self.doc);
-        assert_eq!(b.live.slots, self.slots);
+        assert_eq!(b.work.live.document, self.doc);
+        assert_eq!(b.work.live.slots, self.slots);
         assert_eq!(orders(b), self.orders);
-        assert!(self.pages == b.doc.pages && self.observed == b.art.observed);
+        assert!(self.pages == b.work.doc.pages && self.observed == b.work.art.observed);
         assert!(self.saved == b.changes.saved_pages);
-        assert!(self.stories == ok(serde_json::to_vec(&b.doc.stories))?);
-        assert!(self.assets == b.doc.assets);
+        assert!(self.stories == ok(serde_json::to_vec(&b.work.doc.stories))?);
+        assert!(self.assets == b.work.doc.assets);
         assert!(
             self.images.iter().eq(b.pictures.images.keys())
                 && self.metadata.iter().eq(b.pictures.metadata.keys())
@@ -134,8 +138,8 @@ impl Before {
             (b.page, b.active, b.viewing.browse, b.selected_id())
         );
         assert_eq!(self.dirty, (b.changes.dirty, b.changes.history_dirty));
-        assert_eq!(self.positions, b.paging.positions);
-        assert_eq!(self.error, b.paging.overflow_error);
+        assert_eq!(self.positions, b.work.paging.positions);
+        assert_eq!(self.error, b.work.paging.overflow_error);
         assert_eq!(self.fields, fields(b));
         assert_eq!(b.viewing.previews.borrow().len(), self.pages.len());
         assert_eq!(self.drafts.len(), b.editors.len());
@@ -157,17 +161,17 @@ pub(in crate::book) fn enter<'a>(b: &Book<'a>, e: &Editor<'a>) -> R<()> {
 }
 pub(in crate::book) fn candidate(b: &mut Book, point: Step) -> R<()> {
     if let Some(before) = START.take() {
-        assert!(b.doc.pages.len() >= before.pages.len() + 2);
-        assert!(b.live.slots.len() >= before.slots.len() + 2);
+        assert!(b.work.doc.pages.len() >= before.pages.len() + 2);
+        assert!(b.work.live.slots.len() >= before.slots.len() + 2);
         if point == Published {
-            assert!(b.doc.assets.len() >= before.assets.len() + 3);
-            assert_ne!(before.doc, b.live.document);
+            assert!(b.work.doc.assets.len() >= before.assets.len() + 3);
+            assert_ne!(before.doc, b.work.live.document);
             assert_eq!(history(b)?, [before.history[0] + 1, 0]);
         }
         if point == Grown && STOP.get() == Some(Record) {
             // Force a real first-sync failure on a newly grown page.
-            assert!(b.live.story_count() != b.doc.stories.len());
-            b.live.slots.pop().unwrap();
+            assert!(b.work.live.story_count() != b.work.doc.stories.len());
+            b.work.live.slots.pop().unwrap();
             STOP.set(None);
         }
         START.set(Some(before));
@@ -187,22 +191,22 @@ fn e07_known_refusal_stops_before_trial() -> R<()> {
     let mut a = issue(&cap)?;
     paragraph(&mut a)?;
     let b = a.book.as_mut().unwrap();
-    let slots = std::mem::take(&mut b.live.slots);
+    let slots = std::mem::take(&mut b.work.live.slots);
     let refused = b.publish(&a.editor);
-    b.live.slots = slots;
+    b.work.live.slots = slots;
     assert!(refused.is_err() && b.retry_available());
     let message = b.pending_message().unwrap();
     let stamp = Draft::read(&a.editor)?;
-    let doc = b.live.document.clone();
-    let pages = b.doc.pages.clone();
+    let doc = b.work.live.document.clone();
+    let pages = b.work.doc.pages.clone();
     let (result, trace) = observe(None, || b.install(&a.editor, table(), uid()));
     assert_eq!(result.unwrap_err(), message);
     assert!(trace.is_empty() && START.take().is_none());
     let (result, trace) = observe(None, || b.check_trial_entry(&a.editor));
     assert_eq!(result.unwrap_err(), message);
     assert!(trace.is_empty() && START.take().is_none());
-    assert_eq!(b.live.document, doc);
-    assert!(b.doc.pages == pages && b.retry_available());
+    assert_eq!(b.work.live.document, doc);
+    assert!(b.work.doc.pages == pages && b.retry_available());
     stamp.check(&a.editor)?;
     b.retry_text(&a.editor)
 }
@@ -230,7 +234,7 @@ fn exercise(stop: Option<Step>) -> R<()> {
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
-    b.doc.pages[b.page].objects[1].rect[0] += 7;
+    b.work.doc.pages[b.page].objects[1].rect[0] += 7;
     b.publish(&a.editor)?;
     b.object_history(&mut a.editor, false)?;
     save(&mut a, &file.path())?;
@@ -239,7 +243,7 @@ fn exercise(stop: Option<Step>) -> R<()> {
     let draft = bytes(&mut a)?;
     let b = a.book.as_mut().unwrap();
     b.select_art(Some(1));
-    let earlier = b.live.document.clone();
+    let earlier = b.work.live.document.clone();
     let group = uid();
     let (result, trace) = observe(stop, || b.install(&a.editor, table(), group.clone()));
     let before = START
@@ -278,7 +282,7 @@ fn exercise(stop: Option<Step>) -> R<()> {
         assert!(b.insert_parts(&group).len() >= 3);
     }
     assert_eq!(
-        ok(serde_json::to_vec(&b.doc.stories[before.focus.1]))?,
+        ok(serde_json::to_vec(&b.work.doc.stories[before.focus.1]))?,
         draft
     );
     Ok(())

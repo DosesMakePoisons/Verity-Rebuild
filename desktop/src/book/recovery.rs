@@ -129,11 +129,11 @@ mod tests {
         assert_eq!(ok(fs::read(&other))?.as_slice(), b"arrived during recovery");
         book.write(&editor, &fresh)?;
         assert!(!book.disk.recovering);
-        book.optional.insert("optional/probe".into(), vec![1]);
+        book.work.optional.insert("optional/probe".into(), vec![1]);
         book.write(&editor, &fresh)?;
         drop(book);
         let (saved, _) = Book::load(&cap, Some(fresh))?;
-        assert_eq!(saved.optional["optional/probe"], [1]);
+        assert_eq!(saved.work.optional["optional/probe"], [1]);
         assert!(ok(fs::read(&backup))? == good);
         assert!(ok(fs::read(&primary))? == torn);
         Ok(())
@@ -173,11 +173,14 @@ mod tests {
         assert!(!ok(temp.try_exists())?);
         assert_eq!(ok(fs::read(&fresh))?, original);
         let (mut restored, editor) = Book::load(&cap, Some(fresh.clone()))?;
-        restored.optional.insert("optional/probe".into(), vec![1]);
+        restored
+            .work
+            .optional
+            .insert("optional/probe".into(), vec![1]);
         restored.write(&editor, &fresh)?;
         drop(restored);
         let (saved, _) = Book::load(&cap, Some(fresh.clone()))?;
-        assert_eq!(saved.optional["optional/probe"], [1]);
+        assert_eq!(saved.work.optional["optional/probe"], [1]);
         assert_eq!(ok(fs::read(fresh.with_extension("v11.bak")))?, original);
         assert_eq!(ok(fs::read(source))?, original);
         Ok(())
@@ -200,7 +203,7 @@ mod tests {
             b.write(&e, &path)?;
             let first = ok(fs::read(&path))?;
             assert!(ok(fs::read(&archive))? == old);
-            b.optional.insert("optional/probe".into(), vec![42]);
+            b.work.optional.insert("optional/probe".into(), vec![42]);
             b.write(&e, &path)?;
             drop(b);
             let sibling = path.with_extension("v11.bak");
@@ -214,9 +217,9 @@ mod tests {
             let token = report.split_whitespace().last().ok_or("No confirmation")?;
             ok(verity_door::measure::review(&path, change, Some(token)))?;
             let (reopened, _) = Book::load(&cap, Some(path.clone()))?;
-            assert_eq!(reopened.optional["optional/probe"], [42]);
+            assert_eq!(reopened.work.optional["optional/probe"], [42]);
             assert_eq!(
-                ok(verity_door::measure::read(&reopened.optional, "span"))?,
+                ok(verity_door::measure::read(&reopened.work.optional, "span"))?,
                 Some(2100)
             );
             let backup = ok(fs::read(&sibling))?;

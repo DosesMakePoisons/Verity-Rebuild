@@ -69,8 +69,8 @@ pub(in crate::book) fn start<'a>(b: &Book<'a>, e: &Editor<'a>) -> R<()> {
         SCRIPT.set(Some(s));
         SAVED.set(Some(Saved {
             before: Before::read(b, e)?,
-            live: b.live.clone(),
-            pagination: b.paging.inputs.clone(),
+            live: b.work.live.clone(),
+            pagination: b.work.paging.inputs.clone(),
         }));
     }
     Ok(())
@@ -112,14 +112,14 @@ pub(in crate::book) fn enter(b: &mut Book) -> R<()> {
     }
     match fault() {
         Alter => {
-            b.doc.pages[2].paper ^= 0xff;
+            b.work.doc.pages[2].paper ^= 0xff;
             hit();
             // Identical text must never turn a structural error into a warning.
             Err("Contents page numbers did not stabilize. Resize the contents frame.".into())
         }
         Append | Grow => {
-            let t = &b.doc.stories[10];
-            b.doc.pages[t.frames[0].page]
+            let t = &b.work.doc.stories[10];
+            b.work.doc.pages[t.frames[0].page]
                 .fields
                 .insert(t.id.clone(), fields::Role::Contents(3));
             Ok(())
@@ -160,8 +160,8 @@ pub(in crate::book) fn zero() -> bool {
 fn restored(a: &App) -> R<()> {
     let b = a.book.as_ref().unwrap();
     let saved = SAVED.take().ok_or("missed checkpoint")?;
-    assert!(b.live == saved.live);
-    assert!(b.paging.inputs == saved.pagination);
+    assert!(b.work.live == saved.live);
+    assert!(b.work.paging.inputs == saved.pagination);
     saved.before.check(b, &a.editor)?;
     assert!(!b.recovery_active());
     Ok(())
@@ -174,7 +174,7 @@ fn rejected_add(faults: [Fault; 3], typing: bool) -> R<()> {
     if typing {
         let b = a.book.as_mut().unwrap();
         b.publish(&a.editor)?;
-        b.doc.pages[b.page].objects[1].rect[0] += 7;
+        b.work.doc.pages[b.page].objects[1].rect[0] += 7;
         b.publish(&a.editor)?;
         b.object_history(&mut a.editor, false)?;
         assert_eq!(history(b)?, [0, 1]);
@@ -195,7 +195,7 @@ fn rejected_add(faults: [Fault; 3], typing: bool) -> R<()> {
     assert_eq!((b.changes.dirty, b.changes.history_dirty), (typing, typing));
     if typing {
         assert_eq!(
-            b.doc.stories[b.active].paragraphs[0].text,
+            b.work.doc.stories[b.active].paragraphs[0].text,
             "A paragraph before Add."
         );
     }

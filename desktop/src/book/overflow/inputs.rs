@@ -22,6 +22,7 @@ pub(super) struct FrameInput {
 impl Book<'_> {
     pub(super) fn pagination_inputs(&self) -> Option<Inputs> {
         let frames: Vec<_> = self
+            .work
             .doc
             .stories
             .iter()
@@ -40,7 +41,7 @@ impl Book<'_> {
                 )
             })
             .collect();
-        if frames.is_empty() && self.doc.pages.iter().all(|p| p.auto.is_none()) {
+        if frames.is_empty() && self.work.doc.pages.iter().all(|p| p.auto.is_none()) {
             return None;
         }
         let rows = self
@@ -52,7 +53,7 @@ impl Book<'_> {
             tables: self.table_parts(),
             rows,
             frames,
-            custom: (0..self.doc.pages.len())
+            custom: (0..self.work.doc.pages.len())
                 .map(|i| self.customized(i))
                 .collect(),
         })

@@ -40,7 +40,7 @@ fn variant(dy: i64) -> R<()> {
     rescue(&mut a, &path, "Resized")?;
     arm(None);
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.live.document, control.live.document);
+    assert_eq!(b.work.live.document, control.work.live.document);
     assert_eq!(a.editor.locations(), proposed);
     let actual = b.magazine_parts(&a.editor)?;
     let changes: Vec<_> = expected
@@ -83,9 +83,9 @@ fn resize22_rescue_matching_competitor() -> R<()> {
     edit_first(&mut a)?;
     begin(&mut a)?;
     let b = a.book.as_mut().unwrap();
-    let t = &mut b.doc.stories[b.active];
+    let t = &mut b.work.doc.stories[b.active];
     t.frames[0].rect[0] += 1;
-    let mut snapshot = b.live.document.snapshot();
+    let mut snapshot = b.work.live.document.snapshot();
     for row in &mut snapshot.rows {
         if let Own::Frame(f) = &mut row.own
             && f.key == t.frames[0].id
@@ -94,11 +94,11 @@ fn resize22_rescue_matching_competitor() -> R<()> {
         }
     }
     let doc = verity_document::Document::open(snapshot).map_err(|e| format!("{e:?}"))?;
-    b.live.document = doc.clone();
+    b.work.live.document = doc.clone();
     assert!(exit(&mut a, Escape).is_err());
     let dir = Trial::new()?;
     rescue(&mut a, &dir.path(), "Current")?;
-    assert_eq!(a.book.as_ref().unwrap().live.document, doc);
+    assert_eq!(a.book.as_ref().unwrap().work.live.document, doc);
     assert!(a.bar.message.contains("Current.v11"));
     Ok(())
 }

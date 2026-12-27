@@ -13,11 +13,13 @@ fn x15_desktop_history() -> R<()> {
     let mut app = crate::book::regression::issue(&cap)?;
     let book = app.book.as_mut().unwrap();
     let (p, i) = book.placements()[0];
-    let initial = book.doc.pages.clone();
-    book.doc.pages[p].objects[i].photo.caption = Caption::Title;
-    book.optional.insert("optional/sample".into(), vec![42]);
+    let initial = book.work.doc.pages.clone();
+    book.work.doc.pages[p].objects[i].photo.caption = Caption::Title;
+    book.work
+        .optional
+        .insert("optional/sample".into(), vec![42]);
     book.write(&app.editor, &path)?;
-    let before = book.doc.pages.clone();
+    let before = book.work.doc.pages.clone();
     let original = ok(fs::read(&path))?;
     drop(app);
 
@@ -81,24 +83,25 @@ fn check_history(cap: &Capture, path: &Path, before: Vec<Page>, initial: Vec<Pag
     let (p, i) = book.placements()[0];
     let mut expected = before.clone();
     expected[p].objects[i].photo.title = "New coast".into();
-    assert!(book.doc.pages == expected);
+    assert!(book.work.doc.pages == expected);
     assert!(
-        book.optional
+        book.work
+            .optional
             .iter()
             .any(|(k, v)| k.starts_with("optional/exchange/image/1/") && v == b"Editor")
     );
-    assert_eq!(book.optional["optional/sample"], [42]);
+    assert_eq!(book.work.optional["optional/sample"], [42]);
     book.object_history(&mut editor, false)?;
-    assert!(book.doc.pages == before);
+    assert!(book.work.doc.pages == before);
     book.object_history(&mut editor, false)?;
-    assert!(book.doc.pages == initial);
+    assert!(book.work.doc.pages == initial);
     book.write(&editor, path)?;
     drop(book);
     let (mut book, mut editor) = Book::load(cap, Some(path.into()))?;
     book.object_history(&mut editor, true)?;
-    assert!(book.doc.pages == before);
+    assert!(book.work.doc.pages == before);
     book.object_history(&mut editor, true)?;
-    assert!(book.doc.pages == expected);
+    assert!(book.work.doc.pages == expected);
     Ok(())
 }
 

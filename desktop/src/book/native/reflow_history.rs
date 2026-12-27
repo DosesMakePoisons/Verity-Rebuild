@@ -15,12 +15,12 @@ impl<'a> Book<'a> {
             self.check_frame_step(e, redo)?;
             return e.history(redo);
         }
-        let mut live = self.live.clone();
+        let mut live = self.work.live.clone();
         let mut order = self.sequence();
         if !redo {
             self.check_growth_undo(e, &order, &added)?;
         }
-        let t = &self.doc.stories[self.active];
+        let t = &self.work.doc.stories[self.active];
         let base = live.bases.get(&t.id).ok_or("Missing story identity")?;
         let owner = local(*base, 0)?;
         restore_pages(&mut live, &mut order, &added, redo)?;
@@ -56,15 +56,15 @@ impl<'a> Book<'a> {
             }
         };
         live.versions.insert(t.id.clone(), e.revision);
-        self.live = live;
-        self.doc.stories[self.active] = text;
-        self.doc.pages[0].sequence = Some(order);
-        self.art.observed[0] = self.doc.pages[0].clone();
+        self.work.live = live;
+        self.work.doc.stories[self.active] = text;
+        self.work.doc.pages[0].sequence = Some(order);
+        self.work.art.observed[0] = self.work.doc.pages[0].clone();
         self.changes.history_dirty = true;
         self.invalidate_shared_text();
         self.refresh_positions(e)?;
         self.reset_order()?;
-        let page = self.doc.stories[self.active].frames[e.slot_index()].page;
+        let page = self.work.doc.stories[self.active].frames[e.slot_index()].page;
         self.focus(e, page, self.active)
     }
 }
@@ -112,15 +112,16 @@ fn restore_pages(
     Ok(())
 }
 fn check_pages(book: &Book, live: &Live, added: &[(usize, usize)], owner: Identity) -> R<()> {
-    let t = &book.doc.stories[book.active];
+    let t = &book.work.doc.stories[book.active];
     for &(slot, _) in added {
         let page = *live.slots.get(slot).ok_or("Missing continuation slot")?;
         let facts = live.document.page_facts(page).map_err(|e| e.sentence())?;
-        let p = &book.doc.pages[slot];
+        let p = &book.work.doc.pages[slot];
         if facts.role != (PageRole::Continuation { owner })
             || !p.objects.is_empty()
             || !p.fields.is_empty()
             || book
+                .work
                 .doc
                 .stories
                 .iter()
@@ -156,15 +157,15 @@ fn release_pages(
 
 impl<'a> Book<'a> {
     pub(in crate::book) fn linked_selection(&self, e: &Editor) -> R<Option<Vec<u8>>> {
-        let t = &self.doc.stories[self.active];
+        let t = &self.work.doc.stories[self.active];
         if t.frames.len() < 2 || self.role(t).is_some() {
             return Ok(None);
         }
-        let page = self.live.slots[t.frames[0].page];
-        let Ok(place) = self.live.document.page_place(page) else {
+        let page = self.work.live.slots[t.frames[0].page];
+        let Ok(place) = self.work.live.document.page_place(page) else {
             return Ok(None);
         };
-        if !matches!(self.live.document.row(place.docket).map(|r|&r.own),Some(Own::Docket(d)) if d.pagination.overflow==verity_document::Overflow::Automatic)
+        if !matches!(self.work.live.document.row(place.docket).map(|r|&r.own),Some(Own::Docket(d)) if d.pagination.overflow==verity_document::Overflow::Automatic)
         {
             return Ok(None);
         }
@@ -192,12 +193,12 @@ impl<'a> Book<'a> {
             .ok()
             .and_then(|n| n.checked_sub(1))
             .ok_or("Invalid selection frame")?;
-        let page = self.doc.stories[i]
+        let page = self.work.doc.stories[i]
             .frames
             .get(index)
             .ok_or("Missing selection frame")?
             .page;
-        if self.paging.order.contains(&page) {
+        if self.work.paging.order.contains(&page) {
             self.focus(e, page, i)?;
             e.resume(positions)?;
             self.follow(e)?;

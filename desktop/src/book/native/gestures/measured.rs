@@ -113,16 +113,16 @@ impl FlowHost<'_> {
     fn same_pages(&self, book: &Book) -> bool {
         self.page_keys
             .iter()
-            .eq(book.doc.pages.iter().map(|p| &p.id))
+            .eq(book.work.doc.pages.iter().map(|p| &p.id))
     }
 
     pub(super) fn check_release(&self, book: &Book, stage: &Staged, text: &Text) -> R<()> {
-        let current = &book.doc.stories[book.active];
+        let current = &book.work.doc.stories[book.active];
         if stage.release.is_none() && text.frames.len() >= current.frames.len() {
             return Ok(());
         }
         if stage.release.is_none()
-            || book.live.bases.get(&current.id) != Some(&self.run.owner.value())
+            || book.work.live.bases.get(&current.id) != Some(&self.run.owner.value())
             || !self.same_pages(book)
             || !matches_story(&self.source, self.run.owner, current, &self.slots)
             || !matches_story(&stage.doc, self.run.owner, text, &stage.slots)
@@ -244,12 +244,12 @@ impl<'a> Book<'a> {
         (stage, release): (&Staged, &Allocation),
     ) -> PageReview {
         let key = &host.template.id;
-        if stage.doc != self.live.document
-            || stage.slots != self.live.slots
+        if stage.doc != self.work.live.document
+            || stage.slots != self.work.live.slots
             || !host.same_pages(self)
-            || self.doc.stories[self.active].id != *key
-            || self.live.bases.get(key) != Some(&host.run.owner.value())
-            || self.live.versions.get(key) != Some(&editor.revision)
+            || self.work.doc.stories[self.active].id != *key
+            || self.work.live.bases.get(key) != Some(&host.run.owner.value())
+            || self.work.live.versions.get(key) != Some(&editor.revision)
         {
             return release
                 .surplus

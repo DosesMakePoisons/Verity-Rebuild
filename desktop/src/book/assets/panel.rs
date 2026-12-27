@@ -73,7 +73,7 @@ fn buttons(o: Option<&Object>) -> Vec<(i64, i64, i64, &'static str, Action, bool
 }
 fn current<'a>(b: &'a Book) -> Option<&'a Object> {
     b.selected_picture()
-        .map(|i| &b.doc.pages[b.page].objects[i])
+        .map(|i| &b.work.doc.pages[b.page].objects[i])
 }
 pub(in crate::book) fn hit(b: &Book, p: Pt, list: &[(usize, usize)]) -> Option<Do> {
     if contains(LIBRARY, p) {
@@ -142,7 +142,7 @@ pub(in crate::book) fn paint(
     if o.is_none() {
         let unique = list
             .iter()
-            .map(|&(p, i)| &b.doc.pages[p].objects[i].asset)
+            .map(|&(p, i)| &b.work.doc.pages[p].objects[i].asset)
             .collect::<std::collections::BTreeSet<_>>();
         label(
             e,
@@ -155,7 +155,7 @@ pub(in crate::book) fn paint(
         );
     }
     for (j, &(n, i)) in list.iter().enumerate() {
-        let obj = &b.doc.pages[n].objects[i];
+        let obj = &b.work.doc.pages[n].objects[i];
         let on = n == b.page && b.selected_picture() == Some(i);
         row(
             b,

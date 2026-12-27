@@ -99,7 +99,7 @@ fn stage(a: &mut App) -> R<Vec<u8>> {
     let e = b.editors[PARKED].as_mut().unwrap();
     e.place_test_caret(0, 0)?;
     e.paste("Lantern")?;
-    let mut text = b.doc.stories[PARKED].clone();
+    let mut text = b.work.doc.stories[PARKED].clone();
     e.snapshot(&mut text)?;
     assert!(text.paragraphs[0].text.starts_with("Lantern"));
     ok(serde_json::to_vec(&text))
@@ -147,7 +147,7 @@ fn finish(a: &mut App, control: Control, apply: bool) -> R<()> {
 }
 fn parked(a: &App) -> R<Vec<u8>> {
     let b = a.book.as_ref().unwrap();
-    let mut text = b.doc.stories[PARKED].clone();
+    let mut text = b.work.doc.stories[PARKED].clone();
     b.editors[PARKED].as_ref().unwrap().snapshot(&mut text)?;
     ok(serde_json::to_vec(&text))
 }
@@ -156,7 +156,7 @@ fn verify_pending(a: &mut App, draft: &[u8], before: &Orders) -> R<()> {
     let b = a.book.as_mut().unwrap();
     assert!(b.retry_available());
     assert_eq!(&orders(b), before);
-    assert_ne!(ok(serde_json::to_vec(&b.doc.stories[PARKED]))?, draft);
+    assert_ne!(ok(serde_json::to_vec(&b.work.doc.stories[PARKED]))?, draft);
     assert!(b.check_file_action(&a.editor).is_err());
     assert!(b.close(&a.editor).is_err());
     assert_eq!(parked(a)?, draft);
@@ -172,7 +172,7 @@ fn verified_retry(a: &mut App, draft: &[u8], before: &Orders) -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert!(!b.retry_available());
     assert_eq!(&orders(b), before);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[PARKED]))?, draft);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[PARKED]))?, draft);
     assert_eq!(status(a), "Unsaved changes");
     assert!(a.execute(Do::RetryEdit).is_err());
     assert_eq!(parked(a)?, draft);
@@ -203,12 +203,12 @@ fn cancel_case(a: &mut App, c: Control, pointer: bool) -> R<()> {
     let before = orders(a.book.as_ref().unwrap());
     let old = page_art(a).rect;
     begin(a, c)?;
-    let doc = a.book.as_ref().unwrap().live.document.clone();
+    let doc = a.book.as_ref().unwrap().work.live.document.clone();
     let draft = start_failure(a, c, pointer)?;
     verify_pending(a, &draft, &before)?;
     finish(a, c, false)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.live.document, doc);
+    assert_eq!(b.work.live.document, doc);
     assert_eq!(page_art(a).rect, old);
     verify_pending(a, &draft, &before)?;
     assert!(!active(a, c));
@@ -275,7 +275,7 @@ fn e03b_add_button_during_private_input() -> R<()> {
         if c == Dimension {
             assert!(hit);
             assert_eq!(page_art(&a).rect[2], 510);
-            assert_eq!(b.paging.order.len(), before.display.len() + 1);
+            assert_eq!(b.work.paging.order.len(), before.display.len() + 1);
         } else {
             assert!(!hit);
             assert_eq!(orders(b), before);
@@ -296,19 +296,19 @@ fn exit_width() -> R<()> {
     let draft = bytes(&mut a)?;
     let b = a.book.as_mut().unwrap();
     let before = orders(b);
-    let doc = b.live.document.clone();
-    let t = &b.doc.stories[b.active];
+    let doc = b.work.live.document.clone();
+    let t = &b.work.doc.stories[b.active];
     let last = t.frames.last().unwrap().page;
     assert!(last > t.frames[0].page);
-    let rest = b.live.slots.split_off(last);
+    let rest = b.work.live.slots.split_off(last);
     let r = without_storage(|| hold(&mut a, true));
-    a.book.as_mut().unwrap().live.slots.extend(rest);
+    a.book.as_mut().unwrap().work.live.slots.extend(rest);
     assert_eq!(r.unwrap_err(), "Page");
     without_storage(|| -> R<()> {
         hold(&mut a, false)?;
         let b = a.book.as_ref().unwrap();
         assert!(b.retry_available());
-        assert_eq!(b.live.document, doc);
+        assert_eq!(b.work.live.document, doc);
         assert_eq!(orders(b), before);
         println!(
             "Add first sync: width field active={} artwork width={}",
@@ -319,7 +319,10 @@ fn exit_width() -> R<()> {
         retry(&mut a)
     })?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[b.active]))?, draft);
+    assert_eq!(
+        ok(serde_json::to_vec(&b.work.doc.stories[b.active]))?,
+        draft
+    );
     assert_eq!(orders(b), before);
     assert!(active(&a, Dimension));
     assert_eq!(page_art(&a).rect[2], 552);
@@ -359,7 +362,7 @@ fn e03_private_input_precedes_all_file_routes() -> R<()> {
 
 fn check_private_routes(a: &mut App, path: &Path) {
     let b = a.book.as_mut().unwrap();
-    let before = b.live.document.clone();
+    let before = b.work.live.document.clone();
     let reason = b.check_file_action(&a.editor).unwrap_err();
     for result in [
         b.save(&a.editor, false).map(drop),
@@ -371,7 +374,7 @@ fn check_private_routes(a: &mut App, path: &Path) {
     ] {
         assert_eq!(result.unwrap_err(), reason);
     }
-    assert_eq!(b.live.document, before);
+    assert_eq!(b.work.live.document, before);
     for cmd in [Do::Open, Do::Save, Do::SaveAs] {
         assert_eq!(a.execute(cmd).unwrap_err(), reason);
     }
@@ -386,10 +389,10 @@ fn a04_scope_private_controls_can_cancel_without_releasing_text() -> R<()> {
             let mut a = issue(&cap)?;
             begin(&mut a, control)?;
             let draft = stage(&mut a)?;
-            let doc = a.book.as_ref().unwrap().live.document.clone();
+            let doc = a.book.as_ref().unwrap().work.live.document.clone();
             super::recovery::during(&mut a, scope, |a| check_held(a, control))?;
             assert_eq!(parked(&a)?, draft);
-            assert_eq!(a.book.as_ref().unwrap().live.document, doc);
+            assert_eq!(a.book.as_ref().unwrap().work.live.document, doc);
         }
     }
     Ok(())
@@ -465,9 +468,9 @@ fn insert18_recovery_precedes_dialog() -> R<()> {
     let mut a = issue(&cap)?;
     paragraph(&mut a)?;
     let b = a.book.as_mut().unwrap();
-    let slots = std::mem::take(&mut b.live.slots);
+    let slots = std::mem::take(&mut b.work.live.slots);
     let failure = b.publish(&a.editor);
-    b.live.slots = slots;
+    b.work.live.slots = slots;
     assert!(failure.is_err() && b.retry_available());
     let prior = b.pending_message().unwrap();
     let draft = bytes(&mut a)?;

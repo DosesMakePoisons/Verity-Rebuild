@@ -16,18 +16,18 @@ pub(super) struct Inline {
 
 impl<'a> Book<'a> {
     pub(super) fn refresh_positions(&mut self, e: &Editor) -> R<()> {
-        self.paging.destinations.take();
-        self.paging.positions = self.heading_positions(e)?;
+        self.work.paging.destinations.take();
+        self.work.paging.positions = self.heading_positions(e)?;
         Ok(())
     }
 
     pub(super) fn heading_positions(&self, e: &Editor) -> R<BTreeMap<(usize, u64), usize>> {
         let mut positions = BTreeMap::new();
-        for (i, t) in self.doc.stories.iter().enumerate() {
+        for (i, t) in self.work.doc.stories.iter().enumerate() {
             index_story(
                 &mut positions,
                 (i, t),
-                &self.doc.pages[t.frames[0].page],
+                &self.work.doc.pages[t.frames[0].page],
                 |j| slot_of(self.editors[i].as_ref(), e, j),
             )?;
         }
@@ -35,7 +35,7 @@ impl<'a> Book<'a> {
     }
 
     pub(super) fn name_of(&self, d: Dest) -> String {
-        let t = &self.doc.stories[d.0];
+        let t = &self.work.doc.stories[d.0];
         d.1.map_or_else(
             || navigation::headline(t),
             |i| t.paragraphs[i].text.trim().to_owned(),
@@ -46,10 +46,10 @@ impl<'a> Book<'a> {
         if i != self.active || self.transform.enabled {
             return rows;
         }
-        if self.doc.stories[i].frames.len() > 1
-            || self.doc.pages[self.page]
+        if self.work.doc.stories[i].frames.len() > 1
+            || self.work.doc.pages[self.page]
                 .levels
-                .contains_key(&self.doc.stories[i].id)
+                .contains_key(&self.work.doc.stories[i].id)
         {
             rows.extend((1..=3).map(|n| (format!("Paragraph heading {n}"), Do::Mark(n))));
             rows.push(("Body paragraph".into(), Do::Mark(0)));
@@ -67,15 +67,16 @@ impl<'a> Book<'a> {
         rows
     }
     pub(super) fn has_inline(&self, i: usize) -> bool {
-        self.inline
+        self.work
+            .inline
             .iter()
-            .any(|l| l.source == self.doc.stories[i].id)
+            .any(|l| l.source == self.work.doc.stories[i].id)
     }
     pub(super) fn live_inline(&self, i: usize, source: &Editor) -> R<Option<Editor<'a>>> {
-        let Some(mut ed) = self.project_inline(&self.doc.stories[i], true)? else {
+        let Some(mut ed) = self.project_inline(&self.work.doc.stories[i], true)? else {
             return Ok(None);
         };
-        let changes = self.replacements(&self.doc.stories[i], true)?;
+        let changes = self.replacements(&self.work.doc.stories[i], true)?;
         ed.mirror_caret(source, |j, at| translate(&changes, j, at, false))?;
         Ok(Some(ed))
     }
@@ -100,6 +101,7 @@ impl<'a> Book<'a> {
     ) -> R<Vec<Replacement>> {
         let mut changes = vec![];
         for (l, (j, start)) in self
+            .work
             .inline
             .iter()
             .filter(|l| l.source == t.id)
@@ -135,7 +137,7 @@ impl<'a> Book<'a> {
         {
             return Ok(None);
         }
-        copy.map(|text| self.live.editor(self.cap, &text))
+        copy.map(|text| self.work.live.editor(self.cap, &text))
             .transpose()
     }
 
@@ -164,12 +166,17 @@ fn substituted(t: &Text, changes: Vec<Replacement>) -> Option<Text> {
 impl App<'_> {
     pub(super) fn jump_dest(&mut self, d: Dest) -> R<()> {
         let b = self.book.as_mut().unwrap();
-        let target = b.doc.stories.get(d.0).ok_or("Missing destination story")?;
+        let target = b
+            .work
+            .doc
+            .stories
+            .get(d.0)
+            .ok_or("Missing destination story")?;
         let id = target.id.clone();
         let serial = d.1.and_then(|j| target.paragraphs.get(j).map(|p| p.serial));
         b.settle_before_change(&self.editor)?;
         let page = b.destination_slot(d)?;
-        let target = &b.doc.stories[d.0];
+        let target = &b.work.doc.stories[d.0];
         let editor = b.editors[d.0].as_ref().unwrap_or(&self.editor);
         if target.id != id
             || d.1.is_some_and(|j| {
@@ -192,10 +199,10 @@ impl App<'_> {
     pub(super) fn mark_paragraph(&mut self, n: u8) -> R<()> {
         self.editor.require_caret()?;
         let b = self.book.as_mut().unwrap();
-        let t = &b.doc.stories[b.active];
+        let t = &b.work.doc.stories[b.active];
         b.check_local_text()?;
         let serial = t.paragraphs[self.editor.cursor_source().0].serial;
-        let levels = b.doc.pages[t.frames[0].page]
+        let levels = b.work.doc.pages[t.frames[0].page]
             .levels
             .entry(t.id.clone())
             .or_default();
@@ -217,7 +224,7 @@ impl App<'_> {
         let b = self.book.as_mut().unwrap();
         b.check_local_text()?;
         let folio = b.route(d)?.side.folio;
-        let target = &b.doc.stories[d.0];
+        let target = &b.work.doc.stories[d.0];
         let serial = d.1.map(|i| target.paragraphs[i].serial);
         let target = target.id.clone();
         let slot = self.editor.slot_index();
@@ -226,7 +233,7 @@ impl App<'_> {
         self.editor.edit(Command::Text(&label))?;
         self.sync_page(slot)?;
         let b = self.book.as_mut().unwrap();
-        let t = &b.doc.stories[b.active];
+        let t = &b.work.doc.stories[b.active];
         let (j, end) = self.editor.cursor_source();
         let span = t.paragraphs[j]
             .origins
@@ -243,7 +250,7 @@ impl App<'_> {
             + (end - start)
                 .checked_sub(label.len())
                 .ok_or("Reference changed during insertion")?;
-        b.inline.push(Inline {
+        b.work.inline.push(Inline {
             digits: label.len() - 9,
             source: t.id.clone(),
             origin: span.origin,
@@ -252,7 +259,7 @@ impl App<'_> {
             serial,
         });
         b.changes.history_dirty = true;
-        b.paging.destinations.take();
+        b.work.paging.destinations.take();
         b.changes.dirty = true;
         Ok(())
     }

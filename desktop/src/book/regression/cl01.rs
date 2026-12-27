@@ -13,10 +13,10 @@ fn seq(pages: &[usize], removed: &[usize]) -> Sequence {
 }
 
 fn cover(b: &mut Book, s: Option<Sequence>) -> (R<()>, R<Vec<usize>>) {
-    b.doc.pages[0].sequence = s;
+    b.work.doc.pages[0].sequence = s;
     (
-        page_order::validate(&b.doc, &b.doc.pages[0]),
-        page_order::initial(&b.doc),
+        page_order::validate(&b.work.doc, &b.work.doc.pages[0]),
+        page_order::initial(&b.work.doc),
     )
 }
 
@@ -29,7 +29,7 @@ fn cl01_initial_absent_uses_default_and_present_uses_saved_pages() -> R<()> {
     assert_eq!((valid, order), (Ok(()), Ok((0..8).collect())));
     let (valid, order) = cover(&mut b, Some(seq(&[7, 0, 3], &[1, 5])));
     assert_eq!((valid, order), (Ok(()), Ok(vec![7, 0, 3])));
-    let last = b.doc.pages.len() - 1;
+    let last = b.work.doc.pages.len() - 1;
     let rest: Vec<_> = (0..last).collect();
     let (valid, order) = cover(&mut b, Some(seq(&[last], &rest)));
     assert_eq!((valid, order), (Ok(()), Ok(vec![last])));
@@ -48,18 +48,21 @@ fn cl01_delete_and_move_survive_save_and_reopen() -> R<()> {
     let expected = seq(&[5, 0, 2, 4, 6, 7], &[3, 1]);
     let path = transform_dir()?.join("cl01.v11");
     let b = a.book.as_mut().unwrap();
-    assert!(b.doc.pages[0].sequence.as_ref() == Some(&expected));
-    assert_eq!(b.paging.order, expected.pages);
+    assert!(b.work.doc.pages[0].sequence.as_ref() == Some(&expected));
+    assert_eq!(b.work.paging.order, expected.pages);
     b.write(&a.editor, &path)?;
     drop(a);
     let (b, _e) = Book::load(&cap, Some(path))?;
-    assert_eq!(b.doc.pages.len(), 8);
-    assert!(b.doc.pages[0].sequence.as_ref() == Some(&expected));
-    assert!(b.doc.pages[1..].iter().all(|p| p.sequence.is_none()));
+    assert_eq!(b.work.doc.pages.len(), 8);
+    assert!(b.work.doc.pages[0].sequence.as_ref() == Some(&expected));
+    assert!(b.work.doc.pages[1..].iter().all(|p| p.sequence.is_none()));
     assert!(b.sequence() == expected);
-    assert_eq!(page_order::validate(&b.doc, &b.doc.pages[0]), Ok(()));
-    assert_eq!(page_order::initial(&b.doc)?, expected.pages);
-    assert_eq!(b.paging.order, expected.pages);
+    assert_eq!(
+        page_order::validate(&b.work.doc, &b.work.doc.pages[0]),
+        Ok(())
+    );
+    assert_eq!(page_order::initial(&b.work.doc)?, expected.pages);
+    assert_eq!(b.work.paging.order, expected.pages);
     Ok(())
 }
 
@@ -97,11 +100,11 @@ fn cl01_serialized_fields_are_pages_and_removed_on_the_cover() -> R<()> {
     }
     let cap = capture()?;
     let (mut b, _e) = Book::tideline(&cap)?;
-    b.doc.pages[0].sequence = None;
-    let absent = ok(serde_json::to_value(&b.doc.pages[0]))?;
+    b.work.doc.pages[0].sequence = None;
+    let absent = ok(serde_json::to_value(&b.work.doc.pages[0]))?;
     assert!(absent.get("sequence").is_none());
-    b.doc.pages[0].sequence = Some(saved.clone());
-    let mut present = ok(serde_json::to_value(&b.doc.pages[0]))?;
+    b.work.doc.pages[0].sequence = Some(saved.clone());
+    let mut present = ok(serde_json::to_value(&b.work.doc.pages[0]))?;
     assert_eq!(present.get("sequence"), Some(&value));
     let page: Page = ok(serde_json::from_value(present.clone()))?;
     assert!(page.sequence == Some(saved));
@@ -114,7 +117,7 @@ fn cl01_serialized_fields_are_pages_and_removed_on_the_cover() -> R<()> {
 fn cl01_invalid_cover_sequences_share_one_exact_error() -> R<()> {
     let cap = capture()?;
     let (mut b, _e) = Book::tideline(&cap)?;
-    let n = b.doc.pages.len();
+    let n = b.work.doc.pages.len();
     for (name, bad) in [
         ("empty", seq(&[], &[])),
         ("empty with removed", seq(&[], &[0, 1])),
@@ -138,15 +141,21 @@ fn cl01_wrong_sheet_is_refused_beside_a_valid_first_page() -> R<()> {
     let (mut b, _e) = Book::tideline(&cap)?;
     for first in [None, Some(seq(&[1, 0], &[2]))] {
         let expected = first.clone().unwrap_or_default().pages;
-        b.doc.pages[0].sequence = first;
-        for sheet in [1, b.doc.pages.len() - 1] {
-            b.doc.pages[sheet].sequence = Some(Sequence::default());
-            let wrong = page_order::validate(&b.doc, &b.doc.pages[sheet]);
+        b.work.doc.pages[0].sequence = first;
+        for sheet in [1, b.work.doc.pages.len() - 1] {
+            b.work.doc.pages[sheet].sequence = Some(Sequence::default());
+            let wrong = page_order::validate(&b.work.doc, &b.work.doc.pages[sheet]);
             assert_eq!(wrong.unwrap_err(), INVALID, "sheet {sheet}");
-            assert_eq!(page_order::validate(&b.doc, &b.doc.pages[0]), Ok(()));
-            assert_eq!(page_order::initial(&b.doc)?, expected);
-            b.doc.pages[sheet].sequence = None;
-            assert_eq!(page_order::validate(&b.doc, &b.doc.pages[sheet]), Ok(()));
+            assert_eq!(
+                page_order::validate(&b.work.doc, &b.work.doc.pages[0]),
+                Ok(())
+            );
+            assert_eq!(page_order::initial(&b.work.doc)?, expected);
+            b.work.doc.pages[sheet].sequence = None;
+            assert_eq!(
+                page_order::validate(&b.work.doc, &b.work.doc.pages[sheet]),
+                Ok(())
+            );
         }
     }
     Ok(())

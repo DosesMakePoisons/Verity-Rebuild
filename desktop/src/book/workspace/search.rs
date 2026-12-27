@@ -369,7 +369,7 @@ impl App<'_> {
             return false;
         }
         let (i, j) = self.editor.cursor_source();
-        b.doc.stories[b.active]
+        b.work.doc.stories[b.active]
             .paragraphs
             .get(i)
             .and_then(|p| p.text.get(..j))

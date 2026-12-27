@@ -287,7 +287,11 @@ impl Sequence {
             selection: edit.step.1,
         };
         self.set_start_view(edit.before_shown);
-        self.push((start, edit.action()), &edit.book.live.document, visible);
+        self.push(
+            (start, edit.action()),
+            &edit.book.work.live.document,
+            visible,
+        );
     }
 
     pub(super) fn push(

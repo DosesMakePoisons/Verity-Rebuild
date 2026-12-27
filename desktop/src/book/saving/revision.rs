@@ -8,7 +8,7 @@ impl Book<'_> {
     pub(in crate::book) fn mark_saved(&mut self) {
         self.changes.dirty = false;
         self.changes.history_dirty = false;
-        self.changes.saved_pages = self.doc.pages.clone();
+        self.changes.saved_pages = self.work.doc.pages.clone();
     }
 }
 

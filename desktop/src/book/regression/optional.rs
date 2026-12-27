@@ -59,7 +59,7 @@ fn optional_parts_survive_save_as_and_redo() -> R<()> {
         let (mut opened, mut edit) = Book::load(&cap, Some(file.clone()))?;
         opened.focus(&mut edit, 2, active)?;
         edit.history(true)?;
-        let mut story = opened.doc.stories[active].clone();
+        let mut story = opened.work.doc.stories[active].clone();
         edit.snapshot(&mut story)?;
         assert_eq!(story.paragraphs[0].text, "first revision");
         opened.write(&edit, file)?;

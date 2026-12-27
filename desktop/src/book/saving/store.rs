@@ -17,7 +17,7 @@ impl Book<'_> {
         if same && self.disk.journal {
             return self.append_journal(path, parts);
         }
-        let data = ok(magazine::base(&self.live.document, &parts))?;
+        let data = ok(magazine::base(&self.work.live.document, &parts))?;
         let _original = if matches!(intent, Intent::Rescue) {
             None
         } else {

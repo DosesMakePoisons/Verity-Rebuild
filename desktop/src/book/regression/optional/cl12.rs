@@ -69,7 +69,7 @@ fn cl12_outside_length_appends_its_own_parts_and_spares_every_other() -> R<()> {
     assert!(ok(magazine::read(&after))? == (doc, parts));
     let (book, _editor) = Book::open_file(&cap, path)?;
     assert!(!book.disk.recovering && book.disk.hash == fingerprint(&after));
-    assert!(book.optional[KEY] == payload() && book.optional[SPAN] == b"2000");
+    assert!(book.work.optional[KEY] == payload() && book.work.optional[SPAN] == b"2000");
     Ok(())
 }
 
@@ -92,7 +92,7 @@ fn cl12_consent_binds_one_file_and_revision_and_a_stale_book_leaves_the_bytes() 
     ok(review(&path, gutter, Some(&token(&path, gutter)?)))?;
     refused(&path, CHANGE, &span)?;
     let changed = ok(fs::read(&path))?;
-    assert!(changed.starts_with(&before) && stale.optional.remove(KEY).is_some());
+    assert!(changed.starts_with(&before) && stale.work.optional.remove(KEY).is_some());
     assert!(stale.save(&editor, false).is_err() && stale.save(&editor, false).is_err());
     assert!(stale.disk.storage.attempt_state() == Some(crate::book::journal::State::Frozen));
     assert!(ok(fs::read(&path))? == changed && ok(fs::read(bak(&path)))? == before);
@@ -110,11 +110,14 @@ fn cl12_desktop_save_replaces_the_exact_inventory_and_an_omitted_part_is_gone() 
     let kept = ok(magazine::read(&mid))?.1;
     ok(fs::write(&control, &mid))?;
     let (mut book, editor) = Book::open_file(&cap, path.clone())?;
-    assert!(book.optional.remove(KEY).is_some());
-    book.extension_required = true;
-    book.doc.pages[0].paper ^= 0x0001_0101;
+    assert!(book.work.optional.remove(KEY).is_some());
+    book.work.extension_required = true;
+    book.work.doc.pages[0].paper ^= 0x0001_0101;
     assert!(book.save(&editor, false)?);
-    let whole = (book.live.document.clone(), book.magazine_parts(&editor)?);
+    let whole = (
+        book.work.live.document.clone(),
+        book.magazine_parts(&editor)?,
+    );
     let saved = ok(fs::read(&path))?;
     assert!(saved.starts_with(&mid) && saved.len() == mid.len() + book.disk.last_bytes);
     assert!(!book.changes.dirty && book.disk.hash == fingerprint(&saved));
@@ -132,7 +135,7 @@ fn cl12_desktop_save_replaces_the_exact_inventory_and_an_omitted_part_is_gone() 
     ok(writer.replace_magazine_parts(&doc, parts.clone()))?;
     assert!(ok(magazine::read(&ok(fs::read(&control))?))? == (doc, parts));
     let (again, _editor) = Book::open_file(&cap, path)?;
-    assert!(again.extension_required && !again.optional.contains_key(KEY));
+    assert!(again.work.extension_required && !again.work.optional.contains_key(KEY));
     Ok(())
 }
 
@@ -174,6 +177,6 @@ fn cl12_torn_tail_or_damaged_frame_is_refused_and_whole_generations_replay() -> 
         assert!(ok(fs::read(&bad))? == bytes && !bak(&bad).exists());
     }
     ok(fs::write(&bad, &after))?;
-    assert!(Book::open_file(&cap, bad)?.0.optional[SPAN] == b"2000");
+    assert!(Book::open_file(&cap, bad)?.0.work.optional[SPAN] == b"2000");
     Ok(())
 }

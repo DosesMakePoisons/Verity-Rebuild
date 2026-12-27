@@ -20,7 +20,7 @@ fn studio_transform_mixed_reopen_and_reverse() -> R<()> {
     shortcut(&mut a, "y")?;
     number(&mut a, 4, "5.5")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.doc.pages[2].angles.len(), 2);
+    assert_eq!(b.work.doc.pages[2].angles.len(), 2);
     let turned = caption(&a).rect;
     a.preview_screen(&dir.join("group.png"))?;
     let pixels = workspace_pixels(&a)?;
@@ -48,18 +48,19 @@ fn studio_transform_mixed_reopen_and_reverse() -> R<()> {
     let mut b = restored.book.take().unwrap();
     let mut e = restored.editor;
     let saved = b.serialize(&e)?;
-    assert_eq!(b.doc.pages[2].angles.len(), 2);
+    assert_eq!(b.work.doc.pages[2].angles.len(), 2);
     b.object_history(&mut e, false)?;
-    assert!(b.doc.pages[2].angles.is_empty());
+    assert!(b.work.doc.pages[2].angles.is_empty());
     b.object_history(&mut e, false)?;
-    assert_eq!(b.doc.pages[2].objects[1].rect[0], 44);
+    assert_eq!(b.work.doc.pages[2].objects[1].rect[0], 44);
     b.object_history(&mut e, true)?;
     b.write(&e, &file)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(file))?;
     b.object_history(&mut e, true)?;
     assert_eq!(
-        b.doc
+        b.work
+            .doc
             .stories
             .iter()
             .flat_map(|s| &s.frames)
@@ -79,7 +80,7 @@ fn studio_transform_text_resize_align_and_refuse() -> R<()> {
     number(&mut a, 2, "557")?;
     number(&mut a, 3, "236")?;
     let current = |a: &App| {
-        a.book.as_ref().unwrap().doc.stories[a.book.as_ref().unwrap().active].frames[0].rect
+        a.book.as_ref().unwrap().work.doc.stories[a.book.as_ref().unwrap().active].frames[0].rect
     };
     assert_eq!(current(&a), [44, 532, 557, 236]);
     studio_press(&mut a, 255, 101)?;

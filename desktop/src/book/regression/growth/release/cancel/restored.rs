@@ -47,7 +47,7 @@ fn after(reverse: bool, fault: Option<Fault>) -> R<()> {
     e.compare_layout(&cold)?;
     assert_eq!(e.draft_words()?, cold.draft_words()?);
     assert_eq!(e.binding(), cold.binding());
-    assert_eq!(b.live.document, control.live.document);
+    assert_eq!(b.work.live.document, control.work.live.document);
     Ok(())
 }
 
@@ -67,13 +67,13 @@ fn resize21_untouched_finish_and_previous_undo() -> R<()> {
     let (mut b, mut e) = grown(&cap)?;
     b.prepare_flow(&mut e)?;
     let words = e.draft_words()?;
-    let history = e.entire_history(&b.doc.stories[b.active])?;
+    let history = e.entire_history(&b.work.doc.stories[b.active])?;
     e.drag21()?;
     arm(Some(Rebuild));
     e.finish_resize(true)?;
     assert_eq!(hits(), 0);
     arm(None);
-    assert!(history == e.entire_history(&b.doc.stories[b.active])?);
+    assert!(history == e.entire_history(&b.work.doc.stories[b.active])?);
     e.drag21()?;
     e.move21(60)?;
     arm(Some(Adopt));

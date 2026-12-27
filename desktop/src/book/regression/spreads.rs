@@ -148,13 +148,13 @@ fn nav_live_rename_reopen_and_override() -> R<()> {
     type_in(&mut a, "Café")?;
     let check = |a: &App| {
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.value(&b.doc.stories[10]).as_deref(), Some("Café"));
-        assert!(b.value(&b.doc.stories[27]).unwrap().ends_with("CAFÉ"));
+        assert_eq!(b.value(&b.work.doc.stories[10]).as_deref(), Some("Café"));
+        assert!(b.value(&b.work.doc.stories[27]).unwrap().ends_with("CAFÉ"));
     };
     check(&a);
     shortcut(&mut a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.value(&b.doc.stories[10]).is_none());
+    assert!(b.value(&b.work.doc.stories[10]).is_none());
     shortcut(&mut a, "y")?;
     check(&a);
     a.execute(workspace::Do::Spreads)?;
@@ -171,15 +171,15 @@ fn nav_live_rename_reopen_and_override() -> R<()> {
     for name in ["page-02.png", "page-03.png", "page-04.png"] {
         assert!(ok(fs::read(export.join(name)))? == ok(fs::read(again.join(name)))?);
     }
-    assert_eq!(b.doc.stories[10].paragraphs[0].text, "The last light");
-    b.doc.stories[10].paragraphs[0].text = "Custom".into();
-    assert_eq!(b.value(&b.doc.stories[10]), None);
-    b.doc.stories[23].frames[0].page = 6;
-    assert_eq!(b.value(&b.doc.stories[9]).as_deref(), Some("07"));
-    b.doc.stories[22].frames[0].page = 5;
-    assert!(b.value(&b.doc.stories[22]).unwrap().ends_with("06"));
-    b.doc.stories.remove(23);
-    assert!(b.value(&b.doc.stories[9]).is_none());
+    assert_eq!(b.work.doc.stories[10].paragraphs[0].text, "The last light");
+    b.work.doc.stories[10].paragraphs[0].text = "Custom".into();
+    assert_eq!(b.value(&b.work.doc.stories[10]), None);
+    b.work.doc.stories[23].frames[0].page = 6;
+    assert_eq!(b.value(&b.work.doc.stories[9]).as_deref(), Some("07"));
+    b.work.doc.stories[22].frames[0].page = 5;
+    assert!(b.value(&b.work.doc.stories[22]).unwrap().ends_with("06"));
+    b.work.doc.stories.remove(23);
+    assert!(b.value(&b.work.doc.stories[9]).is_none());
     Ok(())
 }
 
@@ -188,8 +188,8 @@ fn nav_default_labels_and_overset() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
-    assert!(b.doc.stories.iter().all(|t| b.value(t).is_none()));
-    b.doc.stories[23].paragraphs[0].text = "The long way back ".repeat(10);
+    assert!(b.work.doc.stories.iter().all(|t| b.value(t).is_none()));
+    b.work.doc.stories[23].paragraphs[0].text = "The long way back ".repeat(10);
     assert!(
         matches!(b.field(10),Err(ref err) if err.contains("Overset")),
         "Overset must block publication"

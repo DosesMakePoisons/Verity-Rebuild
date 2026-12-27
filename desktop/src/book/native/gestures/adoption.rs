@@ -17,8 +17,8 @@ impl FlowHost<'_> {
     }
 
     fn validate(&self, book: &Book, editor: &Editor, stage: &Staged) -> R<()> {
-        let live = &book.live;
-        let current = &book.doc.stories[book.active];
+        let live = &book.work.live;
+        let current = &book.work.doc.stories[book.active];
         let owner = self.run.owner;
         let Some((stamp, revision)) = &stage.committed else {
             return Err("Unfinished linked editor commit".into());
@@ -41,7 +41,7 @@ impl FlowHost<'_> {
             || !self
                 .page_keys
                 .iter()
-                .eq(book.doc.pages.iter().map(|p| &p.id))
+                .eq(book.work.doc.pages.iter().map(|p| &p.id))
             || !matches_story(&self.source, owner, current, &self.slots)
             || self.protected != book.protected_frames(current)
         {
@@ -64,12 +64,12 @@ impl FlowHost<'_> {
     }
 
     fn check_order(&self, book: &Book, stage: &Staged) -> R<()> {
-        let mut order = page_order::initial(&book.doc)?;
-        if order != book.paging.order
-            || book.art.observed.len() != book.doc.pages.len()
-            || book.viewing.previews.borrow().len() != book.doc.pages.len()
-            || book.art.observed[0].sequence != book.doc.pages[0].sequence
-            || book.art.observed[0].id != book.doc.pages[0].id
+        let mut order = page_order::initial(&book.work.doc)?;
+        if order != book.work.paging.order
+            || book.work.art.observed.len() != book.work.doc.pages.len()
+            || book.viewing.previews.borrow().len() != book.work.doc.pages.len()
+            || book.work.art.observed[0].sequence != book.work.doc.pages[0].sequence
+            || book.work.art.observed[0].id != book.work.doc.pages[0].id
             || self
                 .source
                 .pages()
@@ -102,6 +102,7 @@ impl Book<'_> {
     // proposal cannot be installed via the active editor or ordinary sync.
     pub(in crate::book) fn linked_proposal(&self, editor: &Editor) -> R<bool> {
         for (story, parked) in self
+            .work
             .doc
             .stories
             .iter()
@@ -119,7 +120,7 @@ impl Book<'_> {
         }
         // A completed proposal returning to focus needs the same proof as
         // a parked one. It must not start a second adoption.
-        self.verify_parked(&self.doc.stories[self.active], editor)?;
+        self.verify_parked(&self.work.doc.stories[self.active], editor)?;
         Ok(false)
     }
 
@@ -132,7 +133,7 @@ impl Book<'_> {
         if let Some(stage) = editor.flow.as_ref().and_then(|host| host.staged.as_ref()) {
             stage
                 .completed
-                .get_or_init(|| self.doc.pages.iter().map(|p| p.id.clone()).collect());
+                .get_or_init(|| self.work.doc.pages.iter().map(|p| p.id.clone()).collect());
         }
     }
 
@@ -149,15 +150,20 @@ impl Book<'_> {
         if editor.revision != *revision
             || !editor.matches_draft(stamp)
             || host.template.id != story.id
-            || self.live.versions.get(&story.id) != Some(revision)
-            || self.live.bases.get(&story.id) != Some(&host.run.owner.value())
+            || self.work.live.versions.get(&story.id) != Some(revision)
+            || self.work.live.bases.get(&story.id) != Some(&host.run.owner.value())
             || editor.slots != stage.slots
-            || !self.live.slots.starts_with(&stage.slots)
+            || !self.work.live.slots.starts_with(&stage.slots)
             || !keys
                 .iter()
-                .eq(self.doc.pages.iter().take(keys.len()).map(|p| &p.id))
+                .eq(self.work.doc.pages.iter().take(keys.len()).map(|p| &p.id))
             || !matches_story(&stage.doc, host.run.owner, story, &stage.slots)
-            || !matches_story(&self.live.document, host.run.owner, story, &self.live.slots)
+            || !matches_story(
+                &self.work.live.document,
+                host.run.owner,
+                story,
+                &self.work.live.slots,
+            )
         {
             return Err(conflict.into());
         }
@@ -165,19 +171,19 @@ impl Book<'_> {
     }
 
     fn verify_ordinary(&self, current: &Text, editor: &Editor) -> R<()> {
-        if !self.live.edited(&current.id, editor.revision) {
+        if !self.work.live.edited(&current.id, editor.revision) {
             return Ok(());
         }
         let (docket, hosts) = editor.binding();
         if current
             .frames
             .iter()
-            .map(|f| self.live.slots.get(f.page).copied())
+            .map(|f| self.work.live.slots.get(f.page).copied())
             .ne(hosts.into_iter().map(Some))
             || current
                 .frames
                 .iter()
-                .any(|f| editor.slots.get(f.page) != self.live.slots.get(f.page))
+                .any(|f| editor.slots.get(f.page) != self.work.live.slots.get(f.page))
         {
             return Err("Changed ordinary frame binding".into());
         }
@@ -185,15 +191,17 @@ impl Book<'_> {
             return Ok(());
         }
         let page = self
+            .work
             .live
             .slots
             .get(current.frames[0].page)
             .ok_or("Missing first host")?;
-        let owner = checked(self.live.document.page_place(*page))?.docket;
+        let owner = checked(self.work.live.document.page_place(*page))?.docket;
         if owner != docket {
             return Err("Changed ordinary story owner".into());
         }
-        let Some(Own::Docket(docket)) = self.live.document.row(owner).map(|row| &row.own) else {
+        let Some(Own::Docket(docket)) = self.work.live.document.row(owner).map(|row| &row.own)
+        else {
             return Err("Missing story owner".into());
         };
         if docket.pagination.overflow == Overflow::Automatic {
@@ -206,9 +214,9 @@ impl Book<'_> {
     #[cfg(test)]
     pub(in crate::book) fn has_installed_proposal(&self, editor: &Editor, before: &Live) -> bool {
         self.check_installation(editor, &before.installation())
-            && self.live.archive == before.archive
-            && self.live.history == before.history
-            && self.live.bases == before.bases
+            && self.work.live.archive == before.archive
+            && self.work.live.history == before.history
+            && self.work.live.bases == before.bases
     }
     pub(in crate::book) fn check_installation(
         &self,
@@ -221,7 +229,7 @@ impl Book<'_> {
         let Some(stage) = &host.staged else {
             return false;
         };
-        let current = &self.doc.stories[self.active];
+        let current = &self.work.doc.stories[self.active];
         let mut queue = before.invalidated.clone();
         queue.extend(
             host.template
@@ -231,29 +239,31 @@ impl Book<'_> {
                 .map(|frame| frame.page),
         );
         let mut keys = std::collections::BTreeSet::new();
-        self.live.document == stage.doc
-            && self.live.invalidated == queue
-            && self.live.next == before.next.max(stage.doc.snapshot().counter / STRIDE + 1)
+        self.work.live.document == stage.doc
+            && self.work.live.invalidated == queue
+            && self.work.live.next == before.next.max(stage.doc.snapshot().counter / STRIDE + 1)
             && self
+                .work
                 .doc
                 .pages
                 .iter()
                 .all(|p| !p.id.is_empty() && keys.insert(&p.id))
-            && self.live.document.pages().map(Some).eq(self
+            && self.work.live.document.pages().map(Some).eq(self
+                .work
                 .paging
                 .order
                 .iter()
-                .map(|&i| self.live.slots.get(i).copied()))
-            && self.live.slots == stage.slots
-            && self.live.versions.get(&current.id) == Some(&editor.revision)
-            && self.doc.pages.len() == stage.slots.len()
-            && self.art.observed.len() == self.doc.pages.len()
-            && self.paging.order == self.sequence().pages
+                .map(|&i| self.work.live.slots.get(i).copied()))
+            && self.work.live.slots == stage.slots
+            && self.work.live.versions.get(&current.id) == Some(&editor.revision)
+            && self.work.doc.pages.len() == stage.slots.len()
+            && self.work.art.observed.len() == self.work.doc.pages.len()
+            && self.work.paging.order == self.sequence().pages
             && matches_story(
-                &self.live.document,
+                &self.work.live.document,
                 host.run.owner,
                 current,
-                &self.live.slots,
+                &self.work.live.slots,
             )
     }
 }
@@ -263,8 +273,8 @@ impl Book<'_> {
 #[cfg(test)]
 impl<'a> Book<'a> {
     pub(in crate::book) fn private_linked(&self, editor: &Editor<'a>) -> R<Editor<'a>> {
-        let t = &self.doc.stories[self.active];
-        let live = &self.live;
+        let t = &self.work.doc.stories[self.active];
+        let live = &self.work.live;
         let base = *live.bases.get(&t.id).ok_or("Missing story identity")?;
         if editor
             .flow
@@ -292,8 +302,8 @@ impl<'a> Book<'a> {
         text.frames
             .iter()
             .map(|f| {
-                let angle = transform::angle(&self.doc.pages[f.page], &f.id, true);
-                (angle, self.art.uses_frame(&f.id))
+                let angle = transform::angle(&self.work.doc.pages[f.page], &f.id, true);
+                (angle, self.work.art.uses_frame(&f.id))
             })
             .collect()
     }
@@ -335,7 +345,7 @@ impl Book<'_> {
     }
     pub(in crate::book) fn check_source(&self, e: &Editor) -> R<()> {
         let host = e.flow.as_ref().ok_or("Missing linked proposal")?;
-        if host.source != self.live.document || host.slots != self.live.slots {
+        if host.source != self.work.live.document || host.slots != self.work.live.slots {
             return Err("Linked story changed during preview".into());
         }
         Ok(())
@@ -343,18 +353,24 @@ impl Book<'_> {
     // Distinguish an allocator advance from a changed story, slot or page.
     pub(in crate::book) fn draft_source(&self, e: &Editor) -> R<bool> {
         let host = e.flow.as_ref().ok_or("No linked editor")?;
-        let t = &self.doc.stories[self.active];
+        let t = &self.work.doc.stories[self.active];
         let old = host.source.snapshot();
-        let now = self.live.document.snapshot();
+        let now = self.work.live.document.snapshot();
         if !host.uninstalled()
             || host.template != *t
-            || host.slots != self.live.slots
+            || host.slots != self.work.live.slots
             || !host
                 .page_keys
                 .iter()
-                .eq(self.doc.pages.iter().map(|p| &p.id))
-            || self.live.bases.get(&t.id) != Some(&host.run.owner.value())
-            || self.live.versions.get(&t.id).and_then(|r| r.checked_add(1)) != Some(e.revision)
+                .eq(self.work.doc.pages.iter().map(|p| &p.id))
+            || self.work.live.bases.get(&t.id) != Some(&host.run.owner.value())
+            || self
+                .work
+                .live
+                .versions
+                .get(&t.id)
+                .and_then(|r| r.checked_add(1))
+                != Some(e.revision)
             || old.rows != now.rows
             || old.counter > now.counter
             || !e.matches_draft(&host.staged.as_ref().unwrap().committed.as_ref().unwrap().0)
@@ -366,7 +382,7 @@ impl Book<'_> {
     pub(in crate::book) fn original_binding(&self, e: &Editor, expected: &mut Live) {
         let Some(host) = &e.flow else { return };
         expected.slots.clone_from(&host.slots);
-        if host.source.snapshot().rows != self.live.document.snapshot().rows {
+        if host.source.snapshot().rows != self.work.live.document.snapshot().rows {
             expected.document = host.source.clone();
         }
     }

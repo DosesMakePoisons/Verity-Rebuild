@@ -14,6 +14,7 @@ fn setup<'a>(cap: &'a verity_door::Capture, cmd: Action) -> R<App<'a>> {
             a.book
                 .as_ref()
                 .unwrap()
+                .work
                 .paging
                 .order
                 .ends_with(&[1, 8, 9, 10])
@@ -32,7 +33,7 @@ fn check(b: &Book, cmd: Action) {
                 o.native.iter().position(|&n| n == 8).map(|n| n + 1)
             );
             if matches!(cmd, Duplicate) {
-                let copy = &b.doc.pages[10];
+                let copy = &b.work.doc.pages[10];
                 assert!(
                     copy.auto.is_none()
                         && !copy.fields.values().any(|role| matches!(
@@ -41,6 +42,7 @@ fn check(b: &Book, cmd: Action) {
                         ))
                 );
                 let body = b
+                    .work
                     .doc
                     .stories
                     .iter()
@@ -145,12 +147,12 @@ fn manual17_automatic_copy_and_movement() -> R<()> {
         let b = a.book.as_ref().unwrap();
         if matches!(cmd, Move(3, ..)) {
             assert_eq!(b.sequence().pages, [0, 1, 3, 2, 4, 5, 6, 7]);
-            assert_eq!(b.paging.order, [0, 1, 8, 9, 3, 2, 4, 5, 6, 7]);
+            assert_eq!(b.work.paging.order, [0, 1, 8, 9, 3, 2, 4, 5, 6, 7]);
         } else {
             check(b, cmd);
         }
         if matches!(cmd, Move(..)) {
-            assert_eq!(b.live.document, before.doc);
+            assert_eq!(b.work.live.document, before.doc);
         }
         round_trip(&mut a, &before.orders)?;
     }

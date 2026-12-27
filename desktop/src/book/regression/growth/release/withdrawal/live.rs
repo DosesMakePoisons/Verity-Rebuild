@@ -9,7 +9,7 @@ fn live05_restore_selection_and_both_history_branches() -> R<()> {
     branches(&mut b, &mut e)?;
     let stamp = e.draft_stamp();
     let selection = e.locations();
-    let history = e.entire_history(&b.doc.stories[b.active])?;
+    let history = e.entire_history(&b.work.doc.stories[b.active])?;
     let before = parts(&b, &e)?;
     propose_shorter(&mut b, &mut e)?;
     let rejected = e.draft_stamp();
@@ -28,7 +28,7 @@ fn live05_restore_selection_and_both_history_branches() -> R<()> {
     let b = a.book.as_mut().unwrap();
     assert_eq!(selection, a.editor.locations());
     assert!(a.editor.matches_draft(&stamp));
-    assert!(history == a.editor.entire_history(&b.doc.stories[b.active])?);
+    assert!(history == a.editor.entire_history(&b.work.doc.stories[b.active])?);
     assert!(before == parts(b, &a.editor)?);
     correct(b, &mut a.editor)
 }
@@ -44,14 +44,14 @@ fn live05_fresh_measurement_never_types_twice() -> R<()> {
     e.format(crate::editor::Format::Color(2))?;
     e.paste(" Hello Hello")?;
     let slots = e.slots.clone();
-    let history = e.entire_history(&b.doc.stories[b.active])?;
+    let history = e.entire_history(&b.work.doc.stories[b.active])?;
     let revision = e.revision;
     let selection = e.locations();
-    let mut expected = b.doc.stories[b.active].clone();
+    let mut expected = b.work.doc.stories[b.active].clone();
     e.snapshot(&mut expected)?;
     spend(&mut b)?;
-    b.doc.pages[3].objects[0].rect[0] += 5;
-    let art = b.doc.pages[3].clone();
+    b.work.doc.pages[3].objects[0].rect[0] += 5;
+    let art = b.work.doc.pages[3].clone();
     assert!(b.publish(&e).is_err());
     a.book = Some(b);
     a.editor = e;
@@ -61,10 +61,10 @@ fn live05_fresh_measurement_never_types_twice() -> R<()> {
     // New hosts invalidate the old stamp. Text, formatting and history stay fixed.
     assert_eq!(a.editor.revision, revision);
     assert_eq!(a.editor.locations(), selection);
-    assert!(b.doc.stories[b.active].paragraphs == expected.paragraphs);
-    assert!(history == a.editor.entire_history(&b.doc.stories[b.active])?);
+    assert!(b.work.doc.stories[b.active].paragraphs == expected.paragraphs);
+    assert!(history == a.editor.entire_history(&b.work.doc.stories[b.active])?);
     assert_eq!(a.editor.draft_words()?, "Hello Hello Hello Hello");
-    assert!(b.doc.pages[3] == art);
+    assert!(b.work.doc.pages[3] == art);
     assert_eq!(membership(b), [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
     Ok(())
 }

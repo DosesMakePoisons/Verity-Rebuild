@@ -90,8 +90,8 @@ impl Book<'_> {
         }
         let object = self
             .selected()
-            .map(|i| &self.doc.pages[self.page].objects[i]);
-        let t = &self.doc.stories[self.active];
+            .map(|i| &self.work.doc.pages[self.page].objects[i]);
+        let t = &self.work.doc.stories[self.active];
         let f = t
             .frames
             .iter()
@@ -138,7 +138,7 @@ impl Book<'_> {
         v.rect(
             out,
             [x + 174, 407, x + 220, 431],
-            self.doc.pages[self.page].paper,
+            self.work.doc.pages[self.page].paper,
         );
         if height < 535 {
             return Ok(());
@@ -223,9 +223,9 @@ pub(super) fn navigator(
     label(e, (v, out), (&book.folio(docks), (183, 32)), (14, false));
     v.rect(out, [78, 47, PANEL - 18, 48], 0xdbe3e6);
     let mut cache = book.viewing.previews.borrow_mut();
-    for (rank, &i) in book.paging.order.iter().enumerate() {
+    for (rank, &i) in book.work.paging.order.iter().enumerate() {
         let entry = &mut cache[i];
-        let page = &book.doc.pages[i];
+        let page = &book.work.doc.pages[i];
         if entry.as_ref().is_none_or(|(p, ..)| p != page) {
             let mut pixels = vec![0; TW * TH];
             let small = View {
@@ -284,7 +284,7 @@ fn draw_tile(
     );
 }
 fn mark_current(b: &Book, facing: bool, (v, out): (View, &mut [u32]), rank: usize) {
-    if b.paging.order[rank] != b.visible_page() {
+    if b.work.paging.order[rank] != b.visible_page() {
         return;
     }
     let (x, y, w, h) = tile(rank, v, facing, b.total());

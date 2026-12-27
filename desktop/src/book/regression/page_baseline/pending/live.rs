@@ -27,7 +27,7 @@ fn live05_adopted_paragraph_never_claims_saved() -> R<()> {
         stop(point, || a.execute(Do::Save));
         assert_eq!(status(&a), "Edit pending", "{point:?}");
         let b = a.book.as_ref().unwrap();
-        let adopted = b.live.document.clone();
+        let adopted = b.work.live.document.clone();
         assert_eq!(b.recovery_scope(), Some(Scope::Partial));
         assert!(b.retry_available());
         without_storage(|| {
@@ -39,14 +39,14 @@ fn live05_adopted_paragraph_never_claims_saved() -> R<()> {
         })?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(status(&a), "Unsaved changes");
-        assert_eq!(b.live.document, adopted);
+        assert_eq!(b.work.live.document, adopted);
         assert_eq!(b.total(), 8);
-        assert!(a.editor.matches_draft(&stamp) && b.live.invalidated.is_empty());
+        assert!(a.editor.matches_draft(&stamp) && b.work.live.invalidated.is_empty());
         assert_eq!(disk, ok(fs::read(trial.path()))?);
         save(&mut a, &trial.path())?;
         reopen(&mut a, &trial.path())?;
         assert_eq!(
-            a.book.as_ref().unwrap().doc.stories[26].paragraphs[0].text,
+            a.book.as_ref().unwrap().work.doc.stories[26].paragraphs[0].text,
             "A paragraph before Add."
         );
     }
@@ -61,7 +61,7 @@ fn live05_linked_rejection_keeps_copy_and_verified_retry() -> R<()> {
     let i = linked(&mut a, &trial.path())?;
     let stamp = a.editor.draft_stamp();
     let b = a.book.as_mut().unwrap();
-    b.live.slots.swap(0, 1);
+    b.work.live.slots.swap(0, 1);
     assert!(b.publish(&a.editor).is_err());
     assert_eq!(b.recovery_scope(), Some(Scope::Unadopted));
     assert!(b.copy_pending(|_| Err("busy".into())).is_err());
@@ -78,11 +78,14 @@ fn live05_linked_rejection_keeps_copy_and_verified_retry() -> R<()> {
         assert_eq!(text, "é");
         Ok(())
     })?;
-    b.live.slots.swap(0, 1);
+    b.work.live.slots.swap(0, 1);
     without_storage(|| retry(&mut a))?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), 9);
-    assert_eq!(b.doc.stories[i].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(
+        b.work.doc.stories[i].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     assert_eq!(status(&a), "Unsaved changes");
     Ok(())
 }
@@ -101,17 +104,17 @@ fn live05_growth_resumes_once_no_manual_page_or_save() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), 9);
     assert_eq!(b.recovery_scope(), Some(Scope::Partial));
-    let slots = b.live.slots.clone();
+    let slots = b.work.live.slots.clone();
     let order = orders(b);
     assert!(a.page_action(Add).is_err());
     stop(Point::Positions, || retry(&mut a));
     stop(Point::Destinations, || retry(&mut a));
     without_storage(|| retry(&mut a))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.live.slots, slots);
+    assert_eq!(b.work.live.slots, slots);
     assert_eq!(orders(b), order);
     assert_eq!(b.page, prior);
-    assert_eq!(b.doc.stories[i].frames.len(), 3);
+    assert_eq!(b.work.doc.stories[i].frames.len(), 3);
     assert_eq!(disk, ok(fs::read(trial.path()))?);
     assert_eq!(status(&a), "Unsaved changes");
     assert!(!b.recovery_active());
@@ -135,20 +138,20 @@ fn live05_partial_retry_checks_basis_and_keeps_two_stories() -> R<()> {
         assert!(text.contains("Hello Hello Hello") && text.contains(&expected));
         Ok(())
     })?;
-    let id = std::mem::replace(&mut b.doc.pages[8].id, uid());
-    let accepted = b.live.clone();
+    let id = std::mem::replace(&mut b.work.doc.pages[8].id, uid());
+    let accepted = b.work.live.clone();
     assert!(retry(&mut a).is_err());
     let b = a.book.as_mut().unwrap();
-    assert!(accepted == b.live);
-    b.doc.pages[8].id = id;
+    assert!(accepted == b.work.live);
+    b.work.doc.pages[8].id = id;
     retry(&mut a)?;
     let b = a.book.as_ref().unwrap();
     assert!(
-        b.doc.stories[10].paragraphs[0]
+        b.work.doc.stories[10].paragraphs[0]
             .text
             .starts_with("Earlier draft ")
     );
-    assert_eq!(b.doc.stories[i].frames.len(), 3);
+    assert_eq!(b.work.doc.stories[i].frames.len(), 3);
     assert_eq!(b.total(), 9);
     Ok(())
 }
@@ -165,9 +168,9 @@ fn live05_window_close_needs_separate_loss_confirmation() -> R<()> {
     let stamp = a.editor.draft_stamp();
     without_storage(|| {
         let b = a.book.as_mut().unwrap();
-        let slots = b.live.slots.split_off(3);
+        let slots = b.work.live.slots.split_off(3);
         assert!(!a.window_close());
-        a.book.as_mut().unwrap().live.slots.extend(slots);
+        a.book.as_mut().unwrap().work.live.slots.extend(slots);
         assert!(a.execute(Do::Open).is_err());
     });
     for consent in ["Cancel", "Leave"] {
@@ -196,7 +199,7 @@ fn live05_retry_never_finishes_backup_or_appends() -> R<()> {
     save(&mut a, &path)?;
     let old = ok(fs::read(&path))?;
     let b = a.book.as_mut().unwrap();
-    b.optional.insert("optional/earlier".into(), vec![1]);
+    b.work.optional.insert("optional/earlier".into(), vec![1]);
     assert!(during(Fault::Created, || b.save(&a.editor, false)).is_err());
     paragraph(&mut a)?;
     stop(Point::AfterFirst, || a.execute(Do::Save));
@@ -229,9 +232,9 @@ fn live05_linked_rejection_survives_private_input_and_emergency_close() -> R<()>
     let mut a = issue(&cap)?;
     linked(&mut a, &trial.path())?;
     let b = a.book.as_mut().unwrap();
-    b.live.slots.swap(0, 1);
+    b.work.live.slots.swap(0, 1);
     assert!(b.publish(&a.editor).is_err());
-    b.live.slots.swap(0, 1);
+    b.work.live.slots.swap(0, 1);
     let stamp = a.editor.draft_stamp();
     assert!(!a.window_close());
     a.drag = true;
@@ -268,7 +271,10 @@ fn live05_review_frame_decline_keeps_committed_proposal() -> R<()> {
     without_storage(|| retry(&mut a))?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), 9);
-    assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(
+        b.work.doc.stories[story].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     Ok(())
 }
 
@@ -288,13 +294,13 @@ fn live05_review_f4_explains_clean_partial_and_uncertain() -> R<()> {
         paragraph(&mut a)?;
         let b = a.book.as_mut().unwrap();
         stop(point, || b.publish(&a.editor));
-        let accepted = b.live.document.clone();
+        let accepted = b.work.live.document.clone();
         assert!(
             without_storage(|| key(&mut a, N::F4))
                 .unwrap_err()
                 .contains(word)
         );
-        assert_eq!(accepted, a.book.as_ref().unwrap().live.document);
+        assert_eq!(accepted, a.book.as_ref().unwrap().work.live.document);
     }
     Ok(())
 }
@@ -313,10 +319,10 @@ fn live05_review_no_insert_trial_with_unsettled_editor() -> R<()> {
         }
         let stamp = a.editor.draft_stamp();
         let b = a.book.as_mut().unwrap();
-        let before = b.live.clone();
+        let before = b.work.live.clone();
         let (result, trace) = observe(None, || b.check_trial_entry(&a.editor));
         assert!(result.is_err() && trace.is_empty());
-        assert!(before == b.live && !b.recovery_active() && a.editor.matches_draft(&stamp));
+        assert!(before == b.work.live && !b.recovery_active() && a.editor.matches_draft(&stamp));
         b.publish(&a.editor)?;
     }
     Ok(())
@@ -329,14 +335,14 @@ fn live05_review_parked_proposal_is_never_installed_on_another_story() -> R<()> 
     let trial = Trial::new()?;
     let i = linked(&mut a, &trial.path())?;
     let b = a.book.as_mut().unwrap();
-    let old = b.live.clone();
+    let old = b.work.live.clone();
     let other = b.editors[10].take().unwrap();
     b.editors[i] = Some(std::mem::replace(&mut a.editor, other));
     b.active = 10;
     assert!(b.publish(&a.editor).is_err());
     assert!(b.retry_edit(&mut a.editor).is_err());
     assert!(b.undo_pending(&mut a.editor).is_err());
-    assert!(old == b.live && b.total() == 8);
+    assert!(old == b.work.live && b.total() == 8);
     assert!(b.loss_message().contains("Hello Hello Hello"));
     b.copy_pending(|s| {
         assert!(s.contains("Hello Hello Hello"));

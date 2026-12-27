@@ -33,7 +33,7 @@ impl CaptionView {
             .checked_sub(1)
             .and_then(|i| book.placements().get(i).copied())
             .ok_or("Missing picture")?;
-        let page = &book.doc.pages[slot.0];
+        let page = &book.work.doc.pages[slot.0];
         let object = &page.objects[slot.1];
         if page.shared.contains_key(&object.id)
             || object.photo.caption != Caption::Title

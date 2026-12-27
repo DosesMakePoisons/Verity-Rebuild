@@ -10,13 +10,11 @@ impl Book<'_> {
         self.guard_publication()?;
         self.check_overflow()?;
         // Check all linked fields before creating a partial PNG set.
-        for (i, _) in self
-            .doc
-            .stories
-            .iter()
-            .enumerate()
-            .filter(|(_, t)| t.frames.iter().any(|f| self.paging.order.contains(&f.page)))
-        {
+        for (i, _) in self.work.doc.stories.iter().enumerate().filter(|(_, t)| {
+            t.frames
+                .iter()
+                .any(|f| self.work.paging.order.contains(&f.page))
+        }) {
             self.field(i)?;
         }
         let dir = folder.join(format!("Verity-{}", uid()));
@@ -29,7 +27,12 @@ impl Book<'_> {
         };
         let mut out = vec![0; 1280 * 1680];
         for i in 0..self.total() {
-            paint_page(self, e, (v, &mut out), (self.paging.order[i], None, true))?;
+            paint_page(
+                self,
+                e,
+                (v, &mut out),
+                (self.work.paging.order[i], None, true),
+            )?;
             let pixels: Vec<u8> = out
                 .iter()
                 .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])

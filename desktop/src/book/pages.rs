@@ -12,7 +12,7 @@ use page_order::{Sequence, initial};
 pub(super) use target::EditTarget;
 impl Sequence {
     pub(super) fn enabled(&self, b: &Book, n: usize) -> bool {
-        self.pages.contains(&n) || b.doc.pages[n].auto.is_some() && !self.removed.contains(&n)
+        self.pages.contains(&n) || b.work.doc.pages[n].auto.is_some() && !self.removed.contains(&n)
     }
     fn remove(&mut self, n: usize) {
         self.pages.retain(|p| *p != n);
@@ -43,7 +43,7 @@ impl App<'_> {
         use regression::page_baseline::acceptance::trial::pagination as probe;
         #[cfg(test)]
         probe::start(b, &self.editor)?;
-        let prior = b.paging.overflow_error.clone();
+        let prior = b.work.paging.overflow_error.clone();
         let Some(focus) = b.try_page(&self.editor, cmd, seq)? else {
             return Ok(());
         };
@@ -54,17 +54,17 @@ impl App<'_> {
 }
 impl<'a> Book<'a> {
     pub(super) fn sequence(&self) -> Sequence {
-        self.doc.pages[0].sequence.clone().unwrap_or_default()
+        self.work.doc.pages[0].sequence.clone().unwrap_or_default()
     }
     pub(super) fn reset_order(&mut self) -> R<()> {
-        self.paging.order = initial(&self.doc)?;
+        self.work.paging.order = initial(&self.work.doc)?;
         self.invalidate_page_order();
         self.repaginate();
         Ok(())
     }
     pub(super) fn insertion(&self, s: &Sequence, target: usize, after: bool) -> usize {
         let cut = self.rank(target) + usize::from(after);
-        self.paging.order[..cut]
+        self.work.paging.order[..cut]
             .iter()
             .filter(|i| s.pages.contains(i))
             .count()

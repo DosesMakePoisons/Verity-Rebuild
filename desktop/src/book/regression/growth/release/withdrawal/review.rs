@@ -12,17 +12,17 @@ fn a05b_clean_rebuild_refusal_keeps_allocation_unsaved() -> R<()> {
     spend(&mut b)?;
     b.changes.dirty = false;
     assert!(!b.changes.history_dirty);
-    let independent = b.live.clone();
+    let independent = b.work.live.clone();
     assert!(draft.submit(&mut b, &mut e).is_err());
     refuse_release(|| draft.retry(&mut b, &mut e));
     assert!(draft.withdraw(&mut b, &mut e, true)?);
-    assert!(b.live == independent);
+    assert!(b.work.live == independent);
     assert_eq!(b.save_status(&e).label(), "Unsaved changes");
     b.publish(&e)?;
     assert_eq!(b.save_status(&e).label(), "Unsaved changes");
     saved(&mut b, &e, &file.path())?;
     let (again, _) = Book::load(&cap, Some(file.path()))?;
-    assert_eq!(again.live.document, independent.document);
+    assert_eq!(again.work.live.document, independent.document);
     Ok(())
 }
 
@@ -48,31 +48,31 @@ fn a05b_counter_rollback_and_other_artwork_changes_are_conflicts() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = grown(&cap)?;
     e.select_all()?;
-    let lower = b.live.document.clone();
+    let lower = b.work.live.document.clone();
     spend(&mut b)?;
     let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
     refuse_release(|| draft.submit(&mut b, &mut e));
-    let higher = std::mem::replace(&mut b.live.document, lower);
+    let higher = std::mem::replace(&mut b.work.live.document, lower);
     super::conflicts::blocked(&mut draft, &mut b, &mut e)?;
-    b.live.document = higher;
-    b.doc.pages[3].objects[0].rect[2] += 1;
+    b.work.live.document = higher;
+    b.work.doc.pages[3].objects[0].rect[2] += 1;
     super::conflicts::blocked(&mut draft, &mut b, &mut e)?;
-    b.doc.pages[3].objects[0].rect[2] -= 1;
+    b.work.doc.pages[3].objects[0].rect[2] -= 1;
     place_photo(&mut b, 3)?;
     super::conflicts::blocked(&mut draft, &mut b, &mut e)?;
-    b.doc.pages[3].objects.pop();
-    let prior = b.art.clone();
-    b.doc.pages[3].objects[0].rect[0] += 1;
-    assert!(b.art.capture(&mut b.doc.pages, b.page));
+    b.work.doc.pages[3].objects.pop();
+    let prior = b.work.art.clone();
+    b.work.doc.pages[3].objects[0].rect[0] += 1;
+    assert!(b.work.art.capture(&mut b.work.doc.pages, b.page));
     super::conflicts::blocked(&mut draft, &mut b, &mut e)?;
-    b.art = prior;
-    b.doc.pages[3].objects[0].rect[0] -= 1;
-    let key = transform::key(&b.doc.stories[b.active].frames[2].id, true);
-    b.doc.pages[8].angles.insert(key.clone(), 300);
-    assert!(b.art.capture(&mut b.doc.pages, b.page));
-    b.doc.pages[8].angles.remove(&key);
-    assert!(b.art.capture(&mut b.doc.pages, b.page));
-    assert!(b.frame_uses(&b.doc.stories[b.active])[2] == (0, true));
+    b.work.art = prior;
+    b.work.doc.pages[3].objects[0].rect[0] -= 1;
+    let key = transform::key(&b.work.doc.stories[b.active].frames[2].id, true);
+    b.work.doc.pages[8].angles.insert(key.clone(), 300);
+    assert!(b.work.art.capture(&mut b.work.doc.pages, b.page));
+    b.work.doc.pages[8].angles.remove(&key);
+    assert!(b.work.art.capture(&mut b.work.doc.pages, b.page));
+    assert!(b.frame_uses(&b.work.doc.stories[b.active])[2] == (0, true));
     super::conflicts::blocked(&mut draft, &mut b, &mut e)
 }
 

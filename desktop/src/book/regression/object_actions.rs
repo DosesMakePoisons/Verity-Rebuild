@@ -9,12 +9,12 @@ fn object_actions_follow_selection_and_reopen() -> R<()> {
     a.visit(0)?;
     let b = a.book.as_mut().unwrap();
     let n = b.page;
-    let picture = b.doc.pages[n]
+    let picture = b.work.doc.pages[n]
         .objects
         .iter()
         .position(Object::picture)
         .ok_or("photo")?;
-    let shape = b.doc.pages[n]
+    let shape = b.work.doc.pages[n]
         .objects
         .iter()
         .position(|o| o.asset.is_none())
@@ -28,7 +28,7 @@ fn object_actions_follow_selection_and_reopen() -> R<()> {
     assert!(b.object_target(Remove).is_err());
     b.install(&a.editor, insert::Model::new("Table"), uid())?;
     let i = b.object_target(EditInsert)?;
-    let id = b.doc.pages[n].objects[i].id.clone();
+    let id = b.work.doc.pages[n].objects[i].id.clone();
     assert!(b.selected_picture().is_none());
     a.enter_select();
     assert!(matches!(
@@ -38,21 +38,21 @@ fn object_actions_follow_selection_and_reopen() -> R<()> {
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.object_target(Remove)?, i);
     assert_eq!(b.object_target(EditInsert)?, i);
-    let before = b.doc.pages[n].clone();
+    let before = b.work.doc.pages[n].clone();
     assert!(b.remove_object(&a.editor, "obsolete").is_err());
-    assert!(b.doc.pages[n] == before);
+    assert!(b.work.doc.pages[n] == before);
     b.remove_object(&a.editor, &id)?;
     assert!(b.object_target(Remove).is_err());
-    let after = b.doc.pages[n].clone();
+    let after = b.work.doc.pages[n].clone();
     assert_eq!(after.objects.len() + 1, before.objects.len());
     let path = transform_dir()?.join("remove.v11");
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
     b.object_history(&mut e, false)?;
-    assert!(b.doc.pages[n] == before);
+    assert!(b.work.doc.pages[n] == before);
     b.object_history(&mut e, true)?;
-    assert!(b.doc.pages[n] == after);
+    assert!(b.work.doc.pages[n] == after);
     Ok(())
 }
 
@@ -120,21 +120,21 @@ fn object_target_survives_reorder_and_cannot_retarget() -> R<()> {
     let mut a = issue(&cap)?;
     a.visit(0)?;
     let b = a.book.as_mut().unwrap();
-    let objects = &b.doc.pages[0].objects;
+    let objects = &b.work.doc.pages[0].objects;
     let i = objects.iter().position(Object::picture).ok_or("photo")?;
     let j = objects
         .iter()
         .position(|o| o.asset.is_none())
         .ok_or("shape")?;
     b.select_art(Some(i));
-    b.doc.pages[0].objects.swap(i, j);
+    b.work.doc.pages[0].objects.swap(i, j);
     assert_eq!(b.selected_picture(), Some(j));
     a.enter_select();
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.selected_picture(), Some(j));
     assert!(b.object_target(ObjectAction::Fill).is_err());
     assert_eq!(b.object_target(ObjectAction::ToggleFit)?, j);
-    b.doc.pages[0].objects.remove(j);
+    b.work.doc.pages[0].objects.remove(j);
     assert!(b.object_target(Remove).is_err());
     Ok(())
 }
@@ -145,20 +145,26 @@ fn photo_action_in_select_mode_matches_ribbon() -> R<()> {
     let mut a = issue(&cap)?;
     a.visit(0)?;
     let b = a.book.as_mut().unwrap();
-    let i = b.doc.pages[0]
+    let i = b.work.doc.pages[0]
         .objects
         .iter()
         .position(Object::picture)
         .ok_or("photo")?;
-    let old = b.doc.pages[0].objects[i].fit;
+    let old = b.work.doc.pages[0].objects[i].fit;
     b.select_art(Some(i));
     a.enter_select();
     a.execute(workspace::Do::Palette(workspace::Picker::File))?;
     type_in(&mut a, "toggle fit")?;
     key(&mut a, N::Enter)?;
-    assert_ne!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit, old);
+    assert_ne!(
+        a.book.as_ref().unwrap().work.doc.pages[0].objects[i].fit,
+        old
+    );
     a.history(false)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit, old);
+    assert_eq!(
+        a.book.as_ref().unwrap().work.doc.pages[0].objects[i].fit,
+        old
+    );
     Ok(())
 }
 
@@ -168,7 +174,7 @@ fn context_menu_refuses_a_different_target() -> R<()> {
     let mut a = issue(&cap)?;
     context_at(&mut a, 320, 350)?;
     let b = a.book.as_mut().unwrap();
-    b.doc.pages[2].objects[1].id = uid();
+    b.work.doc.pages[2].objects[1].id = uid();
     assert_eq!(
         menu_click(&mut a, "Rotate 90 clockwise").unwrap_err(),
         "Menu target changed"

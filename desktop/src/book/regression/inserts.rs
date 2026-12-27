@@ -17,37 +17,37 @@ fn insert_table_pages_and_history() -> R<()> {
     let count = b.insert_parts(&id).len();
     assert!(count > 1);
     assert_eq!(b.total(), original + count - 1);
-    let old = b.doc.pages[n].clone();
+    let old = b.work.doc.pages[n].clone();
     b.write(&a.editor, &path)?;
-    let assets = b.doc.assets.len();
+    let assets = b.work.doc.assets.len();
     let start = std::time::Instant::now();
     b.edit_group(&a.editor, m.clone(), id.clone())?;
     println!(
         "unchanged apply {:?}, added assets {}",
         start.elapsed(),
-        b.doc.assets.len() - assets
+        b.work.doc.assets.len() - assets
     );
-    assert_eq!(b.doc.assets.len(), assets);
+    assert_eq!(b.work.doc.assets.len(), assets);
     assert!(!b.changes.dirty);
     a.enter_select();
     a.capture_screen(&dir.join("table.png"), a.view)?;
     let b = a.book.as_mut().unwrap();
     m.rows[1][2] = "231".into();
     b.edit_group(&a.editor, m, id.clone())?;
-    let updated = b.doc.pages[n].clone();
+    let updated = b.work.doc.pages[n].clone();
     assert!(updated != old);
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
-    assert!(b.doc.pages[n] == updated);
+    assert!(b.work.doc.pages[n] == updated);
     assert_eq!(b.insert_parts(&id).len(), count);
     b.object_history(&mut e, false)?;
-    assert!(b.doc.pages[n] == old);
+    assert!(b.work.doc.pages[n] == old);
     b.object_history(&mut e, false)?;
     assert_eq!(b.total(), original);
     b.object_history(&mut e, true)?;
     b.object_history(&mut e, true)?;
-    assert!(b.doc.pages[n] == updated);
+    assert!(b.work.doc.pages[n] == updated);
     assert_eq!(b.insert_parts(&id).len(), count);
     Ok(())
 }
@@ -62,9 +62,9 @@ fn insert_slash_and_literal() -> R<()> {
     let dir = transform_dir()?;
     a.capture_screen(&dir.join("insert.png"), a.view)?;
     type_in(&mut a, "text")?;
-    let old = a.book.as_ref().unwrap().doc.stories.len();
+    let old = a.book.as_ref().unwrap().work.doc.stories.len();
     key(&mut a, N::Enter)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.stories.len(), old + 1);
+    assert_eq!(a.book.as_ref().unwrap().work.doc.stories.len(), old + 1);
     type_in(&mut a, "Local ")?;
     type_in(&mut a, "/")?;
     type_in(&mut a, "etc")?;

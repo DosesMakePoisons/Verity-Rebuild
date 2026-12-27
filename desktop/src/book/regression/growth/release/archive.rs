@@ -36,11 +36,11 @@ pub(super) fn example_with_photo(
 fn combined_replays_the_story_and_only_the_eligible_page() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e, asset) = example(&cap)?;
-    let before = b.live.document.clone();
+    let before = b.work.live.document.clone();
     let selection = e.locations();
-    let slots = b.live.slots.clone();
-    let pages = b.doc.pages.clone();
-    let order = b.paging.order.clone();
+    let slots = b.work.live.slots.clone();
+    let pages = b.work.doc.pages.clone();
+    let order = b.work.paging.order.clone();
     let (picture, tail) = (slots[8], slots[9]);
     propose_shorter(&mut b, &mut e)?;
     let decisions = b.publish_reviewed(&e)?;
@@ -52,7 +52,7 @@ fn combined_replays_the_story_and_only_the_eligible_page() -> R<()> {
         ]
     );
     b.follow(&mut e)?;
-    let shorter = b.live.document.clone();
+    let shorter = b.work.live.document.clone();
     let caret = e.locations();
     let (_, archive) = b.combined_review(&e);
     let archive = archive.ok_or("No combined archive")?;
@@ -64,13 +64,13 @@ fn combined_replays_the_story_and_only_the_eligible_page() -> R<()> {
     assert_eq!(redo.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert!(redo.document.row(tail).is_none());
     assert!(redo.document.row(picture).is_some());
-    assert_eq!(b.live.document, shorter);
-    assert_eq!(b.live.slots, slots);
-    assert_eq!(b.paging.order, order);
-    assert!(b.doc.pages == pages);
+    assert_eq!(b.work.live.document, shorter);
+    assert_eq!(b.work.live.slots, slots);
+    assert_eq!(b.work.paging.order, order);
+    assert!(b.work.doc.pages == pages);
     assert!(b.pictures.images.contains_key(&asset));
-    assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
-    assert!(b.field_dest(&b.doc.stories[11]) == Some(threads::Dest(b.active, Some(0))));
+    assert!(b.inline_at(&b.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
+    assert!(b.field_dest(&b.work.doc.stories[11]) == Some(threads::Dest(b.active, Some(0))));
     Ok(())
 }
 
@@ -83,10 +83,10 @@ fn combined_refuses_each_missing_record_and_retries_both_pages() -> R<()> {
     b.publish(&e)?;
     b.follow(&mut e)?;
     update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;
-    let before = b.live.document.clone();
+    let before = b.work.live.document.clone();
     shorten(&mut b, &mut e)?;
-    let after = b.live.document.clone();
-    let slots = b.live.slots.clone();
+    let after = b.work.live.document.clone();
+    let slots = b.work.live.slots.clone();
     let (decisions, archive) = b.combined_review(&e);
     assert_eq!(
         decisions,
@@ -117,14 +117,14 @@ fn combined_refuses_each_missing_record_and_retries_both_pages() -> R<()> {
     let (undo, redo) = archive.replay_records(records)?;
     assert_eq!(undo.document, before);
     assert_eq!(redo.order, (0..8).collect::<Vec<_>>());
-    assert_eq!(b.live.document, after);
-    assert_eq!(b.live.slots, slots);
+    assert_eq!(b.work.live.document, after);
+    assert_eq!(b.work.live.slots, slots);
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
-    assert_eq!(b.live.document, before);
+    assert_eq!(b.work.live.document, before);
     b.story_history(&mut e, true)?;
     b.publish(&e)?;
-    assert_eq!(b.live.document, after);
+    assert_eq!(b.work.live.document, after);
     Ok(())
 }
 
@@ -132,12 +132,12 @@ fn combined_refuses_each_missing_record_and_retries_both_pages() -> R<()> {
 fn combined_leaves_saved_links_picture_and_both_histories_intact() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e, asset) = example(&cap)?;
-    let before = b.live.document.clone();
+    let before = b.work.live.document.clone();
     let selection = e.locations();
     let path = transform_dir()?.join("combined.v11");
     let initial = saved(&mut b, &e, &path)?;
     shorten(&mut b, &mut e)?;
-    let short = b.live.document.clone();
+    let short = b.work.live.document.clone();
     let caret = e.locations();
     let final_parts = saved(&mut b, &e, &path)?;
     let original = ok(fs::read(&path))?;
@@ -158,21 +158,21 @@ fn combined_leaves_saved_links_picture_and_both_histories_intact() -> R<()> {
         b.story_history(&mut e, redo)?;
         b.publish(&e)?;
         b.follow(&mut e)?;
-        assert_eq!(b.live.document, doc);
+        assert_eq!(b.work.live.document, doc);
         assert_eq!(e.locations(), endpoints);
         let parts = saved(&mut b, &e, &path)?;
         check_resources(&initial, &parts);
         drop(b);
         (b, e) = Book::load(&cap, Some(path.clone()))?;
-        assert_eq!(b.live.document, doc);
+        assert_eq!(b.work.live.document, doc);
         assert_eq!(e.locations(), endpoints);
     }
     assert!(b.pictures.images.contains_key(&asset));
     b.object_history(&mut e, false)?;
-    assert!(b.doc.pages[8].objects.is_empty());
+    assert!(b.work.doc.pages[8].objects.is_empty());
     assert!(b.pictures.images.contains_key(&asset));
     b.object_history(&mut e, true)?;
-    assert_eq!(b.doc.pages[8].objects[0].asset.as_ref(), Some(&asset));
+    assert_eq!(b.work.doc.pages[8].objects[0].asset.as_ref(), Some(&asset));
     Ok(())
 }
 
@@ -194,28 +194,28 @@ fn combined_replays_the_earlier_heading_step_without_losing_later_pages() -> R<(
     let cap = capture()?;
     let (mut b, mut e, _) = example(&cap)?;
     shorten(&mut b, &mut e)?;
-    let order = b.paging.order.clone();
-    let pages = b.doc.pages.clone();
-    let slots = b.live.slots.clone();
-    let headings = b.paging.positions.clone();
-    let link = &b.doc.stories[11];
+    let order = b.work.paging.order.clone();
+    let pages = b.work.doc.pages.clone();
+    let slots = b.work.live.slots.clone();
+    let headings = b.work.paging.positions.clone();
+    let link = &b.work.doc.stories[11];
     assert!(b.field_dest(link).is_some());
     let mut history = magazine::Parts::new();
-    b.art.store(&mut history)?;
+    b.work.art.store(&mut history)?;
     // Undo the picture and then the reference. The heading on the cover
     // was a peer of the second step, taken before either continuation existed.
     for redo in [false, false, true, true] {
         b.object_history(&mut e, redo)?;
-        assert_eq!(b.paging.order, order);
-        assert_eq!(b.live.slots, slots);
+        assert_eq!(b.work.paging.order, order);
+        assert_eq!(b.work.live.slots, slots);
         assert_eq!(membership(&b), order);
         assert_eq!(b.sequence().pages, order);
     }
-    assert!(b.doc.pages == pages);
-    assert_eq!(b.paging.positions, headings);
-    assert!(b.field_dest(&b.doc.stories[11]).is_some());
+    assert!(b.work.doc.pages == pages);
+    assert_eq!(b.work.paging.positions, headings);
+    assert!(b.field_dest(&b.work.doc.stories[11]).is_some());
     let mut replayed = magazine::Parts::new();
-    b.art.store(&mut replayed)?;
+    b.work.art.store(&mut replayed)?;
     assert!(history == replayed);
     Ok(())
 }
@@ -227,21 +227,21 @@ fn combined_rejects_an_unexplained_order_without_consuming_artwork_history() -> 
     shorten(&mut b, &mut e)?;
     b.object_history(&mut e, false)?;
     let mut stored = magazine::Parts::new();
-    b.art.store(&mut stored)?;
+    b.work.art.store(&mut stored)?;
     let valid = b.sequence();
     let mut changed = valid.clone();
     changed.pages.swap(2, 3);
-    b.doc.pages[0].sequence = Some(changed);
-    b.art.observed[0] = b.doc.pages[0].clone();
+    b.work.doc.pages[0].sequence = Some(changed);
+    b.work.art.observed[0] = b.work.doc.pages[0].clone();
     assert!(b.object_history(&mut e, false).is_err());
     let mut after = magazine::Parts::new();
-    b.art.store(&mut after)?;
+    b.work.art.store(&mut after)?;
     assert!(after == stored);
-    b.doc.pages[0].sequence = Some(valid);
-    b.art.observed[0] = b.doc.pages[0].clone();
+    b.work.doc.pages[0].sequence = Some(valid);
+    b.work.art.observed[0] = b.work.doc.pages[0].clone();
     b.object_history(&mut e, false)?;
     b.object_history(&mut e, true)?;
-    assert!(b.field_dest(&b.doc.stories[11]).is_some());
+    assert!(b.field_dest(&b.work.doc.stories[11]).is_some());
     Ok(())
 }
 
@@ -256,7 +256,7 @@ fn combined_opens_the_private_record_with_links_assets_and_earlier_steps() -> R<
 
 fn check_private_record(cap: &Capture, picture: usize, order: [Decision; 2]) -> R<()> {
     let (mut b, mut e, asset) = example_with_photo(cap, picture)?;
-    let before = b.live.document.clone();
+    let before = b.work.live.document.clone();
     shorten(&mut b, &mut e)?;
     let path = transform_dir()?.join("retained.v11");
     let mut parts = saved(&mut b, &e, &path)?;
@@ -264,15 +264,18 @@ fn check_private_record(cap: &Capture, picture: usize, order: [Decision; 2]) -> 
     let (decisions, archive) = b.combined_review(&e);
     assert_eq!(
         decisions,
-        [(b.live.slots[8], order[0]), (b.live.slots[9], order[1])]
+        [
+            (b.work.live.slots[8], order[0]),
+            (b.work.live.slots[9], order[1])
+        ]
     );
     let archive = archive.ok_or("Missing rehearsal")?;
     let records = archive.records()?;
     let (undo, redo) = archive.replay_records(records.clone())?;
     assert_eq!(undo.document, before);
-    assert_eq!(undo.order, b.paging.order);
+    assert_eq!(undo.order, b.work.paging.order);
     assert_eq!(redo.order, [0, 1, picture, 2, 3, 4, 5, 6, 7]);
-    let mut cover = b.doc.pages[0].clone();
+    let mut cover = b.work.doc.pages[0].clone();
     cover
         .sequence
         .as_mut()
@@ -288,27 +291,29 @@ fn check_private_record(cap: &Capture, picture: usize, order: [Decision; 2]) -> 
     // Never write the hypothetical page order to disk.
     let bytes = ok(magazine::base(&redo.document, &parts))?;
     let (mut trial, mut editor) = Book::open_body(cap, &bytes, None, false)?;
-    assert_eq!(trial.live.document, redo.document);
-    assert_eq!(trial.paging.order, redo.order);
-    assert_eq!(trial.live.slots, b.live.slots);
+    assert_eq!(trial.work.live.document, redo.document);
+    assert_eq!(trial.work.paging.order, redo.order);
+    assert_eq!(trial.work.live.slots, b.work.live.slots);
     assert_eq!(editor.locations(), e.locations());
     assert_eq!(editor.fragment_floor(), e.fragment_floor());
-    assert_eq!(trial.doc.assets, b.doc.assets);
-    assert!(trial.doc.pages[1..] == b.doc.pages[1..]);
-    assert!(trial.inline_at(&trial.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
-    assert!(trial.field_dest(&trial.doc.stories[11]) == Some(threads::Dest(trial.active, Some(0))));
+    assert_eq!(trial.work.doc.assets, b.work.doc.assets);
+    assert!(trial.work.doc.pages[1..] == b.work.doc.pages[1..]);
+    assert!(trial.inline_at(&trial.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
+    assert!(
+        trial.field_dest(&trial.work.doc.stories[11]) == Some(threads::Dest(trial.active, Some(0)))
+    );
     // The saved story step alone cannot restore a privately detached page.
     let refusal = trial.story_history(&mut editor, false).unwrap_err();
     assert_eq!(refusal, "The saved frame no longer belongs to this story");
-    assert_eq!(trial.live.document, redo.document);
+    assert_eq!(trial.work.live.document, redo.document);
     assert_eq!(editor.locations(), e.locations());
     trial.object_history(&mut editor, false)?;
     assert!(trial.pictures.images.contains_key(&asset));
     trial.object_history(&mut editor, true)?;
-    assert!(trial.doc.pages[picture] == b.doc.pages[picture]);
-    assert_eq!(trial.paging.order, redo.order);
+    assert!(trial.work.doc.pages[picture] == b.work.doc.pages[picture]);
+    assert_eq!(trial.work.paging.order, redo.order);
     assert_eq!(ok(fs::read(path))?, live);
-    assert_eq!(b.live.document.pages().count(), 10);
+    assert_eq!(b.work.live.document.pages().count(), 10);
     Ok(())
 }
 
@@ -317,11 +322,11 @@ fn combined_restores_the_counter_after_an_unrelated_story_was_added() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = grown(&cap)?;
     let caption = overflow::frame(2, [80, 100, 160, 30], "River", 14);
-    b.editors.push(Some(b.live.editor(&cap, &caption)?));
-    b.doc.stories.push(caption);
+    b.editors.push(Some(b.work.live.editor(&cap, &caption)?));
+    b.work.doc.stories.push(caption);
     b.publish(&e)?;
     update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;
-    let before = b.live.document.clone();
+    let before = b.work.live.document.clone();
     shorten(&mut b, &mut e)?;
     let (_, trial) = b.combined_review(&e);
     let (undo, _) = trial.ok_or("Missing counter proof")?.replay()?;
@@ -329,6 +334,6 @@ fn combined_restores_the_counter_after_an_unrelated_story_was_added() -> R<()> {
     assert_eq!(undo.document, before);
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
-    assert_eq!(b.live.document, before);
+    assert_eq!(b.work.live.document, before);
     Ok(())
 }

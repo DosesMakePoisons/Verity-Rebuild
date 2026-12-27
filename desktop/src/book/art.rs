@@ -202,13 +202,15 @@ impl<'a> Book<'a> {
         }
         self.publish(e)?;
         let side = usize::from(redo);
-        let Some(saved) = self.art.stacks[side].last() else {
+        let Some(saved) = self.work.art.stacks[side].last() else {
             return Ok(());
         };
-        let added = linked::insertions(&self.doc, &self.live, &self.editors, Some(e));
-        let mut step = added.project(saved, &self.doc.pages[0], redo).into_owned();
+        let added = linked::insertions(&self.work.doc, &self.work.live, &self.editors, Some(e));
+        let mut step = added
+            .project(saved, &self.work.doc.pages[0], redo)
+            .into_owned();
         if let Some(movement) = &mut step.movement {
-            movement.account_for_growth(&self.live, &saved.before, &step.before)?;
+            movement.account_for_growth(&self.work.live, &saved.before, &step.before)?;
         }
         if step.before.sequence != step.after.sequence
             && step.insert.is_none()
@@ -225,9 +227,11 @@ impl<'a> Book<'a> {
     }
 
     fn advance_artwork(&mut self, side: usize) -> R<()> {
-        let original = self.art.stacks[side].pop().ok_or("Missing artwork step")?;
-        self.art.stacks[1 - side].push(original);
-        self.art.epoch = self.art.epoch.wrapping_add(1);
+        let original = self.work.art.stacks[side]
+            .pop()
+            .ok_or("Missing artwork step")?;
+        self.work.art.stacks[1 - side].push(original);
+        self.work.art.epoch = self.work.art.epoch.wrapping_add(1);
         self.changes.history_dirty = true;
         Ok(())
     }
@@ -235,18 +239,19 @@ impl<'a> Book<'a> {
     fn replay_artwork(&mut self, e: &mut Editor<'a>, step: &Step, redo: bool) -> R<()> {
         let (from, to) = step.transition(redo);
         let page = self
+            .work
             .doc
             .pages
             .iter()
             .position(|p| p == from)
             .ok_or("Artwork history changed")?;
-        let peers = check_peers(&self.doc.pages, step, redo)?;
+        let peers = check_peers(&self.work.doc.pages, step, redo)?;
         if let Some(movement) = &step.movement {
-            movement.check(step, &self.live.slots)?;
-            self.live.document = movement.trial(&self.live, redo)?;
+            movement.check(step, &self.work.live.slots)?;
+            self.work.live.document = movement.trial(&self.work.live, redo)?;
         } else if let Some(growth) = &step.growth {
             step.check_growth(growth)?;
-            self.live.replay_growth(growth, redo)?;
+            self.work.live.replay_growth(growth, redo)?;
         }
         let arranging = from.sequence != to.sequence;
         let select = self.transform.enabled;
@@ -263,21 +268,21 @@ impl<'a> Book<'a> {
             move_anchors(self, e, from, to)?;
         }
         restore_links(self, step, redo);
-        self.paging.destinations.take();
+        self.work.paging.destinations.take();
         let changed = to.objects.iter().position(|obj| {
             !from.objects.contains(obj)
                 || transform::angle(from, &obj.id, false) != transform::angle(to, &obj.id, false)
         });
-        self.doc.pages[page].clone_from(to);
+        self.work.doc.pages[page].clone_from(to);
         if !select {
             // A page without a frame is displayed in browse mode. Object
             // indices there do not belong to the active editor's page.
             self.select_art(changed.filter(|_| self.page == page && self.viewing.browse.is_none()));
         }
-        self.art.observed[page].clone_from(to);
+        self.work.art.observed[page].clone_from(to);
         for (slot, target) in peers {
-            self.doc.pages[slot].clone_from(target);
-            self.art.observed[slot].clone_from(target);
+            self.work.doc.pages[slot].clone_from(target);
+            self.work.art.observed[slot].clone_from(target);
         }
         self.invalidate_shared_text();
         if step.changes_levels() {
@@ -296,7 +301,7 @@ impl<'a> Book<'a> {
             self.paginate();
         } else {
             self.reset_order()?;
-            let n = self.paging.order[old_rank.min(self.total() - 1)];
+            let n = self.work.paging.order[old_rank.min(self.total() - 1)];
             self.go(e, n)?;
             self.transform.enabled = select;
         }
@@ -312,6 +317,7 @@ impl<'a> Book<'a> {
 fn restore_links(book: &mut Book, step: &Step, redo: bool) {
     for (frame, id) in &step.detached {
         for room in book
+            .work
             .doc
             .stories
             .iter_mut()
@@ -320,7 +326,7 @@ fn restore_links(book: &mut Book, step: &Step, redo: bool) {
         {
             room.anchor = (!redo).then(|| id.clone());
         }
-        book.live.invalidate();
+        book.work.live.invalidate();
     }
 }
 fn move_anchors(book: &mut Book, e: &mut Editor, from: &Page, to: &Page) -> R<()> {

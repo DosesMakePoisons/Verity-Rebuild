@@ -24,9 +24,9 @@ fn thread<'a>(
         rect: [40, top, 500, 120],
         anchor: None,
     });
-    let editor = b.live.editor(b.cap, &t)?;
-    let i = b.doc.stories.len();
-    b.doc.stories.push(t);
+    let editor = b.work.live.editor(b.cap, &t)?;
+    let i = b.work.doc.stories.len();
+    b.work.doc.stories.push(t);
     b.editors.push(Some(editor));
     b.focus(&mut a.editor, page, i)?;
     a.editor.select_all()?;
@@ -38,7 +38,7 @@ fn thread<'a>(
 fn reopen(a: &mut App, path: &Path) -> R<Saved> {
     let b = a.book.as_mut().unwrap();
     let parts = saved(b, &a.editor, path)?;
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let old = (
         b.active,
         b.page,
@@ -47,7 +47,7 @@ fn reopen(a: &mut App, path: &Path) -> R<Saved> {
     );
     let bytes = ok(fs::read(path))?;
     let (mut book, editor) = Book::load(b.cap, Some(path.to_owned()))?;
-    assert_eq!(doc, book.live.document);
+    assert_eq!(doc, book.work.live.document);
     assert_eq!(b.live_table()?, book.live_table()?);
     assert!(book.magazine_parts(&editor)? == parts);
     assert_eq!(
@@ -72,7 +72,7 @@ fn restored_backup(cap: &Capture, file: &Path, expected: &Saved) -> R<()> {
     b.story_history(&mut e, true)?;
     b.publish(&e)?;
     b.follow(&mut e)?;
-    assert_eq!(b.live.document, expected.0);
+    assert_eq!(b.work.live.document, expected.0);
     assert!(b.magazine_parts(&e)? == expected.1);
     Ok(())
 }
@@ -91,7 +91,7 @@ fn story_step(a: &mut App, redo: bool) -> R<()> {
 }
 
 fn displayed(b: &Book, i: usize) -> R<String> {
-    let mut text = b.doc.stories[i].clone();
+    let mut text = b.work.doc.stories[i].clone();
     b.field(i)?.ok_or("Missing display")?.snapshot(&mut text)?;
     Ok(text.paragraphs[0].text.clone())
 }
@@ -99,19 +99,19 @@ fn displayed(b: &Book, i: usize) -> R<String> {
 fn linked(b: &Book, field: usize, slot: usize, source: &[u8]) -> R<()> {
     let d = Dest(26, Some(2));
     let target = b.route(d)?;
-    let page = b.live.slots[slot];
+    let page = b.work.live.slots[slot];
     assert_eq!(target.page, page);
     assert_eq!(b.destination_slot(d)?, slot);
     let fixed = b
         .live_table()?
-        .resolve(&Target::Page(b.live.slots[2]))
+        .resolve(&Target::Page(b.work.live.slots[2]))
         .unwrap();
-    assert_eq!((fixed.page, fixed.physical), (b.live.slots[2], 3));
+    assert_eq!((fixed.page, fixed.physical), (b.work.live.slots[2], 3));
     assert_eq!(fixed.side.label, "3");
     let expected = format!("See page {}", slot + 1);
     assert_eq!(displayed(b, field)?, expected);
-    assert!(b.field_dest(&b.doc.stories[field]) == Some(d));
-    let t = &b.doc.stories[11];
+    assert!(b.field_dest(&b.work.doc.stories[field]) == Some(d));
+    let t = &b.work.doc.stories[11];
     assert!(displayed(b, 11)?.starts_with(&expected));
     assert!(b.inline_at(t, (0, 9)) == Some(d));
     assert_eq!(ok(serde_json::to_vec(t))?, source);
@@ -133,7 +133,7 @@ fn a_reference_and_an_inline_link_follow_a_moved_paragraph_through_reopen_and_un
     let field = a.book.as_ref().unwrap().active;
     a.assign(Action::Paragraph(d, false))?;
     let b = a.book.as_ref().unwrap();
-    let source = ok(serde_json::to_vec(&b.doc.stories[11]))?;
+    let source = ok(serde_json::to_vec(&b.work.doc.stories[11]))?;
     let target = b.route(d)?.target.clone();
     linked(b, field, 2, &source)?;
     a.jump_dest(d)?;
@@ -176,12 +176,15 @@ fn roman(b: &Book, index: usize) -> R<()> {
     assert_eq!((side.physical, side.side.label.as_str()), (4, "viii"));
     assert!(!side.side.visible);
     assert_eq!(b.destination_slot(target)?, 2);
-    assert_eq!(b.resolve(&b.doc.stories[23], &Role::Number(false))?, [" "]);
     assert_eq!(
-        b.resolve(&b.doc.stories[32], &Role::Number(true))?,
+        b.resolve(&b.work.doc.stories[23], &Role::Number(false))?,
+        [" "]
+    );
+    assert_eq!(
+        b.resolve(&b.work.doc.stories[32], &Role::Number(true))?,
         ["Page x of 9"]
     );
-    let t = &b.doc.stories[index];
+    let t = &b.work.doc.stories[index];
     assert_eq!(t.paragraphs[0].text, "See page 8!");
     assert_eq!(displayed(b, index)?, "See page viii!");
     for byte in 9..13 {
@@ -191,10 +194,13 @@ fn roman(b: &Book, index: usize) -> R<()> {
     }
     assert_eq!(b.source_byte(t, (0, 13)), Some((0, 10)));
     assert!(b.inline_at(t, (0, 10)).is_none());
-    assert_eq!(b.value(&b.doc.stories[9]).as_deref(), Some("viii"));
-    assert_eq!(b.value(&b.doc.stories[22]).as_deref(), Some(" "));
-    let role = Role::Reference(b.doc.stories[23].id.clone(), false);
-    assert_eq!(b.resolve(&b.doc.stories[11], &role)?, ["See page viii"]);
+    assert_eq!(b.value(&b.work.doc.stories[9]).as_deref(), Some("viii"));
+    assert_eq!(b.value(&b.work.doc.stories[22]).as_deref(), Some(" "));
+    let role = Role::Reference(b.work.doc.stories[23].id.clone(), false);
+    assert_eq!(
+        b.resolve(&b.work.doc.stories[11], &role)?,
+        ["See page viii"]
+    );
     Ok(())
 }
 
@@ -211,18 +217,18 @@ fn removing_a_mark_does_not_retarget_a_link_or_prevent_undo() -> R<()> {
     a.jump_dest(d)?;
     let b = a.book.as_ref().unwrap();
     let old = b.route(d)?.target.clone();
-    let source = ok(serde_json::to_vec(&b.doc.stories[11]))?;
+    let source = ok(serde_json::to_vec(&b.work.doc.stories[11]))?;
     a.mark_paragraph(0)?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.inline_at(&b.doc.stories[11], (0, 9)).is_none());
+    assert!(b.inline_at(&b.work.doc.stories[11], (0, 9)).is_none());
     assert!(b.field(11).is_err());
     assert!(b.destination_slot(d).is_err());
     assert_eq!(b.destination_slot(Dest(23, None))?, 2);
-    assert_eq!(source, ok(serde_json::to_vec(&b.doc.stories[11]))?);
+    assert_eq!(source, ok(serde_json::to_vec(&b.work.doc.stories[11]))?);
     shortcut(&mut a, "z")?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(*b.route(d)?.target, old);
-    assert!(b.inline_at(&b.doc.stories[11], (0, 9)) == Some(d));
+    assert!(b.inline_at(&b.work.doc.stories[11], (0, 9)) == Some(d));
     assert!(displayed(b, 11)?.starts_with("See page 3"));
     Ok(())
 }
@@ -284,7 +290,7 @@ fn renaming_a_heading_refreshes_dependent_titles_and_keeps_unrelated_previews() 
     a.assign(Action::Number(false))?;
     a.jump_heading(23)?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.field_dest(&b.doc.stories[title]) == Some(Dest(23, None)));
+    assert!(b.field_dest(&b.work.doc.stories[title]) == Some(Dest(23, None)));
     draw(b, &a.editor)?;
     let old = b.viewing.previews.borrow()[7].as_ref().unwrap().1.as_ptr();
     assert_eq!(displayed(b, number)?, "08");

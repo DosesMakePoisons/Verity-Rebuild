@@ -11,6 +11,7 @@ impl Book<'_> {
         let mut lines = Vec::new();
         let on_page = |t: &Text| t.frames.iter().any(|f| f.page == page);
         for (i, t) in self
+            .work
             .doc
             .stories
             .iter()

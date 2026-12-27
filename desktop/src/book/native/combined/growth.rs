@@ -46,7 +46,7 @@ impl Checkpoint {
         let (mut book, mut editor) = self.open_view(cap)?;
         if !self.parts.contains_key(&step.from)
             || (matches!(step.kind, Kind::Insert { .. })
-                && !book.art.adds_pages(step.redo, added.clone()))
+                && !book.work.art.adds_pages(step.redo, added.clone()))
         {
             return Err("Wrong page growth revision".into());
         }
@@ -60,7 +60,7 @@ impl Checkpoint {
         let mut next = book.magazine_parts(&editor)?;
         records::write_slots(&mut next, &self.slots)?;
         self.current.archive.store(&mut self.parts)?;
-        self.check_growth((step, &added), &book.paging.order, &next)?;
+        self.check_growth((step, &added), &book.work.paging.order, &next)?;
         self.adopt(&book, &editor, next)?;
         self.command.check_visible(&self.current)?;
         self.check_projection(cap)
@@ -68,7 +68,7 @@ impl Checkpoint {
     }
 
     fn adopt(&mut self, book: &Book, editor: &Editor, mut parts: Parts) -> R<()> {
-        let (mut archive, _) = Archive::read(&book.live.document, &mut parts)?;
+        let (mut archive, _) = Archive::read(&book.work.live.document, &mut parts)?;
         let mut pending = Archive::default();
         for host in self.applied()? {
             archive.take(&self.slots, &host.growth, &mut pending)?;
@@ -78,8 +78,8 @@ impl Checkpoint {
         }
         archive.store(&mut parts)?;
         self.parts = parts;
-        self.current.document = book.live.document.clone();
-        self.current.order.clone_from(&book.paging.order);
+        self.current.document = book.work.live.document.clone();
+        self.current.order.clone_from(&book.work.paging.order);
         self.current.selection = editor.locations();
         Ok(())
     }
@@ -159,12 +159,12 @@ impl Checkpoint {
         next: Parts,
     ) -> R<(Document, Parts)> {
         let first = self.slots.len();
-        let slots = &book.live.slots;
+        let slots = &book.work.live.slots;
         if !slots.starts_with(&self.slots) || fingerprint(&self.projected()?) != book.disk.hash {
             return Err("The starting pages or saved history changed".into());
         }
         let added = first..slots.len();
-        check_order(&self.current.order, &book.paging.order, &added)?;
+        check_order(&self.current.order, &book.work.paging.order, &added)?;
         let (start, action) = self.insertion(book, editor, added)?;
         let mut prior = self.parts.clone();
         self.current.archive.store(&mut prior)?;
@@ -172,7 +172,7 @@ impl Checkpoint {
         self.hosts.truncate(self.command.count());
         if matches!(action.kind, Kind::Growth { .. }) {
             let (prior, shown) =
-                start.page_choices(editor, &self.current.document, &book.live.document)?;
+                start.page_choices(editor, &self.current.document, &book.work.live.document)?;
             self.command.set_start_view(prior);
             self.current.shown = shown;
         }
@@ -212,8 +212,8 @@ impl Checkpoint {
             ));
         }
 
-        let story = &book.doc.stories[book.active];
-        let owner = *book.live.bases.get(&story.id).ok_or("Missing story")?;
+        let story = &book.work.doc.stories[book.active];
+        let owner = *book.work.live.bases.get(&story.id).ok_or("Missing story")?;
         let (index, undo) = editor.undo_step(story)?;
         if !evidence::matches_story(
             &self.current.document,
@@ -300,13 +300,13 @@ fn additions(book: &Book, kind: Kind) -> R<std::collections::BTreeSet<String>> {
     };
     let mut allowed = std::collections::BTreeSet::new();
     for slot in first..first + count {
-        let id = book.live.slots[slot].value();
+        let id = book.work.live.slots[slot].value();
         allowed.insert(format!("page/{slot}"));
         allowed.insert(format!("detached/{id}"));
         allowed.insert(format!("detached-owner/{id}"));
     }
     if matches!(kind, Kind::Insert { .. }) {
-        let objects = book.doc.pages.iter().flat_map(|p| &p.objects);
+        let objects = book.work.doc.pages.iter().flat_map(|p| &p.objects);
         for asset in objects
             .filter(|o| o.insert.is_some())
             .filter_map(|o| o.asset.as_ref())
@@ -314,12 +314,14 @@ fn additions(book: &Book, kind: Kind) -> R<std::collections::BTreeSet<String>> {
             allowed.insert(format!("asset/{asset}"));
         }
         let stories = book
+            .work
             .doc
             .stories
             .iter()
             .filter(|s| s.frames.iter().all(|f| f.page >= first));
         for story in stories {
             let base = book
+                .work
                 .live
                 .bases
                 .get(&story.id)

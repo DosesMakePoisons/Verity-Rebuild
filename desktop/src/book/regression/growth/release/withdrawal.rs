@@ -11,9 +11,10 @@ mod review;
 
 // A separate allocation spends identities while leaving the story and all hosts intact.
 fn spend(b: &mut Book) -> R<()> {
-    let mut snapshot = b.live.document.snapshot();
+    let mut snapshot = b.work.live.document.snapshot();
     snapshot.counter += 1 << 32;
-    b.live.document = verity_document::Document::open(snapshot).map_err(|e| format!("{e:?}"))?;
+    b.work.live.document =
+        verity_document::Document::open(snapshot).map_err(|e| format!("{e:?}"))?;
     b.changes.dirty = true;
     Ok(())
 }
@@ -31,7 +32,7 @@ fn branches<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
     b.follow(e)?;
     e.select_all()?;
     assert_eq!(e.draft_words()?, "Hallo Hallo Hallo");
-    let [undo, redo] = e.entire_history(&b.doc.stories[b.active])?;
+    let [undo, redo] = e.entire_history(&b.work.doc.stories[b.active])?;
     assert!(!undo.is_empty() && redo.len() == 1);
     Ok(())
 }
@@ -45,14 +46,14 @@ fn a05b_restore_both_branches_and_selection() -> R<()> {
     let selection = e.locations();
     let revision = e.revision;
     let stamp = e.draft_stamp();
-    let history = e.entire_history(&b.doc.stories[b.active])?;
+    let history = e.entire_history(&b.work.doc.stories[b.active])?;
     let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
     refuse_release(|| draft.submit(&mut b, &mut e));
     refuse_release(|| draft.retry(&mut b, &mut e));
     draft.withdraw(&mut b, &mut e, true)?;
     assert_eq!(e.locations(), selection);
     assert!(
-        history == e.entire_history(&b.doc.stories[b.active])?,
+        history == e.entire_history(&b.work.doc.stories[b.active])?,
         "Lost the earlier Redo"
     );
     assert!(e.matches_draft(&stamp));
@@ -72,13 +73,13 @@ fn a05b_remeasure_preserves_one_formatted_step() -> R<()> {
     let mut draft = Draft::paste(&mut b, &mut e, " Hello Hello")?;
     let selection = e.locations();
     let revision = e.revision;
-    let history = e.entire_history(&b.doc.stories[b.active])?;
-    let mut expected = b.doc.stories[b.active].clone();
+    let history = e.entire_history(&b.work.doc.stories[b.active])?;
+    let mut expected = b.work.doc.stories[b.active].clone();
     e.snapshot(&mut expected)?;
     let reserved = e.slots.clone();
     spend(&mut b)?;
-    b.doc.pages[3].objects[0].rect[0] += 5;
-    let art = b.doc.pages[3].clone();
+    b.work.doc.pages[3].objects[0].rect[0] += 5;
+    let art = b.work.doc.pages[3].clone();
     // The isolated Draft owns this attempt. A live publish would claim it too.
     assert!(b.linked_proposal(&e).is_err());
     assert!(draft.submit(&mut b, &mut e).is_err());
@@ -88,11 +89,11 @@ fn a05b_remeasure_preserves_one_formatted_step() -> R<()> {
     assert_ne!(reserved, e.slots);
     assert_eq!(e.revision, revision);
     assert_eq!(e.locations(), selection);
-    assert!(history == e.entire_history(&b.doc.stories[b.active])?);
-    assert!(expected.paragraphs == b.doc.stories[b.active].paragraphs);
+    assert!(history == e.entire_history(&b.work.doc.stories[b.active])?);
+    assert!(expected.paragraphs == b.work.doc.stories[b.active].paragraphs);
     assert!(expected.paragraphs[0].runs.len() >= 2);
     assert_eq!(e.draft_words()?, "Hello Hello Hello Hello");
-    assert!(b.doc.pages[3] == art);
+    assert!(b.work.doc.pages[3] == art);
     assert_eq!(membership(&b), [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
     Ok(())
 }
@@ -113,15 +114,15 @@ fn correction(cap: &Capture, clean: bool) -> R<()> {
         saved(&mut b, &e, &file.path())?;
     }
     branches(&mut b, &mut e)?;
-    b.doc.pages[3].objects[0].rect[0] += 7;
+    b.work.doc.pages[3].objects[0].rect[0] += 7;
     b.publish(&e)?;
     if clean {
         saved(&mut b, &e, &file.path())?;
     }
     let disk = ok(fs::read(file.path()))?;
-    let art = b.doc.pages[3].clone();
+    let art = b.work.doc.pages[3].clone();
     let before = parts(&b, &e)?;
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     let status = if clean { "Saved" } else { "Unsaved changes" };
     assert_eq!(b.save_status(&e).label(), status);
     let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
@@ -129,23 +130,23 @@ fn correction(cap: &Capture, clean: bool) -> R<()> {
     refuse_release(|| draft.submit(&mut b, &mut e));
     refuse_release(|| draft.retry(&mut b, &mut e));
     let (id, prior, pending) = draft.review()?;
-    assert_eq!(id, b.doc.stories[b.active].id);
+    assert_eq!(id, b.work.doc.stories[b.active].id);
     assert_eq!(prior, "Hallo Hallo Hallo");
     assert_eq!(pending, "Hello");
     assert!(!draft.withdraw(&mut b, &mut e, false)?);
     stop(Point::RestoreDraft, || draft.withdraw(&mut b, &mut e, true));
-    assert!(e.matches_draft(&stamp) && live == b.live);
+    assert!(e.matches_draft(&stamp) && live == b.work.live);
     assert_eq!(b.save_status(&e).label(), "Edit pending");
     assert!(draft.withdraw(&mut b, &mut e, true)?);
-    assert!(live == b.live && parts(&b, &e)? == before && b.doc.pages[3] == art);
+    assert!(live == b.work.live && parts(&b, &e)? == before && b.work.doc.pages[3] == art);
     assert_eq!(b.total(), 9);
     assert_eq!(b.save_status(&e).label(), status);
     assert!(ok(fs::read(file.path()))? == disk);
     correct(&mut b, &mut e)?;
     saved(&mut b, &e, &file.path())?;
     let (again, _) = Book::load(cap, Some(file.path()))?;
-    assert!(again.doc.stories[b.active] == b.doc.stories[b.active]);
-    assert!(again.doc.pages[3] == art);
+    assert!(again.work.doc.stories[b.active] == b.work.doc.stories[b.active]);
+    assert!(again.work.doc.pages[3] == art);
     assert_eq!(again.total(), 9);
     Ok(())
 }
@@ -166,7 +167,7 @@ fn correct<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
     let mut fix = Draft::paste(b, e, "Hallo Hello Hello")?;
     fix.submit(b, e)?.finish(b, e)?;
     assert_eq!(
-        b.doc.stories[b.active].paragraphs[0].text,
+        b.work.doc.stories[b.active].paragraphs[0].text,
         "Hallo Hello Hello"
     );
     Ok(())
@@ -186,9 +187,9 @@ fn a05b_withdraw_after_stale_plan_or_failed_rebuild_keeps_independent_work() -> 
         let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
         let rejected = e.draft_stamp();
         spend(&mut b)?;
-        b.doc.pages[3].objects[0].rect[0] += 3;
-        let pages = b.doc.pages.clone();
-        let live = b.live.clone();
+        b.work.doc.pages[3].objects[0].rect[0] += 3;
+        let pages = b.work.doc.pages.clone();
+        let live = b.work.live.clone();
         assert!(draft.submit(&mut b, &mut e).is_err());
         if interrupt {
             stop(Point::Remeasure, || draft.retry(&mut b, &mut e));
@@ -198,10 +199,14 @@ fn a05b_withdraw_after_stale_plan_or_failed_rebuild_keeps_independent_work() -> 
         assert!(draft.withdraw(&mut b, &mut e, true)?);
         assert!(e.matches_draft(&stamp));
         assert!(b.editors[10].as_ref().unwrap().matches_draft(&parked));
-        assert!(b.live == live && b.doc.pages == pages && b.changes.dirty);
+        assert!(b.work.live == live && b.work.doc.pages == pages && b.changes.dirty);
         assert_eq!(b.save_status(&e).label(), "Edit pending");
         b.publish(&e)?;
-        assert!(b.doc.stories[10].paragraphs[0].text.starts_with("Lantern"));
+        assert!(
+            b.work.doc.stories[10].paragraphs[0]
+                .text
+                .starts_with("Lantern")
+        );
     }
     Ok(())
 }

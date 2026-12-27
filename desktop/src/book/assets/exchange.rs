@@ -56,15 +56,15 @@ fn execute(args: &[OsString]) -> R<()> {
                 review.view.number,
                 hex(&book.disk.hash)
             );
-            if book.optional.contains_key(&key) {
+            if book.work.optional.contains_key(&key) {
                 return Err("Existing caption attribution".into());
             }
             book.disk
                 .claim_writer(&path)
                 .map_err(|e| book.disk.caption_failure(e))?;
-            book.optional.insert(key, actor.as_bytes().to_vec());
+            book.work.optional.insert(key, actor.as_bytes().to_vec());
             let (page, index) = review.view.slot;
-            book.doc.pages[page].objects[index].photo.title = review.after;
+            book.work.doc.pages[page].objects[index].photo.title = review.after;
             book.write(&editor, &path)
                 .map_err(|e| book.disk.caption_failure(e))?;
             if let Some(notice) = book.disk.storage.notice {

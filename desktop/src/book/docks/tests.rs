@@ -33,7 +33,7 @@ fn stored_dockets_are_read_only_after_magazine_reopen() -> R<()> {
     let file = std::env::temp_dir().join(format!("docket-{}.v11", uid()));
     book.write(&editor, &file)?;
     // Supply a prepared Document as a fixture, without enabling a desktop edit.
-    let doc = &book.live.document;
+    let doc = &book.work.live.document;
     let view = pages::rows(doc, &Default::default()).map_err(|r| r.sentence())?;
     let facts = DocketFacts {
         name: "B10 Appendix".into(),
@@ -46,11 +46,11 @@ fn stored_dockets_are_read_only_after_magazine_reopen() -> R<()> {
         return Err("Missing docket insertion".into());
     };
     let expected = next.snapshot();
-    book.live.document = next;
+    book.work.live.document = next;
     book.write(&editor, &file)?;
     drop(book);
     let (reopened, editor) = Book::load(&cap, Some(file.clone()))?;
-    assert_eq!(reopened.live.document.snapshot(), expected);
+    assert_eq!(reopened.work.live.document.snapshot(), expected);
     let area = Area {
         x: 0,
         y: 0,
@@ -67,7 +67,7 @@ fn stored_dockets_are_read_only_after_magazine_reopen() -> R<()> {
     assert!(cmd.is_none());
     assert!(grid.hit((rect[0], rect[1])).is_none());
     assert!(!reopened.changes.dirty);
-    assert_eq!(reopened.live.document.snapshot(), expected);
+    assert_eq!(reopened.work.live.document.snapshot(), expected);
     drop(reopened);
     ok(fs::remove_file(file))?;
     Ok(())

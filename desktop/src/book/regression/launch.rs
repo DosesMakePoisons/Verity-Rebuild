@@ -10,7 +10,7 @@ type Shape = (Vec<String>, usize, usize, Option<PathBuf>, bool);
 
 fn shape(a: &App) -> Shape {
     let b = a.book.as_ref().unwrap();
-    let ids = b.doc.stories.iter().map(|t| t.id.clone()).collect();
+    let ids = b.work.doc.stories.iter().map(|t| t.id.clone()).collect();
     (ids, b.page, b.active, b.disk.path.clone(), b.changes.dirty)
 }
 
@@ -57,27 +57,27 @@ fn bm03_tideline_article_link_leads_to_its_story() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.disk.path.is_none() && b.doc.stories.iter().any(article));
+    assert!(b.disk.path.is_none() && b.work.doc.stories.iter().any(article));
     assert!(b.title().starts_with("Tideline"));
     let shown = b.page;
     let (story, command) = b
         .outline()
         .into_iter()
         .find_map(|(_, c)| match c {
-            Do::Outline(i) if b.doc.stories[i].frames[0].page != shown => Some((i, c)),
+            Do::Outline(i) if b.work.doc.stories[i].frames[0].page != shown => Some((i, c)),
             _ => None,
         })
         .ok_or("No sample article row on another page")?;
     a.execute(command)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.page, b.doc.stories[story].frames[0].page);
+    assert_eq!(b.page, b.work.doc.stories[story].frames[0].page);
     assert_ne!(b.page, shown);
     a.visit(1)?;
     a.pointer = Some(a.view.screen(184, 440));
     assert!(a.edit_link()?);
     let b = a.book.as_ref().unwrap();
     assert_eq!(
-        b.doc.stories[b.active].id,
+        b.work.doc.stories[b.active].id,
         "ba459e9a576d44078d7e5e6738676180"
     );
     assert_eq!(b.page, 2);
@@ -97,7 +97,7 @@ fn bm03_open_file_reports_failures_and_only_tideline_selects_the_sample() -> R<(
         assert!(Book::open_file(&cap, path.clone()).is_err(), "{path:?}");
     }
     let (sample, _) = Book::tideline(&cap)?;
-    assert!(sample.disk.path.is_none() && sample.doc.stories.iter().any(article));
+    assert!(sample.disk.path.is_none() && sample.work.doc.stories.iter().any(article));
     Ok(())
 }
 
@@ -106,18 +106,19 @@ fn bm03_fresh_has_no_sample_links_stories_or_file() -> R<()> {
     let cap = capture()?;
     let (fresh, _) = Book::fresh(&cap)?;
     assert!(fresh.title().starts_with("Untitled"));
-    assert!(fresh.doc.assets.is_empty() && fresh.inline.is_empty());
+    assert!(fresh.work.doc.assets.is_empty() && fresh.work.inline.is_empty());
     let (sample, _) = Book::tideline(&cap)?;
     assert!(
         fresh
+            .work
             .doc
             .stories
             .iter()
             .all(|t| sample.destination(&t.id).is_none())
     );
-    assert!(fresh.disk.path.is_none() && !fresh.doc.stories.is_empty());
-    assert!(fresh.doc.stories.iter().all(|t| !article(t)));
-    for t in &fresh.doc.stories {
+    assert!(fresh.disk.path.is_none() && !fresh.work.doc.stories.is_empty());
+    assert!(fresh.work.doc.stories.iter().all(|t| !article(t)));
+    for t in &fresh.work.doc.stories {
         assert!(fresh.value(t).is_none());
         assert!(t.paragraphs.iter().all(|p| p.text.is_empty()));
     }
@@ -145,7 +146,7 @@ fn bm03_fresh_edit_saves_and_opens_without_sample_links() -> R<()> {
     open_with(&mut a, path.to_str().unwrap())?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.disk.path.as_ref(), Some(&path));
-    assert!(b.doc.stories.iter().all(|t| !article(t)));
+    assert!(b.work.doc.stories.iter().all(|t| !article(t)));
     assert_eq!(paragraphs(&mut a)?, want);
     assert!(a.book.as_ref().unwrap().outline().is_empty());
     Ok(())

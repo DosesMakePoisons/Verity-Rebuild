@@ -60,7 +60,7 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
     let status = book.save_status(e).label();
     let flags = (book.changes.dirty, book.changes.history_dirty);
     let saved = book.changes.saved_pages.clone();
-    let doc = book.live.document.clone();
+    let doc = book.work.live.document.clone();
     let parts = book.magazine_parts(e)?;
     let expected = ok(magazine::base(&doc, &parts))?;
     let reader = watch(true);
@@ -102,7 +102,7 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
     assert_eq!(book.save_status(e).label(), status);
     assert!(
         book.changes.saved_pages == saved
-            && book.live.document == doc
+            && book.work.live.document == doc
             && book.magazine_parts(e)? == parts
     );
     println!(
@@ -163,10 +163,12 @@ fn copy07_unconfirmed_new_and_edited_issue_need_a_fresh_name() -> R<()> {
         assert_eq!(b.disk.path.as_ref(), Some(&fresh));
         assert_eq!(b.save_status(&a.editor).label(), "Saved");
         assert!(ok(fs::read(&refused))? == prior && ok(fs::read(&fresh))? == prior);
-        let expected = (b.live.document.clone(), b.magazine_parts(&a.editor)?);
+        let expected = (b.work.live.document.clone(), b.magazine_parts(&a.editor)?);
         drop(a);
         let (mut loaded, e) = Book::load(&cap, Some(fresh.clone()))?;
-        assert!(loaded.live.document == expected.0 && loaded.magazine_parts(&e)? == expected.1);
+        assert!(
+            loaded.work.live.document == expected.0 && loaded.magazine_parts(&e)? == expected.1
+        );
         drop(loaded);
         println!("copy07 reader released before link, confirmed and reopened fresh issue");
         for path in [refused, fresh] {
@@ -188,7 +190,7 @@ fn copy07_reused_temp_name_is_never_removed_or_accepted() -> R<()> {
     let cap = capture()?;
     let (mut b, e) = Book::load(&cap, None)?;
     let data = ok(magazine::base(
-        &b.live.document.clone(),
+        &b.work.live.document.clone(),
         &b.magazine_parts(&e)?,
     ))?;
     let folder = Folder::hold(&target)?;

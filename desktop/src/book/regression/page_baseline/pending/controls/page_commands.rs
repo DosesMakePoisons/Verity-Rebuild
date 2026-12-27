@@ -7,13 +7,13 @@ const COMMANDS: [Action; 4] = [Add, Duplicate, Delete, Move(0, 1, true)];
 fn blocked(a: &mut App, cmd: Action) -> R<()> {
     let draft = stage(a)?;
     let b = a.book.as_ref().unwrap();
-    let before = b.live.clone();
+    let before = b.work.live.clone();
     let prior = history(b)?;
     let order = orders(b);
     let result = without_storage(|| a.execute(Do::Page(cmd)));
     assert_eq!(result.unwrap_err(), "Finish the drag first", "{cmd:?}");
     let b = a.book.as_ref().unwrap();
-    assert!(b.live == before && !b.recovery_active());
+    assert!(b.work.live == before && !b.recovery_active());
     assert_eq!(history(b)?, prior);
     assert_eq!(orders(b), order);
     assert_eq!(parked(a)?, draft);
@@ -82,10 +82,10 @@ fn retry(a: &mut App, cmd: Action) -> R<()> {
     match cmd {
         Add | Duplicate => assert_eq!(b.total(), 9),
         Delete => assert_eq!(b.total(), 7),
-        Move(..) => assert_eq!(&b.paging.order[..2], &[1, 0]),
+        Move(..) => assert_eq!(&b.work.paging.order[..2], &[1, 0]),
     }
     assert!(
-        b.doc.stories[PARKED].paragraphs[0]
+        b.work.doc.stories[PARKED].paragraphs[0]
             .text
             .starts_with("Lantern")
     );

@@ -300,10 +300,11 @@ impl Book<'_> {
         if self.confirm_previous(path, &parts)? {
             return Ok(());
         }
-        if self
-            .disk
-            .append(path, (&self.live.document, parts), &self.doc.pages)?
-        {
+        if self.disk.append(
+            path,
+            (&self.work.live.document, parts),
+            &self.work.doc.pages,
+        )? {
             self.mark_saved();
             return Ok(());
         }

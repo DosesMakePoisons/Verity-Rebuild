@@ -59,9 +59,9 @@ pub(in crate::book::regression::page_baseline::acceptance::trial) fn cancel(
     assert!(!b.recovery_active() && a.editor.active_frame().is_none());
     assert!(before.parts == parts(b, &a.editor)?);
     assert_eq!(history(b)?, before.history);
-    assert_eq!(b.live.document, before.doc);
+    assert_eq!(b.work.live.document, before.doc);
     assert_eq!(orders(b), before.orders);
-    assert!(b.doc.pages == before.pages && b.doc.assets == before.assets);
+    assert!(b.work.doc.pages == before.pages && b.work.doc.assets == before.assets);
     Ok(())
 }
 pub(super) fn replay(
@@ -75,17 +75,17 @@ pub(super) fn replay(
     a.enter_select();
     shortcut(a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(history(b)?, [2, 1]);
     shortcut(a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(history(b)?, [1, 2]);
     assert_eq!(
-        b.doc.stories[stories.0].paragraphs[0].text,
+        b.work.doc.stories[stories.0].paragraphs[0].text,
         "Hello Hello Hello"
     );
-    assert_eq!(b.doc.stories[stories.0].frames.last().unwrap().page, 8);
+    assert_eq!(b.work.doc.stories[stories.0].frames.last().unwrap().page, 8);
     shortcut(a, "y")?;
     save(a, path)?;
     reopen(a, path)?;
@@ -100,12 +100,12 @@ pub(super) fn replay(
     save(a, path)?;
     reopen(a, path)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.live.document, prior.doc);
-    assert_eq!(b.live.slots, prior.slots);
+    assert_eq!(b.work.live.document, prior.doc);
+    assert_eq!(b.work.live.slots, prior.slots);
     assert_eq!(history(b)?, prior.history);
     assert_eq!(orders(b), prior.orders);
-    assert!(b.doc.pages == prior.pages && b.doc.assets == prior.assets);
-    assert!(ok(serde_json::to_vec(&b.doc.stories))? == prior.stories);
+    assert!(b.work.doc.pages == prior.pages && b.work.doc.assets == prior.assets);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories))? == prior.stories);
     Ok(())
 }
 

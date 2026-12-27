@@ -29,7 +29,7 @@ fn durable_echo_and_history() -> R<()> {
     let (mut opened, mut ed) = Book::load(&cap, Some(file.clone()))?;
     opened.focus(&mut ed, 2, active)?;
     let snap = |e: &Editor| -> R<Text> {
-        let mut t = opened.doc.stories[active].clone();
+        let mut t = opened.work.doc.stories[active].clone();
         e.snapshot(&mut t)?;
         Ok(t)
     };
@@ -134,13 +134,13 @@ fn live_rows_and_incremental_publication() -> R<()> {
     save(&mut a)?;
     let base = bytes()?;
     let (mut rival, other) = Book::load(&cap, Some(file.clone()))?;
-    let original = a.book.as_ref().unwrap().live.document.clone();
+    let original = a.book.as_ref().unwrap().work.live.document.clone();
     a.editor.place_test_caret(0, 0)?;
     type_in(&mut a, "Écho ")?;
     let b = a.book.as_ref().unwrap();
     assert!(b.changes.dirty);
-    assert_ne!(original, b.live.document);
-    assert!(b.live.document.snapshot().rows.iter().any(
+    assert_ne!(original, b.work.live.document);
+    assert!(b.work.live.document.snapshot().rows.iter().any(
         |r| matches!(&r.own,verity_document::Own::Paragraph(p) if p.text.starts_with("Écho "))
     ));
     save(&mut a)?;
@@ -169,14 +169,14 @@ fn live_rows_and_incremental_publication() -> R<()> {
     reopened.focus(&mut e, 2, a.book.as_ref().unwrap().active)?;
     e.history(true)?;
     reopened.publish(&e)?;
-    let t = &reopened.doc.stories[reopened.active];
+    let t = &reopened.work.doc.stories[reopened.active];
     assert_eq!(split.paragraphs.len(), t.paragraphs.len());
     assert_eq!(split.paragraphs[1].origins, t.paragraphs[1].origins);
     drop(a);
     assert!(rival.write(&other, &file).is_err());
     reopened.write(&e, &file)?;
     let (doc, _) = ok(magazine::read(&bytes()?))?;
-    assert_eq!(doc, reopened.live.document);
+    assert_eq!(doc, reopened.work.live.document);
     println!(
         "Live saves in bytes: base {}, typing {}, split {}, no-op 0",
         base.len(),

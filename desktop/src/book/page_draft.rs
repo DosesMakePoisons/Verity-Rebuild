@@ -45,7 +45,7 @@ pub(super) fn blank(n: usize, paper: u32) -> Draft {
 }
 
 pub(super) fn duplicate<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize) -> R<Draft> {
-    let mut page = b.doc.pages[n].clone();
+    let mut page = b.work.doc.pages[n].clone();
     page.id = uid();
     page.name = format!("{} copy", page.name);
     page.auto = None;
@@ -61,7 +61,7 @@ pub(super) fn duplicate<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize) -> R<Draft> 
     }
     let mut stories = vec![];
     let mut links = vec![];
-    for (i, t) in b.doc.stories.iter().enumerate() {
+    for (i, t) in b.work.doc.stories.iter().enumerate() {
         let Some(slot) = t.frames.iter().position(|f| f.page == n) else {
             continue;
         };
@@ -70,7 +70,7 @@ pub(super) fn duplicate<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize) -> R<Draft> 
         copy_levels(b, (i, n), &copy, &mut page);
         let f = &mut copy.frames[0];
         renew(&mut f.id, &mut ids);
-        f.page = b.doc.pages.len();
+        f.page = b.work.doc.pages.len();
         f.anchor = f.anchor.as_ref().and_then(|k| ids.get(k).cloned());
         if let Some(role) = b.copy_role(t) {
             page.fields.insert(copy.id.clone(), role);
@@ -78,7 +78,7 @@ pub(super) fn duplicate<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize) -> R<Draft> 
         stories.push(copy);
     }
     remap(&mut page, &ids);
-    for link in &b.inline {
+    for link in &b.work.inline {
         if let Some(copy) = link.duplicate(&ids) {
             links.push(copy);
         }
@@ -92,7 +92,7 @@ pub(super) fn duplicate<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize) -> R<Draft> 
 
 impl<'a> Book<'a> {
     fn copy_story(&self, e: &Editor<'a>, i: usize, slot: usize) -> R<Text> {
-        let mut t = self.doc.stories[i].clone();
+        let mut t = self.work.doc.stories[i].clone();
         if t.frames.len() > 1 {
             let ed = self.editors[i].as_ref().unwrap_or(e);
             ed.isolate(&mut t, slot)?;
@@ -121,8 +121,8 @@ fn fit_fragment(cap: &Capture, t: &mut Text) -> R<()> {
 }
 
 fn copy_levels(b: &Book, (i, n): (usize, usize), copy: &Text, p: &mut Page) {
-    let original = &b.doc.stories[i];
-    let Some(levels) = b.doc.pages[original.frames[0].page]
+    let original = &b.work.doc.stories[i];
+    let Some(levels) = b.work.doc.pages[original.frames[0].page]
         .levels
         .get(&original.id)
     else {
@@ -131,7 +131,8 @@ fn copy_levels(b: &Book, (i, n): (usize, usize), copy: &Text, p: &mut Page) {
     let copied: BTreeMap<_, _> = levels
         .iter()
         .filter(|(serial, _)| {
-            b.paging
+            b.work
+                .paging
                 .positions
                 .get(&(i, **serial))
                 .is_some_and(|slot| original.frames[*slot].page == n)

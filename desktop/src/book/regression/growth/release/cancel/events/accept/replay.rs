@@ -37,7 +37,7 @@ fn replay(how: Exit, dy: i64) -> R<()> {
     let e = &mut a.editor;
     assert_eq!(e.state21().3, [depth + 1, 0]);
     assert_eq!(e.binding(), after);
-    assert_eq!(b.doc.pages.len(), if dy == 2 { 8 } else { 9 });
+    assert_eq!(b.work.doc.pages.len(), if dy == 2 { 8 } else { 9 });
     let words = e.draft_words()?;
     b.story_history(e, false)?;
     b.publish(e)?;

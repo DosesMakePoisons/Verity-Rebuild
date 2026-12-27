@@ -212,8 +212,9 @@ impl<'a> Book<'a> {
         e.guard_cancel()?;
         if e.flow.as_ref().is_some_and(|host| host.staged.is_some())
             && self
+                .work
                 .live
-                .edited(&self.doc.stories[self.active].id, e.revision)
+                .edited(&self.work.doc.stories[self.active].id, e.revision)
         {
             self.publish(e)?;
         }
@@ -230,37 +231,46 @@ impl<'a> Book<'a> {
         Ok(())
     }
     pub(in crate::book) fn new_flow(&self) -> R<Option<FlowHost<'a>>> {
-        let t = &self.doc.stories[self.active];
+        let t = &self.work.doc.stories[self.active];
         if t.frames.len() < 2 || self.role(t).is_some() {
             return Ok(None);
         }
-        let Some(&base) = self.live.bases.get(&t.id) else {
+        let Some(&base) = self.work.live.bases.get(&t.id) else {
             return Ok(None);
         };
         let first = *self
+            .work
             .live
             .slots
             .get(t.frames[0].page)
             .ok_or("Missing first host")?;
-        let Ok(place) = self.live.document.page_place(first) else {
+        let Ok(place) = self.work.live.document.page_place(first) else {
             return Ok(None);
         };
-        let docket = self.live.document.row(place.docket).map(|r| &r.own);
+        let docket = self.work.live.document.row(place.docket).map(|r| &r.own);
         if !matches!(docket, Some(Own::Docket(d)) if d.pagination.overflow == Overflow::Automatic) {
             return Ok(None);
         }
         let mut flow = FlowHost::new(
             self.cap,
-            (self.live.document.clone(), self.live.slots.clone()),
+            (
+                self.work.live.document.clone(),
+                self.work.live.slots.clone(),
+            ),
             t.clone(),
             local(base, 0)?,
         )?;
         if let Some(host) = &mut flow {
-            host.capacity = self.live.growth_base()?;
-            host.page_keys = self.doc.pages.iter().map(|p| p.id.clone()).collect();
+            host.capacity = self.work.live.growth_base()?;
+            host.page_keys = self.work.doc.pages.iter().map(|p| p.id.clone()).collect();
             host.protected = self.protected_frames(t);
             let slot = self.visible_page();
-            let page = self.live.slots.get(slot).ok_or("Missing displayed page")?;
+            let page = self
+                .work
+                .live
+                .slots
+                .get(slot)
+                .ok_or("Missing displayed page")?;
             host.viewed = Some((*page, self.viewing.browse.is_some()));
         }
         Ok(flow)
@@ -274,14 +284,14 @@ impl<'a> Book<'a> {
         let Some(stage) = &host.staged else {
             return Ok(false);
         };
-        let t = &self.doc.stories[self.active];
+        let t = &self.work.doc.stories[self.active];
         if e.active_frame().is_some()
-            || self.live.versions.get(&t.id) == Some(&e.revision)
+            || self.work.live.versions.get(&t.id) == Some(&e.revision)
             || t.id != host.template.id
         {
             return Ok(false);
         }
-        if self.live.slots != host.slots || self.live.document != host.source {
+        if self.work.live.slots != host.slots || self.work.live.document != host.source {
             return Err("Linked story changed during preview".into());
         }
         #[cfg(test)]
@@ -290,29 +300,30 @@ impl<'a> Book<'a> {
         let mut text = t.clone();
         e.snapshot(&mut text)?;
         host.check_release(self, stage, &text)?;
-        let (sequence, additions) = stage.continuations(&self.doc.pages, t)?;
+        let (sequence, additions) = stage.continuations(&self.work.doc.pages, t)?;
         if !additions.is_empty() {
-            self.paging.inputs = None;
-            self.paging.order.clone_from(&sequence.pages);
-            self.doc.pages[0].sequence = Some(sequence);
-            self.art.observed[0]
+            self.work.paging.inputs = None;
+            self.work.paging.order.clone_from(&sequence.pages);
+            self.work.doc.pages[0].sequence = Some(sequence);
+            self.work.art.observed[0]
                 .sequence
-                .clone_from(&self.doc.pages[0].sequence);
-            self.art.observed.extend(additions.iter().cloned());
-            self.doc.pages.extend_from_slice(additions);
+                .clone_from(&self.work.doc.pages[0].sequence);
+            self.work.art.observed.extend(additions.iter().cloned());
+            self.work.doc.pages.extend_from_slice(additions);
             self.viewing
                 .previews
                 .borrow_mut()
-                .resize_with(self.doc.pages.len(), || None);
+                .resize_with(self.work.doc.pages.len(), || None);
         }
-        self.live
+        self.work
+            .live
             .invalidated
             .extend(t.frames.iter().chain(&text.frames).map(|f| f.page));
-        self.live.document = doc.clone();
-        self.live.slots.clone_from(slots);
-        self.live.next = self.live.next.max(doc.snapshot().counter / STRIDE + 1);
-        self.live.versions.insert(t.id.clone(), e.revision);
-        self.doc.stories[self.active] = text;
+        self.work.live.document = doc.clone();
+        self.work.live.slots.clone_from(slots);
+        self.work.live.next = self.work.live.next.max(doc.snapshot().counter / STRIDE + 1);
+        self.work.live.versions.insert(t.id.clone(), e.revision);
+        self.work.doc.stories[self.active] = text;
         stage.installed.set(true);
         Ok(true)
     }

@@ -22,14 +22,14 @@ fn interrupted(f: Fault) -> R<()> {
     println!(
         "{f:?} {result:?} {:?} frames={} hits={}",
         a.editor.state21().3,
-        a.book.as_ref().unwrap().doc.pages.len(),
+        a.book.as_ref().unwrap().work.doc.pages.len(),
         hits()
     );
     assert!(result.is_err());
     assert_eq!(a.editor.state21().3, [old[0] + 1, 0]);
     assert!(a.editor.active_frame().is_none());
     assert_eq!(
-        a.book.as_ref().unwrap().doc.pages.len(),
+        a.book.as_ref().unwrap().work.doc.pages.len(),
         if f == BeforeGrowth { 8 } else { 9 }
     );
     let x = workspace::button_x(&a, "Retry Sync  F5")?;
@@ -42,7 +42,7 @@ fn interrupted(f: Fault) -> R<()> {
     assert!(a.book.as_ref().unwrap().pending_resize().is_none());
     assert_eq!(a.editor.binding(), expected);
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.doc.pages.len(), 9);
+    assert_eq!(b.work.doc.pages.len(), 9);
     b.story_history(&mut a.editor, false)?;
     assert_eq!(a.editor.state21().3, [old[0], 1]);
     Ok(())
@@ -62,12 +62,12 @@ fn resize22_stale() -> R<()> {
     begin(&mut a)?;
     let b = a.book.as_mut().unwrap();
     let i = b.active;
-    b.doc.stories[i].frames[0].rect[0] += 1;
-    let newer = b.doc.stories[i].clone();
+    b.work.doc.stories[i].frames[0].rect[0] += 1;
+    let newer = b.work.doc.stories[i].clone();
     let result = exit(&mut a, Release);
     println!("changed frame release {result:?}");
     assert!(result.is_err());
-    assert!(a.book.as_ref().unwrap().doc.stories[i].frames[0].rect == newer.frames[0].rect);
+    assert!(a.book.as_ref().unwrap().work.doc.stories[i].frames[0].rect == newer.frames[0].rect);
     assert_eq!(a.editor.state21().3, [0, 0]);
     Ok(())
 }
@@ -93,14 +93,14 @@ fn resize22_follow() -> R<()> {
             "{}",
             a.bar.message
         );
-        let live = a.book.as_ref().unwrap().live.clone();
+        let live = a.book.as_ref().unwrap().work.live.clone();
         assert!(!a.book.as_ref().unwrap().recovery_active());
         assert_eq!(a.editor.state21().3, [1, 0]);
         if !retry {
             arm(None);
         }
         assert!(!a.exit_after_paint(Ok(())));
-        assert!(a.book.as_ref().unwrap().live == live);
+        assert!(a.book.as_ref().unwrap().work.live == live);
         assert_eq!(a.editor.state21().3, [1, 0]);
         if retry {
             assert_eq!(hits(), 2);
@@ -129,7 +129,7 @@ fn resize22_unverified() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert!(b.pending_resize().is_some() && !b.retry_available());
     assert!(b.pending_message().unwrap().contains("Cannot verify"));
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     assert!(key(&mut a, N::F5).is_err());
     dialogs::without_prompts(|| {
         assert!(!a.window_close());
@@ -138,12 +138,12 @@ fn resize22_unverified() -> R<()> {
         assert!(a.execute(Do::Save).is_err());
     });
     assert_eq!(a.editor.state21().3, [2, 0]);
-    assert!(a.book.as_ref().unwrap().live == live);
+    assert!(a.book.as_ref().unwrap().work.live == live);
     assert!(workspace::button_x(&a, "Retry Sync  F5").is_err());
     studio_press(&mut a, 225, 12)?;
     assert!(!a.exit_after_paint(Err("Display".into())));
     assert!(!a.exit_after_paint(Ok(())));
-    assert!(a.book.as_ref().unwrap().live == live);
+    assert!(a.book.as_ref().unwrap().work.live == live);
     assert!(ok(fs::read(&path))? == disk);
     println!("BLOCKED after first sync, unverified result preserved");
     Ok(())
@@ -156,8 +156,8 @@ mod writing;
 use workspace::Do;
 fn refuse(a: &mut App, path: &Path) -> R<()> {
     let b = a.book.as_ref().unwrap();
-    let live = b.live.clone();
-    let history = a.editor.entire_history(&b.doc.stories[b.active])?;
+    let live = b.work.live.clone();
+    let history = a.editor.entire_history(&b.work.doc.stories[b.active])?;
     let version = a.editor.state21();
     let stage = a.editor.flow.as_ref().unwrap().proposal_id().unwrap();
     let disk = ok(fs::read(path))?;
@@ -211,7 +211,7 @@ fn refuse(a: &mut App, path: &Path) -> R<()> {
     assert!(b.write(e, path).is_err());
     assert!(b.export_pages(e, path).is_err());
     assert!(b.close(e).is_err());
-    assert!(b.live == live && e.entire_history(&b.doc.stories[b.active])? == history);
+    assert!(b.work.live == live && e.entire_history(&b.work.doc.stories[b.active])? == history);
     assert_eq!(version, e.state21());
     assert!(std::sync::Arc::ptr_eq(
         &stage,
@@ -257,7 +257,7 @@ fn held(f: Fault, permanent: bool) -> R<()> {
     );
     a.finish_layout(false)?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.doc.pages.len(), 9);
+    assert_eq!(b.work.doc.pages.len(), 9);
     saved(b, &a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
@@ -296,11 +296,11 @@ fn resize22_stale_pending() -> R<()> {
         arm(None);
         a.editor.revision += 1;
         let b = a.book.as_ref().unwrap();
-        let live = b.live.clone();
+        let live = b.work.live.clone();
         let state = a.editor.state21();
         assert!(key(&mut a, N::F5).is_err());
         let b = a.book.as_ref().unwrap();
-        assert!(b.live == live && b.recovery_active());
+        assert!(b.work.live == live && b.recovery_active());
         assert_eq!(state, a.editor.state21());
         println!("BLOCKED {f:?} conflicting editor refused");
     }
@@ -315,13 +315,13 @@ fn resize22_paint() -> R<()> {
         begin(&mut a)?;
         a.finish_layout(accept)?;
         let state = a.editor.state21();
-        let live = a.book.as_ref().unwrap().live.clone();
+        let live = a.book.as_ref().unwrap().work.live.clone();
         assert!(!a.exit_after_paint(Err("Display interrupted".into())));
         assert!(!a.exit_after_paint(Ok(())));
         assert!(a.error.is_none());
         assert!(a.editor.active_frame().is_none());
         assert_eq!(a.editor.state21(), state);
-        assert!(a.book.as_ref().unwrap().live == live);
+        assert!(a.book.as_ref().unwrap().work.live == live);
     }
     Ok(())
 }
@@ -330,10 +330,10 @@ fn resize22_joint_table() -> R<()> {
     let cap = capture()?;
     let mut a = narrow(&cap)?;
     let b = a.book.as_mut().unwrap();
-    let before = b.doc.pages.clone();
+    let before = b.work.doc.pages.clone();
     let i = b.active;
     b.install(&a.editor, insert::Model::new("Table"), uid())?;
-    let with = b.doc.pages.clone();
+    let with = b.work.doc.pages.clone();
     assert!(before != with);
     b.focus(&mut a.editor, 0, i)?;
     b.prepare_flow(&mut a.editor)?;
@@ -357,9 +357,9 @@ fn resize22_joint_table() -> R<()> {
     })?;
     arm(None);
     key(&mut a, N::Escape)?;
-    assert!(a.book.as_ref().unwrap().doc.pages == with);
+    assert!(a.book.as_ref().unwrap().work.doc.pages == with);
     a.enter_select();
     shortcut(&mut a, "z")?;
-    assert!(a.book.as_ref().unwrap().doc.pages == before);
+    assert!(a.book.as_ref().unwrap().work.doc.pages == before);
     Ok(())
 }

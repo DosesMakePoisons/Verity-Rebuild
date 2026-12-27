@@ -11,11 +11,14 @@ const PASSES: usize = 8;
 
 // Expected folios: one-based positions in the manual reading order.
 fn continuous(b: &Book) -> Vec<String> {
-    (1..=b.paging.order.len()).map(|n| n.to_string()).collect()
+    (1..=b.work.paging.order.len())
+        .map(|n| n.to_string())
+        .collect()
 }
 
 fn visible_labels(b: &Book) -> R<Vec<String>> {
-    b.paging
+    b.work
+        .paging
         .order
         .iter()
         .map(|&slot| Ok(b.page_side(slot)?.label.clone()))
@@ -24,13 +27,14 @@ fn visible_labels(b: &Book) -> R<Vec<String>> {
 
 // The layout and labels that Version::confirm consumes, in manual order.
 fn settled(b: &Book) -> R<(Layout, Vec<String>)> {
-    let (layout, output) = b.settled_output(&b.live.document, PASSES)?;
+    let (layout, output) = b.settled_output(&b.work.live.document, PASSES)?;
     let labels = b
+        .work
         .paging
         .order
         .iter()
         .map(|&slot| {
-            let page = *b.live.slots.get(slot).ok_or("Missing page slot")?;
+            let page = *b.work.live.slots.get(slot).ok_or("Missing page slot")?;
             let found = output
                 .resolve(&Target::Page(page))
                 .map_err(|_| "Missing candidate page")?;
@@ -46,11 +50,11 @@ fn candidate(b: &Book) -> R<Vec<String>> {
 
 // Each docket with its first candidate label and first manual position.
 fn dockets(b: &Book) -> R<Vec<(Identity, String, usize)>> {
-    let (_, output) = b.settled_output(&b.live.document, PASSES)?;
+    let (_, output) = b.settled_output(&b.work.live.document, PASSES)?;
     let mut seen = BTreeMap::new();
     let mut firsts = vec![];
-    for (position, &slot) in b.paging.order.iter().enumerate() {
-        let page = *b.live.slots.get(slot).ok_or("Missing page slot")?;
+    for (position, &slot) in b.work.paging.order.iter().enumerate() {
+        let page = *b.work.live.slots.get(slot).ok_or("Missing page slot")?;
         let side = output
             .resolve(&Target::Page(page))
             .map_err(|_| "Missing candidate page")?
@@ -85,12 +89,12 @@ fn numbered(doc: &Document, starts: &[(Identity, String)]) -> R<Document> {
 // Measure with another live document, then restore the original rows.
 fn settle_as(a: &mut App, doc: Document) -> R<(Layout, Vec<String>)> {
     let b = a.book.as_mut().unwrap();
-    let saved = std::mem::replace(&mut b.live.document, doc);
+    let saved = std::mem::replace(&mut b.work.live.document, doc);
     let outcome = match b.refresh_positions(&a.editor) {
         Ok(()) => settled(b),
         Err(why) => Err(why),
     };
-    b.live.document = saved;
+    b.work.live.document = saved;
     b.refresh_positions(&a.editor)?;
     outcome
 }
@@ -115,13 +119,14 @@ fn frame_page(doc: &Document, frame: Identity) -> Option<Identity> {
 
 // Fragments name the story row. Check the row against the issue story.
 fn owner(b: &Book, i: usize) -> R<Identity> {
-    let doc = &b.live.document;
+    let doc = &b.work.live.document;
     let (id, frames) = story_rows(doc)
         .into_iter()
         .nth(i)
         .ok_or("Missing story row")?;
-    let story = b.doc.stories.get(i).ok_or("Missing story")?;
+    let story = b.work.doc.stories.get(i).ok_or("Missing story")?;
     let host = *b
+        .work
         .live
         .slots
         .get(story.frames[0].page)
@@ -135,7 +140,7 @@ fn owner(b: &Book, i: usize) -> R<Identity> {
 
 fn story_ids(a: &App) -> BTreeSet<Identity> {
     let b = a.book.as_ref().unwrap();
-    story_rows(&b.live.document)
+    story_rows(&b.work.live.document)
         .into_iter()
         .map(|(id, _)| id)
         .collect()
@@ -171,7 +176,7 @@ fn reference(a: &mut App, page: usize, d: Dest) -> R<usize> {
 fn shown_lines(a: &App, i: usize) -> R<(usize, String)> {
     let b = a.book.as_ref().unwrap();
     let ed = b.field(i)?.ok_or("Missing live display")?;
-    let mut t = b.doc.stories[i].clone();
+    let mut t = b.work.doc.stories[i].clone();
     ed.snapshot(&mut t)?;
     let count = ed.line_breaks(&t)?.len();
     Ok((count, t.paragraphs[0].text.clone()))
@@ -185,7 +190,7 @@ fn cl23n_visible_folios_follow_manual_order_before_and_after_a_move() -> R<()> {
     assert_eq!(visible_labels(b)?, continuous(b));
     a.page_action(pages::Action::Move(5, 0, false))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.work.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert_eq!(visible_labels(b)?, continuous(b));
     assert_eq!(b.page_side(5)?.label, "1");
     assert_eq!(b.page_side(0)?.label, "2");
@@ -197,7 +202,7 @@ fn cl23n_candidate_labels_match_continuous_folios() -> R<()> {
     let cap = capture()?;
     let a = issue(&cap)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 2, 3, 4, 5, 6, 7]);
     assert_eq!(
         candidate(b)?,
         continuous(b),
@@ -212,15 +217,15 @@ fn cl23n_candidate_labels_follow_a_move_to_the_front() -> R<()> {
     let mut a = issue(&cap)?;
     a.page_action(pages::Action::Move(5, 0, false))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.work.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     let labels = candidate(b)?;
     assert_eq!(labels[0], "1", "the moved page now opens the reading");
     assert_eq!(labels, continuous(b));
     assert_eq!(labels, visible_labels(b)?);
     // The same revision can be passed by value after a manual move.
-    let clone = b.live.document.clone();
+    let clone = b.work.live.document.clone();
     let (_, output) = b.settled_output(&clone, PASSES)?;
-    let moved = Target::Page(b.live.slots[5]);
+    let moved = Target::Page(b.work.live.slots[5]);
     let first = output.resolve(&moved).map_err(|_| "Missing moved page")?;
     assert_eq!(first.side.label, "1");
     Ok(())
@@ -235,7 +240,7 @@ fn cl23n_reopened_candidate_labels_follow_the_saved_order() -> R<()> {
     a.book.as_mut().unwrap().write(&a.editor, &file)?;
     drop(a);
     let (b, _e) = Book::load(&cap, Some(file))?;
-    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.work.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert_eq!(visible_labels(&b)?, continuous(&b), "visible control");
     assert_eq!(candidate(&b)?, continuous(&b));
     Ok(())
@@ -246,17 +251,17 @@ fn cl23n_explicit_restart_41_agrees_in_candidate_and_visible_tables() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
-    let cover = b.live.slots[0];
-    let legacy = b.live.document.clone();
+    let cover = b.work.live.slots[0];
+    let legacy = b.work.live.document.clone();
     let docket = legacy.page_place(cover).map_err(|e| e.sentence())?.docket;
     let explicit = numbered(&legacy, &[(docket, "41".to_owned())])?;
-    b.live.document = explicit;
+    b.work.live.document = explicit;
     b.refresh_positions(&a.editor)?;
     let shown = visible_labels(b)?;
     let labels = candidate(b)?;
     assert_eq!(&shown[..2], ["41", "42"]);
     assert_eq!(labels, shown, "explicit numbering is the agreeing control");
-    b.live.document = legacy;
+    b.work.live.document = legacy;
     b.refresh_positions(&a.editor)?;
     assert_eq!(visible_labels(b)?, continuous(b));
     Ok(())
@@ -273,15 +278,16 @@ fn cl23n_settled_number_field_prints_the_continuous_folio() -> R<()> {
             a.page_action(pages::Action::Move(5, 0, false))?;
         }
         let b = a.book.as_ref().unwrap();
-        let slot = b.doc.stories[22].frames[0].page;
+        let slot = b.work.doc.stories[22].frames[0].page;
         let rank = b
+            .work
             .paging
             .order
             .iter()
             .position(|&s| s == slot)
             .ok_or("Missing slot")?;
-        let expected = format!("Page {} of {}", rank + 1, b.paging.order.len());
-        let t = &b.doc.stories[22];
+        let expected = format!("Page {} of {}", rank + 1, b.work.paging.order.len());
+        let t = &b.work.doc.stories[22];
         assert_eq!(
             b.resolve(t, &Role::Number(true))?,
             std::slice::from_ref(&expected)
@@ -335,8 +341,8 @@ fn cl23n_inline_reference_at_a_wrap_boundary_measures_the_displayed_folio() -> R
         .iter()
         .map(|(k, _, at)| (*k, (at + 1).to_string()))
         .collect();
-    let wide_doc = numbered(&b.live.document, &wide)?;
-    let narrow_doc = numbered(&b.live.document, &narrow)?;
+    let wide_doc = numbered(&b.work.live.document, &wide)?;
+    let narrow_doc = numbered(&b.work.live.document, &narrow)?;
     let (legacy, legacy_labels) = settled(b)?;
     let (narrow_layout, narrow_labels) = settle_as(&mut a, narrow_doc)?;
     let (wide_layout, wide_labels) = settle_as(&mut a, wide_doc)?;

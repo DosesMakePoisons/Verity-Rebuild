@@ -27,11 +27,11 @@ fn expect_refusal(cmd: Action, late: bool, probe: Probe, reason: &str) -> R<()> 
     );
     assert_eq!(orders(b), c.orders);
     assert_eq!(b.visible_page(), c.source);
-    assert_eq!(b.live.slots, c.slots);
+    assert_eq!(b.work.live.slots, c.slots);
     assert_eq!(history(b)?, c.history);
-    assert!(b.doc.pages == c.pages && b.doc.assets == c.assets);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories))?, c.stories);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[active]))?, text);
+    assert!(b.work.doc.pages == c.pages && b.work.doc.assets == c.assets);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories))?, c.stories);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[active]))?, text);
     assert!(a.editor.matches_draft(&stamp) && !a.transforming());
     assert_eq!(b.save_status(&a.editor).label(), "Unsaved changes");
     assert!(!b.recovery_active() && ok(fs::read(trial.path()))? == disk);
@@ -46,7 +46,7 @@ fn r1_04_late_manual_change_must_not_overwrite_the_new_sequence() -> R<()> {
         |b, e| {
             let mut seq = b.sequence();
             seq.pages.swap(5, 6);
-            b.doc.pages[0].sequence = Some(seq);
+            b.work.doc.pages[0].sequence = Some(seq);
             b.reset_order()?;
             b.publish(e)?;
             checkpoint(b, e)
@@ -62,10 +62,10 @@ fn r1_04_docket_changes_at_same_displayed_rank() -> R<()> {
             Move(6, 1, false),
             late,
             |b, e| {
-                let id = b.live.slots[6];
-                let owner = b.live.document.page_place(id).unwrap().docket;
+                let id = b.work.live.slots[6];
+                let owner = b.work.live.document.page_place(id).unwrap().docket;
                 ownership::prepare(b)?;
-                assert_ne!(b.live.document.page_place(id).unwrap().docket, owner);
+                assert_ne!(b.work.live.document.page_place(id).unwrap().docket, owner);
                 assert_eq!(b.rank(6), 6);
                 checkpoint(b, e)
             },
@@ -90,7 +90,7 @@ fn r1_04_move_source_native_identity_changed() -> R<()> {
             Move(0, 1, true),
             late,
             |b, e| {
-                b.live.slots.swap(0, 5);
+                b.work.live.slots.swap(0, 5);
                 checkpoint(b, e)
             },
             "Choose the target again",
@@ -105,13 +105,13 @@ fn r1_04_late_library_source_refuses_delete_without_losing_typing() -> R<()> {
         Delete,
         true,
         |b, e| {
-            let page = &mut b.doc.pages[2];
+            let page = &mut b.work.doc.pages[2];
             let id = page.objects[1].id.clone();
             let link = ok(serde_json::from_value(serde_json::json!({
                 "source":id,"style":false,"name":"Newly protected"
             })))?;
             page.shared.insert(id, link);
-            library::validate(&b.doc)?;
+            library::validate(&b.work.doc)?;
             b.publish(e)?;
             checkpoint(b, e)
         },
@@ -139,7 +139,7 @@ fn r1_04_late_last_manual_page_stays_in_the_issue() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(orders(b), c.orders);
     assert_eq!(history(b)?, c.history);
-    assert!(b.doc.pages == c.pages);
+    assert!(b.work.doc.pages == c.pages);
     Ok(())
 }
 
@@ -162,7 +162,7 @@ fn r1_04_thumbnail_drag_checks_original_native_endpoints() -> R<()> {
         assert!(a.docks.sheet.is_some());
         let prior = history(b)?;
         if let Some(slot) = changed {
-            b.live.slots.swap(slot, 6);
+            b.work.live.slots.swap(slot, 6);
         }
         let order = orders(b);
         let result = hold(&mut a, false);
@@ -173,7 +173,7 @@ fn r1_04_thumbnail_drag_checks_original_native_endpoints() -> R<()> {
             assert_eq!(history(b)?, prior);
         } else {
             result?;
-            assert_eq!(&b.paging.order[..2], &[1, 0]);
+            assert_eq!(&b.work.paging.order[..2], &[1, 0]);
             assert_eq!(history(b)?, [prior[0] + 1, 0]);
         }
     }
@@ -209,19 +209,20 @@ fn r1_04_late_native_reorder_inside_move() -> R<()> {
         Move(3, 6, true),
         true,
         |b, e| {
-            let id = b.live.slots[4];
-            let Outcome::Done(doc, ..) = b.live.document.apply(Change::MovePage(id, 3)).unwrap()
+            let id = b.work.live.slots[4];
+            let Outcome::Done(doc, ..) =
+                b.work.live.document.apply(Change::MovePage(id, 3)).unwrap()
             else {
                 return Err("fixture did not move".into());
             };
             for slot in [2, 3, 6] {
-                let other = b.live.slots[slot];
+                let other = b.work.live.slots[slot];
                 assert_eq!(
                     doc.page_place(other).unwrap(),
-                    b.live.document.page_place(other).unwrap()
+                    b.work.live.document.page_place(other).unwrap()
                 );
             }
-            b.live.document = doc;
+            b.work.live.document = doc;
             checkpoint(b, e)
         },
         "Choose the target again",
@@ -235,7 +236,7 @@ fn r1_04_search_refuses_same_thumbnail_with_new_native_page() -> R<()> {
     shortcut(&mut a, "k")?;
     type_in(&mut a, "delete page")?;
     let b = a.book.as_mut().unwrap();
-    b.live.slots.swap(2, 6);
+    b.work.live.slots.swap(2, 6);
     let order = orders(b);
     let prior = history(b)?;
     assert_eq!(
@@ -250,15 +251,16 @@ fn r1_04_search_refuses_same_thumbnail_with_new_native_page() -> R<()> {
 }
 
 fn move_visible(b: &mut Book, e: &Editor) -> R<()> {
-    let id = b.live.slots[b.visible_page()];
-    let Outcome::Done(doc, ..) = b.live.document.apply(Change::MovePage(id, 1)).unwrap() else {
+    let id = b.work.live.slots[b.visible_page()];
+    let Outcome::Done(doc, ..) = b.work.live.document.apply(Change::MovePage(id, 1)).unwrap()
+    else {
         return Err("fixture did not move".into());
     };
     assert_ne!(
         doc.page_place(id).unwrap(),
-        b.live.document.page_place(id).unwrap()
+        b.work.live.document.page_place(id).unwrap()
     );
-    b.live.document = doc;
+    b.work.live.document = doc;
     assert_eq!(b.rank(b.visible_page()), 2);
     checkpoint(b, e)
 }

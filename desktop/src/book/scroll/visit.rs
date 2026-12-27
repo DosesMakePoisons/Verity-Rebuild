@@ -13,18 +13,18 @@ impl Book<'_> {
         if self.preview_held() {
             return Err("Confirm or cancel the preview before changing pages".into());
         }
-        if !self.paging.order.contains(&page) {
+        if !self.work.paging.order.contains(&page) {
             return Err("Contents has changed".into());
         }
-        let id = self.doc.pages[page].id.clone();
-        let slot = self.live.slots.get(page).copied();
+        let id = self.work.doc.pages[page].id.clone();
+        let slot = self.work.live.slots.get(page).copied();
         if publish || self.has_input(e) {
             self.publish(e)?;
         }
-        if !self.paging.order.contains(&page)
-            || self.doc.pages[page].id != id
+        if !self.work.paging.order.contains(&page)
+            || self.work.doc.pages[page].id != id
             || slot.is_none()
-            || self.live.slots.get(page).copied() != slot
+            || self.work.live.slots.get(page).copied() != slot
         {
             return Err("Contents has changed".into());
         }
@@ -42,7 +42,8 @@ impl App<'_> {
     pub(in crate::book) fn visit_asset(&mut self, page: usize, index: usize) -> R<()> {
         let b = self.book.as_mut().ok_or("Publication")?;
         let object = |b: &Book| {
-            b.doc
+            b.work
+                .doc
                 .pages
                 .get(page)?
                 .objects
@@ -57,6 +58,7 @@ impl App<'_> {
         // A frame-less sheet can only be browsed. Its object indices
         // would otherwise be interpreted on the previous editor's page.
         if !b
+            .work
             .doc
             .stories
             .iter()

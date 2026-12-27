@@ -21,9 +21,9 @@ pub(in crate::book) struct UndoAdd {
 
 fn dependencies(b: &Book) -> R<[u8; 32]> {
     Ok(fingerprint(&ok(serde_json::to_vec(&(
-        &b.doc.pages,
-        &b.doc.stories,
-        &b.inline,
+        &b.work.doc.pages,
+        &b.work.doc.stories,
+        &b.work.inline,
     )))?))
 }
 fn revisions(b: &Book, e: &Editor) -> Vec<u64> {
@@ -58,9 +58,9 @@ impl UndoAdd {
         diagnostic: Option<overflow::Diagnostic>,
     ) -> R<Self> {
         Ok(Self {
-            epoch: b.art.epoch,
-            entry: ok(serde_json::to_vec(b.art.addition(page)?))?,
-            document: b.live.document.clone(),
+            epoch: b.work.art.epoch,
+            entry: ok(serde_json::to_vec(b.work.art.addition(page)?))?,
+            document: b.work.live.document.clone(),
             dependencies: dependencies(b)?,
             revisions: revisions(b, e),
             diagnostic,
@@ -70,14 +70,14 @@ impl UndoAdd {
         self.epoch == h.epoch
     }
     fn check(&self, b: &Book, e: &Editor, page: usize) -> R<()> {
-        let step = b.art.addition(page)?;
-        if !self.available(&b.art)
-            || step.after != b.doc.pages[0]
+        let step = b.work.art.addition(page)?;
+        if !self.available(&b.work.art)
+            || step.after != b.work.doc.pages[0]
             || self.entry != ok(serde_json::to_vec(step))?
-            || self.document != b.live.document
+            || self.document != b.work.live.document
             || self.revisions != revisions(b, e)
             || self.dependencies != dependencies(b)?
-            || b.art.observed != b.doc.pages
+            || b.work.art.observed != b.work.doc.pages
             || b.page == page
             || b.visible_page() == page
         {
@@ -97,20 +97,20 @@ impl<'a> Book<'a> {
             .ok_or(CHANGED)?;
         proof.check(self, e, page)?;
         self.plan_visit(e, self.visible_page())?;
-        let step = self.art.addition(page)?;
-        let mut live = self.live.clone();
+        let step = self.work.art.addition(page)?;
+        let mut live = self.work.live.clone();
         live.replay_growth(step.growth.as_ref().ok_or(CHANGED)?, false)?;
         // 14 proved the displayed order gained exactly this blank. The
         // dependency and order checks above rule out any later reflow.
-        let step = self.art.stacks[0].pop().ok_or(CHANGED)?;
-        self.live = live;
-        self.doc.pages[0].clone_from(&step.before);
-        self.art.observed[0].clone_from(&step.before);
-        self.art.stacks[1].push(step);
-        self.art.epoch = self.art.epoch.wrapping_add(1);
-        self.paging.order.retain(|&slot| slot != page);
-        self.paging.overflow_error = proof.diagnostic.clone();
-        self.paging.inputs = None;
+        let step = self.work.art.stacks[0].pop().ok_or(CHANGED)?;
+        self.work.live = live;
+        self.work.doc.pages[0].clone_from(&step.before);
+        self.work.art.observed[0].clone_from(&step.before);
+        self.work.art.stacks[1].push(step);
+        self.work.art.epoch = self.work.art.epoch.wrapping_add(1);
+        self.work.paging.order.retain(|&slot| slot != page);
+        self.work.paging.overflow_error = proof.diagnostic.clone();
+        self.work.paging.inputs = None;
         self.invalidate_page_order();
         self.changes.history_dirty = true;
         self.changes.dirty = true;

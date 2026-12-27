@@ -15,10 +15,10 @@ pub(super) struct Blank {
 
 impl Blank {
     pub(super) fn prepared(b: &Book, prior: &Checkpoint, source: usize, slot: usize) -> R<Self> {
-        let Some([body, folio]) = b.doc.stories.get(prior.stories..) else {
+        let Some([body, folio]) = b.work.doc.stories.get(prior.stories..) else {
             return Err(INVALID.into());
         };
-        let page = b.doc.pages.get(slot).ok_or(INVALID)?;
+        let page = b.work.doc.pages.get(slot).ok_or(INVALID)?;
         if slot != prior.art.observed.len()
             || slot != prior.live.slots.len()
             || prior.art.observed.iter().any(|p| p.id == page.id)
@@ -29,7 +29,7 @@ impl Blank {
             return Err(INVALID.into());
         }
         Ok(Self {
-            growth: b.live.growth(slot, source)?,
+            growth: b.work.live.growth(slot, source)?,
             page: page.clone(),
             stories: [body.clone(), folio.clone()],
         })
@@ -37,16 +37,16 @@ impl Blank {
 
     pub(super) fn verify(&self, b: &Book, prior: &Checkpoint, source: usize) -> R<()> {
         let slot = self.growth.slot;
-        let pages = &b.doc.pages;
+        let pages = &b.work.doc.pages;
         let old = &prior.art.observed;
         if pages.len() != slot + 1
-            || b.art.observed != *pages
+            || b.work.art.observed != *pages
             || pages[1..slot] != old[1..]
             || pages[slot] != self.page
-            || b.inline.len() != prior.links
-            || b.live.story_count() != prior.stories + 2
+            || b.work.inline.len() != prior.links
+            || b.work.live.story_count() != prior.stories + 2
             || b.editors.len() != prior.stories + 2
-            || b.doc.stories.get(prior.stories..) != Some(self.stories.as_slice())
+            || b.work.doc.stories.get(prior.stories..) != Some(self.stories.as_slice())
             || !b.changes.dirty
             || !b.changes.history_dirty
         {
@@ -87,7 +87,7 @@ fn check_order(b: &Book, prior: &Checkpoint, source: usize, slot: usize) -> R<()
     };
     display.insert(cut, slot);
     seq.pages.insert(at, slot);
-    if sheet != b.doc.pages[0] || display != b.paging.order {
+    if sheet != b.work.doc.pages[0] || display != b.work.paging.order {
         return Err(INVALID.into());
     }
     Ok(())
@@ -100,7 +100,7 @@ pub(super) fn check_native(
     growth: &native::Growth,
 ) -> R<(Identity, Identity)> {
     let old = &prior.live;
-    let live = &b.live;
+    let live = &b.work.live;
     let (&id, prefix) = live.slots.split_last().ok_or(INVALID)?;
     let after = *old.slots.get(source).ok_or(INVALID)?;
     let from = old.document.page_place(after).map_err(|e| e.sentence())?;

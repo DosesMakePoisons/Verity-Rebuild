@@ -26,52 +26,53 @@ impl<'a> Book<'a> {
         redo: bool,
     ) -> R<(Option<Destination>, Destination)> {
         let (from, to) = step.transition(redo);
-        if from != &self.doc.pages[0] {
+        if from != &self.work.doc.pages[0] {
             return Err(CHANGED.into());
         }
         let rank = self.rank(self.visible_page());
         // When contents inputs are unchanged, every other displayed slot
         // must keep its original position relative to its neighbours.
-        let previous = self.paging.inputs.clone();
+        let previous = self.work.paging.inputs.clone();
         let expected = step
             .growth
             .as_ref()
             .map(|g| self.replay_order(g.slot, to, redo))
             .transpose()?;
-        let peers = check_peers(&self.doc.pages, step, redo)?;
+        let peers = check_peers(&self.work.doc.pages, step, redo)?;
         if let Some(m) = &step.movement {
-            m.check(step, &self.live.slots)?;
-            self.live.document = m.trial(&self.live, redo)?;
+            m.check(step, &self.work.live.slots)?;
+            self.work.live.document = m.trial(&self.work.live, redo)?;
         } else if let Some(g) = &step.growth {
             step.check_growth(g)?;
-            self.live.replay_growth(g, redo)?;
+            self.work.live.replay_growth(g, redo)?;
         }
         for (slot, target) in peers {
-            self.doc.pages[slot].clone_from(target);
-            self.art.observed[slot].clone_from(target);
+            self.work.doc.pages[slot].clone_from(target);
+            self.work.art.observed[slot].clone_from(target);
         }
-        self.doc.pages[0].clone_from(to);
-        self.art.observed[0].clone_from(to);
-        let count = self.doc.pages.len();
+        self.work.doc.pages[0].clone_from(to);
+        self.work.art.observed[0].clone_from(to);
+        let count = self.work.doc.pages.len();
         let standing = self.standing_sequence();
         self.reset_candidate(standing.as_ref())?;
         #[cfg(test)]
         at(ReplayOrder)?;
-        if self.doc.pages.len() != count
-            || self.doc.pages != self.art.observed
-            || (previous == self.paging.inputs
-                && expected.is_some_and(|order| order != self.paging.order))
+        if self.work.doc.pages.len() != count
+            || self.work.doc.pages != self.work.art.observed
+            || (previous == self.work.paging.inputs
+                && expected.is_some_and(|order| order != self.work.paging.order))
         {
             return Err("The contents changed during page replay. Check the page order.".into());
         }
         self.verify_contents_order(count)?;
-        let page = self.paging.order[rank.min(self.total() - 1)];
+        let page = self.work.paging.order[rank.min(self.total() - 1)];
         #[cfg(test)]
         at(ReplayFrame)?;
         let destination = self.plan_visit(e, page)?;
         // A browse-only target cannot keep an editor on the removed page.
-        let fallback = (!self.paging.order.contains(&self.page)
+        let fallback = (!self.work.paging.order.contains(&self.page)
             && !self
+                .work
                 .doc
                 .stories
                 .iter()
@@ -82,13 +83,13 @@ impl<'a> Book<'a> {
         // changes to text history belong to this step.
         #[cfg(test)]
         at(ReplaySync)?;
-        self.live.sync(&mut self.doc, &self.editors, e)?;
+        self.work.live.sync(&mut self.work.doc, &self.editors, e)?;
         self.advance_artwork(usize::from(redo))?;
         self.changes.dirty = true;
         Ok((fallback, destination))
     }
     fn replay_order(&self, slot: usize, to: &Page, redo: bool) -> R<Vec<usize>> {
-        let mut order = self.paging.order.clone();
+        let mut order = self.work.paging.order.clone();
         if redo {
             // As for Add, leave automatic siblings before the next manual page.
             let manual = &to.sequence.as_ref().ok_or(CHANGED)?.pages;

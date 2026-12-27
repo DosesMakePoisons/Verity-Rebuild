@@ -46,7 +46,7 @@ fn process_exit_at_install() -> R<()> {
         assert!(token.chars().all(|c| c.is_ascii_hexdigit()));
         let dir = std::env::temp_dir().join(format!("verity-exit-{token}"));
         let (mut book, editor) = Book::load(&cap, Some(dir.join("source.v11")))?;
-        book.optional.insert("optional/exit".into(), vec![46]);
+        book.work.optional.insert("optional/exit".into(), vec![46]);
         EXIT.set(Some(match step {
             "Link" => Step::Link,
             "Linked" => Step::Linked,
@@ -72,11 +72,14 @@ fn process_exit_at_install() -> R<()> {
         let copy = dir.join("copy.v11");
         if step == Step::Linked {
             let (mut saved, editor) = Book::load(&cap, Some(copy.clone()))?;
-            assert_eq!(saved.optional["optional/exit"], [46]);
-            saved.optional.remove("optional/exit");
+            assert_eq!(saved.work.optional["optional/exit"], [46]);
+            saved.work.optional.remove("optional/exit");
             assert!(
                 ok(magazine::read(&original))?
-                    == (saved.live.document.clone(), saved.magazine_parts(&editor)?)
+                    == (
+                        saved.work.live.document.clone(),
+                        saved.magazine_parts(&editor)?
+                    )
             );
             drop(saved);
             ok(fs::remove_file(copy))?;
@@ -103,7 +106,7 @@ fn refusal_keeps_the_original_until_every_step_is_verified() -> R<()> {
     app.editor.edit(Command::Break)?;
     book.publish(&app.editor)?;
     let intended = (
-        book.live.document.clone(),
+        book.work.live.document.clone(),
         book.magazine_parts(&app.editor)?,
     );
     for step in [
@@ -130,7 +133,8 @@ fn refusal_keeps_the_original_until_every_step_is_verified() -> R<()> {
         );
         assert!(book.disk.hash == hash && ok(fs::read(&home))? == original);
         assert!(
-            book.live.document == intended.0 && book.magazine_parts(&app.editor)? == intended.1
+            book.work.live.document == intended.0
+                && book.magazine_parts(&app.editor)? == intended.1
         );
         if matches!(step, Step::Inspect | Step::Directory | Step::Adopt) {
             assert!(message.contains("was created"));

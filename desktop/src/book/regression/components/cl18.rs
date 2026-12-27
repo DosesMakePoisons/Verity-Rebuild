@@ -12,7 +12,7 @@ const ALL: [ObjectAction; 5] = [
 ];
 
 fn pages(a: &App) -> Vec<Page> {
-    a.book.as_ref().unwrap().doc.pages.clone()
+    a.book.as_ref().unwrap().work.doc.pages.clone()
 }
 fn select_all(a: &mut App) -> R<()> {
     a.enter_select();
@@ -29,15 +29,18 @@ fn undo(a: &mut App) -> R<()> {
 }
 fn unlinked(a: &App) -> bool {
     let b = a.book.as_ref().unwrap();
-    b.doc.pages.iter().all(|p| p.shared.is_empty())
+    b.work.doc.pages.iter().all(|p| p.shared.is_empty())
 }
 /// A picture away from page 2 that is unlinked and holds a different asset from the source.
 fn other_picture(a: &App) -> R<(usize, usize)> {
     let b = a.book.as_ref().unwrap();
-    let src = &b.doc.pages[2].objects[1];
+    let src = &b.work.doc.pages[2].objects[1];
     let found = b.placements().into_iter().find(|&(n, i)| {
-        let o = &b.doc.pages[n].objects[i];
-        n != 2 && o.picture() && o.asset != src.asset && !b.doc.pages[n].shared.contains_key(&o.id)
+        let o = &b.work.doc.pages[n].objects[i];
+        n != 2
+            && o.picture()
+            && o.asset != src.asset
+            && !b.work.doc.pages[n].shared.contains_key(&o.id)
     });
     Ok(found.ok_or("local picture")?)
 }
@@ -62,10 +65,10 @@ fn eligibility(a: &mut App, i: usize) -> Vec<bool> {
 }
 /// The exact refusal `library::validate` gives one damaged copy of a valid publication.
 fn refusal(b: &mut Book, good: &[Page], damage: impl FnOnce(&mut Vec<Page>)) -> String {
-    b.doc.pages = good.to_vec();
-    damage(&mut b.doc.pages);
-    let why = library::validate(&b.doc).unwrap_err();
-    b.doc.pages = good.to_vec();
+    b.work.doc.pages = good.to_vec();
+    damage(&mut b.work.doc.pages);
+    let why = library::validate(&b.work.doc).unwrap_err();
+    b.work.doc.pages = good.to_vec();
     why
 }
 
@@ -116,12 +119,12 @@ fn cl18_linked_eligibility_agrees_across_real_callers() -> R<()> {
     }
     a.library_action(Detach)?;
     assert!(
-        !a.book.as_ref().unwrap().doc.pages[n]
+        !a.book.as_ref().unwrap().work.doc.pages[n]
             .shared
             .contains_key(&before[n].objects[i].id)
     );
     assert_eq!(eligibility(&mut a, i), local);
-    library::validate(&a.book.as_ref().unwrap().doc)
+    library::validate(&a.book.as_ref().unwrap().work.doc)
 }
 
 #[test]
@@ -166,17 +169,17 @@ fn cl18_linked_style_edit_keeps_local_pictures_through_undo_and_reopen() -> R<()
         }
     }
     let b = a.book.as_mut().unwrap();
-    library::validate(&b.doc)?;
+    library::validate(&b.work.doc)?;
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
-    assert!(b.doc.pages == new);
+    assert!(b.work.doc.pages == new);
     b.object_history(&mut e, false)?;
-    assert!(b.doc.pages[n].objects[i] == mid[n].objects[i]);
-    assert!(b.doc.pages[2].objects[1] == mid[2].objects[1]);
+    assert!(b.work.doc.pages[n].objects[i] == mid[n].objects[i]);
+    assert!(b.work.doc.pages[2].objects[1] == mid[2].objects[1]);
     b.object_history(&mut e, true)?;
-    assert!(b.doc.pages == new);
-    library::validate(&b.doc)
+    assert!(b.work.doc.pages == new);
+    library::validate(&b.work.doc)
 }
 
 #[test]
@@ -208,15 +211,15 @@ fn cl18_full_link_shares_content_but_not_identity_or_geometry() -> R<()> {
     a.asset_action(Jump(n, i))?;
     a.library_action(Detach)?;
     let b = a.book.as_ref().unwrap();
-    assert!(!b.doc.pages[n].shared.contains_key(&old.id));
-    assert!(b.doc.pages[2].defines());
-    assert!(b.doc.pages[n].objects[i] == linked[n].objects[i]);
+    assert!(!b.work.doc.pages[n].shared.contains_key(&old.id));
+    assert!(b.work.doc.pages[2].defines());
+    assert!(b.work.doc.pages[n].objects[i] == linked[n].objects[i]);
     a.asset_action(Jump(2, 1))?;
     a.asset_action(Caption(assets::Caption::Off))?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.doc.pages[2].objects[1].photo.caption == assets::Caption::Off);
-    assert!(b.doc.pages[n].objects[i] == linked[n].objects[i]);
-    library::validate(&b.doc)
+    assert!(b.work.doc.pages[2].objects[1].photo.caption == assets::Caption::Off);
+    assert!(b.work.doc.pages[n].objects[i] == linked[n].objects[i]);
+    library::validate(&b.work.doc)
 }
 
 #[test]
@@ -228,8 +231,8 @@ fn cl18_validate_refuses_duplicate_and_incompatible_definitions() -> R<()> {
     a.visit(4)?;
     a.library_action(Place(0))?;
     let b = a.book.as_mut().unwrap();
-    library::validate(&b.doc)?;
-    let good = b.doc.pages.clone();
+    library::validate(&b.work.doc)?;
+    let good = b.work.doc.pages.clone();
     let src = good[2].objects[1].clone();
     let link = good[2].shared[&src.id].clone();
     let copy = good[4].objects.last().ok_or("copy")?.id.clone();
@@ -265,8 +268,8 @@ fn cl18_validate_refuses_duplicate_and_incompatible_definitions() -> R<()> {
         p[2].objects.remove(1);
     });
     assert_eq!(hollow, "Missing library item");
-    assert!(b.doc.pages == good);
-    library::validate(&b.doc)
+    assert!(b.work.doc.pages == good);
+    library::validate(&b.work.doc)
 }
 
 #[test]
@@ -277,7 +280,7 @@ fn cl18_incompatible_bind_is_refused_without_history_or_effect() -> R<()> {
     a.library_action(Create(false))?;
     a.visit(0)?;
     let b = a.book.as_mut().unwrap();
-    let objects = &b.doc.pages[0].objects;
+    let objects = &b.work.doc.pages[0].objects;
     let shape = objects
         .iter()
         .position(|o| o.asset.is_none())
@@ -291,7 +294,7 @@ fn cl18_incompatible_bind_is_refused_without_history_or_effect() -> R<()> {
     assert!(pages(&a) == before);
     assert!(a.library_action(Bind(1)).is_err());
     assert!(pages(&a) == before);
-    library::validate(&a.book.as_ref().unwrap().doc)?;
+    library::validate(&a.book.as_ref().unwrap().work.doc)?;
     assert!(!unlinked(&a));
     undo(&mut a)?;
     assert!(unlinked(&a));

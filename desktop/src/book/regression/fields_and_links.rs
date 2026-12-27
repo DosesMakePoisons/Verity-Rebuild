@@ -14,9 +14,12 @@ fn author_fields_roundtrip() -> R<()> {
     a.capture_screen(&dir.join("fields.png"), a.view)?;
     studio_press(&mut a, 533, 175)?;
     let b = a.book.as_ref().unwrap();
-    assert!(matches!(b.role(&b.doc.stories[37]), Some(Role::Heading(2))));
+    assert!(matches!(
+        b.role(&b.work.doc.stories[37]),
+        Some(Role::Heading(2))
+    ));
     shortcut(&mut a, "z")?;
-    assert!(a.book.as_ref().unwrap().doc.pages[5].fields.is_empty());
+    assert!(a.book.as_ref().unwrap().work.doc.pages[5].fields.is_empty());
     shortcut(&mut a, "y")?;
     a.visit(7)?;
     a.execute(workspace::Do::AddText)?;
@@ -26,7 +29,7 @@ fn author_fields_roundtrip() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.headings(3), vec![23, 32, 36, 37, 45]);
     assert!(matches!(
-        b.role(&b.doc.stories[toc]),
+        b.role(&b.work.doc.stories[toc]),
         Some(Role::Contents(3))
     ));
     for (i, n) in [(0, "42"), (1, "582"), (2, "205")] {
@@ -56,8 +59,8 @@ fn author_fields_roundtrip() -> R<()> {
     a.jump_heading(22)?;
     field_menu(&mut a, "page number of")?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.target(&b.doc.stories[11]), Some(37));
-    assert_eq!(b.target(&b.doc.stories[21]), Some(23));
+    assert_eq!(b.target(&b.work.doc.stories[11]), Some(37));
+    assert_eq!(b.target(&b.work.doc.stories[21]), Some(23));
     let file = dir.join("fields.v11");
     b.write(&a.editor, &file)?;
     let first = b.export_pages(&a.editor, &dir)?;
@@ -68,19 +71,19 @@ fn author_fields_roundtrip() -> R<()> {
         let name = format!("page-{i:02}.png");
         assert!(ok(fs::read(first.join(&name)))? == ok(fs::read(again.join(&name)))?);
     }
-    assert_eq!(b.doc.stories[toc].paragraphs[0].text, "Type here");
+    assert_eq!(b.work.doc.stories[toc].paragraphs[0].text, "Type here");
     assert!(matches!(
-        b.role(&b.doc.stories[22]),
+        b.role(&b.work.doc.stories[22]),
         Some(Role::Number(true))
     ));
     b.object_history(&mut e, false)?;
-    assert!(b.role(&b.doc.stories[22]).is_none());
+    assert!(b.role(&b.work.doc.stories[22]).is_none());
     b.write(&e, &file)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(file))?;
     b.object_history(&mut e, true)?;
     assert!(matches!(
-        b.role(&b.doc.stories[22]),
+        b.role(&b.work.doc.stories[22]),
         Some(Role::Number(true))
     ));
     Ok(())
@@ -104,7 +107,7 @@ fn author_roles_depth_overflow_and_missing_reference() -> R<()> {
     assert_eq!(a.book.as_ref().unwrap().total(), 8);
     let b = a.book.as_ref().unwrap();
     assert!(matches!(
-        b.role(&b.doc.stories[22]),
+        b.role(&b.work.doc.stories[22]),
         Some(Role::Number(false))
     ));
     assert_eq!(b.headings(2), vec![23, 32, 36, 45]);
@@ -113,7 +116,7 @@ fn author_roles_depth_overflow_and_missing_reference() -> R<()> {
     shortcut(&mut a, "a")?;
     type_in(&mut a, "Pebbles")?;
     let b = a.book.as_ref().unwrap();
-    let t = &b.doc.stories[21];
+    let t = &b.work.doc.stories[21];
     assert_eq!(b.resolve(t, b.role(t).unwrap())?, vec!["Pebbles"]);
     a.assign(Action::Plain)?;
     let b = a.book.as_ref().unwrap();
@@ -125,7 +128,7 @@ fn author_roles_depth_overflow_and_missing_reference() -> R<()> {
     assert!(a.book.as_ref().unwrap().field(21)?.is_some());
     a.jump_heading(22)?;
     a.assign(Action::Default)?;
-    assert!(a.book.as_ref().unwrap().doc.pages[2].fields.len() == 1);
+    assert!(a.book.as_ref().unwrap().work.doc.pages[2].fields.len() == 1);
     Ok(())
 }
 
@@ -147,12 +150,12 @@ fn threads_heading_inline_origin_and_restart() -> R<()> {
     field_menu(&mut a, "inline we find")?;
     let check = |a: &App, offset| {
         let b = a.book.as_ref().unwrap();
-        assert!(b.inline_at(&b.doc.stories[11], (0, offset)) == Some(dest));
+        assert!(b.inline_at(&b.work.doc.stories[11], (0, offset)) == Some(dest));
     };
     check(&a, 2);
     shortcut(&mut a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.inline_at(&b.doc.stories[11], (0, 2)).is_none());
+    assert!(b.inline_at(&b.work.doc.stories[11], (0, 2)).is_none());
     shortcut(&mut a, "y")?;
     check(&a, 2);
     a.editor.place_test_caret(0, 0)?;
@@ -170,7 +173,7 @@ fn threads_heading_inline_origin_and_restart() -> R<()> {
     assert_eq!(a.editor.cursor_source(), (3, 0));
     drop(a);
     let (b, _e) = Book::load(&cap, Some(file))?;
-    assert!(b.inline_at(&b.doc.stories[11], (0, 5)) == Some(dest));
+    assert!(b.inline_at(&b.work.doc.stories[11], (0, 5)) == Some(dest));
     assert_eq!(b.location(dest).0, 3);
     Ok(())
 }
@@ -188,8 +191,8 @@ fn threads_contents_continues_and_refills() -> R<()> {
     field_menu(&mut a, "continue contents")?;
     assert_eq!(a.book.as_ref().unwrap().total(), 8);
     let b = a.book.as_ref().unwrap();
-    let (_, first) = b.partition(&b.doc.stories[10])?;
-    let (_, second) = b.partition(&b.doc.stories[next])?;
+    let (_, first) = b.partition(&b.work.doc.stories[10])?;
+    let (_, second) = b.partition(&b.work.doc.stories[next])?;
     assert_eq!(first.len(), 2);
     assert_eq!(second.len(), 2);
     assert!(
@@ -208,12 +211,12 @@ fn threads_contents_continues_and_refills() -> R<()> {
     a.enter_select();
     number(&mut a, 3, "40")?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.partition(&b.doc.stories[next])?.1.len(), 3);
+    assert_eq!(b.partition(&b.work.doc.stories[next])?.1.len(), 3);
     let path = dir.join("chain.v11");
     b.write(&a.editor, &path)?;
     drop(a);
     let (b, _e) = Book::load(&cap, Some(path))?;
-    assert_eq!(b.partition(&b.doc.stories[next])?.1.len(), 3);
+    assert_eq!(b.partition(&b.work.doc.stories[next])?.1.len(), 3);
     Ok(())
 }
 
@@ -231,7 +234,7 @@ fn threads_reflow_updates_reference_and_undo() -> R<()> {
     let verify = |a: &App, num: usize| -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.location(d).0 + 1, num);
-        let mut t = b.doc.stories[11].clone();
+        let mut t = b.work.doc.stories[11].clone();
         b.field(11)?.unwrap().snapshot(&mut t)?;
         assert!(t.paragraphs[0].text.starts_with(&format!("See page {num}")));
         Ok(())
@@ -260,7 +263,7 @@ fn threads_inline_in_linked_story_survives_split() -> R<()> {
     a.insert_link(d)?;
     let linked = |a: &App, j, byte| {
         let b = a.book.as_ref().unwrap();
-        b.inline_at(&b.doc.stories[26], (j, byte)) == Some(d)
+        b.inline_at(&b.work.doc.stories[26], (j, byte)) == Some(d)
     };
     assert!(linked(&a, 0, 13));
     a.editor.place_test_caret(0, 12)?;
@@ -293,7 +296,7 @@ fn threads_compact_workspace_and_blank_continuation() -> R<()> {
     let next = a.book.as_ref().unwrap().active;
     a.assign(fields::Action::Continue(23))?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.partition(&b.doc.stories[next])?.1.is_empty());
+    assert!(b.partition(&b.work.doc.stories[next])?.1.is_empty());
     assert!(b.field(next)?.is_some());
     Ok(())
 }

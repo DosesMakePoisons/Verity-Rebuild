@@ -47,8 +47,12 @@ impl Evidence {
                 .iter()
                 .zip(&self.hosts)
                 .all(|(frame, (host, key))| {
-                    b.live.slots.get(frame.page) == Some(host)
-                        && b.doc.pages.get(frame.page).is_some_and(|p| p.id == *key)
+                    b.work.live.slots.get(frame.page) == Some(host)
+                        && b.work
+                            .doc
+                            .pages
+                            .get(frame.page)
+                            .is_some_and(|p| p.id == *key)
                 })
     }
 }
@@ -69,7 +73,7 @@ impl Book<'_> {
                     .filter_map(|f| {
                         Some((
                             *editor.slots.get(f.page)?,
-                            self.doc.pages.get(f.page)?.id.clone(),
+                            self.work.doc.pages.get(f.page)?.id.clone(),
                         ))
                     })
                     .collect(),
@@ -79,7 +83,7 @@ impl Book<'_> {
     }
     pub(super) fn remember_refusal(&mut self, e: &Editor, cause: &str) -> Option<Receipt> {
         // A newly constructed manual page is not an editor draft.
-        if self.live.story_count() != self.doc.stories.len() {
+        if self.work.live.story_count() != self.work.doc.stories.len() {
             return None;
         }
         let drafts = self
@@ -89,7 +93,7 @@ impl Book<'_> {
             return None;
         }
         self.hold_preview(e);
-        let refusal = Refusal::new(self.live.document.clone(), drafts, cause);
+        let refusal = Refusal::new(self.work.live.document.clone(), drafts, cause);
         Some(refusal.install(&mut self.refused.failed_input))
     }
 
@@ -107,7 +111,7 @@ impl Book<'_> {
         let Some(failed) = self.refused.failed_input.as_ref() else {
             return Err(self.pending_error());
         };
-        let result = failed.retry(&self.live.document, |expected| {
+        let result = failed.retry(&self.work.live.document, |expected| {
             self.matches_drafts(e, expected)
         });
         if result == Err(Reason::Changed) {

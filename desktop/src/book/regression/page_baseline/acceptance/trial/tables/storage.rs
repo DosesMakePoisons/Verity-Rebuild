@@ -34,7 +34,7 @@ fn change(a: &mut App, path: &Path, stage: Stage) -> R<String> {
     }
     let b = a.book.as_ref().unwrap();
     if stage == Stage::SamePages {
-        assert!(b.doc.pages == b.changes.saved_pages && b.art.available(true));
+        assert!(b.work.doc.pages == b.changes.saved_pages && b.work.art.available(true));
     }
     assert!(b.changes.dirty && b.changes.history_dirty);
     Ok(group)

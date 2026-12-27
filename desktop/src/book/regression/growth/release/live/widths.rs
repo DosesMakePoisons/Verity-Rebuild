@@ -20,7 +20,7 @@ fn shorter_styled_number_keeps_the_next_character_intact() -> R<()> {
     let i = thread(&mut a, [0, 1], (268, 100), "é")?;
     link(&mut a, 0, Dest(23, None))?;
     let b = a.book.as_ref().unwrap();
-    let mut source = b.doc.stories[i].clone();
+    let mut source = b.work.doc.stories[i].clone();
     let row = &mut source.paragraphs[0];
     assert_eq!(row.text, "See page 100é");
     // The last digit has a different style from the first two and the suffix.
@@ -29,10 +29,10 @@ fn shorter_styled_number_keeps_the_next_character_intact() -> R<()> {
         (12, 0, 0, 1, 10, 0),
         (14, 0, 0, 0, 2, 0),
     ];
-    b.live.editor(b.cap, &source)?;
+    b.work.live.editor(b.cap, &source)?;
     let original = ok(serde_json::to_vec(&source))?;
     let copy = b.inline_copy(&source, false, |_| Ok("1".into()))?.unwrap();
-    b.live.editor(b.cap, &copy)?;
+    b.work.live.editor(b.cap, &copy)?;
     let projected = &copy.paragraphs[0];
     assert_eq!(projected.text, "See page 1é");
     assert_eq!(projected.runs, [(10, 0, 0, 0, 10, 0), (12, 0, 0, 0, 2, 0)]);
@@ -88,7 +88,7 @@ fn removing_a_linked_heading_keeps_unrelated_pages_available() -> R<()> {
     assert!(b.destination_slot(lead).is_err());
     assert_eq!(b.destination_slot(other)?, expected);
     assert!(b.field(first + 1).is_err());
-    let source = &b.doc.stories[first + 1];
+    let source = &b.work.doc.stories[first + 1];
     let mut copy = source.clone();
     b.editing_link(source).unwrap().snapshot(&mut copy)?;
     assert_eq!(copy.paragraphs[0].text, "See page ? / See page ?!");
@@ -121,29 +121,32 @@ fn check(b: &Book, first: usize, order: Order) -> R<()> {
         format!("See page {number} / See page {number}!")
     );
     assert_eq!(
-        b.doc.stories[first].paragraphs[0].text,
+        b.work.doc.stories[first].paragraphs[0].text,
         "é See page 99 / See page 102 / See page 99!"
     );
     assert_eq!(
-        b.doc.stories[second].paragraphs[0].text,
+        b.work.doc.stories[second].paragraphs[0].text,
         "See page 9 / See page 9!"
     );
     for i in [first, second] {
         let d = Dest(i, Some(1));
-        let t = &b.doc.stories[i];
+        let t = &b.work.doc.stories[i];
         let id = t.paragraphs[1].serial;
-        assert_eq!(b.paging.positions[&(i, id)], 0);
+        assert_eq!(b.work.paging.positions[&(i, id)], 0);
         assert_eq!(b.field(i)?.unwrap().mark_slot(1), Some(slot));
         assert_eq!(b.destination_slot(d)?, slot);
-        assert_eq!(b.route(d)?.page, b.live.slots[slot]);
+        assert_eq!(b.route(d)?.page, b.work.live.slots[slot]);
         let role = Role::Paragraph(t.id.clone(), id, false);
         assert_eq!(
-            b.resolve(&b.doc.stories[11], &role)?,
+            b.resolve(&b.work.doc.stories[11], &role)?,
             [format!("See page {number}")]
         );
     }
-    assert_eq!(b.resolve(&b.doc.stories[11], &Role::Running)?, ["Echo"]);
-    let last = b.resolve(&b.doc.stories[first], &Role::Running);
+    assert_eq!(
+        b.resolve(&b.work.doc.stories[11], &Role::Running)?,
+        ["Echo"]
+    );
+    let last = b.resolve(&b.work.doc.stories[first], &Role::Running);
     if slot == 0 {
         assert_eq!(last?, ["Echo"]);
     } else {
@@ -217,7 +220,7 @@ fn both_headings_follow_a_move_and_a_different_move_after_undo() -> R<()> {
 fn offsets(a: &mut App, first: usize, middle: &str) -> R<()> {
     a.jump_heading(first)?;
     let b = a.book.as_ref().unwrap();
-    let t = &b.doc.stories[first];
+    let t = &b.work.doc.stories[first];
     let mut source = "é ".len();
     let mut display = source;
     for (key, old, new) in [(32, "99", "100"), (50, "102", middle), (32, "99", "100")] {

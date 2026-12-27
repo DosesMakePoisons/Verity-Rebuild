@@ -24,8 +24,10 @@ impl<'a> Book<'a> {
         use crate::editing::interruption::{Point::*, at};
         #[cfg(test)]
         at(VisitSync)?;
-        let id = *self.live.slots.get(page).ok_or("Missing page")?;
-        if !self.paging.order.contains(&page) || self.live.document.page_place(id).is_err() {
+        let id = *self.work.live.slots.get(page).ok_or("Missing page")?;
+        if !self.work.paging.order.contains(&page)
+            || self.work.live.document.page_place(id).is_err()
+        {
             return Err("Page changed. Choose the page again.".into());
         }
         #[cfg(test)]
@@ -43,12 +45,19 @@ impl<'a> Book<'a> {
         // A missing frame or invalid layout in any story must leave every
         // editor on the old sheet. Compute all caret stops before applying any.
         let mut stops = Vec::new();
-        for (j, slot) in self.doc.stories.iter().enumerate().filter_map(|(j, t)| {
-            t.frames
-                .iter()
-                .position(|r| r.page == page)
-                .map(|slot| (j, slot))
-        }) {
+        for (j, slot) in self
+            .work
+            .doc
+            .stories
+            .iter()
+            .enumerate()
+            .filter_map(|(j, t)| {
+                t.frames
+                    .iter()
+                    .position(|r| r.page == page)
+                    .map(|slot| (j, slot))
+            })
+        {
             let editor = match self.editors.get(j) {
                 Some(Some(other)) if j != self.active => other,
                 Some(None) if j == self.active => e,
@@ -120,9 +129,9 @@ impl<'a> Book<'a> {
         {
             slot = display.slot_index();
         }
-        let target = self.doc.stories[self.active].frames[slot].page;
-        if !self.paging.order.contains(&target) {
-            let t = &self.doc.stories[self.active];
+        let target = self.work.doc.stories[self.active].frames[slot].page;
+        if !self.work.paging.order.contains(&target) {
+            let t = &self.work.doc.stories[self.active];
             let slot = t
                 .frames
                 .iter()

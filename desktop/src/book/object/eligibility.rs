@@ -18,7 +18,7 @@ impl Object {
 }
 impl Book<'_> {
     fn object_info(&self, i: usize) -> Option<(ObjectKind, bool)> {
-        let page = &self.doc.pages[self.page];
+        let page = &self.work.doc.pages[self.page];
         let o = page.objects.get(i)?;
         Some((o.kind(), page.shared.contains_key(&o.id)))
     }

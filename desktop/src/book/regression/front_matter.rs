@@ -10,7 +10,7 @@ fn front_journal_and_edit_protection() -> R<()> {
     a.jump_heading(10)?;
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(
         b.step_from(&a.docks, 1, verity_studio::pages::commands::Step::Next),
         8
@@ -25,7 +25,7 @@ fn front_journal_and_edit_protection() -> R<()> {
     type_in(&mut a, "More in this issue")?;
     let b = a.book.as_mut().unwrap();
     assert_eq!(
-        navigation::headline(&b.doc.stories[b.active]),
+        navigation::headline(&b.work.doc.stories[b.active]),
         "More in this issue"
     );
     b.write(&a.editor, &file)?;
@@ -42,10 +42,10 @@ fn front_journal_and_edit_protection() -> R<()> {
     b.write(&a.editor, &file)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(file))?;
-    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     b.go(&mut e, 8)?;
     assert_eq!(
-        navigation::headline(&b.doc.stories[b.active]),
+        navigation::headline(&b.work.doc.stories[b.active]),
         "More in this issue"
     );
     Ok(())
@@ -75,14 +75,17 @@ fn front_two_digit_links() -> R<()> {
     a.jump_heading(10)?;
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
-    let mut t = b.doc.stories[i].clone();
+    assert_eq!(b.work.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+    let mut t = b.work.doc.stories[i].clone();
     b.field(i)?.unwrap().snapshot(&mut t)?;
     assert_eq!(
         navigation::headline(&t),
         "Read See page 10 then See page 10"
     );
-    assert_eq!(b.source_byte(&b.doc.stories[i], (0, 33)), Some((0, 31)));
+    assert_eq!(
+        b.source_byte(&b.work.doc.stories[i], (0, 33)),
+        Some((0, 31))
+    );
     a.jump_heading(i)?;
     a.editor.place_test_caret(0, 31)?;
     a.insert_link(d)?;
@@ -109,22 +112,22 @@ fn front_hidden_reuse_and_folios() -> R<()> {
     a.jump_heading(10)?;
     a.assign(Action::Contents(3))?;
     let b = a.book.as_ref().unwrap();
-    let id = b.doc.pages[8].id.clone();
+    let id = b.work.doc.pages[8].id.clone();
     assert_eq!(
-        b.resolve(&b.doc.stories[23], &Role::Number(true))?,
+        b.resolve(&b.work.doc.stories[23], &Role::Number(true))?,
         ["Page 4 of 9"]
     );
     assert_eq!(
         b.resolve(
-            &b.doc.stories[11],
-            &Role::Reference(b.doc.stories[23].id.clone(), false)
+            &b.work.doc.stories[11],
+            &Role::Reference(b.work.doc.stories[23].id.clone(), false)
         )?,
         ["See page 4"]
     );
     a.assign(Action::Plain)?;
     let b = a.book.as_mut().unwrap();
     assert_eq!(
-        b.resolve(&b.doc.stories[23], &Role::Number(true))?,
+        b.resolve(&b.work.doc.stories[23], &Role::Number(true))?,
         ["Page 3 of 8"]
     );
     b.write(&a.editor, &file)?;
@@ -132,13 +135,13 @@ fn front_hidden_reuse_and_folios() -> R<()> {
     let (mut b, mut e) = Book::load(&cap, Some(file.clone()))?;
     assert_eq!(b.total(), 8);
     b.object_history(&mut e, false)?;
-    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(b.doc.pages[8].id, id);
-    assert_eq!(b.doc.pages.len(), 9);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.doc.pages[8].id, id);
+    assert_eq!(b.work.doc.pages.len(), 9);
     b.write(&e, &file)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(file))?;
     b.object_history(&mut e, true)?;
-    assert_eq!(b.paging.order, (0..8).collect::<Vec<_>>());
+    assert_eq!(b.work.paging.order, (0..8).collect::<Vec<_>>());
     Ok(())
 }

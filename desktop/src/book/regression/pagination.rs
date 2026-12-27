@@ -21,7 +21,7 @@ fn overflow_live_typing_matches_resolved_page() -> R<()> {
     let b = a.book.as_ref().unwrap();
     let ed = b.live_inline(11, &a.editor)?.unwrap();
     assert_eq!(ed.cursor_source(), a.editor.cursor_source());
-    let mut t = b.doc.stories[11].clone();
+    let mut t = b.work.doc.stories[11].clone();
     ed.snapshot(&mut t)?;
     assert!(t.paragraphs[0].text.starts_with("é See page 4"));
     let v = View::portrait((1280, 824));
@@ -98,9 +98,9 @@ fn overflow_wide_commands() -> R<()> {
     studio_press(&mut a, 1001, 58)?;
     assert!(a.bar.palette.is_some());
     key(&mut a, N::Escape)?;
-    let before = a.book.as_ref().unwrap().doc.stories.len();
+    let before = a.book.as_ref().unwrap().work.doc.stories.len();
     studio_press(&mut a, 1001, 106)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.stories.len(), before + 1);
+    assert_eq!(a.book.as_ref().unwrap().work.doc.stories.len(), before + 1);
     Ok(())
 }
 
@@ -117,10 +117,10 @@ fn overflow_multiple_generated_frames_preserve_order() -> R<()> {
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), 10);
-    let ids = b.live.document.pages().collect::<Vec<_>>();
-    assert_eq!(ids[2..4], [b.live.slots[8], b.live.slots[9]]);
+    let ids = b.work.live.document.pages().collect::<Vec<_>>();
+    assert_eq!(ids[2..4], [b.work.live.slots[8], b.work.live.slots[9]]);
     let headings = b.entries(3);
-    let mut all = b.partition(&b.doc.stories[10])?.1;
+    let mut all = b.partition(&b.work.doc.stories[10])?.1;
     for n in 8..b.total() {
         all.extend(continued(b, n)?)
     }

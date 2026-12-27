@@ -6,17 +6,20 @@ impl<'a> Book<'a> {
     // The journal and a private history replay must agree on all records,
     // including cached story steps, original images and both artwork stacks.
     pub(super) fn magazine_parts(&mut self, e: &Editor) -> R<magazine::Parts> {
-        let mut parts = self.live.parts(self.cap, &self.doc, (&self.editors, e))?;
+        let mut parts = self
+            .work
+            .live
+            .parts(self.cap, &self.work.doc, (&self.editors, e))?;
         if let Some(bytes) = self.linked_selection(e)? {
             parts.insert("linked-selection".into(), bytes);
         }
         self.finish_parts(parts)
     }
     pub(super) fn finish_parts(&self, mut parts: magazine::Parts) -> R<magazine::Parts> {
-        store_stack(&mut parts, "inline", &self.inline)?;
-        self.art.store(&mut parts)?;
-        parts.extend(self.optional.clone());
-        if self.extension_required {
+        store_stack(&mut parts, "inline", &self.work.inline)?;
+        self.work.art.store(&mut parts)?;
+        parts.extend(self.work.optional.clone());
+        if self.work.extension_required {
             parts.insert(package::FEATURE.into(), vec![1]);
         }
         Ok(parts)

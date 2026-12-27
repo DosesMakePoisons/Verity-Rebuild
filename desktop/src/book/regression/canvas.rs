@@ -29,7 +29,7 @@ fn studio_fix_marquee_menu_and_rotate() -> R<()> {
     )?;
     type_in(&mut a, "6")?;
     key(&mut a, N::Enter)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.pages[2].angles.len(), 2);
+    assert_eq!(a.book.as_ref().unwrap().work.doc.pages[2].angles.len(), 2);
     a.preview_screen(&dir.join("turn.png"))?;
     shortcut(&mut a, "z")?;
     studio_press(&mut a, 30, 494)?;
@@ -39,7 +39,7 @@ fn studio_fix_marquee_menu_and_rotate() -> R<()> {
     studio_press(&mut a, 30, 530)?;
     start_box(&mut a, (550, 365), (550, 390))?;
     hold(&mut a, false)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.pages[2].angles.len(), 2);
+    assert_eq!(a.book.as_ref().unwrap().work.doc.pages[2].angles.len(), 2);
     Ok(())
 }
 #[test]

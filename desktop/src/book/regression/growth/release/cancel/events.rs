@@ -62,10 +62,10 @@ fn case(how: Exit, fault: Option<Fault>) -> R<()> {
     let mut a = narrow(&cap)?;
     prior(&mut a)?;
     let b = a.book.as_ref().unwrap();
-    let history = a.editor.entire_history(&b.doc.stories[b.active])?;
+    let history = a.editor.entire_history(&b.work.doc.stories[b.active])?;
     let old = a.editor.binding();
     let basis = (
-        b.live.document.clone(),
+        b.work.live.document.clone(),
         b.changes.dirty,
         b.changes.history_dirty,
         b.page,
@@ -111,7 +111,7 @@ fn case(how: Exit, fault: Option<Fault>) -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(
         (
-            b.live.document.clone(),
+            b.work.live.document.clone(),
             b.changes.dirty,
             b.changes.history_dirty,
             b.page,
@@ -119,7 +119,7 @@ fn case(how: Exit, fault: Option<Fault>) -> R<()> {
         ),
         basis
     );
-    assert!(history == a.editor.entire_history(&b.doc.stories[b.active])?);
+    assert!(history == a.editor.entire_history(&b.work.doc.stories[b.active])?);
     a.editor.check_geometry()
 }
 #[test]

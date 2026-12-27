@@ -207,12 +207,16 @@ fn validate_target(doc: &Issue, step: &Step, to: &Page) -> R<()> {
 
 impl Book<'_> {
     pub(in crate::book) fn check_art_order(&self, e: &Editor, order: &[usize]) -> R<()> {
-        let mut added = insertions(&self.doc, &self.live, &self.editors, Some(e));
-        self.art.check(&self.doc, &self.live, (&added, None))?;
-        for &slot in self.paging.order.iter().filter(|i| !order.contains(i)) {
+        let mut added = insertions(&self.work.doc, &self.work.live, &self.editors, Some(e));
+        self.work
+            .art
+            .check(&self.work.doc, &self.work.live, (&added, None))?;
+        for &slot in self.work.paging.order.iter().filter(|i| !order.contains(i)) {
             added.omit(slot);
         }
-        self.art.check(&self.doc, &self.live, (&added, Some(order)))
+        self.work
+            .art
+            .check(&self.work.doc, &self.work.live, (&added, Some(order)))
     }
 }
 

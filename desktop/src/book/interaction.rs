@@ -16,6 +16,7 @@ impl<'a> Book<'a> {
         e.guard_cancel()?;
         self.guard_publication()?;
         let i = self
+            .work
             .doc
             .stories
             .iter()
@@ -23,7 +24,7 @@ impl<'a> Book<'a> {
         if let Some(i) = i {
             return self.focus(e, page, i);
         }
-        if !self.paging.order.contains(&page) {
+        if !self.work.paging.order.contains(&page) {
             return Err("Missing page".into());
         }
         self.viewing.browse = Some(page);
@@ -50,8 +51,8 @@ impl<'a> Book<'a> {
                 advance: vec![],
             }],
         };
-        let item = self.live.editor(self.cap, &t)?;
-        self.doc.stories.push(t);
+        let item = self.work.live.editor(self.cap, &t)?;
+        self.work.doc.stories.push(t);
         self.editors.push(Some(item));
         self.focus(e, self.page, self.editors.len() - 1)?;
         e.mode(Mode::Text);
@@ -66,7 +67,7 @@ impl<'a> Book<'a> {
     ) -> R<bool> {
         self.settle_before_change(e)?;
         let point = (i64::from(p.0), i64::from(p.1));
-        let flat = self.doc.pages[self.page].angles.is_empty();
+        let flat = self.work.doc.pages[self.page].angles.is_empty();
         if flat && self.flat_hit(e, v, pos)? {
             return Ok(false);
         }
@@ -74,7 +75,7 @@ impl<'a> Book<'a> {
             self.focus(e, self.page, i)?;
             return Ok(false);
         }
-        let page = &self.doc.pages[self.page];
+        let page = &self.work.doc.pages[self.page];
         let objects = &page.objects;
         let picked = objects.iter().rposition(|o| {
             transform::contains(o.rect, transform::angle(page, &o.id, false), point)
@@ -110,7 +111,7 @@ impl<'a> Book<'a> {
             return Ok(true);
         }
         if let Some((i, _)) = self.editors.iter().enumerate().rev().find(|(i, item)| {
-            self.doc.stories[*i]
+            self.work.doc.stories[*i]
                 .frames
                 .iter()
                 .any(|f| f.page == self.page)
@@ -131,14 +132,14 @@ impl<'a> Book<'a> {
         let (Some(i), Some(drag)) = (self.selected(), &self.gesture) else {
             return Ok(false);
         };
-        let page = &self.doc.pages[self.page];
+        let page = &self.work.doc.pages[self.page];
         if drag.page != page.id || drag.object != page.objects[i].id {
             self.finish_art_drag(e, false)?;
             return Err("Artwork selection changed".into());
         }
         let (start, orig, resize) = (drag.start, drag.original, drag.resize);
         let angle = transform::angle(page, &page.objects[i].id, false);
-        let object = &mut self.doc.pages[self.page].objects[i];
+        let object = &mut self.work.doc.pages[self.page].objects[i];
         match event {
             Event::CursorMoved { position, .. } => {
                 let dx = (position.x as i64 - start.0) * 100 / v.scale as i64;
@@ -169,7 +170,7 @@ impl<'a> Book<'a> {
     }
     pub(crate) fn linked_inline(&self) -> bool {
         self.viewing.browse.is_none()
-            && self.doc.stories[self.active].frames.len() > 1
+            && self.work.doc.stories[self.active].frames.len() > 1
             && self.has_inline(self.active)
     }
 }
@@ -177,6 +178,7 @@ impl Book<'_> {
     pub fn peers(&self, e: &mut Editor) {
         let mut peers = Vec::new();
         for (_, other) in self
+            .work
             .doc
             .stories
             .iter()
@@ -186,7 +188,7 @@ impl Book<'_> {
         {
             peers.extend(other.rectangles());
         }
-        for obj in &self.doc.pages[self.page].objects {
+        for obj in &self.work.doc.pages[self.page].objects {
             let [x, y, w, h] = obj.rect;
             peers.push([x, y, x + w, y + h]);
         }
@@ -197,6 +199,7 @@ impl Book<'_> {
             return Ok(());
         }
         for (i, _) in self
+            .work
             .doc
             .stories
             .iter()
@@ -225,9 +228,9 @@ fn drag_rect(orig: [i64; 4], resize: bool, (dx, dy): (i64, i64)) -> [i64; 4] {
 }
 
 pub(super) fn detach(b: &mut Book, id: &String) {
-    for room in b.doc.stories.iter_mut().flat_map(|s| &mut s.frames) {
+    for room in b.work.doc.stories.iter_mut().flat_map(|s| &mut s.frames) {
         if room.anchor.as_ref() == Some(id) {
-            b.art.detach(room, id);
+            b.work.art.detach(room, id);
             room.anchor = None
         }
     }

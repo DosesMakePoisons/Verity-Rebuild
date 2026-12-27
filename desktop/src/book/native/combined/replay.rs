@@ -58,7 +58,7 @@ impl Checkpoint {
         }
         check_release(self, &book, &editor)?;
         step.perform(&mut book, &mut editor)?;
-        if book.paging.order != self.current.order {
+        if book.work.paging.order != self.current.order {
             return Err("Story history changed page order or identities".into());
         }
         self.move_to(step);
@@ -72,7 +72,7 @@ impl Checkpoint {
         records::write_slots(&mut next, &self.slots)?;
         self.check_inverse(&next, step)?;
         self.parts = next;
-        self.current.document = book.live.document;
+        self.current.document = book.work.live.document;
         self.current.selection = editor.locations();
         Ok(())
     }
@@ -193,7 +193,7 @@ pub(super) fn check_release(state: &Checkpoint, book: &Book, editor: &Editor) ->
     if state.command.count() == 0 {
         return Ok(());
     }
-    let doc = &book.live.document;
+    let doc = &book.work.live.document;
     let slots = book
         .replay_resources(doc, editor)
         .ok_or("Incomplete page evidence")?;
@@ -227,10 +227,11 @@ fn story_key(doc: &Document, owner: u64) -> R<&str> {
 
 impl Focus {
     pub(super) fn restore<'a>(&self, book: &mut Book<'a>, editor: &mut Editor<'a>) -> R<()> {
-        let key = story_key(&book.live.document, self.owner)?.to_owned();
+        let key = story_key(&book.work.live.document, self.owner)?.to_owned();
         book.resume_linked(editor, &key, self.selection)?;
-        let active = &book.doc.stories[book.active].id;
-        if book.live.bases.get(active) != Some(&self.owner) || editor.locations() != self.selection
+        let active = &book.work.doc.stories[book.active].id;
+        if book.work.live.bases.get(active) != Some(&self.owner)
+            || editor.locations() != self.selection
         {
             return Err("Could not restore the linked selection".into());
         }
@@ -244,8 +245,8 @@ impl Transition {
         let (Kind::Story { after } | Kind::Growth { after, .. }) = self.kind else {
             return book.object_history(editor, self.redo);
         };
-        let active = &book.doc.stories[book.active].id;
-        let switched = book.live.bases.get(active) != Some(&self.owner);
+        let active = &book.work.doc.stories[book.active].id;
+        let switched = book.work.live.bases.get(active) != Some(&self.owner);
         if switched && self.redo {
             return Err("Wrong story for Redo".into());
         }
@@ -278,7 +279,7 @@ fn a05_private_replay_checks_before_story_history() -> R<()> {
     let step = Transition {
         redo: false,
         target: 0,
-        owner: b.live.bases[&b.doc.stories[b.active].id],
+        owner: b.work.live.bases[&b.work.doc.stories[b.active].id],
         kind: Kind::Story {
             after: e.locations(),
         },
@@ -287,9 +288,9 @@ fn a05_private_replay_checks_before_story_history() -> R<()> {
     };
     b.simulate_interruption(crate::editing::pending::Scope::Uncertain, e);
     let stamp = e.draft_stamp();
-    let before = b.live.clone();
+    let before = b.work.live.clone();
     let result = step.perform(b, e);
-    assert!(e.matches_draft(&stamp) && before == b.live);
+    assert!(e.matches_draft(&stamp) && before == b.work.live);
     assert_eq!(result, Err(b.pending_error()));
     Ok(())
 }

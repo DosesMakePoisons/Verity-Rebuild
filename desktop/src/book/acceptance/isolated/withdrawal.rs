@@ -26,7 +26,7 @@ impl<'a> Draft<'a> {
         book.guard_publication()?;
         check_slots(book, editor)?;
         let mut proposal = book.private_linked(editor)?;
-        let text = &book.doc.stories[book.active];
+        let text = &book.work.doc.stories[book.active];
         let uses = book.frame_uses(text);
         proposal.paste(value)?;
         proposal.flow.as_mut().ok_or(CONFLICT)?.reserve_draft()?;
@@ -38,7 +38,7 @@ impl<'a> Draft<'a> {
         }
         let handoff = Handoff::begin(book, &proposal)?;
         let version = &handoff.expected.editors[book.active];
-        if !version.matches(&proposal, &book.doc.stories[book.active]) {
+        if !version.matches(&proposal, &book.work.doc.stories[book.active]) {
             return Err(CONFLICT.into());
         }
         Ok(Self {
@@ -48,7 +48,7 @@ impl<'a> Draft<'a> {
             handoff,
             refused: false,
             rebuilt: false,
-            original_counter: book.live.document.snapshot().counter,
+            original_counter: book.work.live.document.snapshot().counter,
         })
     }
 
@@ -114,31 +114,31 @@ impl<'a> Draft<'a> {
         if self.original.is_none()
             || !Arc::ptr_eq(&x.session, &b.session)
             || x.owner != (i, b.page, b.viewing.browse)
-            || x.stories != b.doc.stories
-            || x.order != b.paging.order
-            || x.inline != b.inline
+            || x.stories != b.work.doc.stories
+            || x.order != b.work.paging.order
+            || x.inline != b.work.inline
             || x.saved != b.changes.saved_pages
-            || x.assets != b.doc.assets
-            || x.positions != b.paging.positions
-            || x.pagination != b.paging.inputs
-            || x.diagnostic != b.paging.overflow_error
+            || x.assets != b.work.doc.assets
+            || x.positions != b.work.paging.positions
+            || x.pagination != b.work.paging.inputs
+            || x.diagnostic != b.work.paging.overflow_error
             || x.attempt != b.disk.storage.attempt_state()
             || x.dirty.0 != b.changes.history_dirty
             || (x.dirty.1 && !b.changes.dirty)
-            || !x.live.same_rows(&b.live)
-            || x.pages.len() != b.doc.pages.len()
-            || !same_pages(&x.pages, &b.doc.pages)
+            || !x.live.same_rows(&b.work.live)
+            || x.pages.len() != b.work.doc.pages.len()
+            || !same_pages(&x.pages, &b.work.doc.pages)
             || self.uses != b.frame_uses(&x.stories[i])
             || self.context != e.edit_context()?
             || !e.flow.as_ref().is_some_and(FlowHost::uninstalled)
             || !x.editors[i].matches(e, &x.stories[i])
             || x.file != (b.disk.path.clone(), b.disk.identity, b.disk.hash)
-            || !x.artwork.same_history(&b.art)
+            || !x.artwork.same_history(&b.work.art)
             || !same_editors(b, x)
         {
             return Err(CONFLICT.into());
         }
-        Ok(x.live.document != b.live.document || x.pages != b.doc.pages)
+        Ok(x.live.document != b.work.live.document || x.pages != b.work.doc.pages)
     }
 
     fn rebuild(&mut self, b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
@@ -177,32 +177,32 @@ impl<'a> Draft<'a> {
         let mut restored = self.original.take().ok_or(CONFLICT)?;
         if let Some(flow) = fresh {
             restored.flow = Some(flow);
-            b.paging.destinations.take();
+            b.work.paging.destinations.take();
             b.viewing.previews.borrow_mut().fill_with(|| None);
             // The allocator's high-water mark survives an abandoned
             // proposal. Keep it unsaved even through a quiet publish.
-            b.changes.history_dirty |= self.original_counter != b.live.document.snapshot().counter;
-            b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
+            b.changes.history_dirty |=
+                self.original_counter != b.work.live.document.snapshot().counter;
+            b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.work.doc.pages;
         }
         *e = restored;
-        b.paging.positions = positions;
+        b.work.paging.positions = positions;
         Ok(true)
     }
 }
 
 fn check_slots(b: &Book, e: &Editor) -> R<()> {
     if b.active >= b.editors.len()
-        || b.editors.len() != b.doc.stories.len()
-        || b.doc.pages.len() != b.live.slots.len()
-        || b.doc.pages.is_empty()
+        || b.editors.len() != b.work.doc.stories.len()
+        || b.work.doc.pages.len() != b.work.live.slots.len()
+        || b.work.doc.pages.is_empty()
         || b.editors
             .iter()
             .enumerate()
             .any(|(i, s)| s.is_none() != (i == b.active))
-        || b.doc
-            .stories
-            .iter()
-            .any(|s| s.frames.is_empty() || s.frames.iter().any(|f| f.page >= b.doc.pages.len()))
+        || b.work.doc.stories.iter().any(|s| {
+            s.frames.is_empty() || s.frames.iter().any(|f| f.page >= b.work.doc.pages.len())
+        })
         || b.has_preview(e)
         || b.pending_rotation()
         || b.pending_docket()

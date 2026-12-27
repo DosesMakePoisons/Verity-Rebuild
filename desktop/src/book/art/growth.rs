@@ -77,7 +77,7 @@ impl Insert {
     }
     pub(super) fn select(&self, b: &mut Book, redo: bool) {
         let id = &self.selection[usize::from(redo)];
-        let index = b.doc.pages[b.page]
+        let index = b.work.doc.pages[b.page]
             .objects
             .iter()
             .position(|o| Some(&o.id) == id.as_ref());
@@ -87,7 +87,7 @@ impl Insert {
 impl Book<'_> {
     pub(in crate::book) fn selected_id(&self) -> Option<String> {
         self.single_art()
-            .map(|i| self.doc.pages[self.page].objects[i].id.clone())
+            .map(|i| self.work.doc.pages[self.page].objects[i].id.clone())
     }
 }
 

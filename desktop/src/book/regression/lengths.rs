@@ -44,7 +44,7 @@ fn measurement_field_reads_latest_checked_value() -> R<()> {
     assert!(a.assign(fields::Action::Measurement([0; 32])).is_err());
     let b = a.book.as_mut().unwrap();
     let check = |b: &Book, expected: &str| -> R<()> {
-        let t = &b.doc.stories[index];
+        let t = &b.work.doc.stories[index];
         assert_eq!(b.resolve(t, b.role(t).ok_or("missing field")?)?, [expected]);
         assert!(b.field(index)?.is_some());
         Ok(())
@@ -66,7 +66,7 @@ fn measurement_field_reads_latest_checked_value() -> R<()> {
     b.write(&e, &copy)?;
     let (mut reopened, _) = Book::load(&cap, Some(copy))?;
     check(&reopened, "2400 mm")?;
-    reopened.optional.remove("optional/exchange/mm/span");
+    reopened.work.optional.remove("optional/exchange/mm/span");
     assert!(reopened.field(index).is_err());
     if let Some(folder) = std::env::var_os("VERITY_TRIAL_PROOFS") {
         let output = PathBuf::from(folder).join("measurement.v11");

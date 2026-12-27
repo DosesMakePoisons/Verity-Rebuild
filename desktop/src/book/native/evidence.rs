@@ -23,6 +23,7 @@ impl Book<'_> {
     // and account for every page in the reading order or native archive.
     fn release_slots(&self, measured: &Document) -> Option<Slots> {
         let slots: Slots = self
+            .work
             .live
             .slots
             .iter()
@@ -30,24 +31,30 @@ impl Book<'_> {
             .map(|(i, &p)| (p, i))
             .collect();
         let mut keys = BTreeSet::new();
-        if slots.len() != self.doc.pages.len()
-            || slots.len() != self.live.slots.len()
+        if slots.len() != self.work.doc.pages.len()
+            || slots.len() != self.work.live.slots.len()
             || !self
+                .work
                 .doc
                 .pages
                 .iter()
                 .all(|p| !p.id.is_empty() && keys.insert(&p.id))
-            || self.paging.order.len() + self.live.archive.page_count() != slots.len()
-            || page_order::initial(&self.doc).ok()? != self.paging.order
+            || self.work.paging.order.len() + self.work.live.archive.page_count() != slots.len()
+            || page_order::initial(&self.work.doc).ok()? != self.work.paging.order
         {
             return None;
         }
-        let order = self.paging.order.iter().map(|&i| self.live.slots[i]);
+        let order = self
+            .work
+            .paging
+            .order
+            .iter()
+            .map(|&i| self.work.live.slots[i]);
         measured.pages().eq(order).then_some(slots)
     }
 
     pub(super) fn release_resources(&self, measured: &Document, editor: &Editor) -> Option<Slots> {
-        if !self.live.archive.is_empty() {
+        if !self.work.live.archive.is_empty() {
             return None;
         }
         self.replay_resources(measured, editor)
@@ -65,18 +72,18 @@ impl Book<'_> {
         {
             return None;
         }
-        if self.live.archive.is_empty() {
+        if self.work.live.archive.is_empty() {
             check_stories(self, measured)?;
         } else {
-            check_stories(self, &self.live.archive.combined(measured).ok()?)?;
+            check_stories(self, &self.work.live.archive.combined(measured).ok()?)?;
         }
-        if self.heading_positions(editor).ok()? != self.paging.positions {
+        if self.heading_positions(editor).ok()? != self.work.paging.positions {
             return None;
         }
-        library::validate(&self.doc).ok()?;
-        for page in &self.doc.pages {
-            fields::validate(&self.doc, page).ok()?;
-            page_order::validate(&self.doc, page).ok()?;
+        library::validate(&self.work.doc).ok()?;
+        for page in &self.work.doc.pages {
+            fields::validate(&self.work.doc, page).ok()?;
+            page_order::validate(&self.work.doc, page).ok()?;
         }
         check_objects(self)?;
         (self.field_targets_resolve() && self.inline_targets_resolve()).then_some(slots)
@@ -84,7 +91,7 @@ impl Book<'_> {
 
     fn field_targets_resolve(&self) -> bool {
         use fields::Role;
-        self.doc.stories.iter().all(|t| match self.role(t) {
+        self.work.doc.stories.iter().all(|t| match self.role(t) {
             Some(Role::Running) => self
                 .entries(1)
                 .into_iter()
@@ -93,11 +100,17 @@ impl Book<'_> {
                 self.bound_dest(role).is_some()
             }
             Some(Role::Continue(key)) => self.destination(key).is_some_and(|i| {
-                matches!(self.role(&self.doc.stories[i]), Some(Role::Contents(_)))
+                matches!(
+                    self.role(&self.work.doc.stories[i]),
+                    Some(Role::Contents(_))
+                )
             }),
             Some(Role::Equation(key)) => self.equation_number(key).is_ok(),
             Some(Role::Measurement(key)) => {
-                matches!(verity_door::measure::read(&self.optional, key), Ok(Some(_)))
+                matches!(
+                    verity_door::measure::read(&self.work.optional, key),
+                    Ok(Some(_))
+                )
             }
             Some(Role::Plain | Role::Heading(_) | Role::Number(_) | Role::Contents(_)) => true,
             None => match self.copy_role(t) {
@@ -116,11 +129,11 @@ impl Book<'_> {
         let Some(&slot) = slots.and_then(|map| map.get(&page)) else {
             return Evidence::Incomplete;
         };
-        let p = &self.doc.pages[slot];
+        let p = &self.work.doc.pages[slot];
         if !p.objects.is_empty() || !p.angles.is_empty() || p.name != CONTINUATION_NAME {
             return Evidence::Blocked(HostUse::Artwork);
         }
-        if let Some(reason) = self.art.page_use(slot, &p.id) {
+        if let Some(reason) = self.work.art.page_use(slot, &p.id) {
             return Evidence::Blocked(reason);
         }
         if p.auto.is_some()
@@ -140,11 +153,11 @@ impl Book<'_> {
         }
         // The first page may have changed colour after growth. A mismatch
         // alone cannot establish who changed the continuation's paper.
-        let first = self.doc.stories[owner].frames[0].page;
-        if p.paper != self.doc.pages[first].paper
-            || !self.optional.is_empty()
-            || self.extension_required
-            || self.doc.pages != self.art.observed
+        let first = self.work.doc.stories[owner].frames[0].page;
+        if p.paper != self.work.doc.pages[first].paper
+            || !self.work.optional.is_empty()
+            || self.work.extension_required
+            || self.work.doc.pages != self.work.art.observed
         {
             return Evidence::Incomplete;
         }
@@ -156,21 +169,21 @@ impl Book<'_> {
 // paragraphs (including serials), text, formatting and frame assignments.
 fn check_stories(book: &Book, doc: &Document) -> Option<()> {
     let mut seen = BTreeSet::new();
-    if book.doc.stories.len() != book.live.bases.len()
-        || book.editors.len() != book.doc.stories.len()
+    if book.work.doc.stories.len() != book.work.live.bases.len()
+        || book.editors.len() != book.work.doc.stories.len()
     {
         return None;
     }
-    for (i, t) in book.doc.stories.iter().enumerate() {
-        let owner = local(*book.live.bases.get(&t.id)?, 0).ok()?;
+    for (i, t) in book.work.doc.stories.iter().enumerate() {
+        let owner = local(*book.work.live.bases.get(&t.id)?, 0).ok()?;
         if !seen.insert(owner)
             || t.frames.is_empty()
-            || !matches_story(doc, owner, t, &book.live.slots)
+            || !matches_story(doc, owner, t, &book.work.live.slots)
         {
             return None;
         }
         if i != book.active
-            && book.live.versions.get(&t.id) != Some(&book.editors[i].as_ref()?.revision)
+            && book.work.live.versions.get(&t.id) != Some(&book.editors[i].as_ref()?.revision)
         {
             return None;
         }
@@ -180,16 +193,17 @@ fn check_stories(book: &Book, doc: &Document) -> Option<()> {
 
 fn check_objects(book: &Book) -> Option<()> {
     let mut objects = BTreeSet::new();
-    for object in book.doc.pages.iter().flat_map(|p| &p.objects) {
+    for object in book.work.doc.pages.iter().flat_map(|p| &p.objects) {
         if object.id.is_empty() || !objects.insert(&object.id) || !object.extensions.is_empty() {
             return None;
         }
         if let Some(asset) = &object.asset {
-            book.doc.assets.get(asset)?;
+            book.work.doc.assets.get(asset)?;
             book.pictures.images.get(asset)?;
         }
     }
     let mut anchors = book
+        .work
         .doc
         .stories
         .iter()
@@ -202,12 +216,12 @@ fn check_objects(book: &Book) -> Option<()> {
 // rows, including the archive projection, before handing over to completion.
 impl Book<'_> {
     pub(in crate::book) fn verify_batch(&self, active: &Editor) -> R<()> {
-        let full = self.live.archive.combined(&self.live.document)?;
+        let full = self.work.live.archive.combined(&self.work.live.document)?;
         check_stories(self, &full).ok_or("Unverified story batch")?;
-        let key = &self.doc.stories[self.active].id;
-        if self.live.rescan
-            || self.live.versions.get(key) != Some(&active.revision)
-            || self.live.versions.len() != self.live.bases.len()
+        let key = &self.work.doc.stories[self.active].id;
+        if self.work.live.rescan
+            || self.work.live.versions.get(key) != Some(&active.revision)
+            || self.work.live.versions.len() != self.work.live.bases.len()
         {
             return Err("Incomplete revision bookkeeping".into());
         }

@@ -13,11 +13,11 @@ fn rows(n: usize) -> insert::Model {
 fn pending_redo(a: &mut App) -> R<()> {
     let b = a.book.as_mut().unwrap();
     for _ in 0..2 {
-        b.doc.pages[2].objects[1].rect[0] += 2;
+        b.work.doc.pages[2].objects[1].rect[0] += 2;
         b.publish(&a.editor)?;
     }
     b.object_history(&mut a.editor, false)?;
-    assert!(b.art.available(false) && b.art.available(true));
+    assert!(b.work.art.available(false) && b.work.art.available(true));
     b.select_art(Some(1));
     Ok(())
 }
@@ -125,7 +125,7 @@ fn install19_each_asset_namespace() -> R<()> {
                 );
             }
             _ => {
-                b.doc.assets.insert(key.clone(), "cHJlc2VydmVk".into());
+                b.work.doc.assets.insert(key.clone(), "cHJlc2VydmVk".into());
             }
         }
         let before = Before::read(b, &a.editor)?;
@@ -145,7 +145,7 @@ fn install19_each_asset_namespace() -> R<()> {
             assert_eq!(b.pictures.metadata[&key].size, (11, 14));
         }
         if store == Asset {
-            assert_eq!(b.doc.assets[&key], "cHJlc2VydmVk");
+            assert_eq!(b.work.doc.assets[&key], "cHJlc2VydmVk");
         }
     }
     assert!(missed.is_empty(), "{missed:?}");
@@ -158,20 +158,21 @@ fn install19_surplus_dependency_and_rollback() -> R<()> {
     let mut a = issue(&cap)?;
     let group = start(&mut a, 85, 9)?;
     let b = a.book.as_mut().unwrap();
-    let id = b.doc.pages[9].objects[0].id.clone();
+    let id = b.work.doc.pages[9].objects[0].id.clone();
     let story = b
+        .work
         .doc
         .stories
         .iter()
         .position(|s| s.frames[0].page == 9)
         .unwrap();
-    b.doc.stories[story].frames[0].anchor = Some(id.clone());
+    b.work.doc.stories[story].frames[0].anchor = Some(id.clone());
     b.publish(&a.editor)?;
     let before = Before::read(b, &a.editor)?;
     let result = b.edit_group(&a.editor, rows(4), group.clone());
     assert!(result.is_err(), "removed anchored object");
     before.check(b, &a.editor)?;
-    b.doc.stories[story].frames[0].anchor = None;
+    b.work.doc.stories[story].frames[0].anchor = None;
     b.publish(&a.editor)?;
     for f in [Removed, MissingPeer, Duplicate, Group] {
         let before = Before::read(b, &a.editor)?;
@@ -213,12 +214,12 @@ fn install19_edit_grows_from_index_even_in_reverse() -> R<()> {
         assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9), (3, 10)]);
         assert_eq!(orders(b), expected);
         assert_eq!(b.selected_id(), before.focus.3);
-        let pages = b.doc.pages.clone();
+        let pages = b.work.doc.pages.clone();
         b.object_history(&mut a.editor, false)?;
         assert_eq!(orders(b), before.orders);
-        assert!(b.doc.pages[..9] == before.pages);
+        assert!(b.work.doc.pages[..9] == before.pages);
         b.object_history(&mut a.editor, true)?;
-        assert!(b.doc.pages == pages);
+        assert!(b.work.doc.pages == pages);
     }
     Ok(())
 }

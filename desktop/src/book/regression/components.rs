@@ -11,35 +11,35 @@ fn library_components_dock_history() -> R<()> {
     for pos in [(194, 17), (140, 493), (155, 61), (145, 91)] {
         dock_drag(&mut a, pos, pos)?
     }
-    assert!(a.book.as_ref().unwrap().doc.pages[2].defines());
+    assert!(a.book.as_ref().unwrap().work.doc.pages[2].defines());
     a.visit(4)?;
     a.library_action(Place(0))?;
     a.capture_screen(&dir.join("library.png"), a.view)?;
     let b = a.book.as_mut().unwrap();
-    let j = b.doc.pages[4].objects.len() - 1;
-    let local = &mut b.doc.pages[4].objects[j];
+    let j = b.work.doc.pages[4].objects.len() - 1;
+    let local = &mut b.work.doc.pages[4].objects[j];
     local.rect[0] += 2;
     let rect = local.rect;
     b.write(&a.editor, &path)?;
     a.library_action(Source(0))?;
     let b = a.book.as_mut().unwrap();
-    let old = b.doc.pages[4].objects[j].clone();
-    let bytes = ok(STANDARD.decode(&b.doc.assets["2"]))?;
+    let old = b.work.doc.pages[4].objects[j].clone();
+    let bytes = ok(STANDARD.decode(&b.work.doc.assets["2"]))?;
     b.import_named(&bytes, "Signal.png".into())?;
-    let new = b.doc.pages[4].objects[j].clone();
+    let new = b.work.doc.pages[4].objects[j].clone();
     assert_eq!(new.rect, rect);
     assert_eq!(new.id, old.id);
     assert_ne!(new.asset, old.asset);
-    assert_eq!(new.asset, b.doc.pages[2].objects[1].asset);
+    assert_eq!(new.asset, b.work.doc.pages[2].objects[1].asset);
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
-    assert!(b.doc.pages[4].objects[j] == new);
+    assert!(b.work.doc.pages[4].objects[j] == new);
     b.object_history(&mut e, false)?;
-    assert!(b.doc.pages[4].objects[j] == old);
-    assert_eq!(b.doc.pages[2].objects[1].asset, old.asset);
+    assert!(b.work.doc.pages[4].objects[j] == old);
+    assert_eq!(b.work.doc.pages[2].objects[1].asset, old.asset);
     b.object_history(&mut e, true)?;
-    assert!(b.doc.pages[4].objects[j] == new);
+    assert!(b.work.doc.pages[4].objects[j] == new);
     Ok(())
 }
 #[test]
@@ -54,15 +54,15 @@ fn library_duplicate_detach() -> R<()> {
     a.asset_action(assets::Action::Jump(8, 1))?;
     a.asset_action(assets::Action::Caption(assets::Caption::Title))?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.doc.pages[8].objects[1].photo == b.doc.pages[2].objects[1].photo);
+    assert!(b.work.doc.pages[8].objects[1].photo == b.work.doc.pages[2].objects[1].photo);
     a.library_action(Detach)?;
     a.asset_action(assets::Action::Caption(assets::Caption::Off))?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.doc.pages[8].objects[1].photo != b.doc.pages[2].objects[1].photo);
-    library::validate(&b.doc)
+    assert!(b.work.doc.pages[8].objects[1].photo != b.work.doc.pages[2].objects[1].photo);
+    library::validate(&b.work.doc)
 }
 fn projection(b: &Book, i: usize) -> R<ParagraphData> {
-    let mut t = b.doc.stories[i].clone();
+    let mut t = b.work.doc.stories[i].clone();
     b.field(i)?.ok_or("Missing link")?.snapshot(&mut t)?;
     Ok(t.paragraphs.remove(0))
 }
@@ -96,7 +96,7 @@ fn library_type_and_style() -> R<()> {
         drop(a);
         let (b, _e) = Book::load(&cap, Some(path))?;
         assert_eq!(projection(&b, i)?.text, p.text);
-        assert_eq!(b.doc.stories[i].paragraphs[0].text, "Local");
+        assert_eq!(b.work.doc.stories[i].paragraphs[0].text, "Local");
     }
     Ok(())
 }
@@ -114,10 +114,10 @@ fn library_image_style_keeps_local_asset() -> R<()> {
         .placements()
         .into_iter()
         .find(|&(n, i)| {
-            n != 2 && b.doc.pages[n].objects[i].asset != b.doc.pages[2].objects[1].asset
+            n != 2 && b.work.doc.pages[n].objects[i].asset != b.work.doc.pages[2].objects[1].asset
         })
         .unwrap();
-    let old = b.doc.pages[n].objects[i].clone();
+    let old = b.work.doc.pages[n].objects[i].clone();
     a.asset_action(Action::Jump(n, i))?;
     a.library_action(Bind(0))?;
     assert!(a.library_action(Create(false)).is_err());
@@ -126,7 +126,7 @@ fn library_image_style_keeps_local_asset() -> R<()> {
     a.asset_action(Action::Fit(true))?;
     a.asset_action(Action::Caption(assets::Caption::Details))?;
     let b = a.book.as_ref().unwrap();
-    let obj = &b.doc.pages[n].objects[i];
+    let obj = &b.work.doc.pages[n].objects[i];
     assert_eq!(obj.asset, old.asset);
     assert_eq!(obj.rect, old.rect);
     assert!(obj.fit && obj.photo.caption == assets::Caption::Details);
@@ -135,6 +135,7 @@ fn library_image_style_keeps_local_asset() -> R<()> {
         a.book
             .as_ref()
             .unwrap()
+            .work
             .doc
             .pages
             .iter()
@@ -155,13 +156,13 @@ fn library_page_undo_redo_and_reopen() -> R<()> {
     b.object_history(&mut a.editor, false)?;
     assert_eq!(b.total(), 8);
     b.object_history(&mut a.editor, false)?;
-    assert!(b.doc.pages.iter().all(|p| p.shared.is_empty()));
+    assert!(b.work.doc.pages.iter().all(|p| p.shared.is_empty()));
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
     b.object_history(&mut e, true)?;
     b.object_history(&mut e, true)?;
     assert_eq!(b.total(), 9);
-    assert_eq!(b.doc.pages[8].shared.len(), 1);
-    library::validate(&b.doc)
+    assert_eq!(b.work.doc.pages[8].shared.len(), 1);
+    library::validate(&b.work.doc)
 }

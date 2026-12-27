@@ -63,7 +63,7 @@ fn a03_synthetic_file_guard_without_a_receipt() -> R<()> {
     let mut a = issue(&cap)?;
     save(&mut a, &path)?;
     let before = ok(fs::read(&path))?;
-    let doc = a.book.as_ref().unwrap().live.document.clone();
+    let doc = a.book.as_ref().unwrap().work.live.document.clone();
     for scope in SCOPES {
         during(&mut a, scope, |a| {
             assert_eq!(status(a), "Edit pending");
@@ -83,7 +83,7 @@ fn a03_synthetic_file_guard_without_a_receipt() -> R<()> {
                     Scope::Uncertain => Err(b.pending_error()),
                 }
             );
-            assert_eq!(b.live.document, doc);
+            assert_eq!(b.work.live.document, doc);
             Ok(())
         })?;
         assert_eq!(status(&a), "Saved");
@@ -135,7 +135,7 @@ fn a04_synthetic_work_plus_real_storage_attempts() -> R<()> {
         let path = trial.path();
         save(&mut a, &path)?;
         let b = a.book.as_mut().unwrap();
-        b.optional.insert("optional/trial".into(), vec![2]);
+        b.work.optional.insert("optional/trial".into(), vec![2]);
         assert!(sequence(fault, next, || b.save(&a.editor, false)).is_err());
         assert!(b.disk.storage.attempt_state() == Some(state));
         let disk = ok(fs::read(&path))?;
@@ -261,7 +261,7 @@ fn live_storage(
     let b = a.book.as_mut().unwrap();
     // Settle this edit, then interrupt a separate write before the next one.
     b.publish(&a.editor)?;
-    b.optional.insert("optional/trial".into(), vec![2]);
+    b.work.optional.insert("optional/trial".into(), vec![2]);
     assert!(magazine::trials::sequence(faults.0, faults.1, || b.save(&a.editor, false)).is_err());
     let state = b.disk.storage.attempt_state();
     let disk = ok(fs::read(&path))?;

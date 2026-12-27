@@ -31,7 +31,7 @@ fn recover_control(a: &mut App, c: Control, pointer: bool) -> R<Vec<u8>> {
     let prior = current(a)?;
     let start = depths(a, &prior)?;
     let rev = a.editor.revision;
-    let doc = a.book.as_ref().unwrap().live.document.clone();
+    let doc = a.book.as_ref().unwrap().work.live.document.clone();
     let caption_before = caption(a).rect;
     begin(a, c)?;
     let draft = start_failure(a, c, pointer)?;
@@ -41,7 +41,7 @@ fn recover_control(a: &mut App, c: Control, pointer: bool) -> R<Vec<u8>> {
     assert_eq!(a.editor.revision, rev);
     assert_eq!(depths(a, &prior)?, start);
     assert_eq!(caption(a).rect, caption_before);
-    assert_eq!(a.book.as_ref().unwrap().live.document, doc);
+    assert_eq!(a.book.as_ref().unwrap().work.live.document, doc);
     assert!(a.history(false).is_err());
     assert!(a.history(true).is_err());
     assert!(a.execute(Do::Page(Add)).is_err());
@@ -53,7 +53,7 @@ fn recover_control(a: &mut App, c: Control, pointer: bool) -> R<Vec<u8>> {
     assert!(active(a, c));
     let b = a.book.as_ref().unwrap();
     assert_eq!(
-        ok(serde_json::to_vec(&b.doc.stories[b.active]))?,
+        ok(serde_json::to_vec(&b.work.doc.stories[b.active]))?,
         ok(serde_json::to_vec(&prior))?
     );
     assert!(b.check_file_action(&a.editor).is_err());
@@ -176,10 +176,10 @@ fn e03b_first_failure_at_release_preserves_revision_and_history() -> R<()> {
         assert_eq!(a.editor.revision, rev);
         assert_eq!(depths(&a, &prior)?, ([0, 0], [0, 0]));
         verify_pending(&mut a, &draft, &before)?;
-        a.book.as_mut().unwrap().live.invalidate();
+        a.book.as_mut().unwrap().work.live.invalidate();
         verified_retry(&mut a, &draft, &before)?;
         let b = a.book.as_ref().unwrap();
-        assert!(b.doc.stories[b.active].frames == prior.frames);
+        assert!(b.work.doc.stories[b.active].frames == prior.frames);
         key(&mut a, N::Escape)?;
         assert_eq!(layout(&mut a)?, old);
         assert_eq!(depths(&a, &prior)?, ([0, 0], [0, 0]));
@@ -202,12 +202,12 @@ fn e03b_held_move_cannot_bypass_composition_or_changed_target() -> R<()> {
         Ok(())
     })?;
     let b = a.book.as_mut().unwrap();
-    let page = b.doc.stories[PARKED].frames[0].page;
-    let id = std::mem::take(&mut b.doc.pages[page].id);
+    let page = b.work.doc.stories[PARKED].frames[0].page;
+    let id = std::mem::take(&mut b.work.doc.pages[page].id);
     assert!(retry(&mut a).unwrap_err().contains("changed"));
     assert!(active(&a, Transform));
     verify_pending(&mut a, &draft, &before)?;
-    a.book.as_mut().unwrap().doc.pages[page].id = id;
+    a.book.as_mut().unwrap().work.doc.pages[page].id = id;
     verified_retry(&mut a, &draft, &before)?;
     key(&mut a, N::Escape)?;
     assert_eq!(history(a.book.as_ref().unwrap())?, [0, 0]);
@@ -321,14 +321,14 @@ fn verify06_cancel_must_not_authorize_a_changed_publication() -> R<()> {
         // Negative control for the verified cancellation in live05. Same
         // slot and rank, different page identity before the user cancels.
         let changed = uid();
-        b.doc.pages[7].id = changed.clone();
+        b.work.doc.pages[7].id = changed.clone();
         without_storage(|| check_held(&mut a, control))?;
-        let accepted = a.book.as_ref().unwrap().live.clone();
+        let accepted = a.book.as_ref().unwrap().work.live.clone();
         let result = without_storage(|| retry(&mut a));
         assert!(result.is_err(), "{control:?} granted a stale retry");
         let b = a.book.as_ref().unwrap();
-        assert!(b.recovery_active() && b.live == accepted);
-        assert_eq!(b.doc.pages[7].id, changed);
+        assert!(b.recovery_active() && b.work.live == accepted);
+        assert_eq!(b.work.doc.pages[7].id, changed);
         assert_eq!(parked(&a)?, draft);
         assert_eq!(status(&a), "Edit pending");
     }

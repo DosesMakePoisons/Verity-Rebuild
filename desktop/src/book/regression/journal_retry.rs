@@ -32,11 +32,12 @@ fn reader(locked: bool) -> R<()> {
     let backup = path.with_extension("v11.bak");
     let mut app = issue(&cap)?;
     let b = app.book.as_mut().unwrap();
-    b.optional
+    b.work
+        .optional
         .insert("optional/example.invalid/retry".into(), vec![4, 0, 255]);
     b.write(&app.editor, &path)?;
     let base = ok(fs::read(&path))?;
-    let original = b.live.document.clone();
+    let original = b.work.live.document.clone();
     let story = b.active;
     save_dialog(b, &app.editor, false, &mut app.bar)?;
     assert!(b.disk.last_bytes == 0 && !b.changes.dirty && !backup.exists());
@@ -82,7 +83,7 @@ fn reader(locked: bool) -> R<()> {
     }
     drop(child.stdin.take());
     assert!(ok(child.wait())?.success());
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let parts = b.magazine_parts(&app.editor)?;
     let control = dir.0.join("reference.v11");
     ok(fs::write(&control, &base))?;
@@ -103,10 +104,10 @@ fn reader(locked: bool) -> R<()> {
     copy.focus(&mut editor, 2, story)?;
     editor.history(false)?;
     copy.publish(&editor)?;
-    assert_eq!(copy.live.document, original);
+    assert_eq!(copy.work.live.document, original);
     editor.history(true)?;
     copy.publish(&editor)?;
-    assert_eq!(copy.live.document, doc);
+    assert_eq!(copy.work.live.document, doc);
     Ok(())
 }
 
@@ -181,7 +182,7 @@ fn foreign_backup_and_hard_links_cannot_redirect_an_edit() -> R<()> {
         assert!(b.save(&app.editor, true)?);
         assert!(
             ok(magazine::read(&ok(fs::read(&copy))?))?
-                == (b.live.document.clone(), b.magazine_parts(&app.editor)?)
+                == (b.work.live.document.clone(), b.magazine_parts(&app.editor)?)
         );
         assert!(ok(fs::read(&path))? == prior && ok(fs::read(&sibling))? == other);
     }

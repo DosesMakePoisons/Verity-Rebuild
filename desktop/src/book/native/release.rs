@@ -8,12 +8,12 @@ impl Book<'_> {
             .iter()
             .rposition(|room| {
                 !generated(
-                    &self.live.document,
-                    self.live.slots[room.page],
+                    &self.work.live.document,
+                    self.work.live.slots[room.page],
                     &text.id,
                     room,
-                ) || transform::angle(&self.doc.pages[room.page], &room.id, true) != 0
-                    || self.art.uses_frame(&room.id)
+                ) || transform::angle(&self.work.doc.pages[room.page], &room.id, true) != 0
+                    || self.work.art.uses_frame(&room.id)
             })
             .map_or(0, |i| i + 1)
     }
@@ -22,7 +22,7 @@ impl Book<'_> {
         let Some(plan) = editor.frame_step(redo) else {
             return Ok(());
         };
-        let current = &self.doc.stories[self.active];
+        let current = &self.work.doc.stories[self.active];
         let count = plan.frames().len();
         if count == current.frames.len() {
             return Ok(());
@@ -36,7 +36,12 @@ impl Book<'_> {
             paragraphs: vec![],
         };
         editor.snapshot_plan(plan, &mut prior)?;
-        check_chain(&self.live.document, &self.live.slots, current, &prior)
+        check_chain(
+            &self.work.live.document,
+            &self.work.live.slots,
+            current,
+            &prior,
+        )
     }
 }
 

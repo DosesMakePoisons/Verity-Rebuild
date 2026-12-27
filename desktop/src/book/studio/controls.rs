@@ -97,7 +97,7 @@ pub(super) fn colour_controls(
 pub(super) fn art_buttons(book: &Book, e: &Editor, (v, out): (View, &mut [u32]), x: i64) {
     for (i, name) in ["Undo artwork", "Redo artwork"].iter().enumerate() {
         let a = x + 20 + i as i64 * 104;
-        let enabled = book.art.available(i == 1);
+        let enabled = book.work.art.available(i == 1);
         v.rect(
             out,
             [a, 552, a + 98, 586],
@@ -115,7 +115,7 @@ impl App<'_> {
         if let Some(i) = b.selected()
             && b.check_object(i, ObjectAction::Fill).is_ok()
         {
-            b.doc.pages[b.page].objects[i].color = COLORS[n];
+            b.work.doc.pages[b.page].objects[i].color = COLORS[n];
         } else if b.selected().is_none() {
             self.tool(Tool::Set(Format::Color(n as u8)))?;
         }

@@ -68,10 +68,10 @@ fn replay(redo: bool, rows: usize, point: Stop) -> R<()> {
     a.visit(4)?;
     a.enter_select();
     let b = a.book.as_mut().unwrap();
-    let actual = b.doc.pages[8].clone();
+    let actual = b.work.doc.pages[8].clone();
     if point == Stop::Peer {
-        b.doc.pages[8].paper ^= 1;
-        b.art.observed[8] = b.doc.pages[8].clone();
+        b.work.doc.pages[8].paper ^= 1;
+        b.work.art.observed[8] = b.work.doc.pages[8].clone();
         b.publish(&a.editor)?;
     } else {
         COUNT.set(0);
@@ -97,8 +97,8 @@ fn replay(redo: bool, rows: usize, point: Stop) -> R<()> {
     );
     before.check(b, &a.editor)?;
     assert!(disk == ok(fs::read(&path))?);
-    b.doc.pages[8] = actual.clone();
-    b.art.observed[8] = actual.clone();
+    b.work.doc.pages[8] = actual.clone();
+    b.work.art.observed[8] = actual.clone();
     shortcut(&mut a, if redo { "y" } else { "z" })?;
     let b = a.book.as_ref().unwrap();
     let expected = match (redo, rows) {
@@ -112,8 +112,8 @@ fn replay(redo: bool, rows: usize, point: Stop) -> R<()> {
         assert_eq!(
             b.selected_id(),
             Some(
-                b.doc.pages[2].objects[if redo {
-                    b.doc.pages[2].objects.len() - 1
+                b.work.doc.pages[2].objects[if redo {
+                    b.work.doc.pages[2].objects.len() - 1
                 } else {
                     1
                 }]
@@ -129,11 +129,11 @@ fn replay(redo: bool, rows: usize, point: Stop) -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(history(b)?, before.history);
     assert_eq!(orders(b), before.orders);
-    assert_eq!(b.live.document, before.doc);
-    assert!(b.doc.assets == before.assets);
+    assert_eq!(b.work.live.document, before.doc);
+    assert!(b.work.doc.assets == before.assets);
     let mut pages = before.pages;
     pages[8] = actual;
-    assert!(b.doc.pages == pages);
+    assert!(b.work.doc.pages == pages);
     Ok(())
 }
 
@@ -214,11 +214,11 @@ fn table20_complete_and_partial_reading() -> R<()> {
     a.enter_select();
     a.book.as_mut().unwrap().select_art(Some(0));
     edit(&mut a, &group, 86)?;
-    let pages = a.book.as_ref().unwrap().doc.pages.clone();
+    let pages = a.book.as_ref().unwrap().work.doc.pages.clone();
     save(&mut a, &path)?;
     reopen(&mut a, &path)?;
     read_table(&mut a, &group, 86)?;
-    assert!(a.book.as_ref().unwrap().doc.pages == pages);
+    assert!(a.book.as_ref().unwrap().work.doc.pages == pages);
     a.enter_select();
     shortcut(&mut a, "z")?;
     save(&mut a, &path)?;
@@ -227,7 +227,7 @@ fn table20_complete_and_partial_reading() -> R<()> {
     a.enter_select();
     shortcut(&mut a, "y")?;
     read_table(&mut a, &group, 86)?;
-    assert!(a.book.as_ref().unwrap().doc.pages == pages);
+    assert!(a.book.as_ref().unwrap().work.doc.pages == pages);
     Ok(())
 }
 

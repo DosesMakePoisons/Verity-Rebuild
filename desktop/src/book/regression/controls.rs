@@ -89,20 +89,20 @@ fn studio_picture_controls_return_to_text() -> R<()> {
     let mut a = issue(&cap)?;
     a.visit(0)?;
     let book = a.book.as_mut().unwrap();
-    let i = book.doc.pages[0]
+    let i = book.work.doc.pages[0]
         .objects
         .iter()
         .position(|o| o.asset.is_some())
         .ok_or("Cover photo")?;
     book.select_art(Some(i));
-    let old = book.doc.pages[0].objects[i].fit;
+    let old = book.work.doc.pages[0].objects[i].fit;
     workspace_pixels(&a)?;
     studio_press(&mut a, 405, 112)?;
-    assert!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit != old);
+    assert!(a.book.as_ref().unwrap().work.doc.pages[0].objects[i].fit != old);
     studio_press(&mut a, 54, 112)?;
-    assert!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit == old);
+    assert!(a.book.as_ref().unwrap().work.doc.pages[0].objects[i].fit == old);
     studio_press(&mut a, 178, 112)?;
-    assert!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit != old);
+    assert!(a.book.as_ref().unwrap().work.doc.pages[0].objects[i].fit != old);
     studio_press(&mut a, 634, 112)?;
     assert!(a.book.as_ref().unwrap().selected().is_none());
     Ok(())

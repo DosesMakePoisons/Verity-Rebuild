@@ -91,22 +91,22 @@ fn resize22_rescue_competitor() -> R<()> {
         let b = a.book.as_mut().unwrap();
         match change {
             0 => change_owner(b)?,
-            1 => b.live.slots.swap(0, 1),
-            _ => b.doc.stories[b.active].frames[0].rect[0] += 1,
+            1 => b.work.live.slots.swap(0, 1),
+            _ => b.work.doc.stories[b.active].frames[0].rect[0] += 1,
         }
-        let newer = b.live.clone();
-        let rect = b.doc.stories[b.active].frames[0].rect;
+        let newer = b.work.live.clone();
+        let rect = b.work.doc.stories[b.active].frames[0].rect;
         assert!(exit(&mut a, Release).is_err());
         rescue(&mut a, &path, "Current")?;
         assert!(!a.editor.cancel_pending());
         drop(a);
         let (mut b, mut e) = Book::load(&cap, Some(path.with_file_name("Current.v11")))?;
-        assert!(b.live.slots == newer.slots);
+        assert!(b.work.live.slots == newer.slots);
         if change != 2 {
-            assert!(b.live.document == newer.document);
+            assert!(b.work.live.document == newer.document);
         }
         if change == 2 {
-            assert_eq!(b.doc.stories[b.active].frames[0].rect, rect);
+            assert_eq!(b.work.doc.stories[b.active].frames[0].rect, rect);
         }
         assert_eq!(e.draft_words()?, "aHello Hello Hello");
         b.story_history(&mut e, false)?;
@@ -126,7 +126,7 @@ fn resize22_rescue_interrupted() -> R<()> {
     begin(&mut a)?;
     arm(Some(BeforeGrowth));
     assert!(exit(&mut a, Release).is_err());
-    let live = a.book.as_ref().unwrap().live.clone();
+    let live = a.book.as_ref().unwrap().work.live.clone();
     let state = a.editor.state21();
     dialogs::replies([("compare", "")]);
     key(&mut a, N::F7)?;
@@ -135,7 +135,7 @@ fn resize22_rescue_interrupted() -> R<()> {
     ok(fs::write(&taken, b"Occupied"))?;
     assert!(rescue(&mut a, &dir.path(), "Before").is_err());
     assert_eq!(ok(fs::read(&taken))?, b"Occupied");
-    assert!(a.book.as_ref().unwrap().live == live);
+    assert!(a.book.as_ref().unwrap().work.live == live);
     assert_eq!(a.editor.state21(), state);
     assert!(!a.window_close());
     let retry = Trial::new()?;
@@ -160,12 +160,12 @@ fn resize22_rescue_recorded_conflict() -> R<()> {
         a.editor.revision += 1;
         let b = a.book.as_mut().unwrap();
         let i = b.active;
-        b.doc.stories[i].frames[0].rect[0] += 1;
-        let rect = b.doc.stories[i].frames[0].rect;
+        b.work.doc.stories[i].frames[0].rect[0] += 1;
+        let rect = b.work.doc.stories[i].frames[0].rect;
         assert!(key(&mut a, N::F5).is_err());
         rescue(&mut a, &dir.path(), "Current")?;
         let b = a.book.as_mut().unwrap();
-        assert_eq!(b.doc.stories[b.active].frames[0].rect, rect);
+        assert_eq!(b.work.doc.stories[b.active].frames[0].rect, rect);
         b.story_history(&mut a.editor, false)?;
         assert_eq!(a.editor.binding(), old);
         if fault == AfterGrowth {
@@ -175,7 +175,7 @@ fn resize22_rescue_recorded_conflict() -> R<()> {
         assert_eq!(a.editor.draft_words()?, "Hello Hello Hello");
         let (mut b, mut e) = Book::load(&cap, Some(dir.path().with_file_name("Resized.v11")))?;
         assert_eq!(e.binding(), resized);
-        assert_ne!(b.doc.stories[b.active].frames[0].rect, rect);
+        assert_ne!(b.work.doc.stories[b.active].frames[0].rect, rect);
         b.story_history(&mut e, false)?;
         assert_eq!(e.draft_words()?, "aHello Hello Hello");
         arm(None);

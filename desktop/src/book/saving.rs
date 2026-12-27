@@ -31,7 +31,7 @@ enum Intent {
 impl<'a> Book<'a> {
     pub(super) fn serialize(&mut self, e: &Editor) -> R<Vec<u8>> {
         self.publish(e)?;
-        native::encode(self.cap, &self.doc, vec![])
+        native::encode(self.cap, &self.work.doc, vec![])
     }
 
     pub(super) fn write(&mut self, e: &Editor, path: &Path) -> R<()> {

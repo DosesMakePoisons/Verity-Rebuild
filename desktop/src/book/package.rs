@@ -132,7 +132,7 @@ impl Book<'_> {
         let folder = ok(std::env::current_exe())?.with_file_name("packages");
         let m = discover(&folder)?;
         let i = self.selected_picture().ok_or("Select one picture")?;
-        let old = settings(&self.doc.pages[self.page].objects[i])?;
+        let old = settings(&self.work.doc.pages[self.page].objects[i])?;
         let label = match old {
             Some(s) => format!(
                 "Saved v{} at {}%. Apply v{} strength (0–100)",
@@ -153,7 +153,7 @@ impl Book<'_> {
         }
         self.publish(e)?;
         let i = self.selected_picture().ok_or("Select one picture")?;
-        let page = &self.doc.pages[self.page];
+        let page = &self.work.doc.pages[self.page];
         let o = &page.objects[i];
         if page.shared.contains_key(&o.id) {
             return Err("Detach the library picture before applying Duotone".into());
@@ -162,13 +162,13 @@ impl Book<'_> {
             return Ok(());
         };
         let png = render(
-            &ok(STANDARD.decode(&self.doc.assets[&source]))?,
+            &ok(STANDARD.decode(&self.work.doc.assets[&source]))?,
             m,
             strength,
         )?;
         let (pixels, info) = decode(&png)?;
         let key = uid();
-        if self.doc.assets.contains_key(&key) {
+        if self.work.doc.assets.contains_key(&key) {
             return Err("Asset identity already in use".into());
         }
         let data = STANDARD.encode(png);
@@ -183,13 +183,13 @@ impl Book<'_> {
             result: fingerprint(data.as_bytes()),
         };
         let encoded = ok(serde_json::to_string(&state))?;
-        let o = &mut self.doc.pages[self.page].objects[i];
+        let o = &mut self.work.doc.pages[self.page].objects[i];
         o.extensions.insert(ID.into(), encoded);
-        self.extension_required = true;
+        self.work.extension_required = true;
         o.set_rendition(key.clone());
         self.pictures.images.insert(key.clone(), pixels);
         self.pictures.metadata.insert(key.clone(), info);
-        self.doc.assets.insert(key, data);
+        self.work.doc.assets.insert(key, data);
         self.publish(e)
     }
 }

@@ -17,16 +17,17 @@ pub(in crate::book) struct EditTarget {
 impl Book<'_> {
     pub(in crate::book) fn edit_target(&self, position: usize) -> Option<EditTarget> {
         let page = self.page_target(position)?;
-        let slot = self.paging.order[position];
-        let sheet = &self.doc.pages[slot];
-        let native = self.live.slots.get(slot).and_then(|&id| {
-            self.live
+        let slot = self.work.paging.order[position];
+        let sheet = &self.work.doc.pages[slot];
+        let native = self.work.live.slots.get(slot).and_then(|&id| {
+            self.work
+                .live
                 .document
                 .page_place(id)
                 .ok()
                 .map(|place| (id, place))
         });
-        let manual = match &self.doc.pages[0].sequence {
+        let manual = match &self.work.doc.pages[0].sequence {
             Some(seq) => seq.pages.iter().position(|&n| n == slot),
             None => Sequence::default().pages.iter().position(|&n| n == slot),
         };
@@ -60,7 +61,11 @@ impl Book<'_> {
 
 impl Book<'_> {
     pub(in crate::book) fn page_target(&self, position: usize) -> Option<PageTarget> {
-        let page = self.doc.pages.get(*self.paging.order.get(position)?)?;
+        let page = self
+            .work
+            .doc
+            .pages
+            .get(*self.work.paging.order.get(position)?)?;
         Some(PageTarget {
             id: page.id.clone(),
             position,
@@ -68,16 +73,16 @@ impl Book<'_> {
     }
     pub(in crate::book) fn resolve_page(&self, target: &PageTarget) -> R<usize> {
         let position = target.resolve(|i| self.page_target(i).map(|p| p.id))?;
-        Ok(self.paging.order[position])
+        Ok(self.work.paging.order[position])
     }
     pub(in crate::book) fn check_page(&self, cmd: Action, editing: bool) -> R<()> {
         let n = self.visible_page();
         let deleting = matches!(cmd, Action::Delete);
         cmd.check(
             self.gesture.is_some() || self.transform.drag.is_some() || editing,
-            deleting && self.doc.pages[n].defines(),
+            deleting && self.work.doc.pages[n].defines(),
             !deleting
-                || self.doc.pages[0]
+                || self.work.doc.pages[0]
                     .sequence
                     .as_ref()
                     .is_none_or(|seq| seq.pages.iter().any(|&i| i != n)),
@@ -94,7 +99,8 @@ pub(super) struct Request {
 impl Request {
     pub(super) fn capture(b: &Book, cmd: Action) -> R<Self> {
         let target = |slot| {
-            b.paging
+            b.work
+                .paging
                 .order
                 .iter()
                 .position(|&n| n == slot)
@@ -147,16 +153,16 @@ pub(super) struct Placement {
 impl Placement {
     pub(super) fn capture(b: &Book) -> Self {
         Self {
-            native: b.live.document.pages().collect(),
-            display: b.paging.order.clone(),
-            manual: b.doc.pages[0].sequence.clone(),
+            native: b.work.live.document.pages().collect(),
+            display: b.work.paging.order.clone(),
+            manual: b.work.doc.pages[0].sequence.clone(),
         }
     }
 
     pub(super) fn checked_sequence(self, b: &Book) -> R<Sequence> {
-        if b.live.document.pages().ne(self.native)
-            || self.display != b.paging.order
-            || self.manual != b.doc.pages[0].sequence
+        if b.work.live.document.pages().ne(self.native)
+            || self.display != b.work.paging.order
+            || self.manual != b.work.doc.pages[0].sequence
         {
             return Err(CHANGED.into());
         }

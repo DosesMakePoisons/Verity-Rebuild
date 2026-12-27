@@ -11,7 +11,7 @@ use super::{
 use crate::paper::{CONTENTS_BODY, CONTENTS_HEADING, CONTENTS_NAME, CONTENTS_PAPER, FOLIO};
 impl Book<'_> {
     fn append(&mut self, source: String, body: Text, live: &native::Live) -> R<()> {
-        let n = self.doc.pages.len();
+        let n = self.work.doc.pages.len();
         let mut stories = [
             frame(
                 n,
@@ -47,16 +47,16 @@ impl Book<'_> {
             source,
             original: signature(&p, stories.iter())?,
         });
-        self.art.observed.push(p.clone());
-        self.doc.pages.push(p);
-        self.doc.stories.extend(stories);
+        self.work.art.observed.push(p.clone());
+        self.work.doc.pages.push(p);
+        self.work.doc.stories.extend(stories);
         self.editors.extend(editors);
         self.viewing.previews.borrow_mut().push(None);
         Ok(())
     }
 }
 pub(super) fn measure(b: &Book, i: usize) -> R<threads::Flow> {
-    let flow = b.flow(&b.doc.stories[i])?;
+    let flow = b.flow(&b.work.doc.stories[i])?;
     #[cfg(test)]
     let flow = probe::remaining(flow);
     Ok(flow)
@@ -67,14 +67,14 @@ pub(super) fn fill_shared(b: &mut Book, i: usize) -> Result<threads::Flow, Probl
         return Ok(flow);
     }
     let (live, bodies) = proposal(b, i, &flow)?;
-    let source = b.doc.stories[i].id.clone();
+    let source = b.work.doc.stories[i].id.clone();
     for body in bodies {
         b.append(source.clone(), body, &live)?;
         #[cfg(test)]
         probe::stop(probe::Fault::Append)?;
     }
-    b.live = live;
-    let result = b.flow(&b.doc.stories[i])?;
+    b.work.live = live;
+    let result = b.flow(&b.work.doc.stories[i])?;
     if result.start != result.lines.len() {
         return Err(Problem::Structural(
             "Contents measurement changed during placement".into(),
@@ -85,9 +85,9 @@ pub(super) fn fill_shared(b: &mut Book, i: usize) -> Result<threads::Flow, Probl
 
 #[cfg(test)]
 pub(super) fn fill_chain(b: &mut Book, i: usize) -> R<threads::Flow> {
-    let mut flow = b.flow(&b.doc.stories[i])?;
+    let mut flow = b.flow(&b.work.doc.stories[i])?;
     while flow.start < flow.lines.len() {
-        let n = b.doc.pages.len();
+        let n = b.work.doc.pages.len();
         let body = frame(
             n,
             CONTENTS_BODY.rect,
@@ -97,11 +97,11 @@ pub(super) fn fill_chain(b: &mut Book, i: usize) -> R<threads::Flow> {
         if b.capacity(&body, &flow.lines[flow.start..])? == 0 {
             return Err("A contents entry cannot fit on a blank page. Shorten its heading.".into());
         }
-        let mut live = b.live.clone();
+        let mut live = b.work.live.clone();
         live.grow(flow.tail, n)?;
-        b.append(b.doc.stories[i].id.clone(), body, &live)?;
-        b.live = live;
-        flow = b.flow(&b.doc.stories[i])?;
+        b.append(b.work.doc.stories[i].id.clone(), body, &live)?;
+        b.work.live = live;
+        flow = b.flow(&b.work.doc.stories[i])?;
     }
     Ok(flow)
 }
@@ -117,7 +117,7 @@ pub(super) fn proposal(
     let mut at = flow.start;
     while at < flow.lines.len() {
         let body = frame(
-            b.doc.pages.len() + bodies.len(),
+            b.work.doc.pages.len() + bodies.len(),
             CONTENTS_BODY.rect,
             CONTENTS_BODY.text,
             CONTENTS_BODY.size,
@@ -127,9 +127,9 @@ pub(super) fn proposal(
         let count = if probe::zero() { 0 } else { count };
         if count == 0 {
             let Dest(index, paragraph) = flow.dests[at];
-            let heading = &b.doc.stories[index];
+            let heading = &b.work.doc.stories[index];
             return Err(Problem::Zero {
-                source: b.doc.stories[i].id.clone(),
+                source: b.work.doc.stories[i].id.clone(),
                 story: heading.id.clone(),
                 paragraph: paragraph.map(|j| heading.paragraphs[j].serial),
             });
@@ -138,6 +138,6 @@ pub(super) fn proposal(
         bodies.push(body);
         ends.push(at);
     }
-    let live = b.contents(&b.doc.stories[i].id, flow.tail, &ends)?;
+    let live = b.contents(&b.work.doc.stories[i].id, flow.tail, &ends)?;
     Ok((live, bodies))
 }

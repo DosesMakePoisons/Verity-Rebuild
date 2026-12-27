@@ -94,7 +94,7 @@ impl Book<'_> {
         self.apply_source(e, &old, v.visible.ok_or("Missing source")?.0)
     }
     fn browse_asset(&mut self, reverse: bool) -> R<()> {
-        let n = self.doc.pages[self.page].objects.len();
+        let n = self.work.doc.pages[self.page].objects.len();
         if n == 0 {
             return Err("Select a page with artwork".into());
         }

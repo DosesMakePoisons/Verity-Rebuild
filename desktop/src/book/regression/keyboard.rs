@@ -19,9 +19,9 @@ fn composed_text_only_commits_once_and_stays_literal() -> R<()> {
     assert_eq!(current(&mut a)?.paragraphs[0].text, "/");
     shortcut(&mut a, "k")?;
     a.input(Event::Ime(Ime::Commit("add text frame".into())))?;
-    let n = a.book.as_ref().unwrap().doc.stories.len();
+    let n = a.book.as_ref().unwrap().work.doc.stories.len();
     key(&mut a, N::Enter)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.stories.len(), n + 1);
+    assert_eq!(a.book.as_ref().unwrap().work.doc.stories.len(), n + 1);
     Ok(())
 }
 
@@ -92,7 +92,7 @@ fn search_refuses_replaced_page_on_click() -> R<()> {
     shortcut(&mut a, "k")?;
     type_in(&mut a, "page 1   /")?;
     let b = a.book.as_mut().unwrap();
-    b.doc.pages[0].id = uid();
+    b.work.doc.pages[0].id = uid();
     move_pointer(&mut a, (540, 140 - i64::from(bar::MAGAZINE_HEIGHT)))?;
     assert_eq!(
         hold(&mut a, true).unwrap_err(),
@@ -114,7 +114,7 @@ fn search_rejects_a_removed_library_source() -> R<()> {
     type_in(&mut a, "place linked copy")?;
     let b = a.book.as_mut().unwrap();
     let before = b.placements().len();
-    b.doc.pages[2].shared.clear();
+    b.work.doc.pages[2].shared.clear();
     assert_eq!(
         key(&mut a, N::Enter).unwrap_err(),
         "Search target changed. Reopen search."
@@ -128,7 +128,7 @@ fn menu_rejects_replaced_page_with_same_artwork() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     context_at(&mut a, 320, 350)?;
-    a.book.as_mut().unwrap().doc.pages[2].id = uid();
+    a.book.as_mut().unwrap().work.doc.pages[2].id = uid();
     assert_eq!(
         menu_click(&mut a, "Rotate 90 clockwise").unwrap_err(),
         "Menu target changed"
@@ -153,7 +153,7 @@ fn pages_search_refuses_changed_browse_and_reading_order() -> R<()> {
     assert!(bytes(&mut a)? == before);
     shortcut(&mut a, "k")?;
     type_in(&mut a, "page 1   /")?;
-    a.book.as_mut().unwrap().paging.order.swap(0, 1);
+    a.book.as_mut().unwrap().work.paging.order.swap(0, 1);
     assert_eq!(
         key(&mut a, N::Enter).unwrap_err(),
         "Search target changed. Reopen search."
@@ -170,13 +170,13 @@ fn pages_drag_refuses_a_replaced_destination() -> R<()> {
     move_pointer(&mut a, (178, 230))?;
     hold(&mut a, true)?;
     move_pointer(&mut a, (193, 345))?;
-    a.book.as_mut().unwrap().doc.pages[4].id = uid();
+    a.book.as_mut().unwrap().work.doc.pages[4].id = uid();
     assert_eq!(
         hold(&mut a, false).unwrap_err(),
         "Reading order changed. Choose the target again."
     );
     assert_eq!(
-        a.book.as_ref().unwrap().paging.order,
+        a.book.as_ref().unwrap().work.paging.order,
         (0..8).collect::<Vec<_>>()
     );
     Ok(())

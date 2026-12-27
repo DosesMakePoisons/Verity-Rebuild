@@ -61,7 +61,7 @@ impl App<'_> {
             (Model::new(kind.name()), Intent::New(group))
         } else {
             let i = b.object_target(ObjectAction::EditInsert)?;
-            let part = b.doc.pages[b.page].objects[i]
+            let part = b.work.doc.pages[b.page].objects[i]
                 .insert
                 .as_ref()
                 .ok_or("Select a technical insert")?;

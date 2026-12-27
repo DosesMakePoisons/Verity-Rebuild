@@ -33,6 +33,7 @@ fn persisted_desktop_history() -> R<()> {
         app.book
             .as_mut()
             .unwrap()
+            .work
             .optional
             .insert(KEY.into(), payload.clone());
         vec![]
@@ -150,7 +151,7 @@ fn persisted_desktop_history() -> R<()> {
     b.write(&app.editor, &path)?;
     let raw = ok(fs::read(&path))?;
     let (doc, parts) = ok(magazine::read(&raw))?;
-    assert_eq!(doc, b.live.document);
+    assert_eq!(doc, b.work.live.document);
     assert!(parts[KEY] == payload);
     if step > 0 {
         assert!(raw.starts_with(&before) && raw.len() > before.len());

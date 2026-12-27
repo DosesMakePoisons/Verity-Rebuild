@@ -34,24 +34,34 @@ fn silent(a: &App) {
 
 fn delete_reports(a: &mut App, wording: &str) -> R<()> {
     let b = a.book.as_ref().unwrap();
-    let (n, pages) = (b.visible_page(), b.paging.order.len());
+    let (n, pages) = (b.visible_page(), b.work.paging.order.len());
     a.execute(Do::Page(Delete))?;
     let b = a.book.as_ref().unwrap();
     assert!(a.bar.report.starts_with(wording), "{}", a.bar.report);
     assert!(!a.bar.report.contains("Pages updated"));
-    assert!(!b.paging.order.contains(&n), "{:?}", b.paging.order);
+    assert!(
+        !b.work.paging.order.contains(&n),
+        "{:?}",
+        b.work.paging.order
+    );
     assert!(b.sequence().removed.contains(&n));
     if wording == REPLACEABLE {
         // Contents still need the space. Reflow supplies a different sheet.
-        assert_eq!(b.paging.order.len(), pages, "{:?}", b.paging.order);
+        assert_eq!(
+            b.work.paging.order.len(),
+            pages,
+            "{:?}",
+            b.work.paging.order
+        );
         assert!(
-            b.paging
+            b.work
+                .paging
                 .order
                 .iter()
-                .any(|&i| i >= pages && b.doc.pages[i].auto.is_some())
+                .any(|&i| i >= pages && b.work.doc.pages[i].auto.is_some())
         );
     } else {
-        assert_eq!(b.paging.order.len(), pages - 1);
+        assert_eq!(b.work.paging.order.len(), pages - 1);
     }
     Ok(())
 }
@@ -70,7 +80,7 @@ fn automatic_page(a: &mut App) -> R<()> {
     a.visit(8)?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.visible_page(), 8);
-    assert!(b.doc.pages[8].auto.is_some());
+    assert!(b.work.doc.pages[8].auto.is_some());
     Ok(())
 }
 
@@ -80,22 +90,22 @@ fn cl03_add_after_typing_reports_update_by_dock_and_search() -> R<()> {
     for dock in [true, false] {
         let mut a = issue(&cap)?;
         let (story, text) = typed(&mut a)?;
-        let pages = a.book.as_ref().unwrap().doc.pages.len();
+        let pages = a.book.as_ref().unwrap().work.doc.pages.len();
         if dock {
             dock_drag(&mut a, (82, 56), (82, 56))?;
         } else {
             search(&mut a, "add page")?;
         }
         let b = a.book.as_ref().unwrap();
-        assert!(b.doc.pages.len() > pages && b.visible_page() == b.doc.pages.len() - 1);
+        assert!(b.work.doc.pages.len() > pages && b.visible_page() == b.work.doc.pages.len() - 1);
         assert!(a.bar.palette.is_none() && b.changes.dirty && b.changes.history_dirty);
-        assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+        assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
         assert!(
             a.bar.report.starts_with(UPDATED),
             "dock={dock} {}",
             a.bar.report
         );
-        assert_eq!(b.doc.pages.len(), pages + 1);
+        assert_eq!(b.work.doc.pages.len(), pages + 1);
     }
     Ok(())
 }
@@ -128,7 +138,7 @@ fn cl03_stale_search_add_keeps_typing_and_claims_nothing() -> R<()> {
     let (story, text) = typed(&mut a)?;
     let (pages, order) = {
         let b = a.book.as_ref().unwrap();
-        (b.doc.pages.clone(), b.paging.order.clone())
+        (b.work.doc.pages.clone(), b.work.paging.order.clone())
     };
     shortcut(&mut a, "k")?;
     type_in(&mut a, "add page")?;
@@ -140,16 +150,16 @@ fn cl03_stale_search_add_keeps_typing_and_claims_nothing() -> R<()> {
     );
     silent(&a);
     let b = a.book.as_mut().unwrap();
-    assert!(a.bar.palette.is_none() && b.doc.pages == pages && b.paging.order == order);
+    assert!(a.bar.palette.is_none() && b.work.doc.pages == pages && b.work.paging.order == order);
     b.viewing.browse = None;
     assert!(bytes(&mut a)? == text);
     search(&mut a, "add page")?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(
-        (b.doc.pages.len(), b.visible_page()),
+        (b.work.doc.pages.len(), b.visible_page()),
         (pages.len() + 1, pages.len())
     );
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     assert!(a.bar.report.starts_with(UPDATED), "{}", a.bar.report);
     Ok(())
 }

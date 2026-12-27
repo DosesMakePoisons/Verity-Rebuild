@@ -45,17 +45,23 @@ fn publishing_panels_route_clicks_and_keep_selection() -> R<()> {
     click(&mut a, 107, 95)?;
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.page, 0);
-    let i = b.doc.pages[0]
+    let i = b.work.doc.pages[0]
         .objects
         .iter()
         .position(|o| o.asset.is_some())
         .ok_or("Cover photo")?;
     b.select_art(Some(i));
-    let fit = b.doc.pages[0].objects[i].fit;
+    let fit = b.work.doc.pages[0].objects[i].fit;
     click(&mut a, if fit { 1180 } else { 1070 }, 250)?;
-    assert_ne!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit, fit);
+    assert_ne!(
+        a.book.as_ref().unwrap().work.doc.pages[0].objects[i].fit,
+        fit
+    );
     a.tool(Tool::Undo)?;
-    assert_eq!(a.book.as_ref().unwrap().doc.pages[0].objects[i].fit, fit);
+    assert_eq!(
+        a.book.as_ref().unwrap().work.doc.pages[0].objects[i].fit,
+        fit
+    );
     a.view = View::portrait((800, 740));
     a.pointer = Some((45, 220));
     assert!(!a.studio_click()?);
@@ -110,7 +116,7 @@ fn abandoned_split_identity_is_not_reissued_after_reopen() -> R<()> {
     e.place_test_caret(0, 5)?;
     e.edit(Command::Break)?;
     loaded.publish(&e)?;
-    assert!(loaded.doc.stories[b.active].paragraphs[1].serial > spent);
+    assert!(loaded.work.doc.stories[b.active].paragraphs[1].serial > spent);
     drop((app, loaded));
     ok(fs::remove_file(path))
 }
@@ -125,7 +131,7 @@ fn failed_backup_leaves_live_frame_retryable() -> R<()> {
     let backup = dir.join("proof.v11.bak");
     app.book.as_mut().unwrap().write(&app.editor, &file)?;
     let before = ok(fs::read(&file))?;
-    let original = app.book.as_ref().unwrap().live.document.clone();
+    let original = app.book.as_ref().unwrap().work.live.document.clone();
     app.view = View {
         size: (1280, 880),
         offset: (320, 20),
@@ -144,7 +150,7 @@ fn failed_backup_leaves_live_frame_retryable() -> R<()> {
     app.input(mouse(914.))?;
     app.input(button(ElementState::Pressed))?;
     app.input(mouse(860.))?;
-    assert_eq!(app.book.as_ref().unwrap().live.document, original);
+    assert_eq!(app.book.as_ref().unwrap().work.live.document, original);
     assert!(
         app.book
             .as_mut()
@@ -154,7 +160,7 @@ fn failed_backup_leaves_live_frame_retryable() -> R<()> {
     );
     app.input(button(ElementState::Released))?;
     let b = app.book.as_mut().unwrap();
-    assert_ne!(b.live.document, original);
+    assert_ne!(b.work.live.document, original);
     ok(fs::create_dir(&backup))?;
     assert!(b.write(&app.editor, &file).is_err());
     assert!(b.changes.dirty);
@@ -164,13 +170,13 @@ fn failed_backup_leaves_live_frame_retryable() -> R<()> {
     assert!(!b.changes.dirty);
     let (mut reloaded, mut e) = Book::load(&cap, Some(file.clone()))?;
     reloaded.focus(&mut e, 2, b.active)?;
-    assert_eq!(reloaded.live.document, b.live.document);
+    assert_eq!(reloaded.work.live.document, b.work.live.document);
     e.history(false)?;
     reloaded.publish(&e)?;
-    assert_eq!(reloaded.live.document, original);
+    assert_eq!(reloaded.work.live.document, original);
     e.history(true)?;
     reloaded.publish(&e)?;
-    assert_eq!(reloaded.live.document, b.live.document);
+    assert_eq!(reloaded.work.live.document, b.work.live.document);
     drop((app, reloaded));
     ok(fs::remove_file(file))?;
     ok(fs::remove_file(backup))?;
@@ -184,24 +190,24 @@ fn durable_artwork_and_complete_reads() -> R<()> {
     ok(fs::create_dir(&folder))?;
     let file = folder.join("issue.v11");
     let backup = folder.join("issue.v11.bak");
-    let start = b.doc.pages[0].clone();
+    let start = b.work.doc.pages[0].clone();
     let asset = start
         .objects
         .iter()
         .find_map(|o| o.asset.as_ref())
         .ok_or("Missing image")?;
-    let raw = ok(STANDARD.decode(&b.doc.assets[asset]))?;
+    let raw = ok(STANDARD.decode(&b.work.doc.assets[asset]))?;
     b.import(&raw)?;
-    let added = b.doc.pages[0].clone();
+    let added = b.work.doc.pages[0].clone();
     b.write(&e, &file)?;
     b.import(&raw)?;
-    let replaced = b.doc.pages[0].clone();
+    let replaced = b.work.doc.pages[0].clone();
     b.write(&e, &file)?;
     let previous = ok(fs::read(&file))?;
     let i = b.selected().unwrap();
-    b.doc.pages[0].objects[i].fit = false;
+    b.work.doc.pages[0].objects[i].fit = false;
     b.write(&e, &file)?;
-    let fitted = b.doc.pages[0].clone();
+    let fitted = b.work.doc.pages[0].clone();
     let writer = b.disk.writer.as_ref().unwrap();
     println!(
         "journal {} bytes, read {} including backup and both tails, appended {}",
@@ -222,37 +228,37 @@ fn durable_artwork_and_complete_reads() -> R<()> {
     let unchanged = ok(fs::metadata(&file))?.len();
     assert_eq!(b.disk.writer.as_ref().unwrap().verified_bytes(), unchanged);
     assert_eq!(ok(fs::read(&backup))?, previous);
-    b.doc.pages[0].paper = 0x334455;
+    b.work.doc.pages[0].paper = 0x334455;
     b.write(&e, &file)?;
     let reads = b.disk.writer.as_ref().unwrap().verified_bytes();
     println!("warm save verified {reads} appended {}", b.disk.last_bytes);
     assert_eq!(reads, 2 * unchanged + b.disk.last_bytes as u64);
     assert_eq!(ok(fs::metadata(&backup))?.len(), unchanged);
     assert_eq!(b.disk.hash, fingerprint(&ok(fs::read(&file))?));
-    let painted = b.doc.pages[0].clone();
+    let painted = b.work.doc.pages[0].clone();
 
     b.object_history(&mut e, false)?;
     b.write(&e, &file)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(file.clone()))?;
-    assert!(b.doc.pages[0] == fitted);
+    assert!(b.work.doc.pages[0] == fitted);
     b.object_history(&mut e, true)?;
-    assert!(b.doc.pages[0] == painted);
+    assert!(b.work.doc.pages[0] == painted);
     for expected in [&fitted, &replaced, &added, &start] {
         b.object_history(&mut e, false)?;
-        assert!(&b.doc.pages[0] == expected);
+        assert!(&b.work.doc.pages[0] == expected);
     }
     b.write(&e, &file)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(file.clone()))?;
     for expected in [&added, &replaced, &fitted, &painted] {
         b.object_history(&mut e, true)?;
-        assert!(&b.doc.pages[0] == expected);
+        assert!(&b.work.doc.pages[0] == expected);
     }
     b.object_history(&mut e, false)?;
-    b.doc.pages[0].paper = 0xabcdef;
+    b.work.doc.pages[0].paper = 0xabcdef;
     b.write(&e, &file)?;
-    assert!(!b.art.available(true));
+    assert!(!b.work.art.available(true));
     let mut bad = ok(fs::read(&file))?;
     bad[190000] ^= 1;
     assert!(magazine::read(&bad).is_err());

@@ -23,7 +23,7 @@ fn cl11_sealed_legacy_opens_and_a_bad_seal_or_wrapper_leaves_the_file() -> R<()>
     let valid = sealed(OLD_MAGIC, LEGACY);
     ok(fs::write(&path, &valid))?;
     let (book, _editor) = Book::open_file(&cap, path.clone())?;
-    assert!(!book.disk.journal && !book.disk.recovering && book.doc.pages.len() >= 8);
+    assert!(!book.disk.journal && !book.disk.recovering && book.work.doc.pages.len() >= 8);
     assert!(book.disk.path.as_deref() == Some(path.as_path()));
     assert!(book.disk.hash == fingerprint(LEGACY));
     drop(book);
@@ -57,7 +57,7 @@ fn cl11_resealed_issue_must_carry_the_supported_version_and_shape() -> R<()> {
     assert!(control.version == crate::paper::VERSION && control.pages.len() >= 8);
     ok(fs::write(&path, reseal(&control)?))?;
     let (book, _editor) = Book::open_file(&cap, path.clone())?;
-    assert!(book.doc.version == crate::paper::VERSION && !book.doc.stories.is_empty());
+    assert!(book.work.doc.version == crate::paper::VERSION && !book.work.doc.stories.is_empty());
     drop(book);
     let (mut newer, mut older, mut short, mut silent) = (parse()?, parse()?, parse()?, parse()?);
     newer.version += 1;
@@ -82,7 +82,7 @@ fn cl11_opaque_record_crosses_open_copy_and_reopen_but_a_gap_is_refused() -> R<(
     seed(&cap, &path, KEY, &payload)?;
     let before = ok(fs::read(&path))?;
     let (mut book, editor) = Book::open_file(&cap, path.clone())?;
-    assert!(book.disk.journal && book.optional[KEY] == payload);
+    assert!(book.disk.journal && book.work.optional[KEY] == payload);
     book.write(&editor, &copy)?;
     drop(book);
     assert!(ok(fs::read(&path))? == before);
@@ -90,7 +90,7 @@ fn cl11_opaque_record_crosses_open_copy_and_reopen_but_a_gap_is_refused() -> R<(
     let (doc, mut parts) = ok(magazine::read(&saved))?;
     assert!(parts[KEY] == payload);
     let (reopened, _editor) = Book::open_file(&cap, copy.clone())?;
-    assert!(reopened.disk.journal && reopened.optional[KEY] == payload);
+    assert!(reopened.disk.journal && reopened.work.optional[KEY] == payload);
     drop(reopened);
     assert!(ok(fs::read(&copy))? == saved);
     // The stack reader stops at the first missing index, so inline/2 is never decoded.

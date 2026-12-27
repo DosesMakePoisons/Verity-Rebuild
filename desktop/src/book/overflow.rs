@@ -78,10 +78,11 @@ pub(super) fn frame(page: usize, rect: [i64; 4], text: &str, size: i64) -> Text 
 }
 impl Book<'_> {
     pub(super) fn total(&self) -> usize {
-        self.paging.order.len()
+        self.work.paging.order.len()
     }
     pub(super) fn rank(&self, page: usize) -> usize {
-        self.paging
+        self.work
+            .paging
             .order
             .iter()
             .position(|&p| p == page)
@@ -91,65 +92,71 @@ impl Book<'_> {
         self.rank(page) + 1
     }
     pub(super) fn reading(&self, d: Dest) -> (usize, i64, i64, usize) {
-        self.heading_order(d, &self.paging.positions)
+        self.heading_order(d, &self.work.paging.positions)
     }
     pub(super) fn page_name(&self, n: usize) -> &str {
-        &self.doc.pages[n].name
+        &self.work.doc.pages[n].name
     }
     pub(super) fn check_overflow(&self) -> R<()> {
-        self.paging
+        self.work
+            .paging
             .overflow_error
             .as_ref()
             .map_or(Ok(()), |d| Err(d.message()))
     }
     fn customized(&self, n: usize) -> bool {
-        let p = &self.doc.pages[n];
+        let p = &self.work.doc.pages[n];
         let Some(a) = &p.auto else { return false };
-        let stories = self.doc.stories.iter().filter(|s| s.frames[0].page == n);
+        let stories = self
+            .work
+            .doc
+            .stories
+            .iter()
+            .filter(|s| s.frames[0].page == n);
         signature(p, stories).ok() != Some(a.original)
     }
     pub(crate) fn parent_if_hidden(&self) -> Option<usize> {
-        if self.paging.order.contains(&self.page) {
+        if self.work.paging.order.contains(&self.page) {
             return None;
         }
-        let parent = self.doc.pages[self.page]
+        let parent = self.work.doc.pages[self.page]
             .auto
             .as_ref()
             .and_then(|a| self.destination(&a.source))
-            .map(|i| self.doc.stories[i].frames[0].page);
+            .map(|i| self.work.doc.stories[i].frames[0].page);
         Some(
             parent
-                .filter(|p| self.paging.order.contains(p))
-                .unwrap_or(self.paging.order[0]),
+                .filter(|p| self.work.paging.order.contains(p))
+                .unwrap_or(self.work.paging.order[0]),
         )
     }
     pub(super) fn paginate(&mut self) {
         let inputs = self.pagination_inputs();
-        if self.paging.inputs == inputs {
+        if self.work.paging.inputs == inputs {
             return;
         }
         self.repaginate();
     }
     pub(super) fn repaginate(&mut self) {
-        let pages = self.doc.pages.len();
-        let stories = self.doc.stories.len();
-        let order = self.paging.order.clone();
-        let live = self.live.clone();
-        self.paging.overflow_error = settle(self).err().map(|p| Diagnostic::record(self, p));
-        if self.paging.overflow_error.is_some() {
-            self.live = live;
-            self.paging.order = order;
-            self.doc.pages.truncate(pages);
-            self.doc.stories.truncate(stories);
-            self.art.observed.truncate(pages);
+        let pages = self.work.doc.pages.len();
+        let stories = self.work.doc.stories.len();
+        let order = self.work.paging.order.clone();
+        let live = self.work.live.clone();
+        self.work.paging.overflow_error = settle(self).err().map(|p| Diagnostic::record(self, p));
+        if self.work.paging.overflow_error.is_some() {
+            self.work.live = live;
+            self.work.paging.order = order;
+            self.work.doc.pages.truncate(pages);
+            self.work.doc.stories.truncate(stories);
+            self.work.art.observed.truncate(pages);
             self.editors.truncate(stories);
             self.viewing.previews.borrow_mut().truncate(pages);
         }
-        self.paging.inputs = self.pagination_inputs();
+        self.work.paging.inputs = self.pagination_inputs();
         if self
             .viewing
             .browse
-            .is_some_and(|p| !self.paging.order.contains(&p))
+            .is_some_and(|p| !self.work.paging.order.contains(&p))
         {
             self.viewing.browse = None
         }
@@ -169,10 +176,10 @@ fn settle(b: &mut Book) -> Result<(), Problem> {
         };
         #[cfg(not(test))]
         let forced = false;
-        if order == b.paging.order && !forced {
+        if order == b.work.paging.order && !forced {
             return Ok(());
         }
-        b.paging.order = order;
+        b.work.paging.order = order;
         b.invalidate_page_order();
     }
     Err(Problem::Unsettled)

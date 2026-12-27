@@ -45,7 +45,7 @@ fn a01_invalidating_derived_rows_does_not_hide_new_text() -> R<()> {
     let trial = Trial::new()?;
     let mut a = issue(&cap)?;
     save(&mut a, &trial.path())?;
-    a.book.as_mut().unwrap().live.invalidate();
+    a.book.as_mut().unwrap().work.live.invalidate();
     assert_eq!(status(&a), "Saved");
     paragraph(&mut a)?;
     assert_eq!(status(&a), "Edit pending");
@@ -89,9 +89,9 @@ fn retry(a: &mut App) -> R<()> {
 // Use the real story row error from R1.02. Restore the mapping before any
 // status query, so the missing mapping itself cannot make the test pass.
 fn interrupt<T>(a: &mut App, command: impl FnOnce(&mut App) -> R<T>) -> String {
-    let slots = std::mem::take(&mut a.book.as_mut().unwrap().live.slots);
+    let slots = std::mem::take(&mut a.book.as_mut().unwrap().work.live.slots);
     let result = without_storage(|| command(a));
-    a.book.as_mut().unwrap().live.slots = slots;
+    a.book.as_mut().unwrap().work.live.slots = slots;
     let cause = result.err().expect("First sync should have failed");
     assert!(cause.contains("Page"), "{cause}");
     cause
@@ -141,13 +141,13 @@ fn a01_parked_editor_is_pending_until_accepted() -> R<()> {
     assert_eq!(status(&a), "Edit pending");
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     assert_eq!(status(&a), "Unsaved changes");
     save(&mut a, &trial.path())?;
     reopen(&mut a, &trial.path())?;
     assert!(
         ok(serde_json::to_vec(
-            &a.book.as_ref().unwrap().doc.stories[story]
+            &a.book.as_ref().unwrap().work.doc.stories[story]
         ))? == text
     );
     assert_eq!(status(&a), "Saved");
@@ -163,7 +163,7 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
     save(&mut a, &path)?;
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_ref().unwrap();
-    let original = b.live.document.clone();
+    let original = b.work.live.document.clone();
     let saved = b.changes.saved_pages.clone();
     let story = b.active;
     let old = orders(b);
@@ -181,8 +181,8 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
         }
         let b = a.book.as_ref().unwrap();
         assert_eq!(status(&a), "Edit pending");
-        assert_eq!(b.live.document, original);
-        assert!(b.changes.saved_pages == saved && b.doc.pages == saved);
+        assert_eq!(b.work.live.document, original);
+        assert!(b.changes.saved_pages == saved && b.work.doc.pages == saved);
         assert_eq!(b.disk.hash, hash);
         assert_eq!(history(b)?, prior);
         assert_eq!(orders(b), old);
@@ -193,13 +193,13 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
     retry(&mut a)?;
     assert_eq!(status(&a), "Unsaved changes");
     let b = a.book.as_mut().unwrap();
-    let accepted = b.live.document.clone();
+    let accepted = b.work.live.document.clone();
     b.publish(&a.editor)?;
-    assert_eq!(b.live.document, accepted);
+    assert_eq!(b.work.live.document, accepted);
     assert_eq!(history(b)?, prior);
     assert_eq!(orders(b), old);
     assert_eq!(a.editor.revision, rev);
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     assert!(ok(fs::read(&path))? == disk);
     assert!(!path.with_extension("v11.bak").exists());
     save(&mut a, &path)?;
@@ -207,9 +207,9 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
     reopen(&mut a, &path)?;
     assert_eq!(status(&a), "Saved");
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.live.document, accepted);
+    assert_eq!(b.work.live.document, accepted);
     assert_eq!(orders(b), old);
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     save(&mut a, &path)?;
     assert_eq!(a.book.as_ref().unwrap().disk.last_bytes, 0);
     Ok(())
@@ -261,7 +261,7 @@ fn a01_legacy_pending_survives_conversion_and_reopen() -> R<()> {
     assert_eq!(status(&a), "Saved");
     assert!(
         ok(serde_json::to_vec(
-            &a.book.as_ref().unwrap().doc.stories[story]
+            &a.book.as_ref().unwrap().work.doc.stories[story]
         ))? == text
     );
     Ok(())
@@ -277,11 +277,11 @@ fn a02_repeated_failure_does_not_hide_the_reason_or_a_new_target() -> R<()> {
     let error = interrupt(&mut a, |a| a.execute(Do::Page(Add)));
     assert!(error.contains("No page was added"), "{error}");
     let b = a.book.as_mut().unwrap();
-    let id = std::mem::replace(&mut b.doc.pages[2].id, uid());
+    let id = std::mem::replace(&mut b.work.doc.pages[2].id, uid());
     assert!(retry(&mut a).is_err());
     let b = a.book.as_mut().unwrap();
     assert!(b.pending_message().unwrap().contains("target changed"));
-    b.doc.pages[2].id = id;
+    b.work.doc.pages[2].id = id;
     retry(&mut a)?;
     assert_eq!(status(&a), "Unsaved changes");
     Ok(())

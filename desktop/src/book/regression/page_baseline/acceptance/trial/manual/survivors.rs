@@ -12,7 +12,7 @@ fn manual17_legacy_first_command() -> R<()> {
         reopen(&mut a, &path)?;
         a.visit(2)?;
         let b = a.book.as_ref().unwrap();
-        assert!(b.doc.pages[0].sequence.is_none());
+        assert!(b.work.doc.pages[0].sequence.is_none());
         let old = orders(b);
         a.page_action(cmd)?;
         round_trip(&mut a, &old)?;
@@ -37,10 +37,10 @@ fn manual17_shared_and_native_refusal() -> R<()> {
         for (redo, key) in [(false, "z"), (true, "y")] {
             let b = a.book.as_mut().unwrap();
             let prior = Before::read(b, &a.editor)?;
-            let live = b.live.clone();
+            let live = b.work.live.clone();
             failure(ReplayFrame, || b.object_history(&mut a.editor, redo));
             prior.check(b, &a.editor)?;
-            assert!(live == b.live);
+            assert!(live == b.work.live);
             shortcut(&mut a, key)?;
         }
     }
@@ -86,6 +86,7 @@ fn manual17_unavailable_redo_frame() -> R<()> {
     shortcut(&mut a, "z")?;
     let b = a.book.as_mut().unwrap();
     let t = b
+        .work
         .doc
         .stories
         .iter_mut()
@@ -98,7 +99,7 @@ fn manual17_unavailable_redo_frame() -> R<()> {
     let prior = Before::read(b, &a.editor)?;
     assert!(b.object_history(&mut a.editor, true).is_err());
     prior.check(b, &a.editor)?;
-    let t = b.doc.stories.iter_mut().find(|t| t.id == id).unwrap();
+    let t = b.work.doc.stories.iter_mut().find(|t| t.id == id).unwrap();
     t.frames.remove(0);
     shortcut(&mut a, "y")?;
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 8);
@@ -113,6 +114,7 @@ fn manual17_browse_rank_and_survivor() -> R<()> {
         a.page_action(Add)?;
         let b = a.book.as_mut().unwrap();
         for f in b
+            .work
             .doc
             .stories
             .iter_mut()
@@ -128,7 +130,7 @@ fn manual17_browse_rank_and_survivor() -> R<()> {
         shortcut(&mut a, "z")?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.visible_page(), if browse { 4 } else { 3 });
-        assert!(b.paging.order.contains(&b.page));
+        assert!(b.work.paging.order.contains(&b.page));
         assert_eq!(b.viewing.browse.is_some(), !browse);
     }
     Ok(())
@@ -141,8 +143,9 @@ fn manual17_no_surviving_editor() -> R<()> {
     let b = a.book.as_mut().unwrap();
     let mut seq = b.sequence();
     seq.pages = vec![2, 3];
-    b.doc.pages[0].sequence = Some(seq);
+    b.work.doc.pages[0].sequence = Some(seq);
     for f in b
+        .work
         .doc
         .stories
         .iter_mut()
@@ -170,14 +173,14 @@ fn manual17_last_manual_with_visible_sibling() -> R<()> {
     a.assign(fields::Action::Contents(3))?;
     a.visit(1)?;
     let b = a.book.as_mut().unwrap();
-    b.doc.pages[8].paper ^= 1;
+    b.work.doc.pages[8].paper ^= 1;
     let mut seq = b.sequence();
     seq.pages = vec![1];
     seq.removed = vec![0, 2, 3, 4, 5, 6, 7];
-    b.doc.pages[0].sequence = Some(seq);
+    b.work.doc.pages[0].sequence = Some(seq);
     b.reset_order()?;
     b.publish(&a.editor)?;
-    assert_eq!(b.paging.order, [1, 8]);
+    assert_eq!(b.work.paging.order, [1, 8]);
     let prior = Before::read(b, &a.editor)?;
     assert_eq!(a.page_action(Delete).unwrap_err(), "Keep at least one page");
     prior.check(a.book.as_ref().unwrap(), &a.editor)

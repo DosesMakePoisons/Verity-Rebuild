@@ -13,14 +13,14 @@ impl FlowHost<'_> {
 
     // The retained binding belongs to exactly one accepted story and page map.
     pub(crate) fn can_restore(&self, book: &Book, revision: u64) -> bool {
-        let live = &book.live;
-        book.doc.stories.get(book.active) == Some(&self.template)
+        let live = &book.work.live;
+        book.work.doc.stories.get(book.active) == Some(&self.template)
             && self.source == live.document
             && self.slots == live.slots
             && self
                 .page_keys
                 .iter()
-                .eq(book.doc.pages.iter().map(|p| &p.id))
+                .eq(book.work.doc.pages.iter().map(|p| &p.id))
             && live.bases.get(&self.template.id) == Some(&self.run.owner.value())
             && live.versions.get(&self.template.id) == Some(&revision)
     }

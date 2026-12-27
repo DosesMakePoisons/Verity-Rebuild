@@ -19,13 +19,13 @@ struct Batch<'a> {
 impl<'a> Batch<'a> {
     fn new(b: &Book<'a>) -> Self {
         Self {
-            live: b.live.clone(),
+            live: b.work.live.clone(),
             pages: vec![],
         }
     }
 
     fn push(&mut self, b: &Book<'a>, source: usize, copy: Option<Draft>) -> R<usize> {
-        let slot = b.doc.pages.len() + self.pages.len();
+        let slot = b.work.doc.pages.len() + self.pages.len();
         let mut draft = copy.unwrap_or_else(|| blank(slot, crate::paper::ADDED_PAPER));
         #[cfg(test)]
         at(b, Native(slot))?;
@@ -56,17 +56,17 @@ impl<'a> Batch<'a> {
     }
 
     fn stage(self, b: &mut Book<'a>) {
-        b.live = self.live;
+        b.work.live = self.live;
         for PreparedPage {
             draft,
             observed,
             editors,
         } in self.pages
         {
-            b.inline.extend(draft.links);
-            b.art.observed.push(observed);
-            b.doc.pages.push(draft.page);
-            b.doc.stories.extend(draft.stories);
+            b.work.inline.extend(draft.links);
+            b.work.art.observed.push(observed);
+            b.work.doc.pages.push(draft.page);
+            b.work.doc.stories.extend(draft.stories);
             b.editors.extend(editors.into_iter().map(Some));
             b.viewing.previews.borrow_mut().push(None);
         }

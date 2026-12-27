@@ -77,13 +77,13 @@ fn gate08_first_refusal_on_each_file_route() -> R<()> {
         paragraph(&mut a)?;
         let stamp = a.editor.draft_stamp();
         no_writes(|| {
-            let slots = a.book.as_mut().unwrap().live.slots.split_off(3);
+            let slots = a.book.as_mut().unwrap().work.live.slots.split_off(3);
             let reason = match route {
                 0..=2 => hold(&mut a, true).unwrap_err(),
                 3 => shortcut(&mut a, "s").unwrap_err(),
                 _ => refused_close(&mut a),
             };
-            a.book.as_mut().unwrap().live.slots.extend(slots);
+            a.book.as_mut().unwrap().work.live.slots.extend(slots);
             assert!(reason.contains("Page"), "{reason}");
             assert!(a.book.as_ref().unwrap().retry_available());
             assert!(a.editor.matches_draft(&stamp));
@@ -206,7 +206,7 @@ fn gate08_close_cancel_save_and_open_do_not_lose_earlier_work() -> R<()> {
     assert_eq!(status(&a), "Saved");
     reopen(&mut a, &trial.path())?;
     assert_eq!(
-        a.book.as_ref().unwrap().doc.stories[26].paragraphs[0].text,
+        a.book.as_ref().unwrap().work.doc.stories[26].paragraphs[0].text,
         "A paragraph before Add."
     );
     Ok(())
@@ -240,7 +240,7 @@ fn gate08_dirty_thumbnail_close_saves_without_drop() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(orders(b), before);
     assert_eq!(
-        b.doc.stories[26].paragraphs[0].text,
+        b.work.doc.stories[26].paragraphs[0].text,
         "A paragraph before Add."
     );
     Ok(())
@@ -260,9 +260,9 @@ fn live05_all_real_stops_block_files_proofs_and_export() -> R<()> {
             Scope::Partial => stop(Point::AfterFlow, || b.publish(&a.editor)),
             Scope::Uncertain => stop(Point::ConfirmBatch, || b.publish(&a.editor)),
             Scope::Unadopted => {
-                b.live.slots.swap(0, 1);
+                b.work.live.slots.swap(0, 1);
                 assert!(b.publish(&a.editor).is_err());
-                b.live.slots.swap(0, 1);
+                b.work.live.slots.swap(0, 1);
             }
         }
         assert_eq!(b.recovery_scope(), Some(scope));
@@ -283,9 +283,9 @@ fn live05_toolbar_withdraw_after_failed_rebuild() -> R<()> {
     wide(&mut a);
     let i = linked(&mut a, &trial.path())?;
     let b = a.book.as_mut().unwrap();
-    let mut snap = b.live.document.snapshot();
+    let mut snap = b.work.live.document.snapshot();
     snap.counter += 1 << 32;
-    b.live.document = verity_document::Document::open(snap).map_err(|e| format!("{e:?}"))?;
+    b.work.live.document = verity_document::Document::open(snap).map_err(|e| format!("{e:?}"))?;
     assert!(b.publish(&a.editor).is_err());
     stop(Point::Remeasure, || a.retry_key_input(true, false));
     assert!(a.retry_key_input(true, false).is_err());
@@ -295,7 +295,7 @@ fn live05_toolbar_withdraw_after_failed_rebuild() -> R<()> {
     assert_eq!(counts(), before);
     assert_eq!(a.editor.draft_words()?, "Hello Hello");
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.doc.stories[i].frames.len(), 2);
+    assert_eq!(b.work.doc.stories[i].frames.len(), 2);
     assert_eq!(status(&a), "Unsaved changes");
     Ok(())
 }

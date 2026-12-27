@@ -70,7 +70,7 @@ impl Surface<'_> {
             );
             return;
         };
-        let o = &b.doc.pages[b.page].objects[i];
+        let o = &b.work.doc.pages[b.page].objects[i];
         let label = format!(
             "{}  ·  {}",
             o.kind.chars().take(10).collect::<String>(),

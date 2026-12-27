@@ -5,12 +5,12 @@ use winit::event::Ime;
 fn type_and_refuse(a: &mut App) -> R<Vec<u8>> {
     let b = a.book.as_mut().unwrap();
     assert!(b.accepts_text(a.docks.dragging()));
-    let story = &b.doc.stories[b.active];
+    let story = &b.work.doc.stories[b.active];
     let last = story.frames.last().unwrap().page;
     assert!(last > story.frames[0].page);
-    let rest = b.live.slots.split_off(last);
+    let rest = b.work.live.slots.split_off(last);
     let result = without_storage(|| a.input(Event::Ime(Ime::Commit("Lantern".into()))));
-    a.book.as_mut().unwrap().live.slots.extend(rest);
+    a.book.as_mut().unwrap().work.live.slots.extend(rest);
     assert_eq!(result.unwrap_err(), "Page");
     assert!(a.book.as_ref().unwrap().retry_available());
     assert!(
@@ -42,7 +42,10 @@ fn recover(a: &mut App, draft: &[u8], before: &Orders) -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(orders(b), *before);
     assert!(!b.retry_available());
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[b.active]))?, draft);
+    assert_eq!(
+        ok(serde_json::to_vec(&b.work.doc.stories[b.active]))?,
+        draft
+    );
     assert_eq!(status(a), "Unsaved changes");
     Ok(())
 }

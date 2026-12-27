@@ -66,7 +66,7 @@ impl Current<'_, '_, '_> {
                 .linked_proposal(self.editor)?
                 .then_some(())
                 .ok_or("Missing linked measurement")?;
-            Some(self.book.live.installation())
+            Some(self.book.work.live.installation())
         } else {
             None
         };
@@ -127,13 +127,13 @@ impl Current<'_, '_, '_> {
         }
         self.book.hold_preview(self.editor);
         let mut drafts = vec![Draft::new(
-            self.book.doc.stories[self.book.active].id.clone(),
+            self.book.work.doc.stories[self.book.active].id.clone(),
             self.editor.draft_words(),
         )];
         drafts.extend(parked.into_iter().filter_map(|i| {
             self.book.editors[i]
                 .as_ref()
-                .map(|e| Draft::new(self.book.doc.stories[i].id.clone(), e.draft_words()))
+                .map(|e| Draft::new(self.book.work.doc.stories[i].id.clone(), e.draft_words()))
         }));
         let resize = self.editor.sync_origin();
         if resize.is_some() {
@@ -189,8 +189,9 @@ impl Book<'_> {
             .iter()
             .enumerate()
             .filter_map(|(i, slot)| {
-                self.live
-                    .edited(&self.doc.stories[i].id, slot.as_ref()?.revision)
+                self.work
+                    .live
+                    .edited(&self.work.doc.stories[i].id, slot.as_ref()?.revision)
                     .then_some(i)
             })
             .collect();

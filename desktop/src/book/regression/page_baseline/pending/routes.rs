@@ -93,9 +93,9 @@ fn a05_failed_input_is_not_a_manual_page_candidate() -> R<()> {
     paragraph(&mut a)?;
     let prior = bytes(&mut a)?;
     interrupt(&mut a, |a| a.execute(Do::Page(Add)));
-    let count = a.book.as_ref().unwrap().doc.stories.len();
+    let count = a.book.as_ref().unwrap().work.doc.stories.len();
     assert!(a.execute(Do::AddText).is_err());
-    assert_eq!(a.book.as_ref().unwrap().doc.stories.len(), count);
+    assert_eq!(a.book.as_ref().unwrap().work.doc.stories.len(), count);
     assert!(bytes(&mut a)? == prior);
     retry(&mut a)?;
     Ok(())
@@ -107,12 +107,12 @@ fn a05_incidental_event_does_not_retry_a_failed_edit() -> R<()> {
     let trial = Trial::new()?;
     let mut a = issue(&cap)?;
     save(&mut a, &trial.path())?;
-    let accepted = a.book.as_ref().unwrap().live.document.clone();
+    let accepted = a.book.as_ref().unwrap().work.live.document.clone();
     paragraph(&mut a)?;
     let draft = bytes(&mut a)?;
     interrupt(&mut a, |a| a.execute(Do::Page(Add)));
     a.input(Event::Focused(true))?;
-    assert_eq!(a.book.as_ref().unwrap().live.document, accepted);
+    assert_eq!(a.book.as_ref().unwrap().work.live.document, accepted);
     assert!(bytes(&mut a)? == draft);
     assert_eq!(status(&a), "Edit pending");
     Ok(())
@@ -139,7 +139,7 @@ fn a06_known_failure_blocks_file_actions_even_after_mapping_returns() -> R<()> {
     save(&mut a, &path)?;
     let disk = ok(fs::read(&path))?;
     let target = path.with_file_name("another.v11");
-    let accepted = a.book.as_ref().unwrap().live.document.clone();
+    let accepted = a.book.as_ref().unwrap().work.live.document.clone();
     paragraph(&mut a)?;
     let draft = bytes(&mut a)?;
     interrupt(&mut a, |a| a.execute(Do::Page(Add)));
@@ -165,7 +165,7 @@ fn a06_known_failure_blocks_file_actions_even_after_mapping_returns() -> R<()> {
         assert!(shortcut(&mut a, "o").is_err());
     });
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.live.document, accepted);
+    assert_eq!(b.work.live.document, accepted);
     assert_eq!(b.disk.path.as_ref(), Some(&path));
     assert_eq!(status(&a), "Edit pending");
     assert!(bytes(&mut a)? == draft);
@@ -180,16 +180,16 @@ fn a05_changed_host_refuses_retry_without_redirecting_input() -> R<()> {
     let trial = Trial::new()?;
     let mut a = issue(&cap)?;
     save(&mut a, &trial.path())?;
-    let doc = a.book.as_ref().unwrap().live.document.clone();
+    let doc = a.book.as_ref().unwrap().work.live.document.clone();
     paragraph(&mut a)?;
     let text = bytes(&mut a)?;
     interrupt(&mut a, |a| a.execute(Do::Page(Add)));
-    a.book.as_mut().unwrap().live.slots.swap(2, 3);
+    a.book.as_mut().unwrap().work.live.slots.swap(2, 3);
     let result = retry(&mut a);
     let b = a.book.as_mut().unwrap();
-    b.live.slots.swap(2, 3);
+    b.work.live.slots.swap(2, 3);
     assert!(result.is_err());
-    assert!(b.live.document == doc);
+    assert!(b.work.live.document == doc);
     assert!(bytes(&mut a)? == text);
     retry(&mut a)?;
     assert_eq!(status(&a), "Unsaved changes");
@@ -229,7 +229,7 @@ fn a07_incomplete_backup_and_failed_input_stay_separate() -> R<()> {
     let original = ok(fs::read(&path))?;
     let backup = path.with_extension("v11.bak");
     let b = a.book.as_mut().unwrap();
-    b.optional.insert("optional/trial".into(), vec![1, 2]);
+    b.work.optional.insert("optional/trial".into(), vec![1, 2]);
     assert!(during(Fault::Created, || b.save(&a.editor, false)).is_err());
     assert!(b.disk.storage.incomplete());
     paragraph(&mut a)?;

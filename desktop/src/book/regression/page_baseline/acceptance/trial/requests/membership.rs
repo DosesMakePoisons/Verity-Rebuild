@@ -22,10 +22,10 @@ fn insert18_unchanged_both_routes_preserve_redo() -> R<()> {
     for redo in [false, true] {
         if redo {
             let b = a.book.as_mut().unwrap();
-            b.doc.pages[8].objects[0].rect[0] += 5;
+            b.work.doc.pages[8].objects[0].rect[0] += 5;
             b.publish(&a.editor)?;
             b.object_history(&mut a.editor, false)?;
-            assert!(b.art.available(true));
+            assert!(b.work.art.available(true));
             b.select_art(Some(0));
         }
         save(&mut a, &file.path())?;
@@ -53,25 +53,27 @@ fn insert18_broken_groups_before_either_shortcut() -> R<()> {
     let group = prepare(&mut a)?;
     type Damage = (&'static str, fn(&mut Book));
     let cases: [Damage; 6] = [
-        ("hidden", |b| b.paging.order.retain(|&n| n != 9)),
-        ("duplicate", |b| renumber(&mut b.doc.pages[9].objects[0], 1)),
+        ("hidden", |b| b.work.paging.order.retain(|&n| n != 9)),
+        ("duplicate", |b| {
+            renumber(&mut b.work.doc.pages[9].objects[0], 1)
+        }),
         ("no start", |b| {
-            renumber(b.doc.pages[2].objects.last_mut().unwrap(), 3)
+            renumber(b.work.doc.pages[2].objects.last_mut().unwrap(), 3)
         }),
         ("same page", |b| {
-            let part = b.doc.pages[9].objects.pop().unwrap();
-            b.doc.pages[8].objects.push(part);
+            let part = b.work.doc.pages[9].objects.pop().unwrap();
+            b.work.doc.pages[8].objects.push(part);
         }),
-        ("gap", |b| renumber(&mut b.doc.pages[9].objects[0], 3)),
-        ("mixed", |b| revise(&mut b.doc.pages[9].objects[0])),
+        ("gap", |b| renumber(&mut b.work.doc.pages[9].objects[0], 3)),
+        ("mixed", |b| revise(&mut b.work.doc.pages[9].objects[0])),
     ];
     let mut accepted = vec![];
     for (case, damage) in cases {
         let b = a.book.as_mut().unwrap();
-        let pages = b.doc.pages.clone();
-        let order = b.paging.order.clone();
+        let pages = b.work.doc.pages.clone();
+        let order = b.work.paging.order.clone();
         damage(b);
-        let broken = b.doc.pages.clone();
+        let broken = b.work.doc.pages.clone();
         let steps = history(b)?;
         script([Apply(table()), Cancel]);
         let ui = edit(&mut a);
@@ -81,10 +83,10 @@ fn insert18_broken_groups_before_either_shortcut() -> R<()> {
         if ui.is_ok() || direct.is_ok() {
             accepted.push(case);
         }
-        assert!(broken == b.doc.pages);
+        assert!(broken == b.work.doc.pages);
         assert_eq!(history(b)?, steps);
-        b.paging.order = order;
-        b.doc.pages = pages;
+        b.work.paging.order = order;
+        b.work.doc.pages = pages;
     }
     assert!(accepted.is_empty(), "{accepted:?}");
     Ok(())
@@ -142,10 +144,10 @@ fn stale(change: Probe, editing: bool, late: bool) -> R<()> {
     }
     let c = CHECKPOINT.take().unwrap();
     let b = a.book.as_ref().unwrap();
-    assert!(c.pages == b.doc.pages && c.assets == b.doc.assets);
+    assert!(c.pages == b.work.doc.pages && c.assets == b.work.doc.assets);
     assert_eq!(orders(b), c.orders);
     assert_eq!(history(b)?, c.history);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories))?, c.stories);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories))?, c.stories);
     Ok(())
 }
 
@@ -153,7 +155,7 @@ fn stale(change: Probe, editing: bool, late: bool) -> R<()> {
 fn insert18_replaced_or_moved_target_after_typing() -> R<()> {
     stale(
         |b, e| {
-            b.doc.pages[b.page].id = uid();
+            b.work.doc.pages[b.page].id = uid();
             checkpoint(b, e)
         },
         false,
@@ -165,7 +167,7 @@ fn insert18_replaced_or_moved_target_after_typing() -> R<()> {
 fn insert18_rank_changed_during_settlement() -> R<()> {
     stale(
         |b, e| {
-            b.paging.order.swap(2, 3);
+            b.work.paging.order.swap(2, 3);
             checkpoint(b, e)
         },
         false,
@@ -176,7 +178,7 @@ fn insert18_rank_changed_during_settlement() -> R<()> {
 fn insert18_recheck_late_members_and_selection() -> R<()> {
     stale(
         |b, e| {
-            b.doc.pages[9].objects[0].rect[0] += 5;
+            b.work.doc.pages[9].objects[0].rect[0] += 5;
             b.publish(e)?;
             checkpoint(b, e)
         },
@@ -201,7 +203,7 @@ fn insert18_selection_changed() -> R<()> {
 fn insert18_late_asset_change() -> R<()> {
     stale(
         |b, e| {
-            b.doc.pages[9].objects[0].asset = Some(uid());
+            b.work.doc.pages[9].objects[0].asset = Some(uid());
             checkpoint(b, e)
         },
         true,
@@ -213,7 +215,7 @@ fn insert18_late_asset_change() -> R<()> {
 fn insert18_removed_continuation() -> R<()> {
     stale(
         |b, e| {
-            b.doc.pages[9].objects.clear();
+            b.work.doc.pages[9].objects.clear();
             checkpoint(b, e)
         },
         true,
@@ -225,7 +227,7 @@ fn insert18_removed_continuation() -> R<()> {
 fn insert18_recheck_rotation() -> R<()> {
     stale(
         |b, e| {
-            let p = &mut b.doc.pages[9];
+            let p = &mut b.work.doc.pages[9];
             p.angles.insert(transform::key(&p.objects[0].id, false), 35);
             checkpoint(b, e)
         },
@@ -242,9 +244,9 @@ fn insert18_index_order_after_manual_reorder() -> R<()> {
     let mut seq = b.sequence();
     let offset = seq.pages.iter().position(|&p| p == 2).unwrap();
     seq.pages.swap(offset, offset + 2);
-    b.doc.pages[0].sequence = Some(seq);
+    b.work.doc.pages[0].sequence = Some(seq);
     b.reset_order()?;
-    let p = &mut b.doc.pages[9];
+    let p = &mut b.work.doc.pages[9];
     p.angles.insert(transform::key(&p.objects[0].id, false), 35);
     p.objects[0].rect[0] += 5;
     b.publish(&a.editor)?;
@@ -281,9 +283,9 @@ fn insert18_zoom_then_edit_selected_part() -> R<()> {
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.visible_page(), 8);
     assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
-    assert!(matches(&b.doc.pages[8].objects[0], &corrected));
+    assert!(matches(&b.work.doc.pages[8].objects[0], &corrected));
     b.object_history(&mut a.editor, false)?;
-    assert!(b.doc.pages == before.pages);
+    assert!(b.work.doc.pages == before.pages);
     Ok(())
 }
 

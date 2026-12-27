@@ -35,13 +35,13 @@ fn observe(cap: &Capture, cause: Cause, next: Next) -> R<()> {
     let stamp = e.draft_stamp();
     match cause {
         Cause::Measure => spend(&mut b)?,
-        Cause::Binding => b.live.slots.swap(0, 1),
+        Cause::Binding => b.work.live.slots.swap(0, 1),
         Cause::Protected => {
-            let key = transform::key(&b.doc.stories[b.active].frames[2].id, true);
-            b.doc.pages[8].angles.insert(key, 300);
+            let key = transform::key(&b.work.doc.stories[b.active].frames[2].id, true);
+            b.work.doc.pages[8].angles.insert(key, 300);
         }
     }
-    let before = e.entire_history(&b.doc.stories[b.active])?;
+    let before = e.entire_history(&b.work.doc.stories[b.active])?;
     assert!(b.publish(&e).is_err());
     assert!(b.publish(&e).is_err());
     assert!(b.write(&e, &file.path()).is_err());
@@ -51,24 +51,24 @@ fn observe(cap: &Capture, cause: Cause, next: Next) -> R<()> {
         Next::Empty => assert!(b.prepare_flow(&mut e).is_err()),
         Next::Visible => assert!(b.prepare_event(&mut e).is_err()),
     }
-    assert!(before == e.entire_history(&b.doc.stories[b.active])?);
+    assert!(before == e.entire_history(&b.work.doc.stories[b.active])?);
     assert!(e.matches_draft(&stamp));
     assert_eq!(e.draft_words()?, "Hello");
-    assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 3);
     if matches!(cause, Cause::Binding) {
         assert!(b.retry_edit(&mut e).is_err());
         assert!(b.undo_pending(&mut e).is_err());
-        b.live.slots.swap(0, 1);
+        b.work.live.slots.swap(0, 1);
     }
     if matches!(cause, Cause::Protected) {
         assert!(b.retry_edit(&mut e).is_err());
         dialogs::replies([("undo-pending", "Undo")]);
         assert!(b.undo_pending(&mut e)?);
         assert_eq!(e.draft_words()?, "Hello Hello Hello");
-        assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+        assert_eq!(b.work.doc.stories[b.active].frames.len(), 3);
     } else {
         b.retry_edit(&mut e)?;
-        assert_eq!(b.doc.stories[b.active].frames.len(), 2);
+        assert_eq!(b.work.doc.stories[b.active].frames.len(), 2);
         assert_eq!(e.draft_words()?, "Hello");
     }
     assert_eq!(b.save_status(&e).label(), "Unsaved changes");

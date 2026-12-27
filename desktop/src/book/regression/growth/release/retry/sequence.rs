@@ -58,24 +58,24 @@ fn recover_the_table_growth_grouped_photos_and_second_release() -> R<()> {
     let (b, _) = reopen(&cap, &path)?;
     let members = b.insert_parts(&group);
     assert!(members.len() >= 3);
-    assert!(!b.paging.order.contains(&9));
-    let first = b.live.slots.len();
+    assert!(!b.work.paging.order.contains(&9));
+    let first = b.work.live.slots.len();
     let table_copy = retry_change(&cap, &path, |issue| issue.grow(|b, e| replace(b, e, 5)))?;
     let (grown, editor) = reopen(&cap, &path)?;
-    assert_eq!(grown.live.slots.len(), first + 2);
+    assert_eq!(grown.work.live.slots.len(), first + 2);
     assert_eq!(grown.insert_parts(&group), members);
     clipped_preview(&grown, &editor)?;
-    assert!(!grown.paging.order.contains(&9));
+    assert!(!grown.work.paging.order.contains(&9));
     let (prior, _) = reopen(&cap, &table_copy)?;
     assert_eq!(prior.insert_parts(&group), members);
-    assert_eq!(prior.live.slots, b.live.slots);
-    assert_eq!(prior.doc.assets, b.doc.assets);
+    assert_eq!(prior.work.live.slots, b.work.live.slots);
+    assert_eq!(prior.work.doc.assets, b.work.doc.assets);
     retry_change(&cap, &path, |issue| issue.edit(|b, e| move_pair(b, e)))?;
     retry_change(&cap, &path, |issue| issue.edit(shorten))?;
     let states = history(&cap, &path, 5)?;
     for index in 0..=5 {
         let (book, _) = reopen(&cap, &path)?;
-        assert_eq!(book.doc.assets, b.doc.assets);
+        assert_eq!(book.work.doc.assets, b.work.doc.assets);
         let visible = book.insert_parts(&group);
         if index < 2 {
             assert!(visible.is_empty());
@@ -83,8 +83,11 @@ fn recover_the_table_growth_grouped_photos_and_second_release() -> R<()> {
             assert_eq!(visible, members);
         }
         check_photos(&book, index >= 4);
-        assert_eq!(book.paging.order.contains(&9), index == 0);
-        assert_eq!(book.paging.order.contains(&first), matches!(index, 3 | 4));
+        assert_eq!(book.work.paging.order.contains(&9), index == 0);
+        assert_eq!(
+            book.work.paging.order.contains(&first),
+            matches!(index, 3 | 4)
+        );
         if index < 5 {
             advance(&cap, &path, true)?;
             assert!(read(&path)? == states[index + 1]);
@@ -107,7 +110,7 @@ fn clipped_preview(book: &Book, editor: &Editor) -> R<()> {
         studio::navigator(book, (editor, &Workspace::default()), (v, &mut pixels))?;
         Ok(pixels)
     };
-    assert!(book.paging.order.len() >= 12);
+    assert!(book.work.paging.order.len() >= 12);
     let full = render((244, 1024))?;
     let small = render((180, 700))?;
     for (a, b) in small
@@ -123,8 +126,8 @@ fn clipped_preview(book: &Book, editor: &Editor) -> R<()> {
 }
 
 fn check_photos(book: &Book, moved: bool) {
-    let x = book.doc.pages[8].objects[0].rect[0];
-    let y = book.doc.pages[2].objects.last().unwrap().rect[1];
+    let x = book.work.doc.pages[8].objects[0].rect[0];
+    let y = book.work.doc.pages[2].objects.last().unwrap().rect[1];
     assert_eq!((x, y), if moved { (112, 214) } else { (100, 200) });
 }
 
@@ -182,7 +185,7 @@ fn recovered_story_branch_replaces_growth_but_keeps_the_photo_redo() -> R<()> {
     assert!(read(&path)? == old[1]);
     let (prior, editor) = reopen(&cap, &path)?;
     let floor = editor.fragment_floor();
-    let slots = prior.live.slots;
+    let slots = prior.work.live.slots;
     let spent = old[1].0.snapshot().counter;
     let artwork = &old[1].1["art/1/0"];
     assert!(editor.page_step(true).iter().map(|p| p.0).eq([10, 11]));
@@ -196,17 +199,17 @@ fn recovered_story_branch_replaces_growth_but_keeps_the_photo_redo() -> R<()> {
             .any(|k| k.starts_with("step/") && k.contains("/1/"))
     );
     let (b, e) = reopen(&cap, &path)?;
-    assert!(b.live.slots.starts_with(&slots));
-    assert!(b.live.slots[12..].iter().all(|id| id.value() > spent));
+    assert!(b.work.live.slots.starts_with(&slots));
+    assert!(b.work.live.slots[12..].iter().all(|id| id.value() > spent));
     assert!(e.fragment_floor() > floor);
-    assert_eq!(b.paging.order, [0, 1, 8, 12, 13, 14, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 12, 13, 14, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.visible_page(), 14);
     walk_copy(&cap, &previous, &old, 1)?;
     assert!(read(&path)? == branch);
     let copy = retry_change(&cap, &path, |issue| issue.history(false))?;
     let (restored, redo) = reopen(&cap, &path)?;
     assert!(redo.page_step(true).iter().map(|p| p.0).eq([12, 13, 14]));
-    assert!(restored.art.available(true));
+    assert!(restored.work.art.available(true));
     advance(&cap, &path, true)?;
     check_branch(&cap, &path, &copy, &slots[10..])?;
     independent_photos(&cap, &copy)
@@ -217,7 +220,7 @@ fn independent_photos(cap: &Capture, copy: &Path) -> R<()> {
     // usable on the recovered issue, exactly as it was before branching.
     let (mut book, mut editor) = reopen(cap, copy)?;
     let selection = book.linked_selection(&editor)?.unwrap();
-    let order = book.paging.order.clone();
+    let order = book.work.paging.order.clone();
     let original = book.magazine_parts(&editor)?;
     let mut moved = None;
     check_photos(&book, false);
@@ -229,7 +232,7 @@ fn independent_photos(cap: &Capture, copy: &Path) -> R<()> {
         assert_eq!(book.visible_page(), 2);
         book.restore_linked_selection(&mut editor, &selection)?;
         assert_eq!(book.visible_page(), 14);
-        assert_eq!(book.paging.order, order);
+        assert_eq!(book.work.paging.order, order);
         let parts = book.magazine_parts(&editor)?;
         if redo {
             assert!(moved.get_or_insert_with(|| parts.clone()) == &parts);
@@ -250,7 +253,7 @@ fn a_replacement_table_keeps_fresh_pages_and_the_previous_backup() -> R<()> {
     let old = history(&cap, &path, 2)?;
     advance(&cap, &path, true)?;
     let (prior, _) = reopen(&cap, &path)?;
-    let slots = prior.live.slots;
+    let slots = prior.work.live.slots;
     let spent = old[1].0.snapshot().counter;
     let group = uid();
     let earlier = retry_change(&cap, &path, |issue| issue.grow(|b, e| table(b, e, &group)))?;
@@ -259,13 +262,13 @@ fn a_replacement_table_keeps_fresh_pages_and_the_previous_backup() -> R<()> {
     let members = new.insert_parts(&group);
     assert!(members.len() >= 3);
     assert!(new.insert_parts(&old_group).is_empty());
-    assert!(new.live.slots.starts_with(&slots));
+    assert!(new.work.live.slots.starts_with(&slots));
     assert!(
-        new.live.slots[slots.len()..]
+        new.work.live.slots[slots.len()..]
             .iter()
             .all(|p| p.value() > spent)
     );
-    assert!(!new.art.available(true));
+    assert!(!new.work.art.available(true));
     assert!(!branch.1.keys().any(|k| k.starts_with("art/1/")));
     walk_copy(&cap, &earlier, &old, 1)?;
     assert!(reopen(&cap, &earlier)?.0.insert_parts(&old_group).len() >= 3);
@@ -276,13 +279,14 @@ fn a_replacement_table_keeps_fresh_pages_and_the_previous_backup() -> R<()> {
     let (restored, _) = reopen(&cap, &copy)?;
     assert_eq!(restored.insert_parts(&group), members);
     assert!(restored.insert_parts(&old_group).is_empty());
-    assert!(!restored.art.available(true));
+    assert!(!restored.work.art.available(true));
     assert!(
         prior
+            .work
             .doc
             .assets
             .iter()
-            .all(|(k, v)| restored.doc.assets.get(k) == Some(v))
+            .all(|(k, v)| restored.work.doc.assets.get(k) == Some(v))
     );
     Ok(())
 }
@@ -308,7 +312,7 @@ fn branch_while_undo_is_unsaved_and_recover_both_complete_histories() -> R<()> {
     let mut issue = TrialJournal::open(&cap, &path)?;
     let original = issue.snapshot()?;
     let receipt = issue.receipt();
-    let order = issue.current().0.paging.order.clone();
+    let order = issue.current().0.work.paging.order.clone();
     issue.history(false)?;
     let pending = issue.snapshot()?;
     failed_save(&mut issue, &path, &before, &pending)?;
@@ -325,7 +329,7 @@ fn branch_while_undo_is_unsaved_and_recover_both_complete_histories() -> R<()> {
     issue.history(false)?;
     issue.history(false)?;
     let replacement = issue.snapshot()?;
-    assert_eq!(issue.current().0.paging.order, order);
+    assert_eq!(issue.current().0.work.paging.order, order);
     assert!(replacement.0.snapshot().counter > original.0.snapshot().counter);
     assert!(replacement.1 != original.1);
     check_photos(issue.current().0, false);

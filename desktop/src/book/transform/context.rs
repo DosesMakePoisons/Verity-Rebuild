@@ -139,16 +139,16 @@ fn choices(b: &Book, hit: Option<&Item>, section: u8) -> Vec<(&'static str, Choi
     if section != 0 {
         return list;
     }
-    if !group && let Some(i) = hit.and_then(|h| object_index(&b.doc.pages[b.page], &h.key)) {
+    if !group && let Some(i) = hit.and_then(|h| object_index(&b.work.doc.pages[b.page], &h.key)) {
         list.extend(b.object_actions(i).map(|a| (a.label(), ObjectCommand(a))));
-        if b.doc.pages[b.page].objects[i].picture() {
+        if b.work.doc.pages[b.page].objects[i].picture() {
             list.push(("Image assets...", Assets));
         }
     }
-    if !text && b.art.available(false) {
+    if !text && b.work.art.available(false) {
         list.push(("Undo artwork", History(false)));
     }
-    if !text && list.len() < 9 && b.art.available(true) {
+    if !text && list.len() < 9 && b.work.art.available(true) {
         list.push(("Redo artwork", History(true)));
     }
     if hit.is_some() {
@@ -177,7 +177,10 @@ impl Book<'_> {
         self.transform.menu = Some(Menu {
             origin: (x, y),
             target: p,
-            opened_on: (self.doc.pages[self.page].id.clone(), hit.map(|h| h.key)),
+            opened_on: (
+                self.work.doc.pages[self.page].id.clone(),
+                hit.map(|h| h.key),
+            ),
             hover: None,
             rows,
         });
@@ -268,7 +271,7 @@ impl App<'_> {
         self.bar.message.clear();
         self.bar.report.clear();
         let b = self.book.as_ref().unwrap();
-        if menu.opened_on.0 != b.doc.pages[b.page].id
+        if menu.opened_on.0 != b.work.doc.pages[b.page].id
             || menu.opened_on.1 != b.hit_item(self.view, menu.target).map(|h| h.key)
         {
             return Err("Menu target changed".into());

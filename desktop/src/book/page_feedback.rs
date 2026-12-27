@@ -20,10 +20,11 @@ impl Book<'_> {
         if !matches!(cmd, Action::Delete) {
             return "Pages updated   /   Ctrl+Z to undo".into();
         }
-        if self.doc.pages[n].auto.is_some() {
+        if self.work.doc.pages[n].auto.is_some() {
             return "Page deleted. Overflow can create a replacement. Ctrl+Z to undo".into();
         }
         if self
+            .work
             .doc
             .stories
             .iter()

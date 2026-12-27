@@ -92,9 +92,9 @@ impl Checkpoint {
             self.projected()?
         };
         let (mut book, editor) = Book::open_body(cap, &bytes, None, false)?;
-        if book.live.document != self.current.document
-            || book.paging.order != self.current.order
-            || book.live.slots != self.slots
+        if book.work.live.document != self.current.document
+            || book.work.paging.order != self.current.order
+            || book.work.live.slots != self.slots
         {
             return Err("The saved story or page order changed".into());
         }
@@ -106,19 +106,22 @@ impl Checkpoint {
     // inverse record is written. A page rank alone cannot restore focus.
     pub(super) fn restore_display(&self, book: &mut Book, editor: &Editor) -> R<()> {
         let focus = self.command.focus();
-        let story = &book.doc.stories[book.active].id;
-        if book.live.bases.get(story) != Some(&focus.owner) || editor.locations() != focus.selection
+        let story = &book.work.doc.stories[book.active].id;
+        if book.work.live.bases.get(story) != Some(&focus.owner)
+            || editor.locations() != focus.selection
         {
             return Err("The native selection changed during replay".into());
         }
         let choice = self.command.shown();
-        let view = focus.navigation(&book.live.document, choice)?;
+        let view = focus.navigation(&book.work.live.document, choice)?;
         let shown = self
             .slots
             .iter()
             .position(|&page| page == view.displayed)
             .ok_or("Missing displayed sheet")?;
-        if self.slots.get(book.page) != Some(&view.caret) || !book.paging.order.contains(&shown) {
+        if self.slots.get(book.page) != Some(&view.caret)
+            || !book.work.paging.order.contains(&shown)
+        {
             return Err("The page dock no longer matches the selection".into());
         }
         let target = book

@@ -69,12 +69,12 @@ fn warm_artwork_saves() -> R<Vec<u128>> {
     let file = folder.join("issue.v11");
     let backup = folder.join("issue.v11.bak");
     book.write(&editor, &file)?;
-    book.doc.pages[0].paper = 0x113355;
+    book.work.doc.pages[0].paper = 0x113355;
     book.write(&editor, &file)?;
     let mut samples = Vec::new();
     for n in 1..=20 {
         let previous = ok(fs::metadata(&file))?.len();
-        book.doc.pages[0].paper = 0x113355 + n;
+        book.work.doc.pages[0].paper = 0x113355 + n;
         let start = std::time::Instant::now();
         book.write(&editor, &file)?;
         samples.push(start.elapsed().as_micros());
@@ -90,7 +90,7 @@ fn warm_artwork_saves() -> R<Vec<u128>> {
     assert!(current.starts_with(&ok(fs::read(&backup))?));
     drop(book);
     let (after, _) = Book::load(&cap, Some(file.clone()))?;
-    assert_eq!(after.doc.pages[0].paper, 0x113355 + 20);
+    assert_eq!(after.work.doc.pages[0].paper, 0x113355 + 20);
     drop(after);
     ok(fs::remove_file(file))?;
     ok(fs::remove_file(backup))?;

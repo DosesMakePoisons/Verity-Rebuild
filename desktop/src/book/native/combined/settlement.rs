@@ -17,11 +17,10 @@ impl Version {
         book: &Book,
         measured: Option<(Identity, &[Fragment])>,
     ) -> R<()> {
-        if !self
-            .document
-            .pages()
-            .map(Some)
-            .eq(self.order.iter().map(|&i| book.live.slots.get(i).copied()))
+        if !self.document.pages().map(Some).eq(self
+            .order
+            .iter()
+            .map(|&i| book.work.live.slots.get(i).copied()))
         {
             return Err("The proposed reading order changed".into());
         }
@@ -69,13 +68,13 @@ impl Book<'_> {
         passes: usize,
     ) -> R<(Layout, Destinations)> {
         targets::check_headings(self)?;
-        let previous = &self.live.document;
+        let previous = &self.work.live.document;
         let pages = if doc == previous {
             self.manual_pages()?
         } else {
             doc.pages().collect()
         };
-        let mut positions = self.paging.positions.clone();
+        let mut positions = self.work.paging.positions.clone();
         let shared = Arc::new(doc.clone());
         let reading = (self.reading_policy(doc, &pages), passes);
         confirm_reading(previous, doc, reading, |_, sides| {
@@ -91,11 +90,13 @@ impl Book<'_> {
 
     // The visible pages in manual order, shared with the live table.
     fn manual_pages(&self) -> R<Vec<Identity>> {
-        self.paging
+        self.work
+            .paging
             .order
             .iter()
             .map(|&slot| {
-                self.live
+                self.work
+                    .live
                     .slots
                     .get(slot)
                     .copied()
@@ -133,7 +134,13 @@ impl<'b, 'a> Measurement<'b, 'a> {
     }
 
     fn side(&self, slot: usize) -> R<&'b Side> {
-        let id = self.book.live.slots.get(slot).ok_or("Missing page slot")?;
+        let id = self
+            .book
+            .work
+            .live
+            .slots
+            .get(slot)
+            .ok_or("Missing page slot")?;
         self.sides
             .get(id)
             .copied()
@@ -142,7 +149,13 @@ impl<'b, 'a> Measurement<'b, 'a> {
 
     fn identity(&self, text: &Text, serial: u64) -> R<Identity> {
         local(
-            *self.book.live.bases.get(&text.id).ok_or("Missing story")?,
+            *self
+                .book
+                .work
+                .live
+                .bases
+                .get(&text.id)
+                .ok_or("Missing story")?,
             serial,
         )
     }
@@ -180,7 +193,7 @@ impl<'b, 'a> Measurement<'b, 'a> {
 
     fn measure(&mut self) -> R<Positions> {
         let mut next = self.positions.clone();
-        for (i, text) in self.book.doc.stories.iter().enumerate() {
+        for (i, text) in self.book.work.doc.stories.iter().enumerate() {
             self.story(i, text, &mut next)?;
         }
         self.record_targets(&next, None)?;
@@ -188,7 +201,7 @@ impl<'b, 'a> Measurement<'b, 'a> {
     }
 
     fn story(&mut self, i: usize, text: &Text, next: &mut Positions) -> R<()> {
-        if self.book.live.archived_slot(text.frames[0].page) {
+        if self.book.work.live.archived_slot(text.frames[0].page) {
             return Ok(());
         }
         if matches!(self.book.role(text), Some(Role::Contents(_))) {
@@ -285,10 +298,10 @@ impl<'b, 'a> Measurement<'b, 'a> {
         let mut occupied = BTreeSet::new();
         let mut offset = 0;
         for (index, range) in ranges {
-            let frame = &self.book.doc.stories[index];
+            let frame = &self.book.work.doc.stories[index];
             let slot = frame.frames[0].page;
             let page = self.side(slot)?.page.ok_or("Missing contents page")?;
-            let generated = self.book.doc.pages[slot]
+            let generated = self.book.work.doc.pages[slot]
                 .auto
                 .as_ref()
                 .is_some_and(|a| a.source == text.id);

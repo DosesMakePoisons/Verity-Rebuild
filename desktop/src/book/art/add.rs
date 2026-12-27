@@ -22,14 +22,15 @@ impl Book<'_> {
     ) -> R<PageEntry> {
         let movement = match cmd {
             pages::Action::Move(from, to, after)
-                if self.doc.pages[from].auto.is_none() && self.doc.pages[to].auto.is_none() =>
+                if self.work.doc.pages[from].auto.is_none()
+                    && self.work.doc.pages[to].auto.is_none() =>
             {
-                Movement::prepare(&self.live, from, to, after)?
+                Movement::prepare(&self.work.live, from, to, after)?
             }
             _ => None,
         };
         if let Some(m) = &movement {
-            self.live.document = m.trial(&self.live, true)?;
+            self.work.live.document = m.trial(&self.work.live, true)?;
         }
         let mut peers = vec![];
         if let Some(copy) = copy
@@ -40,10 +41,10 @@ impl Book<'_> {
             peers.push((bare, copy.clone()));
         }
         let capture = Arc::new(());
-        self.art.add = Some(capture.clone());
+        self.work.art.add = Some(capture.clone());
         Ok(PageEntry {
             capture,
-            previous: std::mem::take(&mut self.art.stacks),
+            previous: std::mem::take(&mut self.work.art.stacks),
             peers,
             movement,
         })
@@ -73,7 +74,7 @@ impl PageEntry {
     }
 
     pub(in crate::book) fn attach(&self, b: &mut Book, growth: Option<native::Growth>) -> R<()> {
-        let step = self.entry(&mut b.art)?;
+        let step = self.entry(&mut b.work.art)?;
         if step.growth.is_some()
             || step.movement.is_some()
             || (growth.is_some() && self.movement.is_some())
@@ -81,7 +82,7 @@ impl PageEntry {
             return Err(INVALID.into());
         }
         if let Some(m) = &self.movement {
-            m.check(step, &b.live.slots)?;
+            m.check(step, &b.work.live.slots)?;
             step.movement = Some(m.clone());
         }
         if let Some(g) = growth {

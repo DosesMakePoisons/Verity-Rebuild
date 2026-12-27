@@ -8,16 +8,16 @@ mod eligibility;
 impl Book<'_> {
     pub(super) fn remove_object(&mut self, e: &Editor, expected: &str) -> R<()> {
         let i = self.object_target(ObjectAction::Remove)?;
-        if self.doc.pages[self.page].objects[i].id != expected {
+        if self.work.doc.pages[self.page].objects[i].id != expected {
             return Err("Selection changed".into());
         }
         self.publish(e)?;
-        let page = &mut self.doc.pages[self.page];
+        let page = &mut self.work.doc.pages[self.page];
         let id = page.objects.remove(i).id;
         page.angles.remove(&transform::key(&id, false));
         self.clear_object_selection();
         self.transform.enabled = true;
-        self.live.invalidate();
+        self.work.live.invalidate();
         detach(self, &id);
         self.publish(e)
     }
@@ -34,14 +34,14 @@ impl App<'_> {
         match action {
             ObjectAction::EditInsert => return self.technical(None),
             ObjectAction::ToggleFit => {
-                let fit = !b.doc.pages[b.page].objects[i].fit;
+                let fit = !b.work.doc.pages[b.page].objects[i].fit;
                 return self.asset_action(assets::Action::Fit(fit));
             }
             ObjectAction::Replace => import_dialog(b, Some(i))?,
-            ObjectAction::Fill => choose_color(&mut b.doc.pages[b.page].objects[i].color)?,
+            ObjectAction::Fill => choose_color(&mut b.work.doc.pages[b.page].objects[i].color)?,
             ObjectAction::Remove if dialog("remove")? != "Yes" => return Ok(()),
             ObjectAction::Remove => {
-                let id = b.doc.pages[b.page].objects[i].id.clone();
+                let id = b.work.doc.pages[b.page].objects[i].id.clone();
                 self.feedback.click = None;
                 return b.remove_object(&self.editor, &id);
             }

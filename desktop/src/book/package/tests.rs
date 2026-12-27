@@ -73,8 +73,8 @@ fn recipient(root: &Path, version: u32) -> R<()> {
     let incoming = root.join(format!("in{version}.v11"));
     reopen(&mut app, &cap, &outgoing)?;
     let book = app.book.as_mut().unwrap();
-    let sent = book.doc.pages[2].objects[1].clone();
-    book.doc.pages[2].objects[1].rect[0] += 2;
+    let sent = book.work.doc.pages[2].objects[1].clone();
+    book.work.doc.pages[2].objects[1].rect[0] += 2;
     book.publish(&app.editor)?;
     app.asset_action(Action::Caption(if version == 1 {
         Caption::Title
@@ -87,7 +87,12 @@ fn recipient(root: &Path, version: u32) -> R<()> {
     // Place each retained rendition in the existing illustration band.
     let width = if version == 1 { 268 } else { 174 };
     let left = sent.rect[0] + 2;
-    for (n, o) in book.doc.pages[2].objects.iter_mut().skip(1).enumerate() {
+    for (n, o) in book.work.doc.pages[2]
+        .objects
+        .iter_mut()
+        .skip(1)
+        .enumerate()
+    {
         o.rect = [left + n as i64 * (width + 12), 231, width, 248];
         o.fit = false;
         assert!(o.rect[0] + width <= 596);
@@ -96,7 +101,7 @@ fn recipient(root: &Path, version: u32) -> R<()> {
         }
     }
     book.publish(&app.editor)?;
-    let copy = book.doc.pages[2].objects.last().unwrap().clone();
+    let copy = book.work.doc.pages[2].objects.last().unwrap().clone();
     assert_ne!(copy.id, sent.id);
     assert_eq!(copy.extensions, sent.extensions);
     let folder = book.export_pages(&app.editor, root)?;
@@ -126,18 +131,18 @@ fn author(root: &Path, installed: &Path) -> R<()> {
     let mut m = discover(installed)?;
     app.asset_action(Action::Jump(2, 1))?;
     let book = app.book.as_mut().unwrap();
-    let original = book.doc.pages[2].objects[1].clone();
+    let original = book.work.doc.pages[2].objects[1].clone();
     book.apply_duotone(&app.editor, &m, 75)?;
     let source = original.asset.unwrap();
-    let raw = book.doc.assets[&source].clone();
+    let raw = book.work.doc.assets[&source].clone();
     for version in [1, 2] {
         let outgoing = root.join(format!("out{version}.v11"));
         let incoming = root.join(format!("in{version}.v11"));
         let book = app.book.as_mut().unwrap();
-        let sent = book.doc.pages[2].objects[1].clone();
+        let sent = book.work.doc.pages[2].objects[1].clone();
         assert_eq!(sent.id, original.id);
         assert_eq!(settings(&sent)?.unwrap().version, version);
-        assert_ne!(book.doc.assets[sent.asset.as_ref().unwrap()], raw);
+        assert_ne!(book.work.doc.assets[sent.asset.as_ref().unwrap()], raw);
         book.write(&app.editor, &outgoing)?;
         let (_, parts) = ok(magazine::read(&ok(fs::read(&outgoing))?))?;
         assert_eq!(parts.get(FEATURE), Some(&vec![1]));
@@ -152,7 +157,7 @@ fn author(root: &Path, installed: &Path) -> R<()> {
         m = discover(installed)?;
         reopen(&mut app, &cap, &incoming)?;
         let book = app.book.as_mut().unwrap();
-        let edited = book.doc.pages[2].objects[1].clone();
+        let edited = book.work.doc.pages[2].objects[1].clone();
         assert_eq!(edited.rect[0], sent.rect[0] + 2);
         assert_eq!(edited.extensions, sent.extensions);
         assert_eq!(edited.asset, sent.asset);
@@ -168,11 +173,11 @@ fn author(root: &Path, installed: &Path) -> R<()> {
                     Caption::File
                 }
         );
-        let copy = book.doc.pages[2].objects.last().unwrap().clone();
+        let copy = book.work.doc.pages[2].objects.last().unwrap().clone();
         assert_eq!(copy.extensions, sent.extensions);
         assert_ne!(copy.id, edited.id);
         book.apply_duotone(&app.editor, &m, 30 * version as u8)?;
-        let changed = book.doc.pages[2].objects[1].clone();
+        let changed = book.work.doc.pages[2].objects[1].clone();
         assert_eq!(changed.rect, edited.rect);
         assert!(changed.photo == edited.photo);
         assert_eq!(
@@ -182,14 +187,14 @@ fn author(root: &Path, installed: &Path) -> R<()> {
         assert_ne!(changed.asset, edited.asset);
         assert_eq!(settings(&changed)?.unwrap().source, source);
         assert_eq!(settings(&changed)?.unwrap().strength, 30 * version as u8);
-        assert_eq!(book.doc.assets[&source], raw);
-        assert!(book.doc.pages[2].objects.last() == Some(&copy));
+        assert_eq!(book.work.doc.assets[&source], raw);
+        assert!(book.work.doc.pages[2].objects.last() == Some(&copy));
         book.write(&app.editor, &incoming)?;
         reopen(&mut app, &cap, &incoming)?;
         let book = app.book.as_mut().unwrap();
-        assert!(book.doc.pages[2].objects[1] == changed);
+        assert!(book.work.doc.pages[2].objects[1] == changed);
         book.object_history(&mut app.editor, false)?;
-        let edited = book.doc.pages[2].objects[1].clone();
+        let edited = book.work.doc.pages[2].objects[1].clone();
         assert_eq!(edited.rect[0], sent.rect[0] + 2);
         assert_eq!(edited.extensions, sent.extensions);
         assert_eq!(edited.asset, sent.asset);
@@ -205,22 +210,22 @@ fn author(root: &Path, installed: &Path) -> R<()> {
                     Caption::File
                 }
         );
-        let copy = book.doc.pages[2].objects.last().unwrap().clone();
+        let copy = book.work.doc.pages[2].objects.last().unwrap().clone();
         assert_eq!(copy.extensions, sent.extensions);
         assert_ne!(copy.id, edited.id);
         book.object_history(&mut app.editor, true)?;
-        assert!(book.doc.pages[2].objects[1] == changed);
+        assert!(book.work.doc.pages[2].objects[1] == changed);
         book.select_art(Some(1));
     }
     let book = app.book.as_mut().unwrap();
     book.import(&ok(STANDARD.decode(raw))?)?;
-    let manual = book.doc.pages[2].objects[1].clone();
+    let manual = book.work.doc.pages[2].objects[1].clone();
     assert!(
         book.apply_duotone(&app.editor, &m, 10)
             .unwrap_err()
             .contains("by hand")
     );
-    assert!(book.doc.pages[2].objects[1] == manual);
+    assert!(book.work.doc.pages[2].objects[1] == manual);
     drop(app);
     Ok(())
 }
@@ -261,13 +266,13 @@ fn package_return_preserves_caption_metadata() -> R<()> {
     let book = app.book.as_mut().unwrap();
     book.select_art(Some(1));
     let mut m: Manifest = ok(serde_json::from_str(SAMPLE))?;
-    book.doc.pages[2].objects[1].photo = ok(serde_json::from_str(
+    book.work.doc.pages[2].objects[1].photo = ok(serde_json::from_str(
         r#"{"name":"","title":"Breakwater","credit":"J. Lee","caption":"Title"}"#,
     ))?;
     for version in [1, 2] {
         m.version = version;
         book.apply_duotone(&app.editor, &m, 80)?;
-        let mut picture = book.doc.pages[2].objects[1].clone();
+        let mut picture = book.work.doc.pages[2].objects[1].clone();
         let info = book.info(&picture).unwrap();
         assert_eq!(picture.caption_text(info), "Breakwater   /   J. Lee");
         picture.photo.caption = Caption::File;
@@ -286,16 +291,29 @@ fn package_return_repeat_and_stale_release() -> R<()> {
     book.select_art(Some(0));
     assert!(book.apply_duotone(&app.editor, &m, 75).is_err());
     book.select_art(Some(1));
-    let original = book.doc.pages[2].objects[1].clone();
+    let original = book.work.doc.pages[2].objects[1].clone();
     book.apply_duotone(&app.editor, &m, 75)?;
-    let saved = book.doc.pages[2].objects[1].clone();
+    let saved = book.work.doc.pages[2].objects[1].clone();
 
-    let before = book.doc.assets.values().map(String::len).sum::<usize>();
+    let before = book
+        .work
+        .doc
+        .assets
+        .values()
+        .map(String::len)
+        .sum::<usize>();
     let start = std::time::Instant::now();
     for _ in 0..5 {
         book.apply_duotone(&app.editor, &m, 75)?;
     }
-    let added = book.doc.assets.values().map(String::len).sum::<usize>() - before;
+    let added = book
+        .work
+        .doc
+        .assets
+        .values()
+        .map(String::len)
+        .sum::<usize>()
+        - before;
     println!(
         "5 identical applies {:?}, {added} added base64 bytes",
         start.elapsed()
@@ -306,12 +324,12 @@ fn package_return_repeat_and_stale_release() -> R<()> {
     m.version = 2;
     m.shadow[0] += 1;
     assert!(book.apply_duotone(&app.editor, &m, 75).is_err());
-    assert!(book.doc.pages[2].objects[1] == saved);
+    assert!(book.work.doc.pages[2].objects[1] == saved);
     book.object_history(&mut app.editor, false)?;
-    assert!(book.doc.pages[2].objects[1] == original);
-    assert!(book.extension_required);
+    assert!(book.work.doc.pages[2].objects[1] == original);
+    assert!(book.work.extension_required);
     book.object_history(&mut app.editor, true)?;
-    assert!(book.doc.pages[2].objects[1] == saved);
+    assert!(book.work.doc.pages[2].objects[1] == saved);
     m.shadow[0] -= 1;
     for (version, strength) in [(0, 75), (2, 101)] {
         let mut invalid = saved.clone();
@@ -357,7 +375,7 @@ fn package_return_unknown_settings_survive_legacy_import() -> R<()> {
     book.select_art(Some(1));
     let m = ok(serde_json::from_str(SAMPLE))?;
     assert!(book.apply_duotone(&editor, &m, 75).is_err());
-    book.doc.pages[2].objects[1].rect[0] += 1;
+    book.work.doc.pages[2].objects[1].rect[0] += 1;
     let out = path.with_extension("verity");
     // The input was removed after opening. Conversion refuses, but the
     // publisher can rescue the complete live issue under a new name.
@@ -369,7 +387,7 @@ fn package_return_unknown_settings_survive_legacy_import() -> R<()> {
     let (_, parts) = ok(magazine::read(&ok(fs::read(&out))?))?;
     assert_eq!(parts.get(FEATURE), Some(&vec![1]));
     let (returned, _) = Book::load(&cap, Some(out.clone()))?;
-    assert_eq!(returned.doc.pages[2].objects[1].extensions, saved);
+    assert_eq!(returned.work.doc.pages[2].objects[1].extensions, saved);
     drop(returned);
     ok(fs::remove_file(out))
 }

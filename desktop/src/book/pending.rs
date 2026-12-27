@@ -17,12 +17,14 @@ impl Book<'_> {
         active: &Editor,
         mut inspect: impl FnMut(&Text, &Editor) -> T,
     ) -> impl Iterator<Item = T> {
-        self.doc
+        self.work
+            .doc
             .stories
             .iter()
             .zip(&self.editors)
             .filter(move |(t, slot)| {
-                self.live
+                self.work
+                    .live
                     .edited(&t.id, slot.as_ref().map_or(active.revision, |e| e.revision))
             })
             .map(move |(t, slot)| match slot {
@@ -118,7 +120,7 @@ impl Book<'_> {
         let mut drafts = vec![Draft::new((), e.draft_words())];
         drafts.extend(
             self.changed_editors(e, |story, editor| {
-                (story.id != self.doc.stories[self.active].id)
+                (story.id != self.work.doc.stories[self.active].id)
                     .then(|| Draft::new((), editor.draft_words()))
             })
             .flatten(),

@@ -83,20 +83,20 @@ fn cl10_studio_smoke_keeps_a_lookalike_file_apart_from_the_sample() -> R<()> {
         assert_eq!(b.disk.path.as_ref(), file);
         assert!(b.outline().is_empty());
         let plain = |t: &Text| !article(t) && tideline::link(&t.id).is_none();
-        assert!(b.doc.stories.iter().all(plain));
+        assert!(b.work.doc.stories.iter().all(plain));
         a.pointer = Some(a.view.screen(184, 440));
         assert!(!a.edit_link()?);
     }
     let mut a = smoke(&cap, "--tideline".into())?;
     let b = a.book.as_ref().unwrap();
     assert!(b.title().starts_with("Tideline   |"), "{}", b.title());
-    assert!(b.disk.path.is_none() && b.doc.stories.iter().any(article));
+    assert!(b.disk.path.is_none() && b.work.doc.stories.iter().any(article));
     a.visit(1)?;
     a.pointer = Some(a.view.screen(184, 440));
     assert!(a.edit_link()?);
     let b = a.book.as_ref().unwrap();
     assert_eq!(
-        b.doc.stories[b.active].id,
+        b.work.doc.stories[b.active].id,
         "ba459e9a576d44078d7e5e6738676180"
     );
     assert_eq!(b.page, 2);

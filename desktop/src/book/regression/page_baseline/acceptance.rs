@@ -83,8 +83,8 @@ pub(in crate::book) const TEXT: &[Step] = &[
 ];
 
 pub(in crate::book) fn unchanged(b: &mut Book, e: &Editor) -> R<()> {
-    let before = b.live.document.clone();
-    let pages = b.doc.pages.clone();
+    let before = b.work.live.document.clone();
+    let pages = b.work.doc.pages.clone();
     let saved = b.changes.saved_pages.clone();
     let flags = (b.changes.dirty, b.changes.history_dirty);
     let parts = trial::parts(b, e)?;
@@ -94,8 +94,8 @@ pub(in crate::book) fn unchanged(b: &mut Book, e: &Editor) -> R<()> {
     let (result, trace) = observe(None, || b.publish(e));
     result?;
     assert_eq!(trace, QUIET);
-    assert_eq!(before, b.live.document);
-    assert!(pages == b.doc.pages && saved == b.changes.saved_pages);
+    assert_eq!(before, b.work.live.document);
+    assert!(pages == b.work.doc.pages && saved == b.changes.saved_pages);
     assert_eq!(flags, (b.changes.dirty, b.changes.history_dirty));
     assert!(parts == trial::parts(b, e)?);
     Ok(())
@@ -113,7 +113,7 @@ fn e06_clean_active_parked_and_redo_only() -> R<()> {
         let draft = bytes(&mut a)?;
         let b = a.book.as_mut().unwrap();
         let story = b.active;
-        let original = b.live.document.clone();
+        let original = b.work.live.document.clone();
         let saved = b.changes.saved_pages.clone();
         let art = history(b)?;
         match mode {
@@ -124,16 +124,16 @@ fn e06_clean_active_parked_and_redo_only() -> R<()> {
         let (result, trace) = observe(None, || b.publish_reviewed(&a.editor));
         assert!(result?.is_empty());
         assert_eq!(trace, TEXT, "{mode}");
-        assert_eq!(original == b.live.document, mode == "redo");
+        assert_eq!(original == b.work.live.document, mode == "redo");
         assert!(b.changes.history_dirty && b.changes.dirty && b.changes.saved_pages == saved);
         assert_eq!(history(b)?, art);
-        assert_eq!(b.paging.positions, b.heading_positions(&a.editor)?);
+        assert_eq!(b.work.paging.positions, b.heading_positions(&a.editor)?);
         unchanged(b, &a.editor)?;
         if mode == "redo" {
             a.editor.history(true)?;
             b.publish(&a.editor)?;
         }
-        assert_eq!(ok(serde_json::to_vec(&b.doc.stories[story]))?, draft);
+        assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[story]))?, draft);
     }
     Ok(())
 }
@@ -148,23 +148,23 @@ fn e06_first_refusal_then_late_error_keeps_the_existing_partial_effect() -> R<()
     paragraph(&mut a)?;
     let text = bytes(&mut a)?;
     let b = a.book.as_mut().unwrap();
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let saved = b.changes.saved_pages.clone();
     let stamp = a.editor.draft_stamp();
     let selection = a.editor.locations();
-    let slots = std::mem::take(&mut b.live.slots);
+    let slots = std::mem::take(&mut b.work.live.slots);
     let (result, trace) = observe(None, || b.publish(&a.editor));
-    b.live.slots = slots;
+    b.work.live.slots = slots;
     assert_eq!(result.unwrap_err(), "Page");
     assert_eq!(trace, [Flow, First, Record, Recorded]);
     assert!(b.retry_available() && !b.changes.dirty && !b.changes.history_dirty);
-    assert_eq!(doc, b.live.document);
+    assert_eq!(doc, b.work.live.document);
     let (result, trace) = observe(None, || b.publish(&a.editor));
     assert!(result.is_err() && trace.is_empty());
     let (result, trace) = observe(Some(Final), || b.retry_text(&a.editor));
     assert_eq!(result.unwrap_err(), "E06/E07 interrupted at Final");
     assert_eq!(trace, &TEXT[..TEXT.len() - 2]);
-    assert_ne!(doc, b.live.document);
+    assert_ne!(doc, b.work.live.document);
     assert!(b.retry_available() && b.changes.history_dirty && b.changes.dirty);
     assert_eq!(b.save_status(&a.editor).label(), "Edit pending");
     let (result, steps) = observe(None, || b.retry_edit(&mut a.editor));
@@ -173,7 +173,7 @@ fn e06_first_refusal_then_late_error_keeps_the_existing_partial_effect() -> R<()
     assert!(saved == b.changes.saved_pages);
     assert!(a.editor.matches_draft(&stamp));
     assert_eq!(selection, a.editor.locations());
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[b.active]))?, text);
+    assert_eq!(ok(serde_json::to_vec(&b.work.doc.stories[b.active]))?, text);
     assert!(disk == ok(fs::read(file.path()))?);
     Ok(())
 }
@@ -186,12 +186,12 @@ fn e06_gesture_defers_art_capture_until_release() -> R<()> {
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
     b.select_art(Some(1));
-    let old = b.doc.pages.clone();
+    let old = b.work.doc.pages.clone();
     let before = history(b)?;
     assert!(b.on_page(&mut a.editor, a.view, (pos, (230, 300)))?);
     move_pointer(&mut a, (pos.0 + 13, pos.1))?;
     let b = a.book.as_mut().unwrap();
-    assert!(b.gesture.is_some() && b.doc.pages != old);
+    assert!(b.gesture.is_some() && b.work.doc.pages != old);
     let (result, trace) = observe(None, || b.publish(&a.editor));
     result?;
     assert_eq!(trace, [Flow, First, Clear, History, Previews, Dirty]);
@@ -214,7 +214,7 @@ fn e06_only_artwork_paginates_without_refreshing_text() -> R<()> {
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
     let before = history(b)?;
-    b.doc.pages[b.page].objects[1].rect[0] += 7;
+    b.work.doc.pages[b.page].objects[1].rect[0] += 7;
     let (result, trace) = observe(None, || b.publish(&a.editor));
     result?;
     assert_eq!(

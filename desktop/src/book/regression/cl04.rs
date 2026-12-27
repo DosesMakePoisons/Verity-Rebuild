@@ -136,9 +136,9 @@ fn cl04_admitted_page_route_cannot_add_over_stopped_work() -> R<()> {
     let (pages, order, doc) = {
         let b = a.book.as_ref().unwrap();
         (
-            b.doc.pages.len(),
-            b.paging.order.clone(),
-            b.live.document.clone(),
+            b.work.doc.pages.len(),
+            b.work.paging.order.clone(),
+            b.work.live.document.clone(),
         )
     };
     for (scope, _) in STOPS {
@@ -148,9 +148,13 @@ fn cl04_admitted_page_route_cannot_add_over_stopped_work() -> R<()> {
             let result = add_with_display(&mut a, scope, display);
             let b = a.book.as_mut().unwrap();
             assert!(result.is_err(), "{scope:?} {display:?} added a page");
-            assert_eq!(b.doc.pages.len(), pages, "{scope:?} {display:?} {result:?}");
-            assert_eq!(b.paging.order, order, "{scope:?} {display:?}");
-            assert!(b.live.document == doc, "{scope:?} {display:?}");
+            assert_eq!(
+                b.work.doc.pages.len(),
+                pages,
+                "{scope:?} {display:?} {result:?}"
+            );
+            assert_eq!(b.work.paging.order, order, "{scope:?} {display:?}");
+            assert!(b.work.live.document == doc, "{scope:?} {display:?}");
             assert_eq!(b.recovery_scope(), Some(scope));
             b.refused.interrupted = None;
         }
@@ -158,7 +162,7 @@ fn cl04_admitted_page_route_cannot_add_over_stopped_work() -> R<()> {
     // Control. The same route adds a page once nothing is stopped.
     a.execute(Do::Page(Add))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.doc.pages.len(), pages + 1);
+    assert_eq!(b.work.doc.pages.len(), pages + 1);
     assert_eq!(b.recovery_scope(), None);
     Ok(())
 }
@@ -169,17 +173,17 @@ fn cl04_boundary_checks_without_settling_ordinary_typing() -> R<()> {
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
     let story = b.active;
-    let original = b.live.document.clone();
+    let original = b.work.live.document.clone();
     a.editor.place_test_caret(0, 0)?;
     a.editor.paste("Before changing pages.\r\n")?;
     let draft = bytes(&mut a)?;
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.request(Request::File, &a.editor), Ok(Decision::Settle));
     b.check_edit_boundary(&a.editor)?;
-    assert!(b.has_input(&a.editor) && b.live.document == original);
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? != draft);
+    assert!(b.has_input(&a.editor) && b.work.live.document == original);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? != draft);
     b.settle_before_change(&a.editor)?;
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == draft);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == draft);
     assert!(!b.has_input(&a.editor));
     assert_eq!(b.request(Request::File, &a.editor), Ok(Decision::Proceed));
     Ok(())

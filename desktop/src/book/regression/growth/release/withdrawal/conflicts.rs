@@ -2,12 +2,12 @@
 use super::*;
 
 pub(super) fn blocked<'a>(d: &mut Draft<'a>, b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     let stamp = e.draft_stamp();
     assert!(d.retry(b, e).is_err());
     assert!(d.withdraw(b, e, true).is_err());
     assert_eq!(d.review()?.2, "Hello");
-    assert!(live == b.live && e.matches_draft(&stamp));
+    assert!(live == b.work.live && e.matches_draft(&stamp));
     Ok(())
 }
 
@@ -18,29 +18,29 @@ fn a05b_only_restored_target_can_resume() -> R<()> {
     e.select_all()?;
     let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
     let i = b.active;
-    let original = b.doc.stories[i].clone();
-    b.doc.stories[i].paragraphs[0].text.push('!');
+    let original = b.work.doc.stories[i].clone();
+    b.work.doc.stories[i].paragraphs[0].text.push('!');
     assert!(draft.submit(&mut b, &mut e).is_err());
     blocked(&mut draft, &mut b, &mut e)?;
-    assert!(b.doc.stories[i].paragraphs[0].text.ends_with('!'));
-    b.doc.stories[i] = original;
-    b.doc.stories[i].frames[0].rect[2] += 1;
+    assert!(b.work.doc.stories[i].paragraphs[0].text.ends_with('!'));
+    b.work.doc.stories[i] = original;
+    b.work.doc.stories[i].frames[0].rect[2] += 1;
     blocked(&mut draft, &mut b, &mut e)?;
-    b.doc.stories[i].frames[0].rect[2] -= 1;
-    let key = transform::key(&b.doc.stories[i].frames[2].id, true);
-    b.doc.pages[8].angles.insert(key.clone(), 300);
+    b.work.doc.stories[i].frames[0].rect[2] -= 1;
+    let key = transform::key(&b.work.doc.stories[i].frames[2].id, true);
+    b.work.doc.pages[8].angles.insert(key.clone(), 300);
     blocked(&mut draft, &mut b, &mut e)?;
-    b.doc.pages[8].angles.remove(&key);
-    b.live.slots.swap(0, 1);
+    b.work.doc.pages[8].angles.remove(&key);
+    b.work.live.slots.swap(0, 1);
     blocked(&mut draft, &mut b, &mut e)?;
-    b.live.slots.swap(0, 1);
-    let page = std::mem::replace(&mut b.doc.pages[1].id, uid());
+    b.work.live.slots.swap(0, 1);
+    let page = std::mem::replace(&mut b.work.doc.pages[1].id, uid());
     blocked(&mut draft, &mut b, &mut e)?;
-    b.doc.pages[1].id = page;
-    let live = b.live.clone();
+    b.work.doc.pages[1].id = page;
+    let live = b.work.live.clone();
     change_owner(&mut b)?;
     blocked(&mut draft, &mut b, &mut e)?;
-    b.live = live;
+    b.work.live = live;
     let session = std::mem::replace(&mut b.session, std::sync::Arc::new(()));
     blocked(&mut draft, &mut b, &mut e)?;
     b.session = session;
@@ -50,11 +50,11 @@ fn a05b_only_restored_target_can_resume() -> R<()> {
     blocked(&mut draft, &mut b, &mut e)?;
     e.place_test_caret(0, 5)?;
     assert_eq!(selection, e.locations());
-    let mut other = b.live.editor(b.cap, &b.doc.stories[i])?;
+    let mut other = b.work.live.editor(b.cap, &b.work.doc.stories[i])?;
     other.revision = e.revision;
     blocked(&mut draft, &mut b, &mut other)?;
     draft.retry(&mut b, &mut e)?.finish(&mut b, &e)?;
-    assert_eq!(b.doc.stories[i].frames.len(), 2);
+    assert_eq!(b.work.doc.stories[i].frames.len(), 2);
     assert_eq!(b.total(), 9);
     Ok(())
 }
@@ -66,14 +66,14 @@ fn a05b_after_install_resume_only_even_when_first_sync_stops() -> R<()> {
     e.select_all()?;
     let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
     stop(Point::InstalledDraft, || draft.submit(&mut b, &mut e));
-    assert_eq!(b.doc.stories[b.active].frames.len(), 2);
-    let live = b.live.clone();
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 2);
+    let live = b.work.live.clone();
     assert!(draft.withdraw(&mut b, &mut e, true).is_err());
-    assert!(live == b.live);
+    assert!(live == b.work.live);
     assert!(Draft::paste(&mut b, &mut e, "Extra").is_err());
     draft.retry(&mut b, &mut e)?.finish(&mut b, &e)?;
     assert!(draft.withdraw(&mut b, &mut e, true).is_err());
-    assert!(live.document == b.live.document);
+    assert!(live.document == b.work.live.document);
     Ok(())
 }
 
@@ -83,14 +83,14 @@ fn a05b_interruption_inside_edit_cannot_replace_boundary() -> R<()> {
     let (mut b, mut e) = grown(&cap)?;
     e.select_all()?;
     let stamp = e.draft_stamp();
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     for point in [
         Point::BeforeAccept,
         Point::BeforeHosts,
         Point::BeforeHistory,
     ] {
         stop(point, || Draft::paste(&mut b, &mut e, "Hello"));
-        assert!(e.matches_draft(&stamp) && b.live == live);
+        assert!(e.matches_draft(&stamp) && b.work.live == live);
     }
     Ok(())
 }
@@ -110,7 +110,7 @@ fn a05b_rebuilt_but_refused_must_not_restore_obsolete_measurement() -> R<()> {
     assert!(e.flow.as_ref().unwrap().proposal_id().is_none());
     e.paste("Hello")?;
     b.publish(&e)?;
-    assert_eq!(b.doc.stories[b.active].frames.len(), 2);
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 2);
     Ok(())
 }
 
@@ -153,10 +153,10 @@ fn a05b_lost_confirmation_cannot_authorise_undo() -> R<()> {
     e.select_all()?;
     let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
     stop(Point::ConfirmBatch, || draft.submit(&mut b, &mut e));
-    let accepted = b.live.clone();
+    let accepted = b.work.live.clone();
     assert!(draft.withdraw(&mut b, &mut e, true).is_err());
     assert!(draft.retry(&mut b, &mut e).is_err());
-    assert!(accepted == b.live && b.doc.stories[b.active].frames.len() == 2);
+    assert!(accepted == b.work.live && b.work.doc.stories[b.active].frames.len() == 2);
     Ok(())
 }
 
@@ -217,12 +217,12 @@ fn a05b_independent_picture_move_does_not_erase_typing_ink() -> R<()> {
     e.format(crate::editor::Format::Color(2))?;
     let context = e.edit_context()?;
     let mut draft = Draft::paste(&mut b, &mut e, " Hello")?;
-    b.doc.pages[3].objects[0].rect[0] += 3;
-    let art = b.doc.pages[3].clone();
+    b.work.doc.pages[3].objects[0].rect[0] += 3;
+    let art = b.work.doc.pages[3].clone();
     assert!(draft.submit(&mut b, &mut e).is_err());
     assert!(draft.withdraw(&mut b, &mut e, true)?);
     assert!(context == e.edit_context()?);
-    assert!(art == b.doc.pages[3]);
+    assert!(art == b.work.doc.pages[3]);
     assert_eq!(b.total(), 9);
     Ok(())
 }

@@ -20,8 +20,8 @@ mod stories;
 mod withdrawal;
 
 fn change_owner(b: &mut Book) -> R<()> {
-    let before = &b.live;
-    let page = b.live.slots[1];
+    let before = &b.work.live;
+    let page = b.work.live.slots[1];
     let owner = before.document.page_place(page).unwrap().docket;
     let Some(Own::Docket(mut facts)) = before.document.row(owner).map(|row| row.own.clone()) else {
         return Err("Missing docket".into());
@@ -56,9 +56,9 @@ fn change_owner(b: &mut Book) -> R<()> {
         .find(|row| row.id == peer)
         .unwrap()
         .order = pages;
-    b.live.document =
+    b.work.live.document =
         verity_document::Document::open(snapshot).map_err(|err| format!("{err:?}"))?;
-    assert_ne!(b.live.document.page_place(page).unwrap().docket, owner);
+    assert_ne!(b.work.live.document.page_place(page).unwrap().docket, owner);
     Ok(())
 }
 
@@ -81,8 +81,8 @@ fn add_story_on<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, (first, page): (usize,
         rect: [72, 96, 48, 28],
         anchor: None,
     });
-    let editor = b.live.editor(b.cap, &text)?;
-    b.doc.stories.push(text);
+    let editor = b.work.live.editor(b.cap, &text)?;
+    b.work.doc.stories.push(text);
     b.editors.push(Some(editor));
     b.focus(e, page, b.editors.len() - 1)?;
     b.publish(e)?;
@@ -96,7 +96,7 @@ fn grow<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<()> {
     b.publish(e)?;
     b.follow(e)?;
     assert_eq!(b.page, 8);
-    assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 3);
     Ok(())
 }
 
@@ -117,18 +117,18 @@ fn add_photo(b: &mut Book) -> R<String> {
 }
 
 fn place_photo(b: &mut Book, slot: usize) -> R<String> {
-    let mut photo = b.doc.pages[0].objects[0].clone();
+    let mut photo = b.work.doc.pages[0].objects[0].clone();
     photo.id = uid();
     photo.rect = [100, 200, 300, 250];
     let asset = photo.asset.clone().ok_or("Missing cover photo")?;
-    b.doc.pages[slot].objects.push(photo);
+    b.work.doc.pages[slot].objects.push(photo);
     Ok(asset)
 }
 
 fn saved(b: &mut Book, e: &Editor, path: &Path) -> R<magazine::Parts> {
     b.write(e, path)?;
     let (doc, parts) = ok(magazine::read(&ok(fs::read(path))?))?;
-    assert_eq!(doc, b.live.document);
+    assert_eq!(doc, b.work.live.document);
     assert!(!parts.keys().any(|key| key.starts_with("trial-")));
     assert!(!parts.keys().any(|key| key.starts_with("detached")));
     Ok(parts)
@@ -158,15 +158,15 @@ fn check_backup(
 }
 
 fn add_reference(b: &mut Book, e: &Editor) -> R<(String, u64)> {
-    let text = &b.doc.stories[b.active];
+    let text = &b.work.doc.stories[b.active];
     let key = text.id.clone();
     let serial = text.paragraphs[0].serial;
-    b.doc.pages[0]
+    b.work.doc.pages[0]
         .levels
         .insert(key.clone(), BTreeMap::from([(serial, 1)]));
-    let reference = &b.doc.stories[11];
+    let reference = &b.work.doc.stories[11];
     let host = reference.frames[0].page;
-    b.doc.pages[host].fields.insert(
+    b.work.doc.pages[host].fields.insert(
         reference.id.clone(),
         fields::Role::Paragraph(key.clone(), serial, false),
     );
@@ -194,15 +194,15 @@ fn release_replays_the_same_frame_picture_and_destination() -> R<()> {
     let path = transform_dir()?.join("release.v11");
     b.write(&e, &path)?;
     let prior = ok(fs::read(&path))?;
-    let before = b.live.document.clone();
-    let pages = b.doc.pages.clone();
-    let assets = b.doc.assets.clone();
-    let order = b.paging.order.clone();
-    let slots = b.live.slots.clone();
+    let before = b.work.live.document.clone();
+    let pages = b.work.doc.pages.clone();
+    let assets = b.work.doc.assets.clone();
+    let order = b.work.paging.order.clone();
+    let slots = b.work.live.slots.clone();
     let occupied = thumbnail(&b, &e)?;
     shorten(&mut b, &mut e)?;
-    assert_eq!(b.doc.stories[b.active].frames.len(), 2);
-    let short = b.live.document.clone();
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 2);
+    let short = b.work.live.document.clone();
     let caret = e.locations();
     let released = thumbnail(&b, &e)?;
     assert!(occupied != released);
@@ -214,19 +214,19 @@ fn release_replays_the_same_frame_picture_and_destination() -> R<()> {
     for redo in [false, true] {
         let (initial, preview, _) = versions[usize::from(!redo)];
         let (expected, image, endpoints) = versions[usize::from(redo)];
-        assert_eq!(&b.live.document, initial);
+        assert_eq!(&b.work.live.document, initial);
         assert!(&thumbnail(&b, &e)? == preview);
         b.story_history(&mut e, redo)?;
         b.publish(&e)?;
         b.follow(&mut e)?;
-        assert_eq!(&b.live.document, expected);
+        assert_eq!(&b.work.live.document, expected);
         assert_eq!(e.locations(), endpoints);
-        assert_eq!(b.paging.order, order);
-        assert_eq!(b.live.slots, slots);
-        assert!(b.doc.pages == pages && b.doc.assets == assets);
+        assert_eq!(b.work.paging.order, order);
+        assert_eq!(b.work.live.slots, slots);
+        assert!(b.work.doc.pages == pages && b.work.doc.assets == assets);
         assert!(b.pictures.images.contains_key(&asset));
         let dest = b
-            .field_dest(&b.doc.stories[11])
+            .field_dest(&b.work.doc.stories[11])
             .ok_or("Missing reference")?;
         assert_eq!(dest.0, b.active);
         assert_eq!(dest.1, Some(0));
@@ -235,7 +235,7 @@ fn release_replays_the_same_frame_picture_and_destination() -> R<()> {
         drop(b);
         (b, e) = Book::load(&cap, Some(path.clone()))?;
     }
-    assert_eq!(b.live.document, short);
+    assert_eq!(b.work.live.document, short);
     Ok(())
 }
 
@@ -247,7 +247,7 @@ fn release_rejects_a_frame_on_another_owners_page() -> R<()> {
     let path = transform_dir()?.join("changed.v11");
     b.write(&e, &path)?;
     let (doc, parts) = ok(magazine::read(&ok(fs::read(&path))?))?;
-    let page = b.live.slots[8];
+    let page = b.work.live.slots[8];
     let owner = doc
         .snapshot()
         .rows
@@ -259,16 +259,16 @@ fn release_rejects_a_frame_on_another_owners_page() -> R<()> {
     let Outcome::Done(other, ..) = doc.apply(change).map_err(|e| e.sentence())? else {
         return Err("Missing owner change".into());
     };
-    b.live.document = other.clone();
+    b.work.live.document = other.clone();
     let caret = e.locations();
     assert!(b.story_history(&mut e, false).is_err());
     assert_eq!(e.locations(), caret);
     assert!(!b.changes.dirty);
-    assert_eq!(b.live.document, other);
-    b.live.document = doc;
+    assert_eq!(b.work.live.document, other);
+    b.work.live.document = doc;
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
-    assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 3);
     let changed = ok(magazine::base(&other, &parts))?;
     let altered = path.with_extension("other.v11");
     ok(fs::write(&altered, &changed))?;
@@ -281,24 +281,24 @@ fn release_rejects_a_frame_on_another_owners_page() -> R<()> {
 fn release_keeps_a_rotated_frame_and_its_artwork_history() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = grown(&cap)?;
-    let key = transform::key(&b.doc.stories[b.active].frames[2].id, true);
-    b.doc.pages[8].angles.insert(key.clone(), 300);
+    let key = transform::key(&b.work.doc.stories[b.active].frames[2].id, true);
+    b.work.doc.pages[8].angles.insert(key.clone(), 300);
     b.publish(&e)?;
     shorten(&mut b, &mut e)?;
-    assert_eq!(b.doc.stories[b.active].frames.len(), 3);
-    assert_eq!(b.doc.pages[8].angles[&key], 300);
+    assert_eq!(b.work.doc.stories[b.active].frames.len(), 3);
+    assert_eq!(b.work.doc.pages[8].angles[&key], 300);
     b.object_history(&mut e, false)?;
-    assert!(!b.doc.pages[8].angles.contains_key(&key));
+    assert!(!b.work.doc.pages[8].angles.contains_key(&key));
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
     shorten(&mut b, &mut e)?;
     assert_eq!(
-        b.doc.stories[b.active].frames.len(),
+        b.work.doc.stories[b.active].frames.len(),
         3,
         "pending artwork Redo"
     );
     b.object_history(&mut e, true)?;
-    assert_eq!(b.doc.pages[8].angles[&key], 300);
+    assert_eq!(b.work.doc.pages[8].angles[&key], 300);
     Ok(())
 }
 
@@ -310,20 +310,20 @@ fn e06_linked_growth_and_review_are_consumed_once() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = Book::load(&cap, None)?;
     add_story(&mut b, &mut e)?;
-    let prior = b.paging.order.clone();
+    let prior = b.work.paging.order.clone();
     let (result, trace) = observe(None, || grow(&mut b, &mut e));
     result?;
     let mut expected = TEXT.to_vec();
     expected.push(Step::Review);
     assert_eq!(trace, expected);
-    assert_eq!(b.paging.order.len(), prior.len() + 1);
-    assert_eq!(b.paging.order, membership(&b));
+    assert_eq!(b.work.paging.order.len(), prior.len() + 1);
+    assert_eq!(b.work.paging.order, membership(&b));
     unchanged(&mut b, &e)?;
     update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;
     propose_shorter(&mut b, &mut e)?;
     let (result, trace) = observe(None, || b.publish_reviewed(&e));
     assert_eq!(trace, expected);
-    assert_eq!(result?, [(b.live.slots[8], Decision::Eligible)]);
+    assert_eq!(result?, [(b.work.live.slots[8], Decision::Eligible)]);
     unchanged(&mut b, &e)
 }
 
@@ -333,16 +333,16 @@ fn e06_linked_error_stops_before_first_sync() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = grown(&cap)?;
     propose_shorter(&mut b, &mut e)?;
-    let prior = b.live.document.clone();
+    let prior = b.work.live.document.clone();
     let selection = e.locations();
     let stamp = e.draft_stamp();
-    b.live.slots.swap(0, 1);
+    b.work.live.slots.swap(0, 1);
     let (result, steps) = observe(None, || b.publish_reviewed(&e));
-    b.live.slots.swap(0, 1);
+    b.work.live.slots.swap(0, 1);
     assert_eq!(result.unwrap_err(), "Linked story changed during preview");
     assert!(!steps.contains(&Step::First));
     assert!(b.retry_available() && e.matches_draft(&stamp));
-    assert_eq!(prior, b.live.document);
+    assert_eq!(prior, b.work.live.document);
     assert_eq!(selection, e.locations());
     Ok(())
 }
@@ -352,13 +352,13 @@ fn a05_private_rehearsal_cannot_clone_an_interruption() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = settlement::example(&cap, verity_document::Opening::Right, 1)?;
     shorten(&mut b, &mut e)?;
-    let before = b.live.clone();
+    let before = b.work.live.clone();
     let stamp = e.draft_stamp();
     let plan = b.plan_removals(&e).unwrap();
     assert!(plan.rehearse(&b).is_ok());
     b.simulate_interruption(crate::editing::pending::Scope::Partial, &e);
     assert_eq!(plan.rehearse(&b).err(), Some(b.pending_error()));
-    assert!(before == b.live && e.matches_draft(&stamp));
+    assert!(before == b.work.live && e.matches_draft(&stamp));
     Ok(())
 }
 

@@ -221,7 +221,7 @@ impl Book<'_> {
     }
 }
 fn draw_object(b: &Book, (e, bar): (&Editor, &Bar), (v, out): (View, &mut [u32]), i: usize) {
-    let o = &b.doc.pages[b.page].objects[i];
+    let o = &b.work.doc.pages[b.page].objects[i];
     let [x, y, w, h] = o.rect;
     let name = if o.asset.is_some() {
         "Image frame"

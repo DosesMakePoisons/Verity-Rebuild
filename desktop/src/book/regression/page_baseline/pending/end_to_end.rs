@@ -13,13 +13,13 @@ fn check_growth(b: &Book, story: usize) {
     assert_eq!(order.native, GROWN);
     assert_eq!(order.manual, GROWN);
     assert_eq!(order.display, GROWN);
-    let t = &b.doc.stories[story];
+    let t = &b.work.doc.stories[story];
     assert_eq!(t.paragraphs[0].text, "Hello Hello Hello");
     assert_eq!(
         t.frames.iter().map(|f| f.page).collect::<Vec<_>>(),
         [HOST, HOST, NEXT]
     );
-    assert_eq!(b.live.slots.len(), 9);
+    assert_eq!(b.work.live.slots.len(), 9);
 }
 
 fn page_four(point: Option<Point>, follow: bool) -> R<()> {
@@ -49,7 +49,7 @@ fn page_four(point: Option<Point>, follow: bool) -> R<()> {
         assert_eq!(history(b)?, history_before);
         assert_eq!(b.recovery_scope(), Some(Scope::Partial));
         check_growth(b, story);
-        let slots = b.live.slots.clone();
+        let slots = b.work.live.slots.clone();
         without_storage(|| {
             assert!(a.execute(Do::Page(Add)).is_err());
             assert!(a.execute(Do::Save).is_err());
@@ -57,9 +57,9 @@ fn page_four(point: Option<Point>, follow: bool) -> R<()> {
         });
         let b = a.book.as_ref().unwrap();
         check_growth(b, story);
-        assert_eq!(&b.live.slots[..slots.len()], slots);
-        let accepted = b.live.document.clone();
-        let identity = b.live.slots.clone();
+        assert_eq!(&b.work.live.slots[..slots.len()], slots);
+        let accepted = b.work.live.document.clone();
+        let identity = b.work.live.slots.clone();
         without_storage(|| {
             assert!(a.execute(Do::Page(Add)).is_err());
             stop(Point::Positions, || retry(&mut a));
@@ -70,8 +70,8 @@ fn page_four(point: Option<Point>, follow: bool) -> R<()> {
             retry(&mut a)
         })?;
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.live.document, accepted);
-        assert_eq!(b.live.slots, identity);
+        assert_eq!(b.work.live.document, accepted);
+        assert_eq!(b.work.live.slots, identity);
         assert!(!b.recovery_active());
     } else {
         without_storage(|| b.publish(&a.editor))?;
@@ -82,14 +82,14 @@ fn page_four(point: Option<Point>, follow: bool) -> R<()> {
     assert_eq!(history(b)?, history_before);
     assert_eq!(b.editors[10].as_ref().unwrap().draft_words()?, second);
     assert!(
-        b.doc.stories[10].paragraphs[0]
+        b.work.doc.stories[10].paragraphs[0]
             .text
             .starts_with("Earlier copy. ")
     );
-    let stories = ok(serde_json::to_vec(&b.doc.stories))?;
-    let accepted = b.live.clone();
+    let stories = ok(serde_json::to_vec(&b.work.doc.stories))?;
+    let accepted = b.work.live.clone();
     without_storage(|| b.publish(&a.editor))?;
-    assert!(accepted == b.live);
+    assert!(accepted == b.work.live);
     if follow {
         b.follow(&mut a.editor)?;
     }
@@ -167,7 +167,7 @@ fn verify06_false_saved_before_and_after_first_sync() -> R<()> {
     assert_eq!(status(&a), "Saved");
     assert_eq!(
         ok(serde_json::to_vec(
-            &a.book.as_ref().unwrap().doc.stories[story]
+            &a.book.as_ref().unwrap().work.doc.stories[story]
         ))?,
         text
     );
@@ -189,18 +189,18 @@ fn verify06_before_adoption_then_changed_focus_keeps_only_typing() -> R<()> {
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_mut().unwrap();
     let prior = history(b)?;
-    let old = b.live.document.clone();
+    let old = b.work.live.document.clone();
     let stamp = a.editor.draft_stamp();
-    b.live.slots.swap(0, 1);
+    b.work.live.slots.swap(0, 1);
     for _ in 0..2 {
         assert!(without_storage(|| a.execute(Do::Page(Add))).is_err());
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.recovery_scope(), Some(Scope::Unadopted));
-        assert_eq!(b.live.document, old);
+        assert_eq!(b.work.live.document, old);
         assert!(b.total() == 8 && a.editor.matches_draft(&stamp));
         assert_eq!(status(&a), "Edit pending");
     }
-    a.book.as_mut().unwrap().live.slots.swap(0, 1);
+    a.book.as_mut().unwrap().work.live.slots.swap(0, 1);
     without_storage(|| retry(&mut a))?;
     INPUT.set(Some(|b, e| {
         assert_eq!(b.visible_page(), HOST);
@@ -235,7 +235,9 @@ fn verify06_backup_consent_then_one_separate_save_and_reopen() -> R<()> {
     let original = ok(fs::read(&path))?;
     let b = a.book.as_mut().unwrap();
     let story = b.active;
-    b.optional.insert("optional/earlier".into(), vec![1, 2, 3]);
+    b.work
+        .optional
+        .insert("optional/earlier".into(), vec![1, 2, 3]);
     assert!(during(Fault::MirrorPartial, || b.save(&a.editor, false)).is_err());
     let partial = ok(fs::read(&backup))?;
     assert!(b.disk.storage.incomplete() && partial.len() < original.len());
@@ -261,11 +263,14 @@ fn verify06_backup_consent_then_one_separate_save_and_reopen() -> R<()> {
     assert!(ok(fs::read(&backup))? == original && ok(fs::read(&path))? == original);
     assert_eq!(status(&a), "Check save");
     let (prior, _) = Book::load(&cap, Some(path.clone()))?;
-    assert_ne!(ok(serde_json::to_vec(&prior.doc.stories[story]))?, expected);
+    assert_ne!(
+        ok(serde_json::to_vec(&prior.work.doc.stories[story]))?,
+        expected
+    );
     drop(prior);
     // Compare with a clean, single append of exactly the accepted issue.
     let b = a.book.as_mut().unwrap();
-    let document = b.live.document.clone();
+    let document = b.work.live.document.clone();
     let parts = b.magazine_parts(&a.editor)?;
     let reference = path.with_file_name("single.v11");
     ok(fs::write(&reference, &original))?;
@@ -280,9 +285,12 @@ fn verify06_backup_consent_then_one_separate_save_and_reopen() -> R<()> {
     assert!(ok(fs::read(&backup))? == original);
     reopen(&mut a, &path)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.live.document, document);
-    assert_eq!(ok(serde_json::to_vec(&b.doc.stories[story]))?, expected);
-    assert_eq!(b.optional["optional/earlier"], [1, 2, 3]);
+    assert_eq!(b.work.live.document, document);
+    assert_eq!(
+        ok(serde_json::to_vec(&b.work.doc.stories[story]))?,
+        expected
+    );
+    assert_eq!(b.work.optional["optional/earlier"], [1, 2, 3]);
     assert_eq!(status(&a), "Saved");
     a.execute(Do::Save)?;
     assert_eq!(a.book.as_ref().unwrap().disk.last_bytes, 0);

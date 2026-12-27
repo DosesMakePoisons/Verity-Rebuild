@@ -241,7 +241,7 @@ impl Entry {
 impl Book<'_> {
     fn origin(&self) -> R<Origin> {
         let i = self.single_art().ok_or("Select one artwork object")?;
-        let page = &self.doc.pages[self.page];
+        let page = &self.work.doc.pages[self.page];
         let item = origin(page, i);
         if page
             .objects
@@ -261,7 +261,7 @@ impl Book<'_> {
             return self.picked();
         };
         let mut items = drag.trial.clone();
-        if resolve_drag(&self.doc.pages[self.page], &mut items).is_err() {
+        if resolve_drag(&self.work.doc.pages[self.page], &mut items).is_err() {
             return drag.origin.clone();
         }
         items
@@ -298,7 +298,7 @@ impl Book<'_> {
             return Err("The selection changed. Cancel and select the asset again.".into());
         }
         let item = placement(&read(&source)?, old.item().key)?;
-        let mut page = updated_page(&self.doc.pages[self.page], std::slice::from_ref(&item))?;
+        let mut page = updated_page(&self.work.doc.pages[self.page], std::slice::from_ref(&item))?;
         let i = object_index(&page, &item.key).ok_or("Missing artwork")?;
         let obj = &mut page.objects[i];
         // Literal fields on ordinary frames need no second persisted geometry.
@@ -314,7 +314,7 @@ impl Book<'_> {
         if self.install_transform(e, &[item], page)? {
             self.publish(e)?;
         }
-        self.extension_required |= custom;
+        self.work.extension_required |= custom;
         Ok(())
     }
     pub(crate) fn finish_docket(&mut self, e: &mut Editor) -> R<()> {

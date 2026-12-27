@@ -14,13 +14,14 @@ pub(super) fn headline(t: &Text) -> String {
 }
 impl<'a> Book<'a> {
     pub(super) fn destination(&self, key: &str) -> Option<usize> {
-        self.doc.stories.iter().position(|t| t.id == key)
+        self.work.doc.stories.iter().position(|t| t.id == key)
     }
     pub(super) fn section(&self, page: usize) -> &str {
-        if page >= self.doc.pages.len() {
+        if page >= self.work.doc.pages.len() {
             return "Contents";
         }
-        self.doc
+        self.work
+            .doc
             .stories
             .iter()
             .find(|t| {
@@ -28,12 +29,13 @@ impl<'a> Book<'a> {
                     && tideline::link(&t.id).is_some_and(|l| l.kind() == Kind::Header)
             })
             .and_then(|t| self.destination(tideline::link(&t.id)?.heading()))
-            .map_or(&self.doc.pages[page].name, |i| {
-                &self.doc.stories[i].paragraphs[0].text
+            .map_or(&self.work.doc.pages[page].name, |i| {
+                &self.work.doc.stories[i].paragraphs[0].text
             })
     }
     pub(super) fn outline(&self) -> Vec<(String, Do)> {
         let mut rows: Vec<_> = self
+            .work
             .doc
             .stories
             .iter()
@@ -51,7 +53,7 @@ impl<'a> Book<'a> {
                 .map(|e| e.0)
                 .filter(|d| d.1.is_some()),
         );
-        all.retain(|d| self.paging.order.contains(&self.location(*d).0));
+        all.retain(|d| self.work.paging.order.contains(&self.location(*d).0));
         all.sort_by_key(|d| self.reading(*d));
         all.into_iter()
             .map(|d| {
@@ -87,9 +89,10 @@ impl<'a> Book<'a> {
             .destination(key)
             .ok_or("Missing template destination")?;
         if self
+            .work
             .paging
             .order
-            .contains(&self.doc.stories[index].frames[0].page)
+            .contains(&self.work.doc.stories[index].frames[0].page)
         {
             self.route(Dest(index, None))?;
         }
@@ -110,9 +113,11 @@ impl<'a> Book<'a> {
         if p.text != link.original() || t.frames.len() != 1 {
             return None;
         }
-        let target = &self.doc.stories[self.destination(key)?];
+        let target = &self.work.doc.stories[self.destination(key)?];
         let value = match link.kind() {
-            Kind::Number if !self.paging.order.contains(&target.frames[0].page) => "â€“".into(),
+            Kind::Number if !self.work.paging.order.contains(&target.frames[0].page) => {
+                "â€“".into()
+            }
             Kind::Number => number(target.frames[0].page)?,
             Kind::Folio if !visible => return None,
             Kind::Folio => format!(
@@ -121,7 +126,9 @@ impl<'a> Book<'a> {
                     .trim_end_matches(|c: char| c.is_ascii_digit()),
                 number(t.frames[0].page)?
             ),
-            Kind::Label | Kind::Subtitle if !self.paging.order.contains(&target.frames[0].page) => {
+            Kind::Label | Kind::Subtitle
+                if !self.work.paging.order.contains(&target.frames[0].page) =>
+            {
                 " ".into()
             }
             Kind::Subtitle => return None,
@@ -130,7 +137,7 @@ impl<'a> Book<'a> {
         (value != p.text).then_some(value)
     }
     pub(super) fn field(&self, i: usize) -> R<Option<Editor<'a>>> {
-        let t = &self.doc.stories[i];
+        let t = &self.work.doc.stories[i];
         if self.shared_link(i).is_some() {
             return self.projection(i);
         }
@@ -147,7 +154,7 @@ impl<'a> Book<'a> {
             .into_iter()
             .map(|text| generated_line(t, text, contents))
             .collect();
-        let item = self.live.editor(self.cap, &generated).map_err(|err| {
+        let item = self.work.live.editor(self.cap, &generated).map_err(|err| {
             let reason = err.replace("Overflow", "Overset");
             format!(
                 "{reason} in generated text on page {}",
@@ -165,12 +172,12 @@ impl<'a> Book<'a> {
     fn link_at(&self, v: View, page: usize, pos: (i64, i64)) -> Option<Dest> {
         let (x, y) = v.pixel(pos)?;
         let i = self.text_at(page, (x.into(), y.into()))?;
-        let t = &self.doc.stories[i];
+        let t = &self.work.doc.stories[i];
         let slot = t.frames.iter().position(|f| f.page == page)?;
         let f = &t.frames[slot];
         let (x, y) = transform::local(
             f.rect,
-            transform::angle(&self.doc.pages[page], &f.id, true),
+            transform::angle(&self.work.doc.pages[page], &f.id, true),
             (x.into(), y.into()),
         );
         if (self.has_inline(i)
@@ -192,9 +199,10 @@ impl<'a> Book<'a> {
             None => self
                 .destination(tideline::link(&t.id)?.heading())
                 .filter(|j| {
-                    self.paging
+                    self.work
+                        .paging
                         .order
-                        .contains(&self.doc.stories[*j].frames[0].page)
+                        .contains(&self.work.doc.stories[*j].frames[0].page)
                 })
                 .map(|i| Dest(i, None)),
             _ => self.field_dest(t),

@@ -35,13 +35,14 @@ struct Orders {
 fn orders(b: &Book) -> Orders {
     Orders {
         native: b
+            .work
             .live
             .document
             .pages()
-            .map(|p| b.live.slots.iter().position(|&s| s == p).unwrap())
+            .map(|p| b.work.live.slots.iter().position(|&s| s == p).unwrap())
             .collect(),
         manual: b.sequence().pages,
-        display: b.paging.order.clone(),
+        display: b.work.paging.order.clone(),
     }
 }
 
@@ -51,7 +52,7 @@ fn after(list: &mut Vec<usize>, source: usize, new: usize) {
 
 fn history(b: &Book) -> R<[usize; 2]> {
     let mut parts = magazine::Parts::default();
-    b.art.store(&mut parts)?;
+    b.work.art.store(&mut parts)?;
     Ok(["art/0/", "art/1/"]
         .map(|prefix| parts.keys().filter(|key| key.starts_with(prefix)).count()))
 }
@@ -90,11 +91,11 @@ fn checkpoint(b: &mut Book, _: &Editor) -> R<()> {
     CHECKPOINT.set(Some(Checkpoint {
         orders: orders(b),
         history: history(b)?,
-        slots: b.live.slots.clone(),
-        stories: ok(serde_json::to_vec(&b.doc.stories))?,
-        pages: b.doc.pages.clone(),
-        assets: b.doc.assets.clone(),
-        explicit: b.doc.pages[0].sequence.is_some(),
+        slots: b.work.live.slots.clone(),
+        stories: ok(serde_json::to_vec(&b.work.doc.stories))?,
+        pages: b.work.doc.pages.clone(),
+        assets: b.work.doc.assets.clone(),
+        explicit: b.work.doc.pages[0].sequence.is_some(),
         source: b.visible_page(),
     }));
     Ok(())
@@ -129,21 +130,21 @@ fn add(a: &mut App, path: &Path, panel: bool, siblings: bool) -> R<Checkpoint> {
     assert!(a.transforming());
     assert_eq!(b.visible_page(), n);
     assert!(b.changes.dirty && b.changes.history_dirty);
-    assert_eq!(b.live.slots.len(), n + 1);
-    let id = b.live.slots[n];
-    let key = b.doc.pages[n].id.clone();
-    let doc = &b.live.document;
+    assert_eq!(b.work.live.slots.len(), n + 1);
+    let id = b.work.live.slots[n];
+    let key = b.work.doc.pages[n].id.clone();
+    let doc = &b.work.live.document;
     assert_eq!(
         doc.page_place(id).unwrap().docket,
         doc.page_place(before.slots[source]).unwrap().docket
     );
     let check = |b: &Book, added: bool| -> R<()> {
         assert_eq!(&orders(b), if added { &expected } else { &before.orders });
-        assert_eq!(&b.live.slots[..n], &before.slots);
-        assert_eq!(b.live.slots[n], id);
-        assert_eq!(b.doc.pages[n].id, key);
-        assert!(b.doc.pages[n].objects.is_empty() && b.doc.pages[n].auto.is_none());
-        let mut pages = b.doc.pages[..n].to_vec();
+        assert_eq!(&b.work.live.slots[..n], &before.slots);
+        assert_eq!(b.work.live.slots[n], id);
+        assert_eq!(b.work.doc.pages[n].id, key);
+        assert!(b.work.doc.pages[n].objects.is_empty() && b.work.doc.pages[n].auto.is_none());
+        let mut pages = b.work.doc.pages[..n].to_vec();
         if added {
             pages[0].sequence = before.pages[0].sequence.clone();
         }
@@ -155,15 +156,19 @@ fn add(a: &mut App, path: &Path, panel: bool, siblings: bool) -> R<Checkpoint> {
             b.sequence().removed,
             before.pages[0].sequence.clone().unwrap_or_default().removed
         );
-        assert!(b.doc.assets == before.assets);
-        library::validate(&b.doc)?;
-        assert_eq!(b.doc.pages[0].sequence.is_some(), added || before.explicit);
+        assert!(b.work.doc.assets == before.assets);
+        library::validate(&b.work.doc)?;
+        assert_eq!(
+            b.work.doc.pages[0].sequence.is_some(),
+            added || before.explicit
+        );
         assert_eq!(
             history(b)?,
             [before.history[0] + usize::from(added), usize::from(!added)]
         );
         let old = ok(serde_json::to_vec(
-            &b.doc
+            &b.work
+                .doc
                 .stories
                 .iter()
                 .filter(|t| !t.frames.iter().any(|f| f.page == n))
@@ -217,7 +222,7 @@ fn ordinary(select: bool, siblings: bool) -> R<()> {
         a.jump_heading(10)?;
         a.assign(fields::Action::Contents(3))?;
         let b = a.book.as_mut().unwrap();
-        b.doc.pages[0].sequence = Some(b.sequence());
+        b.work.doc.pages[0].sequence = Some(b.sequence());
         b.publish(&a.editor)?;
         a.page_action(Add)?;
         shortcut(&mut a, "z")?;
@@ -231,17 +236,21 @@ fn ordinary(select: bool, siblings: bool) -> R<()> {
         reopen(&mut a, &path)?;
         a.visit(8)?;
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(b.work.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
         assert_eq!(b.sequence().pages, (0..8).collect::<Vec<_>>());
-        assert!(b.doc.pages[8].auto.is_some() && b.doc.pages[9].auto.is_some());
-        assert!(b.art.available(true));
-        assert!(b.live.document.dockets().count() >= 2);
-        assert!(b.doc.pages[2].defines() && !b.doc.pages[4].shared.is_empty());
+        assert!(b.work.doc.pages[8].auto.is_some() && b.work.doc.pages[9].auto.is_some());
+        assert!(b.work.art.available(true));
+        assert!(b.work.live.document.dockets().count() >= 2);
+        assert!(b.work.doc.pages[2].defines() && !b.work.doc.pages[4].shared.is_empty());
     } else {
         ok(fs::write(&legacy, &original))?;
         reopen(&mut a, &legacy)?;
         a.visit(2)?;
-        assert!(a.book.as_ref().unwrap().doc.pages[0].sequence.is_none());
+        assert!(
+            a.book.as_ref().unwrap().work.doc.pages[0]
+                .sequence
+                .is_none()
+        );
     }
     if select {
         a.enter_select()
@@ -301,17 +310,17 @@ fn typing(fail: bool) -> R<()> {
     let b = a.book.as_mut().unwrap();
     let story = b.active;
     let mut status = None;
-    assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? != text);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? != text);
     if fail {
-        let doc = b.live.document.clone();
-        let pages = b.doc.pages.clone();
-        let before = (history(b)?, b.paging.order.clone());
+        let doc = b.work.live.document.clone();
+        let pages = b.work.doc.pages.clone();
+        let before = (history(b)?, b.work.paging.order.clone());
         let disk = ok(fs::read(&path))?;
         // Withhold the frame-to-page mapping from the first native story sync.
-        let slots = std::mem::take(&mut b.live.slots);
+        let slots = std::mem::take(&mut b.work.live.slots);
         let result = a.execute(Do::Page(Add));
         let b = a.book.as_mut().unwrap();
-        b.live.slots = slots;
+        b.work.live.slots = slots;
         status = Some(b.save_status(&a.editor).label());
         println!(
             "Sync refusal {result:?}, dirty={}, history_dirty={}, status={status:?}",
@@ -319,15 +328,15 @@ fn typing(fail: bool) -> R<()> {
         );
         assert!(result.unwrap_err().contains("No page was added"));
         assert_eq!(b.refused.failed_input.as_ref().unwrap().cause, "Page");
-        assert!(b.live.document == doc && b.doc.pages == pages);
+        assert!(b.work.live.document == doc && b.work.doc.pages == pages);
         assert!(ok(fs::read(&path))? == disk);
-        assert_eq!(before, (history(b)?, b.paging.order.clone()));
+        assert_eq!(before, (history(b)?, b.work.paging.order.clone()));
         assert!(bytes(&mut a)? == text);
     }
     add(&mut a, &path, false, false)?;
     assert!(
         ok(serde_json::to_vec(
-            &a.book.as_ref().unwrap().doc.stories[story]
+            &a.book.as_ref().unwrap().work.doc.stories[story]
         ))? == text
     );
     assert_ne!(
@@ -351,9 +360,9 @@ fn linked_ready(a: &mut App, path: &Path, host: usize) -> R<usize> {
         rect: [72, 96, 48, 28],
         anchor: None,
     });
-    let e = b.live.editor(b.cap, &t)?;
-    let i = b.doc.stories.len();
-    b.doc.stories.push(t);
+    let e = b.work.live.editor(b.cap, &t)?;
+    let i = b.work.doc.stories.len();
+    b.work.doc.stories.push(t);
     b.editors.push(Some(e));
     b.focus(&mut a.editor, host, i)?;
     b.publish(&a.editor)?;
@@ -368,7 +377,7 @@ fn linked_on(a: &mut App, path: &Path, host: usize) -> R<usize> {
     b.prepare_flow(&mut a.editor)?;
     a.editor.place_test_caret(0, 11)?;
     a.editor.edit(Command::Text(" Hello"))?;
-    assert_eq!(b.doc.pages.len(), 8);
+    assert_eq!(b.work.doc.pages.len(), 8);
     Ok(i)
 }
 
@@ -390,7 +399,7 @@ fn continuation(follow: bool) -> R<()> {
     assert_eq!(c.orders.display, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(c.orders.native, c.orders.display);
     assert_eq!(c.orders.manual, c.orders.display);
-    let t = &a.book.as_ref().unwrap().doc.stories[story];
+    let t = &a.book.as_ref().unwrap().work.doc.stories[story];
     assert_eq!(t.paragraphs[0].text, "Hello Hello Hello");
     assert_eq!(
         t.frames.iter().map(|f| f.page).collect::<Vec<_>>(),
@@ -416,13 +425,23 @@ fn detects_wrong_order_even_when_page_count_matches() -> R<()> {
     a.execute(Do::Page(Add))?;
     let b = a.book.as_mut().unwrap();
     let expected = orders(b);
-    b.paging.order.swap(2, 3);
+    b.work.paging.order.swap(2, 3);
     assert_ne!(orders(b), expected);
-    b.paging.order.swap(2, 3);
-    b.doc.pages[0].sequence.as_mut().unwrap().pages.swap(2, 3);
+    b.work.paging.order.swap(2, 3);
+    b.work.doc.pages[0]
+        .sequence
+        .as_mut()
+        .unwrap()
+        .pages
+        .swap(2, 3);
     assert_ne!(orders(b), expected);
-    b.doc.pages[0].sequence.as_mut().unwrap().pages.swap(2, 3);
-    b.live.slots.swap(2, 8);
+    b.work.doc.pages[0]
+        .sequence
+        .as_mut()
+        .unwrap()
+        .pages
+        .swap(2, 3);
+    b.work.live.slots.swap(2, 8);
     assert_ne!(orders(b), expected);
     Ok(())
 }

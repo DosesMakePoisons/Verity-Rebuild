@@ -20,8 +20,8 @@ fn narrow<'a>(cap: &'a Capture) -> R<App<'a>> {
         rect: [72, 96, 48, 28],
         anchor: None,
     });
-    let ed = b.live.editor(b.cap, &t)?;
-    b.doc.stories.push(t);
+    let ed = b.work.live.editor(b.cap, &t)?;
+    b.work.doc.stories.push(t);
     b.editors.push(Some(ed));
     b.focus(&mut a.editor, 0, b.editors.len() - 1)?;
     b.publish(&a.editor)?;
@@ -60,8 +60,8 @@ fn recover(f: Fault, dy: i64, reverse: bool) -> R<()> {
     let slots = e.slots.clone();
     let text = e.draft_words()?;
     let revision = e.revision;
-    let doc = b.live.document.clone();
-    let history = e.entire_history(&b.doc.stories[b.active])?;
+    let doc = b.work.live.document.clone();
+    let history = e.entire_history(&b.work.doc.stories[b.active])?;
     e.drag21()?;
     e.move21(dy)?;
     let trial = e.binding();
@@ -78,7 +78,7 @@ fn recover(f: Fault, dy: i64, reverse: bool) -> R<()> {
         assert!(e.move21(4).is_err());
         assert_eq!(e.state21(), state);
         assert_eq!(e.binding(), trial);
-        assert_eq!(b.live.document, doc);
+        assert_eq!(b.work.live.document, doc);
         assert_eq!(e.revision, revision);
         e.check_geometry()?;
     }
@@ -90,7 +90,7 @@ fn recover(f: Fault, dy: i64, reverse: bool) -> R<()> {
     assert_eq!(e.state21(), initial);
     assert_eq!(e.draft_words()?, text);
     assert_eq!(e.revision, revision);
-    assert!(history == e.entire_history(&b.doc.stories[b.active])?);
+    assert!(history == e.entire_history(&b.work.doc.stories[b.active])?);
     e.check_geometry()?;
     e.history(true)?;
     assert_ne!(e.draft_words()?, text);
@@ -130,7 +130,7 @@ fn preview(f: Fault, valid: bool, accept: bool) -> R<()> {
     let mut a = narrow(&cap)?;
     let e = &mut a.editor;
     let b = a.book.as_mut().unwrap();
-    let original = b.live.document.clone();
+    let original = b.work.live.document.clone();
     let rev = e.revision;
     let old = e.binding();
     e.drag21()?;
@@ -154,10 +154,10 @@ fn preview(f: Fault, valid: bool, accept: bool) -> R<()> {
     assert_eq!(e.revision, rev + u64::from(valid && accept));
     if valid && accept {
         assert_eq!(e.binding(), trial);
-        assert_eq!(b.doc.stories[b.active].frames.len(), 3);
+        assert_eq!(b.work.doc.stories[b.active].frames.len(), 3);
     } else {
         assert_eq!(e.binding(), old);
-        assert_eq!(b.live.document, original);
+        assert_eq!(b.work.live.document, original);
     }
     Ok(())
 }
@@ -181,21 +181,21 @@ fn resize21_roomy() -> R<()> {
             p.contraction = verity_document::Contraction::Remove
         })?;
         if protected {
-            let key = transform::key(&b.doc.stories[b.active].frames[2].id, true);
-            b.doc.pages[8].angles.insert(key, 300);
+            let key = transform::key(&b.work.doc.stories[b.active].frames[2].id, true);
+            b.work.doc.pages[8].angles.insert(key, 300);
             b.publish(&e)?;
         }
         if photo_page {
-            let mut photo = b.doc.pages[2].objects[1].clone();
+            let mut photo = b.work.doc.pages[2].objects[1].clone();
             photo.id = uid();
-            b.doc.pages[8].objects.push(photo);
+            b.work.doc.pages[8].objects.push(photo);
             b.publish(&e)?;
         }
         b.prepare_flow(&mut e)?;
         e.range21(protected)?;
         let initial = e.state21();
-        let doc = b.live.document.clone();
-        let pages = b.doc.pages.clone();
+        let doc = b.work.live.document.clone();
+        let pages = b.work.doc.pages.clone();
         e.drag21()?;
         e.move21(60)?;
         println!(
@@ -206,8 +206,8 @@ fn resize21_roomy() -> R<()> {
         e.finish_resize(false)?;
         assert_eq!(e.state21(), initial);
         assert_eq!(e.binding().1.len(), 3);
-        assert_eq!(b.live.document, doc);
-        assert!(b.doc.pages == pages);
+        assert_eq!(b.work.live.document, doc);
+        assert!(b.work.doc.pages == pages);
         e.check_geometry()?;
     }
     Ok(())

@@ -14,7 +14,7 @@ pub(super) fn siblings<'a>(cap: &'a verity_door::Capture) -> R<App<'a>> {
     a.book.as_mut().unwrap().focus(&mut a.editor, 2, active)?;
     a.visit(8)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
     Ok(a)
 }
 
@@ -33,7 +33,7 @@ fn standing(f: Fault) -> R<()> {
     let (result, s) = play([None, f, f], || a.page_action(Add));
     result?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.sequence().pages, [0, 1, 10, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.check_overflow().unwrap_err(), warning);
     assert!(a.bar.report.contains(&warning), "{}", a.bar.report);
@@ -81,7 +81,7 @@ fn paginate13_identical_message_cannot_hide_different_problem() -> R<()> {
     }
     a.page_action(Add)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
     b.check_overflow()
 }
 #[test]
@@ -114,6 +114,7 @@ fn paginate13_linked_cancel_preserves_siblings_and_warning() -> R<()> {
     a.visit(2)?;
     let b = a.book.as_mut().unwrap();
     let active = b
+        .work
         .doc
         .stories
         .iter()
@@ -126,7 +127,7 @@ fn paginate13_linked_cancel_preserves_siblings_and_warning() -> R<()> {
     let b = a.book.as_ref().unwrap();
     let old = orders(b);
     let prior = history(b)?;
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     let rev = a.editor.revision;
     let prior_text = bytes(&mut a)?;
     a.view = View {
@@ -154,7 +155,7 @@ fn paginate13_linked_cancel_preserves_siblings_and_warning() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(orders(b), old);
     assert_eq!(history(b)?, prior);
-    assert!(b.live == live && rev == a.editor.revision);
+    assert!(b.work.live == live && rev == a.editor.revision);
     assert_eq!(b.check_overflow().unwrap_err(), warning);
     assert_eq!(bytes(&mut a)?, prior_text);
     Ok(())

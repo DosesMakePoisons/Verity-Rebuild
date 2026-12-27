@@ -37,28 +37,30 @@ impl Checkpoint {
     fn capture(b: &Book) -> R<Self> {
         // New stories and links can only be appended. Existing pages have
         // already been observed by publication, including shared artwork.
-        if b.art.observed != b.doc.pages || b.live.story_count() != b.doc.stories.len() {
+        if b.work.art.observed != b.work.doc.pages
+            || b.work.live.story_count() != b.work.doc.stories.len()
+        {
             return Err("Finish the earlier edit before changing pages".into());
         }
         Ok(Self {
-            live: b.live.clone(),
-            art: b.art.clone(),
-            stories: b.doc.stories.len(),
-            links: b.inline.len(),
-            order: b.paging.order.clone(),
-            positions: b.paging.positions.clone(),
+            live: b.work.live.clone(),
+            art: b.work.art.clone(),
+            stories: b.work.doc.stories.len(),
+            links: b.work.inline.len(),
+            order: b.work.paging.order.clone(),
+            positions: b.work.paging.positions.clone(),
             browse: b.viewing.browse,
             flags: (
                 b.changes.dirty,
                 b.changes.history_dirty,
                 b.refused.warned_close,
             ),
-            pagination: b.paging.inputs.clone(),
-            diagnostic: b.paging.overflow_error.clone(),
+            pagination: b.work.paging.inputs.clone(),
+            diagnostic: b.work.paging.overflow_error.clone(),
         })
     }
     fn refuse(self, b: &mut Book, failure: Failure) -> String {
-        let appended = b.doc.pages.len() != self.art.observed.len();
+        let appended = b.work.doc.pages.len() != self.art.observed.len();
         self.restore(b);
         let reason = failure.withdraw(&mut b.refused.failed_input);
         if appended {
@@ -69,22 +71,22 @@ impl Checkpoint {
     }
 
     fn restore(self, b: &mut Book) {
-        b.live = self.live;
-        b.art = self.art;
-        b.doc.pages.clone_from(&b.art.observed);
-        b.doc.stories.truncate(self.stories);
+        b.work.live = self.live;
+        b.work.art = self.art;
+        b.work.doc.pages.clone_from(&b.work.art.observed);
+        b.work.doc.stories.truncate(self.stories);
         b.editors.truncate(self.stories);
-        b.inline.truncate(self.links);
-        b.paging.order = self.order;
-        b.paging.positions = self.positions;
+        b.work.inline.truncate(self.links);
+        b.work.paging.order = self.order;
+        b.work.paging.positions = self.positions;
         b.viewing.browse = self.browse;
         (
             b.changes.dirty,
             b.changes.history_dirty,
             b.refused.warned_close,
         ) = self.flags;
-        b.paging.inputs = self.pagination;
-        b.paging.overflow_error = self.diagnostic;
+        b.work.paging.inputs = self.pagination;
+        b.work.paging.overflow_error = self.diagnostic;
         b.invalidate_page_order();
     }
 }
@@ -114,9 +116,10 @@ impl<'a> Book<'a> {
 
     pub(in crate::book) fn surviving_view(&self, e: &Editor<'a>, focus: usize) -> R<Destination> {
         let page = std::iter::once(focus)
-            .chain(self.paging.order.iter().copied())
+            .chain(self.work.paging.order.iter().copied())
             .find(|&page| {
-                self.doc
+                self.work
+                    .doc
                     .stories
                     .iter()
                     .any(|t| t.frames.iter().any(|f| f.page == page))

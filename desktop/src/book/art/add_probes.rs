@@ -68,15 +68,15 @@ pub(super) fn capture(pages: &mut [Page]) -> bool {
 
 pub(in crate::book) fn pushed(b: &mut Book) -> R<()> {
     let Some(f) = NEXT.get() else { return Ok(()) };
-    let undo = &mut b.art.stacks[0];
+    let undo = &mut b.work.art.stacks[0];
     let step = undo.last_mut().unwrap();
     assert!(step.before.sequence != step.after.sequence && step.growth.is_none());
     match f {
         Lookup => {
-            b.live.slots.pop().unwrap();
+            b.work.live.slots.pop().unwrap();
         }
         DuplicatePeer => {
-            let page = b.doc.pages[4].clone();
+            let page = b.work.doc.pages[4].clone();
             step.peers = vec![(page.clone(), page); 2];
         }
         OlderMatch => {
@@ -84,7 +84,7 @@ pub(in crate::book) fn pushed(b: &mut Book) -> R<()> {
             *step = ok(serde_json::from_slice(&ok(serde_json::to_vec(step))?))?;
         }
         Mixed => step.frames = Some(vec![]),
-        PreAttached => step.growth = Some(b.live.growth(8, 2)?),
+        PreAttached => step.growth = Some(b.work.live.growth(8, 2)?),
         StaleBefore => {
             step.before.sequence = Some(step.before.sequence.clone().unwrap_or_default());
         }
@@ -115,20 +115,20 @@ pub(in crate::book) fn growth(mut g: native::Growth) -> R<native::Growth> {
 
 pub(in crate::book) fn attached(b: &mut Book) -> R<()> {
     let Some(f) = NEXT.take() else { return Ok(()) };
-    let step = b.art.stacks[0].last_mut().unwrap();
+    let step = b.work.art.stacks[0].last_mut().unwrap();
     assert!(step.growth.is_some());
     match f {
         Attach => return Err("Interrupted Add attachment".into()),
-        Display => b.paging.order.swap(2, 3),
+        Display => b.work.paging.order.swap(2, 3),
         Blank => {
-            b.doc.pages.last_mut().unwrap().paper ^= 0xff;
-            b.art.observed.clone_from(&b.doc.pages);
+            b.work.doc.pages.last_mut().unwrap().paper ^= 0xff;
+            b.work.art.observed.clone_from(&b.work.doc.pages);
         }
-        Mapping => b.live.slots.swap(2, 3),
-        Folio => b.doc.stories.last_mut().unwrap().frames[0].page = 0,
+        Mapping => b.work.live.slots.swap(2, 3),
+        Folio => b.work.doc.stories.last_mut().unwrap().frames[0].page = 0,
         SilentPeer => {
-            b.doc.pages[2].paper ^= 0xff;
-            b.art.observed.clone_from(&b.doc.pages);
+            b.work.doc.pages[2].paper ^= 0xff;
+            b.work.art.observed.clone_from(&b.work.doc.pages);
         }
         LostGrowth => step.growth = None,
         _ => unreachable!(),
@@ -139,7 +139,7 @@ pub(in crate::book) fn attached(b: &mut Book) -> R<()> {
 // At the last check before a manual entry is accepted.
 pub(in crate::book) fn manual(b: &mut Book) -> R<()> {
     let Some(f) = NEXT.take() else { return Ok(()) };
-    let undo = &mut b.art.stacks[0];
+    let undo = &mut b.work.art.stacks[0];
     let step = undo.last_mut().unwrap();
     match f {
         CopyStop => return Err("Interrupted manual copy".into()),
@@ -147,7 +147,7 @@ pub(in crate::book) fn manual(b: &mut Book) -> R<()> {
             undo.pop();
         }
         ManualPeer => {
-            let p = b.doc.pages[4].clone();
+            let p = b.work.doc.pages[4].clone();
             step.peers.push((p.clone(), p));
         }
         OlderMatch => *step = ok(serde_json::from_slice(&ok(serde_json::to_vec(step))?))?,
@@ -156,22 +156,22 @@ pub(in crate::book) fn manual(b: &mut Book) -> R<()> {
             m["after"] = (!m["after"].as_bool().unwrap()).into();
             step.movement = Some(ok(serde_json::from_value(m))?);
         }
-        Misplaced => b.live.slots.swap(2, 3),
+        Misplaced => b.work.live.slots.swap(2, 3),
         Remap => {
-            b.doc.pages.last_mut().unwrap().objects[1].id = uid();
-            b.art.observed.clone_from(&b.doc.pages);
+            b.work.doc.pages.last_mut().unwrap().objects[1].id = uid();
+            b.work.art.observed.clone_from(&b.work.doc.pages);
         }
         LostReference => step.peers.clear(),
         OtherOrder => {
-            let seq = b.doc.pages[0].sequence.as_mut().unwrap();
+            let seq = b.work.doc.pages[0].sequence.as_mut().unwrap();
             seq.pages.swap(0, 1);
-            step.after.clone_from(&b.doc.pages[0]);
-            b.art.observed.clone_from(&b.doc.pages);
-            b.paging.order.swap(0, 1);
+            step.after.clone_from(&b.work.doc.pages[0]);
+            b.work.art.observed.clone_from(&b.work.doc.pages);
+            b.work.paging.order.swap(0, 1);
         }
         Replacement => {
-            b.doc.pages.last_mut().unwrap().auto = None;
-            b.art.observed.clone_from(&b.doc.pages);
+            b.work.doc.pages.last_mut().unwrap().auto = None;
+            b.work.art.observed.clone_from(&b.work.doc.pages);
         }
         _ => unreachable!(),
     }

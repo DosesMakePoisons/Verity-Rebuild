@@ -167,7 +167,7 @@ fn facts(book: &Book, e: &Editor) -> Facts {
 
 fn intended(book: &mut Book, e: &Editor) -> R<Vec<u8>> {
     let parts = book.magazine_parts(e)?;
-    ok(magazine::base(&book.live.document, &parts))
+    ok(magazine::base(&book.work.live.document, &parts))
 }
 
 struct Fixture<'a> {

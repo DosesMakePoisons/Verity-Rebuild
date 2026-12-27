@@ -11,6 +11,7 @@ fn contents(a: &mut App, path: &Path) -> R<usize> {
     reopen(a, path)?;
     let b = a.book.as_mut().unwrap();
     let active = b
+        .work
         .doc
         .stories
         .iter()
@@ -38,7 +39,7 @@ fn add(a: &mut App) -> R<()> {
     assert!(s.hit && s.pass == 2);
     assert_eq!(b.check_overflow().unwrap_err(), reason);
     assert_eq!(history(b)?, [h[0] + 1, 0]);
-    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
     Ok(())
 }
 fn insert(a: &mut App, path: &Path) -> R<()> {
@@ -64,7 +65,7 @@ fn insert(a: &mut App, path: &Path) -> R<()> {
     save(a, path)?;
     reopen(a, path)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 10, 11, 9, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.paging.order, [0, 1, 8, 10, 11, 9, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.insert_parts(&group), [(0, 8), (1, 10), (2, 11)]);
     Ok(())
 }
@@ -82,7 +83,7 @@ fn joint23_contents() -> R<()> {
         reopen(&mut a, &copy.path())?;
         a.visit(8)?;
         assert_eq!(
-            a.book.as_ref().unwrap().paging.order,
+            a.book.as_ref().unwrap().work.paging.order,
             [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]
         );
         match action {

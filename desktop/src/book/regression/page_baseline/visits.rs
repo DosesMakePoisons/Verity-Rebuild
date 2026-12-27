@@ -62,13 +62,13 @@ fn choice(action: &str, point: Point) -> R<()> {
         let again = button_action(&a, AGAIN)?;
         let prior = view(&a);
         let b = a.book.as_ref().unwrap();
-        let doc = b.live.document.clone();
+        let doc = b.work.live.document.clone();
         let (result, trace) = observe(None, || click(&mut a, action));
         result?;
         if action != UNDO {
             assert!(trace.is_empty(), "{trace:?}");
             let b = a.book.as_ref().unwrap();
-            assert_eq!(doc, b.live.document);
+            assert_eq!(doc, b.work.live.document);
             assert_eq!(history(b)?, [1, 0]);
             assert_eq!(b.visible_page(), if action == AGAIN { 8 } else { prior.1 });
             assert!(a.transforming());
@@ -84,7 +84,7 @@ fn choice(action: &str, point: Point) -> R<()> {
         assert_eq!(b.total(), 8);
         assert_eq!(history(b)?, [0, 1]);
         assert_eq!(
-            b.doc.stories[i].paragraphs[0].text,
+            b.work.doc.stories[i].paragraphs[0].text,
             "A paragraph before Add."
         );
         shortcut(&mut a, "y")?;
@@ -140,25 +140,30 @@ fn visit15_stale_order_and_identity() -> R<()> {
         let undo = button_action(&a, UNDO)?;
         let b = a.book.as_mut().unwrap();
         match fault {
-            0 => b.paging.order.swap(5, 6),
-            1 => b.doc.pages[8].id = uid(),
-            2 => b.live.slots.swap(5, 6),
-            3 => b.doc.pages[0].sequence.as_mut().unwrap().pages.swap(5, 6),
+            0 => b.work.paging.order.swap(5, 6),
+            1 => b.work.doc.pages[8].id = uid(),
+            2 => b.work.live.slots.swap(5, 6),
+            3 => b.work.doc.pages[0]
+                .sequence
+                .as_mut()
+                .unwrap()
+                .pages
+                .swap(5, 6),
             4 => b.object_history(&mut a.editor, false)?,
             _ => {
-                b.paging.order.retain(|&i| i != 8);
+                b.work.paging.order.retain(|&i| i != 8);
             }
         }
         let prior = view(&a);
         let b = a.book.as_ref().unwrap();
-        let doc = b.live.document.clone();
-        let pages = b.doc.pages.clone();
+        let doc = b.work.live.document.clone();
+        let pages = b.work.doc.pages.clone();
         let h = history(b)?;
         assert!(a.execute(undo).is_err());
         assert!(a.execute(again).unwrap_err().contains("changed"));
         assert_eq!(view(&a), prior);
         let b = a.book.as_ref().unwrap();
-        assert!(doc == b.live.document && pages == b.doc.pages);
+        assert!(doc == b.work.live.document && pages == b.work.doc.pages);
         assert_eq!(h, history(b)?);
     }
     Ok(())
@@ -199,21 +204,21 @@ fn visit15_no_publication_on_follow_up() -> R<()> {
     let b = a.book.as_mut().unwrap();
     let story = b.active;
     let old = history(b)?;
-    let prior = b.doc.pages[4].objects.last().unwrap().asset.clone();
+    let prior = b.work.doc.pages[4].objects.last().unwrap().asset.clone();
     b.select_art(Some(1));
-    let image = ok(STANDARD.decode(&b.doc.assets["2"]))?;
+    let image = ok(STANDARD.decode(&b.work.doc.assets["2"]))?;
     b.import_named(&image, "Signal.png".into())?;
-    assert_ne!(prior, b.doc.pages[4].objects.last().unwrap().asset);
+    assert_ne!(prior, b.work.doc.pages[4].objects.last().unwrap().asset);
     let (result, trace) = observe(None, || a.page_action(Add));
     result?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(
-        b.doc.stories[story].paragraphs[0].text,
+        b.work.doc.stories[story].paragraphs[0].text,
         "A paragraph before Add."
     );
     assert_eq!(
-        b.doc.pages[4].objects.last().unwrap().asset,
-        b.doc.pages[2].objects[1].asset
+        b.work.doc.pages[4].objects.last().unwrap().asset,
+        b.work.doc.pages[2].objects[1].asset
     );
     println!("Add with picture and paragraph {trace:?}");
     assert_eq!(history(b)?, [old[0] + 2, 0]);
@@ -230,13 +235,13 @@ fn visit15_saved_retry_is_view_only() -> R<()> {
     save(&mut a, &file.path())?;
     let b = a.book.as_ref().unwrap();
     let before = parts(b, &a.editor)?;
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     let (result, trace) = observe(None, || click(&mut a, AGAIN));
     result?;
     assert!(trace.is_empty());
     let b = a.book.as_ref().unwrap();
     assert!(!b.changes.dirty && !b.changes.history_dirty);
-    assert_eq!(doc, b.live.document);
+    assert_eq!(doc, b.work.live.document);
     assert!(before == parts(b, &a.editor)?);
     assert_eq!(b.page, 8);
     reopen(&mut a, &file.path())?;
@@ -288,7 +293,7 @@ fn visit15_navigation_controls() -> R<()> {
     for route in 0..4 {
         let mut a = issue(&cap)?;
         let b = a.book.as_mut().unwrap();
-        b.doc.pages[2].paper ^= 0xff;
+        b.work.doc.pages[2].paper ^= 0xff;
         b.publish(&a.editor)?;
         b.object_history(&mut a.editor, false)?;
         b.focus(&mut a.editor, 2, b.active)?;
@@ -296,7 +301,7 @@ fn visit15_navigation_controls() -> R<()> {
         paragraph(&mut a)?;
         navigate(&mut a, route)?;
         let b = a.book.as_ref().unwrap();
-        let t = &b.doc.stories[i].paragraphs;
+        let t = &b.work.doc.stories[i].paragraphs;
         assert_eq!(
             t.iter()
                 .filter(|p| p.text == "A paragraph before Add.")
@@ -312,11 +317,11 @@ fn visit15_navigation_controls() -> R<()> {
         if route == 3 {
             assert_eq!(b.single_art(), Some(0));
         }
-        let doc = b.live.document.clone();
+        let doc = b.work.live.document.clone();
         a.visit(2)?;
         navigate(&mut a, route)?;
         let b = a.book.as_ref().unwrap();
-        assert_eq!(doc, b.live.document);
+        assert_eq!(doc, b.work.live.document);
         assert_eq!(history(b)?, [0, 1]);
     }
     Ok(())
@@ -330,14 +335,16 @@ fn visit15_hidden_contents_control() -> R<()> {
     a.visit(8)?;
     let b = a.book.as_mut().unwrap();
     let old = history(b)?;
-    b.doc.pages[1].fields.remove(&b.doc.stories[10].id);
+    b.work.doc.pages[1]
+        .fields
+        .remove(&b.work.doc.stories[10].id);
     a.sync_page(a.editor.slot_index())?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.visible_page(), 1);
     assert_eq!(history(b)?, [old[0] + 1, 0]);
-    let doc = b.live.document.clone();
+    let doc = b.work.live.document.clone();
     a.sync_page(a.editor.slot_index())?;
-    assert_eq!(doc, a.book.as_ref().unwrap().live.document);
+    assert_eq!(doc, a.book.as_ref().unwrap().work.live.document);
     Ok(())
 }
 
@@ -396,18 +403,18 @@ fn visit15_undo_refuses_changed_entry_and_dependencies() -> R<()> {
         let undo = button_action(&a, UNDO)?;
         let b = a.book.as_mut().unwrap();
         match fault {
-            0 => b.art.add_visit_peer(),
-            1 => b.doc.stories.last_mut().unwrap().frames[0].page = 0,
+            0 => b.work.art.add_visit_peer(),
+            1 => b.work.doc.stories.last_mut().unwrap().frames[0].page = 0,
             _ => {
-                b.doc.pages[8].paper ^= 0xff;
-                b.art.observed.clone_from(&b.doc.pages);
+                b.work.doc.pages[8].paper ^= 0xff;
+                b.work.art.observed.clone_from(&b.work.doc.pages);
             }
         }
         let orig = parts(b, &a.editor)?;
-        let doc = b.live.document.clone();
+        let doc = b.work.live.document.clone();
         assert!(a.execute(undo).is_err());
         let b = a.book.as_ref().unwrap();
-        assert_eq!(doc, b.live.document);
+        assert_eq!(doc, b.work.live.document);
         assert!(orig == parts(b, &a.editor)?);
     }
     Ok(())
@@ -422,14 +429,14 @@ fn visit15_retry_does_not_apply_later_draft() -> R<()> {
     paragraph(&mut a)?;
     let prior = view(&a);
     let stamp = a.editor.draft_stamp();
-    let doc = a.book.as_ref().unwrap().live.document.clone();
+    let doc = a.book.as_ref().unwrap().work.live.document.clone();
     for cmd in [again, undo] {
         assert!(a.execute(cmd).is_err());
     }
     assert_eq!(prior, view(&a));
     assert!(a.editor.matches_draft(&stamp));
     let b = a.book.as_mut().unwrap();
-    assert_eq!(doc, b.live.document);
+    assert_eq!(doc, b.work.live.document);
     b.publish(&a.editor)?;
     a.execute(again)?;
     assert_eq!(a.book.as_ref().unwrap().page, 8);
@@ -444,10 +451,10 @@ fn visit15_undo_failure_keeps_both_stacks() -> R<()> {
     let prior = view(&a);
     let b = a.book.as_ref().unwrap();
     let before = parts(b, &a.editor)?;
-    let live = b.live.clone();
+    let live = b.work.live.clone();
     failure(VisitFrames, || a.execute(undo));
     let b = a.book.as_ref().unwrap();
-    assert!(b.live == live && before == parts(b, &a.editor)?);
+    assert!(b.work.live == live && before == parts(b, &a.editor)?);
     assert_eq!(view(&a), prior);
     a.execute(undo)?;
     assert_eq!(a.book.as_ref().unwrap().total(), 8);
@@ -457,7 +464,7 @@ fn visit15_undo_failure_keeps_both_stacks() -> R<()> {
 fn intervene(a: &mut App, fault: usize) -> R<()> {
     let b = a.book.as_mut().unwrap();
     if fault < 2 {
-        b.doc.pages[3].paper ^= 0xff;
+        b.work.doc.pages[3].paper ^= 0xff;
         b.publish(&a.editor)?;
         if fault == 1 {
             b.object_history(&mut a.editor, false)?;
@@ -479,6 +486,7 @@ fn destination(a: &mut App, route: usize) -> R<usize> {
     let b = a.book.as_mut().unwrap();
     let page = if route == 0 {
         let i = b
+            .work
             .doc
             .stories
             .iter()
@@ -491,6 +499,7 @@ fn destination(a: &mut App, route: usize) -> R<usize> {
     };
     if route == 2 {
         for f in b
+            .work
             .doc
             .stories
             .iter_mut()
@@ -509,12 +518,12 @@ fn visit15_pointer_retry_leaves_ordinary_draft_unpublished() -> R<()> {
     let mut a = issue(&cap)?;
     fail_add(&mut a, BeforeVisit)?;
     paragraph(&mut a)?;
-    let doc = a.book.as_ref().unwrap().live.document.clone();
+    let doc = a.book.as_ref().unwrap().work.live.document.clone();
     let prior = view(&a);
     let (result, trace) = observe(None, || click(&mut a, AGAIN));
     assert!(result.is_err() && trace.is_empty(), "{result:?} {trace:?}");
     assert_eq!(prior, view(&a));
-    assert_eq!(a.book.as_ref().unwrap().live.document, doc);
+    assert_eq!(a.book.as_ref().unwrap().work.live.document, doc);
     Ok(())
 }
 
@@ -524,7 +533,7 @@ fn visit15_deleted_source_uses_surviving_view() -> R<()> {
     let mut a = issue(&cap)?;
     failure(VisitPresented, || a.page_action(Delete));
     let b = a.book.as_ref().unwrap();
-    assert!(b.paging.order.contains(&b.page) && a.transforming());
+    assert!(b.work.paging.order.contains(&b.page) && a.transforming());
     assert_eq!((b.total(), b.visible_page()), (7, 3));
     assert!(button_x(&a, UNDO).is_err());
     click(&mut a, STAY)?;
@@ -552,7 +561,7 @@ fn visit15_special_undo_saved_then_reopened() -> R<()> {
     let file = Trial::new()?;
     let mut a = issue(&cap)?;
     fail_add(&mut a, BeforeVisit)?;
-    let id = a.book.as_ref().unwrap().live.slots[8];
+    let id = a.book.as_ref().unwrap().work.live.slots[8];
     click(&mut a, UNDO)?;
     save(&mut a, &file.path())?;
     reopen(&mut a, &file.path())?;
@@ -560,7 +569,7 @@ fn visit15_special_undo_saved_then_reopened() -> R<()> {
     assert_eq!(b.total(), 8);
     b.object_history(&mut a.editor, true)?;
     assert_eq!(b.total(), 9);
-    assert_eq!(b.live.slots[8], id);
+    assert_eq!(b.work.live.slots[8], id);
     Ok(())
 }
 
@@ -572,14 +581,20 @@ fn visit15_linked_typing_and_manual_retry() -> R<()> {
     let i = linked(&mut a, &file.path())?;
     failure(BeforeVisit, || a.page_action(Add));
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(b.doc.stories[i].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(b.work.paging.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        b.work.doc.stories[i].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     click(&mut a, AGAIN)?;
     assert_eq!(a.book.as_ref().unwrap().page, 9);
     shortcut(&mut a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(b.doc.stories[i].paragraphs[0].text, "Hello Hello Hello");
+    assert_eq!(b.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        b.work.doc.stories[i].paragraphs[0].text,
+        "Hello Hello Hello"
+    );
     Ok(())
 }
 

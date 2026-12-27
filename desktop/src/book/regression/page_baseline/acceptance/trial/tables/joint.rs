@@ -14,10 +14,20 @@ pub(super) fn blank(a: &mut App, path: &Path) -> R<()> {
     a.visit(8)?;
     let b = a.book.as_ref().unwrap();
     assert_eq!((b.page, b.visible_page()), (8, 8));
-    assert!(b.live.document.dockets().count() >= 2);
+    assert!(b.work.live.document.dockets().count() >= 2);
     assert_ne!(
-        b.live.document.page_place(b.live.slots[8]).unwrap().docket,
-        b.live.document.page_place(b.live.slots[2]).unwrap().docket
+        b.work
+            .live
+            .document
+            .page_place(b.work.live.slots[8])
+            .unwrap()
+            .docket,
+        b.work
+            .live
+            .document
+            .page_place(b.work.live.slots[2])
+            .unwrap()
+            .docket
     );
     assert_eq!(history(b)?, [1, 0]);
     Ok(())
@@ -26,6 +36,7 @@ pub(super) fn blank(a: &mut App, path: &Path) -> R<()> {
 pub(super) fn cancel_then_redo(a: &mut App) -> R<()> {
     let b = a.book.as_mut().unwrap();
     let i = b
+        .work
         .doc
         .stories
         .iter()
@@ -39,8 +50,8 @@ pub(super) fn cancel_then_redo(a: &mut App) -> R<()> {
     pending::controls::cancel_table_resize(a)?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(before.history, history(b)?);
-    assert!(b.doc.pages == before.pages && b.doc.assets == before.assets);
-    assert_eq!(b.live.document, before.doc);
+    assert!(b.work.doc.pages == before.pages && b.work.doc.assets == before.assets);
+    assert_eq!(b.work.live.document, before.doc);
     assert!(before.parts == parts(b, &a.editor)?);
     a.enter_select();
     shortcut(a, "y")
@@ -48,11 +59,11 @@ pub(super) fn cancel_then_redo(a: &mut App) -> R<()> {
 
 pub(super) fn check(b: &Book, prior: &Before) -> R<()> {
     assert_eq!(orders(b), prior.orders);
-    assert_eq!(b.live.document, prior.doc);
-    assert_eq!(b.live.slots, prior.slots);
-    assert!(b.doc.pages == prior.pages && b.art.observed == prior.observed);
-    assert!(b.doc.assets == prior.assets);
-    assert!(ok(serde_json::to_vec(&b.doc.stories))? == prior.stories);
+    assert_eq!(b.work.live.document, prior.doc);
+    assert_eq!(b.work.live.slots, prior.slots);
+    assert!(b.work.doc.pages == prior.pages && b.work.art.observed == prior.observed);
+    assert!(b.work.doc.assets == prior.assets);
+    assert!(ok(serde_json::to_vec(&b.work.doc.stories))? == prior.stories);
     assert_eq!(history(b)?, prior.history);
     Ok(())
 }
@@ -136,7 +147,7 @@ fn table20_refresh_after_apply() -> R<()> {
     apply(&mut a)?;
     let b = a.book.as_ref().unwrap();
     let before = Before::read(b, &a.editor)?;
-    let k = b.doc.pages[8].objects[0].asset.clone().unwrap();
+    let k = b.work.doc.pages[8].objects[0].asset.clone().unwrap();
     let image = a.book.as_mut().unwrap().pictures.images.remove(&k).unwrap();
     for _ in 0..2 {
         let failed = paint(&a).map(drop);

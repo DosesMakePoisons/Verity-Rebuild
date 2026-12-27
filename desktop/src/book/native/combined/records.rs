@@ -61,7 +61,7 @@ impl Combined<'_, '_> {
             return Err("The saved magazine changed".into());
         }
         let (doc, parts) = ok(magazine::read(saved))?;
-        if doc != self.book.live.document {
+        if doc != self.book.work.live.document {
             return Err("The saved rows changed".into());
         }
         let (short, records) = self.checkpoint(Some(parts), None)?;
@@ -76,7 +76,7 @@ impl Combined<'_, '_> {
     ) -> R<(Document, Parts)> {
         let disk = saved.is_some();
         let mut parts = saved.unwrap_or_default();
-        write_slots(&mut parts, &self.book.live.slots)?;
+        write_slots(&mut parts, &self.book.work.live.slots)?;
         let (mut command, mut hosts) = if let Some(mut previous) = prior {
             previous.branch(self, &parts)?;
             (previous.command, previous.hosts)
@@ -91,7 +91,7 @@ impl Combined<'_, '_> {
         command.check_visible(&short)?;
         self.store_story(&command, &mut parts)?;
         if command.complete() {
-            replace_order(&mut parts, &self.book.paging.order, &short.order)?;
+            replace_order(&mut parts, &self.book.work.paging.order, &short.order)?;
         }
         short.archive.store(&mut parts)?;
         parts.insert(POSITIONS.into(), ok(serde_json::to_vec(&hosts))?);
@@ -104,14 +104,14 @@ impl Combined<'_, '_> {
             return Ok(self.short.clone());
         }
         let mut shorter = Version::measured(self.book, self.short.selection);
-        shorter.detach(&self.book.live.slots, &Host::reading_order(hosts))?;
+        shorter.detach(&self.book.work.live.slots, &Host::reading_order(hosts))?;
         shorter.shown = self.short.shown;
         shorter.confirm(self.book, self.measured.map(|f| (self.owner, f)))?;
         Ok(shorter)
     }
 
     fn store_story(&self, command: &Sequence, parts: &mut Parts) -> R<()> {
-        let key = &self.book.doc.stories[self.book.active].id;
+        let key = &self.book.work.doc.stories[self.book.active].id;
         let selection = ok(serde_json::to_vec(&(key, self.short.selection)))?;
         let step = ok(serde_json::to_vec(&self.step))?;
         let floor = self.floor.to_be_bytes().to_vec();

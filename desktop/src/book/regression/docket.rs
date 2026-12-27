@@ -52,7 +52,7 @@ fn live_drag_and_entry_use_one_history_and_the_same_object() -> R<()> {
     let mut a = issue(&cap)?;
     let dir = transform_dir()?;
     start(&mut a)?;
-    let other = a.book.as_ref().unwrap().doc.pages[2].objects[0].clone();
+    let other = a.book.as_ref().unwrap().work.doc.pages[2].objects[0].clone();
     let before = caption(&a).rect;
     let initial = full_page(&a, 2)?;
     drag(&mut a)?;
@@ -85,7 +85,7 @@ fn live_drag_and_entry_use_one_history_and_the_same_object() -> R<()> {
     shortcut(&mut a, "y")?;
     shortcut(&mut a, "y")?;
     assert_eq!(result(&a, "@width")?, "510");
-    assert!(other == a.book.as_ref().unwrap().doc.pages[2].objects[0]);
+    assert!(other == a.book.as_ref().unwrap().work.doc.pages[2].objects[0]);
     Ok(())
 }
 #[test]
@@ -119,7 +119,7 @@ fn reject_stale_invalid_inexact_and_no_op_without_writing() -> R<()> {
     a.book.as_mut().unwrap().select_art(Some(1));
     replace(&mut a, 0, "44")?;
     let b = a.book.as_mut().unwrap();
-    assert!(!b.art.available(false) && !b.changes.dirty);
+    assert!(!b.work.art.available(false) && !b.changes.dirty);
     assert!(old == ok(fs::read(&path))?);
     Ok(())
 }
@@ -142,7 +142,7 @@ fn calculations_and_visual_controls_stay_in_scope() -> R<()> {
     assert_eq!(result(&a, "@pressure")?, "4500");
     key(&mut a, N::F6)?;
     number(&mut a, 2, "500")?;
-    assert!(!a.book.as_ref().unwrap().art.available(true));
+    assert!(!a.book.as_ref().unwrap().work.art.available(true));
     key(&mut a, N::F6)?;
     assert_eq!(result(&a, "@width")?, "500");
     replace(&mut a, 4, "-12.3")?;
@@ -295,7 +295,7 @@ fn visual_drag_persists_with_undo_and_a_new_branch() -> R<()> {
     replace(&mut a, 6, "6")?;
     shortcut(&mut a, "y")?;
     assert_eq!(result(&a, "@pressure")?, "18000");
-    assert!(!a.book.as_ref().unwrap().art.available(true));
+    assert!(!a.book.as_ref().unwrap().work.art.available(true));
     Ok(())
 }
 
@@ -330,7 +330,7 @@ fn pending_history_does_not_clear_redo() -> R<()> {
     type_in(&mut a, "238")?;
     panel(&mut a, 241, 22)?;
     assert_eq!(page_art(&a).rect, [44, 231, 552, 248]);
-    assert!(a.book.as_ref().unwrap().art.available(true));
+    assert!(a.book.as_ref().unwrap().work.art.available(true));
     assert!(a.book.as_ref().unwrap().pending_docket());
     key(&mut a, N::Escape)?;
     panel(&mut a, 241, 22)?;
