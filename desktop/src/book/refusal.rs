@@ -13,9 +13,9 @@ pub(super) type FailedInput = Refusal<Document, Evidence>;
 /// Edits that could not be finished and are waiting for Retry or Undo. Used by Book.
 #[derive(Default)]
 pub(super) struct Refused {
-    /// An edit that stopped after part of it was accepted.
+    /// An edit that stopped partway. Its scope says how much of it was accepted.
     pub(super) resume: Option<Box<acceptance::Stopped>>,
-    /// Typing that was refused before any of it was accepted.
+    /// Typing refused at the first check, before any of it was accepted.
     pub(super) failed_input: Option<FailedInput>,
     /// Close has already warned about the waiting edit.
     pub(super) warned_close: bool,

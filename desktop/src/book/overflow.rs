@@ -19,7 +19,8 @@ use threads::Dest;
 
 /// Where the pages and headings fall, worked out from the issue. Used by Book.
 pub(super) struct Paging {
-    /// What the latest pagination read. Nothing is repeated while it stays the same.
+    /// The facts the latest pagination left behind. While they stay the same, it is not
+    /// repeated. None forces a fresh run.
     pub(super) inputs: Option<Inputs>,
     /// Page slots in reading order.
     pub(super) order: Vec<usize>,

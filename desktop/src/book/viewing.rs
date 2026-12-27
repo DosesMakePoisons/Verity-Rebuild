@@ -4,7 +4,7 @@ use super::{Page, pages, studio};
 
 /// Used by Book and its page, scroll and frame routes.
 pub(crate) struct Viewing {
-    /// The sheet in view, if one was scrolled to. It can be the page being edited.
+    /// The sheet in view when it was chosen apart from the page being edited. The two can match.
     pub(super) browse: Option<usize>,
     pub(super) previews: studio::Previews,
     /// A page command that finished but could not show its page.
