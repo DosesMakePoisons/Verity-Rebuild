@@ -138,6 +138,8 @@ pub(super) fn proposal(
         bodies.push(body);
         ends.push(at);
     }
-    let live = b.contents(&b.work.doc.stories[i].id, flow.tail, &ends)?;
+    let live = b
+        .work
+        .contents(&b.work.doc.stories[i].id, flow.tail, &ends)?;
     Ok((live, bodies))
 }

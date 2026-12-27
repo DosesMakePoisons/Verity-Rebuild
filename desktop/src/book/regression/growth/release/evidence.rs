@@ -101,7 +101,7 @@ fn release_follows_paragraphs_and_inline_links_and_refuses_missing_targets() -> 
     assert_eq!(b.review_release(&e), clear);
     let source = &b.work.doc.stories[11];
     let dest = b.field_dest(source).ok_or("Paragraph was lost")?;
-    assert_eq!(b.location(dest).0, 0);
+    assert_eq!(b.work.location(dest).0, 0);
     assert!(b.inline_at(&b.work.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
     let field = source.id.clone();
     let slot = source.frames[0].page;

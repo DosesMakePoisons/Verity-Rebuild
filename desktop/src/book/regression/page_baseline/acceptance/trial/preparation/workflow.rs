@@ -127,7 +127,7 @@ fn apply(a: &mut App, group: &str, fault: bool) -> R<()> {
     assert_eq!(controls::composed(), 1);
     assert!(button_action(a, "Undo page addition").is_err());
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.insert_parts(group), [(0, 9), (1, 10), (2, 11)]);
+    assert_eq!(b.work.insert_parts(group), [(0, 9), (1, 10), (2, 11)]);
     assert_eq!(history(b)?, [3, 0]);
     check_page(b, &a.editor, 10, 9)?;
     check_page(b, &a.editor, 11, 10)
@@ -163,7 +163,7 @@ fn run(path: &Path, stories: (usize, usize), fault: bool) -> R<ResultPages> {
     assert!(appendix(b)? == other);
     assert!(b.pictures.images == images && b.pictures.metadata == info);
     assert!(pixels == proofs::render(&a)?);
-    assert_eq!(b.insert_parts(&group), [(0, 9), (1, 10), (2, 11)]);
+    assert_eq!(b.work.insert_parts(&group), [(0, 9), (1, 10), (2, 11)]);
     println!(
         "Joint faults={fault} {:?} identical appendix, history {:?}",
         orders(b),

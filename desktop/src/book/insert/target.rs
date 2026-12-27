@@ -33,9 +33,9 @@ fn address(b: &Book, slot: usize) -> R<EditTarget> {
         .order
         .iter()
         .position(|&n| n == slot)
-        .and_then(|position| b.edit_target(position))
+        .and_then(|position| b.work.edit_target(position))
         .ok_or(CHANGED)?;
-    b.resolve_edit(&page)?;
+    b.work.resolve_edit(&page)?;
     Ok(page)
 }
 
@@ -144,9 +144,9 @@ impl Target {
                 angle: m.angle,
             })
             .collect();
-        let last = b.last_sibling(b.page);
+        let last = b.work.last_sibling(b.page);
         let alternate = (last != b.page)
-            .then(|| b.edit_target(b.rank(last)))
+            .then(|| b.work.edit_target(b.work.rank(last)))
             .flatten();
         Ok(Self {
             alternate,
@@ -158,11 +158,11 @@ impl Target {
     }
 
     pub(super) fn verify_alternate(&self, b: &Book) -> R<()> {
-        let last = b.last_sibling(b.page);
+        let last = b.work.last_sibling(b.page);
         if self
             .alternate
             .as_ref()
-            .map(|t| b.resolve_edit(t))
+            .map(|t| b.work.resolve_edit(t))
             .transpose()?
             != (last != b.page).then_some(last)
         {

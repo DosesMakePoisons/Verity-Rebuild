@@ -43,7 +43,7 @@ impl FlowHost<'_> {
                 .iter()
                 .eq(book.work.doc.pages.iter().map(|p| &p.id))
             || !matches_story(&self.source, owner, current, &self.slots)
-            || self.protected != book.protected_frames(current)
+            || self.protected != book.work.protected_frames(current)
         {
             return Err("Linked source or editor changed".into());
         }
@@ -109,7 +109,7 @@ impl Book<'_> {
             .zip(&self.editors)
             .filter_map(|(t, slot)| Some((t, slot.as_ref()?)))
         {
-            self.verify_parked(story, parked)?;
+            self.work.verify_parked(story, parked)?;
         }
         if let Some(host) = &editor.flow
             && let Some(stage) = &host.staged
@@ -120,94 +120,9 @@ impl Book<'_> {
         }
         // A completed proposal returning to focus needs the same proof as
         // a parked one. It must not start a second adoption.
-        self.verify_parked(&self.work.doc.stories[self.active], editor)?;
+        self.work
+            .verify_parked(&self.work.doc.stories[self.active], editor)?;
         Ok(false)
-    }
-
-    // Equal versions also occur between adoption and completion. Only the
-    // successful delivery of this exact proposal permits it to be parked.
-    pub(in crate::book) fn finish_proposal(&self, editor: &Editor) {
-        if let Some(host) = &editor.flow {
-            host.prior.take();
-        }
-        if let Some(stage) = editor.flow.as_ref().and_then(|host| host.staged.as_ref()) {
-            stage
-                .completed
-                .get_or_init(|| self.work.doc.pages.iter().map(|p| p.id.clone()).collect());
-        }
-    }
-
-    fn verify_parked(&self, story: &Text, editor: &Editor) -> R<()> {
-        let Some(host) = &editor.flow else {
-            return self.verify_ordinary(story, editor);
-        };
-        let Some(stage) = &host.staged else {
-            return self.verify_ordinary(story, editor);
-        };
-        let conflict = "Another editor owns a proposal";
-        let keys = stage.completed.get().ok_or(conflict)?;
-        let (stamp, revision) = stage.committed.as_ref().ok_or(conflict)?;
-        if editor.revision != *revision
-            || !editor.matches_draft(stamp)
-            || host.template.id != story.id
-            || self.work.live.versions.get(&story.id) != Some(revision)
-            || self.work.live.bases.get(&story.id) != Some(&host.run.owner.value())
-            || editor.slots != stage.slots
-            || !self.work.live.slots.starts_with(&stage.slots)
-            || !keys
-                .iter()
-                .eq(self.work.doc.pages.iter().take(keys.len()).map(|p| &p.id))
-            || !matches_story(&stage.doc, host.run.owner, story, &stage.slots)
-            || !matches_story(
-                &self.work.live.document,
-                host.run.owner,
-                story,
-                &self.work.live.slots,
-            )
-        {
-            return Err(conflict.into());
-        }
-        Ok(())
-    }
-
-    fn verify_ordinary(&self, current: &Text, editor: &Editor) -> R<()> {
-        if !self.work.live.edited(&current.id, editor.revision) {
-            return Ok(());
-        }
-        let (docket, hosts) = editor.binding();
-        if current
-            .frames
-            .iter()
-            .map(|f| self.work.live.slots.get(f.page).copied())
-            .ne(hosts.into_iter().map(Some))
-            || current
-                .frames
-                .iter()
-                .any(|f| editor.slots.get(f.page) != self.work.live.slots.get(f.page))
-        {
-            return Err("Changed ordinary frame binding".into());
-        }
-        if current.frames.len() < 2 || self.role(current).is_some() {
-            return Ok(());
-        }
-        let page = self
-            .work
-            .live
-            .slots
-            .get(current.frames[0].page)
-            .ok_or("Missing first host")?;
-        let owner = checked(self.work.live.document.page_place(*page))?.docket;
-        if owner != docket {
-            return Err("Changed ordinary story owner".into());
-        }
-        let Some(Own::Docket(docket)) = self.work.live.document.row(owner).map(|row| &row.own)
-        else {
-            return Err("Missing story owner".into());
-        };
-        if docket.pagination.overflow == Overflow::Automatic {
-            return Err("Missing linked measurement".into());
-        }
-        Ok(())
     }
 
     // Check the actual installed rows and allocation before permitting first sync.
@@ -258,13 +173,94 @@ impl Book<'_> {
             && self.work.live.versions.get(&current.id) == Some(&editor.revision)
             && self.work.doc.pages.len() == stage.slots.len()
             && self.work.art.observed.len() == self.work.doc.pages.len()
-            && self.work.paging.order == self.sequence().pages
+            && self.work.paging.order == self.work.sequence().pages
             && matches_story(
                 &self.work.live.document,
                 host.run.owner,
                 current,
                 &self.work.live.slots,
             )
+    }
+}
+
+impl Publication {
+    // Equal versions also occur between adoption and completion. Only the
+    // successful delivery of this exact proposal permits it to be parked.
+    pub(in crate::book) fn finish_proposal(&self, editor: &Editor) {
+        if let Some(host) = &editor.flow {
+            host.prior.take();
+        }
+        if let Some(stage) = editor.flow.as_ref().and_then(|host| host.staged.as_ref()) {
+            stage
+                .completed
+                .get_or_init(|| self.doc.pages.iter().map(|p| p.id.clone()).collect());
+        }
+    }
+
+    fn verify_parked(&self, story: &Text, editor: &Editor) -> R<()> {
+        let Some(host) = &editor.flow else {
+            return self.verify_ordinary(story, editor);
+        };
+        let Some(stage) = &host.staged else {
+            return self.verify_ordinary(story, editor);
+        };
+        let conflict = "Another editor owns a proposal";
+        let keys = stage.completed.get().ok_or(conflict)?;
+        let (stamp, revision) = stage.committed.as_ref().ok_or(conflict)?;
+        if editor.revision != *revision
+            || !editor.matches_draft(stamp)
+            || host.template.id != story.id
+            || self.live.versions.get(&story.id) != Some(revision)
+            || self.live.bases.get(&story.id) != Some(&host.run.owner.value())
+            || editor.slots != stage.slots
+            || !self.live.slots.starts_with(&stage.slots)
+            || !keys
+                .iter()
+                .eq(self.doc.pages.iter().take(keys.len()).map(|p| &p.id))
+            || !matches_story(&stage.doc, host.run.owner, story, &stage.slots)
+            || !matches_story(&self.live.document, host.run.owner, story, &self.live.slots)
+        {
+            return Err(conflict.into());
+        }
+        Ok(())
+    }
+
+    fn verify_ordinary(&self, current: &Text, editor: &Editor) -> R<()> {
+        if !self.live.edited(&current.id, editor.revision) {
+            return Ok(());
+        }
+        let (docket, hosts) = editor.binding();
+        if current
+            .frames
+            .iter()
+            .map(|f| self.live.slots.get(f.page).copied())
+            .ne(hosts.into_iter().map(Some))
+            || current
+                .frames
+                .iter()
+                .any(|f| editor.slots.get(f.page) != self.live.slots.get(f.page))
+        {
+            return Err("Changed ordinary frame binding".into());
+        }
+        if current.frames.len() < 2 || self.role(current).is_some() {
+            return Ok(());
+        }
+        let page = self
+            .live
+            .slots
+            .get(current.frames[0].page)
+            .ok_or("Missing first host")?;
+        let owner = checked(self.live.document.page_place(*page))?.docket;
+        if owner != docket {
+            return Err("Changed ordinary story owner".into());
+        }
+        let Some(Own::Docket(docket)) = self.live.document.row(owner).map(|row| &row.own) else {
+            return Err("Missing story owner".into());
+        };
+        if docket.pagination.overflow == Overflow::Automatic {
+            return Err("Missing linked measurement".into());
+        }
+        Ok(())
     }
 }
 
@@ -283,7 +279,7 @@ impl<'a> Book<'a> {
             .is_some_and(|stage| stage.reserved && stage.completed.get().is_none())
             || live.versions.get(&t.id) != Some(&editor.revision)
             || live.rescan
-            || self.role(t).is_some()
+            || self.work.role(t).is_some()
             || !matches_story(&live.document, local(base, 0)?, t, &live.slots)
         {
             return Err("No accepted editor boundary".into());
@@ -296,14 +292,16 @@ impl<'a> Book<'a> {
         }
         Ok(copy)
     }
+}
 
+impl Publication {
     #[cfg(test)]
     pub(in crate::book) fn frame_uses(&self, text: &Text) -> Vec<(i32, bool)> {
         text.frames
             .iter()
             .map(|f| {
-                let angle = transform::angle(&self.work.doc.pages[f.page], &f.id, true);
-                (angle, self.work.art.uses_frame(&f.id))
+                let angle = transform::angle(&self.doc.pages[f.page], &f.id, true);
+                (angle, self.art.uses_frame(&f.id))
             })
             .collect()
     }
@@ -343,13 +341,6 @@ impl Book<'_> {
                 .flatten()
                 .any(|ed| ed.flow.as_ref().is_some_and(FlowHost::uninstalled))
     }
-    pub(in crate::book) fn check_source(&self, e: &Editor) -> R<()> {
-        let host = e.flow.as_ref().ok_or("Missing linked proposal")?;
-        if host.source != self.work.live.document || host.slots != self.work.live.slots {
-            return Err("Linked story changed during preview".into());
-        }
-        Ok(())
-    }
     // Distinguish an allocator advance from a changed story, slot or page.
     pub(in crate::book) fn draft_source(&self, e: &Editor) -> R<bool> {
         let host = e.flow.as_ref().ok_or("No linked editor")?;
@@ -379,10 +370,20 @@ impl Book<'_> {
         }
         Ok(old.counter != now.counter)
     }
+}
+
+impl Publication {
+    pub(in crate::book) fn check_source(&self, e: &Editor) -> R<()> {
+        let host = e.flow.as_ref().ok_or("Missing linked proposal")?;
+        if host.source != self.live.document || host.slots != self.live.slots {
+            return Err("Linked story changed during preview".into());
+        }
+        Ok(())
+    }
     pub(in crate::book) fn original_binding(&self, e: &Editor, expected: &mut Live) {
         let Some(host) = &e.flow else { return };
         expected.slots.clone_from(&host.slots);
-        if host.source.snapshot().rows != self.work.live.document.snapshot().rows {
+        if host.source.snapshot().rows != self.live.document.snapshot().rows {
             expected.document = host.source.clone();
         }
     }

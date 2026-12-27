@@ -209,7 +209,7 @@ fn picture(shared: bool) -> R<()> {
     b.object_history(&mut a.editor, true)?;
     assert!(b.work.doc.pages[..changed.len()] == changed);
     b.object_history(&mut a.editor, true)?;
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     Ok(())
 }
 #[test]

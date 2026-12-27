@@ -37,7 +37,7 @@ fn front_journal_and_edit_protection() -> R<()> {
     a.enter_select();
     number(&mut a, 3, "145")?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert!(continued(b, 8)?.is_empty());
     b.write(&a.editor, &file)?;
     drop(a);
@@ -92,7 +92,7 @@ fn front_two_digit_links() -> R<()> {
     a.jump_heading(10)?;
     a.assign(fields::Action::Plain)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     b.field(i)?.unwrap().snapshot(&mut t)?;
     assert_eq!(
         navigation::headline(&t),
@@ -133,7 +133,7 @@ fn front_hidden_reuse_and_folios() -> R<()> {
     b.write(&a.editor, &file)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(file.clone()))?;
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     b.object_history(&mut e, false)?;
     assert_eq!(b.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.work.doc.pages[8].id, id);

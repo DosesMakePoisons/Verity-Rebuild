@@ -19,40 +19,6 @@ pub(super) fn matches_story(
 type Slots = BTreeMap<Identity, usize>;
 
 impl Book<'_> {
-    // The artwork index and the reading order can differ. Match them by ID
-    // and account for every page in the reading order or native archive.
-    fn release_slots(&self, measured: &Document) -> Option<Slots> {
-        let slots: Slots = self
-            .work
-            .live
-            .slots
-            .iter()
-            .enumerate()
-            .map(|(i, &p)| (p, i))
-            .collect();
-        let mut keys = BTreeSet::new();
-        if slots.len() != self.work.doc.pages.len()
-            || slots.len() != self.work.live.slots.len()
-            || !self
-                .work
-                .doc
-                .pages
-                .iter()
-                .all(|p| !p.id.is_empty() && keys.insert(&p.id))
-            || self.work.paging.order.len() + self.work.live.archive.page_count() != slots.len()
-            || page_order::initial(&self.work.doc).ok()? != self.work.paging.order
-        {
-            return None;
-        }
-        let order = self
-            .work
-            .paging
-            .order
-            .iter()
-            .map(|&i| self.work.live.slots[i]);
-        measured.pages().eq(order).then_some(slots)
-    }
-
     pub(super) fn release_resources(&self, measured: &Document, editor: &Editor) -> Option<Slots> {
         if !self.work.live.archive.is_empty() {
             return None;
@@ -63,12 +29,12 @@ impl Book<'_> {
     // Reopened trials may have ordinary page-growth Redo records. Account
     // for every slot and validate the archived stories on the full rows.
     pub(super) fn replay_resources(&self, measured: &Document, editor: &Editor) -> Option<Slots> {
-        let slots = self.release_slots(measured)?;
+        let slots = self.work.release_slots(measured)?;
         if editor.active_frame().is_some()
             || self.gesture.is_some()
             || self.transform.drag.is_some()
             || self.pending_docket()
-            || self.check_overflow().is_err()
+            || self.work.check_overflow().is_err()
         {
             return None;
         }
@@ -86,38 +52,7 @@ impl Book<'_> {
             page_order::validate(&self.work.doc, page).ok()?;
         }
         check_objects(self)?;
-        (self.field_targets_resolve() && self.inline_targets_resolve()).then_some(slots)
-    }
-
-    fn field_targets_resolve(&self) -> bool {
-        use fields::Role;
-        self.work.doc.stories.iter().all(|t| match self.role(t) {
-            Some(Role::Running) => self
-                .entries(1)
-                .into_iter()
-                .any(|(d, _)| self.reading(d).0 <= self.rank(t.frames[0].page)),
-            Some(role @ (Role::Reference(..) | Role::Paragraph(..) | Role::Template(..))) => {
-                self.bound_dest(role).is_some()
-            }
-            Some(Role::Continue(key)) => self.destination(key).is_some_and(|i| {
-                matches!(
-                    self.role(&self.work.doc.stories[i]),
-                    Some(Role::Contents(_))
-                )
-            }),
-            Some(Role::Equation(key)) => self.equation_number(key).is_ok(),
-            Some(Role::Measurement(key)) => {
-                matches!(
-                    verity_door::measure::read(&self.work.optional, key),
-                    Ok(Some(_))
-                )
-            }
-            Some(Role::Plain | Role::Heading(_) | Role::Number(_) | Role::Contents(_)) => true,
-            None => match self.copy_role(t) {
-                Some(Role::Template(_, key)) => self.destination(&key).is_some(),
-                _ => true,
-            },
-        })
+        (self.work.field_targets_resolve() && self.work.inline_targets_resolve()).then_some(slots)
     }
 
     pub(super) fn page_evidence(
@@ -162,6 +97,60 @@ impl Book<'_> {
             return Evidence::Incomplete;
         }
         Evidence::Clear
+    }
+}
+
+impl Publication {
+    // The artwork index and the reading order can differ. Match them by ID
+    // and account for every page in the reading order or native archive.
+    fn release_slots(&self, measured: &Document) -> Option<Slots> {
+        let slots: Slots = self
+            .live
+            .slots
+            .iter()
+            .enumerate()
+            .map(|(i, &p)| (p, i))
+            .collect();
+        let mut keys = BTreeSet::new();
+        if slots.len() != self.doc.pages.len()
+            || slots.len() != self.live.slots.len()
+            || !self
+                .doc
+                .pages
+                .iter()
+                .all(|p| !p.id.is_empty() && keys.insert(&p.id))
+            || self.paging.order.len() + self.live.archive.page_count() != slots.len()
+            || page_order::initial(&self.doc).ok()? != self.paging.order
+        {
+            return None;
+        }
+        let order = self.paging.order.iter().map(|&i| self.live.slots[i]);
+        measured.pages().eq(order).then_some(slots)
+    }
+
+    fn field_targets_resolve(&self) -> bool {
+        use fields::Role;
+        self.doc.stories.iter().all(|t| match self.role(t) {
+            Some(Role::Running) => self
+                .entries(1)
+                .into_iter()
+                .any(|(d, _)| self.reading(d).0 <= self.rank(t.frames[0].page)),
+            Some(role @ (Role::Reference(..) | Role::Paragraph(..) | Role::Template(..))) => {
+                self.bound_dest(role).is_some()
+            }
+            Some(Role::Continue(key)) => self.destination(key).is_some_and(|i| {
+                matches!(self.role(&self.doc.stories[i]), Some(Role::Contents(_)))
+            }),
+            Some(Role::Equation(key)) => self.equation_number(key).is_ok(),
+            Some(Role::Measurement(key)) => {
+                matches!(verity_door::measure::read(&self.optional, key), Ok(Some(_)))
+            }
+            Some(Role::Plain | Role::Heading(_) | Role::Number(_) | Role::Contents(_)) => true,
+            None => match self.copy_role(t) {
+                Some(Role::Template(_, key)) => self.destination(&key).is_some(),
+                _ => true,
+            },
+        })
     }
 }
 

@@ -8,7 +8,7 @@ impl App<'_> {
     pub(super) fn report_page(&mut self, cmd: Action, n: usize) {
         let b = self.book.as_ref().unwrap();
         self.bar.report = b.page_feedback(cmd, n);
-        if let Err(warning) = b.check_overflow() {
+        if let Err(warning) = b.work.check_overflow() {
             self.bar.report.push_str("   /   ");
             self.bar.report.push_str(&warning);
         }

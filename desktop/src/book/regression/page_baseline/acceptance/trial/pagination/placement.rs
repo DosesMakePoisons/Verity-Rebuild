@@ -31,7 +31,7 @@ fn check(b: &Book, group: &str, start: usize, together: bool) {
             [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]
         }
     );
-    assert_eq!(b.insert_parts(group), [(0, start), (1, 10), (2, 11)]);
+    assert_eq!(b.work.insert_parts(group), [(0, start), (1, 10), (2, 11)]);
 }
 fn roundtrip(policy: &str, start: usize, together: bool) -> R<()> {
     let cap = capture()?;

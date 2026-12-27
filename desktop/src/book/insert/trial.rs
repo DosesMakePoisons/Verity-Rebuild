@@ -49,7 +49,7 @@ impl<'a> Book<'a> {
         let result = self
             .apply_parts(e, (model, group.clone(), pictures), &mut keys)
             .and_then(|after| {
-                self.protect_tables(&order, Some(&group))?;
+                self.work.protect_tables(&order, Some(&group))?;
                 Ok(after)
             });
         let failure = match result {
@@ -100,7 +100,7 @@ impl<'a> Book<'a> {
         (model, group, pictures): (Model, String, Pictures),
         keys: &mut Vec<String>,
     ) -> Result<Option<String>, Failure> {
-        let mut parts = self.insert_parts(&group);
+        let mut parts = self.work.insert_parts(&group);
         if parts.is_empty() {
             parts.push((0, model.table_start(self, pictures.len())?))
         }
@@ -146,7 +146,7 @@ impl<'a> Book<'a> {
         self.invalidate_page_order();
         self.pictures.prints.0.get_mut().clear();
         self.publish_candidate(e, None)?;
-        self.check_overflow()?;
+        self.work.check_overflow()?;
         #[cfg(test)]
         audit::trial::candidate(self, At::Published)?;
         entry.accept(self)?;

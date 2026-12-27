@@ -22,7 +22,10 @@ pub(super) fn warn(a: &mut App, f: Fault) -> R<String> {
     let b = a.book.as_mut().unwrap();
     let ((), s) = play([f, None, None], || b.repaginate());
     assert!(s.hit);
-    b.check_overflow().err().ok_or("No standing warning".into())
+    b.work
+        .check_overflow()
+        .err()
+        .ok_or("No standing warning".into())
 }
 
 fn standing(f: Fault) -> R<()> {
@@ -34,8 +37,8 @@ fn standing(f: Fault) -> R<()> {
     result?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.work.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(b.sequence().pages, [0, 1, 10, 2, 3, 4, 5, 6, 7]);
-    assert_eq!(b.check_overflow().unwrap_err(), warning);
+    assert_eq!(b.work.sequence().pages, [0, 1, 10, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.work.check_overflow().unwrap_err(), warning);
     assert!(a.bar.report.contains(&warning), "{}", a.bar.report);
     let trial = Trial::new()?;
     assert_eq!(
@@ -74,7 +77,7 @@ fn paginate13_identical_message_cannot_hide_different_problem() -> R<()> {
             assert!(result.is_err() && s.hit, "{faults:?} {result:?}");
             restored(&a)?;
             assert_eq!(
-                a.book.as_ref().unwrap().check_overflow().unwrap_err(),
+                a.book.as_ref().unwrap().work.check_overflow().unwrap_err(),
                 warning
             );
         }
@@ -82,7 +85,7 @@ fn paginate13_identical_message_cannot_hide_different_problem() -> R<()> {
     a.page_action(Add)?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.work.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
-    b.check_overflow()
+    b.work.check_overflow()
 }
 #[test]
 fn paginate13_changed_table_must_clear_every_warning() -> R<()> {
@@ -96,15 +99,15 @@ fn paginate13_changed_table_must_clear_every_warning() -> R<()> {
             assert!(result.is_err() && s.hit, "{faults:?} {result:?}");
             restored(&a)?;
             assert_eq!(
-                a.book.as_ref().unwrap().check_overflow().unwrap_err(),
+                a.book.as_ref().unwrap().work.check_overflow().unwrap_err(),
                 warning
             );
         }
     }
     insert(&mut a)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 12);
-    b.check_overflow()
+    assert_eq!(b.work.total(), 12);
+    b.work.check_overflow()
 }
 
 #[test]
@@ -156,7 +159,7 @@ fn paginate13_linked_cancel_preserves_siblings_and_warning() -> R<()> {
     assert_eq!(orders(b), old);
     assert_eq!(history(b)?, prior);
     assert!(b.work.live == live && rev == a.editor.revision);
-    assert_eq!(b.check_overflow().unwrap_err(), warning);
+    assert_eq!(b.work.check_overflow().unwrap_err(), warning);
     assert_eq!(bytes(&mut a)?, prior_text);
     Ok(())
 }
@@ -178,8 +181,8 @@ fn paginate13_insert_without_growth_needs_fresh_final_check() -> R<()> {
     restored(&a)?;
     let b = a.book.as_mut().unwrap();
     b.install(&a.editor, insert::Model::new("Table"), uid())?;
-    assert_eq!(b.total(), 10);
-    b.check_overflow()
+    assert_eq!(b.work.total(), 10);
+    b.work.check_overflow()
 }
 
 #[test]

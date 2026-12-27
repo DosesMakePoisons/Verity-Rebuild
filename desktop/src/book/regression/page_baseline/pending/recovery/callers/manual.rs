@@ -32,7 +32,10 @@ fn interrupted_add(point: Point, message: &str) -> R<()> {
         b.work.doc.stories[b.active].paragraphs[0].text,
         "A paragraph before Add."
     );
-    assert_eq!(b.total(), if point == Point::ManualPublish { 8 } else { 9 });
+    assert_eq!(
+        b.work.total(),
+        if point == Point::ManualPublish { 8 } else { 9 }
+    );
     assert!(!b.retry_available() && !b.recovery_active());
     let order = orders(b);
     let steps = history(b)?;

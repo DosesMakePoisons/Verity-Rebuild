@@ -42,12 +42,12 @@ fn a03_handoff_rejects_changed_constraints_or_unexplained_plan() -> R<()> {
     b.work.doc.stories[active].frames[0].rect[2] += 1;
     assert!(start(&mut b, &e).is_err());
     b.work.doc.stories[active].frames[0].rect[2] -= 1;
-    b.work.doc.pages[0].sequence = Some(b.sequence());
+    b.work.doc.pages[0].sequence = Some(b.work.sequence());
     assert!(start(&mut b, &e).is_err());
     b.work.doc.pages[0].sequence = None;
     assert!(b.work.live == before);
     start(&mut b, &e)?.finish(&mut b, &e)?;
-    assert_eq!(b.total(), 10);
+    assert_eq!(b.work.total(), 10);
     Ok(())
 }
 
@@ -68,7 +68,7 @@ fn a03_handoff_retains_protected_frame_until_original_basis_returns() -> R<()> {
     b.work.doc.pages[8].angles.remove(&key);
     start(&mut b, &e)?.finish(&mut b, &e)?;
     assert_eq!(b.work.doc.stories[b.active].frames.len(), 2);
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     Ok(())
 }
 
@@ -102,7 +102,7 @@ fn a03_handoff_only_original_editors_can_finish_the_installed_pages() -> R<()> {
     let mut completion = work.complete(&mut b, &e)?;
     assert!(work.complete(&mut b, &e).is_err());
     completion.finish(&mut b, &e)?;
-    assert_eq!(b.total(), 10);
+    assert_eq!(b.work.total(), 10);
     Ok(())
 }
 
@@ -140,7 +140,7 @@ fn park_after(cap: &Capture, stage: &str) -> R<()> {
     let mut next = Handoff::begin(&mut b, &e)?;
     if stage == "done" {
         next.complete(&mut b, &e)?.finish(&mut b, &e)?;
-        assert_eq!(b.total(), 10);
+        assert_eq!(b.work.total(), 10);
         assert!(
             b.work.doc.stories[10].paragraphs[0]
                 .text
@@ -226,7 +226,7 @@ fn a03_handoff_rejects_new_parked_epoch_at_equal_revision() -> R<()> {
     assert_eq!(parked.draft_words()?, words);
     assert_eq!(parked.entire_history(&b.work.doc.stories[10])?[1].len(), 1);
     assert!(work.advance(&mut b, &e).is_err());
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     Ok(())
 }
 
@@ -241,6 +241,6 @@ fn a03_handoff_changed_docket_cannot_adopt_the_same_page_keys() -> R<()> {
     assert!(changed == b.work.live);
     b.work.live = before;
     start(&mut b, &e)?.finish(&mut b, &e)?;
-    assert_eq!(b.total(), 10);
+    assert_eq!(b.work.total(), 10);
     Ok(())
 }

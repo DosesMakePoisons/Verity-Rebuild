@@ -255,7 +255,7 @@ impl<'a> Book<'a> {
         }
         let arranging = from.sequence != to.sequence;
         let select = self.transform.enabled;
-        let old_rank = self.rank(self.page);
+        let old_rank = self.work.rank(self.page);
         let replay = (old_rank, select);
         // Returning from browsing to the active sheet must not select its
         // first story or reset the artwork tool before the next Redo.
@@ -301,7 +301,7 @@ impl<'a> Book<'a> {
             self.paginate();
         } else {
             self.reset_order()?;
-            let n = self.work.paging.order[old_rank.min(self.total() - 1)];
+            let n = self.work.paging.order[old_rank.min(self.work.total() - 1)];
             self.go(e, n)?;
             self.transform.enabled = select;
         }

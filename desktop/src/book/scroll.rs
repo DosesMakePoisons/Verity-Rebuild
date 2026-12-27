@@ -37,14 +37,14 @@ impl Book<'_> {
         self.viewing.browse.unwrap_or(self.page)
     }
     fn row(&self, docks: &Workspace, i: usize) -> usize {
-        spread_mode(docks.facing).spread_index(self.rank(i))
+        spread_mode(docks.facing).spread_index(self.work.rank(i))
     }
     fn count(&self, docks: &Workspace) -> usize {
-        spread_mode(docks.facing).spread_count(self.total())
+        spread_mode(docks.facing).spread_count(self.work.total())
     }
     fn pages(&self, docks: &Workspace, row: usize) -> (usize, usize) {
         let (first, last) = spread_mode(docks.facing)
-            .spread_pages(row, self.total())
+            .spread_pages(row, self.work.total())
             .expect("row belongs to the visible page order");
         (self.work.paging.order[first], self.work.paging.order[last])
     }
@@ -84,8 +84,12 @@ impl Book<'_> {
         self.step_from(docks, self.visible_page(), step)
     }
     pub(crate) fn step_from(&self, docks: &Workspace, page: usize, step: Step) -> usize {
-        step.destination(spread_mode(docks.facing), self.rank(page), self.total())
-            .map_or(page, |rank| self.work.paging.order[rank])
+        step.destination(
+            spread_mode(docks.facing),
+            self.work.rank(page),
+            self.work.total(),
+        )
+        .map_or(page, |rank| self.work.paging.order[rank])
     }
     pub(super) fn same_spread(&self, docks: &Workspace, i: usize) -> bool {
         self.row(docks, i) == self.row(docks, self.visible_page())
@@ -96,9 +100,9 @@ impl Book<'_> {
     pub(super) fn folio_for(&self, docks: &Workspace, i: usize) -> String {
         let (a, b) = self.pages(docks, self.row(docks, i));
         if a == b {
-            format!("{}  /  {}", self.number(a), self.total())
+            format!("{}  /  {}", self.work.number(a), self.work.total())
         } else {
-            format!("{} - {}", self.number(a), self.number(b))
+            format!("{} - {}", self.work.number(a), self.work.number(b))
         }
     }
     pub(crate) fn follow_view(&self, docks: &Workspace, v: &mut View, old: usize) {

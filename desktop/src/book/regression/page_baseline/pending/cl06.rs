@@ -23,7 +23,7 @@ fn pending_words(b: &mut Book) -> R<String> {
 
 fn grown(a: &mut App) -> R<Grown> {
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(b.recovery_scope(), Some(Scope::Partial));
     Ok(Grown {
         slots: b.work.live.slots.clone(),
@@ -37,7 +37,7 @@ fn pending(a: &mut App, g: &Grown) -> R<()> {
     assert_eq!(status(a), "Edit pending");
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.recovery_scope(), Some(Scope::Partial));
-    assert!(b.retry_available() && b.total() == 9);
+    assert!(b.retry_available() && b.work.total() == 9);
     assert_eq!(b.work.live.slots, g.slots);
     assert_eq!(pending_words(b)?, g.words);
     assert!(a.editor.draft_words()?.contains("Hello Hello Hello"));
@@ -64,7 +64,7 @@ fn finished(a: &mut App, g: &Grown, story: usize) -> R<()> {
     assert_eq!(b.work.live.slots, g.slots);
     assert_eq!(orders(b), g.order);
     assert_eq!(history(b)?, g.history);
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     let t = &b.work.doc.stories[story];
     assert_eq!(t.frames.len(), 3);
     assert_eq!(t.paragraphs[0].text, "Hello Hello Hello");
@@ -72,7 +72,7 @@ fn finished(a: &mut App, g: &Grown, story: usize) -> R<()> {
     let accepted = b.work.live.clone();
     assert!(without_storage(|| b.retry_edit(&mut a.editor)).is_err());
     b.publish(&a.editor)?;
-    assert!(accepted == b.work.live && b.total() == 9);
+    assert!(accepted == b.work.live && b.work.total() == 9);
     assert_eq!(history(b)?, g.history);
     Ok(())
 }
@@ -152,7 +152,7 @@ fn park(a: &mut App) -> R<String> {
 fn settled(a: &mut App, active: usize, text: &[u8]) -> R<()> {
     assert_eq!(status(a), "Unsaved changes");
     let b = a.book.as_mut().unwrap();
-    assert!(!b.recovery_active() && b.total() == 8);
+    assert!(!b.recovery_active() && b.work.total() == 8);
     assert!(ok(serde_json::to_vec(&b.work.doc.stories[active]))? == text);
     assert!(
         b.work.doc.stories[10].paragraphs[0]
@@ -197,7 +197,7 @@ fn cl06_first_sync_refusal_keeps_active_and_parked_evidence() -> R<()> {
     let reason = without_storage(|| retry(&mut a)).unwrap_err();
     assert!(reason.contains("changed"), "{reason}");
     let b = a.book.as_mut().unwrap();
-    assert!(b.work.live.document == doc && b.total() == 8 && b.retry_available());
+    assert!(b.work.live.document == doc && b.work.total() == 8 && b.retry_available());
     assert_eq!(b.editors[10].as_ref().unwrap().draft_words()?, earlier);
     b.work.doc.pages[host].id = id;
     assert!(bytes(&mut a)? == text);

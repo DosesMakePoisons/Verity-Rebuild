@@ -35,7 +35,7 @@ fn unlinked(a: &App) -> bool {
 fn other_picture(a: &App) -> R<(usize, usize)> {
     let b = a.book.as_ref().unwrap();
     let src = &b.work.doc.pages[2].objects[1];
-    let found = b.placements().into_iter().find(|&(n, i)| {
+    let found = b.work.placements().into_iter().find(|&(n, i)| {
         let o = &b.work.doc.pages[n].objects[i];
         n != 2
             && o.picture()

@@ -100,7 +100,7 @@ fn g2_visit_publishes_linked_growth_on_its_original_editor() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.page, 3);
     assert!(b.editors[i].as_ref().unwrap().matches_draft(&stamp));
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(b.work.doc.stories[i].frames.len(), 3);
     assert_eq!(
         b.work.doc.stories[i].paragraphs[0].text,

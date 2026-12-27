@@ -142,7 +142,7 @@ fn graph_revision(a: &mut App, path: &Path) -> R<()> {
         notebook_graph("revised", REVISED)?,
         group.clone(),
     )?;
-    assert_eq!(b.insert_parts(&group), [(0, page)]);
+    assert_eq!(b.work.insert_parts(&group), [(0, page)]);
     let current = b.work.doc.pages[page]
         .objects
         .last()
@@ -258,9 +258,9 @@ fn reading_range_requires_whole_table() -> R<()> {
     model.rows.resize(85, model.rows[1].clone());
     let group = uid();
     b.install(&a.editor, model, group.clone())?;
-    let parts = b.insert_parts(&group);
+    let parts = b.work.insert_parts(&group);
     assert!(parts.len() > 1);
-    let first = b.rank(parts[0].1);
+    let first = b.work.rank(parts[0].1);
     let end = first + parts.len();
     for range in [first..first + 1, first + 1..end] {
         assert_eq!(
@@ -302,7 +302,7 @@ fn reading_range_requires_equation_even_without_title() -> R<()> {
     a.execute(workspace::Do::AddText)?;
     a.assign(binding)?;
     let b = a.book.as_mut().unwrap();
-    let last = b.rank(b.page);
+    let last = b.work.rank(b.page);
     for title in [None, Some("Excerpt")] {
         assert_eq!(
             b.reading_range(

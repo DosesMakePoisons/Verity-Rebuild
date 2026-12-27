@@ -12,7 +12,7 @@ fn x15_desktop_history() -> R<()> {
     let path = dir.join("native.v11");
     let mut app = crate::book::regression::issue(&cap)?;
     let book = app.book.as_mut().unwrap();
-    let (p, i) = book.placements()[0];
+    let (p, i) = book.work.placements()[0];
     let initial = book.work.doc.pages.clone();
     book.work.doc.pages[p].objects[i].photo.caption = Caption::Title;
     book.work
@@ -80,7 +80,7 @@ fn x15_desktop_history() -> R<()> {
 
 fn check_history(cap: &Capture, path: &Path, before: Vec<Page>, initial: Vec<Page>) -> R<()> {
     let (mut book, mut editor) = Book::load(cap, Some(path.into()))?;
-    let (p, i) = book.placements()[0];
+    let (p, i) = book.work.placements()[0];
     let mut expected = before.clone();
     expected[p].objects[i].photo.title = "New coast".into();
     assert!(book.work.doc.pages == expected);

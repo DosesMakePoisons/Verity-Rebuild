@@ -45,7 +45,10 @@ fn measurement_field_reads_latest_checked_value() -> R<()> {
     let b = a.book.as_mut().unwrap();
     let check = |b: &Book, expected: &str| -> R<()> {
         let t = &b.work.doc.stories[index];
-        assert_eq!(b.resolve(t, b.role(t).ok_or("missing field")?)?, [expected]);
+        assert_eq!(
+            b.resolve(t, b.work.role(t).ok_or("missing field")?)?,
+            [expected]
+        );
         assert!(b.field(index)?.is_some());
         Ok(())
     };

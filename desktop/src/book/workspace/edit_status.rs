@@ -294,7 +294,7 @@ impl Chrome<'_, '_> {
         };
         let browse = format!(
             "Editing page {}   /   Click a page to switch",
-            b.number(b.page)
+            b.work.number(b.page)
         );
         let note = if !bar.preedit.is_empty() {
             &bar.preedit

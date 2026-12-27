@@ -9,7 +9,7 @@ fn assets_dock_jump_reuse_fit_caption() -> R<()> {
     a.capture_screen(&dir.join("images.png"), a.view)?;
     dock_drag(&mut a, (140, 493), (140, 493))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.placements().len(), 7);
+    assert_eq!(b.work.placements().len(), 7);
     assert_eq!(b.page, 2);
     assert_eq!(b.selected(), Some(1));
     let orig = b.work.doc.pages[2].clone();
@@ -23,12 +23,12 @@ fn assets_dock_jump_reuse_fit_caption() -> R<()> {
     assert!(b.work.doc.pages[2] != orig);
     dock_drag(&mut a, (253, 383), (253, 383))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.placements().len(), 8);
+    assert_eq!(b.work.placements().len(), 8);
     let new = &b.work.doc.pages[2].objects[b.selected().unwrap()];
     assert_eq!(new.asset, b.work.doc.pages[0].objects[0].asset);
     assert_ne!(new.id, b.work.doc.pages[0].objects[0].id);
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().placements().len(), 7);
+    assert_eq!(a.book.as_ref().unwrap().work.placements().len(), 7);
     Ok(())
 }
 #[test]
@@ -112,7 +112,7 @@ fn assets_caption_export_copy_and_replacement() -> R<()> {
     a.page_action(pages::Action::Duplicate)?;
     let b = a.book.as_mut().unwrap();
     assert!(b.work.doc.pages[8].objects[1].photo == b.work.doc.pages[2].objects[1].photo);
-    assert_eq!(b.placements().len(), 8);
+    assert_eq!(b.work.placements().len(), 8);
     b.write(&a.editor, &path)?;
     drop(a);
     ok(fs::rename(&image, dir.join("original.png")))?;

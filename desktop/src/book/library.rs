@@ -54,22 +54,14 @@ impl<'a> Book<'a> {
         }
         Ok(item)
     }
-    pub(super) fn shared_link(&self, i: usize) -> Option<&Link> {
-        let t = &self.work.doc.stories[i];
-        self.work.doc.pages[t.frames[0].page]
-            .shared
-            .get(&t.id)
-            .filter(|l| l.source != t.id)
-    }
-    pub(super) fn styled_instance(&self, i: usize) -> bool {
-        self.shared_link(i).is_some_and(|v| v.style)
-    }
     pub(super) fn projection(&self, i: usize) -> R<Option<Editor<'a>>> {
-        let Some(l) = self.shared_link(i) else {
+        let Some(l) = self.work.shared_link(i) else {
             return Ok(None);
         };
-        let src =
-            &self.work.doc.stories[self.destination(&l.source).ok_or("Missing text source")?];
+        let src = &self.work.doc.stories[self
+            .work
+            .destination(&l.source)
+            .ok_or("Missing text source")?];
         let mut t = self.work.doc.stories[i].clone();
         if l.style {
             t.paragraphs
@@ -90,7 +82,7 @@ impl<'a> Book<'a> {
                 format!(
                     "{} on page {} / {}",
                     l.name,
-                    self.number(t.frames[0].page),
+                    self.work.number(t.frames[0].page),
                     err.replace("Overflow", "Overset")
                 )
             })
@@ -105,9 +97,9 @@ impl<'a> Book<'a> {
         let i = self.field_index()?;
         let t = &self.work.doc.stories[i];
         if self.work.doc.pages[self.page].levels.contains_key(&t.id)
-            || self.has_inline(i)
+            || self.work.has_inline(i)
             || self.value(t).is_some()
-            || !matches!(self.role(t), None | Some(fields::Role::Plain))
+            || !matches!(self.work.role(t), None | Some(fields::Role::Plain))
         {
             return Err("Use a plain standalone frame".into());
         }
@@ -136,7 +128,7 @@ impl<'a> Book<'a> {
         Ok(())
     }
     fn bind_shared(&mut self, i: usize) -> R<()> {
-        let (n, l) = self.definition(i)?;
+        let (n, l) = self.work.definition(i)?;
         let id = self.chosen()?;
         if kind(&self.work.doc, self.page, &id)? != kind(&self.work.doc, n, &l.source)? {
             return Err("Choose the same type of frame".into());
@@ -154,7 +146,7 @@ impl<'a> Book<'a> {
             )
         }
         p.shared.insert(id.clone(), l);
-        if let Some(i) = self.destination(&id)
+        if let Some(i) = self.work.destination(&id)
             && let Err(err) = self.projection(i)
         {
             self.work.doc.pages[self.page].shared.remove(&id);
@@ -180,7 +172,7 @@ impl<'a> Book<'a> {
         Ok(())
     }
     fn place_shared(&mut self, i: usize) -> R<()> {
-        let (n, l) = self.definition(i)?;
+        let (n, l) = self.work.definition(i)?;
         let mut o = self.work.doc.pages[n]
             .art_by_id(&l.source)
             .ok_or("Link a standalone text frame")?
@@ -202,6 +194,19 @@ impl<'a> Book<'a> {
         p.objects.push(o);
         self.select_art(Some(i));
         Ok(())
+    }
+}
+
+impl Publication {
+    pub(super) fn shared_link(&self, i: usize) -> Option<&Link> {
+        let t = &self.doc.stories[i];
+        self.doc.pages[t.frames[0].page]
+            .shared
+            .get(&t.id)
+            .filter(|l| l.source != t.id)
+    }
+    pub(super) fn styled_instance(&self, i: usize) -> bool {
+        self.shared_link(i).is_some_and(|v| v.style)
     }
 }
 
@@ -237,7 +242,7 @@ impl Book<'_> {
         Ok(true)
     }
     pub(crate) fn content_copy(&self) -> bool {
-        self.selected().is_none() && self.shared_link(self.active).is_some_and(|v| !v.style)
+        self.selected().is_none() && self.work.shared_link(self.active).is_some_and(|v| !v.style)
     }
     pub(super) fn check_local_text(&self) -> R<()> {
         let t = &self.work.doc.stories[self.active];

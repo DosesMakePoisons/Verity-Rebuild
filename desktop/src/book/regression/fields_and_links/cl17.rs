@@ -53,8 +53,8 @@ fn cl17_identical_titles_keep_their_own_targets_when_pages_reorder() -> R<()> {
     let i = note(&mut a, 2, &[first, second])?;
     a.jump_heading(first.0)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.name_of(first), "Twin");
-    assert_eq!(b.name_of(first), b.name_of(second));
+    assert_eq!(b.work.name_of(first), "Twin");
+    assert_eq!(b.work.name_of(first), b.work.name_of(second));
     let ids = [first, second].map(|d| b.work.doc.stories[d.0].id.clone());
     let (one, two) = (printed(&a, first)?, printed(&a, second)?);
     assert_eq!((one.1.as_str(), two.1.as_str()), ("4", "8"));
@@ -68,7 +68,7 @@ fn cl17_identical_titles_keep_their_own_targets_when_pages_reorder() -> R<()> {
         (b.destination_slot(first)?, b.destination_slot(second)?),
         (3, 7)
     );
-    let rows = b.entries(3);
+    let rows = b.work.entries(3);
     let at = |d: Dest| rows.iter().position(|row| row.0 == d);
     assert!(at(second).is_some() && at(second) < at(first));
     assert_eq!(shown(&a, i)?, "Read See page 5 then See page 4");
@@ -77,7 +77,7 @@ fn cl17_identical_titles_keep_their_own_targets_when_pages_reorder() -> R<()> {
     drop(a);
     let (b, _e) = Book::load(&cap, Some(file))?;
     for (id, label) in ids.iter().zip(["5", "4"]) {
-        let d = b.find_dest(id, None).ok_or("Missing twin")?;
+        let d = b.work.find_dest(id, None).ok_or("Missing twin")?;
         assert_eq!(b.route(d)?.side.label, label);
     }
     Ok(())
@@ -111,12 +111,12 @@ fn cl17_one_target_keeps_its_page_while_the_printed_number_changes() -> R<()> {
     a.jump_heading(10)?;
     a.assign(Action::Contents(3))?;
     let b = a.book.as_ref().unwrap();
-    let new = (b.rank(7) + 1).to_string();
-    assert!(b.total() > 8 && new != old);
+    let new = (b.work.rank(7) + 1).to_string();
+    assert!(b.work.total() > 8 && new != old);
     check(&a, page, &new)?;
     b.export_pages(&a.editor, &transform_dir()?)?;
     a.assign(Action::Plain)?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     check(&a, page, "8")
 }
 
@@ -129,7 +129,7 @@ fn cl17_a_missing_serial_shows_a_placeholder_and_refuses_the_jump() -> R<()> {
     a.insert_link(d)?;
     let b = a.book.as_mut().unwrap();
     let host = b.work.doc.stories[26].frames[0].page;
-    assert!(b.find_dest(&key, Some(serial)) == Some(d) && b.inline_targets_resolve());
+    assert!(b.work.find_dest(&key, Some(serial)) == Some(d) && b.work.inline_targets_resolve());
     assert_eq!(b.inline_labels(&b.work.doc.stories[11])?, ["3"]);
     let levels = b.work.doc.pages[host]
         .levels
@@ -137,7 +137,7 @@ fn cl17_a_missing_serial_shows_a_placeholder_and_refuses_the_jump() -> R<()> {
         .ok_or("Missing levels")?;
     let level = levels.remove(&serial).ok_or("Missing level")?;
     b.refresh_positions(&a.editor)?;
-    assert!(b.find_dest(&key, Some(serial)).is_none() && !b.inline_targets_resolve());
+    assert!(b.work.find_dest(&key, Some(serial)).is_none() && !b.work.inline_targets_resolve());
     assert_eq!(b.inline_labels(&b.work.doc.stories[11])?, ["?"]);
     assert_eq!(
         b.inline_field(&b.work.doc.stories[11]).err().as_deref(),
@@ -164,7 +164,7 @@ fn cl17_a_missing_serial_shows_a_placeholder_and_refuses_the_jump() -> R<()> {
         .ok_or("Missing levels")?
         .insert(serial, level);
     b.refresh_positions(&a.editor)?;
-    assert!(b.find_dest(&key, Some(serial)) == Some(d) && b.inline_targets_resolve());
+    assert!(b.work.find_dest(&key, Some(serial)) == Some(d) && b.work.inline_targets_resolve());
     assert_eq!(b.inline_labels(&b.work.doc.stories[11])?, ["3"]);
     Ok(())
 }
@@ -179,14 +179,18 @@ fn cl17_a_stale_field_names_its_page_and_blocks_settled_output() -> R<()> {
         (t.id.clone(), t.frames[0].page)
     };
     let settled = |b: &Book| b.settled_output(&b.work.live.document, 8).err();
-    assert!(b.bound_dest(&Role::Paragraph(key.clone(), serial, false)) == Some(d));
+    assert!(
+        b.work
+            .bound_dest(&Role::Paragraph(key.clone(), serial, false))
+            == Some(d)
+    );
     assert_eq!(settled(&*b), None);
     for role in [
         Role::Paragraph(key.clone(), u64::MAX, false),
         Role::Paragraph("gone".into(), serial, false),
         Role::Reference("gone".into(), false),
     ] {
-        assert!(b.bound_dest(&role).is_none());
+        assert!(b.work.bound_dest(&role).is_none());
         let old = b.work.doc.pages[host]
             .fields
             .insert(id.clone(), role.clone());
@@ -205,7 +209,7 @@ fn cl17_a_stale_field_names_its_page_and_blocks_settled_output() -> R<()> {
         };
     }
     assert_eq!(settled(&*b), None);
-    assert!(b.bound_dest(&Role::Paragraph(key, serial, false)) == Some(d));
+    assert!(b.work.bound_dest(&Role::Paragraph(key, serial, false)) == Some(d));
     Ok(())
 }
 

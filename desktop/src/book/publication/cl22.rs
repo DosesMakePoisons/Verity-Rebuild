@@ -23,7 +23,7 @@ fn marker(b: &Book, sheet: usize) -> R<String> {
         .doc
         .stories
         .iter()
-        .filter(|t| t.frames.iter().all(|f| f.page == sheet) && b.role(t).is_none())
+        .filter(|t| t.frames.iter().all(|f| f.page == sheet) && b.work.role(t).is_none())
         .flat_map(|t| &t.paragraphs)
         .map(|p| p.text.trim())
         .find(|s| s.len() > 8)

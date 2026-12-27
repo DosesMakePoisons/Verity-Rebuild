@@ -17,10 +17,10 @@ impl Book<'_> {
     }
 
     fn reading_table(&self) -> R<Destinations> {
-        self.check_overflow()?;
+        self.work.check_overflow()?;
         targets::check_headings(self)?;
         let doc = &self.work.live.document;
-        let pages = self.manual_pages()?;
+        let pages = self.work.manual_pages()?;
         let shared = Arc::new(doc.clone());
         let mut positions = self.work.paging.positions.clone();
         let reading = self.reading_policy(doc, &pages);
@@ -47,7 +47,7 @@ impl Measurement<'_, '_> {
         let positions = self.positions;
         let needs_layout = |i: usize, t: &Text| {
             t.frames.len() > 1
-                && book.has_inline(i)
+                && book.work.has_inline(i)
                 && positions.keys().any(|&(owner, _)| owner == i)
                 && book.work.paging.order.contains(&t.frames[0].page)
         };
@@ -60,7 +60,9 @@ impl Measurement<'_, '_> {
             .filter(|(i, t)| needs_layout(*i, t))
         {
             // Measure the same placeholders the editor shows for broken links.
-            let copy = book.inline_copy(text, true, |d| Ok(self.target(d)?.label.clone()))?;
+            let copy = book
+                .work
+                .inline_copy(text, true, |d| Ok(self.target(d)?.label.clone()))?;
             let editor = self.measure_text(text, copy.as_ref().unwrap_or(text))?;
             update_positions(&mut next, (i, text), &editor)?;
         }

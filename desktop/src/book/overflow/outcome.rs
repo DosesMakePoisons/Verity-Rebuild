@@ -67,7 +67,7 @@ fn evidence(b: &Book, problem: &Problem) -> Option<Evidence> {
     if matches!(problem, Problem::Structural(_)) {
         return None;
     }
-    let mut inputs = b.pagination_inputs()?;
+    let mut inputs = b.work.pagination_inputs()?;
     let ranges = coverage(b, problem)?;
     let mut pages = vec![];
     for (i, p) in b.work.doc.pages.iter().enumerate() {
@@ -166,7 +166,7 @@ impl Book<'_> {
         }
         let valid = (first..self.work.doc.pages.len()).all(|n| {
             used.contains(&n)
-                && !self.customized(n)
+                && !self.work.customized(n)
                 && self.work.doc.pages[n]
                     .auto
                     .as_ref()
@@ -198,7 +198,7 @@ impl Book<'_> {
             Ok(()) => None,
             Err(problem) => Some(repeated(self, standing, count, problem)?),
         };
-        self.work.paging.inputs = self.pagination_inputs();
+        self.work.paging.inputs = self.work.pagination_inputs();
         if self
             .viewing
             .browse

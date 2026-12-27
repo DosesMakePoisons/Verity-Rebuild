@@ -102,7 +102,7 @@ impl Fields {
     }
 
     fn check(&self, b: &Book, latest: usize, title: &str) -> R<()> {
-        assert_eq!(b.total(), 8);
+        assert_eq!(b.work.total(), 8);
         assert_eq!(b.live_table()?.side_count(), 9);
         // A blank precedes the left opening. The two visible 42s are on
         // physical sides one and four. The next two headers are both on 43.
@@ -214,7 +214,7 @@ fn identical_titles_can_reuse_a_preview_without_reusing_its_destination() -> R<(
     edit(&mut a, false, |a| history(a, false))?;
     assert!(f.checkpoint(&mut a, &path, (f.first, TITLE))? == undo);
     a.jump_heading(ARTICLE)?;
-    let other = a.book.as_ref().unwrap().name_of(Dest(ARTICLE, None));
+    let other = a.book.as_ref().unwrap().work.name_of(Dest(ARTICLE, None));
     assert_ne!(other, TITLE);
     edit(&mut a, true, |a| {
         a.assign(Action::Heading(1))?;

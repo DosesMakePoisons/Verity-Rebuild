@@ -111,6 +111,7 @@ fn library_image_style_keeps_local_asset() -> R<()> {
     a.library_action(Create(true))?;
     let b = a.book.as_ref().unwrap();
     let (n, i) = b
+        .work
         .placements()
         .into_iter()
         .find(|&(n, i)| {
@@ -152,9 +153,9 @@ fn library_page_undo_redo_and_reopen() -> R<()> {
     a.library_action(library::Action::Create(false))?;
     a.page_action(pages::Action::Duplicate)?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     b.object_history(&mut a.editor, false)?;
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     b.object_history(&mut a.editor, false)?;
     assert!(b.work.doc.pages.iter().all(|p| p.shared.is_empty()));
     b.write(&a.editor, &path)?;
@@ -162,7 +163,7 @@ fn library_page_undo_redo_and_reopen() -> R<()> {
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
     b.object_history(&mut e, true)?;
     b.object_history(&mut e, true)?;
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(b.work.doc.pages[8].shared.len(), 1);
     library::validate(&b.work.doc)
 }

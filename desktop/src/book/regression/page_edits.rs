@@ -65,14 +65,14 @@ fn pages_duplicate_every_sheet() -> R<()> {
         a.page_action(pages::Action::Duplicate)?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.page, 8 + n);
-        assert_eq!(b.work.paging.order[b.rank(n) + 1], 8 + n);
+        assert_eq!(b.work.paging.order[b.work.rank(n) + 1], 8 + n);
     }
     let path = dir.join("copies.v11");
     let b = a.book.as_mut().unwrap();
     b.write(&a.editor, &path)?;
     drop(a);
     let (b, e) = Book::load(&cap, Some(path))?;
-    assert_eq!(b.total(), 16);
+    assert_eq!(b.work.total(), 16);
     b.export_pages(&e, &dir)?;
     Ok(())
 }
@@ -94,7 +94,7 @@ fn pages_contents_reorder_delete_undo() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.work.paging.order, [0, 1, 8, 5, 2, 3, 4, 6, 7]);
     assert_eq!(b.folio(&a.docks), "4 - 5");
-    assert_eq!(b.entries(3)[0].0.0, 36);
+    assert_eq!(b.work.entries(3)[0].0.0, 36);
     assert!(b.partition(&b.work.doc.stories[10])?.0[0].starts_with("04"));
     let mut t = b.work.doc.stories[11].clone();
     b.field(11)?.unwrap().snapshot(&mut t)?;
@@ -104,7 +104,7 @@ fn pages_contents_reorder_delete_undo() -> R<()> {
     let b = a.book.as_ref().unwrap();
     assert!(!b.work.paging.order.contains(&5));
     assert!(b.field(11).is_err());
-    assert!(!b.entries(3).iter().any(|(d, _)| d.0 == 36));
+    assert!(!b.work.entries(3).iter().any(|(d, _)| d.0 == 36));
     shortcut(&mut a, "z")?;
     assert_eq!(
         a.book.as_ref().unwrap().work.paging.order,
@@ -116,12 +116,12 @@ fn pages_contents_reorder_delete_undo() -> R<()> {
     a.page_action(Move(1, 7, true))?;
     let b = a.book.as_ref().unwrap();
     assert!(b.work.paging.order.ends_with(&[1, 8]));
-    assert_eq!(b.number(5), 2);
+    assert_eq!(b.work.number(5), 2);
     b.field(11)?.unwrap().snapshot(&mut t)?;
     assert!(navigation::headline(&t).starts_with("See page 2"));
     a.visit(1)?;
     a.page_action(Delete)?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 7);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 7);
     Ok(())
 }
 #[test]
@@ -196,7 +196,7 @@ fn pages_automatic_replacement_copy_and_undo() -> R<()> {
     a.visit(8)?;
     a.page_action(Duplicate)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 10);
+    assert_eq!(b.work.total(), 10);
     assert_eq!(b.work.paging.order[3], 10);
     Ok(())
 }
@@ -213,9 +213,10 @@ fn pages_duplicate_thread_heading_and_inline() -> R<()> {
     a.page_action(pages::Action::Duplicate)?;
     let b = a.book.as_ref().unwrap();
     let (d, _) = b
+        .work
         .entries(3)
         .into_iter()
-        .find(|(d, _)| d.1 == Some(0) && b.location(*d).0 == 8)
+        .find(|(d, _)| d.1 == Some(0) && b.work.location(*d).0 == 8)
         .ok_or("Missing copied heading")?;
     let t = &b.work.doc.stories[d.0];
     assert!(b.inline_at(t, (0, 4)) == Some(threads::Dest(36, None)));
@@ -231,9 +232,10 @@ fn pages_duplicate_thread_heading_and_inline() -> R<()> {
     drop(a);
     let (b, _) = Book::load(&cap, Some(path))?;
     assert!(
-        b.entries(3)
+        b.work
+            .entries(3)
             .iter()
-            .any(|(d, _)| d.1 == Some(0) && b.location(*d).0 == 8)
+            .any(|(d, _)| d.1 == Some(0) && b.work.location(*d).0 == 8)
     );
     Ok(())
 }

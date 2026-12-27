@@ -121,7 +121,7 @@ fn a03_handoff_matches_original_with_earlier_art_and_parked_redo() -> R<()> {
     );
     let mut actual = parts(&b, &e)?;
     let expected = parts(&control, &original)?;
-    assert_eq!(b.total(), 10);
+    assert_eq!(b.work.total(), 10);
     assert_ne!(b.work.doc.pages[8].id, b.work.doc.pages[9].id);
     for i in [8, 9] {
         let mut page = b.work.doc.pages[i].clone();

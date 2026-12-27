@@ -11,7 +11,7 @@ fn a04_contents_growth_queues_previews_after_the_drain() -> R<()> {
     assert_eq!(result.unwrap_err(), "E06/E07 interrupted at Final");
     assert!(trace.ends_with(&[Paginate, Final]));
     let after_call = control.book.as_ref().unwrap();
-    assert_eq!(after_call.total(), 9);
+    assert_eq!(after_call.work.total(), 9);
     assert!(after_call.work.live.invalidated.is_empty());
     for point in [None, Some(Point::Paginate), Some(Point::Fields)] {
         let mut a = issue(&cap)?;
@@ -33,7 +33,7 @@ fn a04_contents_growth_queues_previews_after_the_drain() -> R<()> {
             assert!(pending.is_empty());
             continue;
         }
-        assert_eq!(b.total(), 9);
+        assert_eq!(b.work.total(), 9);
         assert_eq!(&b.work.live.slots[..8], &before);
         assert_eq!(pending, &[8, 8, 8]);
         let queued: Vec<_> = pending

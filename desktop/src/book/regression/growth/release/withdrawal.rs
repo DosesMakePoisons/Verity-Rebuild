@@ -139,7 +139,7 @@ fn correction(cap: &Capture, clean: bool) -> R<()> {
     assert_eq!(b.save_status(&e).label(), "Edit pending");
     assert!(draft.withdraw(&mut b, &mut e, true)?);
     assert!(live == b.work.live && parts(&b, &e)? == before && b.work.doc.pages[3] == art);
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(b.save_status(&e).label(), status);
     assert!(ok(fs::read(file.path()))? == disk);
     correct(&mut b, &mut e)?;
@@ -147,7 +147,7 @@ fn correction(cap: &Capture, clean: bool) -> R<()> {
     let (again, _) = Book::load(cap, Some(file.path()))?;
     assert!(again.work.doc.stories[b.active] == b.work.doc.stories[b.active]);
     assert!(again.work.doc.pages[3] == art);
-    assert_eq!(again.total(), 9);
+    assert_eq!(again.work.total(), 9);
     Ok(())
 }
 

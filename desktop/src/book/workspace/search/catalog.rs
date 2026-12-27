@@ -24,9 +24,11 @@ impl Destination {
         use fields::Action::{Continue, Paragraph, Reference};
         use library::Action::{Bind, Place, Source};
         let threads::Dest(i, paragraph) = match cmd {
-            Do::Visit(i) => return Some(Self::Page(b.page_target((*ranks.get(i)?)?)?)),
+            Do::Visit(i) => return Some(Self::Page(b.work.page_target((*ranks.get(i)?)?)?)),
             Do::Step(step) => {
-                return Some(Self::Page(b.page_target(b.rank(b.step_page(docks, step)))?));
+                return Some(Self::Page(
+                    b.work.page_target(b.work.rank(b.step_page(docks, step)))?,
+                ));
             }
             Do::Library(Source(i) | Place(i) | Bind(i)) => {
                 return Some(Self::Definition(definitions.get(i)?.to_string()));
@@ -47,7 +49,7 @@ impl Destination {
 impl ResultRow {
     pub(super) fn bind(b: &Book, docks: &Workspace, entries: Vec<Entry>) -> Vec<Self> {
         let ids = if entries.iter().any(|(_, cmd)| matches!(cmd, Do::Library(_))) {
-            b.definition_ids().collect()
+            b.work.definition_ids().collect()
         } else {
             Vec::new()
         };
@@ -72,7 +74,7 @@ impl ResultRow {
     pub(super) fn resolve(&self, b: &Book, docks: &Workspace) -> R<Do> {
         let cmd = self.entry.1;
         if let Destination::Page(target) = &self.target {
-            let slot = b.resolve_page(target).map_err(|_| CHANGED)?;
+            let slot = b.work.resolve_page(target).map_err(|_| CHANGED)?;
             return match cmd {
                 Do::Visit(i) if slot == i => Ok(cmd),
                 Do::Step(step) if slot == b.step_page(docks, step) => Ok(cmd),
@@ -80,7 +82,7 @@ impl ResultRow {
             };
         }
         let ids = if matches!(self.target, Destination::Definition(_)) {
-            b.definition_ids().collect()
+            b.work.definition_ids().collect()
         } else {
             Vec::new()
         };
@@ -181,12 +183,12 @@ pub(super) fn catalog(b: &Book, docks: &Workspace) -> Vec<Entry> {
     ));
     rows.extend(b.outline());
     rows.extend(b.field_commands());
-    for i in 0..b.total() {
+    for i in 0..b.work.total() {
         rows.push((
             format!(
                 "Page {}   /   {}",
                 i + 1,
-                b.page_name(b.work.paging.order[i])
+                b.work.page_name(b.work.paging.order[i])
             ),
             Do::Visit(b.work.paging.order[i]),
         ));

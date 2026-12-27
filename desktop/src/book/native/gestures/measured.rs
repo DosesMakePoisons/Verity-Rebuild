@@ -129,7 +129,7 @@ impl FlowHost<'_> {
         {
             return Err("The story or its pages changed during layout".into());
         }
-        let protected = book.protected_frames(current);
+        let protected = book.work.protected_frames(current);
         // Sustain a late use at the release check without changing the book.
         #[cfg(test)]
         let protected =

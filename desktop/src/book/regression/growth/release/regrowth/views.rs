@@ -179,8 +179,8 @@ fn a_new_story_path_replaces_both_pending_steps_at_the_same_tile() -> R<()> {
     else {
         return Err("Missing growth owner".into());
     };
-    let rank = old.rank(11);
-    let target = old.page_target(rank).unwrap();
+    let rank = old.work.rank(11);
+    let target = old.work.page_target(rank).unwrap();
     extend(&cap, &path, false)?;
     check(&mut view, &path, (0, 7))?;
     let floor = view.current().1.fragment_floor();
@@ -205,8 +205,8 @@ fn a_new_story_path_replaces_both_pending_steps_at_the_same_tile() -> R<()> {
     check(&mut view, &path, (13, 13))?;
     let (new, editor) = view.current();
     assert!(new.work.live.slots.starts_with(&slots));
-    assert_eq!(new.rank(13), rank);
-    assert!(new.resolve_page(&target).is_err());
+    assert_eq!(new.work.rank(13), rank);
+    assert!(new.work.resolve_page(&target).is_err());
     assert!(
         new.work.live.slots[12..]
             .iter()
@@ -264,17 +264,17 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
     let slots = table.work.live.slots.clone();
     let spent = table.work.live.document.snapshot().counter;
     let assets = table.work.doc.assets.clone();
-    let target = table.page_target(table.rank(10)).unwrap();
-    assert!(table.insert_parts(&group).len() >= 3);
+    let target = table.work.page_target(table.work.rank(10)).unwrap();
+    assert!(table.work.insert_parts(&group).len() >= 3);
     advance(&cap, &path, false)?;
     check(&mut view, &path, (8, 8))?;
     assert!(view.current().0.work.art.available(true));
     let replacement = grow_again(&cap, &path, Addition::Table)?;
     check(&mut view, &path, (8, 8))?;
     let (branch, _) = view.current();
-    let members = branch.insert_parts(&replacement);
+    let members = branch.work.insert_parts(&replacement);
     assert!(members.len() >= 3);
-    assert!(branch.insert_parts(&group).is_empty());
+    assert!(branch.work.insert_parts(&group).is_empty());
     assert!(branch.work.live.slots.starts_with(&slots));
     assert!(
         branch.work.live.slots[slots.len()..]
@@ -288,8 +288,8 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
         advance(&cap, &path, redo)?;
         check(&mut view, &path, (page, page))?;
         let (b, _) = view.current();
-        assert!(b.insert_parts(&group).is_empty());
-        assert!(b.resolve_page(&target).is_err());
+        assert!(b.work.insert_parts(&group).is_empty());
+        assert!(b.work.resolve_page(&target).is_err());
         assert!(
             assets
                 .iter()
@@ -300,7 +300,7 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
             assert!(b.viewing.previews.borrow()[slot].is_none());
         }
     }
-    assert_eq!(view.current().0.insert_parts(&replacement), members);
+    assert_eq!(view.current().0.work.insert_parts(&replacement), members);
     assert!(snapshot(&path)? == tip);
     assert!(!view.current().0.work.art.available(true));
     branches::boundary(&cap, &path, true)?;

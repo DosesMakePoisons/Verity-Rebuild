@@ -201,7 +201,7 @@ fn rejected_add(faults: [Fault; 3], typing: bool) -> R<()> {
     }
     a.page_action(Add)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(history(b)?, [1, 0]);
     Ok(())
 }
@@ -252,7 +252,7 @@ fn paginate13_insert_cannot_mask_failed_reset() -> R<()> {
             restored(&a)?;
             insert(&mut a)?;
             let b = a.book.as_ref().unwrap();
-            assert_eq!(b.total(), 10);
+            assert_eq!(b.work.total(), 10);
             assert_eq!(history(b)?, [1, 0]);
         }
     }

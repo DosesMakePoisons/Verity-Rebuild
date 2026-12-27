@@ -77,7 +77,7 @@ fn cl08_replaced_offer_refuses_the_old_number() -> R<()> {
     assert!(accepted == settled(&a, &path)?);
     let b = a.book.as_ref().unwrap();
     assert_eq!(ids, (b.work.live.slots[8], b.work.doc.pages[8].id.clone()));
-    assert_eq!((b.total(), b.visible_page()), (9, 8));
+    assert_eq!((b.work.total(), b.visible_page()), (9, 8));
     Ok(())
 }
 

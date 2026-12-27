@@ -122,7 +122,7 @@ fn insert18_limit_owns_twenty_three_pages() -> R<()> {
     let group = uid();
     interrupt(Output::Pages(24));
     b.install(&a.editor, table(), group.clone())?;
-    let members = b.insert_parts(&group);
+    let members = b.work.insert_parts(&group);
     assert_eq!(members.len(), 24);
     assert_eq!(members[0], (0, 2));
     for (index, slot) in members.iter().skip(1) {
@@ -133,7 +133,7 @@ fn insert18_limit_owns_twenty_three_pages() -> R<()> {
     b.object_history(&mut a.editor, false)?;
     assert_eq!(orders(b), order);
     b.object_history(&mut a.editor, true)?;
-    assert_eq!(members, b.insert_parts(&group));
+    assert_eq!(members, b.work.insert_parts(&group));
     Ok(())
 }
 #[test]

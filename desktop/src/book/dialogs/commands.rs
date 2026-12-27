@@ -41,7 +41,7 @@ pub(in crate::book) fn export_dialog(b: &Book, e: &Editor, bar: &mut Bar) -> R<(
         let target = b.export_pages(e, Path::new(&path))?;
         bar.report = format!(
             "{} PNGs in {}",
-            b.total(),
+            b.work.total(),
             target.file_name().unwrap_or_default().to_string_lossy()
         );
     }

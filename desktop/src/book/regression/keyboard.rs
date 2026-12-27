@@ -113,13 +113,13 @@ fn search_rejects_a_removed_library_source() -> R<()> {
     shortcut(&mut a, "k")?;
     type_in(&mut a, "place linked copy")?;
     let b = a.book.as_mut().unwrap();
-    let before = b.placements().len();
+    let before = b.work.placements().len();
     b.work.doc.pages[2].shared.clear();
     assert_eq!(
         key(&mut a, N::Enter).unwrap_err(),
         "Search target changed. Reopen search."
     );
-    assert_eq!(a.book.as_ref().unwrap().placements().len(), before);
+    assert_eq!(a.book.as_ref().unwrap().work.placements().len(), before);
     Ok(())
 }
 

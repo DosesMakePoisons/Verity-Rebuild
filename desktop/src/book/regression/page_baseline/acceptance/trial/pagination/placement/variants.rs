@@ -19,7 +19,7 @@ fn table26_reflow() -> R<()> {
         }
     }
     let b = a.book.as_mut().unwrap();
-    b.check_overflow()?;
+    b.work.check_overflow()?;
     assert_eq!(
         b.work.paging.order,
         [0, 1, 8, 10, 11, 9, 12, 2, 3, 4, 5, 6, 7]
@@ -39,7 +39,7 @@ fn table26_reflow() -> R<()> {
         page.fields.retain(|key, _| !ids.contains(key));
     }
     b.publish(&a.editor)?;
-    b.check_overflow()?;
+    b.work.check_overflow()?;
     assert_eq!(b.work.paging.order, [0, 1, 8, 10, 11, 2, 3, 4, 5, 6, 7]);
     assert!(b.work.doc.pages[9].auto.is_some() && b.work.doc.pages[12].auto.is_some());
     Ok(())
@@ -84,7 +84,7 @@ fn table26_edit_shrink() -> R<()> {
     b.object_history(&mut a.editor, true)?;
     check(b, &group, 8, true);
     b.edit_group(&a.editor, insert::Model::new("Table"), group.clone())?;
-    assert_eq!(b.insert_parts(&group), [(0, 8)]);
+    assert_eq!(b.work.insert_parts(&group), [(0, 8)]);
     assert_eq!(b.work.paging.order, [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]);
     b.object_history(&mut a.editor, false)?;
     check(b, &group, 8, true);
@@ -107,6 +107,6 @@ fn table26_alternate_stale() -> R<()> {
     a.technical(Some(insert::Kind::Table))?;
     let replies = controls::seen();
     assert!(replies[1].0 == m && replies[1].1.contains("Choose again"));
-    assert_eq!(a.book.as_ref().unwrap().total(), 10);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 10);
     Ok(())
 }

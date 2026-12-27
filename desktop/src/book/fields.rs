@@ -59,7 +59,7 @@ pub(super) fn validate(doc: &Issue, page: &Page) -> R<()> {
     }
     Ok(())
 }
-impl Book<'_> {
+impl Publication {
     fn order(&self, t: &Text) -> (usize, i64, i64) {
         let f = &t.frames[0];
         (self.rank(f.page), f.rect[1], f.rect[0])
@@ -76,77 +76,6 @@ impl Book<'_> {
         }
         Ok(i)
     }
-    pub(super) fn role(&self, t: &Text) -> Option<&Role> {
-        self.work.doc.pages[t.frames[0].page].fields.get(&t.id)
-    }
-    pub(super) fn level(&self, t: &Text) -> Option<u8> {
-        match self.role(t) {
-            Some(Role::Heading(n)) => Some(*n),
-            None if navigation::article(t) => Some(1),
-            _ => None,
-        }
-    }
-    pub(super) fn headings(&self, max: u8) -> Vec<usize> {
-        let mut rows: Vec<_> = self
-            .work
-            .doc
-            .stories
-            .iter()
-            .enumerate()
-            .filter(|(_, t)| {
-                self.work.paging.order.contains(&t.frames[0].page)
-                    && self.level(t).is_some_and(|n| n <= max)
-            })
-            .map(|(i, _)| i)
-            .collect();
-        rows.sort_by_key(|i| self.order(&self.work.doc.stories[*i]));
-        rows
-    }
-    // Use publication order followed by retained object order within each page.
-    fn equations(&self) -> impl Iterator<Item = &str> {
-        self.work
-            .paging
-            .order
-            .iter()
-            .flat_map(|&n| self.work.doc.pages[n].equation_ids())
-    }
-    pub(super) fn equation_number(&self, target: &str) -> R<usize> {
-        if target.is_empty() {
-            return Err("Missing equation identity".into());
-        }
-        let mut matches = self
-            .equations()
-            .enumerate()
-            .filter(|(_, key)| *key == target);
-        let (index, _) = matches.next().ok_or("Missing equation target")?;
-        if matches.next().is_some() {
-            return Err("Ambiguous equation target".into());
-        }
-        Ok(index + 1)
-    }
-    fn lengths(&self) -> impl Iterator<Item = &str> {
-        self.work
-            .optional
-            .keys()
-            .filter_map(|k| k.strip_prefix(verity_door::measure::PREFIX))
-            .filter(|key| {
-                matches!(
-                    verity_door::measure::read(&self.work.optional, key),
-                    Ok(Some(_))
-                )
-            })
-    }
-    fn matches_field(&self, current: Option<&Role>, action: Action) -> bool {
-        match action {
-            Action::Equation(digest) => {
-                matches!(current, Some(Role::Equation(id)) if fingerprint(id.as_bytes()) == digest)
-            }
-            Action::Measurement(digest) => {
-                matches!(current, Some(Role::Measurement(id)) if fingerprint(id.as_bytes()) == digest)
-            }
-            _ => current == self.binding(action).as_ref(),
-        }
-    }
     pub(super) fn field_commands(&self) -> Vec<(String, Do)> {
         let Some(i) = self.single_text() else {
             return vec![];
@@ -156,7 +85,9 @@ impl Book<'_> {
         }
         let mut rows = vec![];
         let mut add = |label: String, action: Action| {
-            let chosen = self.matches_field(self.role(&self.work.doc.stories[i]), action);
+            let chosen = self
+                .work
+                .matches_field(self.work.role(&self.work.doc.stories[i]), action);
             rows.push((
                 format!("{}{}", if chosen { "•  " } else { "" }, label),
                 Do::Assign(action),
@@ -166,7 +97,7 @@ impl Book<'_> {
         self.reference_fields(i, &mut add);
         self.contents_fields(&mut add);
         if matches!(
-            self.role(&self.work.doc.stories[i]),
+            self.work.role(&self.work.doc.stories[i]),
             None | Some(Role::Plain | Role::Heading(_))
         ) {
             rows.extend(self.text_commands(i));
@@ -201,13 +132,13 @@ impl Book<'_> {
         }
         add("Plain text   /   Remove field".into(), Action::Plain);
         add("Restore template defaults".into(), Action::Default);
-        for key in self.lengths() {
+        for key in self.work.lengths() {
             add(
                 format!("Measurement   /   {key} (mm)"),
                 Action::Measurement(fingerprint(key.as_bytes())),
             );
         }
-        for (j, key) in self.equations().enumerate() {
+        for (j, key) in self.work.equations().enumerate() {
             add(
                 format!("Cross-reference   /   Equation {}", j + 1),
                 Action::Equation(fingerprint(key.as_bytes())),
@@ -216,7 +147,7 @@ impl Book<'_> {
     }
 
     fn reference_fields(&self, i: usize, add: &mut impl FnMut(String, Action)) {
-        for j in self.headings(3).into_iter().filter(|j| *j != i) {
+        for j in self.work.headings(3).into_iter().filter(|j| *j != i) {
             let t = &self.work.doc.stories[j];
             let target = format!("{}  {}", self.link_label(Dest(j, None)), headline(t));
             add(
@@ -228,8 +159,13 @@ impl Book<'_> {
                 Action::Reference(j, true),
             );
         }
-        for (d, _) in self.entries(3).into_iter().filter(|(d, _)| d.1.is_some()) {
-            let target = format!("{}  {}", self.link_label(d), self.name_of(d));
+        for (d, _) in self
+            .work
+            .entries(3)
+            .into_iter()
+            .filter(|(d, _)| d.1.is_some())
+        {
+            let target = format!("{}  {}", self.link_label(d), self.work.name_of(d));
             add(
                 format!("Cross-reference   /   {target}"),
                 Action::Paragraph(d, false),
@@ -244,8 +180,8 @@ impl Book<'_> {
     fn contents_fields(&self, add: &mut impl FnMut(String, Action)) {
         for (j, _) in self.work.doc.stories.iter().enumerate().filter(|(_, t)| {
             self.work.paging.order.contains(&t.frames[0].page)
-                && self.rank(t.frames[0].page) < self.rank(self.page)
-                && matches!(self.role(t), Some(Role::Contents(_)))
+                && self.work.rank(t.frames[0].page) < self.work.rank(self.page)
+                && matches!(self.work.role(t), Some(Role::Contents(_)))
         }) {
             add(
                 format!(
@@ -266,51 +202,12 @@ impl Book<'_> {
             );
         }
     }
-    fn binding(&self, a: Action) -> Option<Role> {
-        Some(match a {
-            Action::Default => return None,
-            Action::Measurement(digest) => Role::Measurement(unique_name(self.lengths(), digest)?),
-            Action::Equation(digest) => Role::Equation(unique_name(self.equations(), digest)?),
-            Action::Paragraph(d, title) => {
-                let t = &self.work.doc.stories[d.0];
-                Role::Paragraph(t.id.clone(), t.paragraphs[d.1?].serial, title)
-            }
-            Action::Plain => Role::Plain,
-            Action::Heading(n) => Role::Heading(n),
-            Action::Number(long) => Role::Number(long),
-            Action::Running => Role::Running,
-            Action::Continue(j) => Role::Continue(self.work.doc.stories[j].id.clone()),
-            Action::Start(n) | Action::Contents(n) => Role::Contents(n),
-            Action::Reference(i, title) => {
-                Role::Reference(self.work.doc.stories[i].id.clone(), title)
-            }
-        })
-    }
     #[cfg(test)]
     pub(super) fn target(&self, t: &Text) -> Option<usize> {
         self.field_dest(t).map(|d| d.0)
     }
-    pub(super) fn bound_dest(&self, role: &Role) -> Option<Dest> {
-        match role {
-            Role::Template(_, id) => self
-                .destination(id)
-                .filter(|i| {
-                    self.work
-                        .paging
-                        .order
-                        .contains(&self.work.doc.stories[*i].frames[0].page)
-                })
-                .map(|i| Dest(i, None)),
-            Role::Reference(id, _) => self
-                .destination(id)
-                .filter(|i| self.headings(3).contains(i))
-                .map(|i| Dest(i, None)),
-            Role::Paragraph(id, serial, _) => self.find_dest(id, Some(*serial)),
-            _ => None,
-        }
-    }
     pub(super) fn resolve(&self, t: &Text, role: &Role) -> R<Vec<String>> {
-        let page = self.number(t.frames[0].page);
+        let page = self.work.number(t.frames[0].page);
         let text = match role {
             Role::Plain | Role::Heading(_) => return Ok(vec![]),
             Role::Measurement(name) => format!(
@@ -318,7 +215,7 @@ impl Book<'_> {
                 ok(verity_door::measure::read(&self.work.optional, name))?
                     .ok_or("Missing named measurement")?
             ),
-            Role::Equation(target) => format!("Equation {}", self.equation_number(target)?),
+            Role::Equation(target) => format!("Equation {}", self.work.equation_number(target)?),
             Role::Number(long) => {
                 let side = self.page_side(t.frames[0].page)?;
                 number(side, *long, self.live_table()?.side_count()).unwrap_or_else(|| " ".into())
@@ -340,6 +237,108 @@ impl Book<'_> {
         Ok(vec![text])
     }
 }
+
+impl Publication {
+    pub(super) fn role(&self, t: &Text) -> Option<&Role> {
+        self.doc.pages[t.frames[0].page].fields.get(&t.id)
+    }
+    pub(super) fn level(&self, t: &Text) -> Option<u8> {
+        match self.role(t) {
+            Some(Role::Heading(n)) => Some(*n),
+            None if navigation::article(t) => Some(1),
+            _ => None,
+        }
+    }
+    pub(super) fn headings(&self, max: u8) -> Vec<usize> {
+        let mut rows: Vec<_> = self
+            .doc
+            .stories
+            .iter()
+            .enumerate()
+            .filter(|(_, t)| {
+                self.paging.order.contains(&t.frames[0].page)
+                    && self.level(t).is_some_and(|n| n <= max)
+            })
+            .map(|(i, _)| i)
+            .collect();
+        rows.sort_by_key(|i| self.order(&self.doc.stories[*i]));
+        rows
+    }
+    // Use publication order followed by retained object order within each page.
+    fn equations(&self) -> impl Iterator<Item = &str> {
+        self.paging
+            .order
+            .iter()
+            .flat_map(|&n| self.doc.pages[n].equation_ids())
+    }
+    pub(super) fn equation_number(&self, target: &str) -> R<usize> {
+        if target.is_empty() {
+            return Err("Missing equation identity".into());
+        }
+        let mut matches = self
+            .equations()
+            .enumerate()
+            .filter(|(_, key)| *key == target);
+        let (index, _) = matches.next().ok_or("Missing equation target")?;
+        if matches.next().is_some() {
+            return Err("Ambiguous equation target".into());
+        }
+        Ok(index + 1)
+    }
+    fn lengths(&self) -> impl Iterator<Item = &str> {
+        self.optional
+            .keys()
+            .filter_map(|k| k.strip_prefix(verity_door::measure::PREFIX))
+            .filter(|key| matches!(verity_door::measure::read(&self.optional, key), Ok(Some(_))))
+    }
+    fn matches_field(&self, current: Option<&Role>, action: Action) -> bool {
+        match action {
+            Action::Equation(digest) => {
+                matches!(current, Some(Role::Equation(id)) if fingerprint(id.as_bytes()) == digest)
+            }
+            Action::Measurement(digest) => {
+                matches!(current, Some(Role::Measurement(id)) if fingerprint(id.as_bytes()) == digest)
+            }
+            _ => current == self.binding(action).as_ref(),
+        }
+    }
+    fn binding(&self, a: Action) -> Option<Role> {
+        Some(match a {
+            Action::Default => return None,
+            Action::Measurement(digest) => Role::Measurement(unique_name(self.lengths(), digest)?),
+            Action::Equation(digest) => Role::Equation(unique_name(self.equations(), digest)?),
+            Action::Paragraph(d, title) => {
+                let t = &self.doc.stories[d.0];
+                Role::Paragraph(t.id.clone(), t.paragraphs[d.1?].serial, title)
+            }
+            Action::Plain => Role::Plain,
+            Action::Heading(n) => Role::Heading(n),
+            Action::Number(long) => Role::Number(long),
+            Action::Running => Role::Running,
+            Action::Continue(j) => Role::Continue(self.doc.stories[j].id.clone()),
+            Action::Start(n) | Action::Contents(n) => Role::Contents(n),
+            Action::Reference(i, title) => Role::Reference(self.doc.stories[i].id.clone(), title),
+        })
+    }
+    pub(super) fn bound_dest(&self, role: &Role) -> Option<Dest> {
+        match role {
+            Role::Template(_, id) => self
+                .destination(id)
+                .filter(|i| {
+                    self.paging
+                        .order
+                        .contains(&self.doc.stories[*i].frames[0].page)
+                })
+                .map(|i| Dest(i, None)),
+            Role::Reference(id, _) => self
+                .destination(id)
+                .filter(|i| self.headings(3).contains(i))
+                .map(|i| Dest(i, None)),
+            Role::Paragraph(id, serial, _) => self.find_dest(id, Some(*serial)),
+            _ => None,
+        }
+    }
+}
 impl App<'_> {
     pub(super) fn assign(&mut self, a: Action) -> R<()> {
         let b = self.book.as_mut().unwrap();
@@ -348,7 +347,7 @@ impl App<'_> {
         if b.work.doc.pages[b.page].shared.contains_key(&key) {
             return Err("Unlink this frame first".into());
         }
-        let role = b.binding(a);
+        let role = b.work.binding(a);
         if matches!(a, Action::Measurement(_)) && role.is_none() {
             return Err("Measurement changed".into());
         }
@@ -387,7 +386,7 @@ pub(super) fn reference(book: &Book, d: Dest, role: &Role, label: &str) -> Strin
     ) {
         format!("See page {label}")
     } else {
-        book.name_of(d)
+        book.work.name_of(d)
     }
 }
 fn unique_name<'a>(names: impl Iterator<Item = &'a str>, digest: [u8; 32]) -> Option<String> {

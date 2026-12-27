@@ -123,7 +123,7 @@ fn e01b_direct_export_uses_dispatch_guard_before_chooser() -> R<()> {
     let target = ok(fs::read_dir(&dir))?.next().unwrap().unwrap().path();
     assert_eq!(
         ok(fs::read_dir(target))?.count(),
-        a.book.as_ref().unwrap().total()
+        a.book.as_ref().unwrap().work.total()
     );
     paragraph(&mut a)?;
     let draft = bytes(&mut a)?;

@@ -106,7 +106,7 @@ fn dock_asset_reuse_only_inside_painted_button() -> R<()> {
     let cap = capture()?;
     let a = issue(&cap)?;
     let b = a.book.as_ref().unwrap();
-    let list = b.placements();
+    let list = b.work.placements();
     let hit = |p| assets::hit(b, p, &list);
     assert!(matches!(hit((195, 374)), Some(Asset(Reuse(..)))));
     assert!(matches!(hit((219, 399)), Some(Asset(Reuse(..)))));

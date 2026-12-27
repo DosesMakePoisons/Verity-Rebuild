@@ -133,7 +133,7 @@ fn manual17_native_and_sequence_moves() -> R<()> {
             ownership::prepare(b)?;
         }
         if mode == 2 {
-            let mut seq = b.sequence();
+            let mut seq = b.work.sequence();
             seq.pages.swap(3, 4);
             b.work.doc.pages[0].sequence = Some(seq);
             b.work.art.observed.clone_from(&b.work.doc.pages);
@@ -180,7 +180,7 @@ fn manual17_noop_keeps_view_redo() -> R<()> {
         if redo {
             a.enter_select();
             shortcut(&mut a, "y")?;
-            assert_eq!(a.book.as_ref().unwrap().total(), 9);
+            assert_eq!(a.book.as_ref().unwrap().work.total(), 9);
         }
     }
     Ok(())
@@ -203,7 +203,7 @@ fn manual17_delete_edges_retry() -> R<()> {
         a.execute(again)?;
         a.execute(again)?;
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.sequence().removed, [n]);
+        assert_eq!(b.work.sequence().removed, [n]);
         assert_eq!(history(b)?, [1, 0]);
         assert_eq!(b.work.live.document, native);
         round_trip(&mut a, &old)?;
@@ -239,7 +239,7 @@ fn manual17_replacement() -> R<()> {
     let entries = continued(b, 8)?;
     a.page_action(Delete)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.sequence().removed, [8]);
+    assert_eq!(b.work.sequence().removed, [8]);
     assert_eq!(b.visible_page(), 9);
     assert_ne!(b.work.live.slots[9], b.work.live.slots[8]);
     assert!(continued(b, 9)? == entries);

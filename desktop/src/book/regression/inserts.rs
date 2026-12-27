@@ -11,12 +11,12 @@ fn insert_table_pages_and_history() -> R<()> {
     let n = b.page;
     let mut m = insert::Model::new("Table");
     let id = uid();
-    let original = b.total();
+    let original = b.work.total();
     m.rows.resize(52, m.rows[1].clone());
     b.install(&a.editor, m.clone(), id.clone())?;
-    let count = b.insert_parts(&id).len();
+    let count = b.work.insert_parts(&id).len();
     assert!(count > 1);
-    assert_eq!(b.total(), original + count - 1);
+    assert_eq!(b.work.total(), original + count - 1);
     let old = b.work.doc.pages[n].clone();
     b.write(&a.editor, &path)?;
     let assets = b.work.doc.assets.len();
@@ -40,15 +40,15 @@ fn insert_table_pages_and_history() -> R<()> {
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
     assert!(b.work.doc.pages[n] == updated);
-    assert_eq!(b.insert_parts(&id).len(), count);
+    assert_eq!(b.work.insert_parts(&id).len(), count);
     b.object_history(&mut e, false)?;
     assert!(b.work.doc.pages[n] == old);
     b.object_history(&mut e, false)?;
-    assert_eq!(b.total(), original);
+    assert_eq!(b.work.total(), original);
     b.object_history(&mut e, true)?;
     b.object_history(&mut e, true)?;
     assert!(b.work.doc.pages[n] == updated);
-    assert_eq!(b.insert_parts(&id).len(), count);
+    assert_eq!(b.work.insert_parts(&id).len(), count);
     Ok(())
 }
 #[test]

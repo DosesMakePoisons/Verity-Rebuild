@@ -42,7 +42,7 @@ fn a03_rejected_plan_survives_retry_but_preparation_discards_it() -> R<()> {
         assert_eq!(e.flow.as_ref().unwrap().growth(), [(8, 1)]);
         b.work.live.slots.swap(0, 1);
         b.retry_edit(&mut e)?;
-        assert_eq!(b.total(), 9);
+        assert_eq!(b.work.total(), 9);
         unchanged(&mut b, &e)?;
     }
     Ok(())
@@ -65,7 +65,7 @@ fn a03_adopted_story_can_look_saved_until_another_call() -> R<()> {
         let accepted = b.work.live.document.clone();
         assert_ne!(old, accepted);
         let slots = b.work.live.slots.clone();
-        assert_eq!(b.total(), 8 + usize::from(growth));
+        assert_eq!(b.work.total(), 8 + usize::from(growth));
         assert_eq!(
             b.work.doc.stories[b.active].frames.len(),
             2 + usize::from(growth)
@@ -105,7 +105,7 @@ fn a03_other_story_fails_after_linked_installation() -> R<()> {
     assert_eq!(result.unwrap_err(), "Changed ordinary frame binding");
     assert!(!trace.contains(&Step::First));
     assert_eq!(old, b.work.live.document);
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     assert!(b.retry_available());
     b.work.doc.stories[10].frames[0].page = page;
     assert_eq!(original, ok(serde_json::to_vec(&b.work.doc.stories[10]))?);
@@ -134,7 +134,7 @@ fn a04_quiet_completion_does_not_repeat_release_review() -> R<()> {
             assert_eq!(b.publish_reviewed(&e)?, expected);
         }
         assert_eq!(b.review_release(&e), expected);
-        assert_eq!(b.total(), 9);
+        assert_eq!(b.work.total(), 9);
         unchanged(&mut b, &e)?;
     }
     Ok(())
@@ -187,7 +187,7 @@ fn a03_add_stops_before_blank_and_new_add_uses_current_page() -> R<()> {
         key(&mut a, N::F5)?;
         let b = a.book.as_mut().unwrap();
         assert_eq!(&membership(b)[..3], &[0, 1, 8]);
-        assert_eq!(b.total(), 9);
+        assert_eq!(b.work.total(), 9);
         assert_eq!(a.editor.page_step(false), [(8, 1)]);
         if follow {
             b.follow(&mut a.editor)?;
@@ -197,7 +197,7 @@ fn a03_add_stops_before_blank_and_new_add_uses_current_page() -> R<()> {
         let expected = if follow { [0, 1, 8, 9] } else { [0, 1, 9, 8] };
         assert_eq!(&membership(b)[..4], &expected);
         assert_eq!(b.work.paging.order, membership(b));
-        assert_eq!(b.sequence().pages, b.work.paging.order);
+        assert_eq!(b.work.sequence().pages, b.work.paging.order);
         let t = b.work.doc.stories.iter().find(|t| t.id == story).unwrap();
         assert_eq!(t.paragraphs[0].text, "Hello Hello Hello");
         assert_eq!(
@@ -218,7 +218,7 @@ fn a03_growth_updates_first_page_observation_before_artwork_capture() -> R<()> {
     assert!(b.work.doc.pages[0] != b.work.art.observed[0]);
     let (result, trace) = observe(None, || b.publish(&e));
     result?;
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert!(b.work.doc.pages[0] == b.work.art.observed[0]);
     assert!(trace.contains(&Step::Capture) && trace.contains(&Step::Artwork));
     unchanged(&mut b, &e)
@@ -245,7 +245,7 @@ fn a04_finish_rehearses_again_only_on_verified_delivery() -> R<()> {
     let (answer, trace) = observe(None, || work.finish(&mut b, &e));
     assert_eq!(answer?, [(slot, Decision::Eligible)]);
     assert_eq!(trace, [Step::Review]);
-    assert!(b.work.doc.pages == pages && b.total() == 9);
+    assert!(b.work.doc.pages == pages && b.work.total() == 9);
     assert_eq!(native, b.work.live.document);
     unchanged(&mut b, &e)
 }
@@ -265,7 +265,7 @@ fn a04_finish_linked_growth_survives_repeated_stops() -> R<()> {
     let accepted = b.work.live.document.clone();
     let slots = b.work.live.slots.clone();
     let focus = (b.page, b.active, e.locations());
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert!(b.changes.history_dirty);
     assert_eq!(work.next(), Next::Positions);
     work.until(&mut b, &e, Next::Capture)?;

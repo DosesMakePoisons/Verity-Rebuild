@@ -2,9 +2,9 @@
 //! already customised with unrelated artwork.
 use super::*;
 
-impl Book<'_> {
+impl Publication {
     pub(in crate::book) fn table_parts(&self) -> Vec<(usize, String, usize)> {
-        (0..self.work.doc.pages.len())
+        (0..self.doc.pages.len())
             .flat_map(|slot| {
                 self.page_inserts(slot)
                     .filter(|p| p.model.together())
@@ -41,7 +41,7 @@ impl Book<'_> {
             .any(|(&(i, left), &(j, right))| {
                 i.checked_add(1) == Some(j)
                     && before.windows(2).any(|w| w == [left, right])
-                    && self.work.paging.order.get(self.rank(left) + 1) != Some(&right)
+                    && self.paging.order.get(self.rank(left) + 1) != Some(&right)
             })
     }
 }

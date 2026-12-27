@@ -17,7 +17,7 @@ fn a04_finish_contents_before_returning() -> R<()> {
     let before = history(b)?;
     let (answer, trace) = observe(None, || start(b, &a.editor)?.finish(b, &a.editor));
     answer?;
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(history(b)?, [before[0] + 1, 0]);
     assert!(
         b.work.live.invalidated.is_empty(),
@@ -129,7 +129,7 @@ fn check_second_drain(cap: &verity_door::Capture, change: &str) -> R<()> {
     let mut work = start(b, &a.editor)?;
     work.until(b, &a.editor, Next::SecondDrain)?;
     assert_eq!(b.work.live.invalidated, [8, 8, 8]);
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     let pages = b.work.doc.pages.clone();
     let art = history(b)?;
     match change {
@@ -222,17 +222,17 @@ fn a04_finish_keeps_pagination_error_and_cached_refusal() -> R<()> {
     work.until(b, &a.editor, Next::Paginate)?;
     let before = b.work.live.document.clone();
     work.step(b, &a.editor)?;
-    let warning = b.check_overflow().unwrap_err();
+    let warning = b.work.check_overflow().unwrap_err();
     assert!(b.work.paging.inputs.is_some());
     assert_eq!(work.next(), Next::Final);
     let (result, trace) = observe(None, || work.finish(b, &a.editor));
     result?;
     assert_eq!(trace, [Final, Fields, Dirty]);
     assert_eq!(b.work.live.document, before);
-    assert_eq!(b.total(), 8);
-    assert_eq!(b.check_overflow().unwrap_err(), warning);
+    assert_eq!(b.work.total(), 8);
+    assert_eq!(b.work.check_overflow().unwrap_err(), warning);
     b.paginate();
-    assert_eq!(b.check_overflow().unwrap_err(), warning);
+    assert_eq!(b.work.check_overflow().unwrap_err(), warning);
     assert_eq!(b.work.live.document, before);
     Ok(())
 }

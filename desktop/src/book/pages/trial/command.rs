@@ -33,7 +33,7 @@ impl<'a> Book<'a> {
         prior: &Checkpoint,
     ) -> Result<Option<Accepted>, Failure> {
         let n = self.visible_page();
-        let rank = self.rank(n);
+        let rank = self.work.rank(n);
         let Some(command) = Command::prepare(self, e, request, prior)? else {
             return Ok(None);
         };
@@ -50,12 +50,12 @@ impl<'a> Book<'a> {
             .as_ref()
             .filter(|_| self.work.paging.overflow_error.is_some());
         self.publish_candidate(e, allowed)?;
-        self.protect_tables(&prior.order, None)?;
+        self.work.protect_tables(&prior.order, None)?;
         command.accept(self, prior, n)?;
         let focus = if self.work.paging.order.contains(&next) {
             next
         } else {
-            self.work.paging.order[rank.min(self.total() - 1)]
+            self.work.paging.order[rank.min(self.work.total() - 1)]
         };
         // A removed editing page cannot be the view left behind by a
         // failed visit. Prove a surviving editor while rollback is possible.
@@ -82,7 +82,7 @@ impl Command {
             Action::Add | Action::Duplicate => {
                 let (page, draft) = b.prepare_page(e, n, matches!(cmd, Action::Duplicate))?;
                 copy = draft;
-                seq.pages.insert(b.insertion(&seq, n, true), page);
+                seq.pages.insert(b.work.insertion(&seq, n, true), page);
                 page
             }
             Action::Delete => {
@@ -94,7 +94,7 @@ impl Command {
                 from
             }
         };
-        if matches!(cmd, Action::Move(..)) && seq == b.sequence() {
+        if matches!(cmd, Action::Move(..)) && seq == b.work.sequence() {
             return Ok(None);
         }
         let blank = matches!(cmd, Action::Add)
@@ -108,7 +108,7 @@ impl Command {
         }
         let mut cover = prior.art.observed[0].clone();
         cover.sequence = Some(seq);
-        let entry = b.begin_page(cmd, copy.as_ref().map(|d| &d.page))?;
+        let entry = b.work.begin_page(cmd, copy.as_ref().map(|d| &d.page))?;
         b.work.doc.pages[0].clone_from(&cover);
         Ok(Some(Self {
             next,
@@ -229,6 +229,6 @@ fn move_source(b: &Book, seq: &mut Sequence, (from, target, after): (usize, usiz
         return seq.move_manual(from, target, after);
     }
     seq.pages.retain(|p| *p != from);
-    seq.pages.insert(b.insertion(seq, target, after), from);
+    seq.pages.insert(b.work.insertion(seq, target, after), from);
     Ok(())
 }

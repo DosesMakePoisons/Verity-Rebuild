@@ -56,7 +56,7 @@ fn cl01_delete_and_move_survive_save_and_reopen() -> R<()> {
     assert_eq!(b.work.doc.pages.len(), 8);
     assert!(b.work.doc.pages[0].sequence.as_ref() == Some(&expected));
     assert!(b.work.doc.pages[1..].iter().all(|p| p.sequence.is_none()));
-    assert!(b.sequence() == expected);
+    assert!(b.work.sequence() == expected);
     assert_eq!(
         page_order::validate(&b.work.doc, &b.work.doc.pages[0]),
         Ok(())

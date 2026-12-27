@@ -48,6 +48,7 @@ impl Book<'_> {
         let preview = View::portrait((w, full - bar::STRIP - bar::FOOT));
         let page = &mut out[(w * bar::STRIP) as usize..(w * (full - bar::FOOT)) as usize];
         let proof = self
+            .work
             .check_overflow()
             .and_then(|()| self.proof_sheet((e, docks), (preview, page), n));
         if proof.is_err() {
@@ -73,7 +74,7 @@ impl Book<'_> {
             &format!(
                 "{}     {}",
                 self.folio_for(docks, n),
-                self.section(n).chars().take(45).collect::<String>()
+                self.work.section(n).chars().take(45).collect::<String>()
             ),
             (520, 26),
             (15, 11, true),

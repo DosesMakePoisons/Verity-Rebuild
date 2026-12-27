@@ -16,7 +16,7 @@ impl Book<'_> {
             rows.extend(selection(
                 l,
                 key.as_ref() == Some(&l.source),
-                self.destination(&l.source).is_some(),
+                self.work.destination(&l.source).is_some(),
             ))
         } else if key.is_some() {
             rows.push(row("+ Create component", Create(false)));
@@ -27,7 +27,7 @@ impl Book<'_> {
         if selected.is_some() {
             rows.push(row("Rename in library...", Rename));
         }
-        for (i, (n, l)) in self.definitions().enumerate() {
+        for (i, (n, l)) in self.work.definitions().enumerate() {
             rows.extend(entry(
                 self,
                 i,
@@ -72,7 +72,7 @@ fn entry(
     let ty = if l.style { "Style" } else { "Component" };
     rows.push((format!("{ty}  /  {count} linked"), None));
     rows.push(row(
-        &format!("p{}   {}   >", b.number(n), l.name),
+        &format!("p{}   {}   >", b.work.number(n), l.name),
         Source(i),
     ));
     let k = kind(&b.work.doc, n, &l.source).unwrap_or_default();
@@ -132,8 +132,8 @@ impl App<'_> {
 impl App<'_> {
     pub(super) fn go_source(&mut self, i: usize) -> R<()> {
         let b = self.book.as_ref().unwrap();
-        let (n, l) = b.definition(i)?;
-        if let Some(j) = b.destination(&l.source) {
+        let (n, l) = b.work.definition(i)?;
+        if let Some(j) = b.work.destination(&l.source) {
             return self.jump_heading(j);
         }
         let j = b.work.doc.pages[n]

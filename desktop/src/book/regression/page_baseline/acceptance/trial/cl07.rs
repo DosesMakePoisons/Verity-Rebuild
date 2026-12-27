@@ -56,7 +56,7 @@ fn cl07_add_faults_share_one_typing_checkpoint() -> R<()> {
     assert!(c.orders == before.orders && c.slots == before.slots);
     assert_eq!(c.history, before.history);
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert!(ok(serde_json::to_vec(&b.work.doc.stories[story]))? == text);
     Ok(())
 }
@@ -97,7 +97,7 @@ fn cl07_replay_restores_the_unsaved_checkpoint_both_ways() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(history(b)?, [steps[1], steps[0]]);
         assert_eq!(
-            (orders(b) == added, b.total()),
+            (orders(b) == added, b.work.total()),
             (redo, 8 + usize::from(redo))
         );
         assert!(b.changes.dirty && b.changes.history_dirty);

@@ -6,7 +6,7 @@ fn prepare(a: &mut App) -> R<String> {
     let group = uid();
     let b = a.book.as_mut().unwrap();
     b.install(&a.editor, table(), group.clone())?;
-    assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
+    assert_eq!(b.work.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
     a.visit(8)?;
     a.enter_select();
     a.book.as_mut().unwrap().select_art(Some(0));
@@ -241,7 +241,7 @@ fn insert18_index_order_after_manual_reorder() -> R<()> {
     let mut a = issue(&cap)?;
     let group = prepare(&mut a)?;
     let b = a.book.as_mut().unwrap();
-    let mut seq = b.sequence();
+    let mut seq = b.work.sequence();
     let offset = seq.pages.iter().position(|&p| p == 2).unwrap();
     seq.pages.swap(offset, offset + 2);
     b.work.doc.pages[0].sequence = Some(seq);
@@ -250,8 +250,8 @@ fn insert18_index_order_after_manual_reorder() -> R<()> {
     p.angles.insert(transform::key(&p.objects[0].id, false), 35);
     p.objects[0].rect[0] += 5;
     b.publish(&a.editor)?;
-    assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
-    assert!(b.rank(9) < b.rank(2));
+    assert_eq!(b.work.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
+    assert!(b.work.rank(9) < b.work.rank(2));
     let before = Before::read(b, &a.editor)?;
     script([Apply(table())]);
     edit(&mut a)?;
@@ -282,7 +282,7 @@ fn insert18_zoom_then_edit_selected_part() -> R<()> {
     assert_eq!(seen().len(), 1);
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.visible_page(), 8);
-    assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
+    assert_eq!(b.work.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
     assert!(matches(&b.work.doc.pages[8].objects[0], &corrected));
     b.object_history(&mut a.editor, false)?;
     assert!(b.work.doc.pages == before.pages);

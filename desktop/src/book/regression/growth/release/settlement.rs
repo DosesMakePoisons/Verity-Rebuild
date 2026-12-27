@@ -131,7 +131,7 @@ fn right_opening_replaces_one_removed_page_with_one_unprinted_side() -> R<()> {
         [(slots[3], "Page 6 of 10".len() + 1)]
     );
     let entries = ends(&output, owner(&b, contents));
-    assert_eq!(entries.len(), b.entries(3).len());
+    assert_eq!(entries.len(), b.work.entries(3).len());
     assert!(entries.iter().all(|&(page, _)| page == slots[7]));
     assert_eq!(entries[0].1, "01    Hello".len() + 1);
     assert_eq!(output.continuations[&owner(&b, contents)], 0);
@@ -571,7 +571,7 @@ fn cl23n_release<'c>(
     // Adopt the proposal as a reopened issue. Never write the
     // hypothetical page order to disk.
     let mut cover = b.work.doc.pages[0].clone();
-    let mut sequence = b.sequence();
+    let mut sequence = b.work.sequence();
     sequence.pages.clone_from(&short.order);
     cover.sequence = Some(sequence);
     parts.insert("page/0".into(), ok(serde_json::to_vec(&cover))?);
@@ -602,7 +602,10 @@ fn cl23n_adopted(b: &Book, adopted: &Book, case: &Cl23nRelease) -> R<()> {
     let (settled, _) = adopted.settled_output(&adopted.work.live.document, CL23N_PASSES)?;
     label(&settled, owner(b, 32), slots[4], case.after);
     let key = b.work.doc.stories[case.field].id.clone();
-    let index = adopted.destination(&key).ok_or("Missing reference field")?;
+    let index = adopted
+        .work
+        .destination(&key)
+        .ok_or("Missing reference field")?;
     let role = Role::Reference(b.work.doc.stories[32].id.clone(), false);
     let note = format!("See page {}", case.after);
     assert_eq!(

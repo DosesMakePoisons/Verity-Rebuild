@@ -64,9 +64,9 @@ impl<'a> Book<'a> {
             .unwrap_or(self.disk.untitled);
         format!(
             "{name}   |   {} / {}   {} ",
-            self.number(self.visible_page()),
-            self.total(),
-            self.page_name(self.visible_page())
+            self.work.number(self.visible_page()),
+            self.work.total(),
+            self.work.page_name(self.visible_page())
         )
     }
     pub(super) fn save(&mut self, e: &Editor, choose: bool) -> R<bool> {

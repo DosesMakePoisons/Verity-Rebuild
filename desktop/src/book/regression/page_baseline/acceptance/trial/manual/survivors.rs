@@ -74,7 +74,7 @@ fn manual17_new_predecessor_refuses() -> R<()> {
     shortcut(&mut a, "z")?;
     a.enter_select();
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     Ok(())
 }
 
@@ -141,7 +141,7 @@ fn manual17_no_surviving_editor() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
-    let mut seq = b.sequence();
+    let mut seq = b.work.sequence();
     seq.pages = vec![2, 3];
     b.work.doc.pages[0].sequence = Some(seq);
     for f in b
@@ -174,7 +174,7 @@ fn manual17_last_manual_with_visible_sibling() -> R<()> {
     a.visit(1)?;
     let b = a.book.as_mut().unwrap();
     b.work.doc.pages[8].paper ^= 1;
-    let mut seq = b.sequence();
+    let mut seq = b.work.sequence();
     seq.pages = vec![1];
     seq.removed = vec![0, 2, 3, 4, 5, 6, 7];
     b.work.doc.pages[0].sequence = Some(seq);

@@ -5,26 +5,10 @@
 //! Used by the parent `threads` for labels and projection, and by the rest
 //! of `book` for hit testing and link checks.
 use super::{Dest, Inline};
+use crate::book::Publication;
 use crate::book::{Book, ParagraphData, Text};
 
 impl Book<'_> {
-    pub(super) fn resolve_link(&self, l: &Inline) -> Option<Dest> {
-        self.find_dest(&l.target, l.serial)
-    }
-    pub(in crate::book) fn inline_targets_resolve(&self) -> bool {
-        self.work.inline.iter().all(|link| {
-            self.destination(&link.source)
-                .and_then(|i| find_link(&self.work.doc.stories[i], link))
-                .is_some()
-                && self.resolve_link(link).is_some()
-        })
-    }
-    pub(in crate::book) fn find_dest(&self, key: &str, serial: Option<u64>) -> Option<Dest> {
-        let i = self.destination(key)?;
-        self.entries(3).into_iter().map(|(d, _)| d).find(|d| {
-            d.0 == i && d.1.map(|j| self.work.doc.stories[i].paragraphs[j].serial) == serial
-        })
-    }
     pub(in crate::book) fn inline_at(&self, t: &Text, (j, byte): (usize, usize)) -> Option<Dest> {
         let p = t.paragraphs.get(j)?;
         let link = self
@@ -33,9 +17,30 @@ impl Book<'_> {
             .iter()
             .filter(|l| l.source == t.id)
             .find(|l| locate(l, p).is_some_and(|a| (a..a + 9 + l.digits).contains(&byte)))?;
-        let dest = self.resolve_link(link)?;
+        let dest = self.work.resolve_link(link)?;
         self.route(dest).ok()?;
         Some(dest)
+    }
+}
+
+impl Publication {
+    pub(super) fn resolve_link(&self, l: &Inline) -> Option<Dest> {
+        self.find_dest(&l.target, l.serial)
+    }
+    pub(in crate::book) fn inline_targets_resolve(&self) -> bool {
+        self.inline.iter().all(|link| {
+            self.destination(&link.source)
+                .and_then(|i| find_link(&self.doc.stories[i], link))
+                .is_some()
+                && self.resolve_link(link).is_some()
+        })
+    }
+    pub(in crate::book) fn find_dest(&self, key: &str, serial: Option<u64>) -> Option<Dest> {
+        let i = self.destination(key)?;
+        self.entries(3)
+            .into_iter()
+            .map(|(d, _)| d)
+            .find(|d| d.0 == i && d.1.map(|j| self.doc.stories[i].paragraphs[j].serial) == serial)
     }
 }
 

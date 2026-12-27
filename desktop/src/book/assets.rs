@@ -143,21 +143,6 @@ impl Book<'_> {
     pub(super) fn info(&self, o: &Object) -> Option<&Info> {
         self.pictures.metadata.get(o.asset.as_ref()?)
     }
-    pub(super) fn placements(&self) -> Vec<(usize, usize)> {
-        self.work
-            .paging
-            .order
-            .iter()
-            .flat_map(|&n| {
-                self.work.doc.pages[n]
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, o)| o.picture())
-                    .map(move |(i, _)| (n, i))
-            })
-            .collect()
-    }
     pub(super) fn caption(
         &self,
         e: &Editor,
@@ -179,6 +164,23 @@ impl Book<'_> {
         } else {
             let _ = transform::rotate_text((v, out), (o.rect, angle), draw);
         }
+    }
+}
+
+impl Publication {
+    pub(super) fn placements(&self) -> Vec<(usize, usize)> {
+        self.paging
+            .order
+            .iter()
+            .flat_map(|&n| {
+                self.doc.pages[n]
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, o)| o.picture())
+                    .map(move |(i, _)| (n, i))
+            })
+            .collect()
     }
 }
 fn strip(e: &Editor, (v, out): (View, &mut [u32]), [x, y, w, h]: [i64; 4], text: &str) {

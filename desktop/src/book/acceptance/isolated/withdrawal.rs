@@ -27,7 +27,7 @@ impl<'a> Draft<'a> {
         check_slots(book, editor)?;
         let mut proposal = book.private_linked(editor)?;
         let text = &book.work.doc.stories[book.active];
-        let uses = book.frame_uses(text);
+        let uses = book.work.frame_uses(text);
         proposal.paste(value)?;
         proposal.flow.as_mut().ok_or(CONFLICT)?.reserve_draft()?;
         let context = proposal.edit_context()?;
@@ -128,7 +128,7 @@ impl<'a> Draft<'a> {
             || !x.live.same_rows(&b.work.live)
             || x.pages.len() != b.work.doc.pages.len()
             || !same_pages(&x.pages, &b.work.doc.pages)
-            || self.uses != b.frame_uses(&x.stories[i])
+            || self.uses != b.work.frame_uses(&x.stories[i])
             || self.context != e.edit_context()?
             || !e.flow.as_ref().is_some_and(FlowHost::uninstalled)
             || !x.editors[i].matches(e, &x.stories[i])

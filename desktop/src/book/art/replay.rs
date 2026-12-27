@@ -29,14 +29,14 @@ impl<'a> Book<'a> {
         if from != &self.work.doc.pages[0] {
             return Err(CHANGED.into());
         }
-        let rank = self.rank(self.visible_page());
+        let rank = self.work.rank(self.visible_page());
         // When contents inputs are unchanged, every other displayed slot
         // must keep its original position relative to its neighbours.
         let previous = self.work.paging.inputs.clone();
         let expected = step
             .growth
             .as_ref()
-            .map(|g| self.replay_order(g.slot, to, redo))
+            .map(|g| self.work.replay_order(g.slot, to, redo))
             .transpose()?;
         let peers = check_peers(&self.work.doc.pages, step, redo)?;
         if let Some(m) = &step.movement {
@@ -65,7 +65,7 @@ impl<'a> Book<'a> {
             return Err("The contents changed during page replay. Check the page order.".into());
         }
         self.verify_contents_order(count)?;
-        let page = self.work.paging.order[rank.min(self.total() - 1)];
+        let page = self.work.paging.order[rank.min(self.work.total() - 1)];
         #[cfg(test)]
         at(ReplayFrame)?;
         let destination = self.plan_visit(e, page)?;
@@ -88,8 +88,11 @@ impl<'a> Book<'a> {
         self.changes.dirty = true;
         Ok((fallback, destination))
     }
+}
+
+impl Publication {
     fn replay_order(&self, slot: usize, to: &Page, redo: bool) -> R<Vec<usize>> {
-        let mut order = self.work.paging.order.clone();
+        let mut order = self.paging.order.clone();
         if redo {
             // As for Add, leave automatic siblings before the next manual page.
             let manual = &to.sequence.as_ref().ok_or(CHANGED)?.pages;

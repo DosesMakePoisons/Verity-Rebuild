@@ -70,7 +70,7 @@ impl Book<'_> {
         targets::check_headings(self)?;
         let previous = &self.work.live.document;
         let pages = if doc == previous {
-            self.manual_pages()?
+            self.work.manual_pages()?
         } else {
             doc.pages().collect()
         };
@@ -87,16 +87,16 @@ impl Book<'_> {
         })
         .map_err(|err| err.message(|_| None))
     }
+}
 
+impl Publication {
     // The visible pages in manual order, shared with the live table.
     fn manual_pages(&self) -> R<Vec<Identity>> {
-        self.work
-            .paging
+        self.paging
             .order
             .iter()
             .map(|&slot| {
-                self.work
-                    .live
+                self.live
                     .slots
                     .get(slot)
                     .copied()
@@ -173,20 +173,21 @@ impl<'b, 'a> Measurement<'b, 'a> {
     // Released pages contain no frames. The relative order of surviving
     // slots is unchanged, but a paragraph can move to a different slot.
     fn reading(&self, d: Dest) -> (usize, i64, i64, usize) {
-        self.book.heading_order(d, self.positions)
+        self.book.work.heading_order(d, self.positions)
     }
 
     fn destination(&self, text: &Text, role: &Role) -> R<Dest> {
         let target = if matches!(role, Role::Running) {
-            let page = self.book.rank(text.frames[0].page);
+            let page = self.book.work.rank(text.frames[0].page);
             self.book
+                .work
                 .entries_by(1, |d| self.reading(d))
                 .into_iter()
                 .rev()
                 .map(|(d, _)| d)
                 .find(|&d| self.reading(d).0 <= page)
         } else {
-            self.book.bound_dest(role)
+            self.book.work.bound_dest(role)
         };
         target.ok_or_else(|| "Missing reference destination".into())
     }
@@ -204,7 +205,7 @@ impl<'b, 'a> Measurement<'b, 'a> {
         if self.book.work.live.archived_slot(text.frames[0].page) {
             return Ok(());
         }
-        if matches!(self.book.role(text), Some(Role::Contents(_))) {
+        if matches!(self.book.work.role(text), Some(Role::Contents(_))) {
             self.contents(text)?;
             return Ok(());
         }
@@ -218,16 +219,17 @@ impl<'b, 'a> Measurement<'b, 'a> {
 
     fn display(&mut self, text: &Text) -> R<Option<Text>> {
         let book = self.book;
-        let line = match book.copy_role(text) {
+        let line = match book.work.copy_role(text) {
             Some(Role::Number(long)) => self.number(text, long)?,
             Some(Role::Template(id, key)) => {
                 let i = book
+                    .work
                     .destination(&key)
                     .ok_or("Missing template destination")?;
                 self.target(Dest(i, None))?;
                 let visible = self.side(text.frames[0].page)?.visible;
                 let number = |slot| self.side(slot).ok().map(padded);
-                book.template_with(text, (&id, &key, visible), number)
+                book.work.template_with(text, (&id, &key, visible), number)
             }
             Some(role @ (Role::Reference(..) | Role::Paragraph(..) | Role::Running)) => {
                 let dest = self.destination(text, &role)?;
@@ -241,7 +243,8 @@ impl<'b, 'a> Measurement<'b, 'a> {
             copy.paragraphs = vec![navigation::generated_line(text, line, false)];
             return Ok(Some(copy));
         }
-        book.inline_copy(text, false, |d| Ok(self.target(d)?.label.clone()))
+        book.work
+            .inline_copy(text, false, |d| Ok(self.target(d)?.label.clone()))
     }
 
     fn number(&self, text: &Text, long: bool) -> R<Option<String>> {
@@ -282,7 +285,7 @@ impl<'b, 'a> Measurement<'b, 'a> {
         let positions = self.positions;
         let flow = book.flow_with(
             text,
-            |d| book.heading_order(d, positions),
+            |d| book.work.heading_order(d, positions),
             |d| Ok(padded(self.target(d)?)),
         )?;
         if flow.start != flow.lines.len() {

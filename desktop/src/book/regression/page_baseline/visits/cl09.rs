@@ -56,6 +56,7 @@ fn cl09_growth_undo_and_redo_keep_unrelated_artwork() -> R<()> {
         .book
         .as_ref()
         .unwrap()
+        .work
         .destination(&key)
         .ok_or("linked story")?;
     assert!(
@@ -132,7 +133,7 @@ fn cl09_stale_add_undo_spends_neither_stack() -> R<()> {
         shortcut(&mut a, "z")?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(
-            (history(b)?, b.total(), b.work.doc.pages[3].paper),
+            (history(b)?, b.work.total(), b.work.doc.pages[3].paper),
             (steps, 8, paper)
         );
     }

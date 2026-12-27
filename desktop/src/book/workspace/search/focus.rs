@@ -14,7 +14,7 @@ pub(super) struct Focus {
 impl Focus {
     pub(super) fn capture(b: &Book) -> Self {
         Self {
-            visible: b.edit_target(b.rank(b.visible_page())),
+            visible: b.work.edit_target(b.work.rank(b.visible_page())),
             page: b.work.doc.pages[b.page].id.clone(),
             story: b.work.doc.stories[b.active].id.clone(),
             selecting: b.transform.enabled,
@@ -30,7 +30,7 @@ impl Focus {
             && self
                 .visible
                 .as_ref()
-                .is_some_and(|target| b.resolve_edit(target).ok() == Some(b.visible_page()))
+                .is_some_and(|target| b.work.resolve_edit(target).ok() == Some(b.visible_page()))
             && b.work
                 .doc
                 .stories

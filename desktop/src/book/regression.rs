@@ -280,7 +280,9 @@ fn continued(b: &Book, n: usize) -> R<Vec<threads::Dest>> {
         .doc
         .stories
         .iter()
-        .find(|t| t.frames[0].page == n && matches!(b.role(t), Some(fields::Role::Continue(_))))
+        .find(|t| {
+            t.frames[0].page == n && matches!(b.work.role(t), Some(fields::Role::Continue(_)))
+        })
         .ok_or("Missing continuation")?;
     Ok(b.partition(t)?.1)
 }

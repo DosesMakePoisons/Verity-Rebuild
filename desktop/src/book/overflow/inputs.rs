@@ -1,6 +1,7 @@
 //! Fingerprint of the facts that fit and route contents rows.
 //! Reads the book only. Writes nothing.
-use super::{Book, Dest, fields};
+use super::{Dest, fields};
+use crate::book::Publication;
 // Compare only data used to fit and route contents rows. Body typing that
 // leaves heading locations unchanged does not rebuild continuation sheets.
 #[derive(PartialEq, Clone)]
@@ -19,10 +20,9 @@ pub(super) struct FrameInput {
     pub(super) page: usize,
     ink: Option<(usize, u8, u8, u8, u8, i8)>,
 }
-impl Book<'_> {
+impl Publication {
     pub(super) fn pagination_inputs(&self) -> Option<Inputs> {
         let frames: Vec<_> = self
-            .work
             .doc
             .stories
             .iter()
@@ -41,7 +41,7 @@ impl Book<'_> {
                 )
             })
             .collect();
-        if frames.is_empty() && self.work.doc.pages.iter().all(|p| p.auto.is_none()) {
+        if frames.is_empty() && self.doc.pages.iter().all(|p| p.auto.is_none()) {
             return None;
         }
         let rows = self
@@ -53,7 +53,7 @@ impl Book<'_> {
             tables: self.table_parts(),
             rows,
             frames,
-            custom: (0..self.work.doc.pages.len())
+            custom: (0..self.doc.pages.len())
                 .map(|i| self.customized(i))
                 .collect(),
         })

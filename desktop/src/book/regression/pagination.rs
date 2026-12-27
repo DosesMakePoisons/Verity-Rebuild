@@ -46,7 +46,7 @@ fn overflow_automatic_pages_and_navigation() -> R<()> {
     a.jump_heading(10)?;
     field_menu(&mut a, "contents frame")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(continued(b, 8)?[0].0, 36);
     a.visit(8)?;
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 8);
@@ -70,9 +70,9 @@ fn overflow_automatic_pages_and_navigation() -> R<()> {
     assert_eq!(a.book.as_ref().unwrap().active, 10);
     assert_eq!(a.book.as_ref().unwrap().page, 1);
     number(&mut a, 3, "145")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 9);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 9);
     let path = dir.join("auto.v11");
     let b = a.book.as_mut().unwrap();
     b.write(&a.editor, &path)?;
@@ -80,7 +80,7 @@ fn overflow_automatic_pages_and_navigation() -> R<()> {
     assert!(folder.join("page-09.png").is_file());
     drop(a);
     let (b, e) = Book::load(&cap, Some(path))?;
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     let again = b.export_pages(&e, &dir)?;
     assert!(ok(fs::read(folder.join("page-09.png")))? == ok(fs::read(again.join("page-09.png")))?);
     Ok(())
@@ -116,12 +116,12 @@ fn overflow_multiple_generated_frames_preserve_order() -> R<()> {
     a.jump_heading(10)?;
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 10);
+    assert_eq!(b.work.total(), 10);
     let ids = b.work.live.document.pages().collect::<Vec<_>>();
     assert_eq!(ids[2..4], [b.work.live.slots[8], b.work.live.slots[9]]);
-    let headings = b.entries(3);
+    let headings = b.work.entries(3);
     let mut all = b.partition(&b.work.doc.stories[10])?.1;
-    for n in 8..b.total() {
+    for n in 8..b.work.total() {
         all.extend(continued(b, n)?)
     }
     assert!(all.iter().copied().eq(headings.into_iter().map(|e| e.0)));
@@ -131,8 +131,8 @@ fn overflow_multiple_generated_frames_preserve_order() -> R<()> {
     a.jump_heading(10)?;
     a.enter_select();
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     shortcut(&mut a, "y")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 10);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 10);
     Ok(())
 }

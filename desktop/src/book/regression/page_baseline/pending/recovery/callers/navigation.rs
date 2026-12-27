@@ -89,7 +89,7 @@ fn g2_rejected_linked_plan_survives_the_next_event() -> R<()> {
         b.work.doc.stories[i].paragraphs[0].text,
         "Hello Hello Hello"
     );
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     Ok(())
 }
 

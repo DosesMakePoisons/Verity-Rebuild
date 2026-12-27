@@ -15,19 +15,27 @@ pub(in crate::book) struct EditTarget {
 }
 
 impl Book<'_> {
+    pub(in crate::book) fn verify_visible(&self, target: &EditTarget) -> R<()> {
+        if self.visible_page() != self.work.resolve_edit(target)? {
+            return Err(CHANGED.into());
+        }
+        Ok(())
+    }
+}
+
+impl Publication {
     pub(in crate::book) fn edit_target(&self, position: usize) -> Option<EditTarget> {
         let page = self.page_target(position)?;
-        let slot = self.work.paging.order[position];
-        let sheet = &self.work.doc.pages[slot];
-        let native = self.work.live.slots.get(slot).and_then(|&id| {
-            self.work
-                .live
+        let slot = self.paging.order[position];
+        let sheet = &self.doc.pages[slot];
+        let native = self.live.slots.get(slot).and_then(|&id| {
+            self.live
                 .document
                 .page_place(id)
                 .ok()
                 .map(|place| (id, place))
         });
-        let manual = match &self.work.doc.pages[0].sequence {
+        let manual = match &self.doc.pages[0].sequence {
             Some(seq) => seq.pages.iter().position(|&n| n == slot),
             None => Sequence::default().pages.iter().position(|&n| n == slot),
         };
@@ -50,31 +58,9 @@ impl Book<'_> {
         }
         Ok(target.slot)
     }
-
-    pub(in crate::book) fn verify_visible(&self, target: &EditTarget) -> R<()> {
-        if self.visible_page() != self.resolve_edit(target)? {
-            return Err(CHANGED.into());
-        }
-        Ok(())
-    }
 }
 
 impl Book<'_> {
-    pub(in crate::book) fn page_target(&self, position: usize) -> Option<PageTarget> {
-        let page = self
-            .work
-            .doc
-            .pages
-            .get(*self.work.paging.order.get(position)?)?;
-        Some(PageTarget {
-            id: page.id.clone(),
-            position,
-        })
-    }
-    pub(in crate::book) fn resolve_page(&self, target: &PageTarget) -> R<usize> {
-        let position = target.resolve(|i| self.page_target(i).map(|p| p.id))?;
-        Ok(self.work.paging.order[position])
-    }
     pub(in crate::book) fn check_page(&self, cmd: Action, editing: bool) -> R<()> {
         let n = self.visible_page();
         let deleting = matches!(cmd, Action::Delete);
@@ -88,6 +74,20 @@ impl Book<'_> {
                     .is_none_or(|seq| seq.pages.iter().any(|&i| i != n)),
         )?;
         Ok(())
+    }
+}
+
+impl Publication {
+    pub(in crate::book) fn page_target(&self, position: usize) -> Option<PageTarget> {
+        let page = self.doc.pages.get(*self.paging.order.get(position)?)?;
+        Some(PageTarget {
+            id: page.id.clone(),
+            position,
+        })
+    }
+    pub(in crate::book) fn resolve_page(&self, target: &PageTarget) -> R<usize> {
+        let position = target.resolve(|i| self.page_target(i).map(|p| p.id))?;
+        Ok(self.paging.order[position])
     }
 }
 pub(super) struct Request {
@@ -104,7 +104,7 @@ impl Request {
                 .order
                 .iter()
                 .position(|&n| n == slot)
-                .and_then(|p| b.edit_target(p))
+                .and_then(|p| b.work.edit_target(p))
                 .ok_or("Contents has changed")
         };
         let ends = match cmd {
@@ -135,8 +135,8 @@ impl Request {
     pub(super) fn verify(&self, b: &Book, e: &Editor, dragging: bool) -> R<()> {
         b.verify_visible(&self.shown)?;
         if let Some([from, to]) = &self.ends {
-            b.resolve_edit(from)?;
-            b.resolve_edit(to)?;
+            b.work.resolve_edit(from)?;
+            b.work.resolve_edit(to)?;
         }
         self.check(b, e, dragging)
     }

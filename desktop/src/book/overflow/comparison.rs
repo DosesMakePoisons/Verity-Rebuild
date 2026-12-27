@@ -65,7 +65,9 @@ fn contents_parity() -> R<()> {
             .doc
             .stories
             .iter()
-            .position(|t| t.frames[0].page == slot && matches!(b.role(t), Some(Role::Continue(_))))
+            .position(|t| {
+                t.frames[0].page == slot && matches!(b.work.role(t), Some(Role::Continue(_)))
+            })
             .unwrap();
         let range = legacy.ranges[&pos].clone();
         assert_eq!(

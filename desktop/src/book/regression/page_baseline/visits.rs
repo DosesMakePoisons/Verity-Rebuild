@@ -29,7 +29,7 @@ fn fail_add(a: &mut App, point: Point) -> R<()> {
     let selection = a.editor.locations();
     let stamp = a.editor.draft_stamp();
     let b = a.book.as_ref().unwrap();
-    let count = b.total();
+    let count = b.work.total();
     let before = history(b)?;
     let reason = failure(point, || a.execute(Do::Page(Add)));
     println!("Interrupted {point:?} {reason}");
@@ -38,7 +38,7 @@ fn fail_add(a: &mut App, point: Point) -> R<()> {
     assert_eq!(selection, a.editor.locations());
     assert!(a.editor.matches_draft(&stamp));
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), count + 1);
+    assert_eq!(b.work.total(), count + 1);
     assert_eq!(history(b)?, [before[0] + 1, 0]);
     assert!(a.transforming() && b.changes.dirty && !b.retry_available());
     assert!(
@@ -81,14 +81,14 @@ fn choice(action: &str, point: Point) -> R<()> {
             shortcut(&mut a, "z")?;
         }
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.total(), 8);
+        assert_eq!(b.work.total(), 8);
         assert_eq!(history(b)?, [0, 1]);
         assert_eq!(
             b.work.doc.stories[i].paragraphs[0].text,
             "A paragraph before Add."
         );
         shortcut(&mut a, "y")?;
-        assert_eq!(a.book.as_ref().unwrap().total(), 9);
+        assert_eq!(a.book.as_ref().unwrap().work.total(), 9);
     }
     Ok(())
 }
@@ -126,7 +126,7 @@ fn visit15_repeat_failure_then_fresh_add() -> R<()> {
     a.execute(again)?;
     a.page_action(Add)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!((b.total(), b.page, history(b)?), (10, 9, [2, 0]));
+    assert_eq!((b.work.total(), b.page, history(b)?), (10, 9, [2, 0]));
     Ok(())
 }
 
@@ -186,7 +186,7 @@ fn visit15_intervening_history() -> R<()> {
         click(&mut a, AGAIN)?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.page, 8);
-        assert_eq!(b.total(), 9);
+        assert_eq!(b.work.total(), 9);
     }
     Ok(())
 }
@@ -457,7 +457,7 @@ fn visit15_undo_failure_keeps_both_stacks() -> R<()> {
     assert!(b.work.live == live && before == parts(b, &a.editor)?);
     assert_eq!(view(&a), prior);
     a.execute(undo)?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     Ok(())
 }
 
@@ -534,11 +534,11 @@ fn visit15_deleted_source_uses_surviving_view() -> R<()> {
     failure(VisitPresented, || a.page_action(Delete));
     let b = a.book.as_ref().unwrap();
     assert!(b.work.paging.order.contains(&b.page) && a.transforming());
-    assert_eq!((b.total(), b.visible_page()), (7, 3));
+    assert_eq!((b.work.total(), b.visible_page()), (7, 3));
     assert!(button_x(&a, UNDO).is_err());
     click(&mut a, STAY)?;
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     Ok(())
 }
 #[test]
@@ -566,9 +566,9 @@ fn visit15_special_undo_saved_then_reopened() -> R<()> {
     save(&mut a, &file.path())?;
     reopen(&mut a, &file.path())?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     b.object_history(&mut a.editor, true)?;
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(b.work.live.slots[8], id);
     Ok(())
 }

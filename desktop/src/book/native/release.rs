@@ -3,21 +3,6 @@ use super::*;
 use verity_document::PageRole;
 
 impl Book<'_> {
-    pub(super) fn protected_frames(&self, text: &Text) -> usize {
-        text.frames
-            .iter()
-            .rposition(|room| {
-                !generated(
-                    &self.work.live.document,
-                    self.work.live.slots[room.page],
-                    &text.id,
-                    room,
-                ) || transform::angle(&self.work.doc.pages[room.page], &room.id, true) != 0
-                    || self.work.art.uses_frame(&room.id)
-            })
-            .map_or(0, |i| i + 1)
-    }
-
     pub(super) fn check_frame_step(&self, editor: &Editor, redo: bool) -> R<()> {
         let Some(plan) = editor.frame_step(redo) else {
             return Ok(());
@@ -27,7 +12,7 @@ impl Book<'_> {
         if count == current.frames.len() {
             return Ok(());
         }
-        if count < current.frames.len() && count < self.protected_frames(current) {
+        if count < current.frames.len() && count < self.work.protected_frames(current) {
             return Err("This frame is still in use".into());
         }
         let mut prior = Text {
@@ -42,6 +27,23 @@ impl Book<'_> {
             current,
             &prior,
         )
+    }
+}
+
+impl Publication {
+    pub(super) fn protected_frames(&self, text: &Text) -> usize {
+        text.frames
+            .iter()
+            .rposition(|room| {
+                !generated(
+                    &self.live.document,
+                    self.live.slots[room.page],
+                    &text.id,
+                    room,
+                ) || transform::angle(&self.doc.pages[room.page], &room.id, true) != 0
+                    || self.art.uses_frame(&room.id)
+            })
+            .map_or(0, |i| i + 1)
     }
 }
 

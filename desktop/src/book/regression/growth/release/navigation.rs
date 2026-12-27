@@ -36,9 +36,9 @@ pub(super) fn panel(view: &TrialView, v: View) -> R<Vec<u32>> {
     let (book, editor) = view.current();
     let mut pixels = vec![0; (v.size.0 * v.size.1) as usize];
     book.draw_docks((editor, &view.docks), (v, &mut pixels))?;
-    let rank = book.rank(book.visible_page());
+    let rank = book.work.rank(book.visible_page());
     let (target, (x, y)) = book.sheet_at(&view.docks, v, rank)?;
-    assert_eq!(book.resolve_page(&target)?, book.visible_page());
+    assert_eq!(book.work.resolve_page(&target)?, book.visible_page());
     assert_eq!(pixels[(y * i64::from(v.size.0) + x) as usize], 0x00786d);
     for (i, entry) in book.viewing.previews.borrow().iter().enumerate() {
         assert_eq!(entry.is_some(), book.work.paging.order.contains(&i));
@@ -52,8 +52,8 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
     let (mut b, mut e, _) = archive::example_with_photo(&cap, 8)?;
     let original = e.locations();
     let order = b.work.paging.order.clone();
-    let old = b.page_target(b.rank(9)).unwrap();
-    let onward = b.page_target(b.rank(2)).unwrap();
+    let old = b.work.page_target(b.work.rank(9)).unwrap();
+    let onward = b.work.page_target(b.work.rank(2)).unwrap();
     let path = transform_dir()?.join("dock.v11");
     shorten(&mut b, &mut e)?;
     let end = e.locations();
@@ -65,8 +65,8 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
     let photo = view.current().0.viewing.previews.borrow()[8]
         .clone()
         .unwrap();
-    assert!(view.current().0.resolve_page(&old).is_err());
-    assert!(view.current().0.resolve_page(&onward).is_err());
+    assert!(view.current().0.work.resolve_page(&old).is_err());
+    assert!(view.current().0.work.resolve_page(&onward).is_err());
     let mut full = None;
     let saved = ok(magazine::read(&bytes))?;
     for redo in [false, true, false, true] {
@@ -91,8 +91,8 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
             assert_eq!(book.work.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
         } else {
             assert_eq!(book.work.paging.order, order);
-            assert_eq!(book.resolve_page(&old)?, 9);
-            assert_eq!(book.resolve_page(&onward)?, 2);
+            assert_eq!(book.work.resolve_page(&old)?, 9);
+            assert_eq!(book.work.resolve_page(&onward)?, 2);
             assert!(full.get_or_insert_with(|| pixels.clone()) == &pixels);
         }
     }

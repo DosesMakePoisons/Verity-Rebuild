@@ -72,7 +72,7 @@ fn a05b_counter_rollback_and_other_artwork_changes_are_conflicts() -> R<()> {
     assert!(b.work.art.capture(&mut b.work.doc.pages, b.page));
     b.work.doc.pages[8].angles.remove(&key);
     assert!(b.work.art.capture(&mut b.work.doc.pages, b.page));
-    assert!(b.frame_uses(&b.work.doc.stories[b.active])[2] == (0, true));
+    assert!(b.work.frame_uses(&b.work.doc.stories[b.active])[2] == (0, true));
     super::conflicts::blocked(&mut draft, &mut b, &mut e)
 }
 

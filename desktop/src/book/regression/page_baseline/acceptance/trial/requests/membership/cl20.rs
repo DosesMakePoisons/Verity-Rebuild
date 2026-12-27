@@ -41,6 +41,6 @@ fn cl20_invalid_edit_then_unchanged_or_cancel_keeps_redo() -> R<()> {
     assert!(b.work.art.available(true));
     b.object_history(&mut a.editor, true)?;
     assert_eq!(b.work.doc.pages[8].objects[0].rect[0], moved);
-    assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
+    assert_eq!(b.work.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
     Ok(())
 }

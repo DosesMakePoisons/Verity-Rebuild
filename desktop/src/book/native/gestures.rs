@@ -232,7 +232,7 @@ impl<'a> Book<'a> {
     }
     pub(in crate::book) fn new_flow(&self) -> R<Option<FlowHost<'a>>> {
         let t = &self.work.doc.stories[self.active];
-        if t.frames.len() < 2 || self.role(t).is_some() {
+        if t.frames.len() < 2 || self.work.role(t).is_some() {
             return Ok(None);
         }
         let Some(&base) = self.work.live.bases.get(&t.id) else {
@@ -263,7 +263,7 @@ impl<'a> Book<'a> {
         if let Some(host) = &mut flow {
             host.capacity = self.work.live.growth_base()?;
             host.page_keys = self.work.doc.pages.iter().map(|p| p.id.clone()).collect();
-            host.protected = self.protected_frames(t);
+            host.protected = self.work.protected_frames(t);
             let slot = self.visible_page();
             let page = self
                 .work

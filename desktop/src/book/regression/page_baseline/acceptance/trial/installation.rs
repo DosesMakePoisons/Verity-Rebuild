@@ -50,11 +50,11 @@ fn failures(grow: bool, cases: &[Fault]) -> R<()> {
         }
         before.check(b, &a.editor)?;
         b.install(&a.editor, m, group.clone())?;
-        assert_eq!(b.insert_parts(&group).len(), if grow { 3 } else { 1 });
+        assert_eq!(b.work.insert_parts(&group).len(), if grow { 3 } else { 1 });
         assert_eq!(history(b)?, [before.history[0] + 1, 0]);
         b.object_history(&mut a.editor, false)?;
         assert_eq!(orders(b), before.orders);
-        assert!(b.insert_parts(&group).is_empty());
+        assert!(b.work.insert_parts(&group).is_empty());
     }
     assert!(missed.is_empty(), "{missed:?}");
     Ok(())
@@ -199,7 +199,7 @@ fn install19_edit_grows_from_index_even_in_reverse() -> R<()> {
         }
         let b = a.book.as_mut().unwrap();
         b.select_art(Some(0));
-        assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8)]);
+        assert_eq!(b.work.insert_parts(&group), [(0, 2), (1, 8)]);
         let before = Before::read(b, &a.editor)?;
         let mut expected = before.orders.clone();
         for order in [
@@ -211,7 +211,10 @@ fn install19_edit_grows_from_index_even_in_reverse() -> R<()> {
             after(order, 9, 10);
         }
         b.edit_group(&a.editor, rows(122), group.clone())?;
-        assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9), (3, 10)]);
+        assert_eq!(
+            b.work.insert_parts(&group),
+            [(0, 2), (1, 8), (2, 9), (3, 10)]
+        );
         assert_eq!(orders(b), expected);
         assert_eq!(b.selected_id(), before.focus.3);
         let pages = b.work.doc.pages.clone();

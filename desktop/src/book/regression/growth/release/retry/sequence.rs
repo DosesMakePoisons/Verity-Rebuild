@@ -56,18 +56,18 @@ fn recover_the_table_growth_grouped_photos_and_second_release() -> R<()> {
     let group = uid();
     retry_change(&cap, &path, |issue| issue.grow(|b, e| table(b, e, &group)))?;
     let (b, _) = reopen(&cap, &path)?;
-    let members = b.insert_parts(&group);
+    let members = b.work.insert_parts(&group);
     assert!(members.len() >= 3);
     assert!(!b.work.paging.order.contains(&9));
     let first = b.work.live.slots.len();
     let table_copy = retry_change(&cap, &path, |issue| issue.grow(|b, e| replace(b, e, 5)))?;
     let (grown, editor) = reopen(&cap, &path)?;
     assert_eq!(grown.work.live.slots.len(), first + 2);
-    assert_eq!(grown.insert_parts(&group), members);
+    assert_eq!(grown.work.insert_parts(&group), members);
     clipped_preview(&grown, &editor)?;
     assert!(!grown.work.paging.order.contains(&9));
     let (prior, _) = reopen(&cap, &table_copy)?;
-    assert_eq!(prior.insert_parts(&group), members);
+    assert_eq!(prior.work.insert_parts(&group), members);
     assert_eq!(prior.work.live.slots, b.work.live.slots);
     assert_eq!(prior.work.doc.assets, b.work.doc.assets);
     retry_change(&cap, &path, |issue| issue.edit(|b, e| move_pair(b, e)))?;
@@ -76,7 +76,7 @@ fn recover_the_table_growth_grouped_photos_and_second_release() -> R<()> {
     for index in 0..=5 {
         let (book, _) = reopen(&cap, &path)?;
         assert_eq!(book.work.doc.assets, b.work.doc.assets);
-        let visible = book.insert_parts(&group);
+        let visible = book.work.insert_parts(&group);
         if index < 2 {
             assert!(visible.is_empty());
         } else {
@@ -259,9 +259,9 @@ fn a_replacement_table_keeps_fresh_pages_and_the_previous_backup() -> R<()> {
     let earlier = retry_change(&cap, &path, |issue| issue.grow(|b, e| table(b, e, &group)))?;
     let branch = read(&path)?;
     let (new, _) = reopen(&cap, &path)?;
-    let members = new.insert_parts(&group);
+    let members = new.work.insert_parts(&group);
     assert!(members.len() >= 3);
-    assert!(new.insert_parts(&old_group).is_empty());
+    assert!(new.work.insert_parts(&old_group).is_empty());
     assert!(new.work.live.slots.starts_with(&slots));
     assert!(
         new.work.live.slots[slots.len()..]
@@ -271,14 +271,21 @@ fn a_replacement_table_keeps_fresh_pages_and_the_previous_backup() -> R<()> {
     assert!(!new.work.art.available(true));
     assert!(!branch.1.keys().any(|k| k.starts_with("art/1/")));
     walk_copy(&cap, &earlier, &old, 1)?;
-    assert!(reopen(&cap, &earlier)?.0.insert_parts(&old_group).len() >= 3);
+    assert!(
+        reopen(&cap, &earlier)?
+            .0
+            .work
+            .insert_parts(&old_group)
+            .len()
+            >= 3
+    );
     let copy = retry_change(&cap, &path, |issue| issue.history(false))?;
-    assert!(reopen(&cap, &path)?.0.insert_parts(&group).is_empty());
+    assert!(reopen(&cap, &path)?.0.work.insert_parts(&group).is_empty());
     advance(&cap, &path, true)?;
     check_branch(&cap, &path, &copy, &slots[10..])?;
     let (restored, _) = reopen(&cap, &copy)?;
-    assert_eq!(restored.insert_parts(&group), members);
-    assert!(restored.insert_parts(&old_group).is_empty());
+    assert_eq!(restored.work.insert_parts(&group), members);
+    assert!(restored.work.insert_parts(&old_group).is_empty());
     assert!(!restored.work.art.available(true));
     assert!(
         prior

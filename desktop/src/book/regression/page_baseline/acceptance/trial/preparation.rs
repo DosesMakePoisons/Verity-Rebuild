@@ -207,7 +207,7 @@ fn prepare12_table_second_page_and_order_rollback() -> R<()> {
         .concat();
         assert_eq!(retry.steps, expected);
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
+        assert_eq!(b.work.insert_parts(&group), [(0, 2), (1, 8), (2, 9)]);
         assert_eq!(history(b)?, [trial.before.history[0] + 1, 0]);
         check_page(b, &a.editor, 8, 2)?;
         check_page(b, &a.editor, 9, 8)?;
@@ -263,7 +263,7 @@ fn prepare12_table_on_sequence_sheet_selected_photo_and_fresh_blank() -> R<()> {
         assert_eq!(orders(b), expected);
         assert_eq!(history(b)?, [h[0] + 1, 0]);
         assert_eq!(
-            b.insert_parts(&group),
+            b.work.insert_parts(&group),
             [(0, source), (1, first), (2, second)]
         );
         check_page(b, &a.editor, first, source)?;
@@ -275,7 +275,7 @@ fn prepare12_table_on_sequence_sheet_selected_photo_and_fresh_blank() -> R<()> {
         b.object_history(&mut a.editor, false)?;
         assert_eq!(orders(b), prior);
         assert_eq!(b.selected_id(), before);
-        assert!(b.insert_parts(&group).is_empty());
+        assert!(b.work.insert_parts(&group).is_empty());
         for &id in &slots[first..] {
             assert!(b.work.live.document.row(id).is_none());
         }
@@ -334,7 +334,7 @@ fn install19_typed_continuation_then_add_then_table() -> R<()> {
             assert!(text == b.work.doc.stories[story]);
             assert_eq!(history(b)?[0], count);
             assert_eq!(
-                b.insert_parts(&group).len(),
+                b.work.insert_parts(&group).len(),
                 if count > prior { 3 } else { 0 }
             );
         }

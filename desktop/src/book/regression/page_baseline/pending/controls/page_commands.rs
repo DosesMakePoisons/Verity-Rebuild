@@ -80,8 +80,8 @@ fn retry(a: &mut App, cmd: Action) -> R<()> {
     a.execute(Do::Page(cmd))?;
     let b = a.book.as_ref().unwrap();
     match cmd {
-        Add | Duplicate => assert_eq!(b.total(), 9),
-        Delete => assert_eq!(b.total(), 7),
+        Add | Duplicate => assert_eq!(b.work.total(), 9),
+        Delete => assert_eq!(b.work.total(), 7),
         Move(..) => assert_eq!(&b.work.paging.order[..2], &[1, 0]),
     }
     assert!(

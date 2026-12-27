@@ -7,7 +7,7 @@ fn journal(cap: &Capture) -> R<(PathBuf, PathBuf, String)> {
     let path = dir.join("native.v11");
     let mut app = crate::book::regression::issue(cap)?;
     let book = app.book.as_mut().unwrap();
-    let (p, i) = book.placements()[0];
+    let (p, i) = book.work.placements()[0];
     book.work.doc.pages[p].objects[i].photo.caption = Caption::Title;
     book.write(&app.editor, &path)?;
     let title = book.work.doc.pages[p].objects[i].title();
@@ -71,7 +71,7 @@ fn refused_then_accepted(
     let saved = ok(fs::read(path))?;
     assert!(saved.starts_with(&edited) && saved.len() > edited.len());
     let (book, editor) = Book::load(cap, Some(path.into()))?;
-    let (p, i) = book.placements()[0];
+    let (p, i) = book.work.placements()[0];
     assert_eq!(book.work.doc.pages[p].objects[i].title(), "New coast");
     drop((book, editor));
     ok(fs::remove_dir_all(dir))
@@ -108,8 +108,8 @@ fn cl19_stale_caption_is_refused_after_an_unrelated_saved_edit() -> R<()> {
 
     // The title on disk stays the same. Only the file the view was made from has moved on.
     let (mut book, editor) = Book::load(&cap, Some(path.clone()))?;
-    let (p, i) = book.placements()[0];
-    let (page, index) = book.placements()[1];
+    let (p, i) = book.work.placements()[0];
+    let (page, index) = book.work.placements()[1];
     let fit = !book.work.doc.pages[page].objects[index].fit;
     book.work.doc.pages[page].objects[index].fit = fit;
     book.write(&editor, &path)?;

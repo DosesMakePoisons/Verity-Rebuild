@@ -1,14 +1,14 @@
 use super::*;
 use pages::{Action, EditTarget};
 pub(super) fn height(b: &Book, docks: &Workspace) -> i64 {
-    if b.total() <= 8 {
+    if b.work.total() <= 8 {
         return 457;
     }
     // In single-page view thumbnails form a compact two-column grid.
     let rows = if docks.facing {
-        scroll::spread_mode(docks.facing).spread_count(b.total())
+        scroll::spread_mode(docks.facing).spread_count(b.work.total())
     } else {
-        b.total().div_ceil(2)
+        b.work.total().div_ceil(2)
     };
     92 + 114 * rows as i64
 }
@@ -48,7 +48,7 @@ pub(super) fn paint(
     }
     let a = g.area(v);
     if let Some((n, after)) = docks.sheet.as_ref().and_then(|s| s.target.as_ref()) {
-        let (x, y, w, h) = studio::tile(n.page.position, source, docks.facing, b.total());
+        let (x, y, w, h) = studio::tile(n.page.position, source, docks.facing, b.work.total());
         let left = l + x + if *after { w + 2 } else { -4 };
         v.rect(
             out,
@@ -89,10 +89,10 @@ fn hit(b: &Book, docks: &Workspace, v: View, p: Pt) -> Option<(EditTarget, bool)
     let (l, t) = g.origin(v, docks.scroll[Pages as usize], height(b, docks));
     let local = (p.0 - l, p.1 - t);
     let source = g.source(v, height(b, docks));
-    let i =
-        (0..b.total()).find(|&n| studio::tile_hit(n, local, source, (docks.facing, b.total())))?;
-    let (x, _, w, _) = studio::tile(i, source, docks.facing, b.total());
-    Some((b.edit_target(i)?, local.0 >= x + w / 2))
+    let i = (0..b.work.total())
+        .find(|&n| studio::tile_hit(n, local, source, (docks.facing, b.work.total())))?;
+    let (x, _, w, _) = studio::tile(i, source, docks.facing, b.work.total());
+    Some((b.work.edit_target(i)?, local.0 >= x + w / 2))
 }
 impl App<'_> {
     pub(super) fn sheet_press(&mut self, p: Pt) -> R<bool> {
@@ -103,7 +103,8 @@ impl App<'_> {
         } else if let Some((from, _)) = hit(b, &self.docks, self.view, p) {
             self.docks.sheet = Some(SheetDrag {
                 shown: b
-                    .edit_target(b.rank(b.visible_page()))
+                    .work
+                    .edit_target(b.work.rank(b.visible_page()))
                     .ok_or("Contents has changed")?,
                 from,
                 start: p,
@@ -159,7 +160,7 @@ impl App<'_> {
     fn sheet_drop(&mut self, d: SheetDrag) -> R<()> {
         let Some(p) = self.pointer else { return Ok(()) };
         let b = self.book.as_ref().ok_or("Open a publication")?;
-        let from = b.resolve_edit(&d.from)?;
+        let from = b.work.resolve_edit(&d.from)?;
         if d.start.0.abs_diff(p.0).max(d.start.1.abs_diff(p.1)) < 5 {
             return self.visit(from);
         }
@@ -167,7 +168,7 @@ impl App<'_> {
             && to != d.from
         {
             b.verify_visible(&d.shown)?;
-            let to = b.resolve_edit(&to)?;
+            let to = b.work.resolve_edit(&to)?;
             self.execute(Do::Page(Action::Move(from, to, after)))?;
         }
         Ok(())
@@ -197,10 +198,10 @@ impl Book<'_> {
         let a = g.area(v);
         let (_, t) = g.origin(v, scroll, height(self, docks));
         let (_, y, _, h) = studio::tile(
-            self.rank(self.visible_page()),
+            self.work.rank(self.visible_page()),
             g.source(v, height(self, docks)),
             docks.facing,
-            self.total(),
+            self.work.total(),
         );
         let max = (height(self, docks) - a.h).max(0);
         let delta = (t + y + h + 22 - a.y - a.h).max(0) + (t + y - a.y - 84).min(0);
@@ -225,7 +226,7 @@ impl Book<'_> {
             .ok_or("Open the Pages panel")?;
         let (l, t) = g.origin(v, docks.scroll[Pages as usize], height(self, docks));
         let source = g.source(v, height(self, docks));
-        let (x, y, w, h) = studio::tile(rank, source, docks.facing, self.total());
+        let (x, y, w, h) = studio::tile(rank, source, docks.facing, self.work.total());
         let tile = (l + x + w / 2, t + y + h / 2);
         let (target, _) = hit(self, docks, v, tile).ok_or("No page at that tile")?;
         Ok((target.page, (l + x + 6, t + y + h + 9)))

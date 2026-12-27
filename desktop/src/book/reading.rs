@@ -123,7 +123,7 @@ impl Book<'_> {
         }: Edition<'_>,
     ) -> R<String> {
         self.publish(editor)?;
-        self.check_overflow()?;
+        self.work.check_overflow()?;
         let mut body = String::from(START);
         let mut controls = BTreeMap::new();
         let pages = self
@@ -139,7 +139,7 @@ impl Book<'_> {
                 "<header>VERITY · READING EDITION</header><h1>{name}</h1>"
             ));
         }
-        self.check_reading_range(pages)?;
+        self.work.check_reading_range(pages)?;
         for &page in pages {
             body.push_str(&self.read_page(page, title.is_some(), &mut controls)?);
         }
@@ -148,19 +148,6 @@ impl Book<'_> {
         }
         body.push_str("</main></body></html>");
         Ok(body)
-    }
-
-    fn reading_frame<'s>(
-        &self,
-        story: &'s Text,
-        page: usize,
-        omit_running: bool,
-    ) -> Option<&'s Room> {
-        let first = story
-            .frames
-            .iter()
-            .find(|f| self.work.paging.order.contains(&f.page))?;
-        (first.page == page && !(omit_running && running_field(self.role(story)))).then_some(first)
     }
 
     fn read_page(
@@ -177,7 +164,8 @@ impl Book<'_> {
             .iter()
             .enumerate()
             .filter_map(|(i, story)| {
-                self.reading_frame(story, page, omit_running)
+                self.work
+                    .reading_frame(story, page, omit_running)
                     .map(|frame| (i, frame))
             });
         for (i, frame) in starts {
@@ -200,9 +188,9 @@ impl Book<'_> {
 
     fn read_story(&self, i: usize, controls: &mut BTreeMap<String, u32>) -> R<String> {
         let t = &self.work.doc.stories[i];
-        match self.role(t) {
+        match self.work.role(t) {
             Some(Role::Equation(target)) => {
-                let n = self.equation_number(target)?;
+                let n = self.work.equation_number(target)?;
                 return Ok(format!(r##"<p><a href="#eq-{n}">Equation {n}</a></p>"##));
             }
             Some(Role::Measurement(name)) => {
@@ -228,7 +216,7 @@ impl Book<'_> {
                 .get(j)
                 .and_then(|row| levels?.get(&row.serial))
                 .copied()
-                .or(self.level(t));
+                .or(self.work.level(t));
             let tag = match level {
                 Some(1) => "h1",
                 Some(2) => "h2",
@@ -275,7 +263,7 @@ impl Book<'_> {
         let code = escape(source)?;
         match kind {
             "Equation" => {
-                let n = self.equation_number(&obj.id)?;
+                let n = self.work.equation_number(&obj.id)?;
                 Ok(format!(
                     r#"<figure id="eq-{n}"><figcaption>Equation {n}</figcaption><code>{code}</code></figure>"#
                 ))
@@ -289,6 +277,21 @@ impl Book<'_> {
             ),
             _ => Err("Unknown reading block".into()),
         }
+    }
+}
+
+impl Publication {
+    fn reading_frame<'s>(
+        &self,
+        story: &'s Text,
+        page: usize,
+        omit_running: bool,
+    ) -> Option<&'s Room> {
+        let first = story
+            .frames
+            .iter()
+            .find(|f| self.paging.order.contains(&f.page))?;
+        (first.page == page && !(omit_running && running_field(self.role(story)))).then_some(first)
     }
 }
 

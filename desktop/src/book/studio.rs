@@ -147,7 +147,10 @@ impl Book<'_> {
         label(
             e,
             (v, out),
-            (&format!("Export all {} pages", self.total()), (x + 56, 487)),
+            (
+                &format!("Export all {} pages", self.work.total()),
+                (x + 56, 487),
+            ),
             (15, true),
         );
         label(
@@ -239,7 +242,12 @@ pub(super) fn navigator(
         draw_tile(
             e,
             (v, out),
-            (rank, book.same_spread(docks, i), docks.facing, book.total()),
+            (
+                rank,
+                book.same_spread(docks, i),
+                docks.facing,
+                book.work.total(),
+            ),
             &entry.as_ref().ok_or("Missing thumbnail")?.1,
         );
         mark_current(book, docks.facing, (v, out), rank);
@@ -287,7 +295,7 @@ fn mark_current(b: &Book, facing: bool, (v, out): (View, &mut [u32]), rank: usiz
     if b.work.paging.order[rank] != b.visible_page() {
         return;
     }
-    let (x, y, w, h) = tile(rank, v, facing, b.total());
+    let (x, y, w, h) = tile(rank, v, facing, b.work.total());
     v.rect(out, [x + 4, y + h + 6, x + 9, y + h + 12], 0x00786d);
     v.rect(out, [x - 2, y - 4, x + w + 2, y], 0x00786d);
 }

@@ -37,6 +37,7 @@ mod transform;
 mod viewing;
 pub(crate) use viewing::{FrameDisplay, InsertDisplay};
 mod work;
+use work::Publication;
 mod workspace;
 use base64::{Engine, engine::general_purpose::STANDARD};
 pub(crate) use docks::Workspace;

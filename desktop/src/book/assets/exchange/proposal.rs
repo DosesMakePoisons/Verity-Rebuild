@@ -31,7 +31,7 @@ impl CaptionView {
     pub(super) fn read(book: &Book, number: usize) -> R<Self> {
         let slot = number
             .checked_sub(1)
-            .and_then(|i| book.placements().get(i).copied())
+            .and_then(|i| book.work.placements().get(i).copied())
             .ok_or("Missing picture")?;
         let page = &book.work.doc.pages[slot.0];
         let object = &page.objects[slot.1];

@@ -2,7 +2,7 @@
 //! validity. Looks up definitions in display order.
 //! Reads the publication and answers or refuses.
 use super::Link;
-use crate::book::{Book, Issue, Object, Page, R};
+use crate::book::{Issue, Object, Page, Publication, R};
 use std::collections::BTreeMap;
 
 impl Page {
@@ -46,10 +46,10 @@ pub(in crate::book) fn validate(doc: &Issue) -> R<()> {
     }
     Ok(())
 }
-impl Book<'_> {
+impl Publication {
     pub(super) fn definitions(&self) -> impl Iterator<Item = (usize, &Link)> {
-        self.work.paging.order.iter().flat_map(|&n| {
-            self.work.doc.pages[n]
+        self.paging.order.iter().flat_map(|&n| {
+            self.doc.pages[n]
                 .shared
                 .iter()
                 .filter(|(id, l)| **id == l.source)

@@ -268,18 +268,18 @@ fn exercise(stop: Option<Step>) -> R<()> {
         assert_eq!(result.unwrap_err(), expected);
         assert_eq!(trace.last(), Some(&point));
         before.check(b, &a.editor)?;
-        assert!(b.insert_parts(&group).is_empty());
+        assert!(b.work.insert_parts(&group).is_empty());
         unchanged(b, &a.editor)?;
     } else {
         result?;
         assert_eq!(trace.last(), Some(&Grouped));
-        assert!(b.insert_parts(&group).len() >= 3);
+        assert!(b.work.insert_parts(&group).len() >= 3);
         assert_eq!(history(b)?, [before.history[0] + 1, 0]);
         b.object_history(&mut a.editor, false)?;
         assert_eq!(orders(b), before.orders);
-        assert!(b.insert_parts(&group).is_empty());
+        assert!(b.work.insert_parts(&group).is_empty());
         b.object_history(&mut a.editor, true)?;
-        assert!(b.insert_parts(&group).len() >= 3);
+        assert!(b.work.insert_parts(&group).len() >= 3);
     }
     assert_eq!(
         ok(serde_json::to_vec(&b.work.doc.stories[before.focus.1]))?,

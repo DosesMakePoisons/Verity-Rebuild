@@ -45,7 +45,7 @@ fn a03_handoff_growth_keeps_first_page_artwork_undoable() -> R<()> {
         assert_eq!(b.work.live.document, rows);
         assert_eq!(b.work.live.slots, slots);
         assert_eq!(membership(&b), [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
-        assert_eq!(membership(&b), b.sequence().pages);
+        assert_eq!(membership(&b), b.work.sequence().pages);
     }
     unchanged(&mut b, &e)
 }
@@ -58,10 +58,10 @@ fn a03_handoff_rejects_replaced_page_before_growth() -> R<()> {
     let key = std::mem::replace(&mut b.work.doc.pages[1].id, uid());
     assert!(start(&mut b, &e).is_err());
     assert_eq!(b.work.live.document, before);
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     b.work.doc.pages[1].id = key;
     start(&mut b, &e)?.finish(&mut b, &e)?;
-    assert_eq!(b.total(), 10);
+    assert_eq!(b.work.total(), 10);
     Ok(())
 }
 
@@ -109,13 +109,13 @@ fn a03_handoff_resumes_at_first_then_positions_then_after_capture() -> R<()> {
             assert!(work.advance(&mut b, &e).is_err());
             assert_eq!(old, b.work.live.document);
             assert!(e.matches_draft(&stamp));
-            assert_eq!(b.total(), 8);
+            assert_eq!(b.work.total(), 8);
         }
         b.work.doc.pages[1].id = key;
         work.advance(&mut b, &e)?;
         assert_eq!(work.pending(), Pending::First { linked: true });
         assert!(b.changes.dirty && b.changes.history_dirty && b.save_status(&e).label() != "Saved");
-        assert_eq!(b.total(), 6 + words);
+        assert_eq!(b.work.total(), 6 + words);
         let accepted = b.work.live.document.clone();
         let slots = b.work.live.slots.clone();
         let (result, trace) = observe(None, || work.complete(&mut b, &e));
@@ -218,6 +218,6 @@ fn a03_handoff_refuses_torn_commit_and_equal_revision() -> R<()> {
     let (mut b, mut e) = proposal(&cap)?;
     e.revision -= 1;
     assert!(start(&mut b, &e).is_err());
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     Ok(())
 }

@@ -161,7 +161,7 @@ pub(in crate::book) fn paint(
             b,
             e,
             (v, out),
-            (obj, b.number(n), LIST + j as i64 * ROW, on),
+            (obj, b.work.number(n), LIST + j as i64 * ROW, on),
         );
     }
 }

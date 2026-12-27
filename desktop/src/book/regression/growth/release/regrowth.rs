@@ -34,7 +34,7 @@ pub(super) fn table<'a>(b: &mut Book<'a>, e: &Editor<'a>, group: &str) -> R<()> 
     let mut model = insert::Model::new("Table");
     model.rows.resize(85, model.rows[1].clone());
     b.install(e, model, group.into())?;
-    assert!(b.insert_parts(group).len() >= 3);
+    assert!(b.work.insert_parts(group).len() >= 3);
     Ok(())
 }
 
@@ -311,7 +311,7 @@ fn grouped_table_then_linked_growth_and_release_reopen_each_step() -> R<()> {
     let group = grow_with_control(&cap, &path, Addition::Table, "initial.v11")?;
     views::check(&mut panel, &path, (8, 8))?;
     let (b, _) = panel.current();
-    let members = b.insert_parts(&group);
+    let members = b.work.insert_parts(&group);
     let assets = b.work.doc.assets.clone();
     let order = b.work.paging.order.clone();
     let tail = b.work.live.slots.len() + 1;
@@ -330,9 +330,9 @@ fn grouped_table_then_linked_growth_and_release_reopen_each_step() -> R<()> {
         views::check(&mut panel, &path, (page, page))?;
         let (b, _) = panel.current();
         if index >= 2 {
-            assert_eq!(b.insert_parts(&group), members);
+            assert_eq!(b.work.insert_parts(&group), members);
         } else {
-            assert!(b.insert_parts(&group).is_empty());
+            assert!(b.work.insert_parts(&group).is_empty());
         }
         assert_eq!(b.work.doc.assets, assets);
         assert_eq!(b.work.paging.order.contains(&9), index == 0);

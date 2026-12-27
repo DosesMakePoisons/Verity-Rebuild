@@ -31,7 +31,7 @@ impl Book<'_> {
         for (c, n) in cursors {
             c.set(n);
         }
-        self.finish_parts(result?)
+        self.work.finish_parts(result?)
     }
 
     pub(crate) fn keep_layout(&self, e: &mut Editor) -> R<()> {

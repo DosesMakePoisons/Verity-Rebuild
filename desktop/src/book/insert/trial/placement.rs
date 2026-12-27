@@ -24,7 +24,7 @@ impl Placement {
         let mut sequence = b.work.doc.pages[0].sequence.clone();
         let mut growth = vec![];
         if count > parts.len() {
-            let at = b.insertion(&b.sequence(), source, true);
+            let at = b.work.insertion(&b.work.sequence(), source, true);
             let pos = native
                 .iter()
                 .position(|id| *id == b.work.live.slots[source])

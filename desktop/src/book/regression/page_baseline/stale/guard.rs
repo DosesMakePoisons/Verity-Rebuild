@@ -44,7 +44,7 @@ fn r1_04_late_manual_change_must_not_overwrite_the_new_sequence() -> R<()> {
         Add,
         true,
         |b, e| {
-            let mut seq = b.sequence();
+            let mut seq = b.work.sequence();
             seq.pages.swap(5, 6);
             b.work.doc.pages[0].sequence = Some(seq);
             b.reset_order()?;
@@ -66,7 +66,7 @@ fn r1_04_docket_changes_at_same_displayed_rank() -> R<()> {
                 let owner = b.work.live.document.page_place(id).unwrap().docket;
                 ownership::prepare(b)?;
                 assert_ne!(b.work.live.document.page_place(id).unwrap().docket, owner);
-                assert_eq!(b.rank(6), 6);
+                assert_eq!(b.work.rank(6), 6);
                 checkpoint(b, e)
             },
             "Choose the target again",
@@ -261,6 +261,6 @@ fn move_visible(b: &mut Book, e: &Editor) -> R<()> {
         b.work.live.document.page_place(id).unwrap()
     );
     b.work.live.document = doc;
-    assert_eq!(b.rank(b.visible_page()), 2);
+    assert_eq!(b.work.rank(b.visible_page()), 2);
     checkpoint(b, e)
 }

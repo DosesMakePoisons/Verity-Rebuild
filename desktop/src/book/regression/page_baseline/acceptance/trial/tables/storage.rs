@@ -135,14 +135,14 @@ fn verify(a: &mut App, group: &str, stage: Stage, prior: &Before) -> R<()> {
     let b = a.book.as_ref().unwrap();
     joint::check(b, prior)?;
     assert_eq!(
-        b.insert_parts(group).len(),
+        b.work.insert_parts(group).len(),
         if stage == Stage::Undo { 0 } else { 3 }
     );
     let redo = matches!(stage, Stage::Undo | Stage::SamePages);
     a.enter_select();
     shortcut(a, if redo { "y" } else { "z" })?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.insert_parts(group).len(), if redo { 3 } else { 0 });
+    assert_eq!(b.work.insert_parts(group).len(), if redo { 3 } else { 0 });
     assert_eq!(b.page, 8);
     assert!(a.transforming());
     if stage == Stage::SamePages {

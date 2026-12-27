@@ -31,7 +31,10 @@ fn shorter_styled_number_keeps_the_next_character_intact() -> R<()> {
     ];
     b.work.live.editor(b.cap, &source)?;
     let original = ok(serde_json::to_vec(&source))?;
-    let copy = b.inline_copy(&source, false, |_| Ok("1".into()))?.unwrap();
+    let copy = b
+        .work
+        .inline_copy(&source, false, |_| Ok("1".into()))?
+        .unwrap();
     b.work.live.editor(b.cap, &copy)?;
     let projected = &copy.paragraphs[0];
     assert_eq!(projected.text, "See page 1é");
@@ -114,7 +117,7 @@ fn check(b: &Book, first: usize, order: Order) -> R<()> {
     };
     let second = first + 1;
     let number = slot + 9;
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     assert_eq!(displayed(b, first)?, line);
     assert_eq!(
         displayed(b, second)?,

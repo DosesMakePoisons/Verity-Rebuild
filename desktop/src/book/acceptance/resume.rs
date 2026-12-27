@@ -61,7 +61,7 @@ impl Current<'_, '_, '_> {
             return Err("Cancel the frame preview before retrying the linked edit".into());
         }
         let before = if proposal {
-            self.book.check_source(self.editor)?;
+            self.book.work.check_source(self.editor)?;
             self.book
                 .linked_proposal(self.editor)?
                 .then_some(())
@@ -115,7 +115,7 @@ impl Current<'_, '_, '_> {
             return Err("Unverified publication".into());
         };
         let answer = work.finish(self, Ok)?;
-        self.book.finish_proposal(self.editor);
+        self.book.work.finish_proposal(self.editor);
         self.book.refused.warned_close = false;
         Ok(answer)
     }
@@ -149,7 +149,9 @@ impl Current<'_, '_, '_> {
                 .as_ref()
                 .is_some_and(|host| host.prior.borrow().is_some());
         if withdraw {
-            self.book.original_binding(self.editor, &mut expected.live);
+            self.book
+                .work
+                .original_binding(self.editor, &mut expected.live);
         }
         let mut feedback = Feedback::default();
         if let Some(previous) = self.book.refused.failed_input.take() {

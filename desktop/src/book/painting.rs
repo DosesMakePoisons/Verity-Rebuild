@@ -158,20 +158,20 @@ pub(super) fn paint_page(
             && i == book.active
             && interaction.is_some()
             && !book.transform.enabled
-            && (book.has_inline(i) || book.styled_instance(i))
+            && (book.work.has_inline(i) || book.work.styled_instance(i))
             && matches!(
-                book.role(&book.work.doc.stories[i]),
+                book.work.role(&book.work.doc.stories[i]),
                 None | Some(fields::Role::Plain | fields::Role::Heading(_))
             );
-        let generated = if live && book.styled_instance(i) {
+        let generated = if live && book.work.styled_instance(i) {
             book.styled_live(i, e)?
         } else if live {
             book.live_inline(i, e).unwrap_or_default()
         } else if published {
             book.field(i)?
-        } else if (book.shared_link(i).is_some()
-            || book.role(&book.work.doc.stories[i]).is_some()
-            || book.has_inline(i)
+        } else if (book.work.shared_link(i).is_some()
+            || book.work.role(&book.work.doc.stories[i]).is_some()
+            || book.work.has_inline(i)
             || book.value(&book.work.doc.stories[i]).is_some())
             && (book.transform.enabled
                 || i != book.active

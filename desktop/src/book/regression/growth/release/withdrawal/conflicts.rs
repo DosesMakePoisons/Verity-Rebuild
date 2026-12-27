@@ -55,7 +55,7 @@ fn a05b_only_restored_target_can_resume() -> R<()> {
     blocked(&mut draft, &mut b, &mut other)?;
     draft.retry(&mut b, &mut e)?.finish(&mut b, &e)?;
     assert_eq!(b.work.doc.stories[i].frames.len(), 2);
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     Ok(())
 }
 
@@ -223,6 +223,6 @@ fn a05b_independent_picture_move_does_not_erase_typing_ink() -> R<()> {
     assert!(draft.withdraw(&mut b, &mut e, true)?);
     assert!(context == e.edit_context()?);
     assert!(art == b.work.doc.pages[3]);
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     Ok(())
 }

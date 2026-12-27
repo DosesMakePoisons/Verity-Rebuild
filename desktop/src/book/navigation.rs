@@ -13,26 +13,6 @@ pub(super) fn headline(t: &Text) -> String {
         .join(" ")
 }
 impl<'a> Book<'a> {
-    pub(super) fn destination(&self, key: &str) -> Option<usize> {
-        self.work.doc.stories.iter().position(|t| t.id == key)
-    }
-    pub(super) fn section(&self, page: usize) -> &str {
-        if page >= self.work.doc.pages.len() {
-            return "Contents";
-        }
-        self.work
-            .doc
-            .stories
-            .iter()
-            .find(|t| {
-                t.frames[0].page == page
-                    && tideline::link(&t.id).is_some_and(|l| l.kind() == Kind::Header)
-            })
-            .and_then(|t| self.destination(tideline::link(&t.id)?.heading()))
-            .map_or(&self.work.doc.pages[page].name, |i| {
-                &self.work.doc.stories[i].paragraphs[0].text
-            })
-    }
     pub(super) fn outline(&self) -> Vec<(String, Do)> {
         let mut rows: Vec<_> = self
             .work
@@ -40,7 +20,7 @@ impl<'a> Book<'a> {
             .stories
             .iter()
             .enumerate()
-            .filter(|(_, t)| match self.role(t) {
+            .filter(|(_, t)| match self.work.role(t) {
                 Some(fields::Role::Heading(_)) => true,
                 None => tideline::is_target(&t.id),
                 _ => false,
@@ -48,17 +28,22 @@ impl<'a> Book<'a> {
             .collect();
         let mut all: Vec<_> = rows.drain(..).map(|(i, _)| Dest(i, None)).collect();
         all.extend(
-            self.entries(3)
+            self.work
+                .entries(3)
                 .into_iter()
                 .map(|e| e.0)
                 .filter(|d| d.1.is_some()),
         );
-        all.retain(|d| self.work.paging.order.contains(&self.location(*d).0));
-        all.sort_by_key(|d| self.reading(*d));
+        all.retain(|d| self.work.paging.order.contains(&self.work.location(*d).0));
+        all.sort_by_key(|d| self.work.reading(*d));
         all.into_iter()
             .map(|d| {
                 (
-                    format!("Outline   /   {}   {}", self.link_label(d), self.name_of(d)),
+                    format!(
+                        "Outline   /   {}   {}",
+                        self.link_label(d),
+                        self.work.name_of(d)
+                    ),
                     d.1.map_or(Do::Outline(d.0), |_| Do::Jump(d)),
                 )
             })
@@ -86,6 +71,7 @@ impl<'a> Book<'a> {
             return Ok(Some(" ".into()));
         }
         let index = self
+            .work
             .destination(key)
             .ok_or("Missing template destination")?;
         if self
@@ -96,49 +82,13 @@ impl<'a> Book<'a> {
         {
             self.route(Dest(index, None))?;
         }
-        Ok(self.template_with(t, (id, key, side.visible), |slot| {
+        Ok(self.work.template_with(t, (id, key, side.visible), |slot| {
             self.page_side(slot).ok().map(fields::padded)
         }))
     }
-    pub(super) fn template_with(
-        &self,
-        t: &Text,
-        (id, key, visible): (&str, &str, bool),
-        number: impl Fn(usize) -> Option<String>,
-    ) -> Option<String> {
-        let link = tideline::link(id)?;
-        let [p] = t.paragraphs.as_slice() else {
-            return None;
-        };
-        if p.text != link.original() || t.frames.len() != 1 {
-            return None;
-        }
-        let target = &self.work.doc.stories[self.destination(key)?];
-        let value = match link.kind() {
-            Kind::Number if !self.work.paging.order.contains(&target.frames[0].page) => {
-                "â€“".into()
-            }
-            Kind::Number => number(target.frames[0].page)?,
-            Kind::Folio if !visible => return None,
-            Kind::Folio => format!(
-                "{}{}",
-                link.original()
-                    .trim_end_matches(|c: char| c.is_ascii_digit()),
-                number(t.frames[0].page)?
-            ),
-            Kind::Label | Kind::Subtitle
-                if !self.work.paging.order.contains(&target.frames[0].page) =>
-            {
-                " ".into()
-            }
-            Kind::Subtitle => return None,
-            Kind::Label | Kind::Header => label(link, target)?,
-        };
-        (value != p.text).then_some(value)
-    }
     pub(super) fn field(&self, i: usize) -> R<Option<Editor<'a>>> {
         let t = &self.work.doc.stories[i];
-        if self.shared_link(i).is_some() {
+        if self.work.shared_link(i).is_some() {
             return self.projection(i);
         }
         let lines = self.field_lines(t)?;
@@ -147,7 +97,7 @@ impl<'a> Book<'a> {
         }
         let mut generated = t.clone();
         let contents = matches!(
-            self.role(t),
+            self.work.role(t),
             Some(fields::Role::Contents(_) | fields::Role::Continue(_))
         );
         generated.paragraphs = lines
@@ -158,13 +108,13 @@ impl<'a> Book<'a> {
             let reason = err.replace("Overflow", "Overset");
             format!(
                 "{reason} in generated text on page {}",
-                self.number(t.frames[0].page)
+                self.work.number(t.frames[0].page)
             )
         })?;
         Ok(Some(item))
     }
     pub(super) fn field_lines(&self, t: &Text) -> R<Vec<String>> {
-        match self.role(t) {
+        match self.work.role(t) {
             Some(r) => self.resolve(t, r),
             None => Ok(self.default_field(t)?.into_iter().collect()),
         }
@@ -180,13 +130,13 @@ impl<'a> Book<'a> {
             transform::angle(&self.work.doc.pages[page], &f.id, true),
             (x.into(), y.into()),
         );
-        if (self.has_inline(i)
+        if (self.work.has_inline(i)
             && matches!(
-                self.role(t),
+                self.work.role(t),
                 None | Some(fields::Role::Heading(_) | fields::Role::Plain)
             ))
             || matches!(
-                self.role(t),
+                self.work.role(t),
                 Some(fields::Role::Contents(_) | fields::Role::Continue(_))
             )
         {
@@ -195,8 +145,9 @@ impl<'a> Book<'a> {
             let hit = ed.source_hit((x.try_into().ok()?, y.try_into().ok()?))?;
             return self.hit_dest(t, hit);
         }
-        match self.role(t) {
+        match self.work.role(t) {
             None => self
+                .work
                 .destination(tideline::link(&t.id)?.heading())
                 .filter(|j| {
                     self.work
@@ -207,6 +158,60 @@ impl<'a> Book<'a> {
                 .map(|i| Dest(i, None)),
             _ => self.field_dest(t),
         }
+    }
+}
+
+impl Publication {
+    pub(super) fn destination(&self, key: &str) -> Option<usize> {
+        self.doc.stories.iter().position(|t| t.id == key)
+    }
+    pub(super) fn section(&self, page: usize) -> &str {
+        if page >= self.doc.pages.len() {
+            return "Contents";
+        }
+        self.doc
+            .stories
+            .iter()
+            .find(|t| {
+                t.frames[0].page == page
+                    && tideline::link(&t.id).is_some_and(|l| l.kind() == Kind::Header)
+            })
+            .and_then(|t| self.destination(tideline::link(&t.id)?.heading()))
+            .map_or(&self.doc.pages[page].name, |i| {
+                &self.doc.stories[i].paragraphs[0].text
+            })
+    }
+    pub(super) fn template_with(
+        &self,
+        t: &Text,
+        (id, key, visible): (&str, &str, bool),
+        number: impl Fn(usize) -> Option<String>,
+    ) -> Option<String> {
+        let link = tideline::link(id)?;
+        let [p] = t.paragraphs.as_slice() else {
+            return None;
+        };
+        if p.text != link.original() || t.frames.len() != 1 {
+            return None;
+        }
+        let target = &self.doc.stories[self.destination(key)?];
+        let value = match link.kind() {
+            Kind::Number if !self.paging.order.contains(&target.frames[0].page) => "â€“".into(),
+            Kind::Number => number(target.frames[0].page)?,
+            Kind::Folio if !visible => return None,
+            Kind::Folio => format!(
+                "{}{}",
+                link.original()
+                    .trim_end_matches(|c: char| c.is_ascii_digit()),
+                number(t.frames[0].page)?
+            ),
+            Kind::Label | Kind::Subtitle if !self.paging.order.contains(&target.frames[0].page) => {
+                " ".into()
+            }
+            Kind::Subtitle => return None,
+            Kind::Label | Kind::Header => label(link, target)?,
+        };
+        (value != p.text).then_some(value)
     }
 }
 impl App<'_> {
@@ -288,7 +293,7 @@ pub(super) fn generated_line(t: &Text, text: String, contents: bool) -> Paragrap
 impl Book<'_> {
     fn hit_dest(&self, t: &Text, hit: (usize, usize)) -> Option<Dest> {
         if matches!(
-            self.role(t),
+            self.work.role(t),
             Some(fields::Role::Contents(_) | fields::Role::Continue(_))
         ) {
             return self.partition(t).ok()?.1.get(hit.0).copied();
@@ -297,7 +302,7 @@ impl Book<'_> {
     }
 }
 
-impl Book<'_> {
+impl Publication {
     pub(super) fn copy_role(&self, t: &Text) -> Option<fields::Role> {
         use fields::Role;
         match self.role(t) {

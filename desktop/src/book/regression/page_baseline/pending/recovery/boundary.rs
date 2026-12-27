@@ -125,7 +125,7 @@ fn a03_scope_preserves_host_and_active_editor() -> R<()> {
             assert_eq!(b.active, active);
             assert_eq!(a.editor.flow.as_ref().unwrap().growth(), [(8, 1)]);
             assert!(a.editor.matches_draft(&stamp));
-            assert_eq!(b.total(), 8);
+            assert_eq!(b.work.total(), 8);
             Ok(())
         })?;
     }
@@ -168,7 +168,7 @@ fn a03_scope_keeps_active_and_parked_words_after_partial_acceptance() -> R<()> {
     let second = other.draft_words()?;
     let expected = format!("{first}\r\n\r\n{second}");
     stop(Point::AfterFlow, || b.publish(&a.editor));
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     let old = b.work.live.document.clone();
     assert_eq!(b.recovery_scope(), Some(Scope::Partial));
     {

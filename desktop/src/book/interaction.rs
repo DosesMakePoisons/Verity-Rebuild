@@ -171,7 +171,7 @@ impl<'a> Book<'a> {
     pub(crate) fn linked_inline(&self) -> bool {
         self.viewing.browse.is_none()
             && self.work.doc.stories[self.active].frames.len() > 1
-            && self.has_inline(self.active)
+            && self.work.has_inline(self.active)
     }
 }
 impl Book<'_> {

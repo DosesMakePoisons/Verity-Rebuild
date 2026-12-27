@@ -29,7 +29,7 @@ fn equation_target_is_durable() -> R<()> {
     let b = a.book.as_mut().unwrap();
     let check = |b: &Book, n: usize| -> R<()> {
         let t = &b.work.doc.stories[index];
-        let role = b.role(t).ok_or("lost binding")?;
+        let role = b.work.role(t).ok_or("lost binding")?;
         assert!(matches!(role,fields::Role::Equation(id) if *id==target));
         assert_eq!(b.resolve(t, role)?, [format!("Equation {n}")]);
         assert!(b.field(index)?.is_some());
@@ -44,7 +44,7 @@ fn equation_target_is_durable() -> R<()> {
     check(&b, 1)?;
     b.install(&e, insert::Model::new("Equation"), uid())?;
     let earlier = b.page;
-    assert!(b.rank(earlier) < b.rank(page));
+    assert!(b.work.rank(earlier) < b.work.rank(page));
     let first = b.work.doc.pages[earlier].objects.len() - 1;
     let second = b.work.doc.pages[page]
         .objects
@@ -188,7 +188,7 @@ fn equation_copy_tracks_its_own_target_in_reading_order() -> R<()> {
             .find(|(_, role)| matches!(role, fields::Role::Equation(_)))
             .ok_or("lost reference")?;
         assert!(matches!(role, fields::Role::Equation(id) if *id == p.objects.last().unwrap().id));
-        let text = &b.work.doc.stories[b.destination(key).ok_or("lost frame")?];
+        let text = &b.work.doc.stories[b.work.destination(key).ok_or("lost frame")?];
         assert_eq!(b.resolve(text, role)?, [format!("Equation {number}")]);
         Ok(())
     };

@@ -16,7 +16,7 @@ impl Book<'_> {
         match id {
             Pages => return Ok(Body::Sheets(sheets::height(self, docks))),
             Assets if !docks.library => {
-                return Ok(Body::Images(self.placements()));
+                return Ok(Body::Images(self.work.placements()));
             }
             Inspect => return Ok(Body::Inspector),
             Assets => rows = self.library_rows(),
@@ -76,7 +76,7 @@ impl Book<'_> {
             heading("Publication checks"),
             heading(&format!(
                 "{} pages    {} images",
-                self.total(),
+                self.work.total(),
                 self.pictures.images.len()
             )),
             heading(&format!("Missing images    {missing}")),
@@ -103,7 +103,7 @@ impl Book<'_> {
                 .ok_or("No frame")?
                 .page;
             rows.push(action(
-                &format!("Overset    /    Page {}", self.number(n)),
+                &format!("Overset    /    Page {}", self.work.number(n)),
                 Do::Visit(n),
             ));
             count += 1;
@@ -184,7 +184,7 @@ pub(in crate::book) fn arrange_rows() -> Vec<Row> {
 }
 fn frame_row(book: &Book, (i, f): (usize, &Room)) -> Row {
     action(
-        &format!("Frame {}    /    Page {}", i + 1, book.number(f.page)),
+        &format!("Frame {}    /    Page {}", i + 1, book.work.number(f.page)),
         Do::Story(i),
     )
 }
@@ -200,9 +200,9 @@ pub(in crate::book) fn page_warnings(b: &Book) -> Vec<Row> {
         else {
             continue;
         };
-        if b.shared_link(i).is_some() && b.projection(i).is_err() {
+        if b.work.shared_link(i).is_some() && b.projection(i).is_err() {
             warnings.push(action(
-                &format!("Check linked text   /   {}", b.number(n)),
+                &format!("Check linked text   /   {}", b.work.number(n)),
                 Do::Visit(n),
             ))
         }
@@ -211,23 +211,23 @@ pub(in crate::book) fn page_warnings(b: &Book) -> Vec<Row> {
             .iter()
             .any(|f| !b.work.paging.order.contains(&f.page));
         let link = matches!(
-            b.role(t),
+            b.work.role(t),
             Some(
                 fields::Role::Equation(_)
                     | fields::Role::Reference(..)
                     | fields::Role::Paragraph(..)
                     | fields::Role::Running
             )
-        ) || b.has_inline(i);
+        ) || b.work.has_inline(i);
         if link && b.field(i).is_err() {
             warnings.push(action(
-                &format!("Check reference   /   {}", b.number(n)),
+                &format!("Check reference   /   {}", b.work.number(n)),
                 Do::Visit(n),
             ))
         }
         if broken {
             warnings.push(action(
-                &format!("Thread page removed   /   {}", b.number(n)),
+                &format!("Thread page removed   /   {}", b.work.number(n)),
                 Do::Visit(n),
             ))
         }
@@ -236,14 +236,15 @@ pub(in crate::book) fn page_warnings(b: &Book) -> Vec<Row> {
 }
 
 fn asset_warnings(b: &Book) -> Vec<Row> {
-    b.placements()
+    b.work
+        .placements()
         .into_iter()
         .filter_map(|(n, i)| {
             let o = &b.work.doc.pages[n].objects[i];
             let ppi = b.info(o)?.ppi(o);
             (ppi < 300.).then(|| {
                 action(
-                    &format!("Low PPI   /   {:.0}   ·   Page {}", ppi, b.number(n)),
+                    &format!("Low PPI   /   {:.0}   ·   Page {}", ppi, b.work.number(n)),
                     Do::Asset(assets::Action::Jump(n, i)),
                 )
             })

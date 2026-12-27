@@ -31,7 +31,7 @@ fn page_four(point: Option<Point>, follow: bool) -> R<()> {
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_mut().unwrap();
     assert_eq!(b.visible_page(), HOST);
-    assert_eq!(b.rank(HOST), 3);
+    assert_eq!(b.work.rank(HOST), 3);
     let history_before = history(b)?;
     let parked = b.editors[10].as_mut().unwrap();
     parked.place_test_caret(0, 0)?;
@@ -197,7 +197,7 @@ fn verify06_before_adoption_then_changed_focus_keeps_only_typing() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.recovery_scope(), Some(Scope::Unadopted));
         assert_eq!(b.work.live.document, old);
-        assert!(b.total() == 8 && a.editor.matches_draft(&stamp));
+        assert!(b.work.total() == 8 && a.editor.matches_draft(&stamp));
         assert_eq!(status(&a), "Edit pending");
     }
     a.book.as_mut().unwrap().work.live.slots.swap(0, 1);

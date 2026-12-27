@@ -114,7 +114,7 @@ fn bm03_fresh_has_no_sample_links_stories_or_file() -> R<()> {
             .doc
             .stories
             .iter()
-            .all(|t| sample.destination(&t.id).is_none())
+            .all(|t| sample.work.destination(&t.id).is_none())
     );
     assert!(fresh.disk.path.is_none() && !fresh.work.doc.stories.is_empty());
     assert!(fresh.work.doc.stories.iter().all(|t| !article(t)));

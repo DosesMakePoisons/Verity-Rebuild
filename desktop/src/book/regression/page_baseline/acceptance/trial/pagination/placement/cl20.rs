@@ -33,7 +33,7 @@ fn cl20_second_gap_table_keeps_first_whole() -> R<()> {
     controls::interrupt(Output::Pages(3));
     b.edit_group(&a.editor, own.clone(), group.clone())?;
     assert_eq!(history(b)?, [before.history[0] + 1, 0]);
-    let parts = b.insert_parts(&group);
+    let parts = b.work.insert_parts(&group);
     assert_eq!(parts.len(), 3);
     for (_, n) in parts {
         assert!(

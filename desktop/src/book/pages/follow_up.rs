@@ -33,8 +33,9 @@ impl Missed {
         Self {
             request: COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             target: b
-                .edit_target(b.rank(page))
-                .filter(|t| b.resolve_edit(t) == Ok(page)),
+                .work
+                .edit_target(b.work.rank(page))
+                .filter(|t| b.work.resolve_edit(t) == Ok(page)),
             display: b.work.paging.order.clone(),
             sequence: b.work.doc.pages[0].sequence.clone(),
             native: b.work.live.document.pages().collect(),
@@ -53,7 +54,7 @@ impl Missed {
         {
             return Err(STALE.into());
         }
-        b.resolve_edit(self.target.as_ref().ok_or(STALE)?)
+        b.work.resolve_edit(self.target.as_ref().ok_or(STALE)?)
     }
 }
 

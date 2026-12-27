@@ -205,7 +205,10 @@ pub(super) fn check_release(state: &Checkpoint, book: &Book, editor: &Editor) ->
             .map_err(|e| e.sentence())?;
         let owner = local(host.owner, 0)?;
         let key = story_key(doc, host.owner)?;
-        let index = book.destination(key).ok_or("Missing continuation owner")?;
+        let index = book
+            .work
+            .destination(key)
+            .ok_or("Missing continuation owner")?;
         if Host::new(book, owner, page)? != *host
             || book.page_evidence(page, (index, editor), Some(&slots)) != Evidence::Clear
         {

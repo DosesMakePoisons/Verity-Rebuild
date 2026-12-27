@@ -106,7 +106,7 @@ fn replay(redo: bool, rows: usize, point: Stop) -> R<()> {
         (true, 4) => 1,
         _ => 3,
     };
-    assert_eq!(b.insert_parts(&group).len(), expected);
+    assert_eq!(b.work.insert_parts(&group).len(), expected);
     if rows == 0 {
         assert_eq!(b.page, 2);
         assert_eq!(
@@ -176,9 +176,9 @@ fn table20_shrink_final_sync() -> R<()> {
 
 fn read_table(a: &mut App, group: &str, rows: usize) -> R<()> {
     let b = a.book.as_mut().unwrap();
-    let members = b.insert_parts(group);
+    let members = b.work.insert_parts(group);
     assert_eq!(members, [(0, 8), (1, 9), (2, 10)]);
-    let start = b.rank(8);
+    let start = b.work.rank(8);
     let end = start + 3;
     for pages in [start..start + 1, start + 1..end, start..end - 1] {
         let result = b.reading_range(&a.editor, false, reading::Edition { pages, title: None });

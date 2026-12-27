@@ -60,7 +60,7 @@ fn table26_later_growth() -> R<()> {
         more_headings(&mut a)?;
         a.visit(9)?;
         let b = a.book.as_mut().unwrap();
-        b.check_overflow()?;
+        b.work.check_overflow()?;
         let expected = [0, 1, 8, 9, 10, 11, 12, 2, 3, 4, 5, 6, 7];
         assert_eq!(b.work.paging.order, expected);
         controls::interrupt(Output::Pages(3));

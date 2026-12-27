@@ -298,7 +298,7 @@ fn renaming_a_heading_refreshes_dependent_titles_and_keeps_unrelated_previews() 
     shortcut(&mut a, "a")?;
     type_in(&mut a, "Café")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 8);
+    assert_eq!(b.work.total(), 8);
     assert_eq!(displayed(b, title)?, "Café");
     assert_eq!(displayed(b, number)?, "08");
     assert!(b.viewing.previews.borrow()[3].is_none());

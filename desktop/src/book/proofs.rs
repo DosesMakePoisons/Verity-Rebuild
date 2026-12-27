@@ -8,7 +8,7 @@ use std::{
 impl Book<'_> {
     pub(super) fn export_pages(&self, e: &Editor, folder: &Path) -> R<PathBuf> {
         self.guard_publication()?;
-        self.check_overflow()?;
+        self.work.check_overflow()?;
         // Check all linked fields before creating a partial PNG set.
         for (i, _) in self.work.doc.stories.iter().enumerate().filter(|(_, t)| {
             t.frames
@@ -26,7 +26,7 @@ impl Book<'_> {
             paper_size: crate::paper::counts(),
         };
         let mut out = vec![0; 1280 * 1680];
-        for i in 0..self.total() {
+        for i in 0..self.work.total() {
             paint_page(
                 self,
                 e,

@@ -44,7 +44,7 @@ fn delete_reports(a: &mut App, wording: &str) -> R<()> {
         "{:?}",
         b.work.paging.order
     );
-    assert!(b.sequence().removed.contains(&n));
+    assert!(b.work.sequence().removed.contains(&n));
     if wording == REPLACEABLE {
         // Contents still need the space. Reflow supplies a different sheet.
         assert_eq!(

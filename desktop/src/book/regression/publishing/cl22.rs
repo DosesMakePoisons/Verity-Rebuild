@@ -34,9 +34,9 @@ fn cl22_png_proof_follows_moved_order_and_live_text_without_selection() -> R<()>
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.work.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert_eq!((b.page, b.selected()), kept);
-    assert_eq!(ok(fs::read_dir(&dir))?.count(), b.total());
+    assert_eq!(ok(fs::read_dir(&dir))?.count(), b.work.total());
     assert!(same(&proof(&dir, 0)?, &full_page(&a, 5)?));
-    let live = proof(&dir, b.rank(2))?;
+    let live = proof(&dir, b.work.rank(2))?;
     assert!(same(&live, &full_page(&a, 2)?));
     assert!(!same(&live, &clean));
     // Positive control: the canvas draws the selection the proof must omit.

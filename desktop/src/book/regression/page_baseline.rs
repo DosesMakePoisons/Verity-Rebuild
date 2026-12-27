@@ -41,7 +41,7 @@ fn orders(b: &Book) -> Orders {
             .pages()
             .map(|p| b.work.live.slots.iter().position(|&s| s == p).unwrap())
             .collect(),
-        manual: b.sequence().pages,
+        manual: b.work.sequence().pages,
         display: b.work.paging.order.clone(),
     }
 }
@@ -153,7 +153,7 @@ fn add(a: &mut App, path: &Path, panel: bool, siblings: bool) -> R<Checkpoint> {
             "Existing page, link or artwork changed"
         );
         assert_eq!(
-            b.sequence().removed,
+            b.work.sequence().removed,
             before.pages[0].sequence.clone().unwrap_or_default().removed
         );
         assert!(b.work.doc.assets == before.assets);
@@ -222,7 +222,7 @@ fn ordinary(select: bool, siblings: bool) -> R<()> {
         a.jump_heading(10)?;
         a.assign(fields::Action::Contents(3))?;
         let b = a.book.as_mut().unwrap();
-        b.work.doc.pages[0].sequence = Some(b.sequence());
+        b.work.doc.pages[0].sequence = Some(b.work.sequence());
         b.publish(&a.editor)?;
         a.page_action(Add)?;
         shortcut(&mut a, "z")?;
@@ -237,7 +237,7 @@ fn ordinary(select: bool, siblings: bool) -> R<()> {
         a.visit(8)?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.work.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
-        assert_eq!(b.sequence().pages, (0..8).collect::<Vec<_>>());
+        assert_eq!(b.work.sequence().pages, (0..8).collect::<Vec<_>>());
         assert!(b.work.doc.pages[8].auto.is_some() && b.work.doc.pages[9].auto.is_some());
         assert!(b.work.art.available(true));
         assert!(b.work.live.document.dockets().count() >= 2);

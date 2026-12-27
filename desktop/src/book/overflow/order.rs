@@ -12,7 +12,7 @@ pub(super) fn leads(b: &Book) -> Vec<usize> {
         .enumerate()
         .filter(|(_, t)| {
             b.work.paging.order.contains(&t.frames[0].page)
-                && matches!(b.role(t), Some(Role::Contents(_)))
+                && matches!(b.work.role(t), Some(Role::Contents(_)))
         })
         .map(|(i, _)| i)
         .collect()
@@ -36,7 +36,7 @@ pub(super) fn collect_pages(
 ) -> usize {
     for (j, r) in flow.ranges {
         let n = b.work.doc.stories[j].frames[0].page;
-        if b.work.doc.pages[n].auto.is_none() && b.rank(n) > b.rank(tail) {
+        if b.work.doc.pages[n].auto.is_none() && b.work.rank(n) > b.work.rank(tail) {
             tail = n;
         }
         if !r.is_empty() {
@@ -51,7 +51,7 @@ pub(super) fn arrange_pages(
     tails: BTreeMap<String, usize>,
 ) -> Vec<usize> {
     let mut after: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
-    let plan = b.sequence();
+    let plan = b.work.sequence();
     let order = plan.pages;
     for (n, p) in b.work.doc.pages.iter().enumerate() {
         let Some(a) = &p.auto else {
@@ -59,7 +59,7 @@ pub(super) fn arrange_pages(
         };
         if order.contains(&n)
             || plan.removed.contains(&n)
-            || (!used.contains(&n) && !b.customized(n))
+            || (!used.contains(&n) && !b.work.customized(n))
         {
             continue;
         }
@@ -67,7 +67,8 @@ pub(super) fn arrange_pages(
             .get(&a.source)
             .copied()
             .or_else(|| {
-                b.destination(&a.source)
+                b.work
+                    .destination(&a.source)
                     .map(|i| b.work.doc.stories[i].frames[0].page)
             })
             .unwrap_or(0);
@@ -82,6 +83,6 @@ pub(super) fn arrange_pages(
         .into_iter()
         .flat_map(|i| std::iter::once(i).chain(after.remove(&i).unwrap_or_default()))
         .collect::<Vec<_>>();
-    b.arrange_tables(&mut display);
+    b.work.arrange_tables(&mut display);
     display
 }

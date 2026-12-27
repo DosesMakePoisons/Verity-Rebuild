@@ -15,7 +15,7 @@ fn author_fields_roundtrip() -> R<()> {
     studio_press(&mut a, 533, 175)?;
     let b = a.book.as_ref().unwrap();
     assert!(matches!(
-        b.role(&b.work.doc.stories[37]),
+        b.work.role(&b.work.doc.stories[37]),
         Some(Role::Heading(2))
     ));
     shortcut(&mut a, "z")?;
@@ -27,9 +27,9 @@ fn author_fields_roundtrip() -> R<()> {
     let toc = a.book.as_ref().unwrap().active;
     field_menu(&mut a, "contents")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.headings(3), vec![23, 32, 36, 37, 45]);
+    assert_eq!(b.work.headings(3), vec![23, 32, 36, 37, 45]);
     assert!(matches!(
-        b.role(&b.work.doc.stories[toc]),
+        b.work.role(&b.work.doc.stories[toc]),
         Some(Role::Contents(3))
     ));
     for (i, n) in [(0, "42"), (1, "582"), (2, "205")] {
@@ -73,17 +73,17 @@ fn author_fields_roundtrip() -> R<()> {
     }
     assert_eq!(b.work.doc.stories[toc].paragraphs[0].text, "Type here");
     assert!(matches!(
-        b.role(&b.work.doc.stories[22]),
+        b.work.role(&b.work.doc.stories[22]),
         Some(Role::Number(true))
     ));
     b.object_history(&mut e, false)?;
-    assert!(b.role(&b.work.doc.stories[22]).is_none());
+    assert!(b.work.role(&b.work.doc.stories[22]).is_none());
     b.write(&e, &file)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(file))?;
     b.object_history(&mut e, true)?;
     assert!(matches!(
-        b.role(&b.work.doc.stories[22]),
+        b.work.role(&b.work.doc.stories[22]),
         Some(Role::Number(true))
     ));
     Ok(())
@@ -102,22 +102,22 @@ fn author_roles_depth_overflow_and_missing_reference() -> R<()> {
     a.jump_heading(22)?;
     a.assign(Action::Number(false))?;
     a.assign(Action::Contents(3))?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 9);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 9);
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     let b = a.book.as_ref().unwrap();
     assert!(matches!(
-        b.role(&b.work.doc.stories[22]),
+        b.work.role(&b.work.doc.stories[22]),
         Some(Role::Number(false))
     ));
-    assert_eq!(b.headings(2), vec![23, 32, 36, 45]);
-    assert_eq!(b.headings(3), vec![23, 32, 36, 37, 45]);
+    assert_eq!(b.work.headings(2), vec![23, 32, 36, 45]);
+    assert_eq!(b.work.headings(3), vec![23, 32, 36, 37, 45]);
     a.jump_heading(37)?;
     shortcut(&mut a, "a")?;
     type_in(&mut a, "Pebbles")?;
     let b = a.book.as_ref().unwrap();
     let t = &b.work.doc.stories[21];
-    assert_eq!(b.resolve(t, b.role(t).unwrap())?, vec!["Pebbles"]);
+    assert_eq!(b.resolve(t, b.work.role(t).unwrap())?, vec!["Pebbles"]);
     a.assign(Action::Plain)?;
     let b = a.book.as_ref().unwrap();
     assert!(b.field(21).is_err());
@@ -143,8 +143,8 @@ fn threads_heading_inline_origin_and_restart() -> R<()> {
     field_menu(&mut a, "paragraph heading 2")?;
     let dest = Dest(26, Some(3));
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.location(dest).0, 3);
-    assert!(b.entries(2).contains(&(dest, 2)));
+    assert_eq!(b.work.location(dest).0, 3);
+    assert!(b.work.entries(2).contains(&(dest, 2)));
     a.jump_heading(11)?;
     a.editor.place_test_caret(0, 0)?;
     field_menu(&mut a, "inline we find")?;
@@ -174,7 +174,7 @@ fn threads_heading_inline_origin_and_restart() -> R<()> {
     drop(a);
     let (b, _e) = Book::load(&cap, Some(file))?;
     assert!(b.inline_at(&b.work.doc.stories[11], (0, 5)) == Some(dest));
-    assert_eq!(b.location(dest).0, 3);
+    assert_eq!(b.work.location(dest).0, 3);
     Ok(())
 }
 #[test]
@@ -184,12 +184,12 @@ fn threads_contents_continues_and_refills() -> R<()> {
     let dir = transform_dir()?;
     a.jump_heading(10)?;
     field_menu(&mut a, "start flowing")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 9);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 9);
     a.visit(3)?;
     a.execute(workspace::Do::AddText)?;
     let next = a.book.as_ref().unwrap().active;
     field_menu(&mut a, "continue contents")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 8);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 8);
     let b = a.book.as_ref().unwrap();
     let (_, first) = b.partition(&b.work.doc.stories[10])?;
     let (_, second) = b.partition(&b.work.doc.stories[next])?;
@@ -200,7 +200,7 @@ fn threads_contents_continues_and_refills() -> R<()> {
             .iter()
             .chain(&second)
             .copied()
-            .eq(b.entries(3).into_iter().map(|e| e.0))
+            .eq(b.work.entries(3).into_iter().map(|e| e.0))
     );
     a.execute(workspace::Do::Preview)?;
     let (x, y) = View::portrait((1280, 824)).screen(125, 316);
@@ -233,7 +233,7 @@ fn threads_reflow_updates_reference_and_undo() -> R<()> {
     a.insert_link(d)?;
     let verify = |a: &App, num: usize| -> R<()> {
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.location(d).0 + 1, num);
+        assert_eq!(b.work.location(d).0 + 1, num);
         let mut t = b.work.doc.stories[11].clone();
         b.field(11)?.unwrap().snapshot(&mut t)?;
         assert!(t.paragraphs[0].text.starts_with(&format!("See page {num}")));

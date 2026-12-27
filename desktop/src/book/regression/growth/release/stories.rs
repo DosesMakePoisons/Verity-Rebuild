@@ -36,7 +36,7 @@ fn selection(b: &Book, e: &Editor) -> Selection {
 }
 
 fn set_focus<'a>(b: &mut Book<'a>, e: &mut Editor<'a>, at: &Selection) -> R<()> {
-    let i = b.destination(&at.0).ok_or("Missing test story")?;
+    let i = b.work.destination(&at.0).ok_or("Missing test story")?;
     let page = b.work.doc.stories[i].frames[0].page;
     b.focus(e, page, i)?;
     e.resume(at.1)?;

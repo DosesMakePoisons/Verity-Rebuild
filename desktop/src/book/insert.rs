@@ -169,8 +169,14 @@ impl Part {
     }
 }
 impl<'a> Book<'a> {
+    pub(super) fn insert_selected(&self) -> bool {
+        self.object_target(ObjectAction::EditInsert).is_ok()
+    }
+}
+
+impl Publication {
     fn page_inserts(&self, page: usize) -> impl Iterator<Item = &Part> {
-        self.work.doc.pages[page]
+        self.doc.pages[page]
             .objects
             .iter()
             .filter_map(|o| o.insert.as_deref())
@@ -182,7 +188,6 @@ impl<'a> Book<'a> {
             part.count_start(&mut groups)?;
         }
         if self
-            .work
             .paging
             .order
             .iter()
@@ -199,12 +204,11 @@ impl<'a> Book<'a> {
     }
     pub(super) fn insert_parts(&self, group: &str) -> Vec<(usize, usize)> {
         let mut parts = self
-            .work
             .paging
             .order
             .iter()
             .flat_map(|&n| {
-                self.work.doc.pages[n]
+                self.doc.pages[n]
                     .objects
                     .iter()
                     .filter_map(move |o| Some((n, o.insert.as_ref()?)))
@@ -214,9 +218,6 @@ impl<'a> Book<'a> {
             .collect::<Vec<_>>();
         parts.sort_unstable();
         parts
-    }
-    pub(super) fn insert_selected(&self) -> bool {
-        self.object_target(ObjectAction::EditInsert).is_ok()
     }
 }
 // A short per-book cache keeps zoomed tables legible without resampling on every caret blink.

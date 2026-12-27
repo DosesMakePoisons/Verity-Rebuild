@@ -77,44 +77,6 @@ pub(super) fn frame(page: usize, rect: [i64; 4], text: &str, size: i64) -> Text 
     }
 }
 impl Book<'_> {
-    pub(super) fn total(&self) -> usize {
-        self.work.paging.order.len()
-    }
-    pub(super) fn rank(&self, page: usize) -> usize {
-        self.work
-            .paging
-            .order
-            .iter()
-            .position(|&p| p == page)
-            .unwrap_or(0)
-    }
-    pub(super) fn number(&self, page: usize) -> usize {
-        self.rank(page) + 1
-    }
-    pub(super) fn reading(&self, d: Dest) -> (usize, i64, i64, usize) {
-        self.heading_order(d, &self.work.paging.positions)
-    }
-    pub(super) fn page_name(&self, n: usize) -> &str {
-        &self.work.doc.pages[n].name
-    }
-    pub(super) fn check_overflow(&self) -> R<()> {
-        self.work
-            .paging
-            .overflow_error
-            .as_ref()
-            .map_or(Ok(()), |d| Err(d.message()))
-    }
-    fn customized(&self, n: usize) -> bool {
-        let p = &self.work.doc.pages[n];
-        let Some(a) = &p.auto else { return false };
-        let stories = self
-            .work
-            .doc
-            .stories
-            .iter()
-            .filter(|s| s.frames[0].page == n);
-        signature(p, stories).ok() != Some(a.original)
-    }
     pub(crate) fn parent_if_hidden(&self) -> Option<usize> {
         if self.work.paging.order.contains(&self.page) {
             return None;
@@ -122,7 +84,7 @@ impl Book<'_> {
         let parent = self.work.doc.pages[self.page]
             .auto
             .as_ref()
-            .and_then(|a| self.destination(&a.source))
+            .and_then(|a| self.work.destination(&a.source))
             .map(|i| self.work.doc.stories[i].frames[0].page);
         Some(
             parent
@@ -131,7 +93,7 @@ impl Book<'_> {
         )
     }
     pub(super) fn paginate(&mut self) {
-        let inputs = self.pagination_inputs();
+        let inputs = self.work.pagination_inputs();
         if self.work.paging.inputs == inputs {
             return;
         }
@@ -152,7 +114,7 @@ impl Book<'_> {
             self.editors.truncate(stories);
             self.viewing.previews.borrow_mut().truncate(pages);
         }
-        self.work.paging.inputs = self.pagination_inputs();
+        self.work.paging.inputs = self.work.pagination_inputs();
         if self
             .viewing
             .browse
@@ -160,6 +122,40 @@ impl Book<'_> {
         {
             self.viewing.browse = None
         }
+    }
+}
+
+impl Publication {
+    pub(super) fn total(&self) -> usize {
+        self.paging.order.len()
+    }
+    pub(super) fn rank(&self, page: usize) -> usize {
+        self.paging
+            .order
+            .iter()
+            .position(|&p| p == page)
+            .unwrap_or(0)
+    }
+    pub(super) fn number(&self, page: usize) -> usize {
+        self.rank(page) + 1
+    }
+    pub(super) fn reading(&self, d: Dest) -> (usize, i64, i64, usize) {
+        self.heading_order(d, &self.paging.positions)
+    }
+    pub(super) fn page_name(&self, n: usize) -> &str {
+        &self.doc.pages[n].name
+    }
+    pub(super) fn check_overflow(&self) -> R<()> {
+        self.paging
+            .overflow_error
+            .as_ref()
+            .map_or(Ok(()), |d| Err(d.message()))
+    }
+    fn customized(&self, n: usize) -> bool {
+        let p = &self.doc.pages[n];
+        let Some(a) = &p.auto else { return false };
+        let stories = self.doc.stories.iter().filter(|s| s.frames[0].page == n);
+        signature(p, stories).ok() != Some(a.original)
     }
 }
 

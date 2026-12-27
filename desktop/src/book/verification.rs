@@ -12,8 +12,8 @@ impl App<'_> {
             scale: 100,
             paper_size: (640, 840),
         };
-        b.check_overflow()?;
-        for page in 0..b.total() {
+        b.work.check_overflow()?;
+        for page in 0..b.work.total() {
             let mut out = vec![0; 640 * 840];
             check_page(b, e, (v, &mut out), b.work.paging.order[page])?;
             let pixels: Vec<u8> = out

@@ -19,7 +19,7 @@ fn table_growth_replay() -> R<()> {
     model.rows.resize(85, model.rows[1].clone());
     let group = uid();
     b.install(&a.editor, model, group.clone())?;
-    let parts = b.insert_parts(&group);
+    let parts = b.work.insert_parts(&group);
     assert!(parts.len() >= 3);
     let after = membership(b);
     assert_eq!(after, b.work.paging.order);
@@ -37,7 +37,7 @@ fn table_growth_replay() -> R<()> {
     assert_eq!(membership(&b), before);
     assert_eq!(b.work.paging.order, before);
     assert_eq!(b.work.live.slots, slots);
-    assert!(b.insert_parts(&group).is_empty());
+    assert!(b.work.insert_parts(&group).is_empty());
     assert!(b.selected_id().is_none());
     b.write(&e, &path)?;
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
@@ -48,7 +48,7 @@ fn table_growth_replay() -> R<()> {
     assert_eq!(b.work.live.document, native);
     assert_eq!(b.work.live.slots, slots);
     assert_eq!(b.selected_id(), Some(selected));
-    assert_eq!(b.insert_parts(&group), parts);
+    assert_eq!(b.work.insert_parts(&group), parts);
     assert_eq!(b.work.doc.assets, assets);
     assert!(b.work.doc.pages == drawn);
     Ok(())
@@ -107,7 +107,7 @@ fn four_linked_frames() -> R<()> {
     b.editors.push(Some(editor));
     b.write(&e, &path)?;
     let (b, _) = Book::load(&cap, Some(path))?;
-    let i = b.destination(&key).ok_or("story")?;
+    let i = b.work.destination(&key).ok_or("story")?;
     assert_eq!(b.editors[i].as_ref().unwrap().binding(), expected);
     Ok(())
 }
@@ -237,7 +237,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     e.place_test_caret(0, 11)?;
     e.edit(Command::Text(" Hello"))?;
     b.publish(&e)?;
-    b.check_overflow()?;
+    b.work.check_overflow()?;
     b.follow(&mut e)?;
     assert_eq!(b.work.paging.order.len(), before + 1);
     let page = b.page;
@@ -247,7 +247,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     b.write(&e, &path)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
-    let index = b.destination(&name).ok_or("linked story")?;
+    let index = b.work.destination(&name).ok_or("linked story")?;
     assert_eq!(b.page, page);
     assert_eq!(b.active, index);
     assert_eq!(e.locations(), caret);
@@ -259,7 +259,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     b.write(&e, &path)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
-    let index = b.destination(&name).ok_or("linked story")?;
+    let index = b.work.destination(&name).ok_or("linked story")?;
     b.focus(&mut e, 1, index)?;
     b.story_history(&mut e, true)?;
     b.follow(&mut e)?;
@@ -274,7 +274,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     b.write(&e, &path)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
-    let index = b.destination(&name).ok_or("linked story")?;
+    let index = b.work.destination(&name).ok_or("linked story")?;
     b.focus(&mut e, 0, index)?;
     e.history(false)?;
     b.publish(&e)?;

@@ -28,11 +28,11 @@ impl Model {
         if self.kind != "Table" || self.placement != Placement::AfterContents {
             return Ok(false);
         }
-        let parts = b.insert_parts(group);
+        let parts = b.work.insert_parts(group);
         let Some(&(_, start)) = parts.first() else {
             return Ok(self.table_start(b, count)? != b.page);
         };
-        if count > 1 && b.last_sibling(start) != start && !self.retained(b, group, &parts) {
+        if count > 1 && b.work.last_sibling(start) != start && !self.retained(b, group, &parts) {
             return Err(
                 "An existing table cannot change its start. Keep it together or allow a gap."
                     .into(),
@@ -44,7 +44,7 @@ impl Model {
         if self.kind != "Table" || self.placement != Placement::AfterContents || count < 2 {
             return Ok(b.page);
         }
-        let last = b.last_sibling(b.page);
+        let last = b.work.last_sibling(b.page);
         if last == b.page {
             return Err(
                 "Choose a table start with another automatic contents page after it.".into(),
@@ -57,8 +57,9 @@ impl Model {
     fn retained(&self, b: &Book, group: &str, parts: &[(usize, usize)]) -> bool {
         let start = parts[0].1;
         parts.len() > 1
-            && b.work.paging.order.get(b.rank(start) + 1) == Some(&parts[1].1)
-            && b.page_inserts(start)
+            && b.work.paging.order.get(b.work.rank(start) + 1) == Some(&parts[1].1)
+            && b.work
+                .page_inserts(start)
                 .any(|p| p.group == group && p.index == 0 && p.model.placement == self.placement)
     }
     pub(super) fn check_start(
@@ -70,7 +71,7 @@ impl Model {
         let start = parts[0].1;
         if self.kind != "Table"
             || count < 2
-            || b.last_sibling(start) == start
+            || b.work.last_sibling(start) == start
             || self.retained(b, group, parts)
         {
             return Ok(());
@@ -88,10 +89,10 @@ impl Model {
     }
 
     pub(super) fn verify_table(&self, b: &Book, parts: &[(usize, usize)]) -> R<()> {
-        if !self.together() || b.contents_source(parts[0].1).is_none() {
+        if !self.together() || b.work.contents_source(parts[0].1).is_none() {
             return Ok(());
         }
-        let start = b.rank(parts[0].1);
+        let start = b.work.rank(parts[0].1);
         if parts
             .iter()
             .enumerate()
@@ -105,9 +106,9 @@ impl Model {
     }
 }
 
-impl Book<'_> {
+impl Publication {
     pub(super) fn contents_source(&self, start: usize) -> Option<&str> {
-        let sheet = &self.work.doc.pages[start];
+        let sheet = &self.doc.pages[start];
         if let Some(a) = &sheet.auto {
             return (!self.sequence().pages.contains(&start)).then_some(&a.source);
         }
@@ -124,15 +125,14 @@ impl Book<'_> {
         };
         let seq = self.sequence();
         let manual = seq.pages.contains(&start);
-        self.work
-            .paging
+        self.paging
             .order
             .iter()
             .copied()
             .filter(|&slot| {
                 (manual || slot > start)
                     && !seq.pages.contains(&slot)
-                    && self.work.doc.pages[slot]
+                    && self.doc.pages[slot]
                         .auto
                         .as_ref()
                         .is_some_and(|p| p.source == source)
@@ -168,7 +168,7 @@ impl Book<'_> {
             .iter()
             .take_while(|&&slot| {
                 !seq.pages.contains(&slot)
-                    && self.work.doc.pages[slot]
+                    && self.doc.pages[slot]
                         .auto
                         .as_ref()
                         .is_some_and(|a| a.source == source)

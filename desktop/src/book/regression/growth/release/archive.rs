@@ -209,7 +209,7 @@ fn combined_replays_the_earlier_heading_step_without_losing_later_pages() -> R<(
         assert_eq!(b.work.paging.order, order);
         assert_eq!(b.work.live.slots, slots);
         assert_eq!(membership(&b), order);
-        assert_eq!(b.sequence().pages, order);
+        assert_eq!(b.work.sequence().pages, order);
     }
     assert!(b.work.doc.pages == pages);
     assert_eq!(b.work.paging.positions, headings);
@@ -228,7 +228,7 @@ fn combined_rejects_an_unexplained_order_without_consuming_artwork_history() -> 
     b.object_history(&mut e, false)?;
     let mut stored = magazine::Parts::new();
     b.work.art.store(&mut stored)?;
-    let valid = b.sequence();
+    let valid = b.work.sequence();
     let mut changed = valid.clone();
     changed.pages.swap(2, 3);
     b.work.doc.pages[0].sequence = Some(changed);

@@ -58,7 +58,7 @@ fn check(b: &Book, cmd: Action) {
         Delete => {
             assert_eq!(o.manual, [0, 2, 3, 4, 5, 6, 7, 1]);
             assert_eq!(o.display, [0, 2, 3, 4, 5, 6, 7, 1, 8, 9]);
-            assert_eq!(b.sequence().removed, [10]);
+            assert_eq!(b.work.sequence().removed, [10]);
             assert_eq!(b.visible_page(), 9);
         }
     }
@@ -81,7 +81,7 @@ fn standing(cmd: Action, warning: Fault) -> R<()> {
     assert!(s.hit);
     let b = a.book.as_ref().unwrap();
     assert_eq!(history(b)?, [steps[0] + 1, 0]);
-    assert_eq!(b.check_overflow().unwrap_err(), reason);
+    assert_eq!(b.work.check_overflow().unwrap_err(), reason);
     check(b, cmd);
     let before = Before::read(b, &a.editor)?;
     let b = a.book.as_mut().unwrap();
@@ -92,12 +92,12 @@ fn standing(cmd: Action, warning: Fault) -> R<()> {
     assert!(s.hit);
     let b = a.book.as_ref().unwrap();
     assert_eq!(orders(b).display, old.display);
-    assert_eq!(b.check_overflow().unwrap_err(), reason);
+    assert_eq!(b.work.check_overflow().unwrap_err(), reason);
     let (result, s) = play([warning, None, None], || shortcut(&mut a, "y"));
     result?;
     assert!(s.hit);
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.check_overflow().unwrap_err(), reason);
+    assert_eq!(b.work.check_overflow().unwrap_err(), reason);
     assert_eq!(orders(b), before.orders);
     Ok(())
 }
@@ -146,7 +146,7 @@ fn manual17_automatic_copy_and_movement() -> R<()> {
         a.page_action(cmd)?;
         let b = a.book.as_ref().unwrap();
         if matches!(cmd, Move(3, ..)) {
-            assert_eq!(b.sequence().pages, [0, 1, 3, 2, 4, 5, 6, 7]);
+            assert_eq!(b.work.sequence().pages, [0, 1, 3, 2, 4, 5, 6, 7]);
             assert_eq!(b.work.paging.order, [0, 1, 8, 9, 3, 2, 4, 5, 6, 7]);
         } else {
             check(b, cmd);

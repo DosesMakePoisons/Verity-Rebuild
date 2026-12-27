@@ -28,7 +28,7 @@ impl Book<'_> {
 
     fn preview_lines(&self, i: usize, t: &Text) -> R<Vec<String>> {
         let values = self.field_lines(t)?;
-        if values.is_empty() && self.has_inline(i) {
+        if values.is_empty() && self.work.has_inline(i) {
             return self.inline_labels(t);
         }
         Ok(values)
@@ -68,7 +68,7 @@ impl Book<'_> {
     }
 
     pub(in crate::book) fn field_dest(&self, t: &Text) -> Option<Dest> {
-        let dest = self.field_target(t, self.role(t)?)?;
+        let dest = self.field_target(t, self.work.role(t)?)?;
         self.route(dest).ok()?;
         Some(dest)
     }
@@ -77,7 +77,7 @@ impl Book<'_> {
     // physical positions, since several headings can have the same folio.
     pub(super) fn field_target(&self, t: &Text, role: &Role) -> Option<Dest> {
         if !matches!(role, Role::Running) {
-            return self.bound_dest(role);
+            return self.work.bound_dest(role);
         }
         latest(self, self.page_route(t.frames[0].page).ok()?.physical)
     }
@@ -86,7 +86,7 @@ impl Book<'_> {
 fn latest(book: &Book, end: usize) -> Option<Dest> {
     let mut last = None;
     let mut position = 0;
-    for (d, _) in book.entries(1) {
+    for (d, _) in book.work.entries(1) {
         let at = book.route(d).ok()?.physical;
         if (position..=end).contains(&at) {
             position = at;

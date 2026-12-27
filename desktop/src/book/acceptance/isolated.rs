@@ -187,7 +187,7 @@ impl Work {
         let review = self
             .1
             .record(self.0.finish(&mut Current { book, editor }, Ok))?;
-        book.finish_proposal(editor);
+        book.work.finish_proposal(editor);
         Ok(review)
     }
     pub(in crate::book) fn interrupt_review(

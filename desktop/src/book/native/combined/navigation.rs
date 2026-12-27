@@ -125,9 +125,10 @@ impl Checkpoint {
             return Err("The page dock no longer matches the selection".into());
         }
         let target = book
-            .page_target(book.rank(shown))
+            .work
+            .page_target(book.work.rank(shown))
             .ok_or("Missing page tile")?;
-        if book.resolve_page(&target)? != shown {
+        if book.work.resolve_page(&target)? != shown {
             return Err("The page tile changed during layout".into());
         }
         book.viewing.browse = choice.map(|_| shown);

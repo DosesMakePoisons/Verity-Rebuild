@@ -72,7 +72,7 @@ pub(super) fn duplicate<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize) -> R<Draft> 
         renew(&mut f.id, &mut ids);
         f.page = b.work.doc.pages.len();
         f.anchor = f.anchor.as_ref().and_then(|k| ids.get(k).cloned());
-        if let Some(role) = b.copy_role(t) {
+        if let Some(role) = b.work.copy_role(t) {
             page.fields.insert(copy.id.clone(), role);
         }
         stories.push(copy);
@@ -97,7 +97,7 @@ impl<'a> Book<'a> {
             let ed = self.editors[i].as_ref().unwrap_or(e);
             ed.isolate(&mut t, slot)?;
             fit_fragment(self.cap, &mut t)?;
-        } else if matches!(self.role(&t), Some(Role::Continue(_))) {
+        } else if matches!(self.work.role(&t), Some(Role::Continue(_))) {
             self.field(i)?.ok_or("Missing contents")?.snapshot(&mut t)?;
         }
         Ok(t)

@@ -53,18 +53,21 @@ impl App<'_> {
     }
 }
 impl<'a> Book<'a> {
-    pub(super) fn sequence(&self) -> Sequence {
-        self.work.doc.pages[0].sequence.clone().unwrap_or_default()
-    }
     pub(super) fn reset_order(&mut self) -> R<()> {
         self.work.paging.order = initial(&self.work.doc)?;
         self.invalidate_page_order();
         self.repaginate();
         Ok(())
     }
+}
+
+impl Publication {
+    pub(super) fn sequence(&self) -> Sequence {
+        self.doc.pages[0].sequence.clone().unwrap_or_default()
+    }
     pub(super) fn insertion(&self, s: &Sequence, target: usize, after: bool) -> usize {
         let cut = self.rank(target) + usize::from(after);
-        self.work.paging.order[..cut]
+        self.paging.order[..cut]
             .iter()
             .filter(|i| s.pages.contains(i))
             .count()

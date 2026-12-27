@@ -33,14 +33,6 @@ impl<'a> Book<'a> {
         }
         Ok(positions)
     }
-
-    pub(super) fn name_of(&self, d: Dest) -> String {
-        let t = &self.work.doc.stories[d.0];
-        d.1.map_or_else(
-            || navigation::headline(t),
-            |i| t.paragraphs[i].text.trim().to_owned(),
-        )
-    }
     pub(super) fn text_commands(&self, i: usize) -> Vec<(String, Do)> {
         let mut rows = vec![];
         if i != self.active || self.transform.enabled {
@@ -54,23 +46,17 @@ impl<'a> Book<'a> {
             rows.extend((1..=3).map(|n| (format!("Paragraph heading {n}"), Do::Mark(n))));
             rows.push(("Body paragraph".into(), Do::Mark(0)));
         }
-        for (d, _) in self.entries(3) {
+        for (d, _) in self.work.entries(3) {
             rows.push((
                 format!(
                     "Inline cross-reference   /   {}  {}",
                     self.link_label(d),
-                    self.name_of(d)
+                    self.work.name_of(d)
                 ),
                 Do::Inline(d),
             ));
         }
         rows
-    }
-    pub(super) fn has_inline(&self, i: usize) -> bool {
-        self.work
-            .inline
-            .iter()
-            .any(|l| l.source == self.work.doc.stories[i].id)
     }
     pub(super) fn live_inline(&self, i: usize, source: &Editor) -> R<Option<Editor<'a>>> {
         let Some(mut ed) = self.project_inline(&self.work.doc.stories[i], true)? else {
@@ -91,7 +77,41 @@ impl<'a> Book<'a> {
             .collect())
     }
     fn replacements(&self, t: &Text, editing: bool) -> R<Vec<Replacement>> {
-        self.replacements_with(t, editing, |d| Ok(self.route(d)?.side.label.clone()))
+        self.work
+            .replacements_with(t, editing, |d| Ok(self.route(d)?.side.label.clone()))
+    }
+    pub(super) fn editing_link(&self, t: &Text) -> Option<Editor<'a>> {
+        self.project_inline(t, true).ok().flatten()
+    }
+    fn project_inline(&self, t: &Text, only_changed: bool) -> R<Option<Editor<'a>>> {
+        let copy = substituted(t, self.replacements(t, only_changed)?);
+        if only_changed
+            && copy.as_ref().is_some_and(|doc| {
+                doc.paragraphs
+                    .iter()
+                    .zip(&t.paragraphs)
+                    .all(|(a, b)| a.text == b.text)
+            })
+        {
+            return Ok(None);
+        }
+        copy.map(|text| self.work.live.editor(self.cap, &text))
+            .transpose()
+    }
+}
+
+impl Publication {
+    pub(super) fn name_of(&self, d: Dest) -> String {
+        let t = &self.doc.stories[d.0];
+        d.1.map_or_else(
+            || navigation::headline(t),
+            |i| t.paragraphs[i].text.trim().to_owned(),
+        )
+    }
+    pub(super) fn has_inline(&self, i: usize) -> bool {
+        self.inline
+            .iter()
+            .any(|l| l.source == self.doc.stories[i].id)
     }
     fn replacements_with(
         &self,
@@ -101,7 +121,6 @@ impl<'a> Book<'a> {
     ) -> R<Vec<Replacement>> {
         let mut changes = vec![];
         for (l, (j, start)) in self
-            .work
             .inline
             .iter()
             .filter(|l| l.source == t.id)
@@ -121,24 +140,6 @@ impl<'a> Book<'a> {
         }
         changes.sort_by_key(|c| (c.j, c.start));
         Ok(changes)
-    }
-    pub(super) fn editing_link(&self, t: &Text) -> Option<Editor<'a>> {
-        self.project_inline(t, true).ok().flatten()
-    }
-    fn project_inline(&self, t: &Text, only_changed: bool) -> R<Option<Editor<'a>>> {
-        let copy = substituted(t, self.replacements(t, only_changed)?);
-        if only_changed
-            && copy.as_ref().is_some_and(|doc| {
-                doc.paragraphs
-                    .iter()
-                    .zip(&t.paragraphs)
-                    .all(|(a, b)| a.text == b.text)
-            })
-        {
-            return Ok(None);
-        }
-        copy.map(|text| self.work.live.editor(self.cap, &text))
-            .transpose()
     }
 
     pub(super) fn inline_copy(

@@ -88,7 +88,7 @@ fn cl02_blank_add_matches_fresh_body_geometry_with_new_identities() -> R<()> {
         (b.editors.len(), b.work.live.story_count()),
         (stories + 2, stories + 2)
     );
-    assert_eq!(b.work.paging.order[b.rank(2) + 1], 8);
+    assert_eq!(b.work.paging.order[b.work.rank(2) + 1], 8);
     assert!(b.work.art.observed == b.work.doc.pages);
     Ok(())
 }

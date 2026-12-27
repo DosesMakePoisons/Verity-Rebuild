@@ -40,7 +40,7 @@ fn live05_adopted_paragraph_never_claims_saved() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(status(&a), "Unsaved changes");
         assert_eq!(b.work.live.document, adopted);
-        assert_eq!(b.total(), 8);
+        assert_eq!(b.work.total(), 8);
         assert!(a.editor.matches_draft(&stamp) && b.work.live.invalidated.is_empty());
         assert_eq!(disk, ok(fs::read(trial.path()))?);
         save(&mut a, &trial.path())?;
@@ -81,7 +81,7 @@ fn live05_linked_rejection_keeps_copy_and_verified_retry() -> R<()> {
     b.work.live.slots.swap(0, 1);
     without_storage(|| retry(&mut a))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(
         b.work.doc.stories[i].paragraphs[0].text,
         "Hello Hello Hello"
@@ -102,7 +102,7 @@ fn live05_growth_resumes_once_no_manual_page_or_save() -> R<()> {
         crate::editing::interruption::failure(Point::AfterFlow, || a.page_action(Add));
     assert!(stop_reason.ends_with("Test stop at AfterFlow"));
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(b.recovery_scope(), Some(Scope::Partial));
     let slots = b.work.live.slots.clone();
     let order = orders(b);
@@ -152,7 +152,7 @@ fn live05_partial_retry_checks_basis_and_keeps_two_stories() -> R<()> {
             .starts_with("Earlier draft ")
     );
     assert_eq!(b.work.doc.stories[i].frames.len(), 3);
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     Ok(())
 }
 
@@ -259,7 +259,7 @@ fn live05_review_frame_decline_keeps_committed_proposal() -> R<()> {
     let b = a.book.as_mut().unwrap();
     assert!(b.publish(&a.editor).is_err());
     assert_eq!(b.recovery_scope(), Some(Scope::Unadopted));
-    assert!(b.retry_available() && b.total() == 8);
+    assert!(b.retry_available() && b.work.total() == 8);
     assert!(
         b.undo_pending(&mut a.editor)
             .unwrap_err()
@@ -270,7 +270,7 @@ fn live05_review_frame_decline_keeps_committed_proposal() -> R<()> {
     assert!(a.editor.matches_draft(&stamp));
     without_storage(|| retry(&mut a))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.total(), 9);
+    assert_eq!(b.work.total(), 9);
     assert_eq!(
         b.work.doc.stories[story].paragraphs[0].text,
         "Hello Hello Hello"
@@ -342,7 +342,7 @@ fn live05_review_parked_proposal_is_never_installed_on_another_story() -> R<()> 
     assert!(b.publish(&a.editor).is_err());
     assert!(b.retry_edit(&mut a.editor).is_err());
     assert!(b.undo_pending(&mut a.editor).is_err());
-    assert!(old == b.work.live && b.total() == 8);
+    assert!(old == b.work.live && b.work.total() == 8);
     assert!(b.loss_message().contains("Hello Hello Hello"));
     b.copy_pending(|s| {
         assert!(s.contains("Hello Hello Hello"));

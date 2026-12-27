@@ -92,7 +92,7 @@ fn table20_saved_undo_cancel_then_redo() -> R<()> {
     check(b, &prior)?;
     assert!(images == b.pictures.images && info == b.pictures.metadata);
     assert_eq!(b.selected_id(), prior.focus.3);
-    assert_eq!(b.insert_parts(&group), [(0, 8), (1, 9), (2, 10)]);
+    assert_eq!(b.work.insert_parts(&group), [(0, 8), (1, 9), (2, 10)]);
     Ok(())
 }
 
@@ -123,7 +123,7 @@ fn table20_visit_retry_then_insert() -> R<()> {
     a.execute(undo)?;
     prior.check(a.book.as_ref().unwrap(), &a.editor)?;
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().total(), 9);
+    assert_eq!(a.book.as_ref().unwrap().work.total(), 9);
     Ok(())
 }
 

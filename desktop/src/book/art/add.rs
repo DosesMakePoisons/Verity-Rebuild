@@ -12,7 +12,7 @@ pub(in crate::book) struct PageEntry {
     movement: Option<Movement>,
 }
 
-impl Book<'_> {
+impl Publication {
     // Prepare the native move before capture. The ordinary capture still owns
     // its sequence edit, including moves which leave native order unchanged.
     pub(in crate::book) fn begin_page(
@@ -22,15 +22,14 @@ impl Book<'_> {
     ) -> R<PageEntry> {
         let movement = match cmd {
             pages::Action::Move(from, to, after)
-                if self.work.doc.pages[from].auto.is_none()
-                    && self.work.doc.pages[to].auto.is_none() =>
+                if self.doc.pages[from].auto.is_none() && self.doc.pages[to].auto.is_none() =>
             {
-                Movement::prepare(&self.work.live, from, to, after)?
+                Movement::prepare(&self.live, from, to, after)?
             }
             _ => None,
         };
         if let Some(m) = &movement {
-            self.work.live.document = m.trial(&self.work.live, true)?;
+            self.live.document = m.trial(&self.live, true)?;
         }
         let mut peers = vec![];
         if let Some(copy) = copy
@@ -41,10 +40,10 @@ impl Book<'_> {
             peers.push((bare, copy.clone()));
         }
         let capture = Arc::new(());
-        self.work.art.add = Some(capture.clone());
+        self.art.add = Some(capture.clone());
         Ok(PageEntry {
             capture,
-            previous: std::mem::take(&mut self.work.art.stacks),
+            previous: std::mem::take(&mut self.art.stacks),
             peers,
             movement,
         })

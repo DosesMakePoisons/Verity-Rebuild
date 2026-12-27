@@ -76,7 +76,7 @@ fn r1_04_late_move_endpoint_replaced() -> R<()> {
 
 fn last_manual(b: &mut Book, e: &Editor) -> R<()> {
     let source = b.visible_page();
-    let mut seq = b.sequence();
+    let mut seq = b.work.sequence();
     seq.removed = seq.pages.iter().copied().filter(|&p| p != source).collect();
     seq.pages = vec![source];
     b.work.doc.pages[0].sequence = Some(seq);
@@ -149,13 +149,13 @@ fn interrupted(cmd: Action, late: bool, probe: Probe) -> R<()> {
 
 fn switch_focus(b: &mut Book, e: &Editor) -> R<()> {
     assert_eq!(b.visible_page(), 1);
-    assert_eq!(b.rank(8), 2);
+    assert_eq!(b.work.rank(8), 2);
     b.viewing.browse = Some(8);
     checkpoint(b, e)
 }
 
 fn hide(b: &mut Book, e: &Editor, slot: usize) -> R<()> {
-    let mut seq = b.sequence();
+    let mut seq = b.work.sequence();
     seq.pages.retain(|&p| p != slot);
     seq.removed.push(slot);
     b.work.doc.pages[0].sequence = Some(seq);

@@ -16,7 +16,7 @@ impl<'a> Book<'a> {
             return e.history(redo);
         }
         let mut live = self.work.live.clone();
-        let mut order = self.sequence();
+        let mut order = self.work.sequence();
         if !redo {
             self.check_growth_undo(e, &order, &added)?;
         }
@@ -158,7 +158,7 @@ fn release_pages(
 impl<'a> Book<'a> {
     pub(in crate::book) fn linked_selection(&self, e: &Editor) -> R<Option<Vec<u8>>> {
         let t = &self.work.doc.stories[self.active];
-        if t.frames.len() < 2 || self.role(t).is_some() {
+        if t.frames.len() < 2 || self.work.role(t).is_some() {
             return Ok(None);
         }
         let page = self.work.live.slots[t.frames[0].page];
@@ -188,7 +188,10 @@ impl<'a> Book<'a> {
         key: &str,
         positions: [crate::editor::history::Location; 2],
     ) -> R<()> {
-        let i = self.destination(key).ok_or("Missing selection story")?;
+        let i = self
+            .work
+            .destination(key)
+            .ok_or("Missing selection story")?;
         let index = usize::try_from(positions[1].2)
             .ok()
             .and_then(|n| n.checked_sub(1))
