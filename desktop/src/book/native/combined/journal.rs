@@ -90,7 +90,7 @@ impl<'a> TrialJournal<'a> {
         let (mut book, editor) = open_records(cap, &doc, parts)?;
         // The native projection omits the trial command. Pin the writer
         // to the complete journal that supplied this edit instead.
-        book.disk_hash = committed.seal;
+        book.disk.hash = committed.seal;
         Ok(Self {
             book,
             editor,
@@ -107,7 +107,7 @@ impl<'a> TrialJournal<'a> {
     pub(in crate::book) fn receipt(&self) -> Receipt {
         Receipt {
             length: self.length,
-            seal: self.book.disk_hash,
+            seal: self.book.disk.hash,
         }
     }
 
@@ -163,10 +163,10 @@ impl<'a> TrialJournal<'a> {
         checked.book.publish(&checked.editor)?;
         checked.snapshot()?;
         checked.book.saved_pages = std::mem::take(&mut self.book.saved_pages);
-        checked.book.writer = self.book.writer.take();
-        checked.book.storage = std::mem::take(&mut self.book.storage);
-        checked.book.file = self.book.file.clone();
-        checked.book.last_bytes = self.book.last_bytes;
+        checked.book.disk.writer = self.book.disk.writer.take();
+        checked.book.disk.storage = std::mem::take(&mut self.book.disk.storage);
+        checked.book.disk.path = self.book.disk.path.clone();
+        checked.book.disk.last_bytes = self.book.disk.last_bytes;
         *self = checked;
         Ok(())
     }
@@ -175,26 +175,27 @@ impl<'a> TrialJournal<'a> {
     // the current handle so Record can reopen and verify the primary.
     // Never try repair automatically after a failed save.
     pub(in crate::book) fn resume_owned_backup(&mut self) -> R<()> {
-        self.book.writer = None;
-        ok(magazine::resume_backup(&self.path, self.book.disk_hash))?;
+        self.book.disk.writer = None;
+        ok(magazine::resume_backup(&self.path, self.book.disk.hash))?;
         // The fixture owns this backup independently of Book. Reopen the
         // verified pair after explicit external repair, retaining the edit.
-        self.book.file = None;
-        self.book.storage = Default::default();
+        self.book.disk.path = None;
+        self.book.disk.storage = Default::default();
         Ok(())
     }
 
     pub(in crate::book) fn save(&mut self) -> R<usize> {
         recovery::destination(&self.path)?;
         let (_, parts) = self.snapshot()?;
-        if self.book.file.is_none() {
-            self.book.file = Some(self.path.clone());
+        if self.book.disk.path.is_none() {
+            self.book.disk.path = Some(self.path.clone());
             let file = ok(fs::File::open(&self.path))?;
-            self.book.storage = crate::book::journal::Storage::open(&self.path, file, self.length)?;
+            self.book.disk.storage =
+                crate::book::journal::Storage::open(&self.path, file, self.length)?;
         }
         self.book.append_journal(&self.path, parts)?;
-        self.length += self.book.last_bytes;
-        Ok(self.book.last_bytes)
+        self.length += self.book.disk.last_bytes;
+        Ok(self.book.disk.last_bytes)
     }
 }
 

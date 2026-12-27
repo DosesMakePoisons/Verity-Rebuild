@@ -11,7 +11,7 @@ type Shape = (Vec<String>, usize, usize, Option<PathBuf>, bool);
 fn shape(a: &App) -> Shape {
     let b = a.book.as_ref().unwrap();
     let ids = b.doc.stories.iter().map(|t| t.id.clone()).collect();
-    (ids, b.page, b.active, b.file.clone(), b.dirty)
+    (ids, b.page, b.active, b.disk.path.clone(), b.dirty)
 }
 
 fn open_with(a: &mut App, name: &str) -> R<()> {
@@ -48,7 +48,7 @@ fn bm03_open_typo_missing_invalid_and_cancel_keep_live_work() -> R<()> {
     assert_eq!(shape(&a), before);
     assert!(a.editor.matches_draft(&stamp));
     open_with(&mut a, path.to_str().unwrap())?;
-    assert_eq!(a.book.as_ref().unwrap().file.as_ref(), Some(&path));
+    assert_eq!(a.book.as_ref().unwrap().disk.path.as_ref(), Some(&path));
     Ok(())
 }
 
@@ -57,7 +57,7 @@ fn bm03_tideline_article_link_leads_to_its_story() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.file.is_none() && b.doc.stories.iter().any(article));
+    assert!(b.disk.path.is_none() && b.doc.stories.iter().any(article));
     assert!(b.title().starts_with("Tideline"));
     let shown = b.page;
     let (story, command) = b
@@ -97,7 +97,7 @@ fn bm03_open_file_reports_failures_and_only_tideline_selects_the_sample() -> R<(
         assert!(Book::open_file(&cap, path.clone()).is_err(), "{path:?}");
     }
     let (sample, _) = Book::tideline(&cap)?;
-    assert!(sample.file.is_none() && sample.doc.stories.iter().any(article));
+    assert!(sample.disk.path.is_none() && sample.doc.stories.iter().any(article));
     Ok(())
 }
 
@@ -115,7 +115,7 @@ fn bm03_fresh_has_no_sample_links_stories_or_file() -> R<()> {
             .iter()
             .all(|t| sample.destination(&t.id).is_none())
     );
-    assert!(fresh.file.is_none() && !fresh.doc.stories.is_empty());
+    assert!(fresh.disk.path.is_none() && !fresh.doc.stories.is_empty());
     assert!(fresh.doc.stories.iter().all(|t| !article(t)));
     for t in &fresh.doc.stories {
         assert!(fresh.value(t).is_none());
@@ -144,7 +144,7 @@ fn bm03_fresh_edit_saves_and_opens_without_sample_links() -> R<()> {
     let mut a = issue(&cap)?;
     open_with(&mut a, path.to_str().unwrap())?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.file.as_ref(), Some(&path));
+    assert_eq!(b.disk.path.as_ref(), Some(&path));
     assert!(b.doc.stories.iter().all(|t| !article(t)));
     assert_eq!(paragraphs(&mut a)?, want);
     assert!(a.book.as_ref().unwrap().outline().is_empty());

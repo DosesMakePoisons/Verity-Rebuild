@@ -15,7 +15,7 @@ fn reserved_and_ambiguous_names_never_become_the_publication() -> R<()> {
         "a.v11:notes",
     ] {
         assert!(book.write(&editor, &dir.join(name)).is_err(), "{name}");
-        assert!(book.file.is_none());
+        assert!(book.disk.path.is_none());
         assert_eq!(ok(fs::read_dir(&dir))?.count(), 0);
     }
     ok(fs::remove_dir(dir))
@@ -35,7 +35,7 @@ fn late_backup_blocks_adoption_and_keeps_the_original_pair() -> R<()> {
     type_in(&mut app, "changes")?;
     let b = app.book.as_mut().unwrap();
     b.publish(&app.editor)?;
-    let hash = b.disk_hash;
+    let hash = b.disk.hash;
     recovery::at_install(|file| {
         fs::File::create_new(file.with_extension("v11.bak"))
             .unwrap()
@@ -43,7 +43,9 @@ fn late_backup_blocks_adoption_and_keeps_the_original_pair() -> R<()> {
             .unwrap();
     });
     assert!(b.write(&app.editor, &target).is_err());
-    assert!(b.dirty && b.history_dirty && b.disk_hash == hash && b.file.as_ref() == Some(&source));
+    assert!(
+        b.dirty && b.history_dirty && b.disk.hash == hash && b.disk.path.as_ref() == Some(&source)
+    );
     assert!(ok(fs::read(&source))? == before);
     assert_eq!(ok(fs::read(&sibling))?, b"earlier issue");
     let observed = ok(magazine::read(&ok(fs::read(&target))?))?;
@@ -70,7 +72,7 @@ fn changed_legacy_source_refuses_conversion() -> R<()> {
     ok(fs::write(&source, b"changed elsewhere"))?;
     assert!(book.write(&editor, &dir.join("new.v11")).is_err());
     assert_eq!(ok(fs::read(&source))?, b"changed elsewhere");
-    assert_eq!(book.file, Some(source.clone()));
+    assert_eq!(book.disk.path, Some(source.clone()));
     ok(fs::remove_file(source))?;
     ok(fs::remove_dir(dir))
 }

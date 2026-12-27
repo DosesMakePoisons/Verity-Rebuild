@@ -39,7 +39,7 @@ fn reader(locked: bool) -> R<()> {
     let original = b.live.document.clone();
     let story = b.active;
     save_dialog(b, &app.editor, false, &mut app.bar)?;
-    assert!(b.last_bytes == 0 && !b.dirty && !backup.exists());
+    assert!(b.disk.last_bytes == 0 && !b.dirty && !backup.exists());
     shortcut(&mut app, "a")?;
     type_in(&mut app, "A correction after proofing")?;
     let b = app.book.as_mut().unwrap();
@@ -92,10 +92,10 @@ fn reader(locked: bool) -> R<()> {
     if locked {
         save_dialog(b, &app.editor, false, &mut app.bar)?;
     }
-    assert!(!b.dirty && !b.history_dirty && b.last_bytes == delta);
+    assert!(!b.dirty && !b.history_dirty && b.disk.last_bytes == delta);
     assert!(ok(fs::read(&control))? == ok(fs::read(&path))?);
     save_dialog(b, &app.editor, false, &mut app.bar)?;
-    assert_eq!(b.last_bytes, 0);
+    assert_eq!(b.disk.last_bytes, 0);
     assert!(ok(fs::read(&path))? == ok(fs::read(&control))? && ok(fs::read(backup))? == base);
     assert!(ok(magazine::read(&ok(fs::read(&path))?))? == (doc.clone(), parts));
     drop(app);
@@ -149,7 +149,7 @@ fn a_detected_length_change_stays_blocked_even_after_restoration() -> R<()> {
     let prior = ok(fs::read(&path))?;
     ok(fs::write(&path, &prior[..prior.len() - 1]))?;
     assert!(book.save(&e, false).is_err());
-    assert!(book.storage.pending() && !book.dirty);
+    assert!(book.disk.storage.pending() && !book.dirty);
     ok(fs::write(&path, &prior))?;
     assert!(book.save(&e, false).is_err());
     assert!(ok(fs::read(&path))? == prior && !path.with_extension("v11.bak").exists());

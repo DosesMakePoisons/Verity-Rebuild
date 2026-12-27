@@ -60,7 +60,7 @@ impl CaptionView {
         );
         format!(
             "verity-image-caption-1\t{}\t{}\n{body}",
-            hex(&book.disk_hash),
+            hex(&book.disk.hash),
             seal(body.as_bytes())
         )
     }

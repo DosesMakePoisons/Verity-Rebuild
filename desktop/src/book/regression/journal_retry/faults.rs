@@ -45,7 +45,7 @@ fn attempt(fault: Fault, warm: bool) -> R<()> {
         }
         Fault::Before | Fault::Name | Fault::MirrorRead => {
             assert!(first.is_err() && b.dirty && primary == before && mirror == before);
-            assert!(b.writer.is_none());
+            assert!(b.disk.writer.is_none());
             save_dialog(b, &app.editor, false, &mut app.bar)?;
         }
         Fault::Created | Fault::MirrorPartial => {
@@ -73,7 +73,7 @@ fn attempt(fault: Fault, warm: bool) -> R<()> {
         Fault::Inspect => unreachable!(),
     }
     save_dialog(b, &app.editor, false, &mut app.bar)?;
-    assert!(b.last_bytes == 0 && !b.dirty && !b.history_dirty);
+    assert!(b.disk.last_bytes == 0 && !b.dirty && !b.history_dirty);
     assert!(ok(fs::read(path))? == expected && ok(fs::read(sibling))? == before);
     Ok(())
 }
@@ -102,7 +102,7 @@ fn earlier_save_is_checked_before_saving_newer_work() -> R<()> {
         let b = app.book.as_mut().unwrap();
         let first =
             magazine::trials::sequence(fault, Some(Fault::Inspect), || b.save(&app.editor, false));
-        assert!(first.is_err() && b.dirty && b.storage.pending() && b.writer.is_none());
+        assert!(first.is_err() && b.dirty && b.disk.storage.pending() && b.disk.writer.is_none());
         let earlier = ok(fs::read(&path))?;
         type_in(&mut app, " and revised")?;
         let b = app.book.as_mut().unwrap();
@@ -115,7 +115,7 @@ fn earlier_save_is_checked_before_saving_newer_work() -> R<()> {
             ok(magazine::read(&latest))?
                 == (b.live.document.clone(), b.magazine_parts(&app.editor)?)
         );
-        assert!(b.save(&app.editor, false)? && b.last_bytes == 0);
+        assert!(b.save(&app.editor, false)? && b.disk.last_bytes == 0);
     }
     Ok(())
 }
@@ -197,7 +197,7 @@ fn cancellation_and_failed_open_keep_the_live_redo() -> R<()> {
     let missing = dir.0.join("missing.v11");
     dialogs::replies([("close", "No"), ("open", missing.to_str().unwrap())]);
     assert!(open_dialog(b, &mut app.editor, (&mut app.view, &app.docks)).is_err());
-    assert!(b.storage.pending() && b.dirty && ok(fs::read(&path))? == saved);
+    assert!(b.disk.storage.pending() && b.dirty && ok(fs::read(&path))? == saved);
     assert!(b.save(&app.editor, false)?);
     assert!(ok(magazine::read(&ok(fs::read(&path))?))?.1 == expected);
     drop(app);
@@ -220,12 +220,12 @@ fn no_completion_without_creation_evidence_in_this_opening() -> R<()> {
     type_in(&mut app, "not saved")?;
     let b = app.book.as_mut().unwrap();
     assert!(during(Fault::Created, || b.save(&app.editor, false)).is_err());
-    assert!(b.storage.incomplete());
+    assert!(b.disk.storage.incomplete());
     drop(app);
     let (mut reopened, e) = Book::load(&cap, Some(path.clone()))?;
     reopened.optional.insert("optional/new".into(), vec![2]);
     assert!(reopened.save(&e, false).is_err());
-    assert!(!reopened.storage.incomplete());
+    assert!(!reopened.disk.storage.incomplete());
     assert!(
         ok(fs::read(&path))? == before && ok(fs::read(path.with_extension("v11.bak")))?.is_empty()
     );

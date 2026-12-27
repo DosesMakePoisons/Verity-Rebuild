@@ -98,7 +98,7 @@ fn refusal_keeps_the_original_until_every_step_is_verified() -> R<()> {
     let book = app.book.as_mut().unwrap();
     book.write(&app.editor, &home)?;
     let original = ok(fs::read(&home))?;
-    let hash = book.disk_hash;
+    let hash = book.disk.hash;
     app.editor.place_test_caret(0, 5)?;
     app.editor.edit(Command::Break)?;
     book.publish(&app.editor)?;
@@ -123,8 +123,8 @@ fn refusal_keeps_the_original_until_every_step_is_verified() -> R<()> {
             FAIL.take().is_none() && message.contains("injected failure"),
             "{step:?} {message}"
         );
-        assert!(book.dirty && book.history_dirty && book.file.as_ref() == Some(&home));
-        assert!(book.disk_hash == hash && ok(fs::read(&home))? == original);
+        assert!(book.dirty && book.history_dirty && book.disk.path.as_ref() == Some(&home));
+        assert!(book.disk.hash == hash && ok(fs::read(&home))? == original);
         assert!(
             book.live.document == intended.0 && book.magazine_parts(&app.editor)? == intended.1
         );

@@ -80,7 +80,7 @@ fn cl10_studio_smoke_keeps_a_lookalike_file_apart_from_the_sample() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert!(b.title().starts_with(name), "{}", b.title());
         assert!(!b.title().starts_with("Tideline   |"), "{}", b.title());
-        assert_eq!(b.file.as_ref(), file);
+        assert_eq!(b.disk.path.as_ref(), file);
         assert!(b.outline().is_empty());
         let plain = |t: &Text| !article(t) && tideline::link(&t.id).is_none();
         assert!(b.doc.stories.iter().all(plain));
@@ -90,7 +90,7 @@ fn cl10_studio_smoke_keeps_a_lookalike_file_apart_from_the_sample() -> R<()> {
     let mut a = smoke(&cap, "--tideline".into())?;
     let b = a.book.as_ref().unwrap();
     assert!(b.title().starts_with("Tideline   |"), "{}", b.title());
-    assert!(b.file.is_none() && b.doc.stories.iter().any(article));
+    assert!(b.disk.path.is_none() && b.doc.stories.iter().any(article));
     a.visit(1)?;
     a.pointer = Some(a.view.screen(184, 440));
     assert!(a.edit_link()?);

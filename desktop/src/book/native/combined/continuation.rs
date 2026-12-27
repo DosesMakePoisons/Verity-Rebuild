@@ -5,7 +5,7 @@ use sequence::{Action, Kind, Transition};
 
 impl Checkpoint {
     fn source(&self, book: &Book, before: &Document) -> R<()> {
-        if fingerprint(&self.native_bytes()?) != book.disk_hash
+        if fingerprint(&self.native_bytes()?) != book.disk.hash
             || self.current.document != *before
             || self.current.order != book.order
             || self.slots != book.live.slots

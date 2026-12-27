@@ -206,7 +206,7 @@ fn live05_retry_never_finishes_backup_or_appends() -> R<()> {
     assert!(warning.contains("Edit pending") && warning.contains("incomplete"));
     without_storage(|| retry(&mut a))?;
     let b = a.book.as_mut().unwrap();
-    assert!(b.storage.incomplete());
+    assert!(b.disk.storage.incomplete());
     let before = writes();
     dialogs::replies([("finish", "No")]);
     assert!(!b.save(&a.editor, false)?);
@@ -215,7 +215,7 @@ fn live05_retry_never_finishes_backup_or_appends() -> R<()> {
     assert!(!b.save(&a.editor, false)?);
     assert_eq!(before[0], writes()[0]);
     assert_eq!(old, ok(fs::read(&path))?);
-    assert!(!b.storage.incomplete());
+    assert!(!b.disk.storage.incomplete());
     assert!(b.save(&a.editor, false)?);
     assert!(writes()[0] > before[0]);
     assert_eq!(status(&a), "Saved");

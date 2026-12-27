@@ -48,10 +48,23 @@ fn refused(app: &mut App, target: &Path, fresh: bool) -> R<String> {
     let work = bytes(app)?;
     let book = app.book.as_mut().ok_or("Missing book")?;
     book.publish(&app.editor)?;
-    let before = (book.file.clone(), book.dirty, book.journal, book.disk_hash);
+    let before = (
+        book.disk.path.clone(),
+        book.dirty,
+        book.journal,
+        book.disk.hash,
+    );
     let attempt = book.write_mode(&app.editor, target, fresh);
     let error = attempt.err().ok_or("A whole file was installed")?;
-    assert!(before == (book.file.clone(), book.dirty, book.journal, book.disk_hash));
+    assert!(
+        before
+            == (
+                book.disk.path.clone(),
+                book.dirty,
+                book.journal,
+                book.disk.hash
+            )
+    );
     assert!(bytes(app)? == work);
     Ok(error)
 }
@@ -108,18 +121,18 @@ fn one_session_wins_a_new_name_and_the_loser_retries_elsewhere() -> R<()> {
     let originals = (ok(fs::read(&a_home))?, ok(fs::read(&b_home))?);
     save_to(&mut a, &spring)?;
     let won = ok(fs::read(&spring))?;
-    assert!(live(&a)?.file.as_deref() == Some(spring.as_path()) && !live(&a)?.dirty);
+    assert!(live(&a)?.disk.path.as_deref() == Some(spring.as_path()) && !live(&a)?.dirty);
     ok(fs::copy(&spring, &twin))?;
     let listed = names(&dir)?;
     refused(&mut b, &spring, false)?;
-    assert!(live(&b)?.dirty && live(&b)?.file.as_deref() == Some(b_home.as_path()));
+    assert!(live(&b)?.dirty && live(&b)?.disk.path.as_deref() == Some(b_home.as_path()));
     // The winner's own unchanged work meets identical bytes and stays clean on Spring.
     refused(&mut a, &twin, false)?;
     assert!(!live(&a)?.dirty);
     assert!(ok(fs::read(&spring))? == won && ok(fs::read(&twin))? == won);
     assert_eq!(names(&dir)?, listed);
     save_to(&mut b, &second)?;
-    assert!(live(&b)?.file.as_deref() == Some(second.as_path()) && !live(&b)?.dirty);
+    assert!(live(&b)?.disk.path.as_deref() == Some(second.as_path()) && !live(&b)?.dirty);
     let active = live(&b)?.active;
     drop((a, b));
     assert!(originals == (ok(fs::read(&a_home))?, ok(fs::read(&b_home))?));
@@ -158,13 +171,13 @@ fn a_legacy_file_converts_only_under_a_new_name() -> R<()> {
     let (mut book, editor) = Book::load(&cap, Some(path.clone()))?;
     for fresh in [false, true] {
         assert!(book.write_mode(&editor, &path, fresh).is_err());
-        assert!(book.file.as_deref() == Some(path.as_path()));
+        assert!(book.disk.path.as_deref() == Some(path.as_path()));
         assert!(ok(fs::read(&path))? == old);
         assert_eq!(names(&dir)?, ["legacy.v11"]);
     }
     book.write(&editor, &converted)?;
     let first = ok(fs::read(&converted))?;
-    assert!(book.file.as_deref() == Some(converted.as_path()) && !book.dirty);
+    assert!(book.disk.path.as_deref() == Some(converted.as_path()) && !book.dirty);
     book.optional.insert("optional/probe".into(), vec![7]);
     book.write(&editor, &converted)?;
     drop(book);
@@ -229,7 +242,7 @@ fn a_file_arriving_at_the_link_is_kept_and_the_save_refused() -> R<()> {
         );
     }
     save_to(&mut app, &retry)?;
-    assert!(live(&app)?.file.as_deref() == Some(retry.as_path()) && !live(&app)?.dirty);
+    assert!(live(&app)?.disk.path.as_deref() == Some(retry.as_path()) && !live(&app)?.dirty);
     let active = live(&app)?.active;
     drop(app);
     assert!(ok(fs::read(&home))? == first);

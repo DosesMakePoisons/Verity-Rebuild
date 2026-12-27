@@ -175,7 +175,7 @@ impl<'a> TrialView<'a> {
             return Ok(false);
         }
         let mut next = Self::open(self.book.cap, bytes, (v, self.docks.facing))?;
-        let changed = self.book.disk_hash != next.book.disk_hash;
+        let changed = self.book.disk.hash != next.book.disk.hash;
         if !changed && self.book.browse == next.book.browse {
             // A skipped Undo and Redo may leave identical native records.
             // Even then, a delayed result from between them is now stale.

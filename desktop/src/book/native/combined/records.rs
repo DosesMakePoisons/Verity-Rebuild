@@ -57,7 +57,7 @@ impl Combined<'_, '_> {
     // Never let a saved file or a policy setting enable page removal.
     #[cfg(test)]
     pub(in crate::book) fn private_magazine(&self, saved: &[u8]) -> R<Vec<u8>> {
-        if self.book.dirty || fingerprint(saved) != self.book.disk_hash {
+        if self.book.dirty || fingerprint(saved) != self.book.disk.hash {
             return Err("The saved magazine changed".into());
         }
         let (doc, parts) = ok(magazine::read(saved))?;

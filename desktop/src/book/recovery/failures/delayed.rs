@@ -150,10 +150,10 @@ struct Facts {
 
 fn facts(book: &Book, e: &Editor) -> Facts {
     Facts {
-        file: book.file.clone(),
-        id: book.file_identity,
-        hash: book.disk_hash,
-        bytes: book.last_bytes,
+        file: book.disk.path.clone(),
+        id: book.disk.identity,
+        hash: book.disk.hash,
+        bytes: book.disk.last_bytes,
         flags: [
             book.journal,
             book.recovering,
@@ -189,7 +189,7 @@ fn fixture(cap: &Capture) -> R<Fixture<'_>> {
     app.editor.place_test_caret(0, 0)?;
     app.editor.paste("Delayed correction. ")?;
     book.publish(&app.editor)?;
-    assert!(book.dirty && book.file.as_ref() == Some(&home));
+    assert!(book.dirty && book.disk.path.as_ref() == Some(&home));
     Ok(Fixture {
         app,
         dir,
@@ -241,8 +241,8 @@ fn cl23s_save_as_adopts_a_copy_after_a_short_cleanup_delay() -> R<()> {
     single(&d, &target);
     let bytes = ok(fs::read(&target))?;
     assert!(bytes == expected && ok(fs::read(&f.home))? == f.original);
-    assert!(book.file.as_ref() == Some(&target) && book.file_identity == d.id);
-    assert!(!book.dirty && book.disk_hash == fingerprint(&bytes));
+    assert!(book.disk.path.as_ref() == Some(&target) && book.disk.identity == d.id);
+    assert!(!book.dirty && book.disk.hash == fingerprint(&bytes));
     assert_eq!(book.save_status(&f.app.editor).label(), "Saved");
     assert!(temporaries(&target).is_empty());
     println!(
@@ -297,7 +297,7 @@ fn cl23s_persistent_delay_is_refused_within_a_bound_and_never_retried() -> R<()>
     let fresh = f.dir.join("fresh.v11");
     let book = f.app.book.as_mut().ok_or("Missing book")?;
     book.write(&f.app.editor, &fresh)?;
-    assert!(ok(fs::read(&fresh))? == expected && book.file.as_ref() == Some(&fresh));
+    assert!(ok(fs::read(&fresh))? == expected && book.disk.path.as_ref() == Some(&fresh));
     drop(f.app);
     ok(fs::remove_dir_all(&f.dir))
 }
@@ -414,7 +414,7 @@ fn altered(cap: &Capture, change: Change) -> R<()> {
     } else {
         assert!(result.is_ok(), "{change:?} {result:?}");
         let book = f.app.book.as_ref().ok_or("Missing book")?;
-        assert!(book.file.as_ref() == Some(&target) && book.file_identity == d.id);
+        assert!(book.disk.path.as_ref() == Some(&target) && book.disk.identity == d.id);
         assert!(ok(fs::read(&target))? == expected);
         println!("cl23s {change:?} denied while pinned, intact copy adopted");
     }

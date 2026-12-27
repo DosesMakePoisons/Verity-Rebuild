@@ -174,14 +174,14 @@ fn a05b_incomplete_backup_and_earlier_unsaved_edits_survive() -> R<()> {
     assert!(during(Fault::MirrorPartial, || b.save(&e, false)).is_err());
     let primary = ok(fs::read(&path))?;
     let partial = ok(fs::read(&backup))?;
-    assert!(b.storage.incomplete() && partial.len() < primary.len());
+    assert!(b.disk.storage.incomplete() && partial.len() < primary.len());
     let before = parts(&b, &e)?;
     crate::book::regression::page_baseline::pending::without_storage(|| {
         let mut draft = Draft::paste(&mut b, &mut e, "Hello")?;
         refuse_release(|| draft.submit(&mut b, &mut e));
         draft.withdraw(&mut b, &mut e, true)
     })?;
-    assert!(b.storage.incomplete() && b.dirty && parts(&b, &e)? == before);
+    assert!(b.disk.storage.incomplete() && b.dirty && parts(&b, &e)? == before);
     assert_eq!(b.save_status(&e).label(), "Check save");
     assert!(ok(fs::read(path))? == primary && ok(fs::read(backup))? == partial);
     Ok(())

@@ -68,7 +68,7 @@ fn cl12_outside_length_appends_its_own_parts_and_spares_every_other() -> R<()> {
     );
     assert!(ok(magazine::read(&after))? == (doc, parts));
     let (book, _editor) = Book::open_file(&cap, path)?;
-    assert!(!book.recovering && book.disk_hash == fingerprint(&after));
+    assert!(!book.recovering && book.disk.hash == fingerprint(&after));
     assert!(book.optional[KEY] == payload() && book.optional[SPAN] == b"2000");
     Ok(())
 }
@@ -94,7 +94,7 @@ fn cl12_consent_binds_one_file_and_revision_and_a_stale_book_leaves_the_bytes() 
     let changed = ok(fs::read(&path))?;
     assert!(changed.starts_with(&before) && stale.optional.remove(KEY).is_some());
     assert!(stale.save(&editor, false).is_err() && stale.save(&editor, false).is_err());
-    assert!(stale.storage.attempt_state() == Some(crate::book::journal::State::Frozen));
+    assert!(stale.disk.storage.attempt_state() == Some(crate::book::journal::State::Frozen));
     assert!(ok(fs::read(&path))? == changed && ok(fs::read(bak(&path)))? == before);
     assert!(ok(magazine::read(&changed))?.1[KEY] == payload());
     Ok(())
@@ -116,8 +116,8 @@ fn cl12_desktop_save_replaces_the_exact_inventory_and_an_omitted_part_is_gone() 
     assert!(book.save(&editor, false)?);
     let whole = (book.live.document.clone(), book.magazine_parts(&editor)?);
     let saved = ok(fs::read(&path))?;
-    assert!(saved.starts_with(&mid) && saved.len() == mid.len() + book.last_bytes);
-    assert!(!book.dirty && book.disk_hash == fingerprint(&saved));
+    assert!(saved.starts_with(&mid) && saved.len() == mid.len() + book.disk.last_bytes);
+    assert!(!book.dirty && book.disk.hash == fingerprint(&saved));
     drop(book);
     assert!(ok(magazine::read(&saved))? == whole);
     let (doc, parts) = whole;

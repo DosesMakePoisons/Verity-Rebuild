@@ -51,7 +51,7 @@ fn a03_handoff_quiet_pass_leaves_incomplete_backup_alone() -> R<()> {
     assert!(during(Fault::MirrorPartial, || b.save(&a.editor, false)).is_err());
     let primary = ok(fs::read(&path))?;
     let partial = ok(fs::read(&backup))?;
-    assert!(b.storage.incomplete() && partial.len() < primary.len());
+    assert!(b.disk.storage.incomplete() && partial.len() < primary.len());
     let saved = b.saved_pages.clone();
     crate::book::regression::page_baseline::pending::without_storage(|| {
         let mut work = start(b, &a.editor)?;
@@ -59,7 +59,7 @@ fn a03_handoff_quiet_pass_leaves_incomplete_backup_alone() -> R<()> {
         work.until(b, &a.editor, Next::Dirty)?;
         work.finish(b, &a.editor)
     })?;
-    assert!(b.storage.incomplete() && b.dirty && b.saved_pages == saved);
+    assert!(b.disk.storage.incomplete() && b.dirty && b.saved_pages == saved);
     assert!(ok(fs::read(path))? == primary && ok(fs::read(backup))? == partial);
     Ok(())
 }

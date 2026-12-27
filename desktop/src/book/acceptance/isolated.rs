@@ -117,8 +117,8 @@ impl Checked for Current<'_, '_, '_> {
             dirty: (b.history_dirty, b.dirty),
             diagnostic: b.overflow_error.clone(),
             held: self.gesture_active(),
-            file: (b.file.clone(), b.file_identity, b.disk_hash),
-            attempt: b.storage.attempt_state(),
+            file: (b.disk.path.clone(), b.disk.identity, b.disk.hash),
+            attempt: b.disk.storage.attempt_state(),
         }
     }
     fn matches(&self, expected: &Basis) -> bool {
@@ -220,8 +220,8 @@ impl Current<'_, '_, '_> {
             && expected.dirty == (b.history_dirty, b.dirty)
             && expected.diagnostic == b.overflow_error
             && expected.held == self.gesture_active()
-            && expected.file == (b.file.clone(), b.file_identity, b.disk_hash)
-            && expected.attempt == b.storage.attempt_state()
+            && expected.file == (b.disk.path.clone(), b.disk.identity, b.disk.hash)
+            && expected.attempt == b.disk.storage.attempt_state()
             && expected.editors.len() == b.editors.len()
             && expected.editors.iter().enumerate().all(|(i, version)| {
                 let slot = b.editors[i].as_ref();

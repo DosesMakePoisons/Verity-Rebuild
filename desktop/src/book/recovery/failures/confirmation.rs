@@ -44,16 +44,16 @@ fn gone(path: &Path) {
 
 fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
     book.publish(e)?;
-    let prior = book.file.clone();
+    let prior = book.disk.path.clone();
     let source = prior
         .as_ref()
         .map(fs::read)
         .transpose()
         .map_err(|e| e.to_string())?;
     let association = (
-        book.file_identity,
-        book.disk_hash,
-        book.last_bytes,
+        book.disk.identity,
+        book.disk.hash,
+        book.disk.last_bytes,
         book.journal,
         book.recovering,
     );
@@ -87,13 +87,13 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
     let mut held = Vec::new();
     ok(handle.read_to_end(&mut held))?;
     assert!(ok(fs::read(path))? == expected && held == expected);
-    assert_eq!(book.file, prior);
+    assert_eq!(book.disk.path, prior);
     assert!(
         association
             == (
-                book.file_identity,
-                book.disk_hash,
-                book.last_bytes,
+                book.disk.identity,
+                book.disk.hash,
+                book.disk.last_bytes,
                 book.journal,
                 book.recovering
             )
@@ -120,7 +120,7 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
             .unwrap_err()
             .contains("filename is taken")
     );
-    assert_eq!(book.file, prior);
+    assert_eq!(book.disk.path, prior);
     assert_eq!(book.save_status(e).label(), status);
     assert!(ok(fs::read(path))? == expected);
     gone(&sibling(path));
@@ -157,8 +157,8 @@ fn copy07_unconfirmed_new_and_edited_issue_need_a_fresh_name() -> R<()> {
         b.write(&a.editor, &fresh)?;
         let observed = reader.take().expect("missed retry");
         gone(&observed.name);
-        assert!(b.file_identity == Some(observed.id));
-        assert_eq!(b.file.as_ref(), Some(&fresh));
+        assert!(b.disk.identity == Some(observed.id));
+        assert_eq!(b.disk.path.as_ref(), Some(&fresh));
         assert_eq!(b.save_status(&a.editor).label(), "Saved");
         assert!(ok(fs::read(&refused))? == prior && ok(fs::read(&fresh))? == prior);
         let expected = (b.live.document.clone(), b.magazine_parts(&a.editor)?);
@@ -248,7 +248,7 @@ fn copy07_save_as_and_save_on_close_leave_the_unsaved_issue_open() -> R<()> {
             "{error}"
         );
         let b = a.book.as_ref().unwrap();
-        assert!(b.file.is_none() && b.dirty && a.editor.matches_draft(&stamp));
+        assert!(b.disk.path.is_none() && b.dirty && a.editor.matches_draft(&stamp));
         assert_eq!(b.save_status(&a.editor).label(), "Unsaved changes");
         let observed = reader.take().unwrap();
         drop(observed.file);
@@ -259,7 +259,7 @@ fn copy07_save_as_and_save_on_close_leave_the_unsaved_issue_open() -> R<()> {
     a.execute(workspace::Do::SaveAs)?;
     assert!(a.bar.report.starts_with("Saved"));
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.file.as_ref(), Some(&fresh));
+    assert_eq!(b.disk.path.as_ref(), Some(&fresh));
     let story = b.active;
     let page = b.page;
     drop(a);

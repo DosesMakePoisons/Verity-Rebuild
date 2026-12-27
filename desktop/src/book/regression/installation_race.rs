@@ -23,7 +23,7 @@ fn contender(dir: &Path, id: u8) -> R<()> {
     type_in(&mut a, if id == 1 { "North" } else { "South" })?;
     let b = a.book.as_mut().unwrap();
     b.publish(&a.editor)?;
-    let initial = b.disk_hash;
+    let initial = b.disk.hash;
     let target = dir.join("issue.v11");
     let ready = dir.join(format!("ready-{id}"));
     let start = dir.join("start");
@@ -33,13 +33,13 @@ fn contender(dir: &Path, id: u8) -> R<()> {
     });
     let result = b.write(&a.editor, &target);
     if result.is_ok() {
-        assert!(!b.dirty && !b.history_dirty && b.file.as_ref() == Some(&target));
-        assert_eq!(b.disk_hash, fingerprint(&ok(fs::read(&target))?));
+        assert!(!b.dirty && !b.history_dirty && b.disk.path.as_ref() == Some(&target));
+        assert_eq!(b.disk.hash, fingerprint(&ok(fs::read(&target))?));
     } else {
-        assert!(b.dirty && b.history_dirty && b.file.is_none() && b.disk_hash == initial);
+        assert!(b.dirty && b.history_dirty && b.disk.path.is_none() && b.disk.hash == initial);
         b.write(&a.editor, &dir.join("second.v11"))?;
     }
-    let saved = b.file.as_ref().unwrap();
+    let saved = b.disk.path.as_ref().unwrap();
     let snapshot = ok(magazine::read(&ok(fs::read(saved))?))?;
     assert!(snapshot.0 == b.live.document && snapshot.1 == b.magazine_parts(&a.editor)?);
     ok(fs::File::create_new(dir.join(if result.is_ok() {

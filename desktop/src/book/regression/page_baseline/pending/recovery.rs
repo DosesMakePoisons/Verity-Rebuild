@@ -29,7 +29,7 @@ fn refused<T>(result: R<T>, expected: &str) {
 
 fn blocked(a: &mut App, target: &Path, expected: &str) {
     let b = a.book.as_mut().unwrap();
-    let original = b.file.clone().unwrap();
+    let original = b.disk.path.clone().unwrap();
     assert_eq!(
         b.retry_available(),
         b.resume.is_some() && b.recovery_scope() != Some(Scope::Uncertain)
@@ -137,7 +137,7 @@ fn a04_synthetic_work_plus_real_storage_attempts() -> R<()> {
         let b = a.book.as_mut().unwrap();
         b.optional.insert("optional/trial".into(), vec![2]);
         assert!(sequence(fault, next, || b.save(&a.editor, false)).is_err());
-        assert!(b.storage.attempt_state() == Some(state));
+        assert!(b.disk.storage.attempt_state() == Some(state));
         let disk = ok(fs::read(&path))?;
         let backup = path.with_extension("v11.bak");
         let prior = fs::read(&backup).ok();
@@ -145,12 +145,12 @@ fn a04_synthetic_work_plus_real_storage_attempts() -> R<()> {
             during(&mut a, scope, |a| check_attempt(a, &path))?;
             assert_eq!(ok(fs::read(&path))?, disk);
             assert_eq!(fs::read(&backup).ok(), prior);
-            assert!(a.book.as_ref().unwrap().storage.attempt_state() == Some(state));
+            assert!(a.book.as_ref().unwrap().disk.storage.attempt_state() == Some(state));
         }
         if state == Incomplete {
             let b = a.book.as_mut().unwrap();
             enters(|| b.finish_backup(&a.editor))?;
-            assert!(!b.storage.incomplete());
+            assert!(!b.disk.storage.incomplete());
         }
     }
     Ok(())
@@ -164,7 +164,7 @@ fn check_attempt(a: &mut App, path: &Path) -> R<()> {
     a.bar.report.clear();
     let b = a.book.as_ref().unwrap();
     let reason = b.pending_message().unwrap();
-    let warning = match b.storage.attempt_state().unwrap() {
+    let warning = match b.disk.storage.attempt_state().unwrap() {
         crate::book::journal::State::Retry => "needs a retry",
         crate::book::journal::State::Inspect => "needs checking",
         crate::book::journal::State::Incomplete => "still incomplete",
@@ -208,23 +208,23 @@ fn permitted(a: &mut App, path: &Path) -> R<()> {
     let first = path.with_file_name("first.v11");
     dialogs::replies([("save", first.to_str().unwrap())]);
     assert!(enters(|| b.save(&a.editor, true))?);
-    assert_eq!(b.file.as_ref(), Some(&first));
+    assert_eq!(b.disk.path.as_ref(), Some(&first));
     assert!(b.close(&a.editor)?);
     dialogs::replies([("open", path.to_str().unwrap())]);
     dialogs::open_dialog(b, &mut a.editor, (&mut a.view, &a.docks))?;
-    assert_eq!(b.file.as_deref(), Some(path));
+    assert_eq!(b.disk.path.as_deref(), Some(path));
     enters(|| a.execute(Do::Save))?;
     enters(|| shortcut(a, "s"))?;
     let second = path.with_file_name("second.v11");
     dialogs::replies([("save", second.to_str().unwrap())]);
     enters(|| a.execute(Do::SaveAs))?;
-    assert_eq!(a.book.as_ref().unwrap().file.as_ref(), Some(&second));
+    assert_eq!(a.book.as_ref().unwrap().disk.path.as_ref(), Some(&second));
     dialogs::replies([("open", copy.to_str().unwrap())]);
     a.execute(Do::Open)?;
-    assert_eq!(a.book.as_ref().unwrap().file.as_ref(), Some(&copy));
+    assert_eq!(a.book.as_ref().unwrap().disk.path.as_ref(), Some(&copy));
     dialogs::replies([("open", rescue.to_str().unwrap())]);
     shortcut(a, "o")?;
-    assert_eq!(a.book.as_ref().unwrap().file.as_ref(), Some(&rescue));
+    assert_eq!(a.book.as_ref().unwrap().disk.path.as_ref(), Some(&rescue));
     dialogs::without_prompts(|| ());
     Ok(())
 }
@@ -263,7 +263,7 @@ fn live_storage(
     b.publish(&a.editor)?;
     b.optional.insert("optional/trial".into(), vec![2]);
     assert!(magazine::trials::sequence(faults.0, faults.1, || b.save(&a.editor, false)).is_err());
-    let state = b.storage.attempt_state();
+    let state = b.disk.storage.attempt_state();
     let disk = ok(fs::read(&path))?;
     let backup = path.with_extension("v11.bak");
     let prior = fs::read(&backup).ok();
@@ -285,6 +285,6 @@ fn live_storage(
     }
     assert_eq!(ok(fs::read(&path))?, disk);
     assert_eq!(fs::read(&backup).ok(), prior);
-    assert!(a.book.as_ref().unwrap().storage.attempt_state() == state);
+    assert!(a.book.as_ref().unwrap().disk.storage.attempt_state() == state);
     Ok(())
 }

@@ -54,7 +54,7 @@ fn execute(args: &[OsString]) -> R<()> {
             let key = format!(
                 "optional/exchange/image/{}/{}",
                 review.view.number,
-                hex(&book.disk_hash)
+                hex(&book.disk.hash)
             );
             if book.optional.contains_key(&key) {
                 return Err("Existing caption attribution".into());
@@ -66,7 +66,7 @@ fn execute(args: &[OsString]) -> R<()> {
             book.doc.pages[page].objects[index].photo.title = review.after;
             book.write(&editor, &path)
                 .map_err(|e| book.caption_failure(e))?;
-            if let Some(notice) = book.storage.notice {
+            if let Some(notice) = book.disk.storage.notice {
                 eprintln!("{notice}");
             }
             Ok(())

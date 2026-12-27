@@ -24,8 +24,8 @@ fn cl11_sealed_legacy_opens_and_a_bad_seal_or_wrapper_leaves_the_file() -> R<()>
     ok(fs::write(&path, &valid))?;
     let (book, _editor) = Book::open_file(&cap, path.clone())?;
     assert!(!book.journal && !book.recovering && book.doc.pages.len() >= 8);
-    assert!(book.file.as_deref() == Some(path.as_path()));
-    assert!(book.disk_hash == fingerprint(LEGACY));
+    assert!(book.disk.path.as_deref() == Some(path.as_path()));
+    assert!(book.disk.hash == fingerprint(LEGACY));
     drop(book);
     assert!(ok(fs::read(&path))? == valid);
     for at in [OLD_MAGIC.len(), valid.len() - 1] {

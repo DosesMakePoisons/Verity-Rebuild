@@ -74,7 +74,7 @@ fn attempt(stage: Stage, point: Fault, defer: bool) -> R<()> {
         prior.check(b, &a.editor)?;
     }
     if defer {
-        assert!(b.storage.pending())
+        assert!(b.disk.storage.pending())
     }
     let dest = retry(&mut a, &path, point, (&base, &expected, &primary, &mirror))?;
     let b = a.book.as_mut().unwrap();

@@ -168,7 +168,7 @@ mod tests {
             error.contains("was created") && error.contains("recovered.v11"),
             "{error}"
         );
-        assert_eq!(book.file.as_ref(), Some(&source));
+        assert_eq!(book.disk.path.as_ref(), Some(&source));
         drop(lock);
         assert!(!ok(temp.try_exists())?);
         assert_eq!(ok(fs::read(&fresh))?, original);

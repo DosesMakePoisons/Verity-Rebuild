@@ -18,10 +18,10 @@ type Facts = (
 
 fn facts(book: &Book) -> Facts {
     (
-        book.file.clone(),
-        book.file_identity,
-        book.disk_hash,
-        book.last_bytes,
+        book.disk.path.clone(),
+        book.disk.identity,
+        book.disk.hash,
+        book.disk.last_bytes,
         [
             book.journal,
             book.recovering,
@@ -65,7 +65,7 @@ fn fixture(cap: &Capture) -> R<Fixture<'_>> {
     app.editor.history(false)?;
     book.publish(&app.editor)?;
     assert!(book.dirty && undone != redone && words(book, &app.editor)? == undone);
-    assert!(book.journal && book.writer.is_none() && book.file.as_ref() == Some(&home));
+    assert!(book.journal && book.disk.writer.is_none() && book.disk.path.as_ref() == Some(&home));
     Ok(Fixture {
         app,
         dir,
@@ -82,10 +82,10 @@ fn settle(cap: &Capture, mut f: Fixture, name: &str) -> R<Vec<u8>> {
     let book = f.app.book.as_mut().ok_or("Missing book")?;
     book.write(&f.app.editor, &fresh)?;
     let bytes = ok(fs::read(&fresh))?;
-    assert!(book.file.as_ref() == Some(&fresh) && book.journal && !book.recovering);
+    assert!(book.disk.path.as_ref() == Some(&fresh) && book.journal && !book.recovering);
     assert!(!book.dirty && !book.history_dirty && book.saved_pages == book.doc.pages);
-    assert!(book.disk_hash == fingerprint(&bytes) && book.last_bytes == bytes.len());
-    assert!(book.file_identity == Some(identity(&ok(fs::File::open(&fresh))?)?));
+    assert!(book.disk.hash == fingerprint(&bytes) && book.disk.last_bytes == bytes.len());
+    assert!(book.disk.identity == Some(identity(&ok(fs::File::open(&fresh))?)?));
     assert_eq!(book.save_status(&f.app.editor).label(), "Saved");
     assert!(ok(fs::read(&f.home))? == f.original);
     let (page, story) = (book.page, book.active);
@@ -167,7 +167,7 @@ fn cl13_changed_source_fingerprint_refuses_save_as_before_any_destination() -> R
     assert!(outside != f.original);
     // Another program rewrites the body in place. The file keeps its identity.
     ok(fs::write(&f.home, &outside))?;
-    assert!(Some(identity(&ok(fs::File::open(&f.home))?)?) == book.file_identity);
+    assert!(Some(identity(&ok(fs::File::open(&f.home))?)?) == book.disk.identity);
     let before = facts(book);
     let target = f.dir.join("copy.v11");
     for fresh in [false, true] {

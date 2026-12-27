@@ -386,7 +386,7 @@ fn e08_reopen_only_sees_new_text_after_a_separate_save() -> R<()> {
     let old = ok(serde_json::to_vec(&b.doc.stories[story]))?;
     b.optional.insert("optional/trial".into(), vec![1, 2]);
     assert!(during(Fault::Created, || b.save(&a.editor, false)).is_err());
-    assert!(b.storage.incomplete());
+    assert!(b.disk.storage.incomplete());
     paragraph(&mut a)?;
     let new = bytes(&mut a)?;
     assert_ne!(old, new);
@@ -436,7 +436,7 @@ fn e02_real_attempts_lead_and_stale_reports_cannot_hide_pending_work() -> R<()> 
         let b = a.book.as_mut().unwrap();
         b.optional.insert("optional/trial".into(), vec![1, 2]);
         assert!(sequence(fault, next, || b.save(&a.editor, false)).is_err());
-        assert!(b.storage.attempt_state() == Some(state), "{fault:?}");
+        assert!(b.disk.storage.attempt_state() == Some(state), "{fault:?}");
         let disk = ok(fs::read(trial.path()))?;
         paragraph(&mut a)?;
         check_stale(&mut a)?;

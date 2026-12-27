@@ -15,7 +15,7 @@ pub(super) fn install_set<'a>(
         recovery::destination(&path)?;
         let guard = recovery::install(&path, &layout.bytes)?;
         let (b, ed) = Book::open_file(cap, path)?;
-        if b.disk_hash != fingerprint(&layout.bytes) || b.file_identity != Some(guard.id) {
+        if b.disk.hash != fingerprint(&layout.bytes) || b.disk.identity != Some(guard.id) {
             return Err("Recovery copy changed".into());
         }
         guards.push(guard);

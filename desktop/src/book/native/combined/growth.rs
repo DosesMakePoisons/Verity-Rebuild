@@ -160,7 +160,7 @@ impl Checkpoint {
     ) -> R<(Document, Parts)> {
         let first = self.slots.len();
         let slots = &book.live.slots;
-        if !slots.starts_with(&self.slots) || fingerprint(&self.projected()?) != book.disk_hash {
+        if !slots.starts_with(&self.slots) || fingerprint(&self.projected()?) != book.disk.hash {
             return Err("The starting pages or saved history changed".into());
         }
         let added = first..slots.len();

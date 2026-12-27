@@ -47,9 +47,9 @@ fn optional_parts_survive_save_as_and_redo() -> R<()> {
     book.focus(&mut editor, 2, active)?;
     editor.history(false)?;
     assert!(book.save(&editor, false)?);
-    assert!(book.last_bytes > 0 && book.last_bytes < payload.len());
+    assert!(book.disk.last_bytes > 0 && book.disk.last_bytes < payload.len());
     assert!(book.save(&editor, false)?);
-    assert_eq!(book.last_bytes, 0);
+    assert_eq!(book.disk.last_bytes, 0);
     book.write(&editor, &copy)?;
     drop(book);
     for file in [&path, &copy] {

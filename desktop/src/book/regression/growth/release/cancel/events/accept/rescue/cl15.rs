@@ -39,7 +39,7 @@ fn cl15_rescue_occupied_last_copy_adopts_nothing_until_retry() -> R<()> {
     let mut a = conflict(&cap, &path)?;
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_ref().unwrap();
-    let (live, file) = (b.live.clone(), b.file.clone());
+    let (live, file) = (b.live.clone(), b.disk.path.clone());
     let (state, shown) = (a.editor.state21(), a.editor.binding());
     let full = Trial::new()?;
     let taken = full.path().with_file_name("Current.v11");
@@ -52,7 +52,10 @@ fn cl15_rescue_occupied_last_copy_adopts_nothing_until_retry() -> R<()> {
     );
     assert_eq!(ok(fs::read(&taken))?, b"Occupied");
     let b = a.book.as_ref().unwrap();
-    assert!(b.live == live && b.file == file, "Before opened too early");
+    assert!(
+        b.live == live && b.disk.path == file,
+        "Before opened too early"
+    );
     assert_eq!(a.editor.state21(), state);
     assert_eq!(a.editor.binding(), shown);
     assert_eq!(a.editor.draft_words()?, "aHello Hello Hello");
@@ -62,7 +65,7 @@ fn cl15_rescue_occupied_last_copy_adopts_nothing_until_retry() -> R<()> {
     let fresh = Trial::new()?;
     rescue(&mut a, &fresh.path(), "Before")?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.file != file && !b.recovery_active());
+    assert!(b.disk.path != file && !b.recovery_active());
     assert!(a.bar.message.contains("Before.v11"), "{}", a.bar.message);
     assert!(a.bar.message.contains("Original unchanged"));
     assert!(!a.editor.cancel_pending() && a.editor.active_frame().is_none());
@@ -84,7 +87,7 @@ fn cl15_rescue_cancelled_folder_and_unknown_choice_keep_recovery() -> R<()> {
     let mut a = conflict(&cap, &path)?;
     let disk = ok(fs::read(&path))?;
     let b = a.book.as_ref().unwrap();
-    let (live, file) = (b.live.clone(), b.file.clone());
+    let (live, file) = (b.live.clone(), b.disk.path.clone());
     let (state, shown) = (a.editor.state21(), a.editor.binding());
     dialogs::replies([("compare", "Before"), ("recovery-folder", "")]);
     key(&mut a, N::F7)?;
@@ -96,7 +99,7 @@ fn cl15_rescue_cancelled_folder_and_unknown_choice_keep_recovery() -> R<()> {
         assert!(!ok(path.with_file_name(name).try_exists())?, "{name}");
     }
     let b = a.book.as_ref().unwrap();
-    assert!(b.live == live && b.file == file);
+    assert!(b.live == live && b.disk.path == file);
     assert_eq!(a.editor.state21(), state);
     assert_eq!(a.editor.binding(), shown);
     assert!(a.editor.frame_conflict() || b.pending_resize().is_some());

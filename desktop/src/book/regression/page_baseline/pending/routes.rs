@@ -166,7 +166,7 @@ fn a06_known_failure_blocks_file_actions_even_after_mapping_returns() -> R<()> {
     });
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.live.document, accepted);
-    assert_eq!(b.file.as_ref(), Some(&path));
+    assert_eq!(b.disk.path.as_ref(), Some(&path));
     assert_eq!(status(&a), "Edit pending");
     assert!(bytes(&mut a)? == draft);
     assert!(!target.exists() && !path.with_extension("v11.bak").exists());
@@ -231,7 +231,7 @@ fn a07_incomplete_backup_and_failed_input_stay_separate() -> R<()> {
     let b = a.book.as_mut().unwrap();
     b.optional.insert("optional/trial".into(), vec![1, 2]);
     assert!(during(Fault::Created, || b.save(&a.editor, false)).is_err());
-    assert!(b.storage.incomplete());
+    assert!(b.disk.storage.incomplete());
     paragraph(&mut a)?;
     interrupt(&mut a, |a| a.execute(Do::Save));
     assert_eq!(status(&a), "Check save");

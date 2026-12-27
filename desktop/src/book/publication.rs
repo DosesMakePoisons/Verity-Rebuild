@@ -46,7 +46,7 @@ fn publish_range(rest: &[std::ffi::OsString]) -> R<()> {
 fn export(input: PathBuf, dir: &Path, range: Option<(usize, usize, String)>) -> R<()> {
     let cap = crate::capture()?;
     let (mut book, editor) = Book::open_file(&cap, input)?;
-    let seal = book.disk_hash;
+    let seal = book.disk.hash;
     let mut render = |interactive| match &range {
         Some((a, b, title)) => book.reading_range(
             &editor,

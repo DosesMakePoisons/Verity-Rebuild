@@ -15,12 +15,12 @@ impl Book<'_> {
         use std::io::Read;
         use std::os::windows::fs::OpenOptionsExt;
         // A retained Record writer already denies competing writes and removals.
-        let share = if self.writer.is_some() { 3 } else { 1 };
+        let share = if self.disk.writer.is_some() { 3 } else { 1 };
         let mut file = ok(fs::File::options().read(true).share_mode(share).open(path))?;
         let mut disk = Vec::new();
         ok(file.read_to_end(&mut disk))?;
-        if Some(recovery::identity(&file)?) != self.file_identity
-            || fingerprint(opening::reader::file_body(&disk)?) != self.disk_hash
+        if Some(recovery::identity(&file)?) != self.disk.identity
+            || fingerprint(opening::reader::file_body(&disk)?) != self.disk.hash
         {
             return Err(
                 "The publication changed on disk. Keep your work open and check the original."

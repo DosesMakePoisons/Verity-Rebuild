@@ -78,15 +78,15 @@ fn warm_artwork_saves() -> R<Vec<u128>> {
         let start = std::time::Instant::now();
         book.write(&editor, &file)?;
         samples.push(start.elapsed().as_micros());
-        assert!(book.last_bytes > 0);
+        assert!(book.disk.last_bytes > 0);
         assert_eq!(ok(fs::metadata(&backup))?.len(), previous);
         assert_eq!(
             ok(fs::metadata(&file))?.len(),
-            previous + book.last_bytes as u64
+            previous + book.disk.last_bytes as u64
         );
     }
     let current = ok(fs::read(&file))?;
-    assert_eq!(book.disk_hash, fingerprint(&current));
+    assert_eq!(book.disk.hash, fingerprint(&current));
     assert!(current.starts_with(&ok(fs::read(&backup))?));
     drop(book);
     let (after, _) = Book::load(&cap, Some(file.clone()))?;

@@ -10,7 +10,7 @@ impl Book<'_> {
         self.publish(e)?;
         recovery::destination(path)?;
         let parts = self.magazine_parts(e)?;
-        let same = self.file.as_deref() == Some(path);
+        let same = self.disk.path.as_deref() == Some(path);
         if same && (!matches!(intent, Intent::Save) || !self.journal) {
             return Err(recovery::FRESH.into());
         }
@@ -22,7 +22,8 @@ impl Book<'_> {
         let _original = if matches!(intent, Intent::Rescue) {
             None
         } else {
-            self.file
+            self.disk
+                .path
                 .as_deref()
                 .map(|source| self.check_original(source))
                 .transpose()?
@@ -35,20 +36,20 @@ impl Book<'_> {
                     path.display()
                 )
             })?;
-        let rescue = self.storage.rescue();
-        self.storage = storage;
+        let rescue = self.disk.storage.rescue();
+        self.disk.storage = storage;
         if rescue {
-            self.storage.notice =
+            self.disk.storage.notice =
                 Some("Saved a new copy. The original still needs checking.".into());
         }
         self.recovering = false;
-        self.writer = None;
+        self.disk.writer = None;
         self.journal = true;
-        self.last_bytes = data.len();
+        self.disk.last_bytes = data.len();
         self.mark_saved();
-        self.disk_hash = hash;
-        self.file_identity = Some(installation.id);
-        self.file = Some(path.into());
+        self.disk.hash = hash;
+        self.disk.identity = Some(installation.id);
+        self.disk.path = Some(path.into());
         Ok(())
     }
 }

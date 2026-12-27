@@ -24,7 +24,8 @@ impl App<'_> {
             Ok(true) => {
                 self.drag = false;
                 let name = b
-                    .file
+                    .disk
+                    .path
                     .as_deref()
                     .and_then(Path::file_name)
                     .unwrap_or_default()

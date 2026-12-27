@@ -71,7 +71,7 @@ fn cl21_declined_open_keeps_dirty_issue_on_each_route() -> R<()> {
         assert!(bytes(&mut a)? == text);
         let b = a.book.as_ref().unwrap();
         assert!(b.dirty && b.live.document == live && a.bar.palette.is_none());
-        assert!(b.file.as_deref() == Some(path.as_path()));
+        assert!(b.disk.path.as_deref() == Some(path.as_path()));
         assert!(ok(fs::read(&path))? == disk);
     }
     dialogs::without_prompts(|| ());

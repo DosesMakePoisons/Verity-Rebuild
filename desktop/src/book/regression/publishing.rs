@@ -202,33 +202,33 @@ fn durable_artwork_and_complete_reads() -> R<()> {
     b.doc.pages[0].objects[i].fit = false;
     b.write(&e, &file)?;
     let fitted = b.doc.pages[0].clone();
-    let writer = b.writer.as_ref().unwrap();
+    let writer = b.disk.writer.as_ref().unwrap();
     println!(
         "journal {} bytes, read {} including backup and both tails, appended {}",
         previous.len(),
         writer.verified_bytes(),
-        b.last_bytes
+        b.disk.last_bytes
     );
     // The old backup plus its verified catch-up equals the prior primary.
     // Read both complete prefixes and every byte added by this save.
     assert_eq!(
         writer.verified_bytes(),
-        2 * previous.len() as u64 + b.last_bytes as u64
+        2 * previous.len() as u64 + b.disk.last_bytes as u64
     );
     assert_eq!(ok(fs::read(&backup))?, previous);
-    assert_eq!(b.disk_hash, fingerprint(&ok(fs::read(&file))?));
+    assert_eq!(b.disk.hash, fingerprint(&ok(fs::read(&file))?));
     b.write(&e, &file)?;
-    assert_eq!(b.last_bytes, 0);
+    assert_eq!(b.disk.last_bytes, 0);
     let unchanged = ok(fs::metadata(&file))?.len();
-    assert_eq!(b.writer.as_ref().unwrap().verified_bytes(), unchanged);
+    assert_eq!(b.disk.writer.as_ref().unwrap().verified_bytes(), unchanged);
     assert_eq!(ok(fs::read(&backup))?, previous);
     b.doc.pages[0].paper = 0x334455;
     b.write(&e, &file)?;
-    let reads = b.writer.as_ref().unwrap().verified_bytes();
-    println!("warm save verified {reads} appended {}", b.last_bytes);
-    assert_eq!(reads, 2 * unchanged + b.last_bytes as u64);
+    let reads = b.disk.writer.as_ref().unwrap().verified_bytes();
+    println!("warm save verified {reads} appended {}", b.disk.last_bytes);
+    assert_eq!(reads, 2 * unchanged + b.disk.last_bytes as u64);
     assert_eq!(ok(fs::metadata(&backup))?.len(), unchanged);
-    assert_eq!(b.disk_hash, fingerprint(&ok(fs::read(&file))?));
+    assert_eq!(b.disk.hash, fingerprint(&ok(fs::read(&file))?));
     let painted = b.doc.pages[0].clone();
 
     b.object_history(&mut e, false)?;

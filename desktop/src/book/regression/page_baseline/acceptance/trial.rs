@@ -247,8 +247,8 @@ fn exercise(stop: Option<Step>) -> R<()> {
     assert_eq!(&trace[..TEXT.len()], TEXT);
     assert_eq!(trace[TEXT.len()], Enter);
     assert_eq!(trace[TEXT.len() + 1], Grown);
-    assert_eq!(b.file.as_ref(), Some(&file.path()));
-    assert!(!b.storage.pending() && b.storage.notice.is_none());
+    assert_eq!(b.disk.path.as_ref(), Some(&file.path()));
+    assert!(!b.disk.storage.pending() && b.disk.storage.notice.is_none());
     assert!(disk == ok(fs::read(file.path()))?);
     assert!(!file.path().with_extension("v11.bak").exists());
     if let Some(point) = stop {

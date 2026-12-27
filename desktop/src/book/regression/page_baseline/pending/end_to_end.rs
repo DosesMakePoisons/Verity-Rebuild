@@ -174,7 +174,7 @@ fn verify06_false_saved_before_and_after_first_sync() -> R<()> {
     let saved = ok(fs::read(&path))?;
     assert!(saved != disk);
     a.execute(Do::Save)?;
-    assert_eq!(a.book.as_ref().unwrap().last_bytes, 0);
+    assert_eq!(a.book.as_ref().unwrap().disk.last_bytes, 0);
     assert!(saved == ok(fs::read(&path))?);
     Ok(())
 }
@@ -238,7 +238,7 @@ fn verify06_backup_consent_then_one_separate_save_and_reopen() -> R<()> {
     b.optional.insert("optional/earlier".into(), vec![1, 2, 3]);
     assert!(during(Fault::MirrorPartial, || b.save(&a.editor, false)).is_err());
     let partial = ok(fs::read(&backup))?;
-    assert!(b.storage.incomplete() && partial.len() < original.len());
+    assert!(b.disk.storage.incomplete() && partial.len() < original.len());
     paragraph(&mut a)?;
     let expected = bytes(&mut a)?;
     without_storage(|| {
@@ -285,6 +285,6 @@ fn verify06_backup_consent_then_one_separate_save_and_reopen() -> R<()> {
     assert_eq!(b.optional["optional/earlier"], [1, 2, 3]);
     assert_eq!(status(&a), "Saved");
     a.execute(Do::Save)?;
-    assert_eq!(a.book.as_ref().unwrap().last_bytes, 0);
+    assert_eq!(a.book.as_ref().unwrap().disk.last_bytes, 0);
     Ok(())
 }

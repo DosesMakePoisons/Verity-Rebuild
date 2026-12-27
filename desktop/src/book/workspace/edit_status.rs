@@ -141,8 +141,8 @@ impl Book<'_> {
         status(
             self.input_work(e),
             self.dirty || self.history_dirty,
-            self.file.is_some(),
-            self.storage.attempt_state(),
+            self.disk.path.is_some(),
+            self.disk.storage.attempt_state(),
         )
     }
     fn resize_action(&self) -> &'static str {
@@ -200,7 +200,7 @@ impl Book<'_> {
         mut message: String,
         failed: &crate::editing::pending::Feedback,
     ) -> String {
-        if let Some(warning) = warning(self.storage.attempt_state()) {
+        if let Some(warning) = warning(self.disk.storage.attempt_state()) {
             message.push(' ');
             message.push_str(warning);
         }
@@ -271,7 +271,7 @@ impl Chrome<'_, '_> {
         }
         if state == Status::Storage
             && b.has_input(self.e)
-            && let Some(warning) = warning(b.storage.attempt_state())
+            && let Some(warning) = warning(b.disk.storage.attempt_state())
         {
             self.save_banner(&format!("Edit pending. {warning}"), width, y);
             return Ok(());

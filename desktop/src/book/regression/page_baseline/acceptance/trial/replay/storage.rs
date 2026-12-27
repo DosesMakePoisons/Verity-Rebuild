@@ -96,7 +96,7 @@ fn attempt(point: Fault, defer: bool, miss: bool) -> R<()> {
         assert!(first.is_err() && b.dirty && b.history_dirty);
     }
     if defer {
-        assert!(b.storage.pending());
+        assert!(b.disk.storage.pending());
     }
     let mut dest = path.clone();
     match point {

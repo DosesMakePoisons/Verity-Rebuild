@@ -39,11 +39,12 @@ impl<'a> Book<'a> {
 impl<'a> Book<'a> {
     pub fn title(&self) -> String {
         let name = self
-            .file
+            .disk
+            .path
             .as_ref()
             .and_then(|p| p.file_name())
             .and_then(|p| p.to_str())
-            .unwrap_or(self.untitled);
+            .unwrap_or(self.disk.untitled);
         format!(
             "{name}   |   {} / {}   {} ",
             self.number(self.visible_page()),
@@ -53,22 +54,24 @@ impl<'a> Book<'a> {
     }
     pub(super) fn save(&mut self, e: &Editor, choose: bool) -> R<bool> {
         self.settle_before_change(e)?;
-        self.storage.notice = None;
-        if !choose && self.storage.incomplete() {
+        self.disk.storage.notice = None;
+        if !choose && self.disk.storage.incomplete() {
             return self.review_backup(e);
         }
         if let Some(path) = self
-            .file
+            .disk
+            .path
             .clone()
             .filter(|_| !choose && self.journal && !self.recovering)
         {
             self.write(e, &path)?;
             return Ok(true);
         }
-        let changed = self.storage.rescue()
+        let changed = self.disk.storage.rescue()
             || !self.recovering
                 && self
-                    .file
+                    .disk
+                    .path
                     .as_deref()
                     .is_some_and(|path| self.check_original(path).is_err());
         if changed && dialog("rescue")? != "Yes" {
@@ -79,7 +82,7 @@ impl<'a> Book<'a> {
         } else {
             Intent::New
         };
-        let file = dialogs::save_name(self.file.as_deref(), self.untitled)?;
+        let file = dialogs::save_name(self.disk.path.as_deref(), self.disk.untitled)?;
         if file.as_os_str().is_empty() {
             return Ok(false);
         }
@@ -90,7 +93,7 @@ impl<'a> Book<'a> {
         if dialog("finish")? == "Yes" {
             self.finish_backup(e)?;
         } else {
-            self.storage.notice = Some(
+            self.disk.storage.notice = Some(
                 "Backup still incomplete. Save again to finish it, or use Save As for a new copy."
                     .into(),
             );
@@ -101,12 +104,12 @@ impl<'a> Book<'a> {
         let saved = self.save(e, false)?;
         let mode = if saved {
             "checked"
-        } else if self.storage.incomplete() {
+        } else if self.disk.storage.incomplete() {
             "incomplete"
         } else {
             "finished"
         };
-        if self.storage.notice.is_some() {
+        if self.disk.storage.notice.is_some() {
             dialog(mode)?;
         }
         Ok(saved)
@@ -114,7 +117,7 @@ impl<'a> Book<'a> {
     pub fn close(&mut self, e: &Editor) -> R<bool> {
         self.check_file_action(e)?;
         self.publish(e)?;
-        if !self.dirty && !self.storage.pending() {
+        if !self.dirty && !self.disk.storage.pending() {
             return Ok(true);
         }
         match dialog("close")?.as_str() {

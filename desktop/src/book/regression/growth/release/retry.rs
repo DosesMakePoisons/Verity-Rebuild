@@ -63,7 +63,7 @@ fn failed_save(issue: &mut TrialJournal, path: &Path, before: &[u8], expected: &
         assert!(issue.save().is_err());
         unchanged(issue, expected, prior, true)?;
         let (book, editor) = issue.current();
-        assert!(book.writer.is_none() && book.storage.pending());
+        assert!(book.disk.writer.is_none() && book.disk.storage.pending());
         assert_eq!(
             (
                 book.visible_page(),
@@ -110,7 +110,7 @@ fn a_rejected_draft_and_a_failed_save_keep_different_revisions() -> R<()> {
     let prior = issue.receipt();
     assert!(issue.edit(mixed).is_err());
     unchanged(&mut issue, &disk, prior, false)?;
-    assert!(issue.current().0.writer.is_none());
+    assert!(issue.current().0.disk.writer.is_none());
     issue.edit(|b, e| replace(b, e, 2))?;
     let accepted = issue.snapshot()?;
     assert_eq!(accepted.0.pages().count(), 9);
@@ -148,7 +148,7 @@ fn native_retry(cap: &Capture, live: &Path, before: &[u8]) -> R<()> {
     assert_eq!(order.len(), 12);
     assert!(book.write(&editor, live).is_err());
     assert!(book.dirty && book.history_dirty);
-    assert_eq!(book.disk_hash, fingerprint(before));
+    assert_eq!(book.disk.hash, fingerprint(before));
     assert!(book.magazine_parts(&editor)? == expected);
     assert_eq!(ok(fs::read(live))?, before);
     assert_eq!(ok(fs::read(&backup))?, earlier);

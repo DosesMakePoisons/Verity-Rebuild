@@ -14,7 +14,7 @@ fn blocked(a: &mut App, path: &Path, reason: &str) -> R<()> {
     let b = a.book.as_ref().unwrap();
     let doc = b.live.document.clone();
     let pages = b.doc.pages.clone();
-    let saved = (b.disk_hash, b.dirty, b.history_dirty, b.file.clone());
+    let saved = (b.disk.hash, b.dirty, b.history_dirty, b.disk.path.clone());
     let original = ok(fs::read(path))?;
     let backup = path.with_extension("v11.bak");
     let mirror = ok(backup.try_exists())?
@@ -43,7 +43,7 @@ fn blocked(a: &mut App, path: &Path, reason: &str) -> R<()> {
     assert!(b.live.document == doc && b.doc.pages == pages);
     assert_eq!(
         saved,
-        (b.disk_hash, b.dirty, b.history_dirty, b.file.clone())
+        (b.disk.hash, b.dirty, b.history_dirty, b.disk.path.clone())
     );
     assert!(ok(fs::read(path))? == original);
     match mirror {
@@ -100,7 +100,7 @@ fn file_commands_wait_for_line_spacing_release() -> R<()> {
     hold(&mut a, false)?;
     assert!(!a.editor.tools.adjusting());
     shortcut(&mut a, "s")?;
-    assert!(a.book.as_ref().unwrap().last_bytes > 0);
+    assert!(a.book.as_ref().unwrap().disk.last_bytes > 0);
     Ok(())
 }
 
@@ -136,7 +136,7 @@ mod interrupted {
         b.write(&a.editor, path)?;
         b.optional.insert("optional/pending".into(), vec![4, 2]);
         assert!(during(Fault::Created, || b.save(&a.editor, false)).is_err());
-        assert!(b.storage.incomplete());
+        assert!(b.disk.storage.incomplete());
         assert!(ok(fs::read(path.with_extension("v11.bak")))?.is_empty());
         Ok(())
     }
@@ -144,19 +144,19 @@ mod interrupted {
     fn complete(a: &mut App, path: &Path) -> R<()> {
         let original = ok(fs::read(path))?;
         let b = a.book.as_mut().unwrap();
-        assert!(b.storage.incomplete());
+        assert!(b.disk.storage.incomplete());
         dialogs::replies([("finish", "Yes")]);
         save_dialog(b, &a.editor, false, &mut a.bar)?;
-        assert!(a.bar.report.contains("Backup finished") && b.storage.pending());
+        assert!(a.bar.report.contains("Backup finished") && b.disk.storage.pending());
         assert!(ok(fs::read(path))? == original);
         assert!(ok(fs::read(path.with_extension("v11.bak")))? == original);
-        assert!(b.save(&a.editor, false)? && !b.storage.pending());
+        assert!(b.save(&a.editor, false)? && !b.disk.storage.pending());
         let bytes = ok(fs::read(path))?;
         assert!(bytes.starts_with(&original) && bytes.len() > original.len());
         assert!(
             ok(magazine::read(&bytes))? == (b.live.document.clone(), b.magazine_parts(&a.editor)?)
         );
-        assert!(b.save(&a.editor, false)? && b.last_bytes == 0);
+        assert!(b.save(&a.editor, false)? && b.disk.last_bytes == 0);
         Ok(())
     }
 
@@ -196,7 +196,7 @@ mod interrupted {
         type_in(&mut a, "-")?;
         let b = a.book.as_mut().unwrap();
         refuse(b.finish_backup(&a.editor), "Docket");
-        assert!(b.storage.incomplete() && b.pending_docket());
+        assert!(b.disk.storage.incomplete() && b.pending_docket());
         assert!(ok(fs::read(path.with_extension("v11.bak")))?.is_empty());
         key(&mut a, N::Escape)?;
         complete(&mut a, &path)
@@ -271,7 +271,7 @@ mod interrupted {
         a.execute(Do::Save)?;
         assert!(a.bar.report.contains("incomplete") && a.bar.report.contains("Save As"));
         let b = a.book.as_mut().unwrap();
-        assert!(b.storage.incomplete());
+        assert!(b.disk.storage.incomplete());
         dialogs::replies([("close", "Yes"), ("finish", "No"), ("incomplete", "OK")]);
         assert!(!b.close(&a.editor)?);
         assert!(

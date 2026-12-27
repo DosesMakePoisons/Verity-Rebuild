@@ -69,7 +69,7 @@ impl<'a> Book<'a> {
     /// Open the Tideline sample. Only an explicit sample request calls this.
     pub(crate) fn tideline(cap: &'a Capture) -> R<(Self, Editor<'a>)> {
         let (mut book, editor) = Self::open_body(cap, ISSUE, None, false)?;
-        book.untitled = "Tideline";
+        book.disk.untitled = "Tideline";
         Ok((book, editor))
     }
 }

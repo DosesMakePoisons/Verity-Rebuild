@@ -22,12 +22,12 @@ impl<'a> Book<'a> {
         ok(opened.read_to_end(&mut data))?;
         let body = file_body(&data)?;
         let (mut book, editor) = Self::open_body(cap, body, Some(path), recovering)?;
-        book.file_identity = file_identity;
+        book.disk.identity = file_identity;
         if book.journal
             && !recovering
-            && let Some(path) = &book.file
+            && let Some(path) = &book.disk.path
         {
-            book.storage = journal::Storage::open(path, opened, body.len())?;
+            book.disk.storage = journal::Storage::open(path, opened, body.len())?;
         }
         Ok((book, editor))
     }
@@ -123,8 +123,7 @@ impl Stored {
             destinations: Default::default(),
             inline: self.inline,
             live,
-            writer: None,
-            storage: journal::Storage::default(),
+            disk: journal::Disk::new(file, disk_hash),
             journal: self.journal,
             recovering,
             dirty: false,
@@ -133,7 +132,6 @@ impl Stored {
             failed_input: None,
             #[cfg(test)]
             interrupted: None,
-            last_bytes: 0,
             browse: None,
 
             editors,
@@ -142,10 +140,6 @@ impl Stored {
             prints: Default::default(),
             active,
             page: first,
-            disk_hash,
-            file_identity: None,
-            untitled: "Untitled",
-            file,
             gesture: None,
             art: self.art,
             missed_visit: None,

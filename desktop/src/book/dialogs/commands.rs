@@ -23,13 +23,13 @@ pub(in crate::book) fn save_dialog(b: &mut Book, e: &Editor, choose: bool, bar: 
     bar.report.clear();
     bar.message.clear();
     let saved = b.save(e, choose)?;
-    if let Some(notice) = b.storage.notice.take() {
+    if let Some(notice) = b.disk.storage.notice.take() {
         bar.report = notice;
     } else if saved {
-        bar.report = if b.last_bytes == 0 {
+        bar.report = if b.disk.last_bytes == 0 {
             "Already saved".into()
         } else {
-            format!("Saved · {} bytes written", b.last_bytes)
+            format!("Saved · {} bytes written", b.disk.last_bytes)
         };
     }
     Ok(())

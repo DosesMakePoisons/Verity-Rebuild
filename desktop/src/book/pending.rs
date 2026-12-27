@@ -36,7 +36,7 @@ impl Book<'_> {
             "Leaving loses all unsaved text, artwork, pages and history, including earlier accepted changes. No backup will be finished.\r\n{}",
             self.pending_error()
         );
-        if self.storage.pending() {
+        if self.disk.storage.pending() {
             message.push_str(
                 "\r\nThe last write may be uncertain. Check both the file and its backup.",
             )

@@ -168,7 +168,7 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
     let story = b.active;
     let old = orders(b);
     let prior = history(b)?;
-    let hash = b.disk_hash;
+    let hash = b.disk.hash;
     paragraph(&mut a)?;
     let text = bytes(&mut a)?;
     let caret = a.editor.cursor_source();
@@ -183,7 +183,7 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
         assert_eq!(status(&a), "Edit pending");
         assert_eq!(b.live.document, original);
         assert!(b.saved_pages == saved && b.doc.pages == saved);
-        assert_eq!(b.disk_hash, hash);
+        assert_eq!(b.disk.hash, hash);
         assert_eq!(history(b)?, prior);
         assert_eq!(orders(b), old);
         assert_eq!(a.editor.revision, rev);
@@ -211,7 +211,7 @@ fn a02_repeated_refusal_retry_edit_does_not_repeat_add_or_save() -> R<()> {
     assert_eq!(orders(b), old);
     assert!(ok(serde_json::to_vec(&b.doc.stories[story]))? == text);
     save(&mut a, &path)?;
-    assert_eq!(a.book.as_ref().unwrap().last_bytes, 0);
+    assert_eq!(a.book.as_ref().unwrap().disk.last_bytes, 0);
     Ok(())
 }
 

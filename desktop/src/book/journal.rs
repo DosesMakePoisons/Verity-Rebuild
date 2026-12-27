@@ -8,6 +8,34 @@ use winapi_util::file::information;
 
 mod reconciliation;
 
+/// The file behind one open issue. Used by Book for opening, saving and recovery.
+pub(super) struct Disk {
+    // The writer closes before the files that storage holds open.
+    pub(super) writer: Option<RecordSession<magazine::Tip>>,
+    pub(super) storage: Storage,
+    pub(super) path: Option<PathBuf>,
+    /// The name offered when saving an issue that has no path yet.
+    pub(super) untitled: &'static str,
+    pub(super) hash: [u8; 32],
+    pub(super) identity: Option<recovery::Identity>,
+    /// Bytes written by the latest save.
+    pub(super) last_bytes: usize,
+}
+
+impl Disk {
+    pub(super) fn new(path: Option<PathBuf>, hash: [u8; 32]) -> Self {
+        Self {
+            writer: None,
+            storage: Storage::default(),
+            path,
+            untitled: "Untitled",
+            hash,
+            identity: None,
+            last_bytes: 0,
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Storage {
     pins: Option<Pins>,
@@ -170,7 +198,7 @@ impl Storage {
 
 impl Book<'_> {
     pub(super) fn caption_failure(&self, error: String) -> String {
-        let Some(p) = &self.storage.pending else {
+        let Some(p) = &self.disk.storage.pending else {
             return error;
         };
         format!(
@@ -182,24 +210,24 @@ impl Book<'_> {
     pub(super) fn claim_writer(&mut self, path: &Path) -> R<()> {
         #[cfg(test)]
         regression::page_baseline::pending::storage_entry();
-        if self.storage.pending() {
-            return Err(self.storage.message());
+        if self.disk.storage.pending() {
+            return Err(self.disk.storage.message());
         }
-        if self.writer.is_some() {
+        if self.disk.writer.is_some() {
             return Ok(());
         }
 
-        let attempt = Attempt::new(self.storage.length, self.disk_hash);
-        let claim = RecordSession::open_magazine(path, self.disk_hash).and_then(|writer| {
-            let pins = self.storage.pins(path)?;
+        let attempt = Attempt::new(self.disk.storage.length, self.disk.hash);
+        let claim = RecordSession::open_magazine(path, self.disk.hash).and_then(|writer| {
+            let pins = self.disk.storage.pins(path)?;
             writer.check_claim(&mut |file, backup| pins.check(file, backup))?;
             Ok(writer)
         });
         match claim {
-            Ok(writer) => self.writer = Some(writer),
+            Ok(writer) => self.disk.writer = Some(writer),
             Err(error) => {
                 self.failed(attempt, error);
-                return Err(self.storage.message());
+                return Err(self.disk.storage.message());
             }
         }
         Ok(())
@@ -208,23 +236,23 @@ impl Book<'_> {
     pub(super) fn append_journal(&mut self, path: &Path, parts: magazine::Parts) -> R<()> {
         #[cfg(test)]
         regression::page_baseline::pending::storage_entry();
-        self.storage.notice = None;
+        self.disk.storage.notice = None;
         if self.confirm_previous(path, &parts)? {
             return Ok(());
         }
         self.claim_writer(path)?;
-        let writer = self.writer.as_mut().ok_or("Missing writer")?;
-        let mut attempt = Attempt::new(self.storage.length, self.disk_hash);
-        let pins = ok(self.storage.pins(path))?;
+        let writer = self.disk.writer.as_mut().ok_or("Missing writer")?;
+        let mut attempt = Attempt::new(self.disk.storage.length, self.disk.hash);
+        let pins = ok(self.disk.storage.pins(path))?;
         match writer.replace_checked(
             (&self.live.document, parts),
             &mut attempt,
             &mut |file, backup| pins.check(file, backup),
         ) {
             Ok((hash, added)) => {
-                self.disk_hash = hash;
-                self.last_bytes = added;
-                self.storage.length += added as u64;
+                self.disk.hash = hash;
+                self.disk.last_bytes = added;
+                self.disk.storage.length += added as u64;
                 self.mark_saved();
                 Ok(())
             }

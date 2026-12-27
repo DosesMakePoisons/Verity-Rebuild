@@ -122,7 +122,7 @@ impl<'a> Draft<'a> {
             || x.positions != b.positions
             || x.pagination != b.pagination
             || x.diagnostic != b.overflow_error
-            || x.attempt != b.storage.attempt_state()
+            || x.attempt != b.disk.storage.attempt_state()
             || x.dirty.0 != b.history_dirty
             || (x.dirty.1 && !b.dirty)
             || !x.live.same_rows(&b.live)
@@ -132,7 +132,7 @@ impl<'a> Draft<'a> {
             || self.context != e.edit_context()?
             || !e.flow.as_ref().is_some_and(FlowHost::uninstalled)
             || !x.editors[i].matches(e, &x.stories[i])
-            || x.file != (b.file.clone(), b.file_identity, b.disk_hash)
+            || x.file != (b.disk.path.clone(), b.disk.identity, b.disk.hash)
             || !x.artwork.same_history(&b.art)
             || !same_editors(b, x)
         {
