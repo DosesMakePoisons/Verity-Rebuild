@@ -22,7 +22,7 @@ fn reflow(cmd: Action) -> R<()> {
     let story = linked(&mut a, &path)?;
     let b = a.book.as_mut().unwrap();
     if matches!(cmd, Add) {
-        b.browse = Some(2);
+        b.viewing.browse = Some(2);
     }
     let prior = history(b)?;
     INPUT.set(Some(checkpoint));
@@ -144,7 +144,7 @@ fn interrupted(cmd: Action, late: bool, probe: Probe) -> R<()> {
 fn switch_focus(b: &mut Book, e: &Editor) -> R<()> {
     assert_eq!(b.visible_page(), 1);
     assert_eq!(b.rank(8), 2);
-    b.browse = Some(8);
+    b.viewing.browse = Some(8);
     checkpoint(b, e)
 }
 

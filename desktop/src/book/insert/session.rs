@@ -69,7 +69,7 @@ impl App<'_> {
         };
         let target = Target::capture(b, page, intent)?;
         if let Outcome::Installed(alternate) = prompt(b, &self.editor, &target, model)? {
-            b.insert_display = Some(InsertDisplay::Requested);
+            b.viewing.insert_display = Some(InsertDisplay::Requested);
             let removed = b.selected_id().is_none();
             self.enter_select();
             self.bar.report = match (alternate, removed) {

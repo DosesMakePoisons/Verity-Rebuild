@@ -137,18 +137,22 @@ impl Fields {
         let b = a.book.as_ref().unwrap();
         self.check(b, latest, title)?;
         let panel = draw(b, &a.editor)?;
-        let pages = b.previews.borrow().clone();
+        let pages = b.viewing.previews.borrow().clone();
         assert_eq!(pages.len(), 8);
         assert!(pages.iter().all(Option::is_some));
         self.links(a, latest)?;
         let records = reopen(a, file)?;
         assert!(records.1.contains_key("linked-selection"));
         let b = a.book.as_ref().unwrap();
-        assert!(b.previews.borrow().iter().all(Option::is_none));
-        assert_eq!(b.previews.borrow().len(), pages.len());
+        assert!(b.viewing.previews.borrow().iter().all(Option::is_none));
+        assert_eq!(b.viewing.previews.borrow().len(), pages.len());
         self.check(b, latest, title)?;
         assert!(panel == draw(b, &a.editor)?, "Pages panel changed on open");
-        for (slot, (warm, cold)) in pages.iter().zip(b.previews.borrow().iter()).enumerate() {
+        for (slot, (warm, cold)) in pages
+            .iter()
+            .zip(b.viewing.previews.borrow().iter())
+            .enumerate()
+        {
             assert!(warm == cold, "Preview {} changed on open", slot + 1);
         }
         self.links(a, latest)?;
@@ -163,7 +167,7 @@ fn edit(a: &mut App, changes_title: bool, change: impl FnOnce(&mut App) -> R<()>
     draw(b, &a.editor)?;
     let slots = [0, 1, 3, 4, 6, 7];
     let before = slots.map(|slot| {
-        let previews = b.previews.borrow();
+        let previews = b.viewing.previews.borrow();
         let pixels = &previews[slot].as_ref().unwrap().1;
         (pixels.as_ptr(), pixels.clone())
     });
@@ -171,14 +175,14 @@ fn edit(a: &mut App, changes_title: bool, change: impl FnOnce(&mut App) -> R<()>
     let b = a.book.as_ref().unwrap();
     for slot in slots {
         assert_eq!(
-            b.previews.borrow()[slot].is_none(),
+            b.viewing.previews.borrow()[slot].is_none(),
             changes_title && slot == 3,
             "Incorrect invalidation on sheet {}",
             slot + 1
         );
     }
     draw(b, &a.editor)?;
-    let previews = b.previews.borrow();
+    let previews = b.viewing.previews.borrow();
     for (slot, (address, pixels)) in slots.into_iter().zip(before) {
         let now = &previews[slot].as_ref().unwrap().1;
         if changes_title && slot == 3 {

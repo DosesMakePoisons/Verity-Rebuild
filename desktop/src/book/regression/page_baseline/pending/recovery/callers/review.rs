@@ -7,7 +7,7 @@ fn g2_artwork_history_reveals_only_after_success() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     a.enter_select();
-    a.book.as_mut().unwrap().browse = Some(1);
+    a.book.as_mut().unwrap().viewing.browse = Some(1);
     shortcut(&mut a, "z")?;
     assert_eq!(a.book.as_ref().unwrap().visible_page(), 2);
     let b = a.book.as_mut().unwrap();
@@ -16,7 +16,7 @@ fn g2_artwork_history_reveals_only_after_success() -> R<()> {
     b.publish(&a.editor)?;
     assert_eq!(history(b)?, [1, 0]);
     for key in ["z", "y"] {
-        a.book.as_mut().unwrap().browse = Some(1);
+        a.book.as_mut().unwrap().viewing.browse = Some(1);
         let prior = view(&a);
         stop(Point::AfterFlow, || shortcut(&mut a, key));
         assert_eq!(view(&a), prior);

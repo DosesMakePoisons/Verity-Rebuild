@@ -272,7 +272,7 @@ impl<'a> Book<'a> {
         if !select {
             // A page without a frame is displayed in browse mode. Object
             // indices there do not belong to the active editor's page.
-            self.select_art(changed.filter(|_| self.page == page && self.browse.is_none()));
+            self.select_art(changed.filter(|_| self.page == page && self.viewing.browse.is_none()));
         }
         self.art.observed[page].clone_from(to);
         for (slot, target) in peers {

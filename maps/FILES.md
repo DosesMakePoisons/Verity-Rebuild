@@ -516,7 +516,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/art/linked.rs | 232 |
 | desktop/src/book/art/movement.rs | 157 |
 | desktop/src/book/art/replay.rs | 107 |
-| desktop/src/book/art/undo_add.rs | 118 |
+| desktop/src/book/art/undo_add.rs | 119 |
 | desktop/src/book/art.rs | 369 |
 | desktop/src/book/assets/exchange/proposal.rs | 114 |
 | desktop/src/book/assets/exchange/tests/cl19.rs | 124 |
@@ -584,7 +584,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/native/gestures/measured.rs | 268 |
 | desktop/src/book/native/gestures/rescue.rs | 209 |
 | desktop/src/book/native/gestures/resize.rs | 38 |
-| desktop/src/book/native/gestures.rs | 414 |
+| desktop/src/book/native/gestures.rs | 415 |
 | desktop/src/book/native/history.rs | 290 |
 | desktop/src/book/native/linked/measurement.rs | 241 |
 | desktop/src/book/native/linked/spill.rs | 373 |
@@ -599,13 +599,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/object/eligibility.rs | 39 |
 | desktop/src/book/object.rs | 52 |
 | desktop/src/book/opening/reader.rs | 97 |
-| desktop/src/book/opening.rs | 212 |
+| desktop/src/book/opening.rs | 207 |
 | desktop/src/book/overflow/comparison.rs | 97 |
 | desktop/src/book/overflow/continuation.rs | 143 |
 | desktop/src/book/overflow/inputs.rs | 60 |
 | desktop/src/book/overflow/order.rs | 86 |
-| desktop/src/book/overflow/outcome.rs | 222 |
-| desktop/src/book/overflow.rs | 177 |
+| desktop/src/book/overflow/outcome.rs | 226 |
+| desktop/src/book/overflow.rs | 181 |
 | desktop/src/book/package/install.rs | 125 |
 | desktop/src/book/package/original.rs | 49 |
 | desktop/src/book/package/render.rs | 24 |
@@ -644,7 +644,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/refusal.rs | 122 |
 | desktop/src/book/regression/canvas.rs | 121 |
 | desktop/src/book/regression/cl01.rs | 153 |
-| desktop/src/book/regression/cl02.rs | 300 |
+| desktop/src/book/regression/cl02.rs | 308 |
 | desktop/src/book/regression/cl03.rs | 155 |
 | desktop/src/book/regression/cl04.rs | 186 |
 | desktop/src/book/regression/cl05.rs | 184 |
@@ -658,7 +658,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/docket.rs | 381 |
 | desktop/src/book/regression/docking.rs | 131 |
 | desktop/src/book/regression/dragging.rs | 90 |
-| desktop/src/book/regression/equation.rs | 197 |
+| desktop/src/book/regression/equation.rs | 201 |
 | desktop/src/book/regression/fields_and_links/cl17.rs | 249 |
 | desktop/src/book/regression/fields_and_links/numbering.rs | 370 |
 | desktop/src/book/regression/fields_and_links.rs | 299 |
@@ -685,11 +685,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/growth/release/handoff.rs | 219 |
 | desktop/src/book/regression/growth/release/interleaved.rs | 185 |
 | desktop/src/book/regression/growth/release/interrupted.rs | 296 |
-| desktop/src/book/regression/growth/release/live/restarts.rs | 306 |
+| desktop/src/book/regression/growth/release/live/restarts.rs | 310 |
 | desktop/src/book/regression/growth/release/live/widths/story.rs | 73 |
 | desktop/src/book/regression/growth/release/live/widths.rs | 287 |
-| desktop/src/book/regression/growth/release/live.rs | 306 |
-| desktop/src/book/regression/growth/release/navigation.rs | 206 |
+| desktop/src/book/regression/growth/release/live.rs | 312 |
+| desktop/src/book/regression/growth/release/navigation.rs | 212 |
 | desktop/src/book/regression/growth/release/planning.rs | 281 |
 | desktop/src/book/regression/growth/release/regrowth/views.rs | 325 |
 | desktop/src/book/regression/growth/release/regrowth.rs | 348 |
@@ -725,7 +725,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/optional/cl12.rs | 179 |
 | desktop/src/book/regression/optional.rs | 81 |
 | desktop/src/book/regression/ownership.rs | 339 |
-| desktop/src/book/regression/page_baseline/acceptance/completion.rs | 374 |
+| desktop/src/book/regression/page_baseline/acceptance/completion.rs | 382 |
 | desktop/src/book/regression/page_baseline/acceptance/interrupted.rs | 141 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/addition.rs | 222 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/cl07.rs | 110 |
@@ -755,7 +755,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/page_baseline/acceptance/trial/tables/joint.rs | 158 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/tables/storage.rs | 185 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/tables.rs | 236 |
-| desktop/src/book/regression/page_baseline/acceptance/trial.rs | 288 |
+| desktop/src/book/regression/page_baseline/acceptance/trial.rs | 291 |
 | desktop/src/book/regression/page_baseline/acceptance.rs | 239 |
 | desktop/src/book/regression/page_baseline/pending/cl06.rs | 207 |
 | desktop/src/book/regression/page_baseline/pending/controls/page_commands.rs | 93 |
@@ -827,6 +827,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/transform/ui.rs | 235 |
 | desktop/src/book/transform.rs | 424 |
 | desktop/src/book/verification.rs | 337 |
+| desktop/src/book/viewing.rs | 39 |
 | desktop/src/book/workspace/actions.rs | 138 |
 | desktop/src/book/workspace/chrome.rs | 49 |
 | desktop/src/book/workspace/edit_status.rs | 351 |
@@ -837,7 +838,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/workspace/search/focus.rs | 42 |
 | desktop/src/book/workspace/search.rs | 378 |
 | desktop/src/book/workspace.rs | 314 |
-| desktop/src/book.rs | 205 |
+| desktop/src/book.rs | 194 |
 | desktop/src/display.rs | 97 |
 | desktop/src/editing/acceptance.rs | 121 |
 | desktop/src/editing/acceptance_tests.rs | 136 |
@@ -898,7 +899,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/launch.rs | 99 |
 | desktop/src/main.rs | 199 |
 | desktop/src/paper.rs | 145 |
-| desktop/src/pointer.rs | 395 |
+| desktop/src/pointer.rs | 399 |
 | desktop/src/preview.rs | 56 |
 | desktop/src/view.rs | 213 |
 | desktop/src/window.rs | 163 |

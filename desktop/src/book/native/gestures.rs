@@ -261,7 +261,7 @@ impl<'a> Book<'a> {
             host.protected = self.protected_frames(t);
             let slot = self.visible_page();
             let page = self.live.slots.get(slot).ok_or("Missing displayed page")?;
-            host.viewed = Some((*page, self.browse.is_some()));
+            host.viewed = Some((*page, self.viewing.browse.is_some()));
         }
         Ok(flow)
     }
@@ -300,7 +300,8 @@ impl<'a> Book<'a> {
                 .clone_from(&self.doc.pages[0].sequence);
             self.art.observed.extend(additions.iter().cloned());
             self.doc.pages.extend_from_slice(additions);
-            self.previews
+            self.viewing
+                .previews
                 .borrow_mut()
                 .resize_with(self.doc.pages.len(), || None);
         }

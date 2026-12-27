@@ -34,7 +34,7 @@ fn strip(v: View, i: usize, count: usize) -> (i64, i64) {
 }
 impl Book<'_> {
     pub(crate) fn visible_page(&self) -> usize {
-        self.browse.unwrap_or(self.page)
+        self.viewing.browse.unwrap_or(self.page)
     }
     fn row(&self, docks: &Workspace, i: usize) -> usize {
         spread_mode(docks.facing).spread_index(self.rank(i))
@@ -130,7 +130,7 @@ impl Book<'_> {
         let lower = lower.min(upper);
         v.offset.1 = v.offset.1.clamp(lower, upper);
         let row = self.nearest_row(docks, *v, i64::from(docks.canvas_height(*v)) / 2);
-        self.browse = Some(if row == self.row(docks, self.page) {
+        self.viewing.browse = Some(if row == self.row(docks, self.page) {
             self.page
         } else {
             self.pages(docks, row).0
@@ -272,7 +272,7 @@ impl App<'_> {
     pub(crate) fn canvas_resize(&mut self, size: (u32, u32)) {
         let old = self.view;
         if let Some(b) = &self.book
-            && b.browse.is_none()
+            && b.viewing.browse.is_none()
             && size.0 > 0
             && size.1 > 0
             && old.offset == b.fitted(&self.docks, old.size).offset
@@ -290,7 +290,7 @@ impl App<'_> {
             );
         }
         if let Some(b) = &mut self.book
-            && b.browse.is_some()
+            && b.viewing.browse.is_some()
         {
             self.view.offset.1 = old.offset.1
                 + (i64::from(self.docks.canvas_height(self.view))
@@ -351,7 +351,7 @@ impl App<'_> {
         if let Some(b) = &mut self.book
             && b.visible_page() != b.page
         {
-            b.browse = None;
+            b.viewing.browse = None;
             b.center(&self.docks, &mut self.view);
         }
     }

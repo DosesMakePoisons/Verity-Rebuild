@@ -67,7 +67,7 @@ impl App<'_> {
         // The page trial synchronised the accepted input and the candidate.
         // Displaying that result must never publish a third time.
         if matches!(cmd, Action::Add) {
-            self.book.as_mut().unwrap().missed_visit = None;
+            self.book.as_mut().unwrap().viewing.missed_visit = None;
         }
         let trial::Accepted { page, fallback } = accepted;
         if let Some(view) = fallback {
@@ -85,7 +85,7 @@ impl App<'_> {
             let undo = matches!(cmd, Action::Add)
                 .then(|| art::UndoAdd::capture(b, &self.editor, page, prior).ok())
                 .flatten();
-            b.missed_visit = Some(Box::new(Missed::capture(b, page, undo)));
+            b.viewing.missed_visit = Some(Box::new(Missed::capture(b, page, undo)));
             let done = match cmd {
                 Action::Add => "The page was added",
                 Action::Duplicate => "The page was duplicated",
@@ -100,14 +100,14 @@ impl App<'_> {
     fn select_view(&mut self) {
         self.enter_select();
         let b = self.book.as_mut().unwrap();
-        if b.browse.is_some() {
+        if b.viewing.browse.is_some() {
             b.clear_object_selection();
         }
     }
 
     pub(in crate::book) fn follow_up(&mut self, request: u64, choice: Choice) -> R<()> {
         let b = self.book.as_mut().ok_or("Publication")?;
-        let Some(visit) = &b.missed_visit else {
+        let Some(visit) = &b.viewing.missed_visit else {
             return Ok(());
         };
         if visit.request != request {
@@ -142,7 +142,7 @@ impl App<'_> {
                 "Page addition undone"
             }
         };
-        self.book.as_mut().unwrap().missed_visit = None;
+        self.book.as_mut().unwrap().viewing.missed_visit = None;
         self.select_view();
         self.bar.message.clear();
         self.bar.report = report.into();
@@ -152,6 +152,6 @@ impl App<'_> {
 
 impl Book<'_> {
     pub(crate) fn visit_pending(&self) -> bool {
-        self.missed_visit.is_some()
+        self.viewing.missed_visit.is_some()
     }
 }

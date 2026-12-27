@@ -67,7 +67,7 @@ impl FlowHost<'_> {
         let mut order = page_order::initial(&book.doc)?;
         if order != book.paging.order
             || book.art.observed.len() != book.doc.pages.len()
-            || book.previews.borrow().len() != book.doc.pages.len()
+            || book.viewing.previews.borrow().len() != book.doc.pages.len()
             || book.art.observed[0].sequence != book.doc.pages[0].sequence
             || book.art.observed[0].id != book.doc.pages[0].id
             || self

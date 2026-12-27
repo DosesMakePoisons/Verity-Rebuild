@@ -12,7 +12,7 @@ fn g2_navigation_and_history_wait_for_acceptance() -> R<()> {
             a.editor.history(false)?;
         }
         if matches!(route, 5 | 7 | 10) {
-            a.book.as_mut().unwrap().browse = Some(1);
+            a.book.as_mut().unwrap().viewing.browse = Some(1);
         }
         let prior = view(&a);
         let stamp = a.editor.draft_stamp();

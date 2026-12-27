@@ -198,8 +198,12 @@ impl Book<'_> {
             Err(problem) => Some(repeated(self, standing, count, problem)?),
         };
         self.paging.inputs = self.pagination_inputs();
-        if self.browse.is_some_and(|p| !self.paging.order.contains(&p)) {
-            self.browse = None;
+        if self
+            .viewing
+            .browse
+            .is_some_and(|p| !self.paging.order.contains(&p))
+        {
+            self.viewing.browse = None;
         }
         Ok(())
     }

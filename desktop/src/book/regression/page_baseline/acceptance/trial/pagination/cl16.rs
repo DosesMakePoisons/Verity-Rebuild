@@ -23,7 +23,7 @@ impl Shape {
             stories: ok(serde_json::to_vec(&b.doc.stories))?,
             editors: b.editors.iter().map(Option::is_some).collect(),
             observed: b.art.observed.clone(),
-            previews: b.previews.borrow().len(),
+            previews: b.viewing.previews.borrow().len(),
             live: b.live.clone(),
             inputs: b.paging.inputs.clone(),
         })
@@ -39,7 +39,7 @@ impl Shape {
                 .map(Option::is_some)
                 .eq(self.editors.iter().copied())
         );
-        assert_eq!(self.previews, b.previews.borrow().len());
+        assert_eq!(self.previews, b.viewing.previews.borrow().len());
         assert!(self.live == b.live);
         Ok(())
     }
@@ -107,7 +107,7 @@ fn cl16_growth_appends_a_ninth_sheet_after_its_lead() -> R<()> {
     assert!(b.editors[stories..].iter().all(Option::is_some));
     assert_eq!(b.art.observed.len(), 9);
     assert!(b.art.observed[8].id == sheet.id);
-    assert_eq!(b.previews.borrow().len(), 9);
+    assert_eq!(b.viewing.previews.borrow().len(), 9);
     assert_eq!(b.live.slots.len(), 9);
     assert!(b.live.assigned_to(8, &source));
     assert!(b.paging.inputs.is_some());

@@ -34,7 +34,7 @@ impl Book<'_> {
     }
 
     pub(in crate::book) fn invalidate_fields(&self) {
-        let mut previews = self.previews.borrow_mut();
+        let mut previews = self.viewing.previews.borrow_mut();
         for (page, entry) in previews.iter_mut().enumerate() {
             entry.take_if(|(_, _, old)| self.displays(page) != *old);
         }

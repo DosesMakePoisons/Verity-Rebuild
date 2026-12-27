@@ -66,7 +66,7 @@ impl App<'_> {
             && let Some(b) = &mut self.book
         {
             self.bar.message = format!("Resize applied. Display interrupted. {reason}");
-            b.frame_display = Some(Follow(previous));
+            b.viewing.frame_display = Some(Follow(previous));
             self.redraw();
         }
     }
@@ -83,7 +83,7 @@ impl App<'_> {
 
     pub(crate) fn display_frame(&mut self) {
         if let Some(b) = &mut self.book {
-            b.frame_display = Some(Requested);
+            b.viewing.frame_display = Some(Requested);
         }
     }
 
@@ -92,15 +92,15 @@ impl App<'_> {
         if b.pending_resize().is_some() {
             return;
         }
-        match (b.frame_display.take(), result) {
+        match (b.viewing.frame_display.take(), result) {
             (Some(Follow(previous)), _) => self.retry_follow(previous),
             (Some(Retrying), Ok(())) => self.refresh("Frame displayed"),
             (_, Ok(())) => {}
             (Some(Requested), Err(reason)) => {
-                b.frame_display = Some(Retrying);
+                b.viewing.frame_display = Some(Retrying);
                 self.refresh(&format!("Frame ready. Display interrupted. {reason}"));
             }
-            (_, Err(_)) => b.frame_display = Some(Retrying),
+            (_, Err(_)) => b.viewing.frame_display = Some(Retrying),
         }
     }
 }

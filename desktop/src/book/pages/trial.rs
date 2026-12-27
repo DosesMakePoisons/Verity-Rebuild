@@ -47,7 +47,7 @@ impl Checkpoint {
             links: b.inline.len(),
             order: b.paging.order.clone(),
             positions: b.paging.positions.clone(),
-            browse: b.browse,
+            browse: b.viewing.browse,
             flags: (
                 b.changes.dirty,
                 b.changes.history_dirty,
@@ -77,7 +77,7 @@ impl Checkpoint {
         b.inline.truncate(self.links);
         b.paging.order = self.order;
         b.paging.positions = self.positions;
-        b.browse = self.browse;
+        b.viewing.browse = self.browse;
         (
             b.changes.dirty,
             b.changes.history_dirty,

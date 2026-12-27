@@ -68,7 +68,7 @@ impl<'a> Batch<'a> {
             b.doc.pages.push(draft.page);
             b.doc.stories.extend(draft.stories);
             b.editors.extend(editors.into_iter().map(Some));
-            b.previews.borrow_mut().push(None);
+            b.viewing.previews.borrow_mut().push(None);
         }
     }
 }

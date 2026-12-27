@@ -105,7 +105,7 @@ fn cl08_planning_shows_nothing_until_display() -> R<()> {
         let after = shown(&a);
         let b = a.book.as_ref().unwrap();
         assert_eq!(
-            (b.visible_page(), b.browse),
+            (b.visible_page(), b.viewing.browse),
             (page, (route == 2).then_some(page))
         );
         assert_eq!(b.page, if route == 2 { before.0.1 } else { page });

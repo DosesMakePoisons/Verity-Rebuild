@@ -221,7 +221,7 @@ fn insert18_frameless_browse_refuses_before_dialog() -> R<()> {
             room.page = 1;
         }
     }
-    b.browse = Some(0);
+    b.viewing.browse = Some(0);
     let old = b.doc.pages.clone();
     let active = b.active;
     script([]);
@@ -232,7 +232,7 @@ fn insert18_frameless_browse_refuses_before_dialog() -> R<()> {
     );
     assert!(seen().is_empty());
     let b = a.book.as_ref().unwrap();
-    assert_eq!((b.page, b.active, b.browse), (2, active, Some(0)));
+    assert_eq!((b.page, b.active, b.viewing.browse), (2, active, Some(0)));
     assert!(b.doc.pages == old);
     Ok(())
 }
@@ -248,21 +248,21 @@ fn insert18_failed_activation_keeps_old_editor() -> R<()> {
         .position(|s| s.frames.iter().any(|r| r.page == 1))
         .unwrap();
     let missing = b.editors[slot].take().unwrap();
-    b.browse = Some(1);
+    b.viewing.browse = Some(1);
     let active = b.active;
     let draft = Draft::read(&a.editor)?;
     script([]);
     assert!(apply(&mut a, Kind::Table).is_err());
     assert!(seen().is_empty());
     let b = a.book.as_mut().unwrap();
-    assert_eq!((b.page, b.active, b.browse), (2, active, Some(1)));
+    assert_eq!((b.page, b.active, b.viewing.browse), (2, active, Some(1)));
     draft.check(&a.editor)?;
     b.editors[slot] = Some(missing);
     script([Cancel]);
     apply(&mut a, Kind::Table)?;
     assert_eq!(seen().len(), 1);
     let b = a.book.as_ref().unwrap();
-    assert_eq!((b.page, b.browse), (1, None));
+    assert_eq!((b.page, b.viewing.browse), (1, None));
     assert_eq!(history(b)?, [0, 0]);
     Ok(())
 }

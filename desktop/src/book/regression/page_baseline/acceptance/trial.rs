@@ -109,7 +109,7 @@ impl Before {
             assets: b.doc.assets.clone(),
             images: b.pictures.images.keys().cloned().collect(),
             metadata: b.pictures.metadata.keys().cloned().collect(),
-            focus: (b.page, b.active, b.browse, b.selected_id()),
+            focus: (b.page, b.active, b.viewing.browse, b.selected_id()),
             dirty: (b.changes.dirty, b.changes.history_dirty),
             positions: b.paging.positions.clone(),
             error: b.paging.overflow_error.clone(),
@@ -129,12 +129,15 @@ impl Before {
             self.images.iter().eq(b.pictures.images.keys())
                 && self.metadata.iter().eq(b.pictures.metadata.keys())
         );
-        assert_eq!(self.focus, (b.page, b.active, b.browse, b.selected_id()));
+        assert_eq!(
+            self.focus,
+            (b.page, b.active, b.viewing.browse, b.selected_id())
+        );
         assert_eq!(self.dirty, (b.changes.dirty, b.changes.history_dirty));
         assert_eq!(self.positions, b.paging.positions);
         assert_eq!(self.error, b.paging.overflow_error);
         assert_eq!(self.fields, fields(b));
-        assert_eq!(b.previews.borrow().len(), self.pages.len());
+        assert_eq!(b.viewing.previews.borrow().len(), self.pages.len());
         assert_eq!(self.drafts.len(), b.editors.len());
         for (draft, slot) in self.drafts.iter().zip(&b.editors) {
             draft.check(slot.as_ref().unwrap_or(e))?;

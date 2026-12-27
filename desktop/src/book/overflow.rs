@@ -142,11 +142,15 @@ impl Book<'_> {
             self.doc.stories.truncate(stories);
             self.art.observed.truncate(pages);
             self.editors.truncate(stories);
-            self.previews.borrow_mut().truncate(pages);
+            self.viewing.previews.borrow_mut().truncate(pages);
         }
         self.paging.inputs = self.pagination_inputs();
-        if self.browse.is_some_and(|p| !self.paging.order.contains(&p)) {
-            self.browse = None
+        if self
+            .viewing
+            .browse
+            .is_some_and(|p| !self.paging.order.contains(&p))
+        {
+            self.viewing.browse = None
         }
     }
 }

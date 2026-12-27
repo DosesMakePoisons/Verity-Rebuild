@@ -86,7 +86,7 @@ fn g2_visit_keeps_original_editor_until_its_input_is_accepted() -> R<()> {
 
 fn view(a: &App) -> (usize, usize, Option<usize>, (i64, i64)) {
     let b = a.book.as_ref().unwrap();
-    (b.active, b.page, b.browse, a.view.offset)
+    (b.active, b.page, b.viewing.browse, a.view.offset)
 }
 
 #[test]

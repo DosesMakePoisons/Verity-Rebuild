@@ -129,7 +129,7 @@ fn manual17_browse_rank_and_survivor() -> R<()> {
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.visible_page(), if browse { 4 } else { 3 });
         assert!(b.paging.order.contains(&b.page));
-        assert_eq!(b.browse.is_some(), !browse);
+        assert_eq!(b.viewing.browse.is_some(), !browse);
     }
     Ok(())
 }

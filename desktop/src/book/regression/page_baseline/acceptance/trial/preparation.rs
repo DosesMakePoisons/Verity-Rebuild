@@ -113,7 +113,7 @@ fn check_page<'a>(b: &Book<'a>, e: &Editor<'a>, n: usize, source: usize) -> R<()
     assert_ne!(ids[0], ids[1]);
     assert!(b.doc.pages[n].fields.contains_key(ids[1]));
     assert!(b.art.observed[n] == b.doc.pages[n]);
-    assert_eq!(b.previews.borrow().len(), b.doc.pages.len());
+    assert_eq!(b.viewing.previews.borrow().len(), b.doc.pages.len());
     Ok(())
 }
 

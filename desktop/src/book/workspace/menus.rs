@@ -21,7 +21,7 @@ pub(super) fn commands(b: &Book, docks: &Workspace, width: i64) -> Vec<Item> {
         if b.can_withdraw() {
             button("Undo pending edit  F4", 166, Do::UndoPending, true);
         }
-    } else if let Some(visit) = &b.missed_visit {
+    } else if let Some(visit) = &b.viewing.missed_visit {
         use pages::Choice::*;
         let action = |choice| Do::FollowUp(visit.request, choice);
         button("Visit page again", 130, action(Again), true);

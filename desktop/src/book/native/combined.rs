@@ -207,7 +207,7 @@ impl RemovalGroup {
         Some(Self {
             hosts,
             resources: fingerprint(&data),
-            view: (book.page, book.browse),
+            view: (book.page, book.viewing.browse),
         })
     }
 }

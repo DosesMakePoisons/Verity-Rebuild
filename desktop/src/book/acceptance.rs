@@ -164,7 +164,7 @@ impl Session for Current<'_, '_, '_> {
         #[cfg(test)]
         audit::hit(At::Previews);
         for i in self.book.live.invalidated.drain(..) {
-            self.book.previews.borrow_mut()[i] = None;
+            self.book.viewing.previews.borrow_mut()[i] = None;
         }
     }
     fn gesture_active(&self) -> bool {

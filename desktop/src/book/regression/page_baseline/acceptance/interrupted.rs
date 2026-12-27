@@ -37,7 +37,7 @@ fn a04_contents_growth_queues_previews_after_the_drain() -> R<()> {
             .iter()
             .map(|&i| (i, b.live.slots[i], b.doc.pages[i].id.clone()))
             .collect();
-        assert!(b.previews.borrow()[8].is_none());
+        assert!(b.viewing.previews.borrow()[8].is_none());
         let pages = b.doc.pages.clone();
         let art = history(b)?;
         let (result, trace) = observe(None, || b.publish(&a.editor));
@@ -47,7 +47,7 @@ fn a04_contents_growth_queues_previews_after_the_drain() -> R<()> {
         for (i, slot, key) in queued {
             assert_eq!(b.live.slots[i], slot);
             assert_eq!(b.doc.pages[i].id, key);
-            assert!(b.previews.borrow()[i].is_none());
+            assert!(b.viewing.previews.borrow()[i].is_none());
         }
         assert_eq!(history(b)?, art);
         assert!(pages == b.doc.pages);

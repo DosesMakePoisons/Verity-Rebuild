@@ -35,23 +35,27 @@ impl App<'_> {
         if self
             .book
             .as_ref()
-            .is_some_and(|b| b.pending_resize().is_some() || b.frame_display.is_some())
+            .is_some_and(|b| b.pending_resize().is_some() || b.viewing.frame_display.is_some())
         {
             self.frame_paint(result);
             return false;
         }
         use book::InsertDisplay::{Requested, Retrying};
-        let Some(b) = self.book.as_mut().filter(|b| b.insert_display.is_some()) else {
+        let Some(b) = self
+            .book
+            .as_mut()
+            .filter(|b| b.viewing.insert_display.is_some())
+        else {
             return self.finish_paint(result);
         };
-        match (b.insert_display.take(), result) {
+        match (b.viewing.insert_display.take(), result) {
             (Some(Retrying), Ok(())) => self.refresh("Insert displayed"),
             (_, Ok(())) => {}
             (Some(Requested), Err(reason)) => {
-                b.insert_display = Some(Retrying);
+                b.viewing.insert_display = Some(Retrying);
                 self.refresh(&format!("Insert applied. Display interrupted. {reason}"));
             }
-            (_, Err(_)) => b.insert_display = Some(Retrying),
+            (_, Err(_)) => b.viewing.insert_display = Some(Retrying),
         }
         false
     }

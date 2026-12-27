@@ -266,7 +266,7 @@ fn insert18_zoom_then_edit_selected_part() -> R<()> {
     let group = prepare(&mut a)?;
     a.tool(Tool::Zoom(1))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!((b.page, b.browse), (8, Some(8)));
+    assert_eq!((b.page, b.viewing.browse), (8, Some(8)));
     let before = Before::read(b, &a.editor)?;
     script([Apply(table())]);
     edit(&mut a)?;
@@ -294,7 +294,7 @@ fn insert18_zoom_then_cancel_keeps_typing_pending() -> R<()> {
     a.tool(Tool::Zoom(-1))?;
     paragraph(&mut a)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.browse, Some(b.page));
+    assert_eq!(b.viewing.browse, Some(b.page));
     let before = Before::read(b, &a.editor)?;
     script([Cancel]);
     let (result, trace) = observe(None, || apply(&mut a, Kind::Table));
@@ -310,7 +310,7 @@ fn insert18_edit_behind_another_page_refuses() -> R<()> {
     let mut a = issue(&cap)?;
     prepare(&mut a)?;
     let b = a.book.as_mut().unwrap();
-    b.browse = Some(9);
+    b.viewing.browse = Some(9);
     let before = Before::read(b, &a.editor)?;
     script([]);
     let reason = edit(&mut a).unwrap_err();

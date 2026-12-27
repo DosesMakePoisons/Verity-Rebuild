@@ -43,7 +43,7 @@ impl<'a> Book<'a> {
         if let Some(insert) = &step.insert {
             insert.select(self, redo);
         } else if !select {
-            self.select_art(changed.filter(|_| self.browse.is_none()));
+            self.select_art(changed.filter(|_| self.viewing.browse.is_none()));
         } else if self.selected_targets().iter().any(|target| match target {
             verity_studio::Target::Object(id) => !self.doc.pages[self.page]
                 .objects

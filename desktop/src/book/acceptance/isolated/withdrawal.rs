@@ -113,7 +113,7 @@ impl<'a> Draft<'a> {
         let i = b.active;
         if self.original.is_none()
             || !Arc::ptr_eq(&x.session, &b.session)
-            || x.owner != (i, b.page, b.browse)
+            || x.owner != (i, b.page, b.viewing.browse)
             || x.stories != b.doc.stories
             || x.order != b.paging.order
             || x.inline != b.inline
@@ -178,7 +178,7 @@ impl<'a> Draft<'a> {
         if let Some(flow) = fresh {
             restored.flow = Some(flow);
             b.paging.destinations.take();
-            b.previews.borrow_mut().fill_with(|| None);
+            b.viewing.previews.borrow_mut().fill_with(|| None);
             // The allocator's high-water mark survives an abandoned
             // proposal. Keep it unsaved even through a quiet publish.
             b.changes.history_dirty |= self.original_counter != b.live.document.snapshot().counter;

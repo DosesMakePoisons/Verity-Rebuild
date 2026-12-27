@@ -191,7 +191,7 @@ fn r1_04_thumbnail_drag_keeps_original_focus() -> R<()> {
     move_pointer(&mut a, to)?;
     let b = a.book.as_mut().unwrap();
     assert_ne!(b.visible_page(), 3);
-    b.browse = Some(3);
+    b.viewing.browse = Some(3);
     let prior = history(b)?;
     let order = orders(b);
     let result = hold(&mut a, false);

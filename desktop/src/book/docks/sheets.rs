@@ -179,7 +179,7 @@ impl Book<'_> {
     // reference, heading or page number after a change in reading order.
     pub(in crate::book) fn invalidate_page_order(&mut self) {
         self.paging.destinations.take();
-        let cache = self.previews.get_mut();
+        let cache = self.viewing.previews.get_mut();
         cache.resize_with(self.doc.pages.len(), || None);
         cache.fill(None);
     }

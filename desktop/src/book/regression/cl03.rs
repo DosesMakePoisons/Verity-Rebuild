@@ -133,7 +133,7 @@ fn cl03_stale_search_add_keeps_typing_and_claims_nothing() -> R<()> {
     shortcut(&mut a, "k")?;
     type_in(&mut a, "add page")?;
     // Focus moves after the search captured its page and before the command runs.
-    a.book.as_mut().unwrap().browse = Some(4);
+    a.book.as_mut().unwrap().viewing.browse = Some(4);
     assert_eq!(
         key(&mut a, N::Enter).unwrap_err(),
         "Search target changed. Reopen search."
@@ -141,7 +141,7 @@ fn cl03_stale_search_add_keeps_typing_and_claims_nothing() -> R<()> {
     silent(&a);
     let b = a.book.as_mut().unwrap();
     assert!(a.bar.palette.is_none() && b.doc.pages == pages && b.paging.order == order);
-    b.browse = None;
+    b.viewing.browse = None;
     assert!(bytes(&mut a)? == text);
     search(&mut a, "add page")?;
     let b = a.book.as_ref().unwrap();

@@ -28,15 +28,15 @@ pub(super) fn check(
         book.doc.stories[book.active].frames[editor.slot_index()].page,
         caret
     );
-    assert_eq!(book.previews.borrow().len(), book.live.slots.len());
-    assert!(book.previews.borrow().iter().all(Option::is_none));
+    assert_eq!(book.viewing.previews.borrow().len(), book.live.slots.len());
+    assert!(book.viewing.previews.borrow().iter().all(Option::is_none));
     let cold = TrialView::open(book.cap, &bytes, (window(), view.docks.facing))?;
     let (fresh, other) = cold.current();
     assert_eq!(book.active, fresh.active);
     assert_eq!(editor.locations(), other.locations());
     assert_eq!(book.paging.order, fresh.paging.order);
     assert!(panel(view, window())? == panel(&cold, window())?);
-    assert!(*book.previews.borrow() == *fresh.previews.borrow());
+    assert!(*book.viewing.previews.borrow() == *fresh.viewing.previews.borrow());
     assert!(book.inline_at(&book.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
     assert!(book.field_dest(&book.doc.stories[11]) == Some(threads::Dest(book.active, Some(0))));
     let photo = book.doc.pages[8].objects[0].asset.as_ref().unwrap();
@@ -47,7 +47,7 @@ pub(super) fn check(
 fn write_more(cap: &Capture, path: &Path, page: Option<usize>, words: usize) -> R<()> {
     let prior = ok(fs::read(path))?;
     let (mut book, mut editor) = reopen(cap, path)?;
-    book.browse = page;
+    book.viewing.browse = page;
     branches::replace(&mut book, &mut editor, words)?;
     let (doc, parts) = book.next_trial(&editor, &prior)?;
     append(path, &prior, &doc, parts)
@@ -109,7 +109,7 @@ fn settled(view: &mut TrialView, path: &Path) -> R<()> {
     let (book, editor) = view.current();
     let layout = book.settle_pages(&doc, 8)?;
     let selection = editor.locations();
-    let warm = book.previews.borrow().clone();
+    let warm = book.viewing.previews.borrow().clone();
     let stamp = fingerprint(&bytes);
     let (mut native, active) = reopen(book.cap, path)?;
     let mut file = ok(RecordSession::open_magazine(path, stamp))?;
@@ -119,7 +119,7 @@ fn settled(view: &mut TrialView, path: &Path) -> R<()> {
         assert!(b.settle_pages(&doc, 8)? == layout);
         assert_eq!(b.live.document, doc);
         assert_eq!(e.locations(), selection);
-        assert!(warm == *b.previews.borrow());
+        assert!(warm == *b.viewing.previews.borrow());
         assert!(!b.changes.dirty && !b.changes.history_dirty);
         native.publish(&active)?;
         let mut saved = native.magazine_parts(&active)?;
@@ -231,7 +231,7 @@ fn walk_replacement(view: &mut TrialView, path: &Path, tip: &Snapshot) -> R<()> 
                     .contains_key(&format!("detached-owner/{}", id.value()))
             );
             assert!(!book.paging.order.contains(&slot));
-            assert!(book.previews.borrow()[slot].is_none());
+            assert!(book.viewing.previews.borrow()[slot].is_none());
         }
         if page == 8 {
             assert!(editor.page_step(true).iter().map(|p| p.0).eq([12, 13]));
@@ -283,7 +283,7 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
         assert!(assets.iter().all(|(k, v)| b.doc.assets.get(k) == Some(v)));
         for slot in 10..slots.len() {
             assert!(!b.paging.order.contains(&slot));
-            assert!(b.previews.borrow()[slot].is_none());
+            assert!(b.viewing.previews.borrow()[slot].is_none());
         }
     }
     assert_eq!(view.current().0.insert_parts(&replacement), members);

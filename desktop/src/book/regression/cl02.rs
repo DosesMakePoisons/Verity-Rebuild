@@ -255,7 +255,11 @@ fn cl02_refused_duplicate_keeps_identities_stories_and_slots() -> R<()> {
         b.live.clone(),
         b.paging.order.clone(),
     );
-    let counts = (b.editors.len(), b.inline.len(), b.previews.borrow().len());
+    let counts = (
+        b.editors.len(),
+        b.inline.len(),
+        b.viewing.previews.borrow().len(),
+    );
     let state = (
         b.changes.dirty,
         b.changes.history_dirty,
@@ -273,7 +277,11 @@ fn cl02_refused_duplicate_keeps_identities_stories_and_slots() -> R<()> {
         (order.as_slice(), empty)
     );
     assert_eq!(
-        (b.editors.len(), b.inline.len(), b.previews.borrow().len()),
+        (
+            b.editors.len(),
+            b.inline.len(),
+            b.viewing.previews.borrow().len()
+        ),
         counts
     );
     assert_eq!(

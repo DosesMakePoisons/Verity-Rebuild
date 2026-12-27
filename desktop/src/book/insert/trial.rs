@@ -42,7 +42,7 @@ impl<'a> Book<'a> {
         let positions = self.paging.positions.clone();
         let dirty = (self.changes.dirty, self.changes.history_dirty);
         let mut keys = Vec::new();
-        let browse = self.browse;
+        let browse = self.viewing.browse;
         let old_error = self.paging.overflow_error.clone();
         let pagination = self.paging.inputs.clone();
         let warned = self.refused.warned_close;
@@ -58,7 +58,7 @@ impl<'a> Book<'a> {
                     && self.inline == inline
                     && self.live.slots.starts_with(&live.slots)
                     && (self.page, self.active) == focus
-                    && self.browse == browse =>
+                    && self.viewing.browse == browse =>
             {
                 let selected = self.doc.pages[self.page]
                     .objects
@@ -87,7 +87,7 @@ impl<'a> Book<'a> {
             self.doc.assets.remove(&k);
         }
         self.paging.positions = positions;
-        self.browse = browse;
+        self.viewing.browse = browse;
         self.paging.inputs = pagination;
         self.refused.warned_close = warned;
         self.paging.overflow_error = old_error;

@@ -35,7 +35,7 @@ fn publishing_panels_route_clicks_and_keep_selection() -> R<()> {
     click(&mut a, 1140, 347)?;
     assert_ne!(bytes(&mut a)?, old);
     assert_eq!(a.editor.state()?.0.color, 13);
-    let cache = a.book.as_ref().unwrap().previews.borrow();
+    let cache = a.book.as_ref().unwrap().viewing.previews.borrow();
     assert!(cache[0].is_some() && cache[2].is_none() && cache[3].is_none());
     drop(cache);
     a.tool(Tool::Undo)?;

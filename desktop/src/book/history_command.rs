@@ -11,14 +11,14 @@ impl<'a> App<'a> {
             return self.editor.history(redo);
         };
         b.check_edit_boundary(&self.editor)?;
-        let previous = (b.page, b.browse);
+        let previous = (b.page, b.viewing.browse);
         if b.transform.enabled || b.single_art().is_some() {
             b.object_history(&mut self.editor, redo)?;
         } else {
             b.story_history(&mut self.editor, redo)?;
         }
         // Keep a new destination chosen by replay, including browse-only pages.
-        if previous == (b.page, b.browse) {
+        if previous == (b.page, b.viewing.browse) {
             self.reveal_editor();
         }
         Ok(())

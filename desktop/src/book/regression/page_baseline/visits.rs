@@ -17,7 +17,7 @@ const UNDO: &str = "Undo page addition";
 
 fn view(a: &App) -> (usize, usize, Option<usize>, (i64, i64)) {
     let b = a.book.as_ref().unwrap();
-    (b.active, b.page, b.browse, a.view.offset)
+    (b.active, b.page, b.viewing.browse, a.view.offset)
 }
 fn click(a: &mut App, label: &str) -> R<()> {
     let x = button_x(a, label)?;
@@ -263,7 +263,7 @@ fn visit15_same_other_and_browse() -> R<()> {
             a.visit(page)?;
             let b = a.book.as_ref().unwrap();
             assert_eq!(b.visible_page(), page);
-            assert_eq!(b.browse.is_some(), route == 2);
+            assert_eq!(b.viewing.browse.is_some(), route == 2);
             assert_eq!(steps, history(b)?);
         }
     }

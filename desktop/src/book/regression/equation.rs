@@ -95,7 +95,11 @@ fn thumbnail(a: &App, page: usize) -> R<Vec<u32>> {
             &mut out,
         ),
     )?;
-    Ok(b.previews.borrow()[page].as_ref().unwrap().1.clone())
+    Ok(b.viewing.previews.borrow()[page]
+        .as_ref()
+        .unwrap()
+        .1
+        .clone())
 }
 
 #[test]
@@ -124,7 +128,7 @@ fn equation_preview_follows_object_history() -> R<()> {
     );
     b.remove_object(&a.editor, &target)?;
     let broken = thumbnail(&a, page)?;
-    a.book.as_ref().unwrap().previews.borrow_mut()[page] = None;
+    a.book.as_ref().unwrap().viewing.previews.borrow_mut()[page] = None;
     let fresh = thumbnail(&a, page)?;
     assert!(fresh != original, "deletion did not change rendered text");
     assert!(broken == fresh, "stale after delete");

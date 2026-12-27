@@ -5,7 +5,7 @@ use crate::book::{App, R, bar};
 impl App<'_> {
     pub(crate) fn over_visit_control(&self, (x, y): (i64, i64)) -> bool {
         let Some(b) = &self.book else { return false };
-        b.missed_visit.is_some()
+        b.viewing.missed_visit.is_some()
             && (0..i64::from(bar::STRIP)).contains(&y)
             && !self.drag
             && self.bar.menu.is_none()

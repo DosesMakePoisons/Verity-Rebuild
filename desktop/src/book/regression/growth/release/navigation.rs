@@ -40,7 +40,7 @@ pub(super) fn panel(view: &TrialView, v: View) -> R<Vec<u32>> {
     let (target, (x, y)) = book.sheet_at(&view.docks, v, rank)?;
     assert_eq!(book.resolve_page(&target)?, book.visible_page());
     assert_eq!(pixels[(y * i64::from(v.size.0) + x) as usize], 0x00786d);
-    for (i, entry) in book.previews.borrow().iter().enumerate() {
+    for (i, entry) in book.viewing.previews.borrow().iter().enumerate() {
         assert_eq!(entry.is_some(), book.paging.order.contains(&i));
     }
     Ok(pixels)
@@ -62,7 +62,9 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
     let v = View::portrait((1280, 440));
     let mut view = TrialView::open(&cap, &bytes, (v, false))?;
     let short = panel(&view, v)?;
-    let photo = view.current().0.previews.borrow()[8].clone().unwrap();
+    let photo = view.current().0.viewing.previews.borrow()[8]
+        .clone()
+        .unwrap();
     assert!(view.current().0.resolve_page(&old).is_err());
     assert!(view.current().0.resolve_page(&onward).is_err());
     let mut full = None;
@@ -72,12 +74,12 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
         let latest = ok(fs::read(&path))?;
         assert!(view.refresh(&latest, v)?);
         let (book, editor) = view.current();
-        assert!(book.previews.borrow().iter().all(Option::is_none));
+        assert!(book.viewing.previews.borrow().iter().all(Option::is_none));
         let pixels = panel(&view, v)?;
         let cold = TrialView::open(&cap, &latest, (v, false))?;
         assert!(panel(&cold, v)? == pixels);
-        let preview = book.previews.borrow();
-        assert!(*preview == *cold.current().0.previews.borrow());
+        let preview = book.viewing.previews.borrow();
+        assert!(*preview == *cold.current().0.viewing.previews.borrow());
         let current = preview[8].as_ref().unwrap();
         assert!(current.0 == photo.0);
         assert_eq!(current.1 == photo.1, redo);
@@ -104,7 +106,7 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
 fn a_browsed_sheet_stays_selected_while_the_caret_moves() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e, _) = archive::example_with_photo(&cap, 8)?;
-    b.browse = Some(7);
+    b.viewing.browse = Some(7);
     let path = transform_dir()?.join("browse.v11");
     shorten(&mut b, &mut e)?;
     write_trial(&mut b, &e, &path)?;
@@ -133,7 +135,7 @@ fn a_missing_browsed_sheet_follows_the_caret_and_undo_restores_it() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e, asset) = archive::example_with_photo(&cap, 8)?;
     let path = transform_dir()?.join("follow.v11");
-    b.browse = Some(9);
+    b.viewing.browse = Some(9);
     let original = e.locations();
     b.prepare_flow(&mut e)?;
     e.paste("Hello Hello Hello")?;
@@ -142,18 +144,18 @@ fn a_missing_browsed_sheet_follows_the_caret_and_undo_restores_it() -> R<()> {
     let end = e.locations();
     assert_eq!(b.page, 8);
     let plan = b.plan_removals(&e).unwrap();
-    let browse = b.browse;
-    b.browse = Some(2);
+    let browse = b.viewing.browse;
+    b.viewing.browse = Some(2);
     assert!(plan.rehearse(&b).is_err());
     assert_eq!(b.visible_page(), 2);
-    b.browse = browse;
+    b.viewing.browse = browse;
     write_trial(&mut b, &e, &path)?;
     for redo in [false, true] {
         advance(&cap, &path, redo)?;
         let (book, editor) = durable::reopen(&cap, &path)?;
         assert_eq!(book.visible_page(), if redo { 8 } else { 9 });
         assert_eq!(book.page, book.visible_page());
-        assert_eq!(book.browse, (!redo).then_some(9));
+        assert_eq!(book.viewing.browse, (!redo).then_some(9));
         assert_eq!(editor.locations(), if redo { end } else { original });
         assert!(book.pictures.images.contains_key(&asset));
         assert_eq!(book.paging.order.contains(&9), !redo);
@@ -173,8 +175,8 @@ fn unchanged_and_refused_revisions_keep_the_warm_dock_intact() -> R<()> {
     let v = View::portrait((1280, 440));
     let mut view = TrialView::open(&cap, &bytes, (v, false))?;
     let draw = panel(&view, v)?;
-    let cache = view.current().0.previews.borrow().clone();
-    let first = view.current().0.previews.borrow()[0]
+    let cache = view.current().0.viewing.previews.borrow().clone();
+    let first = view.current().0.viewing.previews.borrow()[0]
         .as_ref()
         .unwrap()
         .1
@@ -191,10 +193,14 @@ fn unchanged_and_refused_revisions_keep_the_warm_dock_intact() -> R<()> {
     assert!(!view.refresh(&bytes, v)?);
     assert!(view.refresh(&damaged, v).is_err());
     let (book, editor) = view.current();
-    assert!(cache == *book.previews.borrow());
+    assert!(cache == *book.viewing.previews.borrow());
     assert_eq!(
         first,
-        book.previews.borrow()[0].as_ref().unwrap().1.as_ptr()
+        book.viewing.previews.borrow()[0]
+            .as_ref()
+            .unwrap()
+            .1
+            .as_ptr()
     );
     assert_eq!(editor.locations(), e.locations());
     assert_eq!(book.visible_page(), 0);

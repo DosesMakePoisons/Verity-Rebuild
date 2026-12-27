@@ -90,6 +90,7 @@ impl UndoAdd {
 impl<'a> Book<'a> {
     pub(in crate::book) fn undo_missed_add(&mut self, e: &Editor<'a>, page: usize) -> R<()> {
         let proof = self
+            .viewing
             .missed_visit
             .as_ref()
             .and_then(|visit| visit.undo.as_ref())

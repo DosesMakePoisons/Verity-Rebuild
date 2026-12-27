@@ -110,7 +110,7 @@ impl Stopped {
         e.withdraw_linked()?;
         // Positions have not advanced before adoption.
         b.paging.destinations.take();
-        b.previews.borrow_mut().fill_with(|| None);
+        b.viewing.previews.borrow_mut().fill_with(|| None);
         // An independent allocator advance survives withdrawal. Until the
         // next Save, quiet publication must not clear that unsaved change.
         b.changes.history_dirty |= stale;

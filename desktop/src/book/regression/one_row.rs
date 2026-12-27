@@ -83,7 +83,7 @@ fn scroll_rows_one_page_resize_odd_room() -> R<()> {
     let mut a = trimmed(&cap, (1000, 901), 1)?;
     assert_eq!(room(&a), 44);
     scroll_by(&mut a, -10.)?;
-    assert!(a.book.as_ref().unwrap().browse.is_some());
+    assert!(a.book.as_ref().unwrap().viewing.browse.is_some());
     a.canvas_resize((1000, 900));
     assert_eq!(
         (a.view.size, a.view.scale, room(&a)),

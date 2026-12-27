@@ -204,7 +204,7 @@ fn verify06_before_adoption_then_changed_focus_keeps_only_typing() -> R<()> {
     without_storage(|| retry(&mut a))?;
     INPUT.set(Some(|b, e| {
         assert_eq!(b.visible_page(), HOST);
-        b.browse = Some(NEXT);
+        b.viewing.browse = Some(NEXT);
         checkpoint(b, e)
     }));
     let error = without_storage(|| a.execute(Do::Page(Add))).unwrap_err();

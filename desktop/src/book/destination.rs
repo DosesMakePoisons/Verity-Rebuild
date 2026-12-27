@@ -65,7 +65,7 @@ impl<'a> Book<'a> {
     pub(super) fn display_visit(&mut self, e: &mut Editor<'a>, destination: Destination) {
         let Destination { page, stops } = destination;
         let Some(&(i, _)) = stops.first() else {
-            self.browse = Some(page);
+            self.viewing.browse = Some(page);
             return;
         };
         self.apply_stops(e, page, stops);
@@ -77,7 +77,7 @@ impl<'a> Book<'a> {
             self.editors[j].as_mut().unwrap_or(e).display_slot(stop);
         }
         self.transform = Default::default();
-        self.browse = None;
+        self.viewing.browse = None;
         self.page = page;
         e.tools.edge = None;
     }

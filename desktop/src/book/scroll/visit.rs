@@ -95,7 +95,7 @@ impl App<'_> {
         let b = self.book.as_mut().unwrap();
         b.prepare_visit(&self.editor, i, false)?;
         if i == b.page {
-            b.browse = None;
+            b.viewing.browse = None;
             return Ok(());
         }
         let v = b.shift(&self.docks, self.view, i);

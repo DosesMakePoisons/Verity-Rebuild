@@ -26,7 +26,7 @@ impl<'a> Book<'a> {
         if !self.paging.order.contains(&page) {
             return Err("Missing page".into());
         }
-        self.browse = Some(page);
+        self.viewing.browse = Some(page);
         Ok(())
     }
     pub(super) fn add_text(&mut self, e: &mut Editor<'a>) -> R<()> {
@@ -168,7 +168,7 @@ impl<'a> Book<'a> {
         Ok(true)
     }
     pub(crate) fn linked_inline(&self) -> bool {
-        self.browse.is_none()
+        self.viewing.browse.is_none()
             && self.doc.stories[self.active].frames.len() > 1
             && self.has_inline(self.active)
     }

@@ -43,7 +43,7 @@ impl<'a> Book<'a> {
             .enumerate()
             .filter(|(_, p)| !p.shared.is_empty())
         {
-            self.previews.borrow_mut()[i] = None
+            self.viewing.previews.borrow_mut()[i] = None
         }
     }
     pub(super) fn styled_live(&self, i: usize, e: &Editor) -> R<Option<Editor<'a>>> {

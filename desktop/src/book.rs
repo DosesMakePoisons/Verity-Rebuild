@@ -34,6 +34,8 @@ mod studio;
 mod threads;
 mod tideline;
 mod transform;
+mod viewing;
+pub(crate) use viewing::{FrameDisplay, InsertDisplay};
 mod workspace;
 use base64::{Engine, engine::general_purpose::STANDARD};
 pub(crate) use docks::Workspace;
@@ -123,18 +125,8 @@ struct Issue {
     stories: Vec<Text>,
     assets: BTreeMap<String, String>,
 }
-pub(crate) enum FrameDisplay {
-    Requested,
-    Retrying,
-    Follow(usize),
-}
-pub(crate) enum InsertDisplay {
-    Requested,
-    Retrying,
-}
 pub struct Book<'a> {
-    pub(crate) frame_display: Option<FrameDisplay>,
-    pub(crate) insert_display: Option<InsertDisplay>,
+    pub(crate) viewing: viewing::Viewing,
     session: std::sync::Arc<()>,
     cap: &'a Capture,
     doc: Issue,
@@ -144,8 +136,6 @@ pub struct Book<'a> {
     disk: journal::IssueFile,
     changes: saving::Changes,
     refused: refusal::Refused,
-    browse: Option<usize>,
-    previews: studio::Previews,
     editors: Vec<Option<Editor<'a>>>,
     pictures: assets::Pictures,
     active: usize,
@@ -154,7 +144,6 @@ pub struct Book<'a> {
     extension_required: bool,
     gesture: Option<interaction::ArtworkDrag>,
     art: art::History,
-    missed_visit: Option<Box<pages::Missed>>,
     transform: transform::Session,
     docket: transform::docket::Pane,
 }

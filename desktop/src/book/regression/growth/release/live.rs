@@ -286,7 +286,7 @@ fn renaming_a_heading_refreshes_dependent_titles_and_keeps_unrelated_previews() 
     let b = a.book.as_ref().unwrap();
     assert!(b.field_dest(&b.doc.stories[title]) == Some(Dest(23, None)));
     draw(b, &a.editor)?;
-    let old = b.previews.borrow()[7].as_ref().unwrap().1.as_ptr();
+    let old = b.viewing.previews.borrow()[7].as_ref().unwrap().1.as_ptr();
     assert_eq!(displayed(b, number)?, "08");
     let initial = displayed(b, title)?;
     shortcut(&mut a, "a")?;
@@ -295,11 +295,17 @@ fn renaming_a_heading_refreshes_dependent_titles_and_keeps_unrelated_previews() 
     assert_eq!(b.total(), 8);
     assert_eq!(displayed(b, title)?, "Café");
     assert_eq!(displayed(b, number)?, "08");
-    assert!(b.previews.borrow()[3].is_none());
-    assert!(b.previews.borrow()[1].is_none());
-    assert_eq!(b.previews.borrow()[7].as_ref().unwrap().1.as_ptr(), old);
+    assert!(b.viewing.previews.borrow()[3].is_none());
+    assert!(b.viewing.previews.borrow()[1].is_none());
+    assert_eq!(
+        b.viewing.previews.borrow()[7].as_ref().unwrap().1.as_ptr(),
+        old
+    );
     draw(b, &a.editor)?;
-    assert_eq!(b.previews.borrow()[7].as_ref().unwrap().1.as_ptr(), old);
+    assert_eq!(
+        b.viewing.previews.borrow()[7].as_ref().unwrap().1.as_ptr(),
+        old
+    );
     shortcut(&mut a, "z")?;
     assert_eq!(displayed(a.book.as_ref().unwrap(), title)?, initial);
     Ok(())

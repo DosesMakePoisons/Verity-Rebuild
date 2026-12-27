@@ -51,7 +51,7 @@ impl Book<'_> {
         self.doc.pages.push(p);
         self.doc.stories.extend(stories);
         self.editors.extend(editors);
-        self.previews.borrow_mut().push(None);
+        self.viewing.previews.borrow_mut().push(None);
         Ok(())
     }
 }

@@ -144,12 +144,12 @@ fn pages_search_refuses_changed_browse_and_reading_order() -> R<()> {
     let before = bytes(&mut a)?;
     shortcut(&mut a, "k")?;
     type_in(&mut a, "delete page")?;
-    a.book.as_mut().unwrap().browse = Some(4);
+    a.book.as_mut().unwrap().viewing.browse = Some(4);
     assert_eq!(
         key(&mut a, N::Enter).unwrap_err(),
         "Search target changed. Reopen search."
     );
-    a.book.as_mut().unwrap().browse = None;
+    a.book.as_mut().unwrap().viewing.browse = None;
     assert!(bytes(&mut a)? == before);
     shortcut(&mut a, "k")?;
     type_in(&mut a, "page 1   /")?;

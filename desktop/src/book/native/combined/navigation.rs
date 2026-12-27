@@ -127,7 +127,7 @@ impl Checkpoint {
         if book.resolve_page(&target)? != shown {
             return Err("The page tile changed during layout".into());
         }
-        book.browse = choice.map(|_| shown);
+        book.viewing.browse = choice.map(|_| shown);
         Ok(())
     }
 }
@@ -176,7 +176,7 @@ impl<'a> TrialView<'a> {
         }
         let mut next = Self::open(self.book.cap, bytes, (v, self.docks.facing))?;
         let changed = self.book.disk.hash != next.book.disk.hash;
-        if !changed && self.book.browse == next.book.browse {
+        if !changed && self.book.viewing.browse == next.book.viewing.browse {
             // A skipped Undo and Redo may leave identical native records.
             // Even then, a delayed result from between them is now stale.
             self.receipt = next.receipt;
@@ -185,7 +185,7 @@ impl<'a> TrialView<'a> {
         // All fallible checks precede the handoff. No preview pixels enter
         // the archive. The next draw repopulates only the visible slots.
         next.docks = std::mem::take(&mut self.docks);
-        next.book.previews = std::mem::take(&mut self.book.previews);
+        next.book.viewing.previews = std::mem::take(&mut self.book.viewing.previews);
         next.docks.sheet = None;
         if changed {
             next.book.invalidate_page_order();

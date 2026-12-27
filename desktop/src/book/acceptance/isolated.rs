@@ -113,7 +113,7 @@ impl Checked for Current<'_, '_, '_> {
                 })
                 .collect(),
             order: b.paging.order.clone(),
-            owner: (b.active, b.page, b.browse),
+            owner: (b.active, b.page, b.viewing.browse),
             dirty: (b.changes.history_dirty, b.changes.dirty),
             diagnostic: b.paging.overflow_error.clone(),
             held: self.gesture_active(),
@@ -137,7 +137,7 @@ impl Checked for Current<'_, '_, '_> {
     }
     fn validate_queue(&self) -> R<()> {
         let b = &self.book;
-        let cache = b.previews.borrow();
+        let cache = b.viewing.previews.borrow();
         let valid = |&i: &usize| {
             i < cache.len()
                 && i < b.live.slots.len()
@@ -206,7 +206,7 @@ impl Current<'_, '_, '_> {
     pub(super) fn same_work(&self, expected: &Basis) -> bool {
         let b = &self.book;
         Arc::ptr_eq(&expected.session, &b.session)
-            && expected.owner == (b.active, b.page, b.browse)
+            && expected.owner == (b.active, b.page, b.viewing.browse)
             && expected.live == b.live
             && expected.pages == b.doc.pages
             && expected.stories == b.doc.stories
