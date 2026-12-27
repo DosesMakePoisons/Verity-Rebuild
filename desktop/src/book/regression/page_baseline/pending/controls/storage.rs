@@ -318,7 +318,8 @@ fn verify_stop(a: &mut App, trial: &Trial, scope: Scope, reason: String) -> R<()
         reason
     );
     assert_eq!(
-        b.proof_sheet(&a.editor, (a.view, &mut []), 0).unwrap_err(),
+        b.proof_sheet((&a.editor, &a.docks), (a.view, &mut []), 0)
+            .unwrap_err(),
         reason
     );
     if scope != Scope::Unadopted {
