@@ -65,7 +65,7 @@ pub(in crate::book) fn key() -> String {
 }
 pub(in crate::book) fn placed(b: &mut Book, key: &str) -> R<()> {
     if take(WrongPreview) {
-        b.images.get_mut(key).unwrap().as_mut()[0] ^= 1;
+        b.pictures.images.get_mut(key).unwrap().as_mut()[0] ^= 1;
     }
     if take(OtherPage) {
         b.doc.pages[4].paper ^= 1;

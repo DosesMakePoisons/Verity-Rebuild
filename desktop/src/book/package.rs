@@ -187,8 +187,8 @@ impl Book<'_> {
         o.extensions.insert(ID.into(), encoded);
         self.extension_required = true;
         o.set_rendition(key.clone());
-        self.images.insert(key.clone(), pixels);
-        self.metadata.insert(key.clone(), info);
+        self.pictures.images.insert(key.clone(), pixels);
+        self.pictures.metadata.insert(key.clone(), info);
         self.doc.assets.insert(key, data);
         self.publish(e)
     }

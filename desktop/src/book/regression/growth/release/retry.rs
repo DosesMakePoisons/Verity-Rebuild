@@ -32,7 +32,7 @@ fn unchanged(issue: &mut TrialJournal, expected: &Snapshot, prior: Receipt, dirt
     assert!(book.inline_at(&book.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
     assert!(book.field_dest(&book.doc.stories[11]) == Some(threads::Dest(book.active, Some(0))));
     let photo = book.doc.pages[8].objects[0].asset.as_ref().unwrap();
-    assert!(book.images.contains_key(photo));
+    assert!(book.pictures.images.contains_key(photo));
     assert_eq!(
         ok(STANDARD.decode(&book.doc.assets[photo]))?,
         expected.1[&format!("asset/{photo}")]

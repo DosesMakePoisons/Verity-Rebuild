@@ -68,7 +68,7 @@ fn combined_replays_the_story_and_only_the_eligible_page() -> R<()> {
     assert_eq!(b.live.slots, slots);
     assert_eq!(b.order, order);
     assert!(b.doc.pages == pages);
-    assert!(b.images.contains_key(&asset));
+    assert!(b.pictures.images.contains_key(&asset));
     assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
     assert!(b.field_dest(&b.doc.stories[11]) == Some(threads::Dest(b.active, Some(0))));
     Ok(())
@@ -167,10 +167,10 @@ fn combined_leaves_saved_links_picture_and_both_histories_intact() -> R<()> {
         assert_eq!(b.live.document, doc);
         assert_eq!(e.locations(), endpoints);
     }
-    assert!(b.images.contains_key(&asset));
+    assert!(b.pictures.images.contains_key(&asset));
     b.object_history(&mut e, false)?;
     assert!(b.doc.pages[8].objects.is_empty());
-    assert!(b.images.contains_key(&asset));
+    assert!(b.pictures.images.contains_key(&asset));
     b.object_history(&mut e, true)?;
     assert_eq!(b.doc.pages[8].objects[0].asset.as_ref(), Some(&asset));
     Ok(())
@@ -303,7 +303,7 @@ fn check_private_record(cap: &Capture, picture: usize, order: [Decision; 2]) -> 
     assert_eq!(trial.live.document, redo.document);
     assert_eq!(editor.locations(), e.locations());
     trial.object_history(&mut editor, false)?;
-    assert!(trial.images.contains_key(&asset));
+    assert!(trial.pictures.images.contains_key(&asset));
     trial.object_history(&mut editor, true)?;
     assert!(trial.doc.pages[picture] == b.doc.pages[picture]);
     assert_eq!(trial.order, redo.order);

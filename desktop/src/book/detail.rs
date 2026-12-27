@@ -105,7 +105,7 @@ impl Book<'_> {
         let pixels = o
             .asset
             .as_ref()
-            .and_then(|key| self.images.get(key))
+            .and_then(|key| self.pictures.images.get(key))
             .ok_or("Missing detail pixels")?;
         if fingerprint(saved.dxf.as_bytes()) != saved.original
             || o.rect[2..] != DETAIL_SIZE
@@ -190,8 +190,8 @@ impl Book<'_> {
             self.doc.pages[page].objects.push(object);
         }
         self.extension_required = true;
-        self.images.insert(key.clone(), pixels);
-        self.metadata.insert(key.clone(), info);
+        self.pictures.images.insert(key.clone(), pixels);
+        self.pictures.metadata.insert(key.clone(), info);
         self.doc.assets.insert(key, encoded);
         self.publish(e)
     }

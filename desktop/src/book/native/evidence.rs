@@ -186,7 +186,7 @@ fn check_objects(book: &Book) -> Option<()> {
         }
         if let Some(asset) = &object.asset {
             book.doc.assets.get(asset)?;
-            book.images.get(asset)?;
+            book.pictures.images.get(asset)?;
         }
     }
     let mut anchors = book

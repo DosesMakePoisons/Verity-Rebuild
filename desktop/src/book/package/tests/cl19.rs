@@ -54,7 +54,7 @@ fn retained(book: &Book, o: &Object, data: &[u8], size: (u32, u32)) -> R<()> {
     let expected = assets::Info::new(&full, image::ImageFormat::Png, data.len());
     assert_eq!(expected.size, size);
     assert!(book.info(o) == Some(&expected));
-    let preview = &book.images[key];
+    let preview = &book.pictures.images[key];
     assert_eq!(preview.width(), 2400);
     assert!(preview.height() >= 1 && preview.height() <= size.1);
     Ok(())
@@ -69,7 +69,7 @@ fn shown(book: &Book, o: &Object, want: [[u8; 4]; 4]) -> R<()> {
     for ((x, y, _), want) in SOURCE.into_iter().zip(want) {
         assert_eq!(full.get_pixel(x, y).0, want, "pixel {x},{y}");
     }
-    assert_eq!(book.images[key].width(), 2400);
+    assert_eq!(book.pictures.images[key].width(), 2400);
     assert_eq!(book.info(o).ok_or("Missing metadata")?.size, (3000, 2));
     Ok(())
 }
@@ -153,8 +153,8 @@ fn cl19_failed_decode_leaves_placement_preview_and_original() -> R<()> {
     for (bad, target) in [(b"not a picture".to_vec(), None), (cut, Some(1))] {
         let pages = book.doc.pages.clone();
         let originals = book.doc.assets.clone();
-        let metadata = book.metadata.clone();
-        let previews = book.images.clone();
+        let metadata = book.pictures.metadata.clone();
+        let previews = book.pictures.images.clone();
         let selected = book.selected_picture();
         let (art, dirty) = (book.art.clone(), book.changes.history_dirty);
         let dir = offer(&bad, "Broken.png")?;
@@ -162,8 +162,8 @@ fn cl19_failed_decode_leaves_placement_preview_and_original() -> R<()> {
         ok(fs::remove_dir_all(dir))?;
         assert!(book.doc.pages == pages);
         assert!(book.doc.assets == originals);
-        assert!(book.metadata == metadata);
-        assert!(book.images == previews);
+        assert!(book.pictures.metadata == metadata);
+        assert!(book.pictures.images == previews);
         assert_eq!(book.selected_picture(), selected);
         assert!(book.art.same_history(&art));
         assert_eq!(book.changes.history_dirty, dirty);
@@ -174,7 +174,12 @@ fn cl19_failed_decode_leaves_placement_preview_and_original() -> R<()> {
     import_dialog(book, Some(1))?;
     ok(fs::remove_dir_all(dir))?;
     assert_eq!(book.doc.assets.len(), count + 1);
-    assert!(book.metadata.keys().eq(book.images.keys()));
+    assert!(
+        book.pictures
+            .metadata
+            .keys()
+            .eq(book.pictures.images.keys())
+    );
     Ok(())
 }
 
@@ -207,6 +212,6 @@ fn cl19_duotone_renders_the_retained_original_at_full_size() -> R<()> {
     assert_eq!(state.original, fingerprint(raw.as_bytes()));
     assert!(book.doc.assets[&source] == raw);
     assert!(ok(STANDARD.decode(&raw))? == data);
-    assert_eq!(book.metadata[&source].size, (3000, 2));
+    assert_eq!(book.pictures.metadata[&source].size, (3000, 2));
     Ok(())
 }

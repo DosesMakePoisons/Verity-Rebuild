@@ -96,7 +96,7 @@ fn compare(cap: &Capture, path: &Path) -> R<Snapshot> {
         assert!(parts.get(&key) == Some(&data), "Changed {key}");
     }
     let picture = b.doc.pages[8].objects[0].asset.as_ref().unwrap();
-    assert!(b.images.contains_key(picture));
+    assert!(b.pictures.images.contains_key(picture));
     assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
     assert!(b.field_dest(&b.doc.stories[11]) == Some(threads::Dest(b.active, Some(0))));
     assert!(b.linked_selection(&e)?.is_some());

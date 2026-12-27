@@ -131,9 +131,11 @@ impl Stored {
             browse: None,
 
             editors,
-            metadata: self.metadata,
-            images: self.images,
-            prints: Default::default(),
+            pictures: assets::Pictures {
+                metadata: self.metadata,
+                images: self.images,
+                prints: Default::default(),
+            },
             active,
             page: first,
             gesture: None,

@@ -49,7 +49,11 @@ fn insert18_six_commands_on_added_blank() -> R<()> {
                 kind.name()
             }
         );
-        assert!(b.images.contains_key(object.asset.as_ref().unwrap()));
+        assert!(
+            b.pictures
+                .images
+                .contains_key(object.asset.as_ref().unwrap())
+        );
         let installed = b.doc.pages.clone();
         assert_eq!(installed[8].objects.len(), 1);
         b.object_history(&mut a.editor, false)?;

@@ -525,7 +525,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/assets/import.rs | 51 |
 | desktop/src/book/assets/panel.rs | 250 |
 | desktop/src/book/assets/preview.rs | 22 |
-| desktop/src/book/assets.rs | 344 |
+| desktop/src/book/assets.rs | 351 |
 | desktop/src/book/creation.rs | 25 |
 | desktop/src/book/destination.rs | 148 |
 | desktop/src/book/detail.rs | 247 |
@@ -558,7 +558,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/insert/trial/placement.rs | 137 |
 | desktop/src/book/insert/trial.rs | 178 |
 | desktop/src/book/insert/typeset.rs | 280 |
-| desktop/src/book/insert.rs | 314 |
+| desktop/src/book/insert.rs | 317 |
 | desktop/src/book/interaction.rs | 261 |
 | desktop/src/book/journal/reconciliation.rs | 153 |
 | desktop/src/book/journal.rs | 312 |
@@ -599,7 +599,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/object/eligibility.rs | 39 |
 | desktop/src/book/object.rs | 52 |
 | desktop/src/book/opening/reader.rs | 97 |
-| desktop/src/book/opening.rs | 215 |
+| desktop/src/book/opening.rs | 217 |
 | desktop/src/book/overflow/comparison.rs | 97 |
 | desktop/src/book/overflow/continuation.rs | 143 |
 | desktop/src/book/overflow/inputs.rs | 60 |
@@ -609,7 +609,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/package/install.rs | 125 |
 | desktop/src/book/package/original.rs | 49 |
 | desktop/src/book/package/render.rs | 24 |
-| desktop/src/book/package/tests/cl19.rs | 212 |
+| desktop/src/book/package/tests/cl19.rs | 217 |
 | desktop/src/book/package/tests.rs | 398 |
 | desktop/src/book/package.rs | 198 |
 | desktop/src/book/page_draft.rs | 173 |
@@ -751,11 +751,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/page_baseline/acceptance/trial/replay.rs | 272 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/requests/membership/cl20.rs | 46 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/requests/membership.rs | 320 |
-| desktop/src/book/regression/page_baseline/acceptance/trial/requests.rs | 323 |
+| desktop/src/book/regression/page_baseline/acceptance/trial/requests.rs | 327 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/tables/joint.rs | 158 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/tables/storage.rs | 185 |
 | desktop/src/book/regression/page_baseline/acceptance/trial/tables.rs | 236 |
-| desktop/src/book/regression/page_baseline/acceptance/trial.rs | 287 |
+| desktop/src/book/regression/page_baseline/acceptance/trial.rs | 288 |
 | desktop/src/book/regression/page_baseline/acceptance.rs | 239 |
 | desktop/src/book/regression/page_baseline/pending/cl06.rs | 207 |
 | desktop/src/book/regression/page_baseline/pending/controls/page_commands.rs | 93 |
@@ -837,7 +837,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/workspace/search/focus.rs | 42 |
 | desktop/src/book/workspace/search.rs | 378 |
 | desktop/src/book/workspace.rs | 314 |
-| desktop/src/book.rs | 211 |
+| desktop/src/book.rs | 209 |
 | desktop/src/display.rs | 97 |
 | desktop/src/editing/acceptance.rs | 121 |
 | desktop/src/editing/acceptance_tests.rs | 136 |

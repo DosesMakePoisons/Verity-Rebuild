@@ -13,7 +13,7 @@ fn cl20_second_gap_table_keeps_first_whole() -> R<()> {
     let mut second = choice("AllowGap")?;
     second.rows[1][0] = "Second table".into();
     let before = Before::read(a.book.as_ref().unwrap(), &a.editor)?;
-    let images = a.book.as_ref().unwrap().images.clone();
+    let images = a.book.as_ref().unwrap().pictures.images.clone();
     controls::script([Reply::Apply(second.clone()), Reply::Cancel]);
     controls::interrupt(Output::Pages(3));
     a.technical(Some(insert::Kind::Table))?;
@@ -24,7 +24,7 @@ fn cl20_second_gap_table_keeps_first_whole() -> R<()> {
     assert_eq!(asked[1].1, SPLIT);
     let b = a.book.as_mut().unwrap();
     before.check(b, &a.editor)?;
-    assert!(b.images == images);
+    assert!(b.pictures.images == images);
     check(b, &group, 8, true);
 
     // The same choice is allowed for the protected table itself.

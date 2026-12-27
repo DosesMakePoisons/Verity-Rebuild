@@ -38,7 +38,7 @@ fn install19_rotated_and_moved_parts() -> R<()> {
         };
         assert_eq!(now.rect[3], expected);
         let k = now.asset.as_ref().unwrap();
-        assert!(b.images[k] == decode(png)?.0);
+        assert!(b.pictures.images[k] == decode(png)?.0);
         assert!(b.doc.assets[k] == STANDARD.encode(png));
     }
     let pages = b.doc.pages.clone();

@@ -224,7 +224,7 @@ fn release_replays_the_same_frame_picture_and_destination() -> R<()> {
         assert_eq!(b.order, order);
         assert_eq!(b.live.slots, slots);
         assert!(b.doc.pages == pages && b.doc.assets == assets);
-        assert!(b.images.contains_key(&asset));
+        assert!(b.pictures.images.contains_key(&asset));
         let dest = b
             .field_dest(&b.doc.stories[11])
             .ok_or("Missing reference")?;

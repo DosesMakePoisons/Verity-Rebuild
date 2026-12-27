@@ -43,8 +43,8 @@ impl Book<'_> {
             self.select_art(Some(i));
         }
         self.changes.history_dirty |= self.art.capture(&mut self.doc.pages, self.page);
-        self.metadata.insert(key.clone(), info);
-        self.images.insert(key.clone(), image);
+        self.pictures.metadata.insert(key.clone(), info);
+        self.pictures.images.insert(key.clone(), image);
         self.doc.assets.insert(key, STANDARD.encode(data));
         Ok(())
     }

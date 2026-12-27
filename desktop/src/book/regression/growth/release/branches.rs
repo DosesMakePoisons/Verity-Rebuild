@@ -93,7 +93,7 @@ pub(super) fn compare(cap: &Capture, path: &Path, pages: usize) -> R<Snapshot> {
         .asset
         .as_ref()
         .ok_or("Missing photo")?;
-    assert!(b.images.contains_key(photo));
+    assert!(b.pictures.images.contains_key(photo));
     Ok(actual)
 }
 

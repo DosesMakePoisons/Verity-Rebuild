@@ -147,8 +147,8 @@ fn run(path: &Path, stories: (usize, usize), fault: bool) -> R<ResultPages> {
     let pixels = proofs::render(&a)?;
     let b = a.book.as_ref().unwrap();
     let prior = Before::read(b, &a.editor)?;
-    let images = b.images.clone();
-    let info = b.metadata.clone();
+    let images = b.pictures.images.clone();
+    let info = b.pictures.metadata.clone();
     assert_eq!(prior.orders.display, [0, 1, 9, 10, 11, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(prior.orders.display, prior.orders.manual);
     assert_eq!(prior.orders.display, prior.orders.native);
@@ -156,7 +156,7 @@ fn run(path: &Path, stories: (usize, usize), fault: bool) -> R<ResultPages> {
     recovery::replay(&mut a, path, (stories, fault), &prior)?;
     let b = a.book.as_ref().unwrap();
     assert!(appendix(b)? == other);
-    assert!(b.images == images && b.metadata == info);
+    assert!(b.pictures.images == images && b.pictures.metadata == info);
     assert!(pixels == proofs::render(&a)?);
     assert_eq!(b.insert_parts(&group), [(0, 9), (1, 10), (2, 11)]);
     println!(

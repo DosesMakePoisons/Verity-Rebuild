@@ -155,7 +155,7 @@ fn compare(cap: &Capture, path: &Path, absent: &[usize]) -> R<Snapshot> {
         .asset
         .as_ref()
         .ok_or("Missing photo")?;
-    assert!(b.images.contains_key(photo));
+    assert!(b.pictures.images.contains_key(photo));
     let snapshot = ok(magazine::read(&ok(fs::read(path))?))?;
     assert_eq!(b.live.document, snapshot.0);
     Ok(snapshot)

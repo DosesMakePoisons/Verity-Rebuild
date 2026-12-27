@@ -267,7 +267,10 @@ pub(super) fn foreground(
         .filter(|(_, o)| o.insert.is_some())
     {
         let key = o.asset.as_ref().ok_or("Missing insert")?;
-        let scaled = b.prints.scaled((&b.images, key), o.rect, v)?;
+        let scaled = b
+            .pictures
+            .prints
+            .scaled((&b.pictures.images, key), o.rect, v)?;
         let cmd = crate::display::Command::Image {
             asset: key.clone(),
             rect: o.rect,

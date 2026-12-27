@@ -39,6 +39,13 @@ impl Photo {
         self
     }
 }
+/// The decoded pictures an issue uses, by asset name. Used by Book for drawing and import.
+pub(super) struct Pictures {
+    pub(super) metadata: BTreeMap<String, Info>,
+    pub(super) images: BTreeMap<String, image::RgbaImage>,
+    /// Technical inserts already scaled for the screen.
+    pub(super) prints: insert::Preview,
+}
 #[derive(Clone, PartialEq, Eq)]
 pub(super) struct Info {
     pub(super) size: (u32, u32),
@@ -134,7 +141,7 @@ impl Book<'_> {
         self.import_photo(&ok(fs::read(file))?, photo)
     }
     pub(super) fn info(&self, o: &Object) -> Option<&Info> {
-        self.metadata.get(o.asset.as_ref()?)
+        self.pictures.metadata.get(o.asset.as_ref()?)
     }
     pub(super) fn placements(&self) -> Vec<(usize, usize)> {
         self.order

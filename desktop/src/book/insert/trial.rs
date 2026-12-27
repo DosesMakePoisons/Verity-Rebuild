@@ -80,10 +80,10 @@ impl<'a> Book<'a> {
         self.doc.stories = stories;
         self.editors.truncate(self.doc.stories.len());
         self.invalidate_page_order();
-        self.prints.0.get_mut().clear();
+        self.pictures.prints.0.get_mut().clear();
         for k in keys {
-            self.images.remove(&k);
-            self.metadata.remove(&k);
+            self.pictures.images.remove(&k);
+            self.pictures.metadata.remove(&k);
             self.doc.assets.remove(&k);
         }
         self.positions = positions;
@@ -144,7 +144,7 @@ impl<'a> Book<'a> {
             (focus, [before, after.clone()]),
         )?;
         self.invalidate_page_order();
-        self.prints.0.get_mut().clear();
+        self.pictures.prints.0.get_mut().clear();
         self.publish_candidate(e, None)?;
         self.check_overflow()?;
         #[cfg(test)]

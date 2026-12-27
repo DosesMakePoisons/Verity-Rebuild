@@ -107,8 +107,8 @@ impl Before {
             observed: b.art.observed.clone(),
             saved: b.changes.saved_pages.clone(),
             assets: b.doc.assets.clone(),
-            images: b.images.keys().cloned().collect(),
-            metadata: b.metadata.keys().cloned().collect(),
+            images: b.pictures.images.keys().cloned().collect(),
+            metadata: b.pictures.metadata.keys().cloned().collect(),
             focus: (b.page, b.active, b.browse, b.selected_id()),
             dirty: (b.changes.dirty, b.changes.history_dirty),
             positions: b.positions.clone(),
@@ -126,7 +126,8 @@ impl Before {
         assert!(self.stories == ok(serde_json::to_vec(&b.doc.stories))?);
         assert!(self.assets == b.doc.assets);
         assert!(
-            self.images.iter().eq(b.images.keys()) && self.metadata.iter().eq(b.metadata.keys())
+            self.images.iter().eq(b.pictures.images.keys())
+                && self.metadata.iter().eq(b.pictures.metadata.keys())
         );
         assert_eq!(self.focus, (b.page, b.active, b.browse, b.selected_id()));
         assert_eq!(self.dirty, (b.changes.dirty, b.changes.history_dirty));

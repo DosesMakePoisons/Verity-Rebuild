@@ -68,8 +68,8 @@ fn table20_saved_undo_cancel_then_redo() -> R<()> {
     install(&mut a, &group)?;
     let b = a.book.as_ref().unwrap();
     let prior = Before::read(b, &a.editor)?;
-    let images = b.images.clone();
-    let info = b.metadata.clone();
+    let images = b.pictures.images.clone();
+    let info = b.pictures.metadata.clone();
     save(&mut a, &path)?;
     reopen(&mut a, &path)?;
     a.enter_select();
@@ -79,7 +79,7 @@ fn table20_saved_undo_cancel_then_redo() -> R<()> {
     cancel_then_redo(&mut a)?;
     let b = a.book.as_ref().unwrap();
     check(b, &prior)?;
-    assert!(images == b.images && info == b.metadata);
+    assert!(images == b.pictures.images && info == b.pictures.metadata);
     assert_eq!(b.selected_id(), prior.focus.3);
     assert_eq!(b.insert_parts(&group), [(0, 8), (1, 9), (2, 10)]);
     Ok(())
@@ -137,7 +137,7 @@ fn table20_refresh_after_apply() -> R<()> {
     let b = a.book.as_ref().unwrap();
     let before = Before::read(b, &a.editor)?;
     let k = b.doc.pages[8].objects[0].asset.clone().unwrap();
-    let image = a.book.as_mut().unwrap().images.remove(&k).unwrap();
+    let image = a.book.as_mut().unwrap().pictures.images.remove(&k).unwrap();
     for _ in 0..2 {
         let failed = paint(&a).map(drop);
         assert!(failed.is_err());
@@ -147,7 +147,7 @@ fn table20_refresh_after_apply() -> R<()> {
         );
         assert!(a.error.is_none());
     }
-    a.book.as_mut().unwrap().images.insert(k, image);
+    a.book.as_mut().unwrap().pictures.images.insert(k, image);
     let pixels = paint(&a)?;
     assert!(!a.exit_after_paint(Ok(())));
     assert_eq!(pixels, paint(&a)?);

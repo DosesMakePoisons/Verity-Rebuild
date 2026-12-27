@@ -214,7 +214,7 @@ fn row(
     let Some(info) = b.info(o) else { return };
     let ppi = info.ppi(o);
     v.rect(out, placement(y), if on { 0xd5f1eb } else { 0xeaf0f3 });
-    if let Some(im) = o.asset.as_ref().and_then(|k| b.images.get(k)) {
+    if let Some(im) = o.asset.as_ref().and_then(|k| b.pictures.images.get(k)) {
         thumbnail(im, (v, out), (25, y + 6))
     }
     let ink = Ink {

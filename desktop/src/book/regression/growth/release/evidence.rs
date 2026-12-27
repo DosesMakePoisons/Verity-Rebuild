@@ -69,7 +69,7 @@ fn release_obeys_policy_and_keeps_the_picture() -> R<()> {
         review(&mut b, &mut e)?,
         [(page, Decision::Retain(Keep::Host(HostUse::Artwork)))]
     );
-    assert!(b.images.contains_key(&asset));
+    assert!(b.pictures.images.contains_key(&asset));
     assert_eq!(b.doc.pages[8].objects[0].asset.as_ref(), Some(&asset));
     Ok(())
 }
@@ -273,9 +273,9 @@ fn release_refuses_incomplete_artwork_and_stale_frame_geometry() -> R<()> {
     let missing = [(page, Decision::Unresolved(Unknown::Host))];
     assert_eq!(review(&mut b, &mut e)?, clear);
     let key = b.doc.pages[0].objects[0].asset.clone().unwrap();
-    let image = b.images.remove(&key).unwrap();
+    let image = b.pictures.images.remove(&key).unwrap();
     assert_eq!(b.review_release(&e), missing);
-    b.images.insert(key, image);
+    b.pictures.images.insert(key, image);
     b.doc.stories[b.active].frames[0].rect[0] += 1;
     assert_eq!(b.review_release(&e), missing);
     b.doc.stories[b.active].frames[0].rect[0] -= 1;

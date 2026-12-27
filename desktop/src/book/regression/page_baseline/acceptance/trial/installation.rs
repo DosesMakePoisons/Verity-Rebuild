@@ -116,10 +116,10 @@ fn install19_each_asset_namespace() -> R<()> {
         let img = image::DynamicImage::new_rgba8(11, 14);
         match store {
             Image => {
-                b.images.insert(key.clone(), img.to_rgba8());
+                b.pictures.images.insert(key.clone(), img.to_rgba8());
             }
             Metadata => {
-                b.metadata.insert(
+                b.pictures.metadata.insert(
                     key.clone(),
                     assets::Info::new(&img, image::ImageFormat::Png, 42),
                 );
@@ -139,10 +139,10 @@ fn install19_each_asset_namespace() -> R<()> {
         before.check(b, &a.editor)?;
         b.install(&a.editor, table(), uid())?;
         if store == Image {
-            assert!(b.images[&key] == img.to_rgba8());
+            assert!(b.pictures.images[&key] == img.to_rgba8());
         }
         if store == Metadata {
-            assert_eq!(b.metadata[&key].size, (11, 14));
+            assert_eq!(b.pictures.metadata[&key].size, (11, 14));
         }
         if store == Asset {
             assert_eq!(b.doc.assets[&key], "cHJlc2VydmVk");

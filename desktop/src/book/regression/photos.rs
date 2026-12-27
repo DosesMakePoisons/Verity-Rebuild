@@ -51,7 +51,7 @@ fn assets_metadata_resolution_history() -> R<()> {
     let o = &b.doc.pages[2].objects[1];
     assert_eq!(o.id, original.objects[1].id);
     assert_eq!(o.rect, original.objects[1].rect);
-    assert_eq!(b.images[o.asset.as_ref().unwrap()].width(), 2400);
+    assert_eq!(b.pictures.images[o.asset.as_ref().unwrap()].width(), 2400);
     assert_eq!(b.info(o).unwrap().size, (3000, 1000));
     assert!((b.info(o).unwrap().ppi(o) - 72000. / 248.).abs() < 0.01);
     assert!(cover == b.doc.pages[0]);

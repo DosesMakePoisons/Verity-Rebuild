@@ -69,14 +69,14 @@ impl Book<'_> {
             .iter()
             .flat_map(|p| &p.objects)
             .filter_map(|o| o.asset.as_ref())
-            .filter(|id| !self.images.contains_key(*id))
+            .filter(|id| !self.pictures.images.contains_key(*id))
             .count();
         let mut rows = vec![
             heading("Publication checks"),
             heading(&format!(
                 "{} pages    {} images",
                 self.total(),
-                self.images.len()
+                self.pictures.images.len()
             )),
             heading(&format!("Missing images    {missing}")),
         ];

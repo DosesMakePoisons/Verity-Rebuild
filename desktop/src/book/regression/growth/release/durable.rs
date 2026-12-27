@@ -94,11 +94,11 @@ fn check_picture(cap: &Capture, picture: usize) -> R<()> {
             native.retain(|k, _| !k.starts_with("trial-"));
             assert!(native == expected_undo);
         }
-        assert!(b.images.contains_key(&asset));
+        assert!(b.pictures.images.contains_key(&asset));
         assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
         assert!(b.field_dest(&b.doc.stories[11]) == Some(threads::Dest(b.active, Some(0))));
         b.object_history(&mut e, false)?;
-        assert!(b.images.contains_key(&asset));
+        assert!(b.pictures.images.contains_key(&asset));
         b.object_history(&mut e, true)?;
         assert!(b.doc.pages[picture] == pages[picture]);
     }

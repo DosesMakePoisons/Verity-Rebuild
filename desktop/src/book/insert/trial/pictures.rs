@@ -20,8 +20,8 @@ impl Stored {
         let key = probe::key();
         #[cfg(not(test))]
         let key = uid();
-        if b.images.contains_key(&key)
-            || b.metadata.contains_key(&key)
+        if b.pictures.images.contains_key(&key)
+            || b.pictures.metadata.contains_key(&key)
             || b.doc.assets.contains_key(&key)
         {
             return Err("This picture name is already in use. Apply again.".into());
@@ -35,10 +35,10 @@ impl Stored {
             encoded: fingerprint(bytes.as_bytes()),
             info: info.clone(),
         };
-        b.images.insert(key.clone(), image);
+        b.pictures.images.insert(key.clone(), image);
         #[cfg(test)]
         probe::stop(Stop::Image)?;
-        b.metadata.insert(key.clone(), info);
+        b.pictures.metadata.insert(key.clone(), info);
         #[cfg(test)]
         probe::stop(Stop::Metadata)?;
         b.doc.assets.insert(key, bytes);
@@ -47,8 +47,8 @@ impl Stored {
         Ok(stored)
     }
     pub(super) fn matches(&self, b: &Book) -> bool {
-        b.metadata.get(&self.key) == Some(&self.info)
-            && b.images.get(&self.key).is_some_and(|i| {
+        b.pictures.metadata.get(&self.key) == Some(&self.info)
+            && b.pictures.images.get(&self.key).is_some_and(|i| {
                 i.dimensions() == self.dimensions && fingerprint(i.as_raw()) == self.pixels
             })
             && b.doc

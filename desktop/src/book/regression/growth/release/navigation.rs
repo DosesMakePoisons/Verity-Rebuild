@@ -155,7 +155,7 @@ fn a_missing_browsed_sheet_follows_the_caret_and_undo_restores_it() -> R<()> {
         assert_eq!(book.page, book.visible_page());
         assert_eq!(book.browse, (!redo).then_some(9));
         assert_eq!(editor.locations(), if redo { end } else { original });
-        assert!(book.images.contains_key(&asset));
+        assert!(book.pictures.images.contains_key(&asset));
         assert_eq!(book.order.contains(&9), !redo);
     }
     assert!(b.order.contains(&9));

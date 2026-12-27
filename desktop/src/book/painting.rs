@@ -125,7 +125,7 @@ pub(super) fn paint_page(
             paint_artwork(
                 command,
                 (v, out),
-                &book.images,
+                &book.pictures.images,
                 (
                     interaction.is_some() && selected == index.checked_sub(1),
                     transform::angle(page, &page.objects[index - 1].id, false),
