@@ -904,7 +904,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/window.rs | 163 |
 | desktop/src/window_tests.rs | 190 |
 | docs/AGENT_ROSTER.md | 216 |
-| docs/BUILD_GUIDE.md | 1078 |
+| docs/BUILD_GUIDE.md | 1080 |
 | docs/CAPTION_EXCHANGE.md | 72 |
 | docs/CODE_STANDARD.md | 261 |
 | docs/H9_REVIEWS.md | 19 |
@@ -1282,7 +1282,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/error.rs | 36 |
 | xtask/src/exemptions.rs | 66 |
 | xtask/src/faults.rs | 175 |
-| xtask/src/gate.rs | 541 |
+| xtask/src/gate.rs | 562 |
 | xtask/src/hook.rs | 320 |
 | xtask/src/hygiene/code.rs | 106 |
 | xtask/src/hygiene.rs | 179 |
@@ -1296,7 +1296,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | xtask/src/steps.rs | 93 |
 | xtask/src/walk.rs | 89 |
 | xtask/tests/cases/budget_cases.rs | 236 |
-| xtask/tests/cases/desktop_cases.rs | 476 |
+| xtask/tests/cases/desktop_cases.rs | 504 |
 | xtask/tests/cases/exemption_cases.rs | 100 |
 | xtask/tests/cases/faults_cases.rs | 386 |
 | xtask/tests/cases/fixture.rs | 99 |

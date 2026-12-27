@@ -221,6 +221,25 @@ const DESKTOP_LINTS: Planned = Planned {
     ],
     needs_tests: false,
 };
+/// The host's failed-save tests are built only with their feature on, so the lints above
+/// never compile them.
+const DESKTOP_FAULT_POINT_LINTS: Planned = Planned {
+    name: "desktop lints with fault points",
+    folder: "desktop",
+    program: "cargo",
+    args: &[
+        "clippy",
+        "--locked",
+        "--offline",
+        "--release",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings",
+    ],
+    needs_tests: false,
+};
 const DESKTOP_TESTS: Planned = Planned {
     name: "desktop tests",
     folder: "desktop",
@@ -390,6 +409,7 @@ pub fn commands(level: Level) -> Vec<Planned> {
             UNUSED_OUTSIDE_CODE,
             OUTSIDE_CODE,
             DESKTOP_LINTS,
+            DESKTOP_FAULT_POINT_LINTS,
         ],
         Level::Deep => vec![
             LAYOUT,
@@ -401,6 +421,7 @@ pub fn commands(level: Level) -> Vec<Planned> {
             OUTSIDE_CODE,
             KNOWN_FLAWS,
             DESKTOP_LINTS,
+            DESKTOP_FAULT_POINT_LINTS,
             DESKTOP_TESTS,
         ],
     }

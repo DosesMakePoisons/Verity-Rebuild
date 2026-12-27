@@ -964,6 +964,8 @@ is confined instead: Typst to the text engine, the runtime to the script host.
   everything and is needed for a commit. *Deep* adds X6, X10, X11, X13, X14, X15 and F8, each
   from the step that builds it, and is needed for a merge. **(proposed)** Full also lints
   the Windows host in `desktop/`, and Deep also runs its tests. **(ruled 2026-12-19)**
+  Full also lints the host with its fault points on, so its failed-save tests always
+  compile. **(ruled 2026-12-26)**
 - **B3. Each gate has a time budget.** It is first set by timing the gate at step 0 on the
   new machine, and is raised only by ruling as parts are added. Going over it fails. No
   timing from the old machine is trusted. The first budgets, in `gate-budget.txt`, are 30

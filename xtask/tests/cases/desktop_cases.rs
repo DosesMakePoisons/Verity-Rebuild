@@ -18,7 +18,7 @@ use super::{expect, finish};
 
 const QUICK: [&str; 3] = ["layout", "lints", "spelling"];
 
-const FULL: [&str; 8] = [
+const FULL: [&str; 9] = [
     "layout",
     "lints",
     "spelling",
@@ -27,9 +27,10 @@ const FULL: [&str; 8] = [
     "unused outside code",
     "outside code",
     "desktop lints",
+    "desktop lints with fault points",
 ];
 
-const DEEP: [&str; 10] = [
+const DEEP: [&str; 11] = [
     "layout",
     "lints",
     "spelling",
@@ -39,6 +40,7 @@ const DEEP: [&str; 10] = [
     "outside code",
     "known flaws",
     "desktop lints",
+    "desktop lints with fault points",
     "desktop tests",
 ];
 
@@ -52,6 +54,24 @@ const DESKTOP_LINTS: Planned = Planned {
         "--offline",
         "--release",
         "--all-targets",
+        "--",
+        "-D",
+        "warnings",
+    ],
+    needs_tests: false,
+};
+
+const DESKTOP_FAULT_POINT_LINTS: Planned = Planned {
+    name: "desktop lints with fault points",
+    folder: "desktop",
+    program: "cargo",
+    args: &[
+        "clippy",
+        "--locked",
+        "--offline",
+        "--release",
+        "--all-targets",
+        "--all-features",
         "--",
         "-D",
         "warnings",
@@ -180,7 +200,9 @@ fn desktop_command_cases() {
     let mut failures = Vec::new();
     for (level, want) in [
         (Level::Full, DESKTOP_LINTS),
+        (Level::Full, DESKTOP_FAULT_POINT_LINTS),
         (Level::Deep, DESKTOP_LINTS),
+        (Level::Deep, DESKTOP_FAULT_POINT_LINTS),
         (Level::Deep, DESKTOP_TESTS),
     ] {
         let word = level.word();
@@ -228,16 +250,22 @@ fn needs_tests_cases() {
     finish(&failures);
 }
 
-/// The folder a step of this name should run in: `desktop` for the two host steps, else the root.
+/// The folder a step of this name should run in: `desktop` for the host steps, else the root.
 fn folder_of(name: &str) -> &'static str {
-    if [DESKTOP_LINTS.name, DESKTOP_TESTS.name].contains(&name) {
+    if [
+        DESKTOP_LINTS.name,
+        DESKTOP_FAULT_POINT_LINTS.name,
+        DESKTOP_TESTS.name,
+    ]
+    .contains(&name)
+    {
         "desktop"
     } else {
         ""
     }
 }
 
-/// The folder every planned step names: `desktop` for the two host steps and the root for
+/// The folder every planned step names: `desktop` for the host steps and the root for
 /// every other step, so Quick names no desktop folder at all.
 #[test]
 fn step_folder_cases() {
