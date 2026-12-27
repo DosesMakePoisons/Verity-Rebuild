@@ -561,7 +561,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/insert.rs | 314 |
 | desktop/src/book/interaction.rs | 261 |
 | desktop/src/book/journal/reconciliation.rs | 153 |
-| desktop/src/book/journal.rs | 271 |
+| desktop/src/book/journal.rs | 312 |
 | desktop/src/book/library/artwork.rs | 50 |
 | desktop/src/book/library/commands.rs | 153 |
 | desktop/src/book/library/definitions.rs | 68 |
@@ -801,7 +801,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/resize_recovery/copies.rs | 27 |
 | desktop/src/book/resize_recovery.rs | 66 |
 | desktop/src/book/saving/revision.rs | 34 |
-| desktop/src/book/saving/store.rs | 55 |
+| desktop/src/book/saving/store.rs | 34 |
 | desktop/src/book/saving.rs | 129 |
 | desktop/src/book/scroll/visit.rs | 112 |
 | desktop/src/book/scroll.rs | 358 |

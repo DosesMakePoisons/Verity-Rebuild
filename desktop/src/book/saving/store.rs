@@ -1,8 +1,8 @@
 //! Append to the current journal or install a verified fresh copy at the chosen path.
 use super::Intent;
-use crate::book::{Book, Editor, R, journal, ok, recovery};
+use crate::book::{Book, Editor, R, ok, recovery};
 use std::path::Path;
-use verity_record::{fingerprint, magazine};
+use verity_record::magazine;
 
 impl Book<'_> {
     pub(super) fn store(&mut self, e: &Editor, path: &Path, intent: Intent) -> R<()> {
@@ -18,7 +18,6 @@ impl Book<'_> {
             return self.append_journal(path, parts);
         }
         let data = ok(magazine::base(&self.live.document, &parts))?;
-        let hash = fingerprint(&data);
         let _original = if matches!(intent, Intent::Rescue) {
             None
         } else {
@@ -28,28 +27,8 @@ impl Book<'_> {
                 .map(|source| self.disk.check_original(source))
                 .transpose()?
         };
-        let installation = recovery::install(path, &data)?;
-        let storage =
-            journal::Storage::installed(path, installation.id, data.len()).map_err(|e| {
-                format!(
-                    "A copy was created at {} but cannot be protected. Keep your work open. {e}",
-                    path.display()
-                )
-            })?;
-        let rescue = self.disk.storage.rescue();
-        self.disk.storage = storage;
-        if rescue {
-            self.disk.storage.notice =
-                Some("Saved a new copy. The original still needs checking.".into());
-        }
-        self.disk.recovering = false;
-        self.disk.writer = None;
-        self.disk.journal = true;
-        self.disk.last_bytes = data.len();
+        self.disk.install(path, &data)?;
         self.mark_saved();
-        self.disk.hash = hash;
-        self.disk.identity = Some(installation.id);
-        self.disk.path = Some(path.into());
         Ok(())
     }
 }

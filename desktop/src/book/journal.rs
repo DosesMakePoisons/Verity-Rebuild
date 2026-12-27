@@ -4,6 +4,7 @@ use super::*;
 use magazine::{Attempt, Resolution};
 use std::io::{self, ErrorKind};
 use std::os::windows::fs::OpenOptionsExt;
+use verity_document::Document;
 use winapi_util::file::information;
 
 mod reconciliation;
@@ -74,6 +75,59 @@ impl IssueFile {
                 return Err(self.storage.message());
             }
         }
+        Ok(())
+    }
+
+    /// Adds the next revision to the end of the file. False means the write failed and the
+    /// attempt is recorded, so the caller must check what reached the disk.
+    fn append(
+        &mut self,
+        path: &Path,
+        (document, parts): (&Document, magazine::Parts),
+        pages: &[Page],
+    ) -> R<bool> {
+        self.claim_writer(path)?;
+        let writer = self.writer.as_mut().ok_or("Missing writer")?;
+        let mut attempt = Attempt::new(self.storage.length, self.hash);
+        let pins = ok(self.storage.pins(path))?;
+        match writer.replace_checked((document, parts), &mut attempt, &mut |file, backup| {
+            pins.check(file, backup)
+        }) {
+            Ok((hash, added)) => {
+                self.hash = hash;
+                self.last_bytes = added;
+                self.storage.length += added as u64;
+                Ok(true)
+            }
+            Err(error) => {
+                self.failed(attempt, error, pages);
+                Ok(false)
+            }
+        }
+    }
+
+    /// Installs a fresh copy at `path` and makes it the open file.
+    pub(super) fn install(&mut self, path: &Path, data: &[u8]) -> R<()> {
+        let installation = recovery::install(path, data)?;
+        let storage = Storage::installed(path, installation.id, data.len()).map_err(|e| {
+            format!(
+                "A copy was created at {} but cannot be protected. Keep your work open. {e}",
+                path.display()
+            )
+        })?;
+        let rescue = self.storage.rescue();
+        self.storage = storage;
+        if rescue {
+            self.storage.notice =
+                Some("Saved a new copy. The original still needs checking.".into());
+        }
+        self.recovering = false;
+        self.writer = None;
+        self.journal = true;
+        self.last_bytes = data.len();
+        self.hash = fingerprint(data);
+        self.identity = Some(installation.id);
+        self.path = Some(path.into());
         Ok(())
     }
 }
@@ -176,7 +230,7 @@ impl Storage {
         })
     }
 
-    pub(super) fn installed(path: &Path, id: recovery::Identity, len: usize) -> R<Self> {
+    fn installed(path: &Path, id: recovery::Identity, len: usize) -> R<Self> {
         let file = ok(pin(path))?;
         if recovery::identity(&file)? != id {
             return Err(conflict().to_string());
@@ -246,26 +300,13 @@ impl Book<'_> {
         if self.confirm_previous(path, &parts)? {
             return Ok(());
         }
-        self.disk.claim_writer(path)?;
-        let writer = self.disk.writer.as_mut().ok_or("Missing writer")?;
-        let mut attempt = Attempt::new(self.disk.storage.length, self.disk.hash);
-        let pins = ok(self.disk.storage.pins(path))?;
-        match writer.replace_checked(
-            (&self.live.document, parts),
-            &mut attempt,
-            &mut |file, backup| pins.check(file, backup),
-        ) {
-            Ok((hash, added)) => {
-                self.disk.hash = hash;
-                self.disk.last_bytes = added;
-                self.disk.storage.length += added as u64;
-                self.mark_saved();
-                Ok(())
-            }
-            Err(error) => {
-                self.disk.failed(attempt, error, &self.doc.pages);
-                self.after_refusal(path)
-            }
+        if self
+            .disk
+            .append(path, (&self.live.document, parts), &self.doc.pages)?
+        {
+            self.mark_saved();
+            return Ok(());
         }
+        self.after_refusal(path)
     }
 }
