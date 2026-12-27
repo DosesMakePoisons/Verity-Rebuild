@@ -54,8 +54,8 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
         book.disk.identity,
         book.disk.hash,
         book.disk.last_bytes,
-        book.journal,
-        book.recovering,
+        book.disk.journal,
+        book.disk.recovering,
     );
     let status = book.save_status(e).label();
     let flags = (book.dirty, book.history_dirty);
@@ -94,8 +94,8 @@ fn reject(book: &mut Book, e: &Editor, path: &Path) -> R<()> {
                 book.disk.identity,
                 book.disk.hash,
                 book.disk.last_bytes,
-                book.journal,
-                book.recovering
+                book.disk.journal,
+                book.disk.recovering
             )
     );
     assert_eq!((book.dirty, book.history_dirty), flags);

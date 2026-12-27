@@ -9,7 +9,7 @@ use winapi_util::file::information;
 mod reconciliation;
 
 /// The file behind one open issue. Used by Book for opening, saving and recovery.
-pub(super) struct Disk {
+pub(super) struct IssueFile {
     // The writer closes before the files that storage holds open.
     pub(super) writer: Option<RecordSession<magazine::Tip>>,
     pub(super) storage: Storage,
@@ -18,11 +18,15 @@ pub(super) struct Disk {
     pub(super) untitled: &'static str,
     pub(super) hash: [u8; 32],
     pub(super) identity: Option<recovery::Identity>,
-    /// Bytes written by the latest save.
+    /// The file is a journal, so Save adds to its end.
+    pub(super) journal: bool,
+    /// The issue was opened from a backup, so Save must make a new copy.
+    pub(super) recovering: bool,
+    /// Bytes written by the latest successful save.
     pub(super) last_bytes: usize,
 }
 
-impl Disk {
+impl IssueFile {
     pub(super) fn new(path: Option<PathBuf>, hash: [u8; 32]) -> Self {
         Self {
             writer: None,
@@ -31,6 +35,8 @@ impl Disk {
             untitled: "Untitled",
             hash,
             identity: None,
+            journal: false,
+            recovering: false,
             last_bytes: 0,
         }
     }

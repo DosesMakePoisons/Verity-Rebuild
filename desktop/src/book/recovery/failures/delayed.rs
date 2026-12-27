@@ -155,8 +155,8 @@ fn facts(book: &Book, e: &Editor) -> Facts {
         hash: book.disk.hash,
         bytes: book.disk.last_bytes,
         flags: [
-            book.journal,
-            book.recovering,
+            book.disk.journal,
+            book.disk.recovering,
             book.dirty,
             book.history_dirty,
         ],

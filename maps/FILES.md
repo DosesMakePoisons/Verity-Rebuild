@@ -561,7 +561,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/insert.rs | 314 |
 | desktop/src/book/interaction.rs | 261 |
 | desktop/src/book/journal/reconciliation.rs | 155 |
-| desktop/src/book/journal.rs | 265 |
+| desktop/src/book/journal.rs | 271 |
 | desktop/src/book/library/artwork.rs | 50 |
 | desktop/src/book/library/commands.rs | 153 |
 | desktop/src/book/library/definitions.rs | 68 |
@@ -599,7 +599,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/object/eligibility.rs | 39 |
 | desktop/src/book/object.rs | 52 |
 | desktop/src/book/opening/reader.rs | 97 |
-| desktop/src/book/opening.rs | 219 |
+| desktop/src/book/opening.rs | 221 |
 | desktop/src/book/overflow/comparison.rs | 97 |
 | desktop/src/book/overflow/continuation.rs | 143 |
 | desktop/src/book/overflow/inputs.rs | 60 |
@@ -635,7 +635,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/reading.rs | 356 |
 | desktop/src/book/recovery/directory/cl13.rs | 44 |
 | desktop/src/book/recovery/directory.rs | 106 |
-| desktop/src/book/recovery/failures/cl13.rs | 190 |
+| desktop/src/book/recovery/failures/cl13.rs | 192 |
 | desktop/src/book/recovery/failures/confirmation.rs | 281 |
 | desktop/src/book/recovery/failures/delayed.rs | 461 |
 | desktop/src/book/recovery/failures.rs | 164 |
@@ -837,7 +837,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/workspace/search/focus.rs | 42 |
 | desktop/src/book/workspace/search.rs | 378 |
 | desktop/src/book/workspace.rs | 314 |
-| desktop/src/book.rs | 219 |
+| desktop/src/book.rs | 217 |
 | desktop/src/display.rs | 97 |
 | desktop/src/editing/acceptance.rs | 121 |
 | desktop/src/editing/acceptance_tests.rs | 136 |

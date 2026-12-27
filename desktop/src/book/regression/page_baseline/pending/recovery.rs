@@ -38,9 +38,9 @@ fn blocked(a: &mut App, target: &Path, expected: &str) {
     refused(b.save(&a.editor, true), expected);
     refused(b.write(&a.editor, &original), expected);
     refused(b.write_mode(&a.editor, target, true), expected);
-    b.recovering = true;
+    b.disk.recovering = true;
     refused(b.write(&a.editor, target), expected);
-    b.recovering = false;
+    b.disk.recovering = false;
     refused(b.finish_backup(&a.editor), expected);
     refused(b.close(&a.editor), expected);
     refused(
@@ -203,7 +203,7 @@ fn permitted(a: &mut App, path: &Path) -> R<()> {
     let copy = path.with_file_name("copy.v11");
     enters(|| b.write_mode(&a.editor, &copy, true))?;
     let rescue = path.with_file_name("rescue.v11");
-    b.recovering = true;
+    b.disk.recovering = true;
     enters(|| b.write(&a.editor, &rescue))?;
     let first = path.with_file_name("first.v11");
     dialogs::replies([("save", first.to_str().unwrap())]);

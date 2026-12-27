@@ -27,10 +27,10 @@ fn execute(args: &[OsString]) -> R<()> {
     let cap = capture()?;
     let path = ok(std::path::absolute(file))?;
     let (mut book, editor) = Book::open_file(&cap, path.clone())?;
-    if !book.journal {
+    if !book.disk.journal {
         return Err("Choose a C11-3 journal".into());
     }
-    if action.to_str() == Some("--caption-accept") && book.recovering {
+    if action.to_str() == Some("--caption-accept") && book.disk.recovering {
         return Err(recovery::FRESH.into());
     }
     match (action.to_str(), rest) {

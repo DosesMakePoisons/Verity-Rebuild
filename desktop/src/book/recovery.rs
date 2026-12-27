@@ -128,7 +128,7 @@ mod tests {
         assert!(book.write(&editor, &other).is_err());
         assert_eq!(ok(fs::read(&other))?.as_slice(), b"arrived during recovery");
         book.write(&editor, &fresh)?;
-        assert!(!book.recovering);
+        assert!(!book.disk.recovering);
         book.optional.insert("optional/probe".into(), vec![1]);
         book.write(&editor, &fresh)?;
         drop(book);

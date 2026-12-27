@@ -23,8 +23,8 @@ fn facts(book: &Book) -> Facts {
         book.disk.hash,
         book.disk.last_bytes,
         [
-            book.journal,
-            book.recovering,
+            book.disk.journal,
+            book.disk.recovering,
             book.dirty,
             book.history_dirty,
         ],
@@ -65,7 +65,9 @@ fn fixture(cap: &Capture) -> R<Fixture<'_>> {
     app.editor.history(false)?;
     book.publish(&app.editor)?;
     assert!(book.dirty && undone != redone && words(book, &app.editor)? == undone);
-    assert!(book.journal && book.disk.writer.is_none() && book.disk.path.as_ref() == Some(&home));
+    assert!(
+        book.disk.journal && book.disk.writer.is_none() && book.disk.path.as_ref() == Some(&home)
+    );
     Ok(Fixture {
         app,
         dir,
@@ -82,7 +84,7 @@ fn settle(cap: &Capture, mut f: Fixture, name: &str) -> R<Vec<u8>> {
     let book = f.app.book.as_mut().ok_or("Missing book")?;
     book.write(&f.app.editor, &fresh)?;
     let bytes = ok(fs::read(&fresh))?;
-    assert!(book.disk.path.as_ref() == Some(&fresh) && book.journal && !book.recovering);
+    assert!(book.disk.path.as_ref() == Some(&fresh) && book.disk.journal && !book.disk.recovering);
     assert!(!book.dirty && !book.history_dirty && book.saved_pages == book.doc.pages);
     assert!(book.disk.hash == fingerprint(&bytes) && book.disk.last_bytes == bytes.len());
     assert!(book.disk.identity == Some(identity(&ok(fs::File::open(&fresh))?)?));

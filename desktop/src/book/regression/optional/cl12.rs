@@ -68,7 +68,7 @@ fn cl12_outside_length_appends_its_own_parts_and_spares_every_other() -> R<()> {
     );
     assert!(ok(magazine::read(&after))? == (doc, parts));
     let (book, _editor) = Book::open_file(&cap, path)?;
-    assert!(!book.recovering && book.disk.hash == fingerprint(&after));
+    assert!(!book.disk.recovering && book.disk.hash == fingerprint(&after));
     assert!(book.optional[KEY] == payload() && book.optional[SPAN] == b"2000");
     Ok(())
 }

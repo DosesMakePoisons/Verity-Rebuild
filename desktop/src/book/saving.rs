@@ -18,10 +18,10 @@ impl<'a> Book<'a> {
     }
 
     pub(super) fn write(&mut self, e: &Editor, path: &Path) -> R<()> {
-        self.write_mode(e, path, self.recovering)
+        self.write_mode(e, path, self.disk.recovering)
     }
     pub(super) fn write_mode(&mut self, e: &Editor, path: &Path, fresh: bool) -> R<()> {
-        let intent = if self.recovering {
+        let intent = if self.disk.recovering {
             Intent::Rescue
         } else if fresh {
             Intent::New
@@ -62,13 +62,13 @@ impl<'a> Book<'a> {
             .disk
             .path
             .clone()
-            .filter(|_| !choose && self.journal && !self.recovering)
+            .filter(|_| !choose && self.disk.journal && !self.disk.recovering)
         {
             self.write(e, &path)?;
             return Ok(true);
         }
         let changed = self.disk.storage.rescue()
-            || !self.recovering
+            || !self.disk.recovering
                 && self
                     .disk
                     .path
@@ -77,7 +77,7 @@ impl<'a> Book<'a> {
         if changed && dialog("rescue")? != "Yes" {
             return Ok(false);
         }
-        let intent = if self.recovering || changed {
+        let intent = if self.disk.recovering || changed {
             Intent::Rescue
         } else {
             Intent::New

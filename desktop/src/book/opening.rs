@@ -23,7 +23,7 @@ impl<'a> Book<'a> {
         let body = file_body(&data)?;
         let (mut book, editor) = Self::open_body(cap, body, Some(path), recovering)?;
         book.disk.identity = file_identity;
-        if book.journal
+        if book.disk.journal
             && !recovering
             && let Some(path) = &book.disk.path
         {
@@ -46,7 +46,7 @@ impl<'a> Book<'a> {
         book.focus(&mut editor, book.page, book.active)?;
         book.refresh_positions(&editor)?;
         book.publish(&editor)?;
-        if book.journal && book.dirty {
+        if book.disk.journal && book.dirty {
             return Err("Stored rows do not match the editor projection".into());
         }
         book.paginate();
@@ -123,9 +123,11 @@ impl Stored {
             destinations: Default::default(),
             inline: self.inline,
             live,
-            disk: journal::Disk::new(file, disk_hash),
-            journal: self.journal,
-            recovering,
+            disk: journal::IssueFile {
+                journal: self.journal,
+                recovering,
+                ..journal::IssueFile::new(file, disk_hash)
+            },
             dirty: false,
             resume: None,
             warned_close: false,

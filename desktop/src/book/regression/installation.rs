@@ -51,7 +51,7 @@ fn refused(app: &mut App, target: &Path, fresh: bool) -> R<String> {
     let before = (
         book.disk.path.clone(),
         book.dirty,
-        book.journal,
+        book.disk.journal,
         book.disk.hash,
     );
     let attempt = book.write_mode(&app.editor, target, fresh);
@@ -61,7 +61,7 @@ fn refused(app: &mut App, target: &Path, fresh: bool) -> R<String> {
             == (
                 book.disk.path.clone(),
                 book.dirty,
-                book.journal,
+                book.disk.journal,
                 book.disk.hash
             )
     );

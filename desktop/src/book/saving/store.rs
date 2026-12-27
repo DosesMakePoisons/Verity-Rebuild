@@ -11,10 +11,10 @@ impl Book<'_> {
         recovery::destination(path)?;
         let parts = self.magazine_parts(e)?;
         let same = self.disk.path.as_deref() == Some(path);
-        if same && (!matches!(intent, Intent::Save) || !self.journal) {
+        if same && (!matches!(intent, Intent::Save) || !self.disk.journal) {
             return Err(recovery::FRESH.into());
         }
-        if same && self.journal {
+        if same && self.disk.journal {
             return self.append_journal(path, parts);
         }
         let data = ok(magazine::base(&self.live.document, &parts))?;
@@ -42,9 +42,9 @@ impl Book<'_> {
             self.disk.storage.notice =
                 Some("Saved a new copy. The original still needs checking.".into());
         }
-        self.recovering = false;
+        self.disk.recovering = false;
         self.disk.writer = None;
-        self.journal = true;
+        self.disk.journal = true;
         self.disk.last_bytes = data.len();
         self.mark_saved();
         self.disk.hash = hash;
