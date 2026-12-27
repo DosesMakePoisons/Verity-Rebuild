@@ -555,7 +555,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/insert/tests.rs | 144 |
 | desktop/src/book/insert/trial/parts.rs | 58 |
 | desktop/src/book/insert/trial/pictures.rs | 60 |
-| desktop/src/book/insert/trial/placement.rs | 140 |
+| desktop/src/book/insert/trial/placement.rs | 148 |
 | desktop/src/book/insert/trial.rs | 178 |
 | desktop/src/book/insert/typeset.rs | 280 |
 | desktop/src/book/insert.rs | 322 |
@@ -612,13 +612,13 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/package/tests/cl19.rs | 217 |
 | desktop/src/book/package/tests.rs | 416 |
 | desktop/src/book/package.rs | 198 |
-| desktop/src/book/page_draft.rs | 175 |
+| desktop/src/book/page_draft.rs | 238 |
 | desktop/src/book/page_feedback.rs | 37 |
 | desktop/src/book/page_order.rs | 54 |
 | desktop/src/book/pages/follow_up.rs | 158 |
-| desktop/src/book/pages/preparation.rs | 122 |
+| desktop/src/book/pages/preparation.rs | 124 |
 | desktop/src/book/pages/target.rs | 171 |
-| desktop/src/book/pages/trial/add.rs | 126 |
+| desktop/src/book/pages/trial/add.rs | 130 |
 | desktop/src/book/pages/trial/command.rs | 234 |
 | desktop/src/book/pages/trial.rs | 130 |
 | desktop/src/book/pages.rs | 75 |
@@ -719,6 +719,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/launch.rs | 183 |
 | desktop/src/book/regression/lengths.rs | 80 |
 | desktop/src/book/regression/linked_editing.rs | 218 |
+| desktop/src/book/regression/new_pages.rs | 126 |
 | desktop/src/book/regression/object_actions.rs | 184 |
 | desktop/src/book/regression/one_row.rs | 171 |
 | desktop/src/book/regression/optional/cl11.rs | 102 |
@@ -795,7 +796,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/regression/spacing.rs | 181 |
 | desktop/src/book/regression/spreads.rs | 198 |
 | desktop/src/book/regression/transforms.rs | 124 |
-| desktop/src/book/regression.rs | 334 |
+| desktop/src/book/regression.rs | 335 |
 | desktop/src/book/resize_recovery/choice.rs | 29 |
 | desktop/src/book/resize_recovery/comparison.rs | 52 |
 | desktop/src/book/resize_recovery/copies.rs | 27 |
@@ -864,7 +865,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/formatting_tests.rs | 142 |
 | desktop/src/editor/history.rs | 267 |
 | desktop/src/editor/indent_bounds_tests/cl14.rs | 176 |
-| desktop/src/editor/indent_bounds_tests.rs | 144 |
+| desktop/src/editor/indent_bounds_tests.rs | 155 |
 | desktop/src/editor/long/fixture.rs | 118 |
 | desktop/src/editor/long.rs | 320 |
 | desktop/src/editor/painting.rs | 155 |
@@ -902,7 +903,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/paper.rs | 78 |
 | desktop/src/pointer.rs | 399 |
 | desktop/src/preview.rs | 56 |
-| desktop/src/publication_format.rs | 93 |
+| desktop/src/publication_format.rs | 97 |
 | desktop/src/view.rs | 213 |
 | desktop/src/window.rs | 163 |
 | desktop/src/window_tests.rs | 190 |

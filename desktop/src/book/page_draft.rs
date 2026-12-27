@@ -2,11 +2,11 @@
 //! with its story fragments, fresh identities and remapped links. Nothing here
 //! changes the book. `pages::preparation` allocates the slot, builds the editors
 //! and installs a draft. `creation` uses the empty page for a new publication.
-use super::{Book, Page, R, Text, fields::Role, overflow, threads, uid};
+use super::{Book, Page, Publication, R, Text, fields::Role, overflow, threads, tideline, uid};
 use crate::editor::Editor;
-use crate::publication_format::{PublicationFormat, StartingFrame};
+use crate::publication_format::PublicationFormat;
 use std::collections::BTreeMap;
-use verity_door::Capture;
+use verity_door::{Capture, story::Overrides};
 
 #[derive(Clone)]
 pub(super) struct Draft {
@@ -15,8 +15,67 @@ pub(super) struct Draft {
     pub(super) links: Vec<threads::Inline>,
 }
 
-pub(super) fn empty_page(n: usize, paper: u32, body: &StartingFrame) -> (Page, Text) {
-    let mut body = overflow::starting_frame(n, body);
+/// What an added blank page copies from the pages already there.
+#[derive(Clone, Copy)]
+pub(super) struct Look {
+    paper: u32,
+    numbered: bool,
+}
+
+impl Publication {
+    /// The commonest paper, and a page number only if most pages have one. Contents pages the
+    /// program added are not counted.
+    pub(super) fn page_look(&self) -> Look {
+        let slots = || {
+            self.paging
+                .order
+                .iter()
+                .copied()
+                .filter(|&n| self.doc.pages[n].auto.is_none())
+        };
+        let mut papers = BTreeMap::new();
+        for n in slots() {
+            *papers.entry(self.doc.pages[n].paper).or_insert(0) += 1;
+        }
+        let most = papers.values().max().copied();
+        // Two papers used equally often leave the choice to the earlier page.
+        let paper = slots()
+            .map(|n| self.doc.pages[n].paper)
+            .find(|paper| papers.get(paper).copied() == most)
+            .unwrap_or(self.format.fresh_paper);
+        let numbered = slots().filter(|&n| self.has_number(n)).count();
+        Look {
+            paper,
+            numbered: numbered * 2 > slots().count(),
+        }
+    }
+
+    /// Whether the page has a page number frame. A sample page's number still counts after its
+    /// text is changed. A copy made after that holds plain text and does not count.
+    fn has_number(&self, page: usize) -> bool {
+        let folio =
+            |id: &str| tideline::link(id).is_some_and(|l| l.kind() == tideline::Kind::Folio);
+        self.doc
+            .stories
+            .iter()
+            .filter(|t| t.frames.iter().any(|f| f.page == page))
+            .any(|t| match self.role(t) {
+                Some(Role::Number(_)) => true,
+                Some(Role::Template(id, _)) => folio(id),
+                Some(_) => false,
+                None => folio(&t.id),
+            })
+    }
+}
+
+pub(super) fn empty_page(n: usize, paper: u32, format: &PublicationFormat) -> (Page, Text) {
+    let mut body = overflow::starting_frame(n, &format.body);
+    let style = Overrides {
+        composition: format.composition,
+        ..Default::default()
+    };
+    // The first stored number is the line-breaking choice.
+    body.paragraphs[0].style[0] = style.stored()[0];
     body.paragraphs[0].runs.clear();
     let page = Page {
         shared: Default::default(),
@@ -33,13 +92,17 @@ pub(super) fn empty_page(n: usize, paper: u32, body: &StartingFrame) -> (Page, T
     (page, body)
 }
 
-pub(super) fn blank(n: usize, format: &PublicationFormat) -> Draft {
-    let (mut page, body) = empty_page(n, format.added_paper, &format.body);
-    let folio = overflow::starting_frame(n, &format.folio);
-    page.fields.insert(folio.id.clone(), Role::Number(false));
+pub(super) fn blank(n: usize, look: Look, format: &PublicationFormat) -> Draft {
+    let (mut page, body) = empty_page(n, look.paper, format);
+    let mut stories = vec![body];
+    if look.numbered {
+        let folio = overflow::starting_frame(n, &format.folio);
+        page.fields.insert(folio.id.clone(), Role::Number(false));
+        stories.push(folio);
+    }
     Draft {
         page,
-        stories: vec![body, folio],
+        stories,
         links: vec![],
     }
 }

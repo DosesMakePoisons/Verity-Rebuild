@@ -80,7 +80,7 @@ impl Placement {
             || b.editors.len() != b.work.doc.stories.len()
             || b.work.doc.stories.len() != end + 3 * (b.work.doc.pages.len() - first_auto)
             || b.work.doc.stories.get(self.stories..end) != Some(self.blanks.as_slice())
-            || self.blanks.len() != self.growth.len() * 2
+            || !self.blanks_fill_pages()
             || b.work
                 .live
                 .document
@@ -99,9 +99,16 @@ impl Placement {
         b.verify_contents_order(first_auto)
     }
 
+    /// Every added blank has the same stories: a body, with or without a page number.
+    fn blanks_fill_pages(&self) -> bool {
+        let pages = self.growth.len();
+        self.blanks.len() == pages || self.blanks.len() == pages * 2
+    }
+
     fn verify_blank(&self, b: &Book, previous: usize, offset: usize) -> R<()> {
         let slot = self.first + offset;
-        let start = self.stories + 2 * offset;
+        let each = self.blanks.len() / self.growth.len();
+        let stories = self.stories + each * offset..self.stories + each * (offset + 1);
         if b.work.live.growth(slot, previous)? != self.growth[offset] {
             return Err(INVALID.into());
         }
@@ -117,12 +124,13 @@ impl Placement {
             || added.role != PageRole::Authored
             || added.size != facts.size
             || added.working != facts.working
-            || !matches!(
-                b.work.doc.pages[slot]
-                    .fields
-                    .get(&b.work.doc.stories[start + 1].id),
-                Some(fields::Role::Number(false))
-            )
+            || b.work.doc.pages[slot].fields.len() + 1 != each
+            || !b.work.doc.stories[stories.clone()].iter().skip(1).all(|t| {
+                matches!(
+                    b.work.doc.pages[slot].fields.get(&t.id),
+                    Some(fields::Role::Number(false))
+                )
+            })
         {
             return Err(INVALID.into());
         }
@@ -132,7 +140,7 @@ impl Placement {
                     .as_ref()
                     .is_some_and(|e| e.binding() == (place.docket, vec![id]))
         };
-        if !bound(start) || !bound(start + 1) {
+        if !stories.into_iter().all(bound) {
             return Err(INVALID.into());
         }
         Ok(())

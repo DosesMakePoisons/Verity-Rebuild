@@ -17,7 +17,7 @@ fn fresh_body(format: &PublicationFormat) -> R<Vec<u8>> {
         assets: BTreeMap::new(),
     };
     for n in page_order::Sequence::default().pages {
-        let (mut page, body) = page_draft::empty_page(n, format.fresh_paper, &format.body);
+        let (mut page, body) = page_draft::empty_page(n, format.fresh_paper, format);
         page.name = format!("Page {}", n + 1);
         issue.pages.push(page);
         issue.stories.push(body);

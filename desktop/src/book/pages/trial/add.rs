@@ -10,28 +10,32 @@ const INVALID: &str = "Could not verify the added page";
 pub(super) struct Blank {
     pub(super) growth: native::Growth,
     page: Page,
-    stories: [Text; 2],
+    /// The body, then the page number if the page has one.
+    stories: Vec<Text>,
 }
 
 impl Blank {
     pub(super) fn prepared(b: &Book, prior: &Checkpoint, source: usize, slot: usize) -> R<Self> {
-        let Some([body, folio]) = b.work.doc.stories.get(prior.stories..) else {
-            return Err(INVALID.into());
-        };
+        let stories = b.work.doc.stories.get(prior.stories..).ok_or(INVALID)?;
         let page = b.work.doc.pages.get(slot).ok_or(INVALID)?;
+        let fields_match = match stories {
+            [_] => page.fields.is_empty(),
+            [_, folio] => matches!(page.fields.get(&folio.id), Some(Role::Number(false))),
+            _ => false,
+        };
         if slot != prior.art.observed.len()
             || slot != prior.live.slots.len()
             || prior.art.observed.iter().any(|p| p.id == page.id)
             || !page.objects.is_empty()
             || page.auto.is_some()
-            || !matches!(page.fields.get(&folio.id), Some(Role::Number(false)))
+            || !fields_match
         {
             return Err(INVALID.into());
         }
         Ok(Self {
             growth: b.work.live.growth(slot, source)?,
             page: page.clone(),
-            stories: [body.clone(), folio.clone()],
+            stories: stories.to_vec(),
         })
     }
 
@@ -44,8 +48,8 @@ impl Blank {
             || pages[1..slot] != old[1..]
             || pages[slot] != self.page
             || b.work.inline.len() != prior.links
-            || b.work.live.story_count() != prior.stories + 2
-            || b.editors.len() != prior.stories + 2
+            || b.work.live.story_count() != prior.stories + self.stories.len()
+            || b.editors.len() != prior.stories + self.stories.len()
             || b.work.doc.stories.get(prior.stories..) != Some(self.stories.as_slice())
             || !b.changes.dirty
             || !b.changes.history_dirty

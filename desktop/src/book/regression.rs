@@ -11,6 +11,7 @@ mod installation_paths;
 mod installation_race;
 mod journal_retry;
 mod launch;
+mod new_pages;
 mod optional;
 use super::*;
 pub(super) fn issue(cap: &Capture) -> R<App<'_>> {

@@ -1,7 +1,7 @@
 //! Build native pages and their editors off the book. Only the caller owns
 //! reading order, publication, selection and the history step.
 use super::*;
-use page_draft::{Draft, blank, duplicate};
+use page_draft::{Draft, Look, blank, duplicate};
 #[cfg(test)]
 use regression::page_baseline::acceptance::trial::preparation::{Stop::*, at};
 
@@ -13,6 +13,7 @@ struct PreparedPage<'a> {
 
 struct Batch<'a> {
     live: native::Live,
+    look: Look,
     pages: Vec<PreparedPage<'a>>,
 }
 
@@ -20,13 +21,14 @@ impl<'a> Batch<'a> {
     fn new(b: &Book<'a>) -> Self {
         Self {
             live: b.work.live.clone(),
+            look: b.work.page_look(),
             pages: vec![],
         }
     }
 
     fn push(&mut self, b: &Book<'a>, source: usize, copy: Option<Draft>) -> R<usize> {
         let slot = b.work.doc.pages.len() + self.pages.len();
-        let mut draft = copy.unwrap_or_else(|| blank(slot, &b.work.format));
+        let mut draft = copy.unwrap_or_else(|| blank(slot, self.look, &b.work.format));
         #[cfg(test)]
         at(b, Native(slot))?;
         self.live.grow(source, slot)?;
