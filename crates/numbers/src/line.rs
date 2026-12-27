@@ -1,4 +1,4 @@
-//! The two operations the line breaker will call (build guide N3; brief, 3.9, Lin 1 to Lin 8):
+//! The two operations the line breaker calls (build guide N3; brief, 3.9, Lin 1 to Lin 8):
 //! the badness of a line from its strain, and a length shared out by weights.
 //!
 //! Each fixes its own direction and cause, so neither takes a rounding from its caller.
@@ -6,7 +6,7 @@
 //! is never held as a ratio (N4). The weights alone are added in 64 bits, each sum checked.
 //! Nothing here keeps state.
 //!
-//! Used by: none yet.
+//! Used by: the breaker: Exact's score in `exact.rs`, and the setting of a line in `set.rs`.
 
 use crate::decimal::Decimal;
 use crate::length::Length;
@@ -37,7 +37,7 @@ const DECIMAL_PLACES_OF_HUNDREDTH: u8 = 2;
 /// lowest terms, is past 2^37, checked before any working. `working_fault` for no input; the
 /// bound that rules out each step is written beside it.
 ///
-/// Used by: none yet.
+/// Used by: the breaker's Exact, for its score (`exact.rs`).
 pub fn badness(strain: Ratio) -> Result<Rounded<Decimal>, Refusal> {
     /// The most the strain's top may be in size, and its bottom: 2^37 (Lin 1).
     const STRAIN_LIMIT: Limit = Limit(1 << 37);
@@ -105,7 +105,7 @@ pub fn badness(strain: Ratio) -> Result<Rounded<Decimal>, Refusal> {
 /// After that, `no_weight` for no weights or for weights that are all nought. `working_fault`
 /// for no input; the bound that rules out each step is written beside it.
 ///
-/// Used by: none yet.
+/// Used by: the breaker's setting of a line (`set.rs`).
 pub fn share_by_weights(total: Length, weights: &[i64]) -> Result<Vec<Rounded<Length>>, Refusal> {
     let sum = sum_weights(weights)?;
     let rounding = Rounding {

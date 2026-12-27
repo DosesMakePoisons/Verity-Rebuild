@@ -6,8 +6,8 @@
 //! operation rounds; a result that will not fit is a refusal.
 //!
 //! Used by: `measure`, `length`, `child_steps`, `fraction`, `unrounded`, `decimal`, `bits`,
-//! `double`, `line`, and, outside Numbers, Document, Shapes, Studio, Text Seam, the stand-in
-//! and the desktop host.
+//! `double`, `line`, and, outside Numbers, Document, Shapes, Studio, Text Seam, the breaker,
+//! the stand-in and the desktop host.
 
 use std::cmp::Ordering;
 
@@ -25,7 +25,7 @@ use crate::working::{self, Division, Limit};
 /// `Decimal::to_angle`, `Decimal::to_skew`, `Decimal::times_measure`; `Measured::new`;
 /// `double::length_from_bits`, `double::child_steps_from_bits`, `double::angle_from_bits`,
 /// `double::skew_from_bits`; `line::badness`; and, outside Numbers, Document, Shapes, Studio,
-/// Text Seam, the stand-in and the desktop host.
+/// Text Seam, the breaker, the stand-in and the desktop host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Ratio {
     top: i64,
@@ -47,8 +47,8 @@ impl Ratio {
     /// for no input: the bottom is not zero and takes its own sign, so it is above zero,
     /// and the cancelling, in 128 bits, cannot fail.
     ///
-    /// Used by: `Decimal::to_ratio`, Shapes, Studio, Text Seam, the stand-in and the desktop
-    /// host.
+    /// Used by: `Decimal::to_ratio`, Shapes, Studio, Text Seam, the breaker, the stand-in and
+    /// the desktop host.
     pub fn new(top: i64, bottom: i64) -> Result<Ratio, Refusal> {
         if bottom == 0 {
             return Err(Refusal::ZeroBottom);
@@ -68,7 +68,7 @@ impl Ratio {
     /// Used by: `Length::scale`, `Length::scale_to_child_steps`, `ChildSteps::scale`,
     /// `ChildSteps::scale_to_length`, `Fraction::scale`, `Decimal::times_measure`,
     /// `Measured::new`, `line::badness`, Document, Shapes, Studio physical length display,
-    /// cropping and area measuring, and the desktop host.
+    /// cropping and area measuring, the breaker's Exact and way in, and the desktop host.
     pub fn top(self) -> i64 {
         self.top
     }
@@ -76,7 +76,7 @@ impl Ratio {
     /// The bottom, always above zero.
     ///
     /// Used by: the same items as `top`, except that Studio calls it only for physical length
-    /// display.
+    /// display, and the breaker only in Exact.
     pub fn bottom(self) -> i64 {
         self.bottom
     }

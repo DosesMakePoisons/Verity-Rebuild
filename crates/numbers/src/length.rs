@@ -6,8 +6,8 @@
 //! between the grids.
 //!
 //! Used by: `child_steps`, `unrounded`, `quarter_turn`, `decimal`, `double`, `line`, and,
-//! outside Numbers, Document, Record, Shapes, Studio, Text Seam, the stand-in and the desktop
-//! host directly, and Placement and Window through Text Seam.
+//! outside Numbers, Document, Record, Shapes, Studio, Text Seam, the breaker, the stand-in and
+//! the desktop host directly, and Placement and Window through Text Seam.
 
 use crate::child_steps::ChildSteps;
 use crate::grid;
@@ -22,8 +22,8 @@ use crate::working::{self, Division};
 /// Used by: `ChildSteps::scale_to_length`, `ChildSteps::to_length`, `UnroundedLength::new`,
 /// `UnroundedLength::plus`, `UnroundedLength::round`, `QuarterTurns::turn_lengths`,
 /// `Decimal::to_length`, `double::length_from_bits`, `line::share_by_weights`, and, outside
-/// Numbers, Document, Record, Shapes, Studio, Text Seam, the stand-in and the desktop host
-/// directly, and Placement and Window through Text Seam.
+/// Numbers, Document, Record, Shapes, Studio, Text Seam, the breaker, the stand-in and the
+/// desktop host directly, and Placement and Window through Text Seam.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Length {
     count: i64,
@@ -33,7 +33,8 @@ impl Length {
     /// No length at all. It is the origin to give `UnroundedLength::round` for a point that
     /// has no origin to add (Chi 11).
     ///
-    /// Used by: Placement, Shapes, Studio, Text Seam, the stand-in and the desktop host.
+    /// Used by: Placement, Shapes, Studio, Text Seam, the breaker, the stand-in and the desktop
+    /// host.
     pub const ZERO: Length = Length { count: 0 };
 
     /// Makes a length from a count of units.
@@ -43,7 +44,7 @@ impl Length {
     /// `length_range` when the count is outside a length's limits.
     ///
     /// Used by: `Length::plus`, `Length::minus`, Placement, Record, Shapes, Studio, Text Seam,
-    /// Window and the desktop host.
+    /// the breaker, Window and the desktop host.
     pub fn new(count: i64) -> Result<Length, Refusal> {
         Length::from_wide(i128::from(count))
     }
@@ -51,8 +52,8 @@ impl Length {
     /// The count of units, exactly as held.
     ///
     /// Used by: `UnroundedLength::new`, `UnroundedLength::plus`, `UnroundedLength::round`,
-    /// `line::share_by_weights`, Document, Placement, Record, Shapes, Studio, Text Seam,
-    /// Window, the stand-in and the desktop host.
+    /// `line::share_by_weights`, Document, Placement, Record, Shapes, Studio, Text Seam, the
+    /// breaker, Window, the stand-in and the desktop host.
     pub fn count(self) -> i64 {
         self.count
     }

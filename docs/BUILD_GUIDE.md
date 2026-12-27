@@ -538,10 +538,10 @@ only the parts named in its last column. A test checks this (H8). **(proposed)**
 | Record | Records, journal, undo, snapshots, the save file, shared work between the master and slave copies | Whole | Numbers, Document |
 | Shape work | Verity's own sine and cosine, matrices, curves, outer boxes, baking | Strict doubles | Numbers, Document |
 | Text seam | The seam's question and answer, and the seam's test cases | Whole | Numbers, Document |
-| Text engine | Typst, line breaking, the placer | Strict doubles | Numbers, Document, Shape work, Text seam |
+| Breaker | Boxes, glue, break points, tabs, line breaking settings, schemes, the searches | Whole | Numbers |
 | Stand-in engine | A simple line breaker | Whole | Numbers, Document, Text seam |
 | Placement work | Distributor, frames, child pages, synthetic dockets, the scheduling of background work | Whole | Numbers, Document, Shape work, Text seam |
-| The door | Reading, changing, grouped edits, trial runs | None of its own | All the parts above except the two engines |
+| The door | Reading, changing, grouped edits, trial runs | None of its own | All the parts above except the breaker and the stand-in engine |
 | Script host | Running scripts | Sealed off | The door |
 | Studio | Pages, docket code, selection, command availability and single-line field rules | Whole | Numbers, Document |
 | Drawing and window | Drawing, quick answers, snapping, panels | Free doubles | The door |

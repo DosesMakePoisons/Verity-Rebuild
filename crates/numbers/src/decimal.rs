@@ -5,7 +5,7 @@
 //! multiplying to a count of places, and becoming whole steps are named roundings. A result
 //! that will not fit is a refusal.
 //!
-//! Used by: `line`, Document, Studio and the desktop host.
+//! Used by: `line`, Document, Studio, the breaker and the desktop host.
 
 use std::cmp::Ordering;
 
@@ -23,7 +23,8 @@ use crate::working::{self, Division, Limit};
 /// only with the same digits and the same places; `compare_amount` asks the other question.
 /// The order is by amount, then by places, fewer first: 1.2, then 1.20, then 1.3.
 ///
-/// Used by: `line::badness`, `line::make_badness`, Document, Studio and the desktop host.
+/// Used by: `line::badness`, `line::make_badness`, Document, Studio, the breaker's Exact and
+/// the desktop host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Decimal {
     digits: i64,
@@ -60,7 +61,8 @@ impl Decimal {
 
     /// The digits, exactly as held: 120 for 1.20.
     ///
-    /// Used by: Document amount spelling and Studio point and millimetre formatting.
+    /// Used by: Document amount spelling, Studio point and millimetre formatting, and the
+    /// breaker's Exact score.
     pub fn digits(self) -> i64 {
         self.digits
     }

@@ -1,0 +1,69 @@
+# The tables of the builder's own checks of the whole-paragraph search, read by
+# `tests/cases/whole_paragraph_cases.rs`. The form is that of `build.cases`. A work limit one
+# below a case's own work shows where the search stops, since an answer that fell back reports
+# first fit's work.
+
+[exact]
+# The proved stop (decision 56): it leaves out the width a break adds, and is tested after
+# every end.
+lone0 whole work2 b9 y2 b1 w10 => 0-e total 1000000 work 2 whole_paragraph
+# The work limit (decision 36): a search that ends on exactly the limit has not fallen back.
+lone0 whole work1 b9 y2 b1 w10 => 0-e total 1000000 work 2 fell_back_out_of_budget
+# A tab's scan costs one unit for each piece it reads (section 4.4).
+lone0 whole work13 b10 t b10 s b10 tab48 w100 => 0-e total 1000000 work 13 whole_paragraph
+lone0 whole work12 b10 t b10 s b10 tab48 w100 => 0-e total 1000000 work 11 fell_back_out_of_budget
+# A shrink counts at most its glue's natural width, in the line facts and in the stop.
+lone0 whole work9 b9 g1,0,5 b4 w10 => 0-e!overrun(4) total 410881000000 work 1 fell_back_no_legal_answer
+lone0 whole work9 b9 g1,0,1 b1 w10 => 0-e total 121000000 work 1 whole_paragraph
+lone0 whole work9 b11 g1,0,5 s b1 w10 => 0-2!overrun(1) 3-e total 1002002000000 work 2 fell_back_no_legal_answer
+# No legal answer (decision 58): glue that cannot stretch leaves no line that can be set.
+lone0 whole work9 b3 g1 b3 s b3 w8 => 0-3 4-e total 1002032000000 work 3 fell_back_no_legal_answer
+# Line numbers count as one only once every width left is the same (decision 54): line four
+# alone can hold the last box.
+lone0 whole work99 b10 s b6 s b4 s b10 w10,0,10 w10,0,10 w4 w10 => 0-1 2-3 4-5 6-e total 5689600 work 9 whole_paragraph
+# The tie order (decision 29): fewer lines, then the later break where two routes first differ,
+# which may stand far back.
+lone0 judged whole work8 b2 s b2 s b2 w4,0,4 => 0-3 4-e total 6062500 work 8 whole_paragraph
+lone0 judged whole work7 b2 s b2 s b2 w4,0,4 => 0-3 4-e total 6062500 work 4 fell_back_out_of_budget
+lone0 lc0 whole work99 b2 s b2 s b2 s b2 s b2 w4,0,100000 => 0-3 4-7 8-e total 0 work 16 whole_paragraph
+# When the room ends (decision 61): the paragraph is planned whole, and only the lines in real
+# slots are given back, with their own total. The brief's one line of room, under the body's
+# numbers and the headline's.
+whole work9 b6 g1 s b3 g1 s b3 w10,0,3 more => 0-5 total 1000000 work 9 whole_paragraph rest 6
+lc1 judged whole work9 b6 g1 s b3 g1 s b3 w10,0,10 more => 0-2 total 547600 work 9 whole_paragraph rest 3
+whole b3 more => total 0 work 0 whole_paragraph rest 0
+whole more => total 0 work 0 whole_paragraph
+# A line that holds no box is never a line, except the empty paragraph's one line.
+lone0 whole work9 b3 s b3 s w3 => 0-1 2-e total 2000000 work 3 whole_paragraph
+lone0 whole work1 w10 => 0-e total 1000000 work 1 whole_paragraph
+
+[places]
+# A squeezed line shares its shortfall by shrink (section 4.4; decision 35).
+whole work9 b5 g4,0,2 b5 w13 => 0+0 5+0 9-1 14-1
+
+[test_scheme]
+# Question 1's stop ends this start, and may miss a line that fits (the brief, section 4a).
+typed whole work9 b9 y2 b1 w10 => 0-e:111070000 total 111070000 work 2 whole_paragraph
+typed stops whole work1 b9 y2 b1 w10 => 0-e:111070000 total 111070000 work 2 fell_back_no_legal_answer
+# Each try after the first costs one unit when it begins (decision 36).
+twotries whole work5 b3 a1 b3 w4 => 0-1:111070000 2-e:110080000 total 221150000 work 5 whole_paragraph
+twotries whole work4 b3 a1 b3 w4 => 0-e!overrun(2):111070000 total 111070000 work 1 fell_back_out_of_budget
+twotries whole work1 b3 a1 b3 w4 => 0-e!overrun(2):111070000 total 111070000 work 1 fell_back_out_of_budget
+whole work1 b3 a1 b3 w4 => 0-e!overrun(2):111070000 total 111070000 work 1 fell_back_no_legal_answer
+twotries whole work1 b3 w4 => 0-e:111070000 total 111070000 work 1 whole_paragraph
+notries whole work9 b3 w4 => 0-e:111070000 total 111070000 work 1 fell_back_no_legal_answer
+# A line past the declared ranges is ruled out alone, still costs its unit, and the proved
+# stop is tested after it. A line too loose for them is not an overrun.
+most3 whole work2 b2 s b8 w10 => 0-e:111070000 total 111070000 work 2 whole_paragraph
+most1 whole work1 b10 s b1 s b1 w5 => 0-1!overrun(5):111070000 2-3:110080000 4-e:110090000 total 331240000 work 4 fell_back_no_legal_answer
+# A total may fall, and each memory is kept apart: every break here is a reward.
+bare costs-9,9 whole work10 b1 s-5 b1 s-5 b1 w10 => 0-1:-5 2-3:-5 4-e:0 total -10 work 10 whole_paragraph
+bare costs-9,9 whole work9 b1 s-5 b1 s-5 b1 w10 => 0-e:0 total 0 work 3 fell_back_out_of_budget
+# A number given back outside the declaration refuses the request (section 4.4, step 4).
+score11 whole work9 b1 w10 => scheme_range
+
+[highest_order]
+# A shortfall is shared by the highest order of infinite stretch on the line, and by no lower
+# one (4.5): eight units, by the first infinite order and then by the second.
+b1 g0,5,0 g0,3,0,2 g0,0,0,2 b1 w10 => 0+0 1+0 1+0 1+4 1+8 2+8
+b1 g0,0,0,5 g0,0,0,0,1 b1 w10 => 0+0 1+0 1+0 1+8 2+8

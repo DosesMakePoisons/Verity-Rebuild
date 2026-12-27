@@ -1,0 +1,48 @@
+# The named cases of first fit under Exact (task T13), read by `first_fit_cases.rs`.
+# One row per case: the rule and statement; the pieces, the widths and the settings in the text
+# form of `request_text.rs`; then the lines, each written as the index of the break point it ends
+# at or `end` for the paragraph's end, followed by `!lr` for a last-resort break or `!over20` for
+# an overrun of 20; then each line's cost and the total, in ten-thousandths, or `waiting` where
+# the cost turns on a point held for the owner (addendum 3: whether a paragraph's only line pays
+# the lone-last-word charge), so that no case pins it until he rules. Every line and cost was worked by hand from the brief
+# (docs/proofs/BREAKER_CASE_NOTES.md); none was read from a build.
+decision 57 A1 plan 2.6 example C, first fit sets a b c / d e f / g h i; its very loose first line is charged nothing for a line before it | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | - | 8 17 end | 10549960369 16393473369 31000000 | 26974433738
+decision 28 field 12 example C with the last line judged: g h i is scored at a strain of 10/3 | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b20 | 134 | last=judged | 8 17 end | 10549960369 16393473369 137915676900 | 164859110638
+decision 54 plan 2.6 example D, widths 134, 96, 134: first fit sets a b c / d e / f g h | b30 g12/6/4 s b28 g12/6/4 s b26 g12/6/4 s b24 g12/6/4 s b22 g12/6/4 s b30 g12/6/4 s b26 g12/6/4 s b24 | 134,96,134 | - | 8 14 end | 10549960369 1002001000000 31000000 | 1012581960369
+brief 4 example A: five words of 150 and four spaces of 10 that stretch 5, in 200, strain 1/2, normal | b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s b30 | 200 | - | 14 end | 5062500 26000000 | 31062500
+decision 42 the taken break's charge of 500 is added once, outside the square; an untaken break's charge adds nothing | b30 g10/5/3 s/700/0 b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s/500/0 b30 | 200 | - | 14 end | 10062500 26000000 | 36062500
+decision 42 A2 a break point's charge at its cap, 1,000,000, is added as 10,000,000,000 | b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s b30 g10/5/3 s/1000000/0 b30 | 200 | - | 14 end | 10005062500 26000000 | 10031062500
+decision 56 brief 4 the box 9, the hyphen of 2 and the box 1 in a line 10 wide: the line ends at the paragraph's end, a perfect line; its total waits on the owner (addendum 3) | b9 h/0/2 b1 | 10 | - | end | waiting | waiting
+decision 55 the hyphen is taken when it is the last end that fits | b8 h/0/2 b5 | 10 | - | 1 end | 1000000 26000000 | 27000000
+decision 58 a line with no give that fits exactly has a strain of nought | b50 g10/0/0 s b40 | 50 | - | 2 end | 1000000 26000000 | 27000000
+decision 58 a line of glue with no give that fits exactly has a strain of nought | b20 g10/0/0 b20 g10/0/0 s b40 | 50 | - | 4 end | 1000000 26000000 | 27000000
+decision 58 reading 6 addendum 1 a lone word on a justified line, its space at the taken break taking no room, scores 10,000.00 and is very loose | b30 g12/6/4 s b40 | 50 | - | 2 end | 1002001000000 56000000 | 1002057000000
+decision 58 reading 6 a lone word scores the badness of field 4's strain, 3/2, when field 4 is set | b30 g12/6/4 s b40 | 50 | loosest=3/2 | 2 end | 1207562500 56000000 | 1263562500
+reading 9 addendum 1 two boxes joined by glue with no give score 10,000.00 and are very loose | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000
+reading 9 addendum 1 two boxes joined by glue with no give score 10,000.00 even when field 4 is set, unlike a lone word | b10 g5/0/0 b10 g5/0/0 s b30 | 40 | loosest=3/2 | 4 end | 1002001000000 56000000 | 1002057000000
+reading 7 addendum 1 a last line of two boxes joined by glue with no give pays no lone-last-word charge | b30 g12/6/4 s b20 g5/0/0 b20 | 50 | - | 2 end | 1002001000000 31000000 | 1002032000000
+merged 7 class edge at a strain of exactly 1: loose, one class from the free last line, so no neighbour charge | b40 g10/10/0 s b40 g10/10/0 s b60 | 100 | - | 5 end | 121000000 26000000 | 147000000
+merged 7 class edge just above a strain of 1 (11/10): very loose, so the last line pays the neighbour charge | b40 g10/10/0 s b40 g10/10/0 s b60 | 101 | - | 5 end | 204776100 56000000 | 260776100
+merged 7 class edge just below a strain of 1 (9/10): loose, no neighbour charge | b40 g10/10/0 s b40 g10/10/0 s b60 | 99 | - | 5 end | 68724100 26000000 | 94724100
+merged 7 class edge at a strain of exactly 1/2: normal, so the very loose line after it pays the neighbour charge | b40 g10/20/0 s b40 g10/20/0 s b30 g10/20/0 s b30 g10/20/0 s b70 | 100 | - | 5 11 end | 5062500 1237562500 56000000 | 1298625000
+merged 7 class edge just above a strain of 1/2 (11/20): loose, one class from the very loose line after it | b39 g10/20/0 s b40 g10/20/0 s b30 g10/20/0 s b30 g10/20/0 s b70 | 100 | - | 5 11 end | 7096896 1207562500 56000000 | 1270659396
+merged 7 class edge just below a strain of 1/2 (9/20): normal, so the very loose line after it pays the neighbour charge | b41 g10/20/0 s b40 g10/20/0 s b30 g10/20/0 s b30 g10/20/0 s b70 | 100 | - | 5 11 end | 3651921 1237562500 56000000 | 1297214421
+reading 11 brief 4 a line whose give passes 2^37 is ruled out alone, so first fit ends the line one word sooner | b10 g5/68719476737/0 s b10 g5/68719476737/0 s b10 g5/68719476737/0 s b10 | 1000 | - | 5 end | 1000000 1000000 | 2000000
+brief 6 decision 58 a word wider than its line, with no break inside it, is set alone as an overrun of 30, its strain past -1 scored at the ceiling | b70 g10/5/3 b50 s b30 | 100 | - | 3!over30 end | 1002001000000 26000000 | 1002027000000
+brief 6 reading 25 a box wider than its line is set alone as an overrun of 20; with nothing to shrink it scores 10,000.00 and is tight | b120 g10/5/3 s b30 | 100 | - | 2!over20 end | 1002001000000 26000000 | 1002027000000
+brief 6 a paragraph of one box wider than its line is one line, an overrun of 20; its cost waits on the owner (addendum 3) | b120 | 100 | - | end!over20 | waiting | waiting
+brief 6 decision 30 a word too wide is broken at its last last-resort point that fits, each such line reported | b30 g10/5/3 s b40 r b40 r b40 | 60 | - | 2 4!lr 6!lr end | 1002001000000 1002001000000 1002001000000 56000000 | 3006059000000
+A5 addendum 1 the glue before a line's last tab neither stretches nor shrinks, so the line has glue and no give | b10 g5/5/0 t b10 g5/5/0 s b50 | 60 | tab=40 | 5 end | 1002001000000 56000000 | 1002057000000
+reading 5 a tab of interval nought takes no room | b10 t b10 g5/5/0 s b20 | 30 | tab=0 | 4 end | 1002001000000 56000000 | 1002057000000
+decision 35 the dropped space after a line gives no give: strain 10/3 from stretches of 1 and 2 | b30 g10/1/0 s b30 g10/2/0 s b30 g10/5/0 s b50 | 120 | - | 8 end | 137915676900 56000000 | 137971676900
+brief 4 an empty paragraph is one line with no pieces, ended by its forced break; its cost waits on the owner (addendum 3) | none | 100 | - | end | waiting | waiting
+A2 A3 the largest line cost Exact declares, 1,220,000,000,000, and its last line at every field's cap | b2 s/1000000/0 b2 | 3 | line=1000 uneven=1000000 lone=10000000 | 1 end | 1220000000000 120000000000 | 1340000000000
+reading 8 addendum 1 a free last line whose strain is above nought but whose badness rounds to nought | b40 g10/100/0 b40 | 91 | - | end | 1000000 | 1000000
+reading 8 addendum 1 the same line judged scores 0.00 too, and costs the same | b40 g10/100/0 b40 | 91 | last=judged | end | 1000000 | 1000000
+addendum 3 point 2 reading 7 a last word followed by a space: the space takes no room at the paragraph's end, so the lone-last-word charge applies | b30 g12/6/4 s b40 g12/6/4 | 50 | - | 2 end | 1002001000000 56000000 | 1002057000000
+addendum 3 point 3 glue at the paragraph's beginning takes room, so the first line cannot reach its second break | g10/5/0 b30 g10/5/0 s b5 g10/5/0 s b40 | 50 | - | 3 6 end | 6561000000 1002001000000 56000000 | 1008618000000
+addendum 3 point 4 reading 9 a line that falls short with shrink and no stretch has no give | b10 g5/0/100 b10 g5/0/0 s b30 | 40 | - | 4 end | 1002001000000 56000000 | 1002057000000
+addendum 3 point 4 reading 9 the same with field 4 set: still 10,000.00 | b10 g5/0/100 b10 g5/0/0 s b30 | 40 | loosest=3/2 | 4 end | 1002001000000 56000000 | 1002057000000
+reading 27 a free last line whose stretch passes 2^37 is ruled out alone, so the first line ends one word sooner | b10 g5/68719476737/0 s b10 g5/68719476737/0 b10 g5/0/0 b10 | 1000 | - | 2 end | 1002001000000 31000000 | 1002032000000
+reading 27 a line with a shortfall of nought has no give to test, so its stretch past 2^37 does not rule it out | b10 g5/0/0 s b10 g5/68719476737/0 b10 g5/68719476737/0 b10 g5/0/0 s b30 | 55 | - | 9 end | 1000000 26000000 | 27000000
+reading 28 a standing give of natural width 5 stands after the last piece: the tab still stops at 40, and the line fits at 55 | b10 t b10 g5/5/0 s b20 | 70+5/0/0 | tab=40 | 4 end | 1002001000000 56000000 | 1002057000000

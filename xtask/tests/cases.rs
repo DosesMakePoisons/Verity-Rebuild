@@ -98,9 +98,9 @@ fn parts_table_cases() {
             vec![],
         ),
         (
-            "H8 placement may not name the text engine",
-            krate("verity-placement", &["verity-text-engine"], &[]),
-            forbidden("verity-placement", "verity-text-engine"),
+            "H8 placement may not name the breaker",
+            krate("verity-placement", &["verity-breaker"], &[]),
+            forbidden("verity-placement", "verity-breaker"),
         ),
         (
             "H8 placement may not build against the stand-in",
@@ -118,8 +118,18 @@ fn parts_table_cases() {
         ),
         (
             "H8 the door may not use an engine",
-            krate("verity-door", &["verity-record", "verity-text-engine"], &[]),
-            forbidden("verity-door", "verity-text-engine"),
+            krate("verity-door", &["verity-record", "verity-breaker"], &[]),
+            forbidden("verity-door", "verity-breaker"),
+        ),
+        (
+            "H8 the breaker may use numbers",
+            krate("verity-breaker", &["verity-numbers"], &[]),
+            vec![],
+        ),
+        (
+            "H8 the breaker may not use document",
+            krate("verity-breaker", &["verity-document"], &[]),
+            forbidden("verity-breaker", "verity-document"),
         ),
         (
             "H8 the script host uses the door",
@@ -145,7 +155,7 @@ fn parts_table_cases() {
             "H8 the program may use everything",
             krate(
                 "verity",
-                &["verity-door", "verity-text-engine", "verity-stand-in"],
+                &["verity-door", "verity-breaker", "verity-stand-in"],
                 &[],
             ),
             vec![],

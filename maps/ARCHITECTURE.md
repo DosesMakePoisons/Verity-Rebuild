@@ -11,7 +11,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | verity-record | verity-numbers, verity-document |
 | verity-shapes | verity-numbers, verity-document |
 | verity-text-seam | verity-numbers, verity-document |
-| verity-text-engine | verity-numbers, verity-document, verity-shapes, verity-text-seam |
+| verity-breaker | verity-numbers |
 | verity-stand-in | verity-numbers, verity-document, verity-text-seam |
 | verity-placement | verity-numbers, verity-document, verity-shapes, verity-text-seam |
 | verity-door | verity-numbers, verity-document, verity-record, verity-shapes, verity-text-seam, verity-placement |
@@ -24,6 +24,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 | Crate | Uses | Tests also use |
 |---|---|---|
+| verity-breaker | verity-numbers | nothing |
 | verity-out-cli | verity-door | nothing |
 | verity-document | verity-numbers | nothing |
 | verity-door | verity-placement, verity-text-seam, verity-document, verity-record | verity-stand-in, verity-numbers, verity-document |

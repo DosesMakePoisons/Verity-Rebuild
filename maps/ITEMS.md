@@ -2,6 +2,88 @@
 
 Made by `cargo xtask maps`. Do not edit by hand.
 
+## crates/breaker/src/answer.rs
+
+- `pub struct Answer`
+- `pub struct Line`
+- `pub struct Place`
+- `pub enum LineEnd`
+- `pub enum Method`
+- `pub enum FallbackReason`
+- `pub enum Finding`
+- `pub fn name`
+- `pub fn name`
+- `pub fn name`
+- `pub fn lines`
+- `pub fn method`
+- `pub fn fallback_reason`
+- `pub fn total`
+- `pub fn work`
+- `pub fn rest`
+- `pub fn first`
+- `pub fn end`
+- `pub fn places`
+- `pub fn cost`
+- `pub fn findings`
+
+## crates/breaker/src/exact.rs
+
+- `pub struct ExactFields`
+- `pub enum LastLine`
+- `pub struct Exact`
+- `pub fn new`
+
+## crates/breaker/src/lib.rs
+
+- `pub mod answer`
+- `pub mod exact`
+- `pub mod piece`
+- `pub mod refusal`
+- `pub mod scheme`
+- `pub fn break_paragraph`
+
+## crates/breaker/src/piece.rs
+
+- `pub enum Piece`
+- `pub struct LetterGive`
+- `pub struct Glue`
+- `pub struct Stretch`
+- `pub struct BreakPoint`
+- `pub enum BreakKind`
+- `pub struct Charge`
+- `pub struct Width`
+- `pub enum AfterWidths`
+- `pub enum WayOfSearching`
+- `pub struct RequestParts`
+- `pub struct Request`
+- `pub fn new`
+- `pub fn pieces`
+
+## crates/breaker/src/refusal.rs
+
+- `pub enum Refusal`
+- `pub fn name`
+
+## crates/breaker/src/scheme.rs
+
+- `pub trait Scheme`
+- `pub struct LineFacts`
+- `pub enum WidthsAhead`
+- `pub enum EndKind`
+- `pub enum LineOrder`
+- `pub enum Settable`
+- `pub struct Score`
+- `pub struct Class`
+- `pub struct Cost`
+- `pub struct Memory`
+- `pub struct Try`
+- `pub enum FallbackRun`
+- `pub enum TieOrder`
+- `pub struct WayOfBreaking<'a>`
+- `pub struct DeclaredRange<T>`
+- `pub enum InfiniteStretch`
+- `pub struct Declaration`
+
 ## crates/cli/src/lib.rs
 
 - `pub fn run`

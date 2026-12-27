@@ -743,8 +743,8 @@ fallback, it runs from the paragraph's start with its work counted apart (readin
    alone; its end still counts its one unit of work. This is the brief's "A candidate line past a
    limit is ruled out on its own. It does not make the paragraph fail" (section 4). A number the
    scheme gives back outside its ranges is `scheme_range`.
-5. The search falls back as out of budget when its work reaches the limit, or its candidates kept
-   pass 50,000, or the request holds more than 100,000 pieces (reading 4).
+5. The search falls back as out of budget when it needs one more unit of work than the limit, or
+   its candidates kept pass 50,000, or the request holds more than 100,000 pieces (reading 4).
 6. At the paragraph's end the scheme is asked whether the try succeeded. If it did, the winner
    among the ends is chosen by the tie order. If not, the next try; after the last, the fallback,
    as `fell_back_no_legal_answer`.

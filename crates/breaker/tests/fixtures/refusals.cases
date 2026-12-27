@@ -1,0 +1,148 @@
+# Every refusal caused, every number at its published limit and one past it, and the order of
+# the checks (task T13; readings 3, 4, 13, 21, 22 and 29), read by `refusal_cases.rs`.
+# One row per case: the rule and statement; the pieces, the widths and the settings in the text
+# form of `request_text.rs`; the scheme, `exact` (made from the settings) or a test scheme by the
+# name `test_scheme.rs` gives it; then `answer`, or the published name of the refusal. A row
+# with two numbers out of range expects the refusal of the check reading 3 makes first; each of
+# its two faults is also a row of its own, so a check moved before or after the other fails.
+# 2^37 is 137438953472.
+#
+# Request::new: each number a piece carries (reading 4, piece_range; A2).
+A2 reading 4 a box 2^37 wide is accepted | b137438953472 | 137438953472 | - | exact | answer
+A2 reading 4 a box 2^37 + 1 wide is piece_range | b137438953473 | 137438953472 | - | exact | piece_range
+A2 reading 4 a box -1 wide is piece_range | b-1 | 100 | - | exact | piece_range
+A2 reading 4 a box 0 wide is accepted | b0 g5/5/0 s b10 | 100 | - | exact | answer
+A2 reading 4 glue of natural width 2^37 is accepted | b0 g137438953472/0/0 b0 | 137438953472 | - | exact | answer
+A2 reading 4 glue of natural width 2^37 + 1 is piece_range | b0 g137438953473/0/0 b0 | 100 | - | exact | piece_range
+A2 reading 4 glue of natural width -1 is piece_range | b10 g-1/0/0 b10 | 100 | - | exact | piece_range
+A2 reading 4 a stretch of 2^37 is accepted | b10 g0/137438953472/0 b10 | 100 | - | exact | answer
+A2 reading 4 a stretch of 2^37 + 1 is piece_range | b10 g0/137438953473/0 b10 | 100 | - | exact | piece_range
+A2 reading 4 a stretch of -1 is piece_range | b10 g0/-1/0 b10 | 100 | - | exact | piece_range
+A2 reading 4 a shrink of 2^37 is accepted | b10 g0/0/137438953472 b10 | 100 | - | exact | answer
+A2 reading 4 a shrink of 2^37 + 1 is piece_range | b10 g0/0/137438953473 b10 | 100 | - | exact | piece_range
+A2 reading 4 a shrink of -1 is piece_range | b10 g0/0/-1 b10 | 100 | - | exact | piece_range
+A2 reading 4 a fil stretch of 2^37 is accepted where the scheme reads infinite orders | b10 g0/0/0/137438953472/0/0 b10 | 100 | - | test | answer
+A2 reading 4 a fil stretch of 2^37 + 1 is piece_range whatever the scheme | b10 g0/0/0/137438953473/0/0 b10 | 100 | - | test | piece_range
+A2 reading 4 a fill stretch of 2^37 + 1 is piece_range whatever the scheme | b10 g0/0/0/0/137438953473/0 b10 | 100 | - | test | piece_range
+A2 reading 4 a filll stretch of 2^37 + 1 is piece_range whatever the scheme | b10 g0/0/0/0/0/137438953473 b10 | 100 | - | test | piece_range
+A2 reading 4 a fil stretch of -1 is piece_range whatever the scheme | b10 g0/0/0/-1/0/0 b10 | 100 | - | test | piece_range
+A2 reading 4 a break that adds 2^37 is accepted | b10 s/0/137438953472 b10 | 100 | - | exact | answer
+A2 reading 4 a break that adds 2^37 + 1 is piece_range | b10 s/0/137438953473 b10 | 100 | - | exact | piece_range
+A2 reading 4 a break that adds -1 is piece_range | b10 s/0/-1 b10 | 100 | - | exact | piece_range
+A2 reading 4 a piece's charge of -1,000,000 is accepted where the scheme rewards | b10 g5/5/0 s/-1000000/0 b10 | 100 | - | test | answer
+A2 reading 4 a piece's charge of -1,000,001 is piece_range whatever the scheme | b10 g5/5/0 s/-1000001/0 b10 | 100 | - | test | piece_range
+A2 reading 4 a piece's charge of 1,000,000 is accepted | b10 g5/5/0 s/1000000/0 b10 | 100 | - | test | answer
+A2 reading 4 a piece's charge of 1,000,001 is piece_range whatever the scheme | b10 g5/5/0 s/1000001/0 b10 | 100 | - | test | piece_range
+A2 reading 4 decision 60 letters that widen 1 while letters give nothing are piece_range | b10~1/0 | 100 | - | exact | piece_range
+A2 reading 4 decision 60 letters that narrow 1 are piece_range | b10~0/1 | 100 | - | exact | piece_range
+A2 reading 4 decision 60 a letter give of -1 is not nought, so piece_range | b10~-1/0 | 100 | - | exact | piece_range
+A2 reading 4 decision 60 a letter give of nought is accepted | b10~0/0 | 100 | - | exact | answer
+A2 reading 4 a tab interval of 2^37 is accepted | b10 | 100 | tab=137438953472 | exact | answer
+A2 reading 4 a tab interval of 2^37 + 1 is piece_range | b10 | 100 | tab=137438953473 | exact | piece_range
+A2 reading 4 a tab interval of -1 is piece_range | b10 | 100 | tab=-1 | exact | piece_range
+reading 5 a tab interval of nought is accepted | b10 t b10 | 100 | tab=0 | exact | answer
+#
+# Request::new: the widths and standing gives (reading 4, width_range), no widths, the work limit.
+A2 reading 4 a width of 2^37 is accepted | b10 | 137438953472 | - | exact | answer
+A2 reading 4 a width of 2^37 + 1 is width_range | b10 | 137438953473 | - | exact | width_range
+A2 reading 4 a width of -1 is width_range | b10 | -1 | - | exact | width_range
+A2 reading 4 a width of nought is accepted | none | 0 | - | exact | answer
+A2 reading 3 the third of three widths out of range is width_range | b10 | 100,100,-1 | - | exact | width_range
+A2 reading 4 a standing give of natural width 2^37 is accepted | none | 137438953472+137438953472/0/0 | - | exact | answer
+A2 reading 4 a standing give of natural width 2^37 + 1 is width_range | b10 | 100+137438953473/0/0 | - | exact | width_range
+A2 reading 4 a standing give of natural width -1 is width_range | b10 | 100+-1/0/0 | - | exact | width_range
+A2 reading 4 a standing give's stretch of 2^37 is accepted | b10 | 100+0/137438953472/0 | - | exact | answer
+A2 reading 4 a standing give's stretch of 2^37 + 1 is width_range | b10 | 100+0/137438953473/0 | - | exact | width_range
+A2 reading 4 a standing give's shrink of 2^37 + 1 is width_range | b10 | 100+0/0/137438953473 | - | exact | width_range
+A2 reading 4 a standing give's fil of 2^37 + 1 is width_range whatever the scheme | b10 | 100+0/0/0/137438953473/0/0 | - | test | width_range
+decision 61 no widths with the last to repeat is no_widths | b10 | none | - | exact | no_widths
+A3 the work limit at its ceiling, 2,000,000, is accepted | b10 | 100 | work=2000000 | exact | answer
+A3 the work limit one past its ceiling is setting_range | b10 | 100 | work=2000001 | exact | setting_range
+#
+# Exact::new: its fields (A3, reading 29, setting_range).
+A3 field 9 at 0 is accepted | b10 | 100 | line=0 | exact | answer
+A3 field 9 at its cap, 1,000, is accepted | b10 | 100 | line=1000 | exact | answer
+A3 field 9 at 1,001 is setting_range | b10 | 100 | line=1001 | exact | setting_range
+A3 field 9 at -1 is setting_range | b10 | 100 | line=-1 | exact | setting_range
+A3 field 10 at its cap, 1,000,000, is accepted | b10 | 100 | uneven=1000000 | exact | answer
+A3 field 10 at 1,000,001 is setting_range | b10 | 100 | uneven=1000001 | exact | setting_range
+A3 field 10 at -1 is setting_range | b10 | 100 | uneven=-1 | exact | setting_range
+A3 field 11 at its cap, 10,000,000, is accepted | b10 | 100 | lone=10000000 | exact | answer
+A3 field 11 at 10,000,001 is setting_range | b10 | 100 | lone=10000001 | exact | setting_range
+A3 field 11 at -1 is setting_range | b10 | 100 | lone=-1 | exact | setting_range
+A3 reading 4 field 4 of nought is not above nought: setting_range | b10 | 100 | loosest=0/1 | exact | setting_range
+A3 reading 4 field 4 of -1/2 is setting_range | b10 | 100 | loosest=-1/2 | exact | setting_range
+A3 field 4 of 1/1,000,000 is above nought: accepted | b10 | 100 | loosest=1/1000000 | exact | answer
+reading 29 field 4 with a top of 2^37 is accepted | b10 | 100 | loosest=137438953472/1 | exact | answer
+reading 29 field 4 with a top of 2^37 + 1 is setting_range | b10 | 100 | loosest=137438953473/1 | exact | setting_range
+reading 29 field 4 with a bottom of 2^37 is accepted | b10 | 100 | loosest=1/137438953472 | exact | answer
+reading 29 field 4 with a bottom of 2^37 + 1 is setting_range | b10 | 100 | loosest=1/137438953473 | exact | setting_range
+#
+# break_paragraph: the step (step_differs), the scheme's ranges (piece_range, width_range).
+guide s2 declaration a request stating 3,175/4,096 of a unit, under Exact's one unit, is step_differs | b10 | 100 | step=3175/4096 | exact | step_differs
+guide s2 declaration a request stating 2/2, one unit in lowest terms, is accepted | b10 | 100 | step=2/2 | exact | answer
+guide s2 declaration a request stating two units is step_differs | b10 | 100 | step=2/1 | exact | step_differs
+guide s2 declaration a request stating a step of nought is step_differs, since the request's step is not checked alone | b10 | 100 | step=0/1 | exact | step_differs
+guide s2 declaration a request stating a step of -1 is step_differs | b10 | 100 | step=-1/1 | exact | step_differs
+reading 4 A2 under Exact a break point's charge of nought is accepted | b10 g5/5/0 s/0/0 b10 | 100 | - | exact | answer
+reading 4 A2 under Exact a break point's charge of 1,000,000 is accepted | b10 g5/5/0 s/1000000/0 b10 | 100 | - | exact | answer
+reading 4 A2 under Exact a break point's charge of -1 is piece_range | b10 g5/5/0 s/-1/0 b10 | 100 | - | exact | piece_range
+reading 4 A2 under Exact a typed hyphen's charge of -1 is piece_range | b10 h/-1/0 b10 | 100 | - | exact | piece_range
+reading 4 A2 under Exact a last-resort point's charge of 1,000,000 is accepted | b10 r/1000000/0 b10 | 100 | - | exact | answer
+reading 4 A2 under Exact a last-resort point's charge of -1 is piece_range | b10 r/-1/0 b10 | 100 | - | exact | piece_range
+reading 4 under Exact a fil stretch on a piece is piece_range | b10 g0/0/0/1/0/0 b10 | 100 | - | exact | piece_range
+reading 4 under Exact a fill stretch on a piece is piece_range | b10 g0/0/0/0/1/0 b10 | 100 | - | exact | piece_range
+reading 4 under Exact a filll stretch on a piece is piece_range | b10 g0/0/0/0/0/1 b10 | 100 | - | exact | piece_range
+reading 4 a fil stretch on a piece is accepted where the scheme reads infinite orders | b10 g0/0/0/1/0/0 b10 | 100 | - | test | answer
+reading 4 under Exact a standing give's fil stretch is width_range | b10 | 100+0/0/0/1/0/0 | - | exact | width_range
+reading 4 under Exact a standing give's filll stretch is width_range | b10 | 100+0/0/0/0/0/1 | - | exact | width_range
+reading 4 a standing give's fil stretch is accepted where the scheme reads infinite orders | b10 | 100+0/0/0/1/0/0 | - | test | answer
+#
+# The order of the checks (reading 3): two faults, the first check's refusal.
+reading 3 a box and a width out: the pieces come first | b-1 | -1 | - | exact | piece_range
+reading 3 a box out and no widths: the pieces come first | b-1 | none | - | exact | piece_range
+reading 3 a box and the tab interval out: the pieces come first | b-1 | 100 | tab=-1 | exact | piece_range
+reading 3 a box and the work limit out: the pieces come first | b-1 | 100 | work=2000001 | exact | piece_range
+reading 3 no widths and the tab interval out: the widths come first | b10 | none | tab=-1 | exact | no_widths
+reading 3 a width and the tab interval out: the widths come first | b10 | -1 | tab=-1 | exact | width_range
+reading 3 no widths and the work limit out: the widths come first | b10 | none | work=2000001 | exact | no_widths
+reading 3 a width and the work limit out: the widths come first | b10 | -1 | work=2000001 | exact | width_range
+reading 3 the tab interval and the work limit out: the tab comes first | b10 | 100 | tab=-1 work=2000001 | exact | piece_range
+reading 3 a width out and a break point's charge of -1: the request is checked before the scheme's ranges | b10 g5/5/0 s/-1/0 b10 | -1 | - | exact | width_range
+reading 3 a width out and a fil stretch on a piece: the request is checked before the scheme's ranges | b10 g0/0/0/1/0/0 b10 | -1 | - | exact | width_range
+reading 3 the work limit out and a charge of -1: the request is checked before the scheme's ranges | b10 g5/5/0 s/-1/0 b10 | 100 | work=2000001 | exact | setting_range
+reading 3 the work limit out and another step: the request is checked before its step | b10 | 100 | work=2000001 step=3175/4096 | exact | setting_range
+reading 3 another step and a charge of -1: the step comes first | b10 g5/5/0 s/-1/0 b10 | 100 | step=3175/4096 | exact | step_differs
+reading 3 another step and a fil stretch on a piece: the step comes first | b10 g0/0/0/1/0/0 b10 | 100 | step=3175/4096 | exact | step_differs
+reading 3 another step and a standing fil: the step comes first | b10 | 100+0/0/0/1/0/0 | step=3175/4096 | exact | step_differs
+reading 3 a charge of -1 and a standing fil: the pieces come before the widths | b10 g5/5/0 s/-1/0 b10 | 100+0/0/0/1/0/0 | - | exact | piece_range
+reading 3 a fil stretch on a piece and a standing fil: the pieces come before the widths | b10 g0/0/0/1/0/0 b10 | 100+0/0/0/1/0/0 | - | exact | piece_range
+reading 3 a declaration out and another step: the declaration comes first | b10 | 100 | step=2/1 | test-bound-refusing | scheme_range
+reading 3 a declaration out and a charge of -1: the declaration comes first | b10 g5/5/0 s/-1/0 b10 | 100 | - | test-bound-refusing | scheme_range
+reading 3 a declaration out and a standing fil: the declaration comes first | b10 | 100+0/0/0/1/0/0 | - | test-bound-refusing | scheme_range
+reading 3 control: with that declaration put right, another step is step_differs | b10 | 100 | step=2/1 | test-refusing | step_differs
+reading 3 control: with that declaration put right, a charge of -1 is piece_range | b10 g5/5/0 s/-1/0 b10 | 100 | - | test-refusing | piece_range
+reading 3 control: with that declaration put right, a standing fil is width_range | b10 | 100+0/0/0/1/0/0 | - | test-refusing | width_range
+#
+# break_paragraph: the declaration (reading 21, scheme_range), each cause at its edge and past it.
+reading 21 a declared step of nought is scheme_range | b10 | 100 | - | test-step-zero | scheme_range
+reading 21 a declared step of -1 is scheme_range | b10 | 100 | - | test-step-negative | scheme_range
+reading 21 a declared step of 1/1,000, above nought, is accepted for a request in that step | b10 | 100 | step=1/1000 | test-step-thousandth | answer
+reading 21 a memory bound of -1 is scheme_range | b10 | 100 | - | test-bound-negative | scheme_range
+reading 21 a memory bound of nought is accepted | b10 | 100 | - | test-bound-zero | answer
+reading 21 a charges range whose least is its most is accepted | b10 | 10 | - | test-charges-equal | answer
+reading 21 a charges range whose least is one above its most is scheme_range | b10 | 10 | - | test-charges-crossed | scheme_range
+reading 21 a scores range whose least is one above its most is scheme_range | b10 | 10 | - | test-scores-crossed | scheme_range
+reading 21 a costs range whose least is one above its most is scheme_range | b10 | 10 | - | test-costs-crossed | scheme_range
+reading 21 a largest shortfall or give of nought is accepted | b10 | 10 | - | test-most-zero | answer
+reading 21 a largest shortfall or give of -1 is scheme_range | b10 | 10 | - | test-most-negative | scheme_range
+reading 22 a costs range at plus and minus (2^127 - 1)/200,000 is accepted | b10 | 10 | - | test-costs-edge | answer
+reading 22 a costs range one past it at the top is scheme_range | b10 | 10 | - | test-costs-past-top | scheme_range
+reading 22 a costs range one past it at the bottom is scheme_range | b10 | 10 | - | test-costs-past-bottom | scheme_range
+addendum 2 a charges range wider than a piece's is accepted | b10 g5/5/0 s/1000000/0 b10 | 100 | - | test-charges-wide | answer
+#
+# A number the scheme gives back outside its declared range (reading 13, scheme_range).
+reading 13 a score at the top of its declared range, 5, is accepted | b5 | 10 | - | test-narrow-scores | answer
+reading 13 a score one past its declared range, 6, is scheme_range | b4 | 10 | - | test-narrow-scores | scheme_range
+reading 13 a cost at the top of its declared range, 5, is accepted | b5 | 10 | - | test-narrow-costs | answer
+reading 13 a cost one past its declared range, 6, is scheme_range | b4 | 10 | - | test-narrow-costs | scheme_range

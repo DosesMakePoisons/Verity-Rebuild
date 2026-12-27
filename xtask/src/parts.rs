@@ -9,7 +9,7 @@ const DOCUMENT: &str = "verity-document";
 const RECORD: &str = "verity-record";
 const SHAPES: &str = "verity-shapes";
 const TEXT_SEAM: &str = "verity-text-seam";
-const TEXT_ENGINE: &str = "verity-text-engine";
+const BREAKER: &str = "verity-breaker";
 const STAND_IN: &str = "verity-stand-in";
 const PLACEMENT: &str = "verity-placement";
 const DOOR: &str = "verity-door";
@@ -53,8 +53,9 @@ const APPROVED_OUTSIDE_CODE: &[(&str, &str)] = &[
 ];
 
 /// Parts whose tests may use only what the part itself may use: not the stand-in engine and
-/// not any other part (H8, H14; the Numbers brief, section 2, ruled 2026-12-10).
-const ALONE_IN_TESTS: &[&str] = &[NUMBERS];
+/// not any other part (H8, H14; the Numbers brief, section 2, ruled 2026-12-10). The breaker
+/// is here because the stand-in will come to use it (the breaker's task list, section 3).
+const ALONE_IN_TESTS: &[&str] = &[NUMBERS, BREAKER];
 
 /// One row of the parts table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,8 +90,8 @@ pub const PARTS: &[PartRule] = &[
         may_use: &[NUMBERS, DOCUMENT],
     },
     PartRule {
-        name: TEXT_ENGINE,
-        may_use: &[NUMBERS, DOCUMENT, SHAPES, TEXT_SEAM],
+        name: BREAKER,
+        may_use: &[NUMBERS],
     },
     PartRule {
         name: STAND_IN,

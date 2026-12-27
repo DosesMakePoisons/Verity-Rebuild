@@ -8,8 +8,8 @@
 //! in `working`.
 //!
 //! Used by: `working`, `length`, `child_steps`, `fraction`, `unrounded`, `decimal`, `bits`,
-//! `double`, `line`, and, outside Numbers, Shapes, Studio, Text Seam, the stand-in and the
-//! desktop host.
+//! `double`, `line`, and, outside Numbers, Shapes, Studio, Text Seam, the breaker, the stand-in
+//! and the desktop host.
 
 use crate::refusal::Refusal;
 use crate::working::Division;
@@ -140,8 +140,8 @@ pub struct ExactLoss {
 impl ExactLoss {
     /// The top of the fraction: below zero when the result is below the exact value.
     ///
-    /// Used by: Shapes `exact_axis`, Studio paper recognition and the picture trial's angle
-    /// and length checks.
+    /// Used by: Shapes `exact_axis`, Studio paper recognition, the picture trial's angle and
+    /// length checks, and the breaker builder's checks of places.
     pub fn top(self) -> i128 {
         self.top
     }
@@ -174,7 +174,8 @@ impl ExactLoss {
 /// Used by: `Rounded`, `Rounded::lost`, `Rounded::new`, `Length::rounded`,
 /// `ChildSteps::rounded`, `UnroundedLength::round`, `UnroundedChildSteps::round`,
 /// `Decimal::rounded`, `Decimal::to_angle`, `Decimal::to_skew`, `Measured::round`,
-/// `Measured::round_too_fine`, `line::make_badness`, Shapes and Studio.
+/// `Measured::round_too_fine`, `line::make_badness`, Shapes, Studio, and the breaker builder's
+/// checks of places.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Loss {
     /// The loss as an exact fraction of one step.
@@ -189,7 +190,7 @@ pub enum Loss {
 /// Only Numbers makes one.
 ///
 /// Used by: the same items as `Rounding`, and `line::badness` and `line::make_badness`; and,
-/// outside Numbers, Shapes, Studio, Text Seam and the stand-in.
+/// outside Numbers, Shapes, Studio, Text Seam, the breaker's `Place` and the stand-in.
 #[must_use]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rounded<T> {
@@ -203,15 +204,15 @@ impl<T: Copy> Rounded<T> {
     /// skew, each a whole number of its own steps.
     ///
     /// Used by: Placement, Shapes, Studio length reading and formatting, Text Seam, Window,
-    /// the stand-in and the desktop host.
+    /// the breaker's Exact score and its builder's checks, the stand-in and the desktop host.
     pub fn result(self) -> T {
         self.result
     }
 
     /// What the rounding lost: the result minus the exact value.
     ///
-    /// Used by: Shapes grid placement and `exact_axis`, Studio paper recognition and the
-    /// picture trial's angle and length checks.
+    /// Used by: Shapes grid placement and `exact_axis`, Studio paper recognition, the picture
+    /// trial's angle and length checks, and the breaker builder's checks of places.
     pub fn lost(self) -> Loss {
         self.lost
     }

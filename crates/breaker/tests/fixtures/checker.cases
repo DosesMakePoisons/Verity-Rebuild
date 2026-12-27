@@ -1,0 +1,177 @@
+# The checker's own cases: one worked example a row. Read by `cases/checker_cases.rs`.
+# Every row was worked by hand in exact fractions (docs/proofs/BREAKER_CHECKER_NOTES.md).
+#
+# A row is: name | pieces | widths | settings | asked => expected
+#
+# name      The rule the row shows, then what it is. A name starting `control` is a row made
+#           wrong on purpose in exactly one way; the checker must differ from it. A name
+#           starting `waiting` holds the checker to reading 7 as written, where a paragraph's
+#           only line pays for a lone last word; that is held for the owner (addendum 3), and
+#           the row's cost falls by 2,500 if he rules it does not pay.
+# pieces    In order, counted from index 0. `-` alone is a paragraph of no pieces.
+#             B30        a box 30 wide; B85/21/0 a box whose letters may widen 21, narrow 0
+#             G12+6-4    glue: natural width 12, stretch 6, shrink 4; after `^`, its stretch
+#                        of the three infinite orders, as in G1+0-0^1,0,0
+#             sp hy ah lr   a break point: a space, a typed hyphen, an added hyphen, a
+#                        last-resort break; `$50` its charge, `+1` what it adds: hy$50+1
+#             T          a tab
+# widths    Each line's width in turn, 10, or with its standing give, 10~G0+3-0; then
+#           `repeat` (the last width repeats) or `end` (no more room).
+# settings  step, tab interval, line charge (field 9), uneven neighbours (10), lone last word
+#           (11), the last line (12: free or judged), loosest strain allowed (4: none or a
+#           ratio), each after its word.
+# asked     `ends` and the indexes of the break points the lines end at, for `cost_of_set`;
+#           or `cheapest`, for `cheapest_set`.
+# expected  Each line as end:cost:set or end:cost:unset, the end an index or `end` for the
+#           paragraph's end, the cost with four decimal places; then ` = ` and the total. The
+#           set of no lines is `= 0.0000`. Or the refusal's name.
+
+# Examples A and B of the plan's section 2.6, each a paragraph of one line.
+decision 51 example A, the last line judged | B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:506.2500:set = 506.2500
+reading 8 example A, the last line free, costs the line charge alone | B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 G10+5-3 sp B30 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:100.0000:set = 100.0000
+decision 51 example B, a tight line | B25 G12+6-4 sp B25 G12+6-4 sp B25 G12+6-4 sp B25 G12+6-4 sp B25 G12+6-4 sp B24 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:365.1921:set = 365.1921
+decision 41 example B, the line that cannot be set | B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B26 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:15815.5776:unset = 15815.5776
+decision 41 example B, no legal set | B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B26 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => NoLegalSet
+control example B's line marked settable | B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B27 G12+6-4 B26 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:15815.5776:set = 15815.5776
+
+# Example C: nine words, every line 134 wide.
+ruling A1 example C, the first-fit lines | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B20 | 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 8 17 => 8:1054996.0369:set 17:1639347.3369:set end:3100.0000:set = 2697443.3738
+decision 29 step 1 example C, the cheapest | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B20 | 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 11:4606.3369:set 23:4606.3369:set end:2600.0000:set = 11812.6738
+control example C's first-fit total out by one ten-thousandth | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B20 | 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 8 17 => 8:1054996.0369:set 17:1639347.3369:set end:3100.0000:set = 2697443.3739
+
+# Example D: eight words, widths 134, then 96, then 134 for every line after.
+ruling A1 example D, the first-fit lines | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B22 G12+6-4 sp B30 G12+6-4 sp B26 G12+6-4 sp B24 | 134 96 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 8 14 => 8:1054996.0369:set 14:100200100.0000:set end:3100.0000:set = 101258196.0369
+decision 29 step 1 example D, the cheapest | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B22 G12+6-4 sp B30 G12+6-4 sp B26 G12+6-4 sp B24 | 134 96 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 11:4606.3369:set 20:2723.7961:set end:2600.0000:set = 9930.1330
+ruling A1 example D, the next best | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B22 G12+6-4 sp B30 G12+6-4 sp B26 G12+6-4 sp B24 | 134 96 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 8 17 => 8:1054996.0369:set 17:3506.2500:set end:100.0000:set = 1058602.2869
+control example D's cheapest with its second end moved to 17 | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 G12+6-4 sp B22 G12+6-4 sp B30 G12+6-4 sp B26 G12+6-4 sp B24 | 134 96 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 11:4606.3369:set 17:2723.7961:set end:2600.0000:set = 9930.1330
+
+# Example E: its line of spaces only. Its letter give is outside this build's reading.
+decision 51 example E, spaces only | B85 G12+6-4 sp B85 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:7344100.0000:set = 7344100.0000
+decision 60 example E, letters that give are refused | B85/21/0 G12+6-4 sp B85/21/0 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => OutsideItsReading
+decision 60 a letter give that narrows is refused | B85/0/1 G12+6-4 sp B85 | 200 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => OutsideItsReading
+
+# The brief's compulsory case: the box 9, the hyphen of 2 and the box 1 in a line 10 wide.
+decision 56 reading 25 the hyphen taken makes 11, too wide | B9 hy+2 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:100200100.0000:unset end:2600.0000:set = 100202700.0000
+waiting decision 56 the hyphen left makes exactly 10, its only line a lone last word | B9 hy+2 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => end:2600.0000:set = 2600.0000
+
+# The brief's compulsory case: one line of room 10 wide, words 6, 3 and 3, spaces of 1.
+decision 61 the review's numbers, 6 then 3 3 | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+10-0 end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 2 => 2:268.9600:set end:100.0000:set = 368.9600
+decision 61 the review's numbers, 6 3 then 3 | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+10-0 end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 5 => 5:100.0000:set end:2600.0000:set = 2700.0000
+decision 61 the review's numbers, the cheapest | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+10-0 end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 2:268.9600:set end:100.0000:set = 368.9600
+decision 61 the headline's numbers, 6 then 3 3 | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+10-0 end | step 1/1 tab 0 line 1 uneven 0 lone 2500 last judged loosest none | ends 2 => 2:54.7600:set end:13.6900:set = 68.4500
+decision 61 the headline's numbers, the cheapest | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+10-0 end | step 1/1 tab 0 line 1 uneven 0 lone 2500 last judged loosest none | cheapest => 2:54.7600:set end:13.6900:set = 68.4500
+ruling A1 the body's numbers, 6 then 3 3, the free last line charged for its neighbour | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+3-0 end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 2 => 2:61028.7616:set end:3100.0000:set = 64128.7616
+decision 61 the body's numbers, 6 3 then 3 | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+3-0 end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 5 => 5:100.0000:set end:2600.0000:set = 2700.0000
+decision 61 the body's numbers, the cheapest | B6 G1+0-0 sp B3 G1+0-0 sp B3 | 10~G0+3-0 end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 5:100.0000:set end:2600.0000:set = 2700.0000
+
+# The brief's other compulsory cases that need no search.
+decision 57 a very loose first line is charged nothing for a line before it | B30 G12+6-4 sp B28 G12+6-4 sp B26 G12+6-4 sp B24 | 134 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 8 => 8:1054996.0369:set end:5600.0000:set = 1060596.0369
+decision 58 a line with no give that fits exactly | B4 G2+0-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+decision 58 a line with no give that fits exactly is the cheapest | B4 G2+0-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => end:100.0000:set = 100.0000
+
+# The tie order, each step this build can reach: 1 above, then 2, 3 and 5.
+decision 29 step 2 of two sets at one total, the fewer lines | B10 sp B9 hy+1 B1 | 10 repeat | step 1/1 tab 0 line 0 uneven 0 lone 0 last free loosest none | cheapest => 1:0.0000:set end:0.0000:set = 0.0000
+decision 29 step 2 the set of three lines at the same total | B10 sp B9 hy+1 B1 | 10 repeat | step 1/1 tab 0 line 0 uneven 0 lone 0 last free loosest none | ends 1 3 => 1:0.0000:set 3:0.0000:set end:0.0000:set = 0.0000
+decision 29 step 3 the break later in the text | B10 sp G1+0-0 sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 3:100.0000:set end:2600.0000:set = 2700.0000
+decision 29 step 3 the earlier break at the same total | B10 sp G1+0-0 sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:100.0000:set end:2600.0000:set = 2700.0000
+decision 29 step 3 comes before step 5, a later typed hyphen before a space | B10 sp G1+0-0 hy B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 3:100.0000:set end:2600.0000:set = 2700.0000
+decision 29 step 5 at one position a space before a typed hyphen | B10 sp hy B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 1:100.0000:set end:2600.0000:set = 2700.0000
+decision 29 step 5 the typed hyphen at the same total | B10 sp hy B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 2 => 2:100.0000:set end:2600.0000:set = 2700.0000
+decision 29 step 5 a space before a typed hyphen, the hyphen first in the pieces | B10 hy sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 2:100.0000:set end:2600.0000:set = 2700.0000
+reading 15 two spaces at one position, the later in the pieces | B10 sp sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => 2:100.0000:set end:2600.0000:set = 2700.0000
+
+# Whether a line can be set, its score and its class.
+reading 6 a lone word, the loosest strain none | B6 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:100200100.0000:set end:5600.0000:set = 100205700.0000
+reading 6 a lone word, the loosest strain 2 | B6 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 2/1 | ends 1 => 1:656100.0000:set end:5600.0000:set = 661700.0000
+reading 7 a lone last word is charged when the last line is judged | B10 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends 1 => 1:100.0000:set end:100205600.0000:set = 100205700.0000
+waiting reading 6 one box alone that falls short can be set | B9 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100202600.0000:set = 100202600.0000
+reading 9 two boxes joined by glue with no give, of the same width, cannot | B4 G1+0-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100200100.0000:unset = 100200100.0000
+reading 9 no give, a shortfall above nought and some glue | B4 G1+0-0 B4 sp B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 3 => 3:100200100.0000:unset end:5600.0000:set = 100205700.0000
+reading 8 a free last line with no give that falls short is set | B4 G1+0-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:100.0000:set = 100.0000
+reading 8 a free last line that must be squeezed is judged, and a strain of minus one can be set | B6 G2+0-2 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:12100.0000:set = 12100.0000
+reading 26 a free last line that falls short can be set past the loosest strain | B4 G1+1-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 1/2 | ends => end:100.0000:set = 100.0000
+reading 26 the same line judged cannot | B4 G1+1-0 B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest 1/2 | ends => end:12100.0000:unset = 12100.0000
+decision 41 a strain equal to the loosest allowed can be set | B5 G1+4-0 B2 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest 1/2 | ends => end:506.2500:set = 506.2500
+decision 41 a strain above the loosest allowed cannot | B5 G1+4-0 B2 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest 49/100 | ends => end:506.2500:unset = 506.2500
+brief 4a question 3 a strain of 1 is loose and a strain of minus 1/2 is normal | B4 G2+2-0 B2 G1+0-0 sp B4 G4+0-4 B4 G1+0-0 sp B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 4 9 => 4:12100.0000:set 9:506.2500:set end:2600.0000:set = 15206.2500
+decision 42 a break point's own charge is added outside the square, and its width to the line | B9 hy$50+1 B3 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:150.0000:set end:2600.0000:set = 2750.0000
+ruling A2 a break point's charge of 1,000,000 is inside | B10 sp$1000000 B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:1000100.0000:set end:2600.0000:set = 1002700.0000
+decision 62 a shortfall and a give of 2^37 are inside | B0 G0+137438953472-0 B0 | 137438953472 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:12100.0000:set = 12100.0000
+decision 62 a shortfall past 2^37 is refused in a set | B137438953472 B1 | 0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => OutsideItsReading
+decision 62 a shortfall past 2^37 makes its set not legal | B137438953472 B1 | 0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | cheapest => NoLegalSet
+decision 62 a give past 2^37 is refused in a set | B0 G0+137438953472-0 G0+1-0 B0 | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => OutsideItsReading
+reading 27 a free last line's stretch past 2^37 is tested though not used | B0 G0+137438953472-0 G0+1-0 B0 | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+reading 27 at a shortfall of nought no give is tested | B0 G0+137438953472-0 G0+1-0 B0 | 0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+
+# Glue that takes no room, the standing give, an empty paragraph.
+reading 12 glue on either side of a taken break takes no room | B10 G2+0-0 sp G2+0-0 B5 | 10 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends 2 => 2:100.0000:set end:2600.0000:set = 2700.0000
+ruling A5 glue just before the paragraph's end takes no room, and the last word is lone | B10 sp B5 G2+0-0 | 10 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends 1 => 1:100.0000:set end:2600.0000:set = 2700.0000
+ruling A5 glue at the paragraph's beginning takes room | G2+0-0 B5 | 7 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+order a standing give's natural width is part of the line's | B2 G1+0-0 B1 | 10~G6+0-0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+waiting ruling A5 an empty paragraph is one line with no pieces | - | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:2600.0000:set = 2600.0000
+waiting ruling A5 an empty paragraph has one set | - | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => end:2600.0000:set = 2600.0000
+
+# Tabs.
+reading 5 a tab with an interval of nought takes no room | B3 T B2 G1+0-0 B1 | 7 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+ruling A5 a tab moves to the first stop after where it starts | B3 T B2 G1+0-0 B1 | 8 repeat | step 1/1 tab 4 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+ruling A5 a tab that starts on a stop moves to the next | B4 T B2 G1+0-0 B1 | 12 repeat | step 1/1 tab 4 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+ruling A5 glue before the last tab on a line neither stretches nor shrinks | B3 G2+6-0 T B2 G2+4-0 B1 | 16 repeat | step 1/1 tab 8 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:2723.7961:set = 2723.7961
+reading 28 a standing give's natural width does not move a tab's start | T B2 G1+0-0 B1 | 11~G3+0-0 repeat | step 1/1 tab 4 line 10 uneven 3000 lone 2500 last judged loosest none | ends => end:100.0000:set = 100.0000
+
+# The kinds of break point: any kind in `cost_of_set`, spaces and typed hyphens in the try.
+ruling A1 a last-resort break may end a line of a set | B6 lr$1000000 B6 | 6 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:1000100.0000:set end:2600.0000:set = 1002700.0000
+ruling A1 the try takes no last-resort break | B6 lr$1000000 B6 | 6 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => NoLegalSet
+ruling A1 an added hyphen may end a line of a set | B9 ah+1 B3 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => 1:100.0000:set end:2600.0000:set = 2700.0000
+ruling A1 the try takes no added hyphen | B9 ah+1 B3 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => NoLegalSet
+
+# What is not a set, and how many break points are too many.
+order an end that names a box is not a set | B6 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 0 => NotASet
+order an end past the pieces is not a set | B6 sp B4 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 3 => NotASet
+order ends out of order are not a set | B10 sp G1+0-0 sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 3 1 => NotASet
+order an end named twice is not a set | B10 sp G1+0-0 sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 1 => NotASet
+addendum 3 a line that holds only glue is not a line of a set | B10 sp G1+0-0 sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 3 => NotASet
+addendum 3 a line that holds nothing is not a line of a set | B10 sp sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 2 => NotASet
+addendum 3 a last line that holds nothing is not a line of a set | B5 G1+0-0 sp | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 2 => NotASet
+addendum 3 the checker's own: a line that holds a tab and no box is not a line of a set | B5 sp T | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => NotASet
+addendum 3 the checker's own: a paragraph of glue alone has no set to cost | G2+0-0 | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => NotASet
+addendum 3 the checker's own: a paragraph of glue alone has no legal set | G2+0-0 | 5 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => NoLegalSet
+control ends out of order expected as a refusal of another name | B10 sp G1+0-0 sp B5 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 3 1 => NoLegalSet
+order seventeen break points are too many to try | B1 G1+0-0 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 | 19 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => TooManyBreakPoints
+order one set of seventeen break points is still costed | B1 G1+0-0 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 sp B1 | 19 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => end:100.0000:set = 100.0000
+
+# No widths.
+decision 61 no widths, and the last is to repeat | B6 | repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => NoWidths
+decision 61 no widths, and the last is to repeat, asked for the cheapest | B6 | repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => NoWidths
+decision 61 no widths and no more room set no line | B6 | end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => = 0.0000
+decision 61 no widths and no more room set no line of a set | B6 sp B4 | end | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends 1 => = 0.0000
+
+# Inputs outside its reading.
+order a step of two units | B6 | 10 repeat | step 2/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+order a step of one scaled point | B6 | 10 repeat | step 3175/4096 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | cheapest => OutsideItsReading
+ruling A2 a line's width past 2^37 | B6 | 137438953473 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a line's width below nought | B6 | -1 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a second width past 2^37, though no line reaches it | B6 | 10 137438953473 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a standing give's stretch past 2^37 | B6 | 10~G0+137438953473-0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+order a standing give with stretch of an infinite order | B6 | 10~G0+0-0^0,1,0 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a box's width below nought | B-1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a box's width past 2^37 | B137438953473 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a glue's natural width past 2^37 | B1 G137438953473+0-0 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a glue's stretch past 2^37 | B1 G0+137438953473-0 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a glue's shrink past 2^37 | B1 G0+0-137438953473 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+order a glue's stretch of the first infinite order | B1 G1+0-0^1,0,0 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+order a glue's stretch of the second infinite order | B1 G1+0-0^0,1,0 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+order a glue's stretch of the third infinite order | B1 G1+0-0^0,0,1 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 what a break point adds past 2^37 | B1 hy+137438953473 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a break point's charge of 1,000,001 | B1 sp$1000001 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a break point's charge below nought | B1 sp$-1 B1 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A2 a tab interval past 2^37 | B6 | 10 repeat | step 1/1 tab 137438953473 line 10 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A3 a line charge of 1,001 | B6 | 10 repeat | step 1/1 tab 0 line 1001 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A3 a line charge below nought | B6 | 10 repeat | step 1/1 tab 0 line -1 uneven 3000 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A3 a charge for uneven neighbours of 1,000,001 | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 1000001 lone 2500 last free loosest none | ends => OutsideItsReading
+ruling A3 a charge for a lone last word of 10,000,001 | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 10000001 last free loosest none | ends => OutsideItsReading
+ruling A3 a loosest strain of nought | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 0/1 | ends => OutsideItsReading
+ruling A3 a loosest strain below nought | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest -1/2 | ends => OutsideItsReading
+reading 29 a loosest strain with a top past 2^37 | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 137438953473/1 | ends => OutsideItsReading
+reading 29 a loosest strain with a bottom past 2^37 | B6 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last free loosest 1/137438953473 | ends => OutsideItsReading
+reading 29 a loosest strain of 2^37 is inside | B5 G1+4-0 B2 | 10 repeat | step 1/1 tab 0 line 10 uneven 3000 lone 2500 last judged loosest 137438953472/1 | ends => end:506.2500:set = 506.2500
+ruling A3 the fields at the ends of their ranges are inside | B6 sp B6 | 6 repeat | step 1/1 tab 137438953472 line 1000 uneven 1000000 lone 10000000 last judged loosest 1/137438953472 | ends 1 => 1:1000000.0000:set end:11000000.0000:set = 12000000.0000

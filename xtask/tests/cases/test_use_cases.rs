@@ -1,7 +1,8 @@
 //! Named cases for what a part's tests may use (build guide H8, H14). Every part's tests may
 //! use what the part may use and also the stand-in engine, except Numbers, whose tests may use
-//! nothing but Numbers itself (the Numbers brief, section 2). Each case reads a whole manifest,
-//! so the dev-dependencies are taken as the gate takes them.
+//! nothing but Numbers itself (the Numbers brief, section 2), and the breaker, whose tests may
+//! use nothing but the breaker and Numbers (the breaker's task list, section 3). Each case
+//! reads a whole manifest, so the dev-dependencies are taken as the gate takes them.
 
 use xtask::manifest::read_manifest;
 use xtask::parts::{self, Violation};
@@ -49,6 +50,15 @@ fn test_use_cases() {
             vec![],
         ),
         (
+            "H8 the breaker's tests may not use the stand-in engine",
+            manifest(
+                "verity-breaker",
+                "verity-numbers = { path = \"../numbers\" }\n",
+                stand_in,
+            ),
+            forbidden("verity-breaker", "verity-stand-in"),
+        ),
+        (
             "H14 numbers' tests may not use outside code",
             manifest("verity-numbers", "", "example = \"1\"\n"),
             vec![Violation::UnapprovedOutsideCode {
@@ -84,7 +94,7 @@ fn desktop_dependencies_are_scoped_to_the_native_host() {
         [Violation::UnapprovedOutsideCode { .. }]
     ));
     for (consumer, dependency) in [
-        ("verity-c11", "verity-text-engine"),
+        ("verity-c11", "verity-breaker"),
         ("verity", "verity-c11"),
         ("verity-door", "verity-c11"),
     ] {

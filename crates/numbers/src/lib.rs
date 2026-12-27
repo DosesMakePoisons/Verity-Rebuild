@@ -18,8 +18,8 @@
 //!
 //! It uses no other part and no outside code (build guide H8, H14).
 //!
-//! Used by: Document, Record, Shapes, Studio, Text Seam, the stand-in and the desktop host
-//! directly, and Door in tests.
+//! Used by: Document, Record, Shapes, Studio, Text Seam, the breaker, the stand-in and the
+//! desktop host directly, and Door in tests.
 
 #![forbid(unsafe_code)]
 #![deny(clippy::float_arithmetic)]
