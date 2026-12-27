@@ -6,21 +6,17 @@ use super::fields::Role;
 #[cfg(test)]
 use super::probe;
 use super::{
-    Auto, BTreeMap, Book, Dest, Page, Problem, R, Text, frame, native, signature, threads, uid,
+    Auto, BTreeMap, Book, Dest, Page, Problem, R, Text, native, signature, starting_frame, threads,
+    uid,
 };
-use crate::paper::{CONTENTS_BODY, CONTENTS_HEADING, CONTENTS_NAME, CONTENTS_PAPER, FOLIO};
 impl Book<'_> {
     fn append(&mut self, source: String, body: Text, live: &native::Live) -> R<()> {
         let n = self.work.doc.pages.len();
+        let format = &self.work.format;
         let mut stories = [
-            frame(
-                n,
-                CONTENTS_HEADING.rect,
-                CONTENTS_HEADING.text,
-                CONTENTS_HEADING.size,
-            ),
+            starting_frame(n, &format.contents.heading),
             body,
-            frame(n, FOLIO.rect, FOLIO.text, FOLIO.size),
+            starting_frame(n, &format.folio),
         ];
         let mut editors = vec![];
         for t in &mut stories {
@@ -39,8 +35,8 @@ impl Book<'_> {
             ]),
             angles: Default::default(),
             id: uid(),
-            name: CONTENTS_NAME.into(),
-            paper: CONTENTS_PAPER,
+            name: format.contents.name.into(),
+            paper: format.contents.paper,
             objects: vec![],
         };
         p.auto = Some(Auto {
@@ -88,12 +84,7 @@ pub(super) fn fill_chain(b: &mut Book, i: usize) -> R<threads::Flow> {
     let mut flow = b.flow(&b.work.doc.stories[i])?;
     while flow.start < flow.lines.len() {
         let n = b.work.doc.pages.len();
-        let body = frame(
-            n,
-            CONTENTS_BODY.rect,
-            CONTENTS_BODY.text,
-            CONTENTS_BODY.size,
-        );
+        let body = starting_frame(n, &b.work.format.contents.body);
         if b.capacity(&body, &flow.lines[flow.start..])? == 0 {
             return Err("A contents entry cannot fit on a blank page. Shorten its heading.".into());
         }
@@ -116,11 +107,9 @@ pub(super) fn proposal(
     let mut ends = vec![];
     let mut at = flow.start;
     while at < flow.lines.len() {
-        let body = frame(
+        let body = starting_frame(
             b.work.doc.pages.len() + bodies.len(),
-            CONTENTS_BODY.rect,
-            CONTENTS_BODY.text,
-            CONTENTS_BODY.size,
+            &b.work.format.contents.body,
         );
         let count = b.capacity(&body, &flow.lines[at..])?;
         #[cfg(test)]

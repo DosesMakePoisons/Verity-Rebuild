@@ -3,7 +3,7 @@ use super::{
     Book, Issue, Page, R, art, assets, fields, journal, library, native, ok, overflow, page_order,
     recovery, saving::Changes, threads, transform, viewing::Viewing, work::Publication,
 };
-use crate::editor::Editor;
+use crate::{editor::Editor, publication_format::PublicationFormat};
 use std::{collections::BTreeMap, fs, path::PathBuf};
 use verity_door::Capture;
 use verity_record::{fingerprint, magazine};
@@ -114,6 +114,7 @@ impl Stored {
             changes: Changes::none(&doc.pages),
             viewing: Viewing::new(&doc.pages),
             work: Publication {
+                format: PublicationFormat::BUILT_IN,
                 doc,
                 live,
                 inline: self.inline,

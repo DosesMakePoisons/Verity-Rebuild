@@ -1,6 +1,6 @@
 //! Restricted DXF profile. Preserve the source and validate the placed rendition before reuse.
 use super::*;
-use crate::paper::{DETAIL_ORIGIN, DETAIL_SIZE};
+use crate::paper::DETAIL_SIZE;
 use std::io::{Cursor, Read};
 
 const ID: &str = "verity.detail.horizontal-mm-1";
@@ -151,14 +151,10 @@ impl Book<'_> {
         } else {
             let mut photo = assets::Photo::new("Deck section.dxf".into());
             photo.caption = assets::Caption::Title;
+            let (left, top) = self.work.format.detail_origin;
             Object {
                 id: uid(),
-                rect: [
-                    DETAIL_ORIGIN.0,
-                    DETAIL_ORIGIN.1,
-                    DETAIL_SIZE[0],
-                    DETAIL_SIZE[1],
-                ],
+                rect: [left, top, DETAIL_SIZE[0], DETAIL_SIZE[1]],
                 fit: true,
                 color: 0,
                 kind: "Image".into(),

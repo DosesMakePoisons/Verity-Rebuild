@@ -12,6 +12,7 @@ mod keyboard;
 mod launch;
 mod paper;
 mod preview;
+mod publication_format;
 mod view;
 use softbuffer::{Context, Surface};
 use std::time::{Duration, Instant};

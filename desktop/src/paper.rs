@@ -1,4 +1,5 @@
-//! The fixed facts of the built-in publication, and the page checks made from them.
+//! The fixed facts of a saved publication, and the page checks made from them. What a new
+//! page starts with is in `publication_format`.
 //! The book and editor code read these facts here. Some code still repeats the
 //! typed indent limit, and sizes that follow from the page, as plain numbers. Magazine
 //! version 1 stores raw page counts. No physical scale is recorded. Rectangles are
@@ -23,52 +24,6 @@ pub(crate) const STORY_MINIMUM: usize = 1;
 /// An opened publication with no saved order is also read in this default order.
 pub(crate) const STARTING_PAGES: usize = 8;
 
-/// Paper colour of every page in a new publication.
-pub(crate) const FRESH_PAPER: u32 = 0xffffff;
-/// Paper colour of a blank page added to an open publication.
-pub(crate) const ADDED_PAPER: u32 = 0xfff8e9;
-/// Paper colour of a contents continuation page.
-pub(crate) const CONTENTS_PAPER: u32 = 0xfff8e9;
-
-/// A text frame that a page starts with: its place, first text and type size.
-#[derive(Debug)]
-pub(crate) struct StartingFrame {
-    pub(crate) rect: [i64; 4],
-    pub(crate) text: &'static str,
-    pub(crate) size: i64,
-}
-/// The body frame of an empty page.
-pub(crate) const BODY: StartingFrame = StartingFrame {
-    rect: [44, 52, 552, 700],
-    text: "",
-    size: 18,
-};
-/// The page number frame of an added blank page and of a contents continuation page.
-pub(crate) const FOLIO: StartingFrame = StartingFrame {
-    rect: [515, 784, 80, 40],
-    text: "00",
-    size: 14,
-};
-/// The heading frame of a contents continuation page.
-pub(crate) const CONTENTS_HEADING: StartingFrame = StartingFrame {
-    rect: [44, 28, 552, 58],
-    text: "Contents   /   continued",
-    size: 24,
-};
-/// The body frame of a contents continuation page.
-pub(crate) const CONTENTS_BODY: StartingFrame = StartingFrame {
-    rect: [44, 100, 552, 676],
-    text: " ",
-    size: 16,
-};
-/// The page name of a contents continuation page.
-pub(crate) const CONTENTS_NAME: &str = "Contents continued";
-
-/// Where a picture lands when it is imported without replacing a selected object, or
-/// reused from the Assets panel without a Docket.
-pub(crate) const PICTURE: [i64; 4] = [110, 260, 420, 320];
-/// Where a CAD detail lands, as (left, top).
-pub(crate) const DETAIL_ORIGIN: (i64, i64) = (80, 240);
 /// Width and height of a CAD detail. The detail's drawing scale depends on it, and a
 /// saved detail of any other size fails its scale check.
 pub(crate) const DETAIL_SIZE: [i64; 2] = [180, 36];

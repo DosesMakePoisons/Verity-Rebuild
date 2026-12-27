@@ -4,7 +4,7 @@
 //! and installs a draft. `creation` uses the empty page for a new publication.
 use super::{Book, Page, R, Text, fields::Role, overflow, threads, uid};
 use crate::editor::Editor;
-use crate::paper::{BODY, FOLIO};
+use crate::publication_format::{PublicationFormat, StartingFrame};
 use std::collections::BTreeMap;
 use verity_door::Capture;
 
@@ -15,8 +15,8 @@ pub(super) struct Draft {
     pub(super) links: Vec<threads::Inline>,
 }
 
-pub(super) fn empty_page(n: usize, paper: u32) -> (Page, Text) {
-    let mut body = overflow::frame(n, BODY.rect, BODY.text, BODY.size);
+pub(super) fn empty_page(n: usize, paper: u32, body: &StartingFrame) -> (Page, Text) {
+    let mut body = overflow::starting_frame(n, body);
     body.paragraphs[0].runs.clear();
     let page = Page {
         shared: Default::default(),
@@ -33,9 +33,9 @@ pub(super) fn empty_page(n: usize, paper: u32) -> (Page, Text) {
     (page, body)
 }
 
-pub(super) fn blank(n: usize, paper: u32) -> Draft {
-    let (mut page, body) = empty_page(n, paper);
-    let folio = overflow::frame(n, FOLIO.rect, FOLIO.text, FOLIO.size);
+pub(super) fn blank(n: usize, format: &PublicationFormat) -> Draft {
+    let (mut page, body) = empty_page(n, format.added_paper, &format.body);
+    let folio = overflow::starting_frame(n, &format.folio);
     page.fields.insert(folio.id.clone(), Role::Number(false));
     Draft {
         page,

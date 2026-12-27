@@ -4,6 +4,7 @@ mod continuation;
 mod inputs;
 mod order;
 mod outcome;
+use crate::publication_format::StartingFrame;
 use continuation::measure;
 #[cfg(test)]
 use continuation::{fill_chain, fill_shared, proposal};
@@ -75,6 +76,9 @@ pub(super) fn frame(page: usize, rect: [i64; 4], text: &str, size: i64) -> Text 
             advance: vec![],
         }],
     }
+}
+pub(super) fn starting_frame(page: usize, start: &StartingFrame) -> Text {
+    frame(page, start.rect, start.text, start.size)
 }
 impl Book<'_> {
     pub(crate) fn parent_if_hidden(&self) -> Option<usize> {
