@@ -153,7 +153,7 @@ fn pages_search_refuses_changed_browse_and_reading_order() -> R<()> {
     assert!(bytes(&mut a)? == before);
     shortcut(&mut a, "k")?;
     type_in(&mut a, "page 1   /")?;
-    a.book.as_mut().unwrap().order.swap(0, 1);
+    a.book.as_mut().unwrap().paging.order.swap(0, 1);
     assert_eq!(
         key(&mut a, N::Enter).unwrap_err(),
         "Search target changed. Reopen search."
@@ -175,7 +175,10 @@ fn pages_drag_refuses_a_replaced_destination() -> R<()> {
         hold(&mut a, false).unwrap_err(),
         "Reading order changed. Choose the target again."
     );
-    assert_eq!(a.book.as_ref().unwrap().order, (0..8).collect::<Vec<_>>());
+    assert_eq!(
+        a.book.as_ref().unwrap().paging.order,
+        (0..8).collect::<Vec<_>>()
+    );
     Ok(())
 }
 

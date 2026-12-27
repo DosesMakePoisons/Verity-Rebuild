@@ -147,7 +147,7 @@ fn native_retry(cap: &Capture, live: &Path, before: &[u8]) -> R<()> {
     let lock = ok(RecordSession::open_magazine(live, fingerprint(before)))?;
     replace(&mut book, &mut editor, 2)?;
     let expected = book.magazine_parts(&editor)?;
-    let order = book.order.clone();
+    let order = book.paging.order.clone();
     assert_eq!(order.len(), 12);
     assert!(book.write(&editor, live).is_err());
     assert!(book.changes.dirty && book.changes.history_dirty);
@@ -157,7 +157,7 @@ fn native_retry(cap: &Capture, live: &Path, before: &[u8]) -> R<()> {
     assert_eq!(ok(fs::read(&backup))?, earlier);
     drop(lock);
     assert!(saved(&mut book, &editor, live)? == expected);
-    assert_eq!(book.order, order);
+    assert_eq!(book.paging.order, order);
     assert!(!book.changes.dirty && !book.changes.history_dirty);
     assert_eq!(ok(fs::read(backup))?, before);
     Ok(())

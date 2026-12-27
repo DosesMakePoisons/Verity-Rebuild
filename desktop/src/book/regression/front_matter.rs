@@ -10,7 +10,7 @@ fn front_journal_and_edit_protection() -> R<()> {
     a.jump_heading(10)?;
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(
         b.step_from(&a.docks, 1, verity_studio::pages::commands::Step::Next),
         8
@@ -42,7 +42,7 @@ fn front_journal_and_edit_protection() -> R<()> {
     b.write(&a.editor, &file)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(file))?;
-    assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     b.go(&mut e, 8)?;
     assert_eq!(
         navigation::headline(&b.doc.stories[b.active]),
@@ -75,7 +75,7 @@ fn front_two_digit_links() -> R<()> {
     a.jump_heading(10)?;
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
     let mut t = b.doc.stories[i].clone();
     b.field(i)?.unwrap().snapshot(&mut t)?;
     assert_eq!(
@@ -132,13 +132,13 @@ fn front_hidden_reuse_and_folios() -> R<()> {
     let (mut b, mut e) = Book::load(&cap, Some(file.clone()))?;
     assert_eq!(b.total(), 8);
     b.object_history(&mut e, false)?;
-    assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.doc.pages[8].id, id);
     assert_eq!(b.doc.pages.len(), 9);
     b.write(&e, &file)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(file))?;
     b.object_history(&mut e, true)?;
-    assert_eq!(b.order, (0..8).collect::<Vec<_>>());
+    assert_eq!(b.paging.order, (0..8).collect::<Vec<_>>());
     Ok(())
 }

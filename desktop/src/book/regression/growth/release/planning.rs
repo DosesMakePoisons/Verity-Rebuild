@@ -10,7 +10,7 @@ fn example(cap: &Capture) -> R<(Book<'_>, Editor<'_>)> {
     editor.edit(Command::Text(" Hello Hello"))?;
     book.publish(&editor)?;
     book.follow(&mut editor)?;
-    assert_eq!(book.order, [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(book.paging.order, [0, 1, 8, 9, 10, 11, 2, 3, 4, 5, 6, 7]);
     Ok((book, editor))
 }
 
@@ -57,7 +57,7 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
     let backup = path.with_extension("v11.bak");
     let backup_bytes = ok(fs::read(&backup))?;
     let measured = book.live.document.clone();
-    let order = book.order.clone();
+    let order = book.paging.order.clone();
     let slots = book.live.slots.clone();
     let focus = (
         book.page,
@@ -71,7 +71,7 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
     trial.check_last_refusal()?;
     assert!(trial.records()? == records);
     assert_eq!(book.live.document, measured);
-    assert_eq!(book.order, order);
+    assert_eq!(book.paging.order, order);
     assert_eq!(book.live.slots, slots);
     assert_eq!(
         (
@@ -95,7 +95,7 @@ fn last_removal_failure_leaves_the_draft_book_and_disk_intact() -> R<()> {
         book.story_history(&mut editor, redo)?;
         book.publish(&editor)?;
         assert_eq!(book.live.document, expected);
-        assert_eq!(book.order, order);
+        assert_eq!(book.paging.order, order);
     }
     Ok(())
 }

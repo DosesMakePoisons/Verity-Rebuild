@@ -135,7 +135,11 @@ fn cl04_admitted_page_route_cannot_add_over_stopped_work() -> R<()> {
     let mut a = issue(&cap)?;
     let (pages, order, doc) = {
         let b = a.book.as_ref().unwrap();
-        (b.doc.pages.len(), b.order.clone(), b.live.document.clone())
+        (
+            b.doc.pages.len(),
+            b.paging.order.clone(),
+            b.live.document.clone(),
+        )
     };
     for (scope, _) in STOPS {
         for display in [None, Some("Saved")] {
@@ -145,7 +149,7 @@ fn cl04_admitted_page_route_cannot_add_over_stopped_work() -> R<()> {
             let b = a.book.as_mut().unwrap();
             assert!(result.is_err(), "{scope:?} {display:?} added a page");
             assert_eq!(b.doc.pages.len(), pages, "{scope:?} {display:?} {result:?}");
-            assert_eq!(b.order, order, "{scope:?} {display:?}");
+            assert_eq!(b.paging.order, order, "{scope:?} {display:?}");
             assert!(b.live.document == doc, "{scope:?} {display:?}");
             assert_eq!(b.recovery_scope(), Some(scope));
             b.refused.interrupted = None;

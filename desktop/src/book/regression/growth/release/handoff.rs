@@ -130,7 +130,7 @@ fn a03_handoff_resumes_at_first_then_positions_then_after_capture() -> R<()> {
         assert_eq!(b.doc.stories[b.active].paragraphs[0].text, paragraph);
         assert_eq!(b.live.document, accepted);
         assert_eq!(b.live.slots, slots);
-        assert_eq!(membership(&b), b.order);
+        assert_eq!(membership(&b), b.paging.order);
         assert_eq!(ok(fs::read(file.path()))?, disk);
         unchanged(&mut b, &e)?;
     }

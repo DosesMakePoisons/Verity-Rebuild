@@ -58,14 +58,14 @@ fn recover_the_table_growth_grouped_photos_and_second_release() -> R<()> {
     let (b, _) = reopen(&cap, &path)?;
     let members = b.insert_parts(&group);
     assert!(members.len() >= 3);
-    assert!(!b.order.contains(&9));
+    assert!(!b.paging.order.contains(&9));
     let first = b.live.slots.len();
     let table_copy = retry_change(&cap, &path, |issue| issue.grow(|b, e| replace(b, e, 5)))?;
     let (grown, editor) = reopen(&cap, &path)?;
     assert_eq!(grown.live.slots.len(), first + 2);
     assert_eq!(grown.insert_parts(&group), members);
     clipped_preview(&grown, &editor)?;
-    assert!(!grown.order.contains(&9));
+    assert!(!grown.paging.order.contains(&9));
     let (prior, _) = reopen(&cap, &table_copy)?;
     assert_eq!(prior.insert_parts(&group), members);
     assert_eq!(prior.live.slots, b.live.slots);
@@ -83,8 +83,8 @@ fn recover_the_table_growth_grouped_photos_and_second_release() -> R<()> {
             assert_eq!(visible, members);
         }
         check_photos(&book, index >= 4);
-        assert_eq!(book.order.contains(&9), index == 0);
-        assert_eq!(book.order.contains(&first), matches!(index, 3 | 4));
+        assert_eq!(book.paging.order.contains(&9), index == 0);
+        assert_eq!(book.paging.order.contains(&first), matches!(index, 3 | 4));
         if index < 5 {
             advance(&cap, &path, true)?;
             assert!(read(&path)? == states[index + 1]);
@@ -107,7 +107,7 @@ fn clipped_preview(book: &Book, editor: &Editor) -> R<()> {
         studio::navigator(book, (editor, &Workspace::default()), (v, &mut pixels))?;
         Ok(pixels)
     };
-    assert!(book.order.len() >= 12);
+    assert!(book.paging.order.len() >= 12);
     let full = render((244, 1024))?;
     let small = render((180, 700))?;
     for (a, b) in small
@@ -199,7 +199,7 @@ fn recovered_story_branch_replaces_growth_but_keeps_the_photo_redo() -> R<()> {
     assert!(b.live.slots.starts_with(&slots));
     assert!(b.live.slots[12..].iter().all(|id| id.value() > spent));
     assert!(e.fragment_floor() > floor);
-    assert_eq!(b.order, [0, 1, 8, 12, 13, 14, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 12, 13, 14, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.visible_page(), 14);
     walk_copy(&cap, &previous, &old, 1)?;
     assert!(read(&path)? == branch);
@@ -217,7 +217,7 @@ fn independent_photos(cap: &Capture, copy: &Path) -> R<()> {
     // usable on the recovered issue, exactly as it was before branching.
     let (mut book, mut editor) = reopen(cap, copy)?;
     let selection = book.linked_selection(&editor)?.unwrap();
-    let order = book.order.clone();
+    let order = book.paging.order.clone();
     let original = book.magazine_parts(&editor)?;
     let mut moved = None;
     check_photos(&book, false);
@@ -229,7 +229,7 @@ fn independent_photos(cap: &Capture, copy: &Path) -> R<()> {
         assert_eq!(book.visible_page(), 2);
         book.restore_linked_selection(&mut editor, &selection)?;
         assert_eq!(book.visible_page(), 14);
-        assert_eq!(book.order, order);
+        assert_eq!(book.paging.order, order);
         let parts = book.magazine_parts(&editor)?;
         if redo {
             assert!(moved.get_or_insert_with(|| parts.clone()) == &parts);
@@ -308,7 +308,7 @@ fn branch_while_undo_is_unsaved_and_recover_both_complete_histories() -> R<()> {
     let mut issue = TrialJournal::open(&cap, &path)?;
     let original = issue.snapshot()?;
     let receipt = issue.receipt();
-    let order = issue.current().0.order.clone();
+    let order = issue.current().0.paging.order.clone();
     issue.history(false)?;
     let pending = issue.snapshot()?;
     failed_save(&mut issue, &path, &before, &pending)?;
@@ -325,7 +325,7 @@ fn branch_while_undo_is_unsaved_and_recover_both_complete_histories() -> R<()> {
     issue.history(false)?;
     issue.history(false)?;
     let replacement = issue.snapshot()?;
-    assert_eq!(issue.current().0.order, order);
+    assert_eq!(issue.current().0.paging.order, order);
     assert!(replacement.0.snapshot().counter > original.0.snapshot().counter);
     assert!(replacement.1 != original.1);
     check_photos(issue.current().0, false);

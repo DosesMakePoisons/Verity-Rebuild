@@ -46,18 +46,20 @@ impl<'a> Book<'a> {
         probe::stop(probe::Fault::Rebuilt)?;
         #[cfg(test)]
         crate::editing::interruption::at(crate::editing::interruption::Point::ManualPublish)?;
-        let allowed = standing.as_ref().filter(|_| self.overflow_error.is_some());
+        let allowed = standing
+            .as_ref()
+            .filter(|_| self.paging.overflow_error.is_some());
         self.publish_candidate(e, allowed)?;
         self.protect_tables(&prior.order, None)?;
         command.accept(self, prior, n)?;
-        let focus = if self.order.contains(&next) {
+        let focus = if self.paging.order.contains(&next) {
             next
         } else {
-            self.order[rank.min(self.total() - 1)]
+            self.paging.order[rank.min(self.total() - 1)]
         };
         // A removed editing page cannot be the view left behind by a
         // failed visit. Prove a surviving editor while rollback is possible.
-        let fallback = (!self.order.contains(&self.page))
+        let fallback = (!self.paging.order.contains(&self.page))
             .then(|| self.surviving_view(e, focus))
             .transpose()?;
         Ok(Some(Accepted {
@@ -194,7 +196,7 @@ impl Command {
             || b.doc.pages[n] != draft.page
             || draft.page.auto.is_some()
             || draft.page.sequence.is_some()
-            || !b.order.contains(&n)
+            || !b.paging.order.contains(&n)
             || prior.art.observed.iter().any(|p| p.id == draft.page.id)
             || !b.doc.stories[prior.stories..].starts_with(&draft.stories)
             || b.inline[prior.links..] != draft.links

@@ -19,7 +19,7 @@ pub(super) fn start(cap: &Capture, path: &Path) -> R<()> {
     b.follow(&mut e)?;
     write_trial(&mut b, &e, path)?;
     let (short, _) = reopen(cap, path)?;
-    assert_eq!(short.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(short.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     Ok(())
 }
 
@@ -59,7 +59,7 @@ fn grow_with_control(cap: &Capture, path: &Path, edit: Addition, control: &str) 
             b = app.book.take().unwrap();
             e = app.editor;
             b.restore_linked_selection(&mut e, &focus)?;
-            assert_eq!(b.order, [0, 10, 1, 8, 2, 3, 4, 5, 6, 7]);
+            assert_eq!(b.paging.order, [0, 10, 1, 8, 2, 3, 4, 5, 6, 7]);
         }
         Addition::Table => table(&mut b, &e, &group)?,
         Addition::Story => {
@@ -72,7 +72,7 @@ fn grow_with_control(cap: &Capture, path: &Path, edit: Addition, control: &str) 
         2
     };
     assert!(b.live.slots.len() >= first + min);
-    assert!(!b.order.contains(&9));
+    assert!(!b.paging.order.contains(&9));
     let (doc, parts) = b.next_trial(&e, &prior)?;
     append(path, &prior, &doc, parts)?;
     b.write(&e, &path.with_extension(control))?;
@@ -130,7 +130,7 @@ fn round_trip(edit: Addition) -> R<()> {
     let middle = walk(&cap, &path, artwork, false)?;
     advance(&cap, &path, false)?;
     let (b, _) = reopen(&cap, &path)?;
-    assert_eq!(b.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
     assert!(b.live.slots.len() >= 11);
     drop(b);
     advance(&cap, &path, true)?;
@@ -187,11 +187,11 @@ fn grouped_photos_between_growth_and_another_release() -> R<()> {
         &[0, 1, 8, 2, 3, 4, 5, 6, 7],
     ];
     let mut states = vec![snapshot(&path)?];
-    assert_eq!(reopen(&cap, &path)?.0.order, orders[4]);
+    assert_eq!(reopen(&cap, &path)?.0.paging.order, orders[4]);
     for index in (0..4).rev() {
         advance(&cap, &path, false).map_err(|s| format!("Undo to {index}: {s}"))?;
         let (b, _) = reopen(&cap, &path)?;
-        assert_eq!(b.order, orders[index]);
+        assert_eq!(b.paging.order, orders[index]);
         let (x, y) = if index >= 3 { (112, 214) } else { (100, 200) };
         assert_eq!(b.doc.pages[8].objects[0].rect[0], x);
         assert_eq!(b.doc.pages[2].objects.last().unwrap().rect[1], y);
@@ -222,7 +222,7 @@ fn branch_after_growth_undo_keeps_spent_page_ids() -> R<()> {
     let tip = compare(&cap, &path)?;
     let (b, _) = reopen(&cap, &path)?;
     assert!(b.live.slots.starts_with(&slots));
-    assert_eq!(b.order, [0, 1, 8, 12, 13, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 12, 13, 2, 3, 4, 5, 6, 7]);
     for page in &slots[9..] {
         assert!(tip.1.contains_key(&format!("detached/{}", page.value())));
     }
@@ -313,7 +313,7 @@ fn grouped_table_then_linked_growth_and_release_reopen_each_step() -> R<()> {
     let (b, _) = panel.current();
     let members = b.insert_parts(&group);
     let assets = b.doc.assets.clone();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let tail = b.live.slots.len() + 1;
     grow_again(&cap, &path, Addition::Story)?;
     views::check(&mut panel, &path, (tail, tail))?;
@@ -323,7 +323,7 @@ fn grouped_table_then_linked_growth_and_release_reopen_each_step() -> R<()> {
     let focus = [9, 8, 8, tail, tail, 0];
     views::check(&mut panel, &path, (0, 0))?;
     let mut states = vec![snapshot(&path)?];
-    assert_eq!(reopen(&cap, &path)?.0.order, order);
+    assert_eq!(reopen(&cap, &path)?.0.paging.order, order);
     for index in (0..5).rev() {
         advance(&cap, &path, false).map_err(|s| format!("Undo to {index}: {s}"))?;
         let page = focus[index];
@@ -335,7 +335,7 @@ fn grouped_table_then_linked_growth_and_release_reopen_each_step() -> R<()> {
             assert!(b.insert_parts(&group).is_empty());
         }
         assert_eq!(b.doc.assets, assets);
-        assert_eq!(b.order.contains(&9), index == 0);
+        assert_eq!(b.paging.order.contains(&9), index == 0);
         states.push(snapshot(&path)?);
     }
     states.pop();

@@ -101,8 +101,8 @@ impl Checked for Current<'_, '_, '_> {
             artwork: b.art.clone(),
             assets: b.doc.assets.clone(),
             inline: b.inline.clone(),
-            positions: b.positions.clone(),
-            pagination: b.pagination.clone(),
+            positions: b.paging.positions.clone(),
+            pagination: b.paging.inputs.clone(),
             editors: b
                 .editors
                 .iter()
@@ -112,10 +112,10 @@ impl Checked for Current<'_, '_, '_> {
                     None => Version::read(self.editor, text),
                 })
                 .collect(),
-            order: b.order.clone(),
+            order: b.paging.order.clone(),
             owner: (b.active, b.page, b.browse),
             dirty: (b.changes.history_dirty, b.changes.dirty),
-            diagnostic: b.overflow_error.clone(),
+            diagnostic: b.paging.overflow_error.clone(),
             held: self.gesture_active(),
             file: (b.disk.path.clone(), b.disk.identity, b.disk.hash),
             attempt: b.disk.storage.attempt_state(),
@@ -214,11 +214,11 @@ impl Current<'_, '_, '_> {
             && expected.artwork.same_history(&b.art)
             && expected.assets == b.doc.assets
             && expected.inline == b.inline
-            && expected.positions == b.positions
-            && expected.pagination == b.pagination
-            && expected.order == b.order
+            && expected.positions == b.paging.positions
+            && expected.pagination == b.paging.inputs
+            && expected.order == b.paging.order
             && expected.dirty == (b.changes.history_dirty, b.changes.dirty)
-            && expected.diagnostic == b.overflow_error
+            && expected.diagnostic == b.paging.overflow_error
             && expected.held == self.gesture_active()
             && expected.file == (b.disk.path.clone(), b.disk.identity, b.disk.hash)
             && expected.attempt == b.disk.storage.attempt_state()

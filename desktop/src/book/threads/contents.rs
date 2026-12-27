@@ -4,7 +4,7 @@ use super::*;
 use fields::Role;
 impl Book<'_> {
     pub(in crate::book) fn location(&self, d: Dest) -> (usize, i64, i64, usize) {
-        self.locate_heading(d, &self.positions)
+        self.locate_heading(d, &self.paging.positions)
     }
 
     pub(in crate::book) fn locate_heading(
@@ -44,13 +44,13 @@ impl Book<'_> {
             .into_iter()
             .map(|i| (Dest(i, None), self.level(&self.doc.stories[i]).unwrap()))
             .collect();
-        list.extend(self.positions.keys().filter_map(|&(i, serial)| {
+        list.extend(self.paging.positions.keys().filter_map(|&(i, serial)| {
             let t = &self.doc.stories[i];
             let n = self.doc.pages[t.frames[0].page].levels[&t.id][&serial];
             let j = t.paragraphs.iter().position(|p| p.serial == serial)?;
             (n <= depth).then_some((Dest(i, Some(j)), n))
         }));
-        list.retain(|(d, _)| self.order.contains(&self.location(*d).0));
+        list.retain(|(d, _)| self.paging.order.contains(&self.location(*d).0));
         list.sort_by_key(|(d, _)| rank(*d));
         list
     }
@@ -137,7 +137,9 @@ impl Book<'_> {
     pub(in crate::book) fn partition(&self, t: &Text) -> R<(Vec<String>, Vec<Dest>)> {
         if let Some(Role::Continue(k)) = self.role(t)
             && !self.destination(k).is_some_and(|i| {
-                self.order.contains(&self.doc.stories[i].frames[0].page)
+                self.paging
+                    .order
+                    .contains(&self.doc.stories[i].frames[0].page)
                     && matches!(self.role(&self.doc.stories[i]), Some(Role::Contents(_)))
             })
         {

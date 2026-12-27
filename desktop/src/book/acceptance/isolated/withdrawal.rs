@@ -115,13 +115,13 @@ impl<'a> Draft<'a> {
             || !Arc::ptr_eq(&x.session, &b.session)
             || x.owner != (i, b.page, b.browse)
             || x.stories != b.doc.stories
-            || x.order != b.order
+            || x.order != b.paging.order
             || x.inline != b.inline
             || x.saved != b.changes.saved_pages
             || x.assets != b.doc.assets
-            || x.positions != b.positions
-            || x.pagination != b.pagination
-            || x.diagnostic != b.overflow_error
+            || x.positions != b.paging.positions
+            || x.pagination != b.paging.inputs
+            || x.diagnostic != b.paging.overflow_error
             || x.attempt != b.disk.storage.attempt_state()
             || x.dirty.0 != b.changes.history_dirty
             || (x.dirty.1 && !b.changes.dirty)
@@ -177,7 +177,7 @@ impl<'a> Draft<'a> {
         let mut restored = self.original.take().ok_or(CONFLICT)?;
         if let Some(flow) = fresh {
             restored.flow = Some(flow);
-            b.destinations.take();
+            b.paging.destinations.take();
             b.previews.borrow_mut().fill_with(|| None);
             // The allocator's high-water mark survives an abandoned
             // proposal. Keep it unsaved even through a quiet publish.
@@ -185,7 +185,7 @@ impl<'a> Draft<'a> {
             b.changes.dirty |= b.changes.history_dirty || b.changes.saved_pages != b.doc.pages;
         }
         *e = restored;
-        b.positions = positions;
+        b.paging.positions = positions;
         Ok(true)
     }
 }

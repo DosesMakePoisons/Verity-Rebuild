@@ -62,7 +62,8 @@ pub(in crate::book) fn number(side: &Side, long: bool, total: usize) -> Option<S
 
 impl Book<'_> {
     pub(in crate::book) fn link_label(&self, d: Dest) -> String {
-        self.route(d).map_or_else(|_| "?".into(), |r| padded(r.side))
+        self.route(d)
+            .map_or_else(|_| "?".into(), |r| padded(r.side))
     }
 
     pub(in crate::book) fn field_dest(&self, t: &Text) -> Option<Dest> {

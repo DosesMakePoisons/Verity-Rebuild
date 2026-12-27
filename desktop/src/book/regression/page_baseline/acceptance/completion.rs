@@ -69,7 +69,7 @@ fn a04_finish_after_pagination_without_restarting() -> R<()> {
     assert_eq!(trace, [Final, Fields, Dirty]);
     assert!(b.doc.pages == pages);
     assert_eq!(history(b)?, art);
-    assert_eq!(b.positions, b.heading_positions(&a.editor)?);
+    assert_eq!(b.paging.positions, b.heading_positions(&a.editor)?);
     unchanged(b, &a.editor)
 }
 
@@ -212,7 +212,7 @@ fn a04_finish_keeps_pagination_error_and_cached_refusal() -> R<()> {
     let before = b.live.document.clone();
     work.step(b, &a.editor)?;
     let warning = b.check_overflow().unwrap_err();
-    assert!(b.pagination.is_some());
+    assert!(b.paging.inputs.is_some());
     assert_eq!(work.next(), Next::Final);
     let (result, trace) = observe(None, || work.finish(b, &a.editor));
     result?;
@@ -319,7 +319,7 @@ fn a04_finish_matches_old_contents_and_drops_a_warm_preview() -> R<()> {
     assert_eq!(b.live.slots, control.live.slots);
     assert_eq!(orders(b), orders(control));
     assert_eq!(history(b)?, history(control)?);
-    assert_eq!(b.positions, control.positions);
+    assert_eq!(b.paging.positions, control.paging.positions);
     assert_eq!(
         (b.changes.history_dirty, b.changes.dirty),
         (control.changes.history_dirty, control.changes.dirty)

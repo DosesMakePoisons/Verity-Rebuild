@@ -106,7 +106,8 @@ impl App<'_> {
             .clone();
         b.settle_before_change(&self.editor)?;
         let page = frame.page;
-        if b.doc.stories[b.active].frames.get(i) != Some(&frame) || !b.order.contains(&page) {
+        if b.doc.stories[b.active].frames.get(i) != Some(&frame) || !b.paging.order.contains(&page)
+        {
             return Err("Page removed".into());
         }
         b.focus(&mut self.editor, page, b.active)?;

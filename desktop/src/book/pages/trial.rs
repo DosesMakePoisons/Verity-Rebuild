@@ -45,16 +45,16 @@ impl Checkpoint {
             art: b.art.clone(),
             stories: b.doc.stories.len(),
             links: b.inline.len(),
-            order: b.order.clone(),
-            positions: b.positions.clone(),
+            order: b.paging.order.clone(),
+            positions: b.paging.positions.clone(),
             browse: b.browse,
             flags: (
                 b.changes.dirty,
                 b.changes.history_dirty,
                 b.refused.warned_close,
             ),
-            pagination: b.pagination.clone(),
-            diagnostic: b.overflow_error.clone(),
+            pagination: b.paging.inputs.clone(),
+            diagnostic: b.paging.overflow_error.clone(),
         })
     }
     fn refuse(self, b: &mut Book, failure: Failure) -> String {
@@ -75,16 +75,16 @@ impl Checkpoint {
         b.doc.stories.truncate(self.stories);
         b.editors.truncate(self.stories);
         b.inline.truncate(self.links);
-        b.order = self.order;
-        b.positions = self.positions;
+        b.paging.order = self.order;
+        b.paging.positions = self.positions;
         b.browse = self.browse;
         (
             b.changes.dirty,
             b.changes.history_dirty,
             b.refused.warned_close,
         ) = self.flags;
-        b.pagination = self.pagination;
-        b.overflow_error = self.diagnostic;
+        b.paging.inputs = self.pagination;
+        b.paging.overflow_error = self.diagnostic;
         b.invalidate_page_order();
     }
 }
@@ -114,7 +114,7 @@ impl<'a> Book<'a> {
 
     pub(in crate::book) fn surviving_view(&self, e: &Editor<'a>, focus: usize) -> R<Destination> {
         let page = std::iter::once(focus)
-            .chain(self.order.iter().copied())
+            .chain(self.paging.order.iter().copied())
             .find(|&page| {
                 self.doc
                     .stories

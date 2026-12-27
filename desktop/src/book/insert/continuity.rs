@@ -57,7 +57,7 @@ impl Model {
     fn retained(&self, b: &Book, group: &str, parts: &[(usize, usize)]) -> bool {
         let start = parts[0].1;
         parts.len() > 1
-            && b.order.get(b.rank(start) + 1) == Some(&parts[1].1)
+            && b.paging.order.get(b.rank(start) + 1) == Some(&parts[1].1)
             && b.page_inserts(start)
                 .any(|p| p.group == group && p.index == 0 && p.model.placement == self.placement)
     }
@@ -95,7 +95,7 @@ impl Model {
         if parts
             .iter()
             .enumerate()
-            .any(|(i, &(_, slot))| b.order.get(start + i) != Some(&slot))
+            .any(|(i, &(_, slot))| b.paging.order.get(start + i) != Some(&slot))
         {
             return Err(
                 "Another page prevents a continuous table. Check page order or allow a gap.".into(),
@@ -124,7 +124,8 @@ impl Book<'_> {
         };
         let seq = self.sequence();
         let manual = seq.pages.contains(&start);
-        self.order
+        self.paging
+            .order
             .iter()
             .copied()
             .filter(|&slot| {

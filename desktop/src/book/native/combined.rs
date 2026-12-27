@@ -122,7 +122,7 @@ impl<'b, 'a> Combined<'b, 'a> {
             false,
         )?;
         if &undo.document != self.before
-            || undo.order != self.book.order
+            || undo.order != self.book.paging.order
             || undo.selection != self.step.1
             || undo.shown != self.before_shown
             || !undo.archive.is_empty()
@@ -226,12 +226,13 @@ impl Host {
             return Err("The continuation owner changed".into());
         }
         let position = book
+            .paging
             .order
             .iter()
             .position(|&i| live.slots.get(i) == Some(&page))
             .ok_or("Missing continuation")?;
         let prior = position.checked_sub(1).ok_or("Missing preceding page")?;
-        let growth = live.growth(book.order[position], book.order[prior])?;
+        let growth = live.growth(book.paging.order[position], book.paging.order[prior])?;
         Ok(Self {
             owner: owner.value(),
             position,
@@ -244,7 +245,7 @@ impl Version {
     fn measured(book: &Book, selection: [Location; 2]) -> Self {
         Self {
             document: book.live.document.clone(),
-            order: book.order.clone(),
+            order: book.paging.order.clone(),
             archive: Archive::default(),
             selection,
             shown: None,

@@ -108,7 +108,7 @@ impl Book<'_> {
             editor,
             interactive,
             Edition {
-                pages: 0..self.order.len(),
+                pages: 0..self.paging.order.len(),
                 title: None,
             },
         )
@@ -127,6 +127,7 @@ impl Book<'_> {
         let mut body = String::from(START);
         let mut controls = BTreeMap::new();
         let pages = self
+            .paging
             .order
             .get(range)
             .filter(|x| !x.is_empty())
@@ -154,7 +155,10 @@ impl Book<'_> {
         page: usize,
         omit_running: bool,
     ) -> Option<&'s Room> {
-        let first = story.frames.iter().find(|f| self.order.contains(&f.page))?;
+        let first = story
+            .frames
+            .iter()
+            .find(|f| self.paging.order.contains(&f.page))?;
         (first.page == page && !(omit_running && running_field(self.role(story)))).then_some(first)
     }
 

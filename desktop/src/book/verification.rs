@@ -15,7 +15,7 @@ impl App<'_> {
         b.check_overflow()?;
         for page in 0..b.total() {
             let mut out = vec![0; 640 * 840];
-            check_page(b, e, (v, &mut out), b.order[page])?;
+            check_page(b, e, (v, &mut out), b.paging.order[page])?;
             let pixels: Vec<u8> = out
                 .iter()
                 .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])

@@ -61,7 +61,7 @@ fn cl17_identical_titles_keep_their_own_targets_when_pages_reorder() -> R<()> {
     assert_eq!(shown(&a, i)?, "Read See page 4 then See page 8");
     a.page_action(pages::Action::Move(7, 3, false))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 2, 7, 3, 4, 5, 6]);
+    assert_eq!(b.paging.order, [0, 1, 2, 7, 3, 4, 5, 6]);
     assert_eq!(printed(&a, first)?, (one.0, "5".to_owned()));
     assert_eq!(printed(&a, second)?, (two.0, "4".to_owned()));
     assert_eq!(

@@ -197,7 +197,7 @@ fn release_replays_the_same_frame_picture_and_destination() -> R<()> {
     let before = b.live.document.clone();
     let pages = b.doc.pages.clone();
     let assets = b.doc.assets.clone();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let slots = b.live.slots.clone();
     let occupied = thumbnail(&b, &e)?;
     shorten(&mut b, &mut e)?;
@@ -221,7 +221,7 @@ fn release_replays_the_same_frame_picture_and_destination() -> R<()> {
         b.follow(&mut e)?;
         assert_eq!(&b.live.document, expected);
         assert_eq!(e.locations(), endpoints);
-        assert_eq!(b.order, order);
+        assert_eq!(b.paging.order, order);
         assert_eq!(b.live.slots, slots);
         assert!(b.doc.pages == pages && b.doc.assets == assets);
         assert!(b.pictures.images.contains_key(&asset));
@@ -310,14 +310,14 @@ fn e06_linked_growth_and_review_are_consumed_once() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e) = Book::load(&cap, None)?;
     add_story(&mut b, &mut e)?;
-    let prior = b.order.clone();
+    let prior = b.paging.order.clone();
     let (result, trace) = observe(None, || grow(&mut b, &mut e));
     result?;
     let mut expected = TEXT.to_vec();
     expected.push(Step::Review);
     assert_eq!(trace, expected);
-    assert_eq!(b.order.len(), prior.len() + 1);
-    assert_eq!(b.order, membership(&b));
+    assert_eq!(b.paging.order.len(), prior.len() + 1);
+    assert_eq!(b.paging.order, membership(&b));
     unchanged(&mut b, &e)?;
     update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;
     propose_shorter(&mut b, &mut e)?;

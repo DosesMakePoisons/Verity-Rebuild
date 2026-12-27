@@ -107,9 +107,9 @@ impl<'a> Book<'a> {
         self.art.observed[0].clone_from(&step.before);
         self.art.stacks[1].push(step);
         self.art.epoch = self.art.epoch.wrapping_add(1);
-        self.order.retain(|&slot| slot != page);
-        self.overflow_error = proof.diagnostic.clone();
-        self.pagination = None;
+        self.paging.order.retain(|&slot| slot != page);
+        self.paging.overflow_error = proof.diagnostic.clone();
+        self.paging.inputs = None;
         self.invalidate_page_order();
         self.changes.history_dirty = true;
         self.changes.dirty = true;

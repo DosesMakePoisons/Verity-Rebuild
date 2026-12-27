@@ -132,7 +132,7 @@ fn check(b: &Book, first: usize, order: Order) -> R<()> {
         let d = Dest(i, Some(1));
         let t = &b.doc.stories[i];
         let id = t.paragraphs[1].serial;
-        assert_eq!(b.positions[&(i, id)], 0);
+        assert_eq!(b.paging.positions[&(i, id)], 0);
         assert_eq!(b.field(i)?.unwrap().mark_slot(1), Some(slot));
         assert_eq!(b.destination_slot(d)?, slot);
         assert_eq!(b.route(d)?.page, b.live.slots[slot]);

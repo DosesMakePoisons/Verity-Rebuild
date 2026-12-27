@@ -35,7 +35,8 @@ impl Book<'_> {
 
     pub(in crate::book) fn destination_slot(&self, dest: Dest) -> R<usize> {
         let page = self.route(dest)?.page;
-        self.order
+        self.paging
+            .order
             .iter()
             .copied()
             .find(|&slot| self.live.slots.get(slot) == Some(&page))

@@ -81,7 +81,7 @@ fn install19_retain_page_photo_and_regrow() -> R<()> {
     b.select_art(Some(b.doc.pages[2].objects.len() - 1));
     b.edit_group(&a.editor, table(), group.clone())?;
     assert_eq!(b.insert_parts(&group), [(0, 2), (1, 10), (2, 11)]);
-    assert_eq!(&b.order[2..8], &[2, 10, 11, 8, 9, 3]);
+    assert_eq!(&b.paging.order[2..8], &[2, 10, 11, 8, 9, 3]);
     assert!(b.doc.pages[8..10] == short[8..]);
     b.object_history(&mut a.editor, false)?;
     assert!(b.doc.pages[..10] == short);

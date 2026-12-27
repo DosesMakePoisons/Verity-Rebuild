@@ -106,8 +106,8 @@ fn a03_handoff_matches_original_with_earlier_art_and_parked_redo() -> R<()> {
     work.until(&mut b, &e, Next::Capture)?;
     work.finish(&mut b, &e)?;
     assert!(b.live == control.live && b.doc.stories == control.doc.stories);
-    assert_eq!(b.order, control.order);
-    assert_eq!(b.positions, control.positions);
+    assert_eq!(b.paging.order, control.paging.order);
+    assert_eq!(b.paging.positions, control.paging.positions);
     assert_eq!(e.locations(), original.locations());
     assert_eq!(
         (b.changes.dirty, b.changes.history_dirty),

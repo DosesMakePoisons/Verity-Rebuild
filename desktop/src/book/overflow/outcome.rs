@@ -60,7 +60,7 @@ fn coverage(b: &Book, problem: &Problem) -> Option<Vec<(String, std::ops::Range<
         let tail = collect_pages(b, flow, &mut used, t.frames[0].page);
         tails.insert(t.id.clone(), tail);
     }
-    (!tails.is_empty() && arrange_pages(b, used, tails) == b.order).then_some(ranges)
+    (!tails.is_empty() && arrange_pages(b, used, tails) == b.paging.order).then_some(ranges)
 }
 
 fn evidence(b: &Book, problem: &Problem) -> Option<Evidence> {
@@ -136,10 +136,10 @@ impl Book<'_> {
     // visible automatic siblings. Repeated evidence must still prove their
     // content, placement and coverage independently.
     pub(in crate::book) fn standing_sequence(&self) -> Option<Standing> {
-        let warning = self.overflow_error.as_ref()?;
+        let warning = self.paging.overflow_error.as_ref()?;
         warning.evidence.as_ref()?;
         let mut tails = BTreeMap::new();
-        let mut used = self.order.iter().copied().collect();
+        let mut used = self.paging.order.iter().copied().collect();
         for i in leads(self) {
             let t = &self.doc.stories[i];
             let tail = collect_pages(self, self.flow(t).ok()?, &mut used, t.frames[0].page);
@@ -171,9 +171,9 @@ impl Book<'_> {
                     .as_ref()
                     .is_some_and(|a| self.live.assigned_to(n, &a.source))
         });
-        if (!complete && self.overflow_error.is_none())
+        if (!complete && self.paging.overflow_error.is_none())
             || !valid
-            || arrange_pages(self, used, tails) != self.order
+            || arrange_pages(self, used, tails) != self.paging.order
         {
             return Err(CHANGED.into());
         }
@@ -181,9 +181,9 @@ impl Book<'_> {
     }
 
     pub(in crate::book) fn reset_candidate(&mut self, standing: Option<&Standing>) -> R<()> {
-        self.order = page_order::initial(&self.doc)?;
+        self.paging.order = page_order::initial(&self.doc)?;
         if let Some(s) = standing {
-            self.order.clone_from(&s.expected);
+            self.paging.order.clone_from(&s.expected);
         }
         self.invalidate_page_order();
         self.check_candidate(standing)
@@ -193,12 +193,12 @@ impl Book<'_> {
         // The enclosing page/insert trial owns rollback, including earlier
         // candidate appends and changes to already existing pages.
         let count = self.doc.pages.len();
-        self.overflow_error = match settle(self) {
+        self.paging.overflow_error = match settle(self) {
             Ok(()) => None,
             Err(problem) => Some(repeated(self, standing, count, problem)?),
         };
-        self.pagination = self.pagination_inputs();
-        if self.browse.is_some_and(|p| !self.order.contains(&p)) {
+        self.paging.inputs = self.pagination_inputs();
+        if self.browse.is_some_and(|p| !self.paging.order.contains(&p)) {
             self.browse = None;
         }
         Ok(())
@@ -215,7 +215,7 @@ fn repeated(
         return Err(problem.into());
     };
     let warning = Diagnostic::record(b, problem);
-    if count != b.doc.pages.len() || b.order != prior.expected || warning != prior.warning {
+    if count != b.doc.pages.len() || b.paging.order != prior.expected || warning != prior.warning {
         return Err(warning.message());
     }
     Ok(warning)

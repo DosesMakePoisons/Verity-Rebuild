@@ -15,7 +15,7 @@ impl Book<'_> {
             .stories
             .iter()
             .enumerate()
-            .filter(|(_, t)| t.frames.iter().any(|f| self.order.contains(&f.page)))
+            .filter(|(_, t)| t.frames.iter().any(|f| self.paging.order.contains(&f.page)))
         {
             self.field(i)?;
         }
@@ -29,7 +29,7 @@ impl Book<'_> {
         };
         let mut out = vec![0; 1280 * 1680];
         for i in 0..self.total() {
-            paint_page(self, e, (v, &mut out), (self.order[i], None, true))?;
+            paint_page(self, e, (v, &mut out), (self.paging.order[i], None, true))?;
             let pixels: Vec<u8> = out
                 .iter()
                 .flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8])

@@ -164,7 +164,7 @@ fn replay16_special_matches_shortcut() -> R<()> {
     let expected = (
         orders(b),
         fields(b),
-        b.overflow_error.clone(),
+        b.paging.overflow_error.clone(),
         b.live.document.clone(),
     );
     reopen(&mut a, &path)?;
@@ -177,7 +177,7 @@ fn replay16_special_matches_shortcut() -> R<()> {
         (
             orders(b),
             fields(b),
-            b.overflow_error.clone(),
+            b.paging.overflow_error.clone(),
             b.live.document.clone()
         )
     );

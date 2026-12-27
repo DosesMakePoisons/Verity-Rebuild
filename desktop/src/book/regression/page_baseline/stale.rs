@@ -50,7 +50,7 @@ fn reflow(cmd: Action) -> R<()> {
         };
         expected.retain(|&i| i != from);
         expected.insert(expected.iter().position(|&i| i == to).unwrap(), from);
-        assert_eq!(b.order, expected);
+        assert_eq!(b.paging.order, expected);
         assert_eq!(history(b)?, [prior[0] + 1, 0]);
     }
     Ok(())
@@ -155,7 +155,7 @@ fn hide(b: &mut Book, e: &Editor, slot: usize) -> R<()> {
     b.doc.pages[0].sequence = Some(seq);
     b.reset_order()?;
     b.publish(e)?;
-    assert!(!b.order.contains(&slot));
+    assert!(!b.paging.order.contains(&slot));
     checkpoint(b, e)
 }
 

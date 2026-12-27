@@ -7,7 +7,7 @@ impl Checkpoint {
     fn source(&self, book: &Book, before: &Document) -> R<()> {
         if fingerprint(&self.native_bytes()?) != book.disk.hash
             || self.current.document != *before
-            || self.current.order != book.order
+            || self.current.order != book.paging.order
             || self.slots != book.live.slots
         {
             return Err("The new edit does not follow this saved revision".into());

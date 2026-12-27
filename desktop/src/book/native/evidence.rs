@@ -37,12 +37,12 @@ impl Book<'_> {
                 .pages
                 .iter()
                 .all(|p| !p.id.is_empty() && keys.insert(&p.id))
-            || self.order.len() + self.live.archive.page_count() != slots.len()
-            || page_order::initial(&self.doc).ok()? != self.order
+            || self.paging.order.len() + self.live.archive.page_count() != slots.len()
+            || page_order::initial(&self.doc).ok()? != self.paging.order
         {
             return None;
         }
-        let order = self.order.iter().map(|&i| self.live.slots[i]);
+        let order = self.paging.order.iter().map(|&i| self.live.slots[i]);
         measured.pages().eq(order).then_some(slots)
     }
 
@@ -70,7 +70,7 @@ impl Book<'_> {
         } else {
             check_stories(self, &self.live.archive.combined(measured).ok()?)?;
         }
-        if self.heading_positions(editor).ok()? != self.positions {
+        if self.heading_positions(editor).ok()? != self.paging.positions {
             return None;
         }
         library::validate(&self.doc).ok()?;

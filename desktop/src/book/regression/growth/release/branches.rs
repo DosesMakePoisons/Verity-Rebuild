@@ -70,9 +70,9 @@ pub(super) fn compare(cap: &Capture, path: &Path, pages: usize) -> R<Snapshot> {
     let live = path.with_extension("live.v11");
     let (ordinary, editor) = Book::load(cap, Some(live.clone()))?;
     let (mut full, restored) = resume(cap, &ok(fs::read(path))?)?;
-    assert_eq!(ordinary.order.len(), 12);
+    assert_eq!(ordinary.paging.order.len(), 12);
     assert_eq!(full.live.document, ordinary.live.document);
-    assert_eq!(full.order, ordinary.order);
+    assert_eq!(full.paging.order, ordinary.paging.order);
     assert_eq!(full.live.slots, ordinary.live.slots);
     assert_eq!(restored.locations(), editor.locations());
     assert_eq!(restored.fragment_floor(), editor.fragment_floor());
@@ -82,7 +82,7 @@ pub(super) fn compare(cap: &Capture, path: &Path, pages: usize) -> R<Snapshot> {
     let mut order = vec![0, 1];
     order.extend(8..pages);
     order.extend(2..8);
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert_eq!(b.live.document, actual.0);
     assert_eq!(b.live.slots, full.live.slots);
     assert_eq!(e.locations(), editor.locations());

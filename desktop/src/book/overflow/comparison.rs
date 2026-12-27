@@ -80,12 +80,12 @@ fn contents_parity() -> R<()> {
     assert!(legacy.dests == shared.dests);
     b.publish(&e)?;
     other.publish(&active)?;
-    assert_eq!(b.order, other.order);
+    assert_eq!(b.paging.order, other.paging.order);
     let path = std::env::temp_dir().join(format!("contents-{}.v11", uid()));
     other.write(&active, &path)?;
     let (restored, _) = Book::load(&cap, Some(path.clone()))?;
     assert_eq!(restored.live.document, other.live.document);
-    assert_eq!(restored.order, b.order);
+    assert_eq!(restored.paging.order, b.paging.order);
     let reopened = restored.flow(&restored.doc.stories[story])?;
     let final_flow = b.flow(&b.doc.stories[story])?;
     assert_eq!(reopened.lines, final_flow.lines);

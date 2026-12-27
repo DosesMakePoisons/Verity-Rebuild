@@ -83,7 +83,7 @@ fn cl02_blank_add_matches_fresh_body_geometry_with_new_identities() -> R<()> {
         (b.editors.len(), b.live.story_count()),
         (stories + 2, stories + 2)
     );
-    assert_eq!(b.order[b.rank(2) + 1], 8);
+    assert_eq!(b.paging.order[b.rank(2) + 1], 8);
     assert!(b.art.observed == b.doc.pages);
     Ok(())
 }
@@ -253,7 +253,7 @@ fn cl02_refused_duplicate_keeps_identities_stories_and_slots() -> R<()> {
         b.doc.pages.clone(),
         b.doc.stories.clone(),
         b.live.clone(),
-        b.order.clone(),
+        b.paging.order.clone(),
     );
     let counts = (b.editors.len(), b.inline.len(), b.previews.borrow().len());
     let state = (
@@ -269,7 +269,7 @@ fn cl02_refused_duplicate_keeps_identities_stories_and_slots() -> R<()> {
     assert!(b.live == live && b.live.story_count() == stories.len());
     assert_eq!(b.live.slots.len(), pages.len());
     assert_eq!(
-        (b.order.as_slice(), b.visible_page()),
+        (b.paging.order.as_slice(), b.visible_page()),
         (order.as_slice(), empty)
     );
     assert_eq!(

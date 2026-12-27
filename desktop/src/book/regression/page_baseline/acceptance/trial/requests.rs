@@ -129,7 +129,7 @@ fn insert18_limit_owns_twenty_three_pages() -> R<()> {
         assert_eq!(*slot, index + 7);
     }
     assert_eq!(history(b)?, [steps[0] + 1, 0]);
-    assert_eq!(b.order.len(), 31);
+    assert_eq!(b.paging.order.len(), 31);
     b.object_history(&mut a.editor, false)?;
     assert_eq!(orders(b), order);
     b.object_history(&mut a.editor, true)?;
@@ -205,9 +205,9 @@ fn insert18_real_linked_growth_precedes_table() -> R<()> {
     apply(&mut a, Kind::Table)?;
     seen();
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.order, [0, 1, 9, 10, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 9, 10, 8, 2, 3, 4, 5, 6, 7]);
     b.object_history(&mut a.editor, false)?;
-    assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.doc.stories[story].paragraphs[0].text, "Hello Hello Hello");
     Ok(())
 }

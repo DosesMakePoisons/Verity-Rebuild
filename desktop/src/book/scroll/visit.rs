@@ -13,7 +13,7 @@ impl Book<'_> {
         if self.preview_held() {
             return Err("Confirm or cancel the preview before changing pages".into());
         }
-        if !self.order.contains(&page) {
+        if !self.paging.order.contains(&page) {
             return Err("Contents has changed".into());
         }
         let id = self.doc.pages[page].id.clone();
@@ -21,7 +21,7 @@ impl Book<'_> {
         if publish || self.has_input(e) {
             self.publish(e)?;
         }
-        if !self.order.contains(&page)
+        if !self.paging.order.contains(&page)
             || self.doc.pages[page].id != id
             || slot.is_none()
             || self.live.slots.get(page).copied() != slot

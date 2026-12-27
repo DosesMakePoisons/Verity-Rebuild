@@ -19,19 +19,19 @@ impl Shape {
     fn read(b: &Book) -> R<Self> {
         Ok(Self {
             pages: b.doc.pages.clone(),
-            order: b.order.clone(),
+            order: b.paging.order.clone(),
             stories: ok(serde_json::to_vec(&b.doc.stories))?,
             editors: b.editors.iter().map(Option::is_some).collect(),
             observed: b.art.observed.clone(),
             previews: b.previews.borrow().len(),
             live: b.live.clone(),
-            inputs: b.pagination.clone(),
+            inputs: b.paging.inputs.clone(),
         })
     }
     // The cached inputs are compared apart, because a refusal may renew them.
     fn same(&self, b: &Book) -> R<()> {
         assert!(self.pages == b.doc.pages && self.observed == b.art.observed);
-        assert_eq!(self.order, b.order);
+        assert_eq!(self.order, b.paging.order);
         assert!(self.stories == ok(serde_json::to_vec(&b.doc.stories))?);
         assert!(
             b.editors
@@ -73,7 +73,7 @@ fn cl16_growth_appends_a_ninth_sheet_after_its_lead() -> R<()> {
     let cap = capture()?;
     let mut a = issue(&cap)?;
     let b = a.book.as_mut().unwrap();
-    let (old, stories) = (b.order.clone(), b.doc.stories.len());
+    let (old, stories) = (b.paging.order.clone(), b.doc.stories.len());
     assert_eq!((b.doc.pages.len(), old.len()), (8, 8));
     let source = lead(b);
     let ((), n) = turns(|| b.paginate());
@@ -86,7 +86,7 @@ fn cl16_growth_appends_a_ninth_sheet_after_its_lead() -> R<()> {
         .position(|&p| p == parent)
         .ok_or("lead hidden")?;
     want.insert(at + 1, 8);
-    assert_eq!(b.order, want);
+    assert_eq!(b.paging.order, want);
     assert_eq!(
         (b.doc.pages.len(), b.total(), b.doc.stories.len()),
         (9, 9, stories + 3)
@@ -110,7 +110,7 @@ fn cl16_growth_appends_a_ninth_sheet_after_its_lead() -> R<()> {
     assert_eq!(b.previews.borrow().len(), 9);
     assert_eq!(b.live.slots.len(), 9);
     assert!(b.live.assigned_to(8, &source));
-    assert!(b.pagination.is_some());
+    assert!(b.paging.inputs.is_some());
     Ok(())
 }
 
@@ -127,7 +127,7 @@ fn cl16_unchanged_inputs_skip_and_a_forced_pass_adds_nothing() -> R<()> {
         let ((), n) = turns(|| if forced { b.repaginate() } else { b.paginate() });
         assert_eq!(n, want, "forced {forced}");
         was.same(b)?;
-        assert!(b.pagination == was.inputs);
+        assert!(b.paging.inputs == was.inputs);
         b.check_overflow()?;
     }
     let now = b.doc.pages.iter().filter(|p| p.auto.is_some()).count();
@@ -144,11 +144,11 @@ fn cl16_exhaust_after_growth_keeps_every_sheet() -> R<()> {
     b.paginate();
     let was = Shape::read(b)?;
     exhausted(b);
-    assert_eq!(format!("{:?}", b.overflow_error), "Some(Unsettled)");
+    assert_eq!(format!("{:?}", b.paging.overflow_error), "Some(Unsettled)");
     assert_eq!(b.check_overflow().unwrap_err(), UNSETTLED);
     assert!(b.standing_sequence().is_some());
     was.same(b)?;
-    assert!(b.pagination == was.inputs);
+    assert!(b.paging.inputs == was.inputs);
     // The cached inputs are unchanged, so the warning stands without a pass.
     let ((), n) = turns(|| b.paginate());
     assert_eq!(n, 0);
@@ -157,7 +157,7 @@ fn cl16_exhaust_after_growth_keeps_every_sheet() -> R<()> {
     let ((), n) = turns(|| b.repaginate());
     assert_eq!(n, 1);
     b.check_overflow()?;
-    assert!(b.pagination == was.inputs);
+    assert!(b.paging.inputs == was.inputs);
     was.same(b)
 }
 
@@ -170,16 +170,16 @@ fn cl16_exhaust_retry_repeats_the_same_diagnostic() -> R<()> {
     a.assign(fields::Action::Contents(3))?;
     let b = a.book.as_mut().unwrap();
     exhausted(b);
-    let first = b.overflow_error.clone();
+    let first = b.paging.overflow_error.clone();
     assert!(first.is_some());
     let before = Before::read(b, &a.editor)?;
     let was = Shape::read(b)?;
     exhausted(b);
-    assert_eq!(b.overflow_error, first);
+    assert_eq!(b.paging.overflow_error, first);
     assert_eq!(b.check_overflow().unwrap_err(), UNSETTLED);
     before.check(b, &a.editor)?;
     was.same(b)?;
-    assert!(b.pagination == was.inputs);
+    assert!(b.paging.inputs == was.inputs);
     assert_eq!((b.doc.pages.len(), b.total()), (9, 9));
     Ok(())
 }
@@ -194,13 +194,13 @@ fn cl16_zero_capacity_refuses_the_ninth_sheet() -> R<()> {
     let (((), s), n) = turns(|| play([Zero(1); 3], || b.paginate()));
     assert!(s.hit);
     assert_eq!(n, 0);
-    let seen = format!("{:?}", b.overflow_error);
+    let seen = format!("{:?}", b.paging.overflow_error);
     let want = format!("Some(Zero {{ source: {source:?}, story: ");
     assert!(seen.starts_with(&want), "{seen}");
     assert_eq!(b.check_overflow().unwrap_err(), ZERO);
     was.same(b)?;
     // The refusal still caches the new inputs, so paginate does not retry.
-    assert!(b.pagination != was.inputs);
+    assert!(b.paging.inputs != was.inputs);
     let ((), n) = turns(|| b.paginate());
     assert_eq!(n, 0);
     assert_eq!(b.check_overflow().unwrap_err(), ZERO);
@@ -238,7 +238,7 @@ fn cl16_interrupted_append_leaves_no_orphan_sheet() -> R<()> {
     assert_eq!(n, 0);
     assert!(SAVED.take().is_some());
     let want = format!("Some(Structural({:?}))", "Pagination stop Append");
-    assert_eq!(format!("{:?}", b.overflow_error), want);
+    assert_eq!(format!("{:?}", b.paging.overflow_error), want);
     assert_eq!(b.check_overflow().unwrap_err(), "Pagination stop Append");
     was.same(b)?;
     assert_eq!((b.doc.pages.len(), b.live.slots.len()), (8, 8));
@@ -274,7 +274,7 @@ fn cl16_exhaust_during_growth_restores_the_eight_original_sheets() -> R<()> {
         (b.doc.pages.len(), b.total(), b.live.slots.len()),
         (8, 8, 8)
     );
-    assert!(b.pagination != original.inputs);
+    assert!(b.paging.inputs != original.inputs);
     let ((), n) = turns(|| b.paginate());
     assert_eq!(n, 0);
     assert_eq!(b.check_overflow().unwrap_err(), UNSETTLED);

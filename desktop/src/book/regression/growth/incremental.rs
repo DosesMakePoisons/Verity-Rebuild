@@ -78,7 +78,7 @@ fn automatic_local_and_cascading_work() -> R<()> {
         }
         hot.1.compare_layout(&full.1)?;
         hot.1.compare_frames(&full.1)?;
-        assert_eq!(hot.0.order, full.0.order);
+        assert_eq!(hot.0.paging.order, full.0.paging.order);
         let current = &hot.0.doc.stories[hot.0.active];
         let restored = hot.0.live.editor(&cap, current)?;
         hot.1.compare_frames(&restored)?;

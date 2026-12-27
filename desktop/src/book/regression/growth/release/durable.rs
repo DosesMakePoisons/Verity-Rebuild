@@ -54,7 +54,7 @@ fn check_picture(cap: &Capture, picture: usize) -> R<()> {
     let (mut b, mut e, asset) = example_with_photo(cap, picture)?;
     let initial = saved(&mut b, &e, &path.with_extension("live.v11"))?;
     let before = b.live.document.clone();
-    let original = (b.order.clone(), e.locations(), e.fragment_floor());
+    let original = (b.paging.order.clone(), e.locations(), e.fragment_floor());
     let slots = b.live.slots.clone();
     let pages = b.doc.pages.clone();
     shorten(&mut b, &mut e)?;
@@ -80,12 +80,12 @@ fn check_picture(cap: &Capture, picture: usize) -> R<()> {
         if redo {
             assert_eq!(doc, short.0);
             assert!(parts == short.1);
-            assert_eq!(b.order, [0, 1, picture, 2, 3, 4, 5, 6, 7]);
+            assert_eq!(b.paging.order, [0, 1, picture, 2, 3, 4, 5, 6, 7]);
             assert_eq!((e.locations(), e.fragment_floor()), after);
         } else {
             assert_eq!(doc, before);
             assert_eq!(
-                (&b.order, e.locations(), e.fragment_floor()),
+                (&b.paging.order, e.locations(), e.fragment_floor()),
                 (&original.0, original.1, after.1)
             );
             assert!(b.doc.pages == pages);
@@ -129,7 +129,7 @@ fn durable_reopens_two_archived_pages_in_their_original_order() -> R<()> {
     advance(&cap, &path, false)?;
     let (mut b, mut e) = reopen(&cap, &path)?;
     assert_eq!(b.live.document, before);
-    assert_eq!(b.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
     // The older story steps remain real, usable steps.
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
@@ -304,7 +304,7 @@ fn durable_resize_restores_the_selection_in_either_direction() -> R<()> {
         drop((b, e));
         advance(&cap, &path, true)?;
         let (b, e) = reopen(&cap, &path)?;
-        assert_eq!(b.order.len(), 8);
+        assert_eq!(b.paging.order.len(), 8);
         assert_eq!(e.locations(), end);
         assert_eq!((b.visible_page(), b.page), (0, 0));
         assert!(ok(magazine::read(&ok(fs::read(&path))?))? == short);

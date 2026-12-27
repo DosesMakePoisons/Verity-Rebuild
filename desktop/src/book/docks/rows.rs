@@ -43,7 +43,7 @@ impl Book<'_> {
                     t.frames
                         .iter()
                         .enumerate()
-                        .filter(|(_, f)| self.order.contains(&f.page))
+                        .filter(|(_, f)| self.paging.order.contains(&f.page))
                         .map(|p| frame_row(self, p)),
                 );
             }
@@ -89,7 +89,7 @@ impl Book<'_> {
                 self.doc.stories[i]
                     .frames
                     .iter()
-                    .any(|f| self.order.contains(&f.page))
+                    .any(|f| self.paging.order.contains(&f.page))
                     && self.story_overflow(i, e)?,
             );
         }
@@ -98,7 +98,7 @@ impl Book<'_> {
                 .frames
                 .iter()
                 .rev()
-                .find(|f| self.order.contains(&f.page))
+                .find(|f| self.paging.order.contains(&f.page))
                 .ok_or("No frame")?
                 .page;
             rows.push(action(
@@ -194,7 +194,7 @@ pub(in crate::book) fn page_warnings(b: &Book) -> Vec<Row> {
         let Some(n) = t
             .frames
             .iter()
-            .find(|f| b.order.contains(&f.page))
+            .find(|f| b.paging.order.contains(&f.page))
             .map(|f| f.page)
         else {
             continue;
@@ -205,7 +205,7 @@ pub(in crate::book) fn page_warnings(b: &Book) -> Vec<Row> {
                 Do::Visit(n),
             ))
         }
-        let broken = t.frames.iter().any(|f| !b.order.contains(&f.page));
+        let broken = t.frames.iter().any(|f| !b.paging.order.contains(&f.page));
         let link = matches!(
             b.role(t),
             Some(

@@ -292,8 +292,8 @@ impl<'a> Book<'a> {
         host.check_release(self, stage, &text)?;
         let (sequence, additions) = stage.continuations(&self.doc.pages, t)?;
         if !additions.is_empty() {
-            self.pagination = None;
-            self.order.clone_from(&sequence.pages);
+            self.paging.inputs = None;
+            self.paging.order.clone_from(&sequence.pages);
             self.doc.pages[0].sequence = Some(sequence);
             self.art.observed[0]
                 .sequence

@@ -93,7 +93,8 @@ impl Book<'_> {
             .iter()
             .enumerate()
             .filter(|(_, t)| {
-                self.order.contains(&t.frames[0].page) && self.level(t).is_some_and(|n| n <= max)
+                self.paging.order.contains(&t.frames[0].page)
+                    && self.level(t).is_some_and(|n| n <= max)
             })
             .map(|(i, _)| i)
             .collect();
@@ -102,7 +103,8 @@ impl Book<'_> {
     }
     // Use publication order followed by retained object order within each page.
     fn equations(&self) -> impl Iterator<Item = &str> {
-        self.order
+        self.paging
+            .order
             .iter()
             .flat_map(|&n| self.doc.pages[n].equation_ids())
     }
@@ -233,7 +235,7 @@ impl Book<'_> {
 
     fn contents_fields(&self, add: &mut impl FnMut(String, Action)) {
         for (j, _) in self.doc.stories.iter().enumerate().filter(|(_, t)| {
-            self.order.contains(&t.frames[0].page)
+            self.paging.order.contains(&t.frames[0].page)
                 && self.rank(t.frames[0].page) < self.rank(self.page)
                 && matches!(self.role(t), Some(Role::Contents(_)))
         }) {
@@ -282,7 +284,11 @@ impl Book<'_> {
         match role {
             Role::Template(_, id) => self
                 .destination(id)
-                .filter(|i| self.order.contains(&self.doc.stories[*i].frames[0].page))
+                .filter(|i| {
+                    self.paging
+                        .order
+                        .contains(&self.doc.stories[*i].frames[0].page)
+                })
                 .map(|i| Dest(i, None)),
             Role::Reference(id, _) => self
                 .destination(id)

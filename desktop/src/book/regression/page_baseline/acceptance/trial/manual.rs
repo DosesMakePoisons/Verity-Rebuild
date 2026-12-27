@@ -198,7 +198,7 @@ fn manual17_delete_edges_retry() -> R<()> {
         failure(VisitPresented, || a.page_action(Delete));
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.visible_page(), if n == 0 { 1 } else { 6 });
-        assert!(b.order.contains(&b.page));
+        assert!(b.paging.order.contains(&b.page));
         let again = workspace::button_action(&a, "Visit page again")?;
         a.execute(again)?;
         a.execute(again)?;

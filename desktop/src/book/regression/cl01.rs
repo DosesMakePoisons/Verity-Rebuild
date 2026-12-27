@@ -49,7 +49,7 @@ fn cl01_delete_and_move_survive_save_and_reopen() -> R<()> {
     let path = transform_dir()?.join("cl01.v11");
     let b = a.book.as_mut().unwrap();
     assert!(b.doc.pages[0].sequence.as_ref() == Some(&expected));
-    assert_eq!(b.order, expected.pages);
+    assert_eq!(b.paging.order, expected.pages);
     b.write(&a.editor, &path)?;
     drop(a);
     let (b, _e) = Book::load(&cap, Some(path))?;
@@ -59,7 +59,7 @@ fn cl01_delete_and_move_survive_save_and_reopen() -> R<()> {
     assert!(b.sequence() == expected);
     assert_eq!(page_order::validate(&b.doc, &b.doc.pages[0]), Ok(()));
     assert_eq!(page_order::initial(&b.doc)?, expected.pages);
-    assert_eq!(b.order, expected.pages);
+    assert_eq!(b.paging.order, expected.pages);
     Ok(())
 }
 

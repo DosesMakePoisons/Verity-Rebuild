@@ -28,6 +28,7 @@ pub(super) struct Target {
 
 fn address(b: &Book, slot: usize) -> R<EditTarget> {
     let page = b
+        .paging
         .order
         .iter()
         .position(|&n| n == slot)

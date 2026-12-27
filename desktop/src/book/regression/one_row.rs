@@ -32,10 +32,13 @@ fn pinned(a: &mut App) -> R<i64> {
     assert!(y == r / 2 || y == r - r / 2, "row at {y} for room {r}");
     for dy in [-10., 25., -1e6, 1e6] {
         scroll_by(a, dy)?;
-        assert_eq!(a.view.offset.1, y, "a wheel step of {dy} moved the lone row");
+        assert_eq!(
+            a.view.offset.1, y,
+            "a wheel step of {dy} moved the lone row"
+        );
     }
     let b = a.book.as_ref().unwrap();
-    assert_eq!((b.order.len(), b.visible_page()), (1, b.page));
+    assert_eq!((b.paging.order.len(), b.visible_page()), (1, b.page));
     Ok(y)
 }
 
@@ -44,8 +47,11 @@ fn pinned(a: &mut App) -> R<i64> {
 fn scroll_rows_one_page_wheel_odd_room() -> R<()> {
     let cap = capture()?;
     let mut a = trimmed(&cap, (1000, 900), 1)?;
-    assert_eq!(a.book.as_ref().unwrap().order, [7]);
-    assert_eq!((a.view.scale, a.view.sheet_height(), room(&a)), (102, 857, 43));
+    assert_eq!(a.book.as_ref().unwrap().paging.order, [7]);
+    assert_eq!(
+        (a.view.scale, a.view.sheet_height(), room(&a)),
+        (102, 857, 43)
+    );
     scroll_by(&mut a, -10.)?;
     pinned(&mut a)?;
     Ok(())
@@ -58,7 +64,10 @@ fn scroll_rows_one_page_zoom_odd_room() -> R<()> {
     let cap = capture()?;
     let mut a = trimmed(&cap, (1000, 900), 1)?;
     zoom_wheel(&mut a, -36.)?;
-    assert_eq!((a.view.scale, a.view.sheet_height(), room(&a)), (92, 773, 127));
+    assert_eq!(
+        (a.view.scale, a.view.sheet_height(), room(&a)),
+        (92, 773, 127)
+    );
     pinned(&mut a)?;
     a.tool(Tool::Zoom(1))?;
     assert_eq!((a.view.scale, room(&a)), (102, 43));
@@ -76,7 +85,10 @@ fn scroll_rows_one_page_resize_odd_room() -> R<()> {
     scroll_by(&mut a, -10.)?;
     assert!(a.book.as_ref().unwrap().browse.is_some());
     a.canvas_resize((1000, 900));
-    assert_eq!((a.view.size, a.view.scale, room(&a)), ((1000, 900), 102, 43));
+    assert_eq!(
+        (a.view.size, a.view.scale, room(&a)),
+        ((1000, 900), 102, 43)
+    );
     pinned(&mut a)?;
     Ok(())
 }
@@ -100,13 +112,22 @@ fn scroll_rows_one_page_even_room() -> R<()> {
 fn scroll_rows_two_pages_odd_room() -> R<()> {
     let cap = capture()?;
     let mut a = trimmed(&cap, (1000, 900), 2)?;
-    assert_eq!((a.book.as_ref().unwrap().order.clone(), room(&a)), (vec![6, 7], 43));
+    assert_eq!(
+        (a.book.as_ref().unwrap().paging.order.clone(), room(&a)),
+        (vec![6, 7], 43)
+    );
     scroll_by(&mut a, -10.)?;
     assert_eq!(a.view.offset.1, 11);
     scroll_by(&mut a, 1e6)?;
-    assert_eq!((a.view.offset.1, a.book.as_ref().unwrap().visible_page()), (21, 6));
+    assert_eq!(
+        (a.view.offset.1, a.book.as_ref().unwrap().visible_page()),
+        (21, 6)
+    );
     scroll_by(&mut a, -1e6)?;
-    assert_eq!((a.view.offset.1, a.book.as_ref().unwrap().visible_page()), (-871, 7));
+    assert_eq!(
+        (a.view.offset.1, a.book.as_ref().unwrap().visible_page()),
+        (-871, 7)
+    );
     assert_eq!(a.book.as_ref().unwrap().page, 6);
     Ok(())
 }
@@ -118,7 +139,10 @@ fn scroll_rows_one_page_taller_than_canvas() -> R<()> {
     let cap = capture()?;
     let mut a = trimmed(&cap, (1000, 900), 1)?;
     zoom_wheel(&mut a, 36.)?;
-    assert_eq!((a.view.scale, a.view.sheet_height(), room(&a)), (112, 941, -41));
+    assert_eq!(
+        (a.view.scale, a.view.sheet_height(), room(&a)),
+        (112, 941, -41)
+    );
     scroll_by(&mut a, 1e6)?;
     assert_eq!(a.view.offset.1, 18);
     scroll_by(&mut a, -1e6)?;
@@ -137,7 +161,10 @@ fn scroll_rows_one_spread_facing_odd_room() -> R<()> {
     a.execute(workspace::Do::Spreads)?;
     a.fit_page()?;
     assert!(a.docks.facing);
-    assert_eq!((a.view.scale, a.view.sheet_height(), room(&a)), (33, 278, 623));
+    assert_eq!(
+        (a.view.scale, a.view.sheet_height(), room(&a)),
+        (33, 278, 623)
+    );
     scroll_by(&mut a, -10.)?;
     pinned(&mut a)?;
     Ok(())

@@ -75,11 +75,11 @@ pub(super) fn replay(
     a.enter_select();
     shortcut(a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(history(b)?, [2, 1]);
     shortcut(a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(history(b)?, [1, 2]);
     assert_eq!(
         b.doc.stories[stories.0].paragraphs[0].text,

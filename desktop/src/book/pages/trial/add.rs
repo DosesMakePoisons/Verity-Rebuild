@@ -87,7 +87,7 @@ fn check_order(b: &Book, prior: &Checkpoint, source: usize, slot: usize) -> R<()
     };
     display.insert(cut, slot);
     seq.pages.insert(at, slot);
-    if sheet != b.doc.pages[0] || display != b.order {
+    if sheet != b.doc.pages[0] || display != b.paging.order {
         return Err(INVALID.into());
     }
     Ok(())

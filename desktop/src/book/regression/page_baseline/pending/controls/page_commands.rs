@@ -82,7 +82,7 @@ fn retry(a: &mut App, cmd: Action) -> R<()> {
     match cmd {
         Add | Duplicate => assert_eq!(b.total(), 9),
         Delete => assert_eq!(b.total(), 7),
-        Move(..) => assert_eq!(&b.order[..2], &[1, 0]),
+        Move(..) => assert_eq!(&b.paging.order[..2], &[1, 0]),
     }
     assert!(
         b.doc.stories[PARKED].paragraphs[0]

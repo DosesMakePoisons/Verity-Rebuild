@@ -91,7 +91,7 @@ impl Combined<'_, '_> {
         command.check_visible(&short)?;
         self.store_story(&command, &mut parts)?;
         if command.complete() {
-            replace_order(&mut parts, &self.book.order, &short.order)?;
+            replace_order(&mut parts, &self.book.paging.order, &short.order)?;
         }
         short.archive.store(&mut parts)?;
         parts.insert(POSITIONS.into(), ok(serde_json::to_vec(&hosts))?);

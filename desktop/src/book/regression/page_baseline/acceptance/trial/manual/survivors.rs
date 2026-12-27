@@ -128,7 +128,7 @@ fn manual17_browse_rank_and_survivor() -> R<()> {
         shortcut(&mut a, "z")?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.visible_page(), if browse { 4 } else { 3 });
-        assert!(b.order.contains(&b.page));
+        assert!(b.paging.order.contains(&b.page));
         assert_eq!(b.browse.is_some(), !browse);
     }
     Ok(())
@@ -177,7 +177,7 @@ fn manual17_last_manual_with_visible_sibling() -> R<()> {
     b.doc.pages[0].sequence = Some(seq);
     b.reset_order()?;
     b.publish(&a.editor)?;
-    assert_eq!(b.order, [1, 8]);
+    assert_eq!(b.paging.order, [1, 8]);
     let prior = Before::read(b, &a.editor)?;
     assert_eq!(a.page_action(Delete).unwrap_err(), "Keep at least one page");
     prior.check(a.book.as_ref().unwrap(), &a.editor)

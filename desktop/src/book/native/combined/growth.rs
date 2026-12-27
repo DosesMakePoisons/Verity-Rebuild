@@ -60,7 +60,7 @@ impl Checkpoint {
         let mut next = book.magazine_parts(&editor)?;
         records::write_slots(&mut next, &self.slots)?;
         self.current.archive.store(&mut self.parts)?;
-        self.check_growth((step, &added), &book.order, &next)?;
+        self.check_growth((step, &added), &book.paging.order, &next)?;
         self.adopt(&book, &editor, next)?;
         self.command.check_visible(&self.current)?;
         self.check_projection(cap)
@@ -79,7 +79,7 @@ impl Checkpoint {
         archive.store(&mut parts)?;
         self.parts = parts;
         self.current.document = book.live.document.clone();
-        self.current.order.clone_from(&book.order);
+        self.current.order.clone_from(&book.paging.order);
         self.current.selection = editor.locations();
         Ok(())
     }
@@ -164,7 +164,7 @@ impl Checkpoint {
             return Err("The starting pages or saved history changed".into());
         }
         let added = first..slots.len();
-        check_order(&self.current.order, &book.order, &added)?;
+        check_order(&self.current.order, &book.paging.order, &added)?;
         let (start, action) = self.insertion(book, editor, added)?;
         let mut prior = self.parts.clone();
         self.current.archive.store(&mut prior)?;

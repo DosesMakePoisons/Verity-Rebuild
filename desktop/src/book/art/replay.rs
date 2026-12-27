@@ -32,7 +32,7 @@ impl<'a> Book<'a> {
         let rank = self.rank(self.visible_page());
         // When contents inputs are unchanged, every other displayed slot
         // must keep its original position relative to its neighbours.
-        let previous = self.pagination.clone();
+        let previous = self.paging.inputs.clone();
         let expected = step
             .growth
             .as_ref()
@@ -59,17 +59,18 @@ impl<'a> Book<'a> {
         at(ReplayOrder)?;
         if self.doc.pages.len() != count
             || self.doc.pages != self.art.observed
-            || (previous == self.pagination && expected.is_some_and(|order| order != self.order))
+            || (previous == self.paging.inputs
+                && expected.is_some_and(|order| order != self.paging.order))
         {
             return Err("The contents changed during page replay. Check the page order.".into());
         }
         self.verify_contents_order(count)?;
-        let page = self.order[rank.min(self.total() - 1)];
+        let page = self.paging.order[rank.min(self.total() - 1)];
         #[cfg(test)]
         at(ReplayFrame)?;
         let destination = self.plan_visit(e, page)?;
         // A browse-only target cannot keep an editor on the removed page.
-        let fallback = (!self.order.contains(&self.page)
+        let fallback = (!self.paging.order.contains(&self.page)
             && !self
                 .doc
                 .stories
@@ -87,7 +88,7 @@ impl<'a> Book<'a> {
         Ok((fallback, destination))
     }
     fn replay_order(&self, slot: usize, to: &Page, redo: bool) -> R<Vec<usize>> {
-        let mut order = self.order.clone();
+        let mut order = self.paging.order.clone();
         if redo {
             // As for Add, leave automatic siblings before the next manual page.
             let manual = &to.sequence.as_ref().ok_or(CHANGED)?.pages;

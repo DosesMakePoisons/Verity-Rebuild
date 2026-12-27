@@ -10,12 +10,12 @@ fn removable(cap: &Capture) -> R<(Book<'_>, Editor<'_>)> {
 }
 
 fn review<'a>(b: &mut Book<'a>, e: &mut Editor<'a>) -> R<Vec<(Identity, Decision)>> {
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let slots = b.live.slots.clone();
     propose_shorter(b, e)?;
     let result = b.publish_reviewed(e)?;
     assert_eq!(b.doc.stories[b.active].frames.len(), 2);
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert_eq!(b.live.slots, slots);
     assert_eq!(b.review_release(e), result);
     Ok(result)
@@ -91,7 +91,7 @@ fn release_follows_paragraphs_and_inline_links_and_refuses_missing_targets() -> 
     let clear = [(page, Decision::Eligible)];
     assert_eq!(review(&mut b, &mut e)?, clear);
     let index = (b.active, serial);
-    b.positions.insert(index, 2);
+    b.paging.positions.insert(index, 2);
     assert_eq!(
         b.review_release(&e),
         [(page, Decision::Unresolved(Unknown::Host))]
@@ -142,9 +142,9 @@ fn release_keeps_sequence_dependencies_and_unknown_records() -> R<()> {
     assert_eq!(review(&mut b, &mut e)?, missing);
     assert_eq!(b.optional.remove("optional/unread").unwrap(), [11, 12]);
     assert_eq!(b.review_release(&e), [(page, Decision::Eligible)]);
-    b.order.swap(1, 2);
+    b.paging.order.swap(1, 2);
     assert_eq!(b.review_release(&e), missing);
-    b.order.swap(1, 2);
+    b.paging.order.swap(1, 2);
     b.doc.pages[0].name.push_str(" proof");
     b.publish(&e)?;
     assert_eq!(

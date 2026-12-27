@@ -37,14 +37,14 @@ impl<'a> Book<'a> {
         let inline = self.inline.clone();
         let focus = (self.page, self.active);
         let stories = self.doc.stories.clone();
-        let order = self.order.clone();
+        let order = self.paging.order.clone();
         let art = self.art.clone();
-        let positions = self.positions.clone();
+        let positions = self.paging.positions.clone();
         let dirty = (self.changes.dirty, self.changes.history_dirty);
         let mut keys = Vec::new();
         let browse = self.browse;
-        let old_error = self.overflow_error.clone();
-        let pagination = self.pagination.clone();
+        let old_error = self.paging.overflow_error.clone();
+        let pagination = self.paging.inputs.clone();
         let warned = self.refused.warned_close;
         let result = self
             .apply_parts(e, (model, group.clone(), pictures), &mut keys)
@@ -73,7 +73,7 @@ impl<'a> Book<'a> {
         };
         self.live = live;
         self.art = art;
-        self.order = order;
+        self.paging.order = order;
         self.doc.pages.clone_from(&self.art.observed);
         self.inline = inline;
         (self.page, self.active) = focus;
@@ -86,11 +86,11 @@ impl<'a> Book<'a> {
             self.pictures.metadata.remove(&k);
             self.doc.assets.remove(&k);
         }
-        self.positions = positions;
+        self.paging.positions = positions;
         self.browse = browse;
-        self.pagination = pagination;
+        self.paging.inputs = pagination;
         self.refused.warned_close = warned;
-        self.overflow_error = old_error;
+        self.paging.overflow_error = old_error;
         (self.changes.dirty, self.changes.history_dirty) = dirty;
         Err(failure.withdraw(&mut self.refused.failed_input))
     }
@@ -154,7 +154,7 @@ impl<'a> Book<'a> {
         model.verify_table(self, &parts[..stored.len()])?;
         if self.page != focus
             || self.visible_page() != focus
-            || !self.order.contains(&focus)
+            || !self.paging.order.contains(&focus)
             || !self.doc.pages.starts_with(&expected)
             || self.art.observed != self.doc.pages
             || !self.changes.dirty

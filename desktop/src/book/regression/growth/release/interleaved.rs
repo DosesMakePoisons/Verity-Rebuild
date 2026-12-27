@@ -21,19 +21,19 @@ fn combined_keeps_an_earlier_page_move_through_growth_and_release() -> R<()> {
     let path = transform_dir()?.join("moved.v11");
     let parts = saved(&mut b, &e, &path)?;
     let after = b.live.document.clone();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     assert_eq!(order, [0, 1, 2, 3, 8, 5, 6, 4, 7]);
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
     b.object_history(&mut e, false)?;
     assert_eq!(membership(&b), [0, 1, 2, 3, 8, 4, 5, 6, 7]);
-    assert_eq!(b.order, membership(&b));
+    assert_eq!(b.paging.order, membership(&b));
     let undone = saved(&mut b, &e, &path)?;
     assert!(undone["art/1/0"] == parts["art/0/0"]);
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
     b.object_history(&mut e, true)?;
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert_eq!(b.live.document, after);
     assert!(saved(&mut b, &e, &path)?["art/0/0"] == parts["art/0/0"]);
     Ok(())
@@ -50,7 +50,7 @@ fn check_resize(cap: &Capture, reverse: bool) -> R<()> {
     let (mut b, mut e) = grown(cap)?;
     update_policy(&mut b, |p| p.contraction = Contraction::Remove)?;
     let before = b.live.document.clone();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     b.prepare_flow(&mut e)?;
     e.check_linked_resize(reverse, false)?;
     b.publish(&e)?;
@@ -81,7 +81,7 @@ fn check_resize(cap: &Capture, reverse: bool) -> R<()> {
             b.follow(&mut e)?;
             assert_eq!(&b.live.document, expected);
             assert_eq!(e.locations(), selection);
-            assert_eq!(b.order, order);
+            assert_eq!(b.paging.order, order);
         }
     }
     Ok(())
@@ -101,23 +101,23 @@ fn combined_reopens_when_the_earlier_move_includes_the_insertion_point() -> R<()
     shorten(&mut b, &mut e)?;
     let path = transform_dir()?.join("overlap.v11");
     saved(&mut b, &e, &path)?;
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let after = b.live.document.clone();
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert_eq!(b.live.document, after);
     // Moving the insertion point would separate this page from its owner.
     assert!(b.object_history(&mut e, false).is_err());
     assert_eq!(b.live.document, after);
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     for _ in 0..2 {
         b.story_history(&mut e, false)?;
         b.publish(&e)?;
     }
     b.object_history(&mut e, false)?;
-    assert_eq!(b.order, (0..8).collect::<Vec<_>>());
-    assert_eq!(membership(&b), b.order);
+    assert_eq!(b.paging.order, (0..8).collect::<Vec<_>>());
+    assert_eq!(membership(&b), b.paging.order);
     Ok(())
 }
 

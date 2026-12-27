@@ -140,13 +140,13 @@ fn visit15_stale_order_and_identity() -> R<()> {
         let undo = button_action(&a, UNDO)?;
         let b = a.book.as_mut().unwrap();
         match fault {
-            0 => b.order.swap(5, 6),
+            0 => b.paging.order.swap(5, 6),
             1 => b.doc.pages[8].id = uid(),
             2 => b.live.slots.swap(5, 6),
             3 => b.doc.pages[0].sequence.as_mut().unwrap().pages.swap(5, 6),
             4 => b.object_history(&mut a.editor, false)?,
             _ => {
-                b.order.retain(|&i| i != 8);
+                b.paging.order.retain(|&i| i != 8);
             }
         }
         let prior = view(&a);
@@ -524,7 +524,7 @@ fn visit15_deleted_source_uses_surviving_view() -> R<()> {
     let mut a = issue(&cap)?;
     failure(VisitPresented, || a.page_action(Delete));
     let b = a.book.as_ref().unwrap();
-    assert!(b.order.contains(&b.page) && a.transforming());
+    assert!(b.paging.order.contains(&b.page) && a.transforming());
     assert_eq!((b.total(), b.visible_page()), (7, 3));
     assert!(button_x(&a, UNDO).is_err());
     click(&mut a, STAY)?;
@@ -572,13 +572,13 @@ fn visit15_linked_typing_and_manual_retry() -> R<()> {
     let i = linked(&mut a, &file.path())?;
     failure(BeforeVisit, || a.page_action(Add));
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 9, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.doc.stories[i].paragraphs[0].text, "Hello Hello Hello");
     click(&mut a, AGAIN)?;
     assert_eq!(a.book.as_ref().unwrap().page, 9);
     shortcut(&mut a, "z")?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.doc.stories[i].paragraphs[0].text, "Hello Hello Hello");
     Ok(())
 }

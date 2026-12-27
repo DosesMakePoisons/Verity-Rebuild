@@ -25,7 +25,7 @@ impl<'a> Book<'a> {
         #[cfg(test)]
         at(VisitSync)?;
         let id = *self.live.slots.get(page).ok_or("Missing page")?;
-        if !self.order.contains(&page) || self.live.document.page_place(id).is_err() {
+        if !self.paging.order.contains(&page) || self.live.document.page_place(id).is_err() {
             return Err("Page changed. Choose the page again.".into());
         }
         #[cfg(test)]
@@ -121,7 +121,7 @@ impl<'a> Book<'a> {
             slot = display.slot_index();
         }
         let target = self.doc.stories[self.active].frames[slot].page;
-        if !self.order.contains(&target) {
+        if !self.paging.order.contains(&target) {
             let t = &self.doc.stories[self.active];
             let slot = t
                 .frames

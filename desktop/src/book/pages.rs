@@ -43,7 +43,7 @@ impl App<'_> {
         use regression::page_baseline::acceptance::trial::pagination as probe;
         #[cfg(test)]
         probe::start(b, &self.editor)?;
-        let prior = b.overflow_error.clone();
+        let prior = b.paging.overflow_error.clone();
         let Some(focus) = b.try_page(&self.editor, cmd, seq)? else {
             return Ok(());
         };
@@ -57,14 +57,14 @@ impl<'a> Book<'a> {
         self.doc.pages[0].sequence.clone().unwrap_or_default()
     }
     pub(super) fn reset_order(&mut self) -> R<()> {
-        self.order = initial(&self.doc)?;
+        self.paging.order = initial(&self.doc)?;
         self.invalidate_page_order();
         self.repaginate();
         Ok(())
     }
     pub(super) fn insertion(&self, s: &Sequence, target: usize, after: bool) -> usize {
         let cut = self.rank(target) + usize::from(after);
-        self.order[..cut]
+        self.paging.order[..cut]
             .iter()
             .filter(|i| s.pages.contains(i))
             .count()

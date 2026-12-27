@@ -53,7 +53,7 @@ fn insert18_broken_groups_before_either_shortcut() -> R<()> {
     let group = prepare(&mut a)?;
     type Damage = (&'static str, fn(&mut Book));
     let cases: [Damage; 6] = [
-        ("hidden", |b| b.order.retain(|&n| n != 9)),
+        ("hidden", |b| b.paging.order.retain(|&n| n != 9)),
         ("duplicate", |b| renumber(&mut b.doc.pages[9].objects[0], 1)),
         ("no start", |b| {
             renumber(b.doc.pages[2].objects.last_mut().unwrap(), 3)
@@ -69,7 +69,7 @@ fn insert18_broken_groups_before_either_shortcut() -> R<()> {
     for (case, damage) in cases {
         let b = a.book.as_mut().unwrap();
         let pages = b.doc.pages.clone();
-        let order = b.order.clone();
+        let order = b.paging.order.clone();
         damage(b);
         let broken = b.doc.pages.clone();
         let steps = history(b)?;
@@ -83,7 +83,7 @@ fn insert18_broken_groups_before_either_shortcut() -> R<()> {
         }
         assert!(broken == b.doc.pages);
         assert_eq!(history(b)?, steps);
-        b.order = order;
+        b.paging.order = order;
         b.doc.pages = pages;
     }
     assert!(accepted.is_empty(), "{accepted:?}");
@@ -165,7 +165,7 @@ fn insert18_replaced_or_moved_target_after_typing() -> R<()> {
 fn insert18_rank_changed_during_settlement() -> R<()> {
     stale(
         |b, e| {
-            b.order.swap(2, 3);
+            b.paging.order.swap(2, 3);
             checkpoint(b, e)
         },
         false,

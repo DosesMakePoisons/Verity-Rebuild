@@ -111,8 +111,8 @@ impl Before {
             metadata: b.pictures.metadata.keys().cloned().collect(),
             focus: (b.page, b.active, b.browse, b.selected_id()),
             dirty: (b.changes.dirty, b.changes.history_dirty),
-            positions: b.positions.clone(),
-            error: b.overflow_error.clone(),
+            positions: b.paging.positions.clone(),
+            error: b.paging.overflow_error.clone(),
             fields: fields(b),
             history: history(b)?,
         })
@@ -131,8 +131,8 @@ impl Before {
         );
         assert_eq!(self.focus, (b.page, b.active, b.browse, b.selected_id()));
         assert_eq!(self.dirty, (b.changes.dirty, b.changes.history_dirty));
-        assert_eq!(self.positions, b.positions);
-        assert_eq!(self.error, b.overflow_error);
+        assert_eq!(self.positions, b.paging.positions);
+        assert_eq!(self.error, b.paging.overflow_error);
         assert_eq!(self.fields, fields(b));
         assert_eq!(b.previews.borrow().len(), self.pages.len());
         assert_eq!(self.drafts.len(), b.editors.len());

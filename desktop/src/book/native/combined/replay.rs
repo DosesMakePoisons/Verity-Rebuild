@@ -58,7 +58,7 @@ impl Checkpoint {
         }
         check_release(self, &book, &editor)?;
         step.perform(&mut book, &mut editor)?;
-        if book.order != self.current.order {
+        if book.paging.order != self.current.order {
             return Err("Story history changed page order or identities".into());
         }
         self.move_to(step);

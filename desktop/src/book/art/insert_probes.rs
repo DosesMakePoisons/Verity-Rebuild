@@ -98,7 +98,7 @@ pub(in crate::book) fn pushed(b: &mut Book) -> R<()> {
         }
         Detached => step.detached.push((uid(), uid())),
         Frames => step.frames = Some(vec![]),
-        Order => b.order.swap(4, 5),
+        Order => b.paging.order.swap(4, 5),
         Story => b.doc.stories[0].frames[0].rect[0] += 1,
         _ => return Ok(()),
     }

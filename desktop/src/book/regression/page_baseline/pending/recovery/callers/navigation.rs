@@ -191,10 +191,10 @@ fn g2_no_fallback_when_contents_hides_the_requested_page() -> R<()> {
     a.assign(fields::Action::Contents(3))?;
     let prior = view(&a);
     let b = a.book.as_mut().unwrap();
-    assert!(b.order.contains(&8));
+    assert!(b.paging.order.contains(&8));
     b.doc.pages[1].fields.remove(&b.doc.stories[10].id);
     assert!(a.visit(8).is_err());
-    assert!(!a.book.as_ref().unwrap().order.contains(&8));
+    assert!(!a.book.as_ref().unwrap().paging.order.contains(&8));
     assert_eq!(view(&a), prior);
     Ok(())
 }

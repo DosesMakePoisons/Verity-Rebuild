@@ -54,7 +54,8 @@ impl ResultRow {
         let mut ranks = Vec::new();
         if entries.iter().any(|(_, cmd)| matches!(cmd, Do::Visit(_))) {
             ranks.resize(b.doc.pages.len(), None);
-            b.order
+            b.paging
+                .order
                 .iter()
                 .enumerate()
                 .for_each(|(position, &slot)| ranks[slot] = Some(position));
@@ -181,8 +182,8 @@ pub(super) fn catalog(b: &Book, docks: &Workspace) -> Vec<Entry> {
     rows.extend(b.field_commands());
     for i in 0..b.total() {
         rows.push((
-            format!("Page {}   /   {}", i + 1, b.page_name(b.order[i])),
-            Do::Visit(b.order[i]),
+            format!("Page {}   /   {}", i + 1, b.page_name(b.paging.order[i])),
+            Do::Visit(b.paging.order[i]),
         ));
     }
     let mut commands = docks::rows::arrange_rows();

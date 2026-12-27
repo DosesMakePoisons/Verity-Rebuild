@@ -263,7 +263,7 @@ impl<'a> Book<'a> {
             move_anchors(self, e, from, to)?;
         }
         restore_links(self, step, redo);
-        self.destinations.take();
+        self.paging.destinations.take();
         let changed = to.objects.iter().position(|obj| {
             !from.objects.contains(obj)
                 || transform::angle(from, &obj.id, false) != transform::angle(to, &obj.id, false)
@@ -296,7 +296,7 @@ impl<'a> Book<'a> {
             self.paginate();
         } else {
             self.reset_order()?;
-            let n = self.order[old_rank.min(self.total() - 1)];
+            let n = self.paging.order[old_rank.min(self.total() - 1)];
             self.go(e, n)?;
             self.transform.enabled = select;
         }

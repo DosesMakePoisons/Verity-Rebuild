@@ -65,7 +65,7 @@ impl FlowHost<'_> {
 
     fn check_order(&self, book: &Book, stage: &Staged) -> R<()> {
         let mut order = page_order::initial(&book.doc)?;
-        if order != book.order
+        if order != book.paging.order
             || book.art.observed.len() != book.doc.pages.len()
             || book.previews.borrow().len() != book.doc.pages.len()
             || book.art.observed[0].sequence != book.doc.pages[0].sequence
@@ -239,17 +239,16 @@ impl Book<'_> {
                 .pages
                 .iter()
                 .all(|p| !p.id.is_empty() && keys.insert(&p.id))
-            && self
-                .live
-                .document
-                .pages()
-                .map(Some)
-                .eq(self.order.iter().map(|&i| self.live.slots.get(i).copied()))
+            && self.live.document.pages().map(Some).eq(self
+                .paging
+                .order
+                .iter()
+                .map(|&i| self.live.slots.get(i).copied()))
             && self.live.slots == stage.slots
             && self.live.versions.get(&current.id) == Some(&editor.revision)
             && self.doc.pages.len() == stage.slots.len()
             && self.art.observed.len() == self.doc.pages.len()
-            && self.order == self.sequence().pages
+            && self.paging.order == self.sequence().pages
             && matches_story(
                 &self.live.document,
                 host.run.owner,

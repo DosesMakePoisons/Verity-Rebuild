@@ -10,7 +10,8 @@ pub(super) fn leads(b: &Book) -> Vec<usize> {
         .iter()
         .enumerate()
         .filter(|(_, t)| {
-            b.order.contains(&t.frames[0].page) && matches!(b.role(t), Some(Role::Contents(_)))
+            b.paging.order.contains(&t.frames[0].page)
+                && matches!(b.role(t), Some(Role::Contents(_)))
         })
         .map(|(i, _)| i)
         .collect()

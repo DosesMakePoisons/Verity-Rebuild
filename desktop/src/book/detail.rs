@@ -220,7 +220,7 @@ pub(crate) fn command() -> Option<R<()>> {
             .and_then(|s| s.parse::<usize>().ok())
             .and_then(|n| n.checked_sub(1))
             .ok_or("Expected page number")?;
-        let page = *book.order.get(idx).ok_or("Missing sheet")?;
+        let page = *book.paging.order.get(idx).ok_or("Missing sheet")?;
         let placement = if revise {
             Placement::Revise(page)
         } else {

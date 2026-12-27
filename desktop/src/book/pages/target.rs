@@ -17,7 +17,7 @@ pub(in crate::book) struct EditTarget {
 impl Book<'_> {
     pub(in crate::book) fn edit_target(&self, position: usize) -> Option<EditTarget> {
         let page = self.page_target(position)?;
-        let slot = self.order[position];
+        let slot = self.paging.order[position];
         let sheet = &self.doc.pages[slot];
         let native = self.live.slots.get(slot).and_then(|&id| {
             self.live
@@ -60,7 +60,7 @@ impl Book<'_> {
 
 impl Book<'_> {
     pub(in crate::book) fn page_target(&self, position: usize) -> Option<PageTarget> {
-        let page = self.doc.pages.get(*self.order.get(position)?)?;
+        let page = self.doc.pages.get(*self.paging.order.get(position)?)?;
         Some(PageTarget {
             id: page.id.clone(),
             position,
@@ -68,7 +68,7 @@ impl Book<'_> {
     }
     pub(in crate::book) fn resolve_page(&self, target: &PageTarget) -> R<usize> {
         let position = target.resolve(|i| self.page_target(i).map(|p| p.id))?;
-        Ok(self.order[position])
+        Ok(self.paging.order[position])
     }
     pub(in crate::book) fn check_page(&self, cmd: Action, editing: bool) -> R<()> {
         let n = self.visible_page();
@@ -94,7 +94,8 @@ pub(super) struct Request {
 impl Request {
     pub(super) fn capture(b: &Book, cmd: Action) -> R<Self> {
         let target = |slot| {
-            b.order
+            b.paging
+                .order
                 .iter()
                 .position(|&n| n == slot)
                 .and_then(|p| b.edit_target(p))
@@ -147,14 +148,14 @@ impl Placement {
     pub(super) fn capture(b: &Book) -> Self {
         Self {
             native: b.live.document.pages().collect(),
-            display: b.order.clone(),
+            display: b.paging.order.clone(),
             manual: b.doc.pages[0].sequence.clone(),
         }
     }
 
     pub(super) fn checked_sequence(self, b: &Book) -> R<Sequence> {
         if b.live.document.pages().ne(self.native)
-            || self.display != b.order
+            || self.display != b.paging.order
             || self.manual != b.doc.pages[0].sequence
         {
             return Err(CHANGED.into());

@@ -34,7 +34,7 @@ pub(super) fn check(
     let (fresh, other) = cold.current();
     assert_eq!(book.active, fresh.active);
     assert_eq!(editor.locations(), other.locations());
-    assert_eq!(book.order, fresh.order);
+    assert_eq!(book.paging.order, fresh.paging.order);
     assert!(panel(view, window())? == panel(&cold, window())?);
     assert!(*book.previews.borrow() == *fresh.previews.borrow());
     assert!(book.inline_at(&book.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
@@ -230,7 +230,7 @@ fn walk_replacement(view: &mut TrialView, path: &Path, tip: &Snapshot) -> R<()> 
                     .1
                     .contains_key(&format!("detached-owner/{}", id.value()))
             );
-            assert!(!book.order.contains(&slot));
+            assert!(!book.paging.order.contains(&slot));
             assert!(book.previews.borrow()[slot].is_none());
         }
         if page == 8 {
@@ -282,7 +282,7 @@ fn replacing_an_undone_table_keeps_assets_and_cannot_restore_its_tiles() -> R<()
         assert!(b.resolve_page(&target).is_err());
         assert!(assets.iter().all(|(k, v)| b.doc.assets.get(k) == Some(v)));
         for slot in 10..slots.len() {
-            assert!(!b.order.contains(&slot));
+            assert!(!b.paging.order.contains(&slot));
             assert!(b.previews.borrow()[slot].is_none());
         }
     }

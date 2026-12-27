@@ -197,7 +197,7 @@ impl<'a> Book<'a> {
             .get(index)
             .ok_or("Missing selection frame")?
             .page;
-        if self.order.contains(&page) {
+        if self.paging.order.contains(&page) {
             self.focus(e, page, i)?;
             e.resume(positions)?;
             self.follow(e)?;

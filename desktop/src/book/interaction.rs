@@ -23,7 +23,7 @@ impl<'a> Book<'a> {
         if let Some(i) = i {
             return self.focus(e, page, i);
         }
-        if !self.order.contains(&page) {
+        if !self.paging.order.contains(&page) {
             return Err("Missing page".into());
         }
         self.browse = Some(page);

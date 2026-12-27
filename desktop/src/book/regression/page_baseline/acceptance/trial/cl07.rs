@@ -20,7 +20,11 @@ fn cl07_add_faults_share_one_typing_checkpoint() -> R<()> {
     let story = b.active;
     b.publish(&a.editor)?;
     let before = Before::read(b, &a.editor)?;
-    let trial = (b.live.clone(), b.pagination.clone(), b.refused.warned_close);
+    let trial = (
+        b.live.clone(),
+        b.paging.inputs.clone(),
+        b.refused.warned_close,
+    );
     assert_eq!((before.dirty, before.history), ((true, true), [0, 0]));
     // First stop before the candidate is published, then after its entry is attached.
     for attach in [false, true] {
@@ -39,7 +43,9 @@ fn cl07_add_faults_share_one_typing_checkpoint() -> R<()> {
         assert!(reason.contains(cause), "{reason}");
         let b = a.book.as_ref().unwrap();
         before.check(b, &a.editor)?;
-        assert!(b.live == trial.0 && b.pagination == trial.1 && b.refused.warned_close == trial.2);
+        assert!(
+            b.live == trial.0 && b.paging.inputs == trial.1 && b.refused.warned_close == trial.2
+        );
         assert!(!b.recovery_active() && ok(fs::read(&path))? == disk);
         assert!(bytes(&mut a)? == text);
     }
@@ -69,13 +75,19 @@ fn cl07_replay_restores_the_unsaved_checkpoint_both_ways() -> R<()> {
     for (redo, point, steps) in [(false, ReplaySync, [1, 0]), (true, ReplayOrder, [0, 1])] {
         let b = a.book.as_mut().unwrap();
         let before = Before::read(b, &a.editor)?;
-        let trial = (b.live.clone(), b.pagination.clone(), b.refused.warned_close);
+        let trial = (
+            b.live.clone(),
+            b.paging.inputs.clone(),
+            b.refused.warned_close,
+        );
         assert_eq!((before.dirty, before.history), ((true, true), steps));
         let reason =
             pending::without_storage(|| failure(point, || b.object_history(&mut a.editor, redo)));
         assert!(reason.contains(&format!("{point:?}")), "{reason}");
         before.check(b, &a.editor)?;
-        assert!(b.live == trial.0 && b.pagination == trial.1 && b.refused.warned_close == trial.2);
+        assert!(
+            b.live == trial.0 && b.paging.inputs == trial.1 && b.refused.warned_close == trial.2
+        );
         assert!(a.transforming() && ok(fs::read(&path))? == disk);
         shortcut(&mut a, if redo { "y" } else { "z" })?;
         let b = a.book.as_ref().unwrap();

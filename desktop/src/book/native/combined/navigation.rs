@@ -93,7 +93,7 @@ impl Checkpoint {
         };
         let (mut book, editor) = Book::open_body(cap, &bytes, None, false)?;
         if book.live.document != self.current.document
-            || book.order != self.current.order
+            || book.paging.order != self.current.order
             || book.live.slots != self.slots
         {
             return Err("The saved story or page order changed".into());
@@ -118,7 +118,7 @@ impl Checkpoint {
             .iter()
             .position(|&page| page == view.displayed)
             .ok_or("Missing displayed sheet")?;
-        if self.slots.get(book.page) != Some(&view.caret) || !book.order.contains(&shown) {
+        if self.slots.get(book.page) != Some(&view.caret) || !book.paging.order.contains(&shown) {
             return Err("The page dock no longer matches the selection".into());
         }
         let target = book

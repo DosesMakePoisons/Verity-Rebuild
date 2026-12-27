@@ -173,7 +173,7 @@ fn r1_04_thumbnail_drag_checks_original_native_endpoints() -> R<()> {
             assert_eq!(history(b)?, prior);
         } else {
             result?;
-            assert_eq!(&b.order[..2], &[1, 0]);
+            assert_eq!(&b.paging.order[..2], &[1, 0]);
             assert_eq!(history(b)?, [prior[0] + 1, 0]);
         }
     }

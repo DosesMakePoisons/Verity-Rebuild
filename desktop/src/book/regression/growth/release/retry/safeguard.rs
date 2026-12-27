@@ -11,7 +11,10 @@ fn discarded_growth_still_blocks_a_new_release_after_recovery() -> R<()> {
     let mut control = TrialJournal::open(&cap, &path)?;
     control.grow(|b, e| replace(b, e, 6))?;
     control.edit(shorten)?;
-    assert_eq!(control.current().0.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        control.current().0.paging.order,
+        [0, 1, 8, 2, 3, 4, 5, 6, 7]
+    );
 
     let mut issue = TrialJournal::open(&cap, &path)?;
     issue.grow(|b, e| replace(b, e, 5))?;

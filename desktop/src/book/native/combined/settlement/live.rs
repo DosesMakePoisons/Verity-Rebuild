@@ -8,7 +8,8 @@ use verity_studio::pagination::confirm_sequence;
 
 impl Book<'_> {
     pub(in crate::book) fn live_table(&self) -> R<&Destinations> {
-        self.destinations
+        self.paging
+            .destinations
             .get_or_init(|| self.reading_table())
             .as_ref()
             .map_err(Clone::clone)
@@ -20,7 +21,7 @@ impl Book<'_> {
         let doc = &self.live.document;
         let pages = self.manual_pages()?;
         let shared = Arc::new(doc.clone());
-        let mut positions = self.positions.clone();
+        let mut positions = self.paging.positions.clone();
         let reading = self.reading_policy(doc, &pages);
         confirm_sequence(doc, reading, PASSES, |sides| {
             let mut pass = Measurement::new(self, &shared, sides, &positions);
@@ -47,7 +48,7 @@ impl Measurement<'_, '_> {
             t.frames.len() > 1
                 && book.has_inline(i)
                 && positions.keys().any(|&(owner, _)| owner == i)
-                && book.order.contains(&t.frames[0].page)
+                && book.paging.order.contains(&t.frames[0].page)
         };
         for (i, text) in book
             .doc
@@ -61,7 +62,7 @@ impl Measurement<'_, '_> {
             let editor = self.measure_text(text, copy.as_ref().unwrap_or(text))?;
             update_positions(&mut next, (i, text), &editor)?;
         }
-        self.record_targets(&next, Some(&book.order))?;
+        self.record_targets(&next, Some(&book.paging.order))?;
         Ok(next)
     }
 }

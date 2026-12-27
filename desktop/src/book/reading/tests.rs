@@ -116,7 +116,7 @@ fn graph_revision(a: &mut App, path: &Path) -> R<()> {
     assert!(text.contains("<td>3</td><td>4500</td>"));
     assert_eq!(text.matches(">2000 mm<").count(), 2);
     assert!(text.contains("Deck section A · 2000 mm at 1:50"));
-    let cad = b.order[4];
+    let cad = b.paging.order[4];
     let old = b.doc.pages[cad].objects.last().unwrap().clone();
     let revision = include_str!("../../../samples/revised.dxf");
     b.detail(&a.editor, detail::Placement::Revise(cad), revision.into())?;

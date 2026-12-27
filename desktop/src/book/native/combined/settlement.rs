@@ -75,7 +75,7 @@ impl Book<'_> {
         } else {
             doc.pages().collect()
         };
-        let mut positions = self.positions.clone();
+        let mut positions = self.paging.positions.clone();
         let shared = Arc::new(doc.clone());
         let reading = (self.reading_policy(doc, &pages), passes);
         confirm_reading(previous, doc, reading, |_, sides| {
@@ -91,7 +91,8 @@ impl Book<'_> {
 
     // The visible pages in manual order, shared with the live table.
     fn manual_pages(&self) -> R<Vec<Identity>> {
-        self.order
+        self.paging
+            .order
             .iter()
             .map(|&slot| {
                 self.live

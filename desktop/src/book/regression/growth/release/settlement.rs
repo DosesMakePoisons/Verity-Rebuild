@@ -137,7 +137,7 @@ fn right_opening_replaces_one_removed_page_with_one_unprinted_side() -> R<()> {
         short.document.snapshot().counter,
         b.live.document.snapshot().counter
     );
-    assert_eq!(b.order.len(), 10);
+    assert_eq!(b.paging.order.len(), 10);
     Ok(())
 }
 
@@ -165,7 +165,7 @@ fn number_width_changes_but_the_inline_and_paragraph_targets_survive() -> R<()> 
         ends(&output, source).last().unwrap().1 + 1
     );
     assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
-    assert_eq!(b.order.len(), 10);
+    assert_eq!(b.paging.order.len(), 10);
     Ok(())
 }
 
@@ -209,7 +209,7 @@ fn a_late_numbering_refusal_blocks_the_group_and_leaves_the_saved_issue_intact()
     let saved_parts = saved(&mut b, &e, &path)?;
     let bytes = ok(fs::read(&path))?;
     let measured = b.live.document.clone();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let focus = (b.page, b.active, e.locations(), e.fragment_floor());
     let plan = b.plan_removals(&e).ok_or("Missing plan")?;
     let reason = plan.rehearse(&b).err().ok_or("Unexpected approval")?;
@@ -224,7 +224,7 @@ fn a_late_numbering_refusal_blocks_the_group_and_leaves_the_saved_issue_intact()
         Decision::Unresolved(Unknown::Host)
     );
     assert_eq!(b.live.document, measured);
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert_eq!((b.page, b.active, e.locations(), e.fragment_floor()), focus);
     assert!(b.magazine_parts(&e)? == saved_parts);
     assert!(!b.changes.history_dirty && !b.changes.dirty);
@@ -319,7 +319,7 @@ fn if_new_page_text_overflows_the_short_order_cannot_be_approved() -> R<()> {
     assert!(b.combined_review(&e).1.is_none());
     assert_eq!(b.live.document, measured);
     assert!(b.magazine_parts(&e)? == history);
-    assert!(b.order.contains(&9));
+    assert!(b.paging.order.contains(&9));
     Ok(())
 }
 
@@ -350,7 +350,7 @@ fn a_moved_paragraph_needs_another_pass_and_cannot_replace_the_measured_breaks()
 
     // Seed the private feedback loop with the heading in the second frame.
     // The first pass moves it. The next resolves the reference on page one.
-    assert_eq!(b.positions.insert((b.active, serial), 1), Some(0));
+    assert_eq!(b.paging.positions.insert((b.active, serial), 1), Some(0));
     assert!(plan.rehearse(&b).is_err());
     assert!(
         b.settle_pages(&short.document, 2)
@@ -358,8 +358,8 @@ fn a_moved_paragraph_needs_another_pass_and_cannot_replace_the_measured_breaks()
             .contains("pass limit")
     );
     assert_eq!(b.settle_pages(&short.document, 3)?, expected);
-    assert_eq!(b.positions[&(b.active, serial)], 1);
-    b.positions.insert((b.active, serial), 0);
+    assert_eq!(b.paging.positions[&(b.active, serial)], 1);
+    b.paging.positions.insert((b.active, serial), 0);
     plan.rehearse(&b)?;
     Ok(())
 }
@@ -431,7 +431,7 @@ fn cl23n_manual_move_refuses_growth(cap: &Capture) -> R<()> {
     let mut b = a.book.take().ok_or("Missing book")?;
     let mut e = a.editor;
     assert_ne!(
-        b.order,
+        b.paging.order,
         membership(&b),
         "a manual move reorders only the reading sequence"
     );
@@ -457,7 +457,7 @@ struct Cl23nRelease {
 // Read every label before release. `prior` is the slot the grown
 // continuation follows.
 fn cl23n_shown(b: &Book, field: usize, prior: usize) -> R<Cl23nRelease> {
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     assert_eq!(
         order,
         membership(b),
@@ -551,7 +551,7 @@ fn cl23n_release<'c>(
         [(slots[6], note.len() + 1)]
     );
     assert_eq!(b.live.document, measured);
-    assert_eq!(b.order, case.order);
+    assert_eq!(b.paging.order, case.order);
     case.candidate = candidate;
     case.after = after;
 
@@ -570,7 +570,7 @@ fn cl23n_release<'c>(
     let bytes = ok(magazine::base(&short.document, &parts))?;
     let (adopted, editor) = Book::open_body(cap, &bytes, None, false)?;
     assert_eq!(adopted.live.document, short.document);
-    assert_eq!(adopted.order, short.order);
+    assert_eq!(adopted.paging.order, short.order);
     assert_eq!(adopted.live.slots, slots);
     Ok((adopted, editor))
 }
@@ -578,12 +578,12 @@ fn cl23n_release<'c>(
 // The adopted issue's live table is the confirmed candidate, label by label.
 fn cl23n_adopted(b: &Book, adopted: &Book, case: &Cl23nRelease) -> R<()> {
     let slots = &adopted.live.slots;
-    let confirmed = cl23n_labels(adopted.live_table()?, slots, &adopted.order)?;
+    let confirmed = cl23n_labels(adopted.live_table()?, slots, &adopted.paging.order)?;
     assert_eq!(
         confirmed, case.candidate,
         "the candidate is the table the issue shows"
     );
-    for (i, (&slot, folio)) in adopted.order.iter().zip(&confirmed).enumerate() {
+    for (i, (&slot, folio)) in adopted.paging.order.iter().zip(&confirmed).enumerate() {
         assert_eq!(folio, &(i + 1).to_string(), "slot {slot} after adoption");
     }
     let (settled, _) = adopted.settled_output(&adopted.live.document, CL23N_PASSES)?;
@@ -619,7 +619,7 @@ fn cl23n_a_native_move_confirms_the_shortened_proposal_but_a_manual_move_refuses
     let mut case = cl23n_shown(&b, field, 3)?;
     assert_eq!(case.order, [0, 1, 2, 3, 8, 5, 6, 4, 7]);
     let (adopted, _editor) = cl23n_release(&mut b, &e, &mut case, "cl23n-moved.v11")?;
-    assert_eq!(adopted.order, [0, 1, 2, 3, 5, 6, 4, 7]);
+    assert_eq!(adopted.paging.order, [0, 1, 2, 3, 5, 6, 4, 7]);
     assert_eq!((case.before, case.after), (8, 7));
     cl23n_adopted(&b, &adopted, &case)
 }

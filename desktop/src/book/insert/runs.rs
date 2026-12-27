@@ -41,7 +41,7 @@ impl Book<'_> {
             .any(|(&(i, left), &(j, right))| {
                 i.checked_add(1) == Some(j)
                     && before.windows(2).any(|w| w == [left, right])
-                    && self.order.get(self.rank(left) + 1) != Some(&right)
+                    && self.paging.order.get(self.rank(left) + 1) != Some(&right)
             })
     }
 }

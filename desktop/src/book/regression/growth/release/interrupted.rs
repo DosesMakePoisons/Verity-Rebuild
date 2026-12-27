@@ -70,7 +70,7 @@ fn a03_adopted_story_can_look_saved_until_another_call() -> R<()> {
             b.doc.stories[b.active].frames.len(),
             2 + usize::from(growth)
         );
-        assert_eq!(membership(&b), b.order);
+        assert_eq!(membership(&b), b.paging.order);
         assert_eq!(b.save_status(&e).label(), "Edit pending");
         assert!(b.changes.dirty && b.changes.history_dirty && b.retry_available());
         assert!(b.publish(&e).is_err());
@@ -196,8 +196,8 @@ fn a03_add_stops_before_blank_and_new_add_uses_current_page() -> R<()> {
         let b = a.book.as_mut().unwrap();
         let expected = if follow { [0, 1, 8, 9] } else { [0, 1, 9, 8] };
         assert_eq!(&membership(b)[..4], &expected);
-        assert_eq!(b.order, membership(b));
-        assert_eq!(b.sequence().pages, b.order);
+        assert_eq!(b.paging.order, membership(b));
+        assert_eq!(b.sequence().pages, b.paging.order);
         let t = b.doc.stories.iter().find(|t| t.id == story).unwrap();
         assert_eq!(t.paragraphs[0].text, "Hello Hello Hello");
         assert_eq!(

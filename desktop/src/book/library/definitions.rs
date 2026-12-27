@@ -48,7 +48,7 @@ pub(in crate::book) fn validate(doc: &Issue) -> R<()> {
 }
 impl Book<'_> {
     pub(super) fn definitions(&self) -> impl Iterator<Item = (usize, &Link)> {
-        self.order.iter().flat_map(|&n| {
+        self.paging.order.iter().flat_map(|&n| {
             self.doc.pages[n]
                 .shared
                 .iter()

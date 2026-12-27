@@ -71,17 +71,17 @@ fn ownership_survives_duplicate_undo_save_and_redo() -> R<()> {
     );
     let expected = doc.snapshot();
     b.object_history(&mut a.editor, false)?;
-    assert!(!b.order.contains(&8));
+    assert!(!b.paging.order.contains(&8));
     assert_eq!(b.live.document.pages().collect::<Vec<_>>(), original);
     assert!(b.live.document.row(added).is_none());
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path.clone()))?;
-    assert!(!b.order.contains(&8));
+    assert!(!b.paging.order.contains(&8));
     assert_eq!(b.live.document.pages().collect::<Vec<_>>(), original);
     assert!(b.live.document.row(added).is_none());
     b.object_history(&mut e, true)?;
-    assert_eq!(b.order[3], 8);
+    assert_eq!(b.paging.order[3], 8);
     assert_eq!(b.doc.pages[8].id, artwork);
     b.write(&e, &path)?;
     assert_eq!(b.live.document.snapshot(), expected);
@@ -177,11 +177,11 @@ fn ownership_stale_undo_and_bad_archive_fail_closed() -> R<()> {
     let b = a.book.as_mut().unwrap();
     let original = b.live.document.clone();
     b.live.document = apply(&original, Change::MovePage(b.live.slots[8], 0))?;
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let before = b.live.document.clone();
     assert!(b.object_history(&mut a.editor, false).is_err());
     assert_eq!(b.live.document, before);
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert!(!b.art.available(true));
     b.live.document = original;
     b.object_history(&mut a.editor, false)?;
@@ -193,7 +193,7 @@ fn ownership_stale_undo_and_bad_archive_fail_closed() -> R<()> {
 }
 
 fn assert_order(b: &Book, slots: &[usize]) {
-    assert_eq!(b.order, slots);
+    assert_eq!(b.paging.order, slots);
     assert!(
         b.live
             .document
@@ -288,11 +288,11 @@ fn ownership_move_stale_interval_refuses_without_consuming_history() -> R<()> {
     b.live.document = apply(&moved, Change::MovePage(b.live.slots[3], 1))?;
     let stale = b.live.document.clone();
     let pages = b.doc.pages.clone();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     assert!(b.object_history(&mut a.editor, false).is_err());
     assert_eq!(b.live.document, stale);
     assert!(b.doc.pages == pages);
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert!(!b.art.available(true));
     b.live.document = moved;
     b.object_history(&mut a.editor, false)?;
@@ -308,7 +308,7 @@ fn ownership_move_across_dockets_preserves_legacy_sequence() -> R<()> {
     let original = a.book.as_ref().unwrap().live.document.clone();
     a.page_action(pages::Action::Move(2, 6, true))?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.order, [0, 1, 3, 4, 5, 6, 2, 7]);
+    assert_eq!(b.paging.order, [0, 1, 3, 4, 5, 6, 2, 7]);
     assert_eq!(b.live.document, original);
     b.object_history(&mut a.editor, false)?;
     assert_order(b, &[0, 1, 2, 3, 4, 5, 6, 7]);

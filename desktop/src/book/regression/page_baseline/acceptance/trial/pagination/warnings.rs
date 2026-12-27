@@ -14,7 +14,7 @@ pub(super) fn siblings<'a>(cap: &'a verity_door::Capture) -> R<App<'a>> {
     a.book.as_mut().unwrap().focus(&mut a.editor, 2, active)?;
     a.visit(8)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
     Ok(a)
 }
 
@@ -33,7 +33,7 @@ fn standing(f: Fault) -> R<()> {
     let (result, s) = play([None, f, f], || a.page_action(Add));
     result?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.sequence().pages, [0, 1, 10, 2, 3, 4, 5, 6, 7]);
     assert_eq!(b.check_overflow().unwrap_err(), warning);
     assert!(a.bar.report.contains(&warning), "{}", a.bar.report);
@@ -81,7 +81,7 @@ fn paginate13_identical_message_cannot_hide_different_problem() -> R<()> {
     }
     a.page_action(Add)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 2, 3, 4, 5, 6, 7]);
     b.check_overflow()
 }
 #[test]

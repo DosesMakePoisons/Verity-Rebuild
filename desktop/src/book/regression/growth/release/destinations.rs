@@ -41,7 +41,7 @@ fn a_hidden_opening_counts_the_blank_and_excludes_the_archived_page() -> R<()> {
     assert!(table(&b)?.resolve(&retired).is_ok());
     let photo = Target::Object(b.doc.pages[8].objects[0].id.clone());
     assert_eq!(output.resolve(&photo).unwrap().page, slots[8]);
-    assert_eq!(b.order.len(), 10);
+    assert_eq!(b.paging.order.len(), 10);
     assert!(b.magazine_parts(&e)? == before);
     Ok(())
 }
@@ -136,12 +136,16 @@ fn stale_legacy_positions_do_not_select_another_frame() -> R<()> {
     let (mut b, e) = headings(&cap)?;
     let before = b.magazine_parts(&e)?;
     let serial = b.doc.stories[b.active].paragraphs[1].serial;
-    let old = b.positions.insert((b.active, serial), usize::MAX).unwrap();
+    let old = b
+        .paging
+        .positions
+        .insert((b.active, serial), usize::MAX)
+        .unwrap();
     assert_eq!(table(&b).unwrap_err(), "Missing paragraph heading");
-    b.positions.insert((b.active, serial), old);
-    b.positions.insert((b.active, u64::MAX), 0);
+    b.paging.positions.insert((b.active, serial), old);
+    b.paging.positions.insert((b.active, u64::MAX), 0);
     assert_eq!(table(&b).unwrap_err(), "Missing paragraph heading");
-    b.positions.remove(&(b.active, u64::MAX));
+    b.paging.positions.remove(&(b.active, u64::MAX));
     assert!(table(&b)?.resolve(&paragraph(&b, 1)).is_ok());
     assert!(b.magazine_parts(&e)? == before);
     Ok(())

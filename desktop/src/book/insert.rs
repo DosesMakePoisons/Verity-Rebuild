@@ -182,6 +182,7 @@ impl<'a> Book<'a> {
             part.count_start(&mut groups)?;
         }
         if self
+            .paging
             .order
             .iter()
             .filter(|p| !pages.contains(p))
@@ -197,6 +198,7 @@ impl<'a> Book<'a> {
     }
     pub(super) fn insert_parts(&self, group: &str) -> Vec<(usize, usize)> {
         let mut parts = self
+            .paging
             .order
             .iter()
             .flat_map(|&n| {

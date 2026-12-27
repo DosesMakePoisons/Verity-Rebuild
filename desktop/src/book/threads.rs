@@ -16,8 +16,8 @@ pub(super) struct Inline {
 
 impl<'a> Book<'a> {
     pub(super) fn refresh_positions(&mut self, e: &Editor) -> R<()> {
-        self.destinations.take();
-        self.positions = self.heading_positions(e)?;
+        self.paging.destinations.take();
+        self.paging.positions = self.heading_positions(e)?;
         Ok(())
     }
 
@@ -252,7 +252,7 @@ impl App<'_> {
             serial,
         });
         b.changes.history_dirty = true;
-        b.destinations.take();
+        b.paging.destinations.take();
         b.changes.dirty = true;
         Ok(())
     }

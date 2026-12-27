@@ -51,7 +51,7 @@ impl<'a> Book<'a> {
                 .map(|e| e.0)
                 .filter(|d| d.1.is_some()),
         );
-        all.retain(|d| self.order.contains(&self.location(*d).0));
+        all.retain(|d| self.paging.order.contains(&self.location(*d).0));
         all.sort_by_key(|d| self.reading(*d));
         all.into_iter()
             .map(|d| {
@@ -86,7 +86,11 @@ impl<'a> Book<'a> {
         let index = self
             .destination(key)
             .ok_or("Missing template destination")?;
-        if self.order.contains(&self.doc.stories[index].frames[0].page) {
+        if self
+            .paging
+            .order
+            .contains(&self.doc.stories[index].frames[0].page)
+        {
             self.route(Dest(index, None))?;
         }
         Ok(self.template_with(t, (id, key, side.visible), |slot| {
@@ -108,7 +112,7 @@ impl<'a> Book<'a> {
         }
         let target = &self.doc.stories[self.destination(key)?];
         let value = match link.kind() {
-            Kind::Number if !self.order.contains(&target.frames[0].page) => "â€“".into(),
+            Kind::Number if !self.paging.order.contains(&target.frames[0].page) => "â€“".into(),
             Kind::Number => number(target.frames[0].page)?,
             Kind::Folio if !visible => return None,
             Kind::Folio => format!(
@@ -117,7 +121,7 @@ impl<'a> Book<'a> {
                     .trim_end_matches(|c: char| c.is_ascii_digit()),
                 number(t.frames[0].page)?
             ),
-            Kind::Label | Kind::Subtitle if !self.order.contains(&target.frames[0].page) => {
+            Kind::Label | Kind::Subtitle if !self.paging.order.contains(&target.frames[0].page) => {
                 " ".into()
             }
             Kind::Subtitle => return None,
@@ -187,7 +191,11 @@ impl<'a> Book<'a> {
         match self.role(t) {
             None => self
                 .destination(tideline::link(&t.id)?.heading())
-                .filter(|j| self.order.contains(&self.doc.stories[*j].frames[0].page))
+                .filter(|j| {
+                    self.paging
+                        .order
+                        .contains(&self.doc.stories[*j].frames[0].page)
+                })
                 .map(|i| Dest(i, None)),
             _ => self.field_dest(t),
         }

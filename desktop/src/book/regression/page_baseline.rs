@@ -41,7 +41,7 @@ fn orders(b: &Book) -> Orders {
             .map(|p| b.live.slots.iter().position(|&s| s == p).unwrap())
             .collect(),
         manual: b.sequence().pages,
-        display: b.order.clone(),
+        display: b.paging.order.clone(),
     }
 }
 
@@ -231,7 +231,7 @@ fn ordinary(select: bool, siblings: bool) -> R<()> {
         reopen(&mut a, &path)?;
         a.visit(8)?;
         let b = a.book.as_ref().unwrap();
-        assert_eq!(b.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(b.paging.order, [0, 1, 8, 9, 2, 3, 4, 5, 6, 7]);
         assert_eq!(b.sequence().pages, (0..8).collect::<Vec<_>>());
         assert!(b.doc.pages[8].auto.is_some() && b.doc.pages[9].auto.is_some());
         assert!(b.art.available(true));
@@ -305,7 +305,7 @@ fn typing(fail: bool) -> R<()> {
     if fail {
         let doc = b.live.document.clone();
         let pages = b.doc.pages.clone();
-        let before = (history(b)?, b.order.clone());
+        let before = (history(b)?, b.paging.order.clone());
         let disk = ok(fs::read(&path))?;
         // Withhold the frame-to-page mapping from the first native story sync.
         let slots = std::mem::take(&mut b.live.slots);
@@ -321,7 +321,7 @@ fn typing(fail: bool) -> R<()> {
         assert_eq!(b.refused.failed_input.as_ref().unwrap().cause, "Page");
         assert!(b.live.document == doc && b.doc.pages == pages);
         assert!(ok(fs::read(&path))? == disk);
-        assert_eq!(before, (history(b)?, b.order.clone()));
+        assert_eq!(before, (history(b)?, b.paging.order.clone()));
         assert!(bytes(&mut a)? == text);
     }
     add(&mut a, &path, false, false)?;
@@ -416,9 +416,9 @@ fn detects_wrong_order_even_when_page_count_matches() -> R<()> {
     a.execute(Do::Page(Add))?;
     let b = a.book.as_mut().unwrap();
     let expected = orders(b);
-    b.order.swap(2, 3);
+    b.paging.order.swap(2, 3);
     assert_ne!(orders(b), expected);
-    b.order.swap(2, 3);
+    b.paging.order.swap(2, 3);
     b.doc.pages[0].sequence.as_mut().unwrap().pages.swap(2, 3);
     assert_ne!(orders(b), expected);
     b.doc.pages[0].sequence.as_mut().unwrap().pages.swap(2, 3);

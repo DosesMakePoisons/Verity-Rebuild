@@ -35,7 +35,7 @@ impl Missed {
             target: b
                 .edit_target(b.rank(page))
                 .filter(|t| b.resolve_edit(t) == Ok(page)),
-            display: b.order.clone(),
+            display: b.paging.order.clone(),
             sequence: b.doc.pages[0].sequence.clone(),
             native: b.live.document.pages().collect(),
             slots: b.live.slots.clone(),
@@ -45,7 +45,7 @@ impl Missed {
     }
     fn resolve(&self, b: &Book) -> R<usize> {
         const STALE: &str = "The page order changed. Choose the page again.";
-        if self.display != b.order
+        if self.display != b.paging.order
             || self.sequence != b.doc.pages[0].sequence
             || self.slots != b.live.slots
             || b.live.document.pages().ne(self.native.iter().copied())

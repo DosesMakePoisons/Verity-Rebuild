@@ -34,23 +34,24 @@ fn silent(a: &App) {
 
 fn delete_reports(a: &mut App, wording: &str) -> R<()> {
     let b = a.book.as_ref().unwrap();
-    let (n, pages) = (b.visible_page(), b.order.len());
+    let (n, pages) = (b.visible_page(), b.paging.order.len());
     a.execute(Do::Page(Delete))?;
     let b = a.book.as_ref().unwrap();
     assert!(a.bar.report.starts_with(wording), "{}", a.bar.report);
     assert!(!a.bar.report.contains("Pages updated"));
-    assert!(!b.order.contains(&n), "{:?}", b.order);
+    assert!(!b.paging.order.contains(&n), "{:?}", b.paging.order);
     assert!(b.sequence().removed.contains(&n));
     if wording == REPLACEABLE {
         // Contents still need the space. Reflow supplies a different sheet.
-        assert_eq!(b.order.len(), pages, "{:?}", b.order);
+        assert_eq!(b.paging.order.len(), pages, "{:?}", b.paging.order);
         assert!(
-            b.order
+            b.paging
+                .order
                 .iter()
                 .any(|&i| i >= pages && b.doc.pages[i].auto.is_some())
         );
     } else {
-        assert_eq!(b.order.len(), pages - 1);
+        assert_eq!(b.paging.order.len(), pages - 1);
     }
     Ok(())
 }
@@ -127,7 +128,7 @@ fn cl03_stale_search_add_keeps_typing_and_claims_nothing() -> R<()> {
     let (story, text) = typed(&mut a)?;
     let (pages, order) = {
         let b = a.book.as_ref().unwrap();
-        (b.doc.pages.clone(), b.order.clone())
+        (b.doc.pages.clone(), b.paging.order.clone())
     };
     shortcut(&mut a, "k")?;
     type_in(&mut a, "add page")?;
@@ -139,7 +140,7 @@ fn cl03_stale_search_add_keeps_typing_and_claims_nothing() -> R<()> {
     );
     silent(&a);
     let b = a.book.as_mut().unwrap();
-    assert!(a.bar.palette.is_none() && b.doc.pages == pages && b.order == order);
+    assert!(a.bar.palette.is_none() && b.doc.pages == pages && b.paging.order == order);
     b.browse = None;
     assert!(bytes(&mut a)? == text);
     search(&mut a, "add page")?;

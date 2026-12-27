@@ -21,7 +21,7 @@ fn table_growth_replay() -> R<()> {
     let parts = b.insert_parts(&group);
     assert!(parts.len() >= 3);
     let after = membership(b);
-    assert_eq!(after, b.order);
+    assert_eq!(after, b.paging.order);
     let selected = b.selected_id().ok_or("Missing insert selection")?;
     let slots = b.live.slots.clone();
     let native = b.live.document.clone();
@@ -34,7 +34,7 @@ fn table_growth_replay() -> R<()> {
     assert_eq!(b.live.document, native);
     b.object_history(&mut e, false)?;
     assert_eq!(membership(&b), before);
-    assert_eq!(b.order, before);
+    assert_eq!(b.paging.order, before);
     assert_eq!(b.live.slots, slots);
     assert!(b.insert_parts(&group).is_empty());
     assert!(b.selected_id().is_none());
@@ -43,7 +43,7 @@ fn table_growth_replay() -> R<()> {
     assert_eq!(membership(&b), before);
     b.object_history(&mut e, true)?;
     assert_eq!(membership(&b), after);
-    assert_eq!(b.order, after);
+    assert_eq!(b.paging.order, after);
     assert_eq!(b.live.document, native);
     assert_eq!(b.live.slots, slots);
     assert_eq!(b.selected_id(), Some(selected));
@@ -226,14 +226,14 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
         b.publish(&e)?;
     }
     e.show_slot(1)?;
-    let before = b.order.len();
+    let before = b.paging.order.len();
     b.prepare_flow(&mut e)?;
     e.place_test_caret(0, 11)?;
     e.edit(Command::Text(" Hello"))?;
     b.publish(&e)?;
     b.check_overflow()?;
     b.follow(&mut e)?;
-    assert_eq!(b.order.len(), before + 1);
+    assert_eq!(b.paging.order.len(), before + 1);
     let page = b.page;
     let after = b.live.document.clone();
     let caret = e.locations();
@@ -248,7 +248,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     assert_eq!(b.live.document, after);
     b.story_history(&mut e, false)?;
     b.publish(&e)?;
-    assert_eq!(b.order.len(), before);
+    assert_eq!(b.paging.order.len(), before);
     assert_eq!(b.doc.stories[index].frames.len(), 2);
     b.write(&e, &path)?;
     drop(b);
@@ -264,7 +264,7 @@ fn automatic_linked_book_reopens_and_releases_frames() -> R<()> {
     e.paste("Hello")?;
     b.publish(&e)?;
     assert_eq!(b.doc.stories[index].frames.len(), 2);
-    assert_eq!(b.order.len(), before + 1);
+    assert_eq!(b.paging.order.len(), before + 1);
     b.write(&e, &path)?;
     drop(b);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;

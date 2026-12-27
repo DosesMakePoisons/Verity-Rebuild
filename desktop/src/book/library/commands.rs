@@ -61,6 +61,7 @@ fn entry(
     use Action::*;
     let mut rows = vec![];
     let count = b
+        .paging
         .order
         .iter()
         .flat_map(|&n| b.doc.pages[n].shared.values())

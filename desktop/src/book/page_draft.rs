@@ -131,7 +131,8 @@ fn copy_levels(b: &Book, (i, n): (usize, usize), copy: &Text, p: &mut Page) {
     let copied: BTreeMap<_, _> = levels
         .iter()
         .filter(|(serial, _)| {
-            b.positions
+            b.paging
+                .positions
                 .get(&(i, **serial))
                 .is_some_and(|slot| original.frames[*slot].page == n)
         })

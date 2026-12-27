@@ -9,7 +9,10 @@ fn pages_dock_real_input_and_restart() -> R<()> {
     a.book.as_mut().unwrap().write(&a.editor, &path)?;
     a.preview_screen(&dir.join("dock.png"))?;
     dock_drag(&mut a, (82, 56), (82, 56))?;
-    assert_eq!(a.book.as_ref().unwrap().order, [0, 1, 2, 8, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        a.book.as_ref().unwrap().paging.order,
+        [0, 1, 2, 8, 3, 4, 5, 6, 7]
+    );
     a.set_mode(Mode::Text);
     type_in(&mut a, "New section")?;
     let b = a.book.as_mut().unwrap();
@@ -20,7 +23,7 @@ fn pages_dock_real_input_and_restart() -> R<()> {
     b.write(&a.editor, &path)?;
     dock_drag(&mut a, (133, 56), (133, 56))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 2, 8, 9, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 2, 8, 9, 3, 4, 5, 6, 7]);
     assert_eq!(
         navigation::headline(&b.doc.stories[b.active]),
         "New section"
@@ -31,21 +34,24 @@ fn pages_dock_real_input_and_restart() -> R<()> {
     a.preview_screen(&dir.join("drag.png"))?;
     hold(&mut a, false)?;
     assert_eq!(
-        a.book.as_ref().unwrap().order,
+        a.book.as_ref().unwrap().paging.order,
         [9, 0, 1, 2, 8, 3, 4, 5, 6, 7]
     );
     dock_drag(&mut a, (192, 56), (192, 56))?;
-    assert_eq!(a.book.as_ref().unwrap().order, [0, 1, 2, 8, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        a.book.as_ref().unwrap().paging.order,
+        [0, 1, 2, 8, 3, 4, 5, 6, 7]
+    );
     shortcut(&mut a, "z")?;
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.order, [9, 0, 1, 2, 8, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [9, 0, 1, 2, 8, 3, 4, 5, 6, 7]);
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
     assert_eq!(b.page, 9);
-    assert_eq!(b.order, [9, 0, 1, 2, 8, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [9, 0, 1, 2, 8, 3, 4, 5, 6, 7]);
     b.object_history(&mut e, true)?;
-    assert_eq!(b.order, [0, 1, 2, 8, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 2, 8, 3, 4, 5, 6, 7]);
     Ok(())
 }
 #[test]
@@ -59,7 +65,7 @@ fn pages_duplicate_every_sheet() -> R<()> {
         a.page_action(pages::Action::Duplicate)?;
         let b = a.book.as_ref().unwrap();
         assert_eq!(b.page, 8 + n);
-        assert_eq!(b.order[b.rank(n) + 1], 8 + n);
+        assert_eq!(b.paging.order[b.rank(n) + 1], 8 + n);
     }
     let path = dir.join("copies.v11");
     let b = a.book.as_mut().unwrap();
@@ -86,7 +92,7 @@ fn pages_contents_reorder_delete_undo() -> R<()> {
     a.execute(workspace::Do::Spreads)?;
     a.page_action(Move(5, 2, false))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 8, 5, 2, 3, 4, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 5, 2, 3, 4, 6, 7]);
     assert_eq!(b.folio(&a.docks), "4 - 5");
     assert_eq!(b.entries(3)[0].0.0, 36);
     assert!(b.partition(&b.doc.stories[10])?.0[0].starts_with("04"));
@@ -96,17 +102,20 @@ fn pages_contents_reorder_delete_undo() -> R<()> {
     a.capture_screen(&dir.join("reordered.png"), a.view)?;
     a.page_action(Delete)?;
     let b = a.book.as_ref().unwrap();
-    assert!(!b.order.contains(&5));
+    assert!(!b.paging.order.contains(&5));
     assert!(b.field(11).is_err());
     assert!(!b.entries(3).iter().any(|(d, _)| d.0 == 36));
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().order, [0, 1, 8, 5, 2, 3, 4, 6, 7]);
+    assert_eq!(
+        a.book.as_ref().unwrap().paging.order,
+        [0, 1, 8, 5, 2, 3, 4, 6, 7]
+    );
     shortcut(&mut a, "y")?;
-    assert!(!a.book.as_ref().unwrap().order.contains(&5));
+    assert!(!a.book.as_ref().unwrap().paging.order.contains(&5));
     shortcut(&mut a, "z")?;
     a.page_action(Move(1, 7, true))?;
     let b = a.book.as_ref().unwrap();
-    assert!(b.order.ends_with(&[1, 8]));
+    assert!(b.paging.order.ends_with(&[1, 8]));
     assert_eq!(b.number(5), 2);
     b.field(11)?.unwrap().snapshot(&mut t)?;
     assert!(navigation::headline(&t).starts_with("See page 2"));
@@ -127,17 +136,17 @@ fn pages_delete_to_one_and_restore() -> R<()> {
     }
     assert!(a.page_action(pages::Action::Delete).is_err());
     let b = a.book.as_mut().unwrap();
-    assert_eq!(b.order, [7]);
+    assert_eq!(b.paging.order, [7]);
     b.write(&a.editor, &path)?;
     drop(a);
     let (mut b, mut e) = Book::load(&cap, Some(path))?;
     assert_eq!(b.page, 7);
-    assert_eq!(b.order, [7]);
+    assert_eq!(b.paging.order, [7]);
     b.export_pages(&e, &dir)?;
     for _ in 0..7 {
         b.object_history(&mut e, false)?;
     }
-    assert_eq!(b.order, (0..8).collect::<Vec<_>>());
+    assert_eq!(b.paging.order, (0..8).collect::<Vec<_>>());
     Ok(())
 }
 
@@ -152,13 +161,19 @@ fn pages_spread_drag_cancel_and_insert() -> R<()> {
     assert!(bytes(&mut a)? == before);
     dock_drag(&mut a, (178, 230), (193, 345))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 3, 4, 2, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 3, 4, 2, 5, 6, 7]);
     assert_eq!(b.folio(&a.docks), "4 - 5");
     a.preview_screen(&dir.join("spreads.png"))?;
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().order, (0..8).collect::<Vec<_>>());
+    assert_eq!(
+        a.book.as_ref().unwrap().paging.order,
+        (0..8).collect::<Vec<_>>()
+    );
     shortcut(&mut a, "y")?;
-    assert_eq!(a.book.as_ref().unwrap().order, [0, 1, 3, 4, 2, 5, 6, 7]);
+    assert_eq!(
+        a.book.as_ref().unwrap().paging.order,
+        [0, 1, 3, 4, 2, 5, 6, 7]
+    );
     Ok(())
 }
 #[test]
@@ -171,15 +186,18 @@ fn pages_automatic_replacement_copy_and_undo() -> R<()> {
     a.visit(8)?;
     a.page_action(Delete)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 9, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 9, 2, 3, 4, 5, 6, 7]);
     assert_eq!(continued(b, 9)?.len(), 2);
     shortcut(&mut a, "z")?;
-    assert_eq!(a.book.as_ref().unwrap().order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(
+        a.book.as_ref().unwrap().paging.order,
+        [0, 1, 8, 2, 3, 4, 5, 6, 7]
+    );
     a.visit(8)?;
     a.page_action(Duplicate)?;
     let b = a.book.as_ref().unwrap();
     assert_eq!(b.total(), 10);
-    assert_eq!(b.order[3], 10);
+    assert_eq!(b.paging.order[3], 10);
     Ok(())
 }
 

@@ -119,7 +119,7 @@ pub(in crate::book) fn attached(b: &mut Book) -> R<()> {
     assert!(step.growth.is_some());
     match f {
         Attach => return Err("Interrupted Add attachment".into()),
-        Display => b.order.swap(2, 3),
+        Display => b.paging.order.swap(2, 3),
         Blank => {
             b.doc.pages.last_mut().unwrap().paper ^= 0xff;
             b.art.observed.clone_from(&b.doc.pages);
@@ -167,7 +167,7 @@ pub(in crate::book) fn manual(b: &mut Book) -> R<()> {
             seq.pages.swap(0, 1);
             step.after.clone_from(&b.doc.pages[0]);
             b.art.observed.clone_from(&b.doc.pages);
-            b.order.swap(0, 1);
+            b.paging.order.swap(0, 1);
         }
         Replacement => {
             b.doc.pages.last_mut().unwrap().auto = None;

@@ -275,7 +275,7 @@ fn e03b_add_button_during_private_input() -> R<()> {
         if c == Dimension {
             assert!(hit);
             assert_eq!(page_art(&a).rect[2], 510);
-            assert_eq!(b.order.len(), before.display.len() + 1);
+            assert_eq!(b.paging.order.len(), before.display.len() + 1);
         } else {
             assert!(!hit);
             assert_eq!(orders(b), before);

@@ -93,7 +93,7 @@ fn start(cap: &Capture, path: &Path) -> R<Recorded> {
         .map_err(|s| format!("Second growth: {s}"))?;
     b.publish(&e)?;
     b.follow(&mut e)?;
-    assert_eq!(b.order, [0, 1, 8, 9, 10, 2, 3, 11, 12, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 8, 9, 10, 2, 3, 11, 12, 4, 5, 6, 7]);
     let first = apply(&mut b, &mut e, Gesture::Write(0, "Hello Hello Hello Hello"))?;
     write_trial(&mut b, &e, path).map_err(|s| format!("Initial save: {s}"))?;
     Ok(first)
@@ -120,8 +120,8 @@ fn compare(cap: &Capture, path: &Path, absent: &[usize]) -> R<Snapshot> {
     let (mut full, restored) = resume(cap, &ok(fs::read(path))?)?;
     let (doc, expected) = ok(magazine::read(&ok(fs::read(live))?))?;
     assert_eq!(full.live.document, doc);
-    assert_eq!(ordinary.order.len(), 13);
-    assert_eq!(full.order, ordinary.order);
+    assert_eq!(ordinary.paging.order.len(), 13);
+    assert_eq!(full.paging.order, ordinary.paging.order);
     assert_eq!(full.live.slots, ordinary.live.slots);
     assert_eq!(selection(&full, &restored), selection(&ordinary, &editor));
     let actual = full.magazine_parts(&restored)?;
@@ -134,12 +134,13 @@ fn compare(cap: &Capture, path: &Path, absent: &[usize]) -> R<Snapshot> {
     }
     let (b, e) = reopen(cap, path)?;
     let order: Vec<_> = ordinary
+        .paging
         .order
         .iter()
         .copied()
         .filter(|i| !absent.contains(i))
         .collect();
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert_eq!(b.live.slots, full.live.slots);
     assert_eq!(selection(&b, &e), selection(&ordinary, &editor));
     assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));

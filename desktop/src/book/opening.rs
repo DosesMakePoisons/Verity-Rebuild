@@ -1,7 +1,7 @@
 //! Open a magazine file, bind its session and editors, and validate the restored state.
 use super::{
-    Book, Issue, Page, R, art, assets, fields, journal, library, native, ok, page_order, recovery,
-    saving::Changes, threads, transform,
+    Book, Issue, Page, R, art, assets, fields, journal, library, native, ok, overflow, page_order,
+    recovery, saving::Changes, threads, transform,
 };
 use crate::editor::Editor;
 use std::{collections::BTreeMap, fs, path::PathBuf};
@@ -112,14 +112,9 @@ impl Stored {
             changes: Changes::none(&doc.pages),
             optional: self.optional,
             extension_required: self.extension_required,
-            order,
+            paging: overflow::Paging::new(order),
             previews: vec![None; doc.pages.len()].into(),
             doc,
-            pagination: None,
-
-            overflow_error: None,
-            positions: Default::default(),
-            destinations: Default::default(),
             inline: self.inline,
             live,
             disk: journal::IssueFile {

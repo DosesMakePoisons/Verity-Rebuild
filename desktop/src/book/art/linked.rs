@@ -209,7 +209,7 @@ impl Book<'_> {
     pub(in crate::book) fn check_art_order(&self, e: &Editor, order: &[usize]) -> R<()> {
         let mut added = insertions(&self.doc, &self.live, &self.editors, Some(e));
         self.art.check(&self.doc, &self.live, (&added, None))?;
-        for &slot in self.order.iter().filter(|i| !order.contains(i)) {
+        for &slot in self.paging.order.iter().filter(|i| !order.contains(i)) {
             added.omit(slot);
         }
         self.art.check(&self.doc, &self.live, (&added, Some(order)))

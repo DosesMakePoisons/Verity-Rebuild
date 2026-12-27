@@ -40,7 +40,7 @@ fn combined_replays_the_story_and_only_the_eligible_page() -> R<()> {
     let selection = e.locations();
     let slots = b.live.slots.clone();
     let pages = b.doc.pages.clone();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let (picture, tail) = (slots[8], slots[9]);
     propose_shorter(&mut b, &mut e)?;
     let decisions = b.publish_reviewed(&e)?;
@@ -66,7 +66,7 @@ fn combined_replays_the_story_and_only_the_eligible_page() -> R<()> {
     assert!(redo.document.row(picture).is_some());
     assert_eq!(b.live.document, shorter);
     assert_eq!(b.live.slots, slots);
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert!(b.doc.pages == pages);
     assert!(b.pictures.images.contains_key(&asset));
     assert!(b.inline_at(&b.doc.stories[26], (0, 13)) == Some(threads::Dest(32, None)));
@@ -194,10 +194,10 @@ fn combined_replays_the_earlier_heading_step_without_losing_later_pages() -> R<(
     let cap = capture()?;
     let (mut b, mut e, _) = example(&cap)?;
     shorten(&mut b, &mut e)?;
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let pages = b.doc.pages.clone();
     let slots = b.live.slots.clone();
-    let headings = b.positions.clone();
+    let headings = b.paging.positions.clone();
     let link = &b.doc.stories[11];
     assert!(b.field_dest(link).is_some());
     let mut history = magazine::Parts::new();
@@ -206,13 +206,13 @@ fn combined_replays_the_earlier_heading_step_without_losing_later_pages() -> R<(
     // was a peer of the second step, taken before either continuation existed.
     for redo in [false, false, true, true] {
         b.object_history(&mut e, redo)?;
-        assert_eq!(b.order, order);
+        assert_eq!(b.paging.order, order);
         assert_eq!(b.live.slots, slots);
         assert_eq!(membership(&b), order);
         assert_eq!(b.sequence().pages, order);
     }
     assert!(b.doc.pages == pages);
-    assert_eq!(b.positions, headings);
+    assert_eq!(b.paging.positions, headings);
     assert!(b.field_dest(&b.doc.stories[11]).is_some());
     let mut replayed = magazine::Parts::new();
     b.art.store(&mut replayed)?;
@@ -270,7 +270,7 @@ fn check_private_record(cap: &Capture, picture: usize, order: [Decision; 2]) -> 
     let records = archive.records()?;
     let (undo, redo) = archive.replay_records(records.clone())?;
     assert_eq!(undo.document, before);
-    assert_eq!(undo.order, b.order);
+    assert_eq!(undo.order, b.paging.order);
     assert_eq!(redo.order, [0, 1, picture, 2, 3, 4, 5, 6, 7]);
     let mut cover = b.doc.pages[0].clone();
     cover
@@ -289,7 +289,7 @@ fn check_private_record(cap: &Capture, picture: usize, order: [Decision; 2]) -> 
     let bytes = ok(magazine::base(&redo.document, &parts))?;
     let (mut trial, mut editor) = Book::open_body(cap, &bytes, None, false)?;
     assert_eq!(trial.live.document, redo.document);
-    assert_eq!(trial.order, redo.order);
+    assert_eq!(trial.paging.order, redo.order);
     assert_eq!(trial.live.slots, b.live.slots);
     assert_eq!(editor.locations(), e.locations());
     assert_eq!(editor.fragment_floor(), e.fragment_floor());
@@ -306,7 +306,7 @@ fn check_private_record(cap: &Capture, picture: usize, order: [Decision; 2]) -> 
     assert!(trial.pictures.images.contains_key(&asset));
     trial.object_history(&mut editor, true)?;
     assert!(trial.doc.pages[picture] == b.doc.pages[picture]);
-    assert_eq!(trial.order, redo.order);
+    assert_eq!(trial.paging.order, redo.order);
     assert_eq!(ok(fs::read(path))?, live);
     assert_eq!(b.live.document.pages().count(), 10);
     Ok(())

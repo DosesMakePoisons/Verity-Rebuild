@@ -127,7 +127,7 @@ fn e06_clean_active_parked_and_redo_only() -> R<()> {
         assert_eq!(original == b.live.document, mode == "redo");
         assert!(b.changes.history_dirty && b.changes.dirty && b.changes.saved_pages == saved);
         assert_eq!(history(b)?, art);
-        assert_eq!(b.positions, b.heading_positions(&a.editor)?);
+        assert_eq!(b.paging.positions, b.heading_positions(&a.editor)?);
         unchanged(b, &a.editor)?;
         if mode == "redo" {
             a.editor.history(true)?;

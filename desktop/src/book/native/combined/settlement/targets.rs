@@ -137,7 +137,7 @@ fn artwork(
 // The legacy heading sorter indexes frames by cached position. Check
 // its inputs before the first measurement can visit a stale heading.
 pub(super) fn check_headings(book: &Book) -> R<()> {
-    for (&(index, serial), &frame) in &book.positions {
+    for (&(index, serial), &frame) in &book.paging.positions {
         let text = book
             .doc
             .stories

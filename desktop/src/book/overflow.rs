@@ -16,6 +16,31 @@ pub(super) use outcome::{Diagnostic, Standing};
 #[cfg(test)]
 use regression::page_baseline::acceptance::trial::pagination as probe;
 use threads::Dest;
+
+/// Where the pages and headings fall, worked out from the issue. Used by Book.
+pub(super) struct Paging {
+    /// What the latest pagination read. Nothing is repeated while it stays the same.
+    pub(super) inputs: Option<Inputs>,
+    /// Page slots in reading order.
+    pub(super) order: Vec<usize>,
+    pub(super) overflow_error: Option<Diagnostic>,
+    /// Which of its frames holds each heading, by story and paragraph.
+    pub(super) positions: BTreeMap<(usize, u64), usize>,
+    pub(super) destinations: std::cell::OnceCell<R<verity_studio::pagination::Destinations>>,
+}
+
+impl Paging {
+    pub(super) fn new(order: Vec<usize>) -> Self {
+        Self {
+            inputs: None,
+            order,
+            overflow_error: None,
+            positions: BTreeMap::new(),
+            destinations: Default::default(),
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub(super) struct Auto {
     pub(super) source: String,
@@ -52,22 +77,27 @@ pub(super) fn frame(page: usize, rect: [i64; 4], text: &str, size: i64) -> Text 
 }
 impl Book<'_> {
     pub(super) fn total(&self) -> usize {
-        self.order.len()
+        self.paging.order.len()
     }
     pub(super) fn rank(&self, page: usize) -> usize {
-        self.order.iter().position(|&p| p == page).unwrap_or(0)
+        self.paging
+            .order
+            .iter()
+            .position(|&p| p == page)
+            .unwrap_or(0)
     }
     pub(super) fn number(&self, page: usize) -> usize {
         self.rank(page) + 1
     }
     pub(super) fn reading(&self, d: Dest) -> (usize, i64, i64, usize) {
-        self.heading_order(d, &self.positions)
+        self.heading_order(d, &self.paging.positions)
     }
     pub(super) fn page_name(&self, n: usize) -> &str {
         &self.doc.pages[n].name
     }
     pub(super) fn check_overflow(&self) -> R<()> {
-        self.overflow_error
+        self.paging
+            .overflow_error
             .as_ref()
             .map_or(Ok(()), |d| Err(d.message()))
     }
@@ -78,7 +108,7 @@ impl Book<'_> {
         signature(p, stories).ok() != Some(a.original)
     }
     pub(crate) fn parent_if_hidden(&self) -> Option<usize> {
-        if self.order.contains(&self.page) {
+        if self.paging.order.contains(&self.page) {
             return None;
         }
         let parent = self.doc.pages[self.page]
@@ -88,13 +118,13 @@ impl Book<'_> {
             .map(|i| self.doc.stories[i].frames[0].page);
         Some(
             parent
-                .filter(|p| self.order.contains(p))
-                .unwrap_or(self.order[0]),
+                .filter(|p| self.paging.order.contains(p))
+                .unwrap_or(self.paging.order[0]),
         )
     }
     pub(super) fn paginate(&mut self) {
         let inputs = self.pagination_inputs();
-        if self.pagination == inputs {
+        if self.paging.inputs == inputs {
             return;
         }
         self.repaginate();
@@ -102,20 +132,20 @@ impl Book<'_> {
     pub(super) fn repaginate(&mut self) {
         let pages = self.doc.pages.len();
         let stories = self.doc.stories.len();
-        let order = self.order.clone();
+        let order = self.paging.order.clone();
         let live = self.live.clone();
-        self.overflow_error = settle(self).err().map(|p| Diagnostic::record(self, p));
-        if self.overflow_error.is_some() {
+        self.paging.overflow_error = settle(self).err().map(|p| Diagnostic::record(self, p));
+        if self.paging.overflow_error.is_some() {
             self.live = live;
-            self.order = order;
+            self.paging.order = order;
             self.doc.pages.truncate(pages);
             self.doc.stories.truncate(stories);
             self.art.observed.truncate(pages);
             self.editors.truncate(stories);
             self.previews.borrow_mut().truncate(pages);
         }
-        self.pagination = self.pagination_inputs();
-        if self.browse.is_some_and(|p| !self.order.contains(&p)) {
+        self.paging.inputs = self.pagination_inputs();
+        if self.browse.is_some_and(|p| !self.paging.order.contains(&p)) {
             self.browse = None
         }
     }
@@ -134,10 +164,10 @@ fn settle(b: &mut Book) -> Result<(), Problem> {
         };
         #[cfg(not(test))]
         let forced = false;
-        if order == b.order && !forced {
+        if order == b.paging.order && !forced {
             return Ok(());
         }
-        b.order = order;
+        b.paging.order = order;
         b.invalidate_page_order();
     }
     Err(Problem::Unsettled)

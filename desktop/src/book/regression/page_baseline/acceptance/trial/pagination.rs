@@ -70,7 +70,7 @@ pub(in crate::book) fn start<'a>(b: &Book<'a>, e: &Editor<'a>) -> R<()> {
         SAVED.set(Some(Saved {
             before: Before::read(b, e)?,
             live: b.live.clone(),
-            pagination: b.pagination.clone(),
+            pagination: b.paging.inputs.clone(),
         }));
     }
     Ok(())
@@ -161,7 +161,7 @@ fn restored(a: &App) -> R<()> {
     let b = a.book.as_ref().unwrap();
     let saved = SAVED.take().ok_or("missed checkpoint")?;
     assert!(b.live == saved.live);
-    assert!(b.pagination == saved.pagination);
+    assert!(b.paging.inputs == saved.pagination);
     saved.before.check(b, &a.editor)?;
     assert!(!b.recovery_active());
     Ok(())

@@ -28,7 +28,7 @@ fn the_active_endpoint_selects_a_surviving_page() -> R<()> {
         (new.anchor, new.caret, new.displayed),
         (slots[0], slots[0], slots[0])
     );
-    assert_eq!(b.order.len(), 9);
+    assert_eq!(b.paging.order.len(), 9);
     Ok(())
 }
 
@@ -41,7 +41,7 @@ pub(super) fn panel(view: &TrialView, v: View) -> R<Vec<u32>> {
     assert_eq!(book.resolve_page(&target)?, book.visible_page());
     assert_eq!(pixels[(y * i64::from(v.size.0) + x) as usize], 0x00786d);
     for (i, entry) in book.previews.borrow().iter().enumerate() {
-        assert_eq!(entry.is_some(), book.order.contains(&i));
+        assert_eq!(entry.is_some(), book.paging.order.contains(&i));
     }
     Ok(pixels)
 }
@@ -51,7 +51,7 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
     let cap = capture()?;
     let (mut b, mut e, _) = archive::example_with_photo(&cap, 8)?;
     let original = e.locations();
-    let order = b.order.clone();
+    let order = b.paging.order.clone();
     let old = b.page_target(b.rank(9)).unwrap();
     let onward = b.page_target(b.rank(2)).unwrap();
     let path = transform_dir()?.join("dock.v11");
@@ -86,15 +86,15 @@ fn the_dock_tracks_the_selected_page_across_both_directions() -> R<()> {
         if redo {
             assert!(ok(magazine::read(&latest))? == saved);
             assert!(short == pixels);
-            assert_eq!(book.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
+            assert_eq!(book.paging.order, [0, 1, 8, 2, 3, 4, 5, 6, 7]);
         } else {
-            assert_eq!(book.order, order);
+            assert_eq!(book.paging.order, order);
             assert_eq!(book.resolve_page(&old)?, 9);
             assert_eq!(book.resolve_page(&onward)?, 2);
             assert!(full.get_or_insert_with(|| pixels.clone()) == &pixels);
         }
     }
-    assert_eq!(b.order, order);
+    assert_eq!(b.paging.order, order);
     assert_eq!(e.locations(), end);
     assert_eq!(ok(fs::read(path.with_extension("live.v11")))?, ordinary);
     Ok(())
@@ -156,9 +156,9 @@ fn a_missing_browsed_sheet_follows_the_caret_and_undo_restores_it() -> R<()> {
         assert_eq!(book.browse, (!redo).then_some(9));
         assert_eq!(editor.locations(), if redo { end } else { original });
         assert!(book.pictures.images.contains_key(&asset));
-        assert_eq!(book.order.contains(&9), !redo);
+        assert_eq!(book.paging.order.contains(&9), !redo);
     }
-    assert!(b.order.contains(&9));
+    assert!(b.paging.order.contains(&9));
     Ok(())
 }
 

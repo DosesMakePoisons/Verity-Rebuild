@@ -70,7 +70,7 @@ fn e03b_width_first_intercepts_add() -> R<()> {
         assert_eq!(page_art(&a).rect[2], if apply { 510 } else { 552 });
         dock_drag(&mut a, (82, 56), (82, 56))?;
         assert_eq!(
-            a.book.as_ref().unwrap().order.len(),
+            a.book.as_ref().unwrap().paging.order.len(),
             before.display.len() + 1
         );
         println!("Width first: Add intercepted, {route} succeeded, fresh Add worked");

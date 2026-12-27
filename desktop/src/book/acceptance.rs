@@ -185,7 +185,7 @@ impl Session for Current<'_, '_, '_> {
     fn discard_destinations(&mut self) {
         #[cfg(test)]
         audit::hit(At::Destinations);
-        self.book.destinations.take();
+        self.book.paging.destinations.take();
     }
     fn paginate(&mut self) {
         #[cfg(test)]

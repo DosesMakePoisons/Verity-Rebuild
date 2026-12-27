@@ -11,11 +11,12 @@ const PASSES: usize = 8;
 
 // Expected folios: one-based positions in the manual reading order.
 fn continuous(b: &Book) -> Vec<String> {
-    (1..=b.order.len()).map(|n| n.to_string()).collect()
+    (1..=b.paging.order.len()).map(|n| n.to_string()).collect()
 }
 
 fn visible_labels(b: &Book) -> R<Vec<String>> {
-    b.order
+    b.paging
+        .order
         .iter()
         .map(|&slot| Ok(b.page_side(slot)?.label.clone()))
         .collect()
@@ -25,6 +26,7 @@ fn visible_labels(b: &Book) -> R<Vec<String>> {
 fn settled(b: &Book) -> R<(Layout, Vec<String>)> {
     let (layout, output) = b.settled_output(&b.live.document, PASSES)?;
     let labels = b
+        .paging
         .order
         .iter()
         .map(|&slot| {
@@ -47,7 +49,7 @@ fn dockets(b: &Book) -> R<Vec<(Identity, String, usize)>> {
     let (_, output) = b.settled_output(&b.live.document, PASSES)?;
     let mut seen = BTreeMap::new();
     let mut firsts = vec![];
-    for (position, &slot) in b.order.iter().enumerate() {
+    for (position, &slot) in b.paging.order.iter().enumerate() {
         let page = *b.live.slots.get(slot).ok_or("Missing page slot")?;
         let side = output
             .resolve(&Target::Page(page))
@@ -183,7 +185,7 @@ fn cl23n_visible_folios_follow_manual_order_before_and_after_a_move() -> R<()> {
     assert_eq!(visible_labels(b)?, continuous(b));
     a.page_action(pages::Action::Move(5, 0, false))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert_eq!(visible_labels(b)?, continuous(b));
     assert_eq!(b.page_side(5)?.label, "1");
     assert_eq!(b.page_side(0)?.label, "2");
@@ -195,7 +197,7 @@ fn cl23n_candidate_labels_match_continuous_folios() -> R<()> {
     let cap = capture()?;
     let a = issue(&cap)?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [0, 1, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(b.paging.order, [0, 1, 2, 3, 4, 5, 6, 7]);
     assert_eq!(
         candidate(b)?,
         continuous(b),
@@ -210,7 +212,7 @@ fn cl23n_candidate_labels_follow_a_move_to_the_front() -> R<()> {
     let mut a = issue(&cap)?;
     a.page_action(pages::Action::Move(5, 0, false))?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     let labels = candidate(b)?;
     assert_eq!(labels[0], "1", "the moved page now opens the reading");
     assert_eq!(labels, continuous(b));
@@ -233,7 +235,7 @@ fn cl23n_reopened_candidate_labels_follow_the_saved_order() -> R<()> {
     a.book.as_mut().unwrap().write(&a.editor, &file)?;
     drop(a);
     let (b, _e) = Book::load(&cap, Some(file))?;
-    assert_eq!(b.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert_eq!(visible_labels(&b)?, continuous(&b), "visible control");
     assert_eq!(candidate(&b)?, continuous(&b));
     Ok(())
@@ -273,11 +275,12 @@ fn cl23n_settled_number_field_prints_the_continuous_folio() -> R<()> {
         let b = a.book.as_ref().unwrap();
         let slot = b.doc.stories[22].frames[0].page;
         let rank = b
+            .paging
             .order
             .iter()
             .position(|&s| s == slot)
             .ok_or("Missing slot")?;
-        let expected = format!("Page {} of {}", rank + 1, b.order.len());
+        let expected = format!("Page {} of {}", rank + 1, b.paging.order.len());
         let t = &b.doc.stories[22];
         assert_eq!(
             b.resolve(t, &Role::Number(true))?,

@@ -64,7 +64,7 @@ fn cl22_export_seals_the_saved_body_and_omits_later_typing() -> R<()> {
     );
     assert!(opf.contains(&id), "{opf}");
     let (mut l, e) = Book::load(&cap, Some(path.clone()))?;
-    assert_eq!(l.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(l.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert!(page == l.reading_xhtml(&e, false)?);
     assert!(browser == l.reading_xhtml(&e, true)?);
     let moved = marker(&l, 5)?;

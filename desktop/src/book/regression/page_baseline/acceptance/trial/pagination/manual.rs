@@ -10,7 +10,14 @@ fn setup<'a>(cap: &'a verity_door::Capture, cmd: Action) -> R<App<'a>> {
         a.page_action(Move(1, 7, true))?;
         a.visit(9)?;
         a.page_action(Add)?;
-        assert!(a.book.as_ref().unwrap().order.ends_with(&[1, 8, 9, 10]));
+        assert!(
+            a.book
+                .as_ref()
+                .unwrap()
+                .paging
+                .order
+                .ends_with(&[1, 8, 9, 10])
+        );
     }
     Ok(a)
 }
@@ -138,7 +145,7 @@ fn manual17_automatic_copy_and_movement() -> R<()> {
         let b = a.book.as_ref().unwrap();
         if matches!(cmd, Move(3, ..)) {
             assert_eq!(b.sequence().pages, [0, 1, 3, 2, 4, 5, 6, 7]);
-            assert_eq!(b.order, [0, 1, 8, 9, 3, 2, 4, 5, 6, 7]);
+            assert_eq!(b.paging.order, [0, 1, 8, 9, 3, 2, 4, 5, 6, 7]);
         } else {
             check(b, cmd);
         }

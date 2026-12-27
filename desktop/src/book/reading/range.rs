@@ -4,7 +4,7 @@ use super::{Book, R, Role, Text};
 impl Book<'_> {
     pub(super) fn check_reading_range(&self, pages: &[usize]) -> R<()> {
         self.check_reading_parts(pages)?;
-        if pages.len() == self.order.len() {
+        if pages.len() == self.paging.order.len() {
             return Ok(());
         }
         for story in &self.doc.stories {
@@ -20,7 +20,7 @@ impl Book<'_> {
         if story
             .frames
             .iter()
-            .any(|f| self.order.contains(&f.page) && !pages.contains(&f.page))
+            .any(|f| self.paging.order.contains(&f.page) && !pages.contains(&f.page))
         {
             return Err("Include the entire linked story".into());
         }

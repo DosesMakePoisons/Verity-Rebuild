@@ -144,7 +144,8 @@ impl Book<'_> {
         self.pictures.metadata.get(o.asset.as_ref()?)
     }
     pub(super) fn placements(&self) -> Vec<(usize, usize)> {
-        self.order
+        self.paging
+            .order
             .iter()
             .flat_map(|&n| {
                 self.doc.pages[n]

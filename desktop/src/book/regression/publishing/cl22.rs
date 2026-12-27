@@ -32,7 +32,7 @@ fn cl22_png_proof_follows_moved_order_and_live_text_without_selection() -> R<()>
     assert_eq!(kept, (2, Some(1)));
     let dir = b.export_pages(&a.editor, &std::env::temp_dir())?;
     let b = a.book.as_ref().unwrap();
-    assert_eq!(b.order, [5, 0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(b.paging.order, [5, 0, 1, 2, 3, 4, 6, 7]);
     assert_eq!((b.page, b.selected()), kept);
     assert_eq!(ok(fs::read_dir(&dir))?.count(), b.total());
     assert!(same(&proof(&dir, 0)?, &full_page(&a, 5)?));

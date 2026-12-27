@@ -109,7 +109,7 @@ impl Stopped {
         crate::editing::interruption::at(crate::editing::interruption::Point::RestoreDraft)?;
         e.withdraw_linked()?;
         // Positions have not advanced before adoption.
-        b.destinations.take();
+        b.paging.destinations.take();
         b.previews.borrow_mut().fill_with(|| None);
         // An independent allocator advance survives withdrawal. Until the
         // next Save, quiet publication must not clear that unsaved change.

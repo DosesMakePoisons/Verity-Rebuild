@@ -223,7 +223,7 @@ pub(super) fn navigator(
     label(e, (v, out), (&book.folio(docks), (183, 32)), (14, false));
     v.rect(out, [78, 47, PANEL - 18, 48], 0xdbe3e6);
     let mut cache = book.previews.borrow_mut();
-    for (rank, &i) in book.order.iter().enumerate() {
+    for (rank, &i) in book.paging.order.iter().enumerate() {
         let entry = &mut cache[i];
         let page = &book.doc.pages[i];
         if entry.as_ref().is_none_or(|(p, ..)| p != page) {
@@ -284,7 +284,7 @@ fn draw_tile(
     );
 }
 fn mark_current(b: &Book, facing: bool, (v, out): (View, &mut [u32]), rank: usize) {
-    if b.order[rank] != b.visible_page() {
+    if b.paging.order[rank] != b.visible_page() {
         return;
     }
     let (x, y, w, h) = tile(rank, v, facing, b.total());

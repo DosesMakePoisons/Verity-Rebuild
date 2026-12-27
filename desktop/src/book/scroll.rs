@@ -46,7 +46,7 @@ impl Book<'_> {
         let (first, last) = spread_mode(docks.facing)
             .spread_pages(row, self.total())
             .expect("row belongs to the visible page order");
-        (self.order[first], self.order[last])
+        (self.paging.order[first], self.paging.order[last])
     }
     fn dx(&self, docks: &Workspace, v: View, i: usize) -> i64 {
         let (a, b) = self.pages(docks, self.row(docks, i));
@@ -85,7 +85,7 @@ impl Book<'_> {
     }
     pub(crate) fn step_from(&self, docks: &Workspace, page: usize, step: Step) -> usize {
         step.destination(spread_mode(docks.facing), self.rank(page), self.total())
-            .map_or(page, |rank| self.order[rank])
+            .map_or(page, |rank| self.paging.order[rank])
     }
     pub(super) fn same_spread(&self, docks: &Workspace, i: usize) -> bool {
         self.row(docks, i) == self.row(docks, self.visible_page())
