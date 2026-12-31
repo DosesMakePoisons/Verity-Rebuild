@@ -957,8 +957,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/font/composition/breaks.rs | 46 |
 | desktop/src/font/composition/earlier.rs | 180 |
 | desktop/src/font/composition.rs | 253 |
-| desktop/src/font/pieces.rs | 281 |
-| desktop/src/font/plan_tests.rs | 237 |
+| desktop/src/font/pieces.rs | 299 |
+| desktop/src/font/plan_tests.rs | 262 |
 | desktop/src/font/plans.rs | 163 |
 | desktop/src/font/raster.rs | 189 |
 | desktop/src/font.rs | 340 |

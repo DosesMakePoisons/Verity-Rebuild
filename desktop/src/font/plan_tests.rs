@@ -31,6 +31,8 @@ fn lines_by(
         composition: Composition::KnuthPlass,
         alignment: Some(alignment),
         size: Some(Length::new(12).map_err(text)?),
+        // The capture's own first-line indent is test data in another unit, which no line fits.
+        first: Some(Length::ZERO),
         ..Overrides::default()
     };
     let plan = story
@@ -233,5 +235,28 @@ fn the_narrowest_frames_still_set_every_letter() -> R<()> {
             check_every_letter(&lines(&fonts, words, &[width], alignment)?, width, words);
         }
     }
+    Ok(())
+}
+
+// A word too long for its line is split, but never so that its first or last letter stands alone
+// where the line had room for two.
+#[test]
+fn a_split_word_leaves_no_letter_alone() -> R<()> {
+    let fonts = Fonts::load()?;
+    let words = "Wide incomprehensibilities at a floccinaucinihilipilification WWWWWWWWW it";
+    let is_letter = |at: usize| words.as_bytes().get(at).is_some_and(|byte| *byte != b' ');
+    let mut splits = 0;
+    for (width, alignment) in
+        (26..90).flat_map(|width| [Alignment::Start, Alignment::Justified].map(|a| (width, a)))
+    {
+        let made = lines(&fonts, words, &[width], alignment)?;
+        let starts = made.iter().skip(1).map(|run| bytes(run).0);
+        for at in starts.filter(|&at| is_letter(at - 1) && is_letter(at)) {
+            splits += 1;
+            let whole = at >= 2 && is_letter(at - 2) && is_letter(at + 1);
+            assert!(whole, "width {width} strands a letter at byte {at}");
+        }
+    }
+    assert!(splits > 0, "no word was split");
     Ok(())
 }

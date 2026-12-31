@@ -47,14 +47,15 @@ impl Pieces {
     /// a tab and, as a last resort, between the letters of a word. It may also break inside a
     /// run of spaces, and the spaces after that break stand at the start of the next line. An
     /// empty box before each of them holds their room, since a line drops the space at its edges.
-    pub(super) fn new(units: &[Unit], justify: bool) -> R<Self> {
+    /// `narrowest` is the narrowest line's width in window counts: no break parts a word's first
+    /// or last letter from its neighbour where a line that narrow holds them both.
+    pub(super) fn new(units: &[Unit], justify: bool, narrowest: i64) -> R<Self> {
         let mut made = Self {
             pieces: vec![],
             units: vec![],
         };
         for (i, unit) in units.iter().enumerate() {
-            let before = i.checked_sub(1).map(|i| &units[i]);
-            let start = made.push_before(before, unit, i)?;
+            let start = made.push_before(units, i, narrowest)?;
             let letters = units.get(i + 1).filter(|_| justify);
             let letters = letters.map_or(Ok(FIXED), |next| letters_between(unit, next))?;
             made.push(piece(unit, justify, letters)?, start);
@@ -64,9 +65,13 @@ impl Pieces {
 
     /// Adds what stands before glyph `i`, and gives back `i` if the glyph starts at its own piece
     /// and not at an empty box before it.
-    fn push_before(&mut self, before: Option<&Unit>, unit: &Unit, i: usize) -> R<Option<usize>> {
+    fn push_before(&mut self, units: &[Unit], i: usize, narrowest: i64) -> R<Option<usize>> {
+        let unit = &units[i];
+        let before = i.checked_sub(1).map(|i| &units[i]);
         let after_space = before.is_some_and(|before| before.space);
-        if let Some(kind) = before.and_then(|before| break_between(before, unit)) {
+        let kind = before.and_then(|before| break_between(before, unit));
+        let strands = kind == Some(BreakKind::LastResort) && strands_a_letter(units, i, narrowest);
+        if let Some(kind) = kind.filter(|_| !strands) {
             // The caret needs one count to stand after the space that ends a line.
             let adds = counts(i64::from(after_space))?;
             self.push(break_point(kind, adds), None);
@@ -92,6 +97,19 @@ fn break_between(before: &Unit, unit: &Unit) -> Option<BreakKind> {
     } else {
         Some(BreakKind::LastResort)
     }
+}
+
+/// Whether a break before glyph `i`, between two letters, would leave the first or the last
+/// letter of a word alone at the edge of a line that could hold it with its neighbour. Where
+/// no line is wide enough for the two, the break stays, so every frame can still be set.
+fn strands_a_letter(units: &[Unit], i: usize, narrowest: i64) -> bool {
+    let is_letter = |at: Option<usize>| {
+        let unit = at.and_then(|at| units.get(at));
+        unit.is_some_and(|unit| !unit.space && !unit.tab)
+    };
+    let alone = !is_letter(i.checked_sub(2)) || !is_letter(i.checked_add(1));
+    let pair = i.checked_sub(1).map_or(0, |before| units[before].advance) + units[i].advance;
+    alone && pair <= narrowest * Q
 }
 
 fn break_point(kind: BreakKind, adds: Length) -> Piece {
@@ -194,7 +212,7 @@ pub(super) fn set(
     let Pieces {
         pieces,
         units: from,
-    } = Pieces::new(units, justify)?;
+    } = Pieces::new(units, justify, first.min(body))?;
     let request = Request::new(RequestParts {
         step: Ratio::new(1, 1).map_err(text)?,
         pieces,
