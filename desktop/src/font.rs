@@ -121,8 +121,10 @@ pub struct Fonts {
     pub cold: bool,
     #[cfg(test)]
     pub calls: std::cell::Cell<usize>,
+    plans: RefCell<plans::Plans>,
     faces: Vec<std::cell::OnceCell<Result<Face, String>>>,
 }
+#[derive(Clone, PartialEq)]
 struct Unit {
     end: usize,
     style: Ink,
@@ -143,6 +145,7 @@ impl Fonts {
             cold: false,
             #[cfg(test)]
             calls: Default::default(),
+            plans: RefCell::default(),
             faces: (0..FAMILIES.len() * 4)
                 .map(|_| std::cell::OnceCell::new())
                 .collect(),
@@ -225,13 +228,15 @@ impl Fonts {
         Ok(())
     }
 }
-mod composition;
 #[cfg(test)]
 mod comparison_tests;
-#[cfg(test)]
+mod composition;
 mod pieces;
 #[cfg(test)]
-use composition::{choose, paragraph_breaks};
+mod plan_tests;
+mod plans;
+#[cfg(test)]
+use composition::{choose, earlier::paragraph_breaks};
 impl Fonts {
     pub fn title_metrics(&self, p: &Paragraph, size: i64) -> Result<(i64, i64, i64), String> {
         measure_title(self, p, size)

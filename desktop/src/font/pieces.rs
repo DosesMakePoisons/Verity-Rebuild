@@ -1,12 +1,10 @@
 //! Turn shaped glyphs into the breaker's pieces, and its answer back into glyph places.
-//! Only the comparison of the old and new line breaking uses this, so it is built for tests
-//! alone. Glyph advances come from the same sub-steps today's line breaking measures in, so
-//! both start from the same widths. They still place glyphs differently: today's ends a
-//! full line one count short of its edge, and moves letters only once the spaces have moved.
-//! Used by: `comparison_tests.rs`.
+//! Glyph advances come from the same sub-steps the other line breaking measures in, so all
+//! start from the same widths.
+//! Used by: `plans.rs`, `comparison_tests.rs`.
 use super::*;
 use verity_breaker::{
-    answer::{Answer, Finding, LineEnd},
+    answer::{Answer, LineEnd},
     break_paragraph,
     exact::{Exact, ExactFields, LastLine},
     piece::{
@@ -17,9 +15,9 @@ use verity_breaker::{
 
 /// Guide units in one window count, which is one point.
 const COUNT: i64 = 50_800;
-/// Tab stops repeat every 48 window counts, as today.
+/// Tab stops repeat every 48 window counts, as in all line breaking here.
 const TAB: i64 = 48;
-/// A gap between letters may open by a 1/80 of the type size and close by a 1/125, as today.
+/// A gap between letters may open by a 1/80 of the type size and close by a 1/125.
 const LETTERS_OPEN: i64 = 80;
 const LETTERS_CLOSE: i64 = 125;
 const LAST_RESORT_CHARGE: i64 = 1_000_000;
@@ -38,8 +36,7 @@ fn rounded(length: Length, (top, bottom): (i64, i64), cause: Cause) -> R<Length>
     Ok(scaled.map_err(text)?.result())
 }
 
-/// One paragraph's glyphs as pieces. `units[i]` is the glyph piece `i` came from; a break
-/// point comes from none.
+/// One paragraph's glyphs as pieces. `units[i]` is the glyph that starts at piece `i`, or none.
 pub(super) struct Pieces {
     pieces: Vec<Piece>,
     units: Vec<Option<usize>>,
@@ -47,28 +44,38 @@ pub(super) struct Pieces {
 
 impl Pieces {
     /// Every glyph is a box, a space or a tab. A line may break after a run of spaces, before
-    /// a tab and, as a last resort, between the letters of a word.
+    /// a tab and, as a last resort, between the letters of a word. It may also break inside a
+    /// run of spaces, and the spaces after that break stand at the start of the next line. An
+    /// empty box before each of them holds their room, since a line drops the space at its edges.
     pub(super) fn new(units: &[Unit], justify: bool) -> R<Self> {
         let mut made = Self {
             pieces: vec![],
             units: vec![],
         };
         for (i, unit) in units.iter().enumerate() {
-            let before = i
-                .checked_sub(1)
-                .and_then(|i| break_between(&units[i], unit));
-            made.push_break(before);
+            let before = i.checked_sub(1).map(|i| &units[i]);
+            let start = made.push_before(before, unit, i)?;
             let letters = units.get(i + 1).filter(|_| justify);
             let letters = letters.map_or(Ok(FIXED), |next| letters_between(unit, next))?;
-            made.push(piece(unit, justify, letters)?, Some(i));
+            made.push(piece(unit, justify, letters)?, start);
         }
         Ok(made)
     }
 
-    fn push_break(&mut self, kind: Option<BreakKind>) {
-        if let Some(kind) = kind {
-            self.push(break_point(kind), None);
+    /// Adds what stands before glyph `i`, and gives back `i` if the glyph starts at its own piece
+    /// and not at an empty box before it.
+    fn push_before(&mut self, before: Option<&Unit>, unit: &Unit, i: usize) -> R<Option<usize>> {
+        let after_space = before.is_some_and(|before| before.space);
+        if let Some(kind) = before.and_then(|before| break_between(before, unit)) {
+            // The caret needs one count to stand after the space that ends a line.
+            let adds = counts(i64::from(after_space))?;
+            self.push(break_point(kind, adds), None);
         }
+        let Some(empty) = empty_before(after_space, unit)? else {
+            return Ok(Some(i));
+        };
+        self.push(empty, Some(i));
+        Ok(None)
     }
 
     fn push(&mut self, piece: Piece, unit: Option<usize>) {
@@ -78,16 +85,16 @@ impl Pieces {
 }
 
 fn break_between(before: &Unit, unit: &Unit) -> Option<BreakKind> {
-    if unit.tab || (before.space && !unit.space) {
+    if unit.tab || before.space {
         Some(BreakKind::Space)
-    } else if before.space || before.tab || unit.space {
+    } else if before.tab || unit.space {
         None
     } else {
         Some(BreakKind::LastResort)
     }
 }
 
-fn break_point(kind: BreakKind) -> Piece {
+fn break_point(kind: BreakKind, adds: Length) -> Piece {
     let charge = match kind {
         BreakKind::Space | BreakKind::TypedHyphen | BreakKind::AddedHyphen => 0,
         BreakKind::LastResort => LAST_RESORT_CHARGE,
@@ -95,7 +102,7 @@ fn break_point(kind: BreakKind) -> Piece {
     Piece::BreakPoint(BreakPoint {
         kind,
         charge: Charge(charge),
-        adds: Length::ZERO,
+        adds,
     })
 }
 
@@ -104,6 +111,23 @@ const FIXED: LetterGive = LetterGive {
     widen: Length::ZERO,
     narrow: Length::ZERO,
 };
+
+/// The box with nothing in it that some glyphs need before them.
+fn empty_before(after_space: bool, unit: &Unit) -> R<Option<Piece>> {
+    let width = if unit.tab {
+        // Text less than half a count short of a tab stop is drawn on it, so it has passed it.
+        Length::new(COUNT / 2).map_err(text)?
+    } else if unit.space && after_space {
+        // This keeps the space from being dropped when it starts a line.
+        Length::ZERO
+    } else {
+        return Ok(None);
+    };
+    Ok(Some(Piece::Box {
+        width,
+        letters: FIXED,
+    }))
+}
 
 /// The give of the gap between two glyphs, by the smaller of their sizes. Only letters of one
 /// word have any.
@@ -148,11 +172,13 @@ fn give(natural: Length, finite: Length, shrink: Length) -> Glue {
 }
 
 /// One line set by the breaker, in window counts. `stops` has the start of each glyph of
-/// `units`, then the end of the line.
+/// `units`, then where the line's last word ends: no room is counted for the space after it.
 pub(super) struct SetLine {
     pub(super) units: (usize, usize),
     pub(super) stops: Vec<i64>,
+    #[cfg(test)]
     pub(super) splits_word: bool,
+    #[cfg(test)]
     pub(super) overruns: bool,
 }
 
@@ -230,15 +256,21 @@ fn set_line(line: &verity_breaker::answer::Line, from: &[Option<usize>]) -> R<Se
     }
     let first = glyphs.next().copied().unwrap_or(0);
     let units = (first, first + stops.len());
-    stops.push(line.places().last().map_or(Ok(0), stop)?);
+    // Not the last place, which has the line's own give in it when it is not justified.
+    let words_end = line.places().get(end - line.first());
+    stops.push(words_end.map_or(Ok(0), stop)?);
     Ok(SetLine {
         units,
         stops,
-        splits_word: line.findings().contains(&Finding::LastResortBreak),
+        #[cfg(test)]
+        splits_word: line
+            .findings()
+            .contains(&verity_breaker::answer::Finding::LastResortBreak),
+        #[cfg(test)]
         overruns: line
             .findings()
             .iter()
-            .any(|finding| matches!(finding, Finding::Overrun { .. })),
+            .any(|finding| matches!(finding, verity_breaker::answer::Finding::Overrun { .. })),
     })
 }
 

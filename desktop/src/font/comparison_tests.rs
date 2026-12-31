@@ -1,4 +1,4 @@
-//! Set the same paragraphs with today's line breaking and with the new breaker, using the
+//! Set the same paragraphs with Verity's earlier line breaking and with the new breaker, using the
 //! real fonts, and draw the two next to each other.
 use super::{pieces::SetLine, *};
 use verity_door::story::{Action, Identity, Overrides};
@@ -82,10 +82,10 @@ fn samples() -> Vec<Sample<'static>> {
 
 /// The give the breaker's later tries add, as a part of the narrowest width: the one its
 /// guidance asks for, and a gentler one to judge it against.
-const GUIDED: (i64, i64) = (1, 50);
+const GUIDED: (i64, i64) = plans::EXTRA_GIVE;
 const GENTLER: (i64, i64) = (1, 100);
 
-/// A paragraph measured once and set by today's engine and by the new one.
+/// A paragraph measured once and set by the earlier line breaking and by the new one.
 struct Pair {
     units: Vec<Unit>,
     old: Vec<SetLine>,
@@ -148,7 +148,7 @@ fn set_both(cap: &verity_door::Capture, fonts: &Fonts, sample: Sample<'_>) -> R<
     })
 }
 
-/// Asks today's engine for one line after another, as the page does.
+/// Asks the earlier line breaking for one line after another, as the page does.
 fn set_old(
     fonts: &Fonts,
     question: &Question<'_>,
@@ -160,7 +160,7 @@ fn set_old(
     loop {
         let width = if start == 0 { first } else { body };
         let width = Length::new(width).map_err(text)?;
-        let run = fonts.line(question, start, width).map_err(text)?;
+        let run = composition::earlier::line(fonts, question, start, width).map_err(text)?;
         let from = units.partition_point(|unit| unit.end <= start);
         start = run.stops.last().ok_or("no stops")?.byte;
         lines.push(SetLine {
@@ -234,8 +234,10 @@ fn check_setting(name: &str, (units, lines): (&[Unit], &[SetLine]), sample: Samp
         let after_tab = words.iter().rposition(|unit| unit.tab).map_or(0, |i| i + 1);
         let stretches = sample.justify && words[after_tab..].iter().any(|unit| unit.space);
         let last = i + 1 == lines.len();
+        // One count is kept for the caret after the space that ends a line.
+        let caret = i64::from(line.stops.len() - 1 > end);
         assert!(
-            last || !stretches || reach >= room,
+            last || !stretches || reach >= room - caret,
             "{name}: line {i} stops short of its edge"
         );
     }

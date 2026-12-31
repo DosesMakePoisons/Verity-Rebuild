@@ -8,7 +8,7 @@
 //! 4). It remembers only the last line's class. Its one rounding is
 //! Numbers' `line_badness`, taken inside `line::badness`.
 //!
-//! Used by: the desktop host's comparison of lines, `desktop/src/font/pieces.rs`;
+//! Used by: the desktop host's line breaking, `desktop/src/font/pieces.rs`;
 //! the builder's checks in `tests/cases/build_cases.rs`.
 
 use verity_numbers::length::Length;
@@ -43,7 +43,7 @@ const HOLDS_CLASS: u16 = 1;
 /// Exact's settings, the fields of the line breaking settings it reads (the brief, section 5;
 /// ruling A3).
 ///
-/// Used by: `Exact::new`; the desktop host's comparison of lines;
+/// Used by: `Exact::new`; the desktop host's line breaking;
 /// the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ExactFields {
@@ -68,7 +68,7 @@ pub struct ExactFields {
 
 /// How the paragraph's last line is judged, field 12.
 ///
-/// Used by: `ExactFields`, `Exact`'s answers; the desktop host's comparison of lines;
+/// Used by: `ExactFields`, `Exact`'s answers; the desktop host's line breaking;
 /// the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LastLine {
@@ -80,7 +80,7 @@ pub enum LastLine {
 
 /// The Exact scheme, made from checked settings, with its tries and its declaration.
 ///
-/// Used by: the desktop host's comparison of lines, `desktop/src/font/pieces.rs`;
+/// Used by: the desktop host's line breaking, `desktop/src/font/pieces.rs`;
 /// the builder's checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Exact {
@@ -119,7 +119,7 @@ impl Exact {
     /// `working_fault`, from Numbers, for no input: the step and the bound it declares are
     /// always a ratio and a length.
     ///
-    /// Used by: the desktop host's comparison of lines;
+    /// Used by: the desktop host's line breaking;
     /// the builder's checks.
     pub fn new(fields: ExactFields) -> Result<Self, Refusal> {
         let in_range =

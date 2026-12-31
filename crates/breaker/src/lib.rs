@@ -5,7 +5,7 @@
 //! numbers only (F1). It uses Numbers and nothing else (H8, H14). Its one way in is
 //! `break_paragraph`: a request and a scheme go in, and an answer or a refusal comes out.
 //!
-//! Used by: the desktop host's comparison of lines, `desktop/src/font/pieces.rs`.
+//! Used by: the desktop host's line breaking, `desktop/src/font/pieces.rs`.
 
 #![forbid(unsafe_code)]
 #![deny(clippy::float_arithmetic)]
@@ -54,7 +54,7 @@ const MOST_COST: i128 = 850_705_917_302_346_158_658_436_518_579_420;
 /// `length_range`, from Numbers, for an overrun or a place too wide to state, or a line whose
 /// glue adds up to more stretch or shrink than a length holds, even when it fits exactly.
 ///
-/// Used by: the desktop host's comparison of lines; the builder's checks in
+/// Used by: the desktop host's line breaking; the builder's checks in
 /// `tests/cases/build_cases.rs`.
 pub fn break_paragraph(request: &Request, scheme: &dyn Scheme) -> Result<Answer, Refusal> {
     let declaration = scheme.declaration();

@@ -11,6 +11,7 @@ workspace = true
 journal-tests = ["verity-record/journal-tests"]
 
 [dependencies]
+verity-breaker = { path = "../crates/breaker" }
 verity-document = { path = "../crates/document" }
 verity-door = { path = "../crates/door" }
 verity-numbers = { path = "../crates/numbers" }
@@ -36,9 +37,6 @@ typst-render = "=0.15.1"
 winapi-util = "=0.1.11"
 winit = { version = "=0.30.13", default-features = false, features = ["rwh_06"] }
 zip = { version = "=3.0.0", default-features = false }
-
-[dev-dependencies]
-verity-breaker = { path = "../crates/breaker" }
 
 [profile.dev]
 debug = 0

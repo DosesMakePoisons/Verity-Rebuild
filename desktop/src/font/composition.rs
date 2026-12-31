@@ -27,23 +27,6 @@ struct Spacing {
 impl Spacing {
     const TIGHT: i64 = 125;
     const LOOSE: i64 = 80;
-    fn ratio(&self, delta: i64, width: i64, (tail, justify): (bool, bool)) -> Option<f64> {
-        let shrink = self.glue / 3 + self.letters / Self::TIGHT;
-        if delta < 0 && (!justify || tail || -delta > shrink) {
-            return None;
-        }
-        let g = self.glue as f64;
-        let letters = self.letters as f64;
-        Some(if tail {
-            0.
-        } else if !justify {
-            delta as f64 / (width as f64 * 0.30)
-        } else if delta < 0 {
-            delta as f64 / (g / 3. + letters / Self::TIGHT as f64)
-        } else {
-            delta as f64 / (g / 2. + letters / Self::LOOSE as f64).max(1.)
-        })
-    }
     fn tracking(&self, adjustment: i64) -> i64 {
         let normal = adjustment.clamp(-self.glue / 6, self.glue / 5);
         (adjustment - normal).clamp(-self.letters / Self::TIGHT, self.letters / Self::LOOSE)
@@ -117,54 +100,6 @@ pub(super) fn choose(u: &[Unit], width: i64, next_width: i64, optimize: bool) ->
     }
     best
 }
-// Word boxes, adjustable interword glue and four line fitness classes.
-// Use the full paragraph on each query so the fitness of the previous line
-// still influences the continuation. This trial has equal-width columns.
-#[derive(Clone, Copy)]
-struct Path {
-    demerits: f64,
-    from: usize,
-    class: usize,
-}
-pub(super) fn paragraph_breaks(
-    u: &[Unit],
-    first: i64,
-    body: i64,
-    justify: bool,
-) -> Option<Vec<usize>> {
-    let mut cuts = vec![0];
-    cuts.extend((0..u.len()).filter(|&i| cut(u, i)).map(|i| i + 1));
-    if cuts.len() > 300 || first <= 0 || body <= 0 {
-        return None;
-    }
-    let mut paths = vec![[None; 4]; cuts.len()];
-    paths[0][1] = Some(Path {
-        demerits: 0.,
-        from: 0,
-        class: 1,
-    });
-    for i in 0..cuts.len() - 1 {
-        let width = if i == 0 { first } else { body };
-        if paths[i].iter().all(Option::is_none) {
-            continue;
-        }
-        extend_paths(u, &cuts, &mut paths, (i, width, justify));
-    }
-    let mut j = cuts.len() - 1;
-    let mut path = paths[j]
-        .iter()
-        .flatten()
-        .min_by(|a, b| a.demerits.total_cmp(&b.demerits))
-        .copied()?;
-    let mut breaks = vec![];
-    while j > 0 {
-        breaks.push(cuts[j]);
-        j = path.from;
-        path = paths[j][path.class]?;
-    }
-    breaks.reverse();
-    Some(breaks)
-}
 impl Engine for Fonts {
     fn cache_token(&self) -> Option<std::sync::Arc<()>> {
         #[cfg(test)]
@@ -174,7 +109,7 @@ impl Engine for Fonts {
         Some(self.token.clone())
     }
     fn identity(&self) -> (&'static str, u32) {
-        ("latin_toolbar", 2)
+        ("latin_toolbar", 3)
     }
     fn supports(&self, q: &Question<'_>, dir: Direction) -> Result<(), Failure> {
         let p = q.paragraph();
@@ -199,28 +134,29 @@ impl Engine for Fonts {
         let p = q.paragraph();
         let f = q.formats();
         let cap = width.count() * Q;
-        let indent = f.first_indent.count() * Q;
-        let body = cap + if start == 0 { indent } else { 0 };
+        let indent = f.first_indent.count();
+        let body = cap + if start == 0 { indent * Q } else { 0 };
         let mode = p.local().composition;
         let kp = mode == Composition::KnuthPlass;
+        let justify = f.alignment == Alignment::Justified;
         let full = self.units(
             p,
             (if kp { 0 } else { start }, p.text().len()),
             f.size.count(),
         )?;
-        let offset = full.partition_point(|g| g.end <= start);
-        let units = &full[offset..];
-        let planned = kp
-            .then(|| {
-                planned_break(
-                    &full,
-                    offset,
-                    (body, indent, cap),
-                    f.alignment == Alignment::Justified,
-                )
-            })
-            .flatten();
-        let n = planned.unwrap_or_else(|| choose(units, cap, body, mode == Composition::Balanced));
+        let asked = plans::Asked {
+            start,
+            width: width.count(),
+            first_indent: indent,
+            justify,
+        };
+        // The breaker has no line the page can take in a frame narrower than a letter. A line
+        // it cannot answer, for that or any other cause, is filled as far as it goes.
+        if kp && let Ok(run) = self.plans.borrow_mut().line(&full, asked) {
+            return Ok(run);
+        }
+        let units = &full[full.partition_point(|g| g.end <= start)..];
+        let n = choose(units, cap, body, mode == Composition::Balanced);
         let chosen = &units[..n];
         let end = if n == units.len() {
             End::Paragraph
@@ -229,12 +165,7 @@ impl Engine for Fonts {
         } else {
             End::Cut
         };
-        finish_line(
-            chosen,
-            start,
-            width,
-            (kp, f.alignment == Alignment::Justified, end),
-        )
+        finish_line(chosen, start, width, (kp, justify, end))
     }
 }
 fn finish_line(
@@ -317,4 +248,6 @@ fn finish_line(
 }
 
 mod breaks;
-use breaks::{best_line, extend_paths, first_cut, planned_break};
+use breaks::{best_line, first_cut};
+#[cfg(test)]
+pub(super) mod earlier;
