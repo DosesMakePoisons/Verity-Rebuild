@@ -49,6 +49,14 @@ Review these three pieces of work, in this order of weight:
      `desktop/src/book/scroll.rs`, `desktop/src/book/workspace.rs`
    - `docs/TECH_DEBT.md`, `maps/FILES.md`, `maps/ITEMS.md`
 
+   Two later changes belong with it. Commit `217d66d` counts the marked lines in the
+   comparison (`desktop/src/font/comparison_tests/fallbacks.rs`). Commit `ad5c5e5` "Show the
+   margin mark for every story in the editing view" shows the mark for every story on every
+   page of the editing view, not only the one being edited (`desktop/src/editor/margin.rs`,
+   `desktop/src/book/painting.rs`, `scroll.rs`, `viewing.rs`, `desktop/src/pointer.rs`), and
+   adds tests of a saved paragraph with no stated first-line indent
+   (`desktop/src/book/unstated_indent_tests.rs`).
+
 Read first: `docs/BUILD_GUIDE.md` (the rules; section 2 defines the words),
 `docs/CODE_STANDARD.md`, `docs/AGENT_ROSTER.md`, and in `docs/TECH_DEBT.md` the last entry
 (TD81) and the entry "How a fallback and an overrun are shown is ruled before a mark has

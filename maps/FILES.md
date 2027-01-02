@@ -1038,7 +1038,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/handoffs/BREAKER_BUILDER.md | 679 |
 | docs/handoffs/BREAKER_CASE_WRITER.md | 623 |
 | docs/handoffs/BREAKER_CHECKER.md | 395 |
-| docs/handoffs/BREAKER_SWITCH_REVIEW.md | 131 |
+| docs/handoffs/BREAKER_SWITCH_REVIEW.md | 139 |
 | docs/handoffs/BREAKER_TWIN_BUILDER.md | 630 |
 | docs/handoffs/BRIEFS_SECOND_OPINIONS.md | 63 |
 | docs/handoffs/BUILD_RESTART_2026-12-11.md | 42 |
