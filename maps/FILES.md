@@ -956,7 +956,8 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/tools.rs | 391 |
 | desktop/src/editor/typography.rs | 132 |
 | desktop/src/editor.rs | 434 |
-| desktop/src/font/comparison_tests.rs | 531 |
+| desktop/src/font/comparison_tests/fallbacks.rs | 61 |
+| desktop/src/font/comparison_tests.rs | 538 |
 | desktop/src/font/composition/breaks.rs | 46 |
 | desktop/src/font/composition/earlier.rs | 180 |
 | desktop/src/font/composition.rs | 260 |
@@ -989,7 +990,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 1799 |
+| docs/TECH_DEBT.md | 1804 |
 | docs/WORDS.md | 1190 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |

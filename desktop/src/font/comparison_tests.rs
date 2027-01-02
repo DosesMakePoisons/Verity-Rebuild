@@ -3,6 +3,8 @@
 use super::{pieces::SetLine, *};
 use verity_door::story::{Action, Identity, Overrides};
 
+mod fallbacks;
+
 type R<T> = Result<T, String>;
 
 fn text<E: std::fmt::Debug>(e: E) -> String {
@@ -93,6 +95,8 @@ struct Pair {
     gentler: Vec<SetLine>,
     /// How the new breaker reached its lines, under its published names.
     method: String,
+    /// The page's lines that carry a fallback, each by its published name.
+    fallbacks: Vec<&'static str>,
 }
 
 fn set_both(cap: &verity_door::Capture, fonts: &Fonts, sample: Sample<'_>) -> R<Pair> {
@@ -139,12 +143,14 @@ fn set_both(cap: &verity_door::Capture, fonts: &Fonts, sample: Sample<'_>) -> R<
     let (gentler, _) = pieces::set(&units, widths, sample.justify, GENTLER)?;
     let reason = answer.fallback_reason().map_or("", |reason| reason.name());
     let method = format!("{} {reason}", answer.method().name());
+    let fallbacks = fallbacks::page_fallbacks(fonts, &question, widths)?;
     Ok(Pair {
         units,
         old,
         new,
         gentler,
         method,
+        fallbacks,
     })
 }
 
@@ -502,11 +508,12 @@ fn report(name: &str, pair: &Pair, sample: Sample<'_>) -> String {
         .filter(|line| !pair.old.iter().any(|old| old.units == line.units))
         .count();
     format!(
-        "{name}: now {}; new {}; gentler {}; {changed} changed; {}",
+        "{name}: now {}; new {}; gentler {}; {changed} changed; {}; fallbacks {:?}",
         side(&pair.old),
         side(&pair.new),
         side(&pair.gentler),
-        pair.method
+        pair.method,
+        pair.fallbacks
     )
 }
 

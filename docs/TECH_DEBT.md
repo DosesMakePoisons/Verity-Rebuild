@@ -117,7 +117,7 @@ Failures, safety risks and differences from an existing rule. Start with what a 
 | [TD11](#observation-laps-run-for-every-document) · **Repeated layout when nothing depends on page numbers** | Open | The [desktop projection](../desktop/src/book/native/combined/settlement.rs#L15) allows eight passes. [Studio](../crates/studio/src/pagination/settle.rs#L199) uses the caller's budget. The audit covered these two paths. | C3/C6. Implement the earlier one-pass rule where neither references nor footnotes depend on layout. Test the five-pass ceiling elsewhere, including cold dependencies. |
 | [TD72](#docket-keyboard-lockout-after-refused-text) · **Docket keyboard lockout** | Verified | The [reproduction](reviews/REPAIR_1A_E03B_DOCKET.md) now has [positive exit tests](reviews/REPAIR_1A_TD72_EXIT.md). Block a new field, cancel only an existing entry and keep the paragraph pending. | C1/C7/C8. Claude approved the Docket correction for development. See TD73 for the separate Inspector and gesture issues. |
 | [TD73](#unfinished-edits-during-text-recovery) · **Unfinished edits during text recovery** | Verified | [Exit tests](reviews/REPAIR_1A_TD73_EXIT.md) cover six controls, the spacing caret, linked resize cancellation, Undo, Redo and reopen. | C1/C6/C7/C8. Retain these checks through extraction. Revisit keeping a resize across automatic repagination when stale flow plans can be rebuilt. |
-| [TD81](#a-line-the-breaker-cannot-set-is-filled-another-way-and-nobody-is-told) · **Line breaker falls back in silence** | Open | [The page's question](../desktop/src/font/composition.rs#L153) fills any line the breaker does not answer by the earlier method. A first margin mark, built 1 January 2027, now says so; the owner has not seen it. | C6/C8. Settle the mark and its sentences by eye. Show it where the guides do not. Count the fallbacks in the comparison. |
+| [TD81](#a-line-the-breaker-cannot-set-is-filled-another-way-and-nobody-is-told) · **Line breaker falls back in silence** | Open | [The page's question](../desktop/src/font/composition.rs#L153) fills any line the breaker does not answer by the earlier method. A first margin mark, built 1 January 2027, now says so; the owner has not seen it. | C6/C8. Settle the mark and its sentences by eye. Show it where the guides do not. |
 
 ## Technical debt
 
@@ -1788,8 +1788,13 @@ The owner has not seen the mark in a window. The four sentences are the lead's. 
 with one split word gets the mark for no legal answer, which will be the commonest mark and may
 be more than he wants. The mark shows only where the frame guides show: not with frames hidden,
 in Select mode, on a rotated frame, or on a story that is not the active one. A dot beside a
-frame close to the spine or to another column can be cut off or sit over the neighbour. The
-comparison does not yet count fallbacks.
+frame close to the spine or to another column can be cut off or sit over the neighbour.
+
+The comparison counts fallbacks since January 1, 2027. Of its twelve sample paragraphs, each set
+at three widths, six of the thirty-six settings get a mark: the web address at all three
+widths, the German long words at two, and the notice at its narrowest. All 57 marked lines
+carry the breaker's no legal answer. None is a line the window filled itself. The plain prose
+samples get no mark at any width.
 
 Not settled: how often each cause happens on real pages, and whether the base style's indent
 should be put right or refused when a file is opened. No test opens a file whose paragraph
