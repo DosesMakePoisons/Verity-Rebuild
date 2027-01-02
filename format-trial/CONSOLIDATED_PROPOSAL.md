@@ -25,7 +25,10 @@ survived, and what the checkers found that both the first paper and the review m
 
 ## Rulings of 26 December, made after this revision was written
 
-John ruled on decisions 1 to 9 in conversation. **Where this section and the body
+John answered all seventeen decisions in conversation on 26 December. He ruled 1 to 15,
+some provisionally, and set 16 and 17 aside. Rows 10 to 17 were written here on 1 January
+2027 from the lead's record of that evening; until then they were in no file. **Where this
+section and the body
 disagree, this section governs.** The body below has not yet been rewritten to match;
 its section 6 (the order of work) and its names in section 2 are the parts most
 affected.
@@ -41,6 +44,18 @@ affected.
 | 7. Pages | Size is linked to the blueprint, and a page may hold an exception. A blueprint also carries where frames go, with authority set by who places in that medium. Parent pages stay a separate job. Changing a blueprint does not protect a page from removal. | Provisional; tech debt |
 | 8. Which place wins | **Order A:** medium, format, project, docket, spot; the narrower place wins; a notice when a change has no visible effect. Also: merge by setting; a duplicate name refused unless merged on purpose; no "kind of docket" place for now; removal shown first, falling to the next place, one Undo; a docket may take styles and blueprints from another format; reset removes the statement. | Ruled |
 | 9. Editions | **Order 1:** shared styles, then the edition's styles, then hand changes shared by all editions, then hand changes made in one edition; a notice listing hand changes that beat an edition. | Provisional; tech debt |
+| 10. What a link may end on | "Yes to the set." A link ends on a thing or on a place in the text, a marker that moves with the words. A stretch of text comes later as two markers with a link between them, so nothing is converted. A link that says **where** ends on a place and survives any edit. A link that says **what a paragraph is** to something else, such as "caption of", ends on the paragraph and ends when that paragraph stops existing, including when it is joined onto another. When a target is deleted the link is kept, marked broken, with its last label, pointing at nothing; Reattach, Remove or Undo are offered, never a guessed replacement. The window's "see page N" links convert when the save design lands. | Ruled |
+| 11. Missing or removed things | "Yes to the set, but mark as tech debt to revisit." Five cases. Bad new input is refused, saying where, and the draft is kept. Unknown data marked optional is kept untouched. A missing requirement opens in a read-only view that refuses harmful changes. A style or kind in use may be deleted after a preview of its users and a chosen replacement, as one Undo; never refused outright, never a silent fallback. Something known but no longer offered, as after switching medium, is kept and marked idle. A missing package is not a missing requirement. | Provisional; tech debt (TD78) |
+| 12. The resolver | "Yes to the set." It lives in Document, reads only what the project owns, names no format or medium, and never reads a file or a list of what is installed. It is split out later only if it gains a second kind of user. It answers inherited settings only: measured answers such as page numbers stay with layout, worked-out answers come from collectors, and neither is stored. The medium suggests the workspace and the window keeps the author's arrangement. Reading a format file stays outside the core. The save design makes a saved home for the project's own choices, and the meaning of a paragraph's nine numbers moves from the window into Document first. Collectors that make content are left out of the first design. | Ruled |
+| 13. Extend the rows or convert | "Yes to the set." Decided row by row in the save design, leaning to extending rows with optional parts as the code already does, and converting only where a row truly must change. One design for all the rows, with a new check only on a storage surface that changes. The changes to saved data ship together as one release of the saved form, unless kinds and styles are wanted earlier for the alpha's style test. Two repairs are needed either way: a usable base style in one unit, and one answer for heading levels. | Ruled |
+| 14. What is promised to an old file | "Yes to the set." An old file is laid out again with a notice, until the "as set" profile exists to keep old line ends. A converted file is written as a fresh file at a free name with Undo and Redo carried across, and this holds after the alpha too. A newer program never writes into an older file, so the command-line tool's caption and length commands must refuse an older journal. Native Record files and the desktop's journals both count as alpha files. An old file's base style is worked out from the commonest values in its own paragraphs, with a supplied plain one as the fallback. | Ruled |
+| 15. The alpha's scripts and package trip | "Yes." The rulings of 20 December stand: scripts, and the package return trip with the plot's display options, are in the alpha. The alpha keeps run-once scripts: run when asked, results recorded, never run on reopening. Scripts at named points come later, after the three supplied mediums are built from the declared layer. The guide's open rulings 8 and 16 still hold both up. | Ruled |
+| 16. What a format file must carry | "idk, can we leave this on debt and move on to 17?" The lead's starting point stands only as that. Bring it back before pages and the New screen are designed. | Not ruled (TD79) |
+| 17. Which proofs and trial works | "lets also leave this to the side for now, it needs actual testing and use before being validated." | Not ruled, set aside (TD80) |
+
+John, on 17: "I have a feeling this is going to be true for the other decisions you are
+waiting on too." The provisional rulings (7, 9, 11) and the unruled ones (16, 17) are to be
+settled by building and trying things, not by more paper.
 
 Readings of mine that ride on decision 4 and were put to John but not confirmed in his
 words: a template is copied once at New; a medium is data of the same kind as a format
@@ -72,7 +87,8 @@ For decision 7, two more:
 
 ### Debt entries owed in `docs/TECH_DEBT.md`
 
-Drafts. Not yet written into the debt list.
+All are written. The four below went in as TD74 to TD77 on 26 December (commit
+`61a3e95`). Decision 11 is TD78, decision 16 is TD79 and decision 17 is TD80.
 
 - **How a page follows its blueprint is ruled before a page has been tried.** Ruled
   provisionally on 2026-12-26. Unsettled: what makes a page the author's, where a
