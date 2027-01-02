@@ -59,7 +59,8 @@ fn a_page_with_an_unstated_first_line_indent_is_refused() -> R<()> {
     Ok(())
 }
 
-// One such paragraph keeps the whole publication from opening. The author is told which story.
+// One such paragraph keeps the whole publication from opening. The author is told which story,
+// and why in plain words, with the program's own words after them.
 #[test]
 fn a_publication_with_an_unstated_first_line_indent_does_not_open() -> R<()> {
     let cap = crate::capture()?;
@@ -75,7 +76,8 @@ fn a_publication_with_an_unstated_first_line_indent_does_not_open() -> R<()> {
     let bytes = [OLD_MAGIC, &fingerprint(&body), &body].concat();
     ok(fs::write(&file, &bytes))?;
     let opened = Book::load(&cap, Some(file.clone())).map(drop);
-    let expected = format!("Story {story} on The last light {words:?}: {OUTSIDE}");
+    let plain = "A paragraph's first line starts outside its frame. Its indents put it there.";
+    let expected = format!("Story {story} on The last light {words:?}: {plain} ({OUTSIDE})");
     assert_eq!(opened, Err(expected));
     assert_eq!(ok(fs::read(&file))?, bytes, "the file was changed");
     ok(fs::remove_file(file))

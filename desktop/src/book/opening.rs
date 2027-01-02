@@ -148,6 +148,18 @@ impl Stored {
         Ok((book, editor))
     }
 }
+/// Says why a story's lines could not be placed in words an author can act on, and keeps the
+/// program's own words after them for whoever mends the file. Other refusals pass unchanged.
+fn plain_refusal(err: &str) -> String {
+    let words = if err.contains("Band(Outside)") {
+        "A paragraph's first line starts outside its frame. Its indents put it there."
+    } else if err.contains("Band(NoRoom)") {
+        "A paragraph's indents leave its lines no room in the frame."
+    } else {
+        return err.into();
+    };
+    format!("{words} ({err})")
+}
 fn load_editors<'a>(
     cap: &'a Capture,
     doc: &mut Issue,
@@ -165,9 +177,10 @@ fn load_editors<'a>(
         let binding = source.binding(t)?;
         let mut e = Editor::restore_bound(cap, t, &binding, indent).map_err(|err| {
             format!(
-                "Story {i} on {} {:?}: {err}",
+                "Story {i} on {} {:?}: {}",
                 doc.pages[t.frames[0].page].name,
-                t.paragraphs[0].text.chars().take(30).collect::<String>()
+                t.paragraphs[0].text.chars().take(30).collect::<String>(),
+                plain_refusal(&err)
             )
         })?;
         if let Some(saved) = history.get(i) {

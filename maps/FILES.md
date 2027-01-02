@@ -665,7 +665,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/object/eligibility.rs | 39 |
 | desktop/src/book/object.rs | 52 |
 | desktop/src/book/opening/reader.rs | 97 |
-| desktop/src/book/opening.rs | 216 |
+| desktop/src/book/opening.rs | 229 |
 | desktop/src/book/overflow/comparison.rs | 101 |
 | desktop/src/book/overflow/continuation.rs | 134 |
 | desktop/src/book/overflow/inputs.rs | 61 |
@@ -893,7 +893,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/transform/ui/events.rs | 242 |
 | desktop/src/book/transform/ui.rs | 235 |
 | desktop/src/book/transform.rs | 423 |
-| desktop/src/book/unstated_indent_tests.rs | 82 |
+| desktop/src/book/unstated_indent_tests.rs | 84 |
 | desktop/src/book/verification.rs | 341 |
 | desktop/src/book/viewing.rs | 45 |
 | desktop/src/book/work.rs | 30 |

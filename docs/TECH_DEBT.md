@@ -1776,8 +1776,8 @@ then refuses that paragraph before the breaker is asked, so the fault is a page 
 lay out, not a quiet fallback. Two tests of January 2, 2027 run it: the page is refused as
 outside its band, under all three ways of breaking lines, and one such paragraph stops the
 whole publication from opening, with the file on disk unchanged. The error names the story
-and gives the program's own words for the cause, which an author could not read. The plan
-tests ask the engine directly and stated no indent until December 31, 2026,
+and says in plain words that a paragraph's first line starts outside its frame, with the
+program's own words after them. It does not say which paragraph. The plan tests ask the engine directly and stated no indent until December 31, 2026,
 so their first lines were never set by the breaker.
 
 The program then does something other than what the author chose. The owner ruled on December
@@ -1803,7 +1803,7 @@ carry the breaker's no legal answer. None is a line the window filled itself. Th
 samples get no mark at any width.
 
 Not settled: how often each cause happens on real pages, and whether the base style's indent
-should be put right, or refused in words an author can read, when a file is opened.
+should be put right when a file is opened, so that such a file opens.
 
 Revisit when the owner has seen the mark in the window, and before anyone but the owner sets a
 publication with Knuth-Plass text.
