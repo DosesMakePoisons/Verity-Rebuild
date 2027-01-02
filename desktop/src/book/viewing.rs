@@ -1,6 +1,8 @@
 //! What Book remembers about showing its pages: the sheet being browsed, the small page
 //! pictures and any display step still waiting. Nothing here is saved.
 use super::{Page, pages, studio};
+use crate::editor::Mark;
+use std::cell::RefCell;
 
 /// Used by Book and its page, scroll and frame routes.
 pub(crate) struct Viewing {
@@ -11,6 +13,9 @@ pub(crate) struct Viewing {
     pub(super) missed_visit: Option<Box<pages::Missed>>,
     pub(crate) frame_display: Option<FrameDisplay>,
     pub(crate) insert_display: Option<InsertDisplay>,
+    /// The margin marks last drawn for stories other than the one being edited, in canvas
+    /// pixels. A pointer move is tested against what is on the screen, and places no story.
+    pub(super) marks: RefCell<Vec<Mark>>,
 }
 
 impl Viewing {
@@ -21,6 +26,7 @@ impl Viewing {
             missed_visit: None,
             frame_display: None,
             insert_display: None,
+            marks: RefCell::default(),
         }
     }
 }

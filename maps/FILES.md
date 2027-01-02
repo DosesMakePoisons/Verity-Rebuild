@@ -631,7 +631,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/library/commands.rs | 155 |
 | desktop/src/book/library/definitions.rs | 68 |
 | desktop/src/book/library.rs | 270 |
-| desktop/src/book/margin_tests.rs | 94 |
+| desktop/src/book/margin_tests.rs | 309 |
 | desktop/src/book/native/combined/continuation.rs | 202 |
 | desktop/src/book/native/combined/growth.rs | 354 |
 | desktop/src/book/native/combined/journal.rs | 212 |
@@ -688,7 +688,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/pages/trial/command.rs | 234 |
 | desktop/src/book/pages/trial.rs | 130 |
 | desktop/src/book/pages.rs | 75 |
-| desktop/src/book/painting.rs | 230 |
+| desktop/src/book/painting.rs | 252 |
 | desktop/src/book/parts.rs | 50 |
 | desktop/src/book/pending/access.rs | 104 |
 | desktop/src/book/pending.rs | 134 |
@@ -871,7 +871,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/saving/store.rs | 34 |
 | desktop/src/book/saving.rs | 146 |
 | desktop/src/book/scroll/visit.rs | 114 |
-| desktop/src/book/scroll.rs | 363 |
+| desktop/src/book/scroll.rs | 386 |
 | desktop/src/book/settlement.rs | 164 |
 | desktop/src/book/studio/controls.rs | 275 |
 | desktop/src/book/studio.rs | 304 |
@@ -893,8 +893,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/transform/ui/events.rs | 242 |
 | desktop/src/book/transform/ui.rs | 235 |
 | desktop/src/book/transform.rs | 423 |
+| desktop/src/book/unstated_indent_tests.rs | 82 |
 | desktop/src/book/verification.rs | 341 |
-| desktop/src/book/viewing.rs | 39 |
+| desktop/src/book/viewing.rs | 45 |
 | desktop/src/book/work.rs | 30 |
 | desktop/src/book/workspace/actions.rs | 138 |
 | desktop/src/book/workspace/chrome.rs | 49 |
@@ -906,7 +907,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/book/workspace/search/focus.rs | 47 |
 | desktop/src/book/workspace/search.rs | 378 |
 | desktop/src/book/workspace.rs | 321 |
-| desktop/src/book.rs | 192 |
+| desktop/src/book.rs | 194 |
 | desktop/src/display.rs | 97 |
 | desktop/src/editing/acceptance.rs | 121 |
 | desktop/src/editing/acceptance_tests.rs | 136 |
@@ -934,9 +935,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/indent_bounds_tests.rs | 144 |
 | desktop/src/editor/long/fixture.rs | 118 |
 | desktop/src/editor/long.rs | 320 |
-| desktop/src/editor/margin.rs | 126 |
+| desktop/src/editor/margin.rs | 184 |
 | desktop/src/editor/margin_tests.rs | 137 |
-| desktop/src/editor/painting.rs | 155 |
+| desktop/src/editor/painting.rs | 159 |
 | desktop/src/editor/paragraph_regressions.rs | 64 |
 | desktop/src/editor/publication.rs | 288 |
 | desktop/src/editor/resize/cancel.rs | 124 |
@@ -955,7 +956,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/editor/tools/snap.rs | 113 |
 | desktop/src/editor/tools.rs | 391 |
 | desktop/src/editor/typography.rs | 132 |
-| desktop/src/editor.rs | 434 |
+| desktop/src/editor.rs | 442 |
 | desktop/src/font/comparison_tests/fallbacks.rs | 61 |
 | desktop/src/font/comparison_tests.rs | 538 |
 | desktop/src/font/composition/breaks.rs | 46 |
@@ -975,11 +976,11 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | desktop/src/launch.rs | 99 |
 | desktop/src/main.rs | 200 |
 | desktop/src/paper.rs | 78 |
-| desktop/src/pointer.rs | 412 |
+| desktop/src/pointer.rs | 419 |
 | desktop/src/preview.rs | 56 |
 | desktop/src/publication_format.rs | 97 |
 | desktop/src/view.rs | 213 |
-| desktop/src/window.rs | 172 |
+| desktop/src/window.rs | 173 |
 | desktop/src/window_tests.rs | 215 |
 | docs/AGENT_ROSTER.md | 216 |
 | docs/BUILD_GUIDE.md | 1081 |
@@ -990,7 +991,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 | docs/HANDOFF_2026-12-03.md | 131 |
 | docs/HANDOFF_2026-12-10.md | 79 |
 | docs/HANDOFF_2026-12-14.md | 110 |
-| docs/TECH_DEBT.md | 1804 |
+| docs/TECH_DEBT.md | 1809 |
 | docs/WORDS.md | 1190 |
 | docs/briefs/BLIND_PROPOSAL_GUIDE_GAPS.md | 208 |
 | docs/briefs/BRIEFS_RULING_SHEET.md | 136 |

@@ -38,6 +38,7 @@ pub(crate) mod history;
 mod long;
 mod margin;
 pub use margin::Hover;
+pub(crate) use margin::{Mark, draw_marks, mark_near};
 #[cfg(test)]
 mod margin_tests;
 mod publication;
@@ -179,12 +180,19 @@ impl<'doc> Editor<'doc> {
         blink: bool,
     ) -> Result<(), String> {
         self.paint_page((v, out), (active, blink), self.page)
+            .map(drop)
     }
-    pub(crate) fn paint_slot(&self, v: View, out: &mut [u32], slot: usize) -> Result<(), String> {
+    /// Hands back the page's margin marks, undrawn.
+    pub(crate) fn paint_slot(
+        &self,
+        v: View,
+        out: &mut [u32],
+        slot: usize,
+    ) -> Result<Vec<Mark>, String> {
         // The publication still names accepted slots during a drag. A
         // temporarily released tail has no trial text to draw on its sheet.
         if slot >= self.plan.frames().len() && self.trial_removed_slot(slot) {
-            return Ok(());
+            return Ok(vec![]);
         }
         let page = self
             .plan
@@ -199,7 +207,7 @@ impl<'doc> Editor<'doc> {
         (v, out): (View, &mut [u32]),
         (active, blink): (bool, bool),
         page: Identity,
-    ) -> Result<(), String> {
+    ) -> Result<Vec<Mark>, String> {
         paint_text(self, (v, out), (active, blink), page)
     }
     #[cfg(test)]

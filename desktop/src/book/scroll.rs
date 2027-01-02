@@ -1,5 +1,7 @@
 //! Canvas positions stay relative to the editing sheet. Browsing never moves a caret.
 use super::*;
+use editor::{Mark, draw_marks, mark_near};
+use painting::paint_marked;
 mod visit;
 use verity_studio::pages::commands::Step;
 type Pt = (i64, i64);
@@ -155,20 +157,32 @@ impl Book<'_> {
         let width = v.size.0 as usize;
         let first = self.nearest_row(docks, v, 0);
         let last = self.nearest_row(docks, v, height - 1);
+        let mut drawn = vec![];
         for i in first..=last {
             let mut slice = self.shift(docks, v, self.pages(docks, i).0);
             let (start, end) = strip(slice, i, self.count(docks));
             slice.offset.1 -= start;
             slice.size.1 = (end - start) as u32;
             let pixels = &mut out[start as usize * width..end as usize * width];
-            self.paint_row(
+            let found = self.paint_row(
                 (e, docks),
                 (slice, pixels, i),
                 Some((active, caret, hover, hide)),
             )?;
+            drawn.extend(found.into_iter().map(|mark| mark.lowered(start)));
         }
         e.paint_sentence((v, out), hover.and_then(|h| h.mark));
+        let over = hover.filter(|h| h.mark.is_none());
+        if let Some(i) = over.and_then(|h| mark_near(&drawn, v, h.at)) {
+            e.label_mark((v, out), &drawn[i]);
+        }
+        self.viewing.marks.replace(drawn);
         Ok(())
+    }
+    /// The mark under the pointer among those last drawn for the other stories.
+    pub(crate) fn drawn_mark(&self, docks: &Workspace, mut v: View, at: Pt) -> Option<usize> {
+        v.size.1 = docks.canvas_height(v);
+        mark_near(&self.viewing.marks.borrow(), v, at)
     }
     pub(super) fn proof_sheet(
         &self,
@@ -179,7 +193,7 @@ impl Book<'_> {
         self.guard_publication()?;
         let row = self.row(docks, i);
         v = self.proof_origin(docks, v, i).0;
-        self.paint_row((e, docks), (v, out, row), None)
+        self.paint_row((e, docks), (v, out, row), None).map(drop)
     }
     pub(super) fn proof_origin(
         &self,
@@ -196,16 +210,17 @@ impl Book<'_> {
         }
         (v, a, b)
     }
+    /// Hands back the margin marks it drew for the stories that are not being edited.
     fn paint_row(
         &self,
         (e, docks): (&Editor, &Workspace),
         (mut v, out, row): (View, &mut [u32], usize),
         marks: Option<Marks>,
-    ) -> R<()> {
+    ) -> R<Vec<Mark>> {
         let (a, b) = self.pages(docks, row);
-        self.sheet(e, (v, out, a), marks)?;
+        let mut drawn = self.sheet(e, (v, out, a), marks)?;
         if a == b {
-            return Ok(());
+            return Ok(drawn);
         }
         v.offset.0 += width(v);
         let stride = v.size.0 as usize;
@@ -214,10 +229,13 @@ impl Book<'_> {
             return self.sheet(e, (v, out, b), marks);
         }
         if spine == stride {
-            return Ok(());
+            return Ok(drawn);
         }
         let mut right = vec![0; out.len()];
-        self.sheet(e, (v, &mut right, b), marks)?;
+        // The left sheet covers a dot that stands wholly across the spine, so nothing is there
+        // to point at.
+        let beside = self.sheet(e, (v, &mut right, b), marks)?;
+        drawn.extend(beside.into_iter().filter(|mark| mark.passes(spine as i64)));
         for (dest, src) in out.chunks_mut(stride).zip(right.chunks(stride)) {
             dest[spine..].copy_from_slice(&src[spine..]);
         }
@@ -233,34 +251,39 @@ impl Book<'_> {
                 0xbfc7c6,
             );
         }
-        Ok(())
+        Ok(drawn)
     }
     fn sheet(
         &self,
         e: &Editor,
         (v, out, i): (View, &mut [u32], usize),
         marks: Option<Marks>,
-    ) -> R<()> {
+    ) -> R<Vec<Mark>> {
         let Some((active, caret, hover, hide)) = marks else {
-            return paint_page(self, e, (v, out), (i, None, true));
+            paint_page(self, e, (v, out), (i, None, true))?;
+            return Ok(vec![]);
         };
         // A sliver of the gutter needs only the paper shadow.
         if i != self.page
             && (v.offset.1 >= i64::from(v.size.1) || v.offset.1 + v.sheet_height() <= 0)
         {
-            return v.paper(out);
+            v.paper(out)?;
+            return Ok(vec![]);
         }
-        if i != self.page {
-            return self.render_page(e, (v, out), (i, None));
+        let selecting = self.transform.enabled;
+        let editing = (i == self.page && !selecting).then_some((active, caret));
+        let mut others = paint_marked(self, e, (v, out), (i, editing, false))?;
+        if hide || selecting {
+            others.clear();
         }
-        if self.transform.enabled {
-            self.render_page(e, (v, out), (i, None))?;
-            self.overlay(v, out);
-        } else {
-            self.paint(e, (v, out), (active, caret))?;
+        // The guides go on last, so they look the same whatever stands beside them.
+        draw_marks((v, out), &others);
+        if editing.is_some() {
             self.frame_guides(e, (v, out), (hide, hover.and_then(|h| h.frame)))?;
+        } else if i == self.page {
+            self.overlay(v, out);
         }
-        Ok(())
+        Ok(others)
     }
 }
 impl App<'_> {

@@ -92,6 +92,7 @@ impl<'a> App<'a> {
             .map(|p| Hover {
                 frame: display_editor.hover_frame(self.view, p, !self.bar.hide_frames),
                 mark: mark_view.and_then(|v| display_editor.mark_at(v, p)),
+                at: p,
             });
         if let Some(b) = &self.book {
             b.workspace(

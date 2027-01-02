@@ -1,5 +1,6 @@
 //! Draw text, frames and guides.
 use super::*;
+use margin::Finder;
 
 pub(super) fn paint_guides(
     ed: &Editor,
@@ -58,12 +59,13 @@ fn draw_frame(
         }
     }
 }
+/// Draws one page's text and hands back its margin marks, undrawn.
 pub(super) fn paint_text(
     ed: &Editor,
     (v, out): (View, &mut [u32]),
     (active, blink): (bool, bool),
     page: Identity,
-) -> Result<(), String> {
+) -> Result<Vec<Mark>, String> {
     if !ed.is_magazine() {
         v.paper(out)?;
         // A sample page rule in the gap between the two frame bands.
@@ -92,8 +94,10 @@ pub(super) fn paint_text(
         ok(layout.highlights(ed.selection.0.source, ed.selection.1.source))?
     };
     let selection = if active { 0x88baff } else { 0xcdd3dc };
+    let mut finder = Finder::new(v, ed.plan.frames(), source);
     for line in layout.page_lines(page) {
         let l = ok(line)?;
+        finder.read(&l)?;
         let size = ok(source.measure(l.first.source.0))?.formats().size.count();
         let paragraph = ok(source.paragraph(l.first.source.0))?;
         let stored = paragraph.height_at(l.first.source.1);
@@ -144,7 +148,7 @@ pub(super) fn paint_text(
             v.rect(out, [at, top, at + 2, bottom], 0x0039b8);
         }
     }
-    Ok(())
+    Ok(finder.marks)
 }
 fn effective_size(ink: Ink, size: i64) -> i64 {
     if ink.size == 0 {

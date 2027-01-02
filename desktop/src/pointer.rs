@@ -21,11 +21,18 @@ impl App<'_> {
         Hover {
             frame: self.editor.hover_frame(self.view, p, !self.bar.hide_frames),
             mark: self.mark_view().and_then(|v| self.editor.mark_at(v, p)),
+            at: p,
         }
     }
     /// Whether moving the pointer to `at` changes what is drawn for what it is over.
     pub(super) fn hover_changes(&self, at: (i64, i64)) -> bool {
-        self.pointer.map(|p| self.hover(p)) != Some(self.hover(at))
+        let over = |p| {
+            let Hover { frame, mark, .. } = self.hover(p);
+            let book = self.book.as_ref();
+            let other = book.and_then(|b| b.drawn_mark(&self.docks, self.view, p));
+            (frame, mark, other)
+        };
+        self.pointer.map(over) != Some(over(at))
     }
     pub(super) fn clear_hover(&mut self) {
         if self.bar.menu.is_none()

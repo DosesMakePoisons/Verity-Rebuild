@@ -1,10 +1,11 @@
 //! Quiet marks beside paragraphs whose lines were not set the way the author asked, and the
-//! sentence each shows when it is pointed at. They belong to the guides, so no page that is
-//! printed, exported or previewed has them.
-//! Used by: `Editor::guides`, `window.rs`, `pointer.rs`, `book/scroll.rs`.
+//! sentence each shows when it is pointed at. Painting a page hands its marks back and never
+//! draws them, so no page that is printed, exported or previewed has them.
+//! Used by: `Editor::guides`, `editor/painting.rs`, `window.rs`, `pointer.rs`,
+//! `book/painting.rs`, `book/scroll.rs`.
 use super::*;
 use resize::bounds;
-use verity_door::story::measure::Fallback;
+use verity_door::story::{self, measure::Fallback, placement::LineView};
 
 /// The dot's width and height in window pixels.
 const DOT: i64 = 7;
@@ -17,80 +18,137 @@ const PAPER: u32 = 0xf6f4fb;
 
 /// One paragraph's mark in one frame. `left` and `top` are the dot's corner in window pixels.
 #[derive(Clone, Copy)]
-pub(super) struct Mark {
-    pub(super) left: i64,
-    pub(super) top: i64,
+pub(crate) struct Mark {
+    pub(crate) left: i64,
+    pub(crate) top: i64,
     fallback: Fallback,
 }
 
-/// What the pointer is over. Both are places in a list: the frames, and the marks as drawn.
-#[derive(Clone, Copy, PartialEq, Eq)]
+impl Mark {
+    /// Whether any of the dot is right of `x`.
+    pub(crate) fn passes(&self, x: i64) -> bool {
+        self.left + DOT > x
+    }
+
+    /// The same mark on a canvas that starts `by` pixels further up.
+    pub(crate) fn lowered(self, by: i64) -> Self {
+        Self {
+            top: self.top + by,
+            ..self
+        }
+    }
+}
+
+/// What the pointer is over. `frame` and `mark` are places in a list: the frames, and the marks
+/// of the story being edited. `at` is where the pointer stands, for finding the marks of the
+/// other stories once they have been painted.
+#[derive(Clone, Copy)]
 pub struct Hover {
     pub frame: Option<usize>,
     pub mark: Option<usize>,
+    pub at: (i64, i64),
 }
 
-/// The marks of the page being edited, in reading order: one for each paragraph in each frame
-/// where any of its lines has a fallback, level with its first line there.
-pub(super) fn margin_marks(editor: &Editor<'_>, v: View) -> Result<Vec<Mark>, String> {
-    let ui = editor.current()?;
-    let read = ok(editor.story.read(&editor.story.stamp()))?;
-    let mut marks = vec![];
-    let mut block = None;
-    let mut unmarked = None;
-    for line in ui.layout().page_lines(editor.page) {
-        let line = ok(line)?;
+/// Finds the marks of one page while its lines are read in order: one for each paragraph in each
+/// frame where any of its lines has a fallback, level with its first line there.
+pub(super) struct Finder<'a> {
+    view: View,
+    frames: &'a [Frame<'a>],
+    source: story::View<'a>,
+    block: Option<(NonZeroU64, usize)>,
+    unmarked: Option<i64>,
+    pub(super) marks: Vec<Mark>,
+}
+
+impl<'a> Finder<'a> {
+    pub(super) fn new(view: View, frames: &'a [Frame<'a>], source: story::View<'a>) -> Self {
+        Self {
+            view,
+            frames,
+            source,
+            block: None,
+            unmarked: None,
+            marks: vec![],
+        }
+    }
+
+    pub(super) fn read(&mut self, line: &LineView<'_>) -> Result<(), String> {
         let here = (line.first.frame, line.first.source.0);
-        if block.replace(here) != Some(here) {
-            unmarked = Some(line.first.point.y.count());
+        if self.block.replace(here) != Some(here) {
+            self.unmarked = Some(line.first.point.y.count());
         }
         let Some(fallback) = line.row.run.fallback else {
-            continue;
+            return Ok(());
         };
-        let Some(baseline) = unmarked.take() else {
-            continue;
+        let Some(baseline) = self.unmarked.take() else {
+            return Ok(());
         };
-        let frames = editor.plan.frames();
-        let frame = frames.iter().find(|f| f.key == here.0).ok_or("Frame")?;
-        let size = ok(read.measure(here.1))?.formats().size.count();
+        let frame = self.frames.iter().find(|f| f.key == here.0);
+        let edge = bounds(frame.ok_or("Frame")?)[0];
+        let size = ok(self.source.measure(here.1))?.formats().size.count();
         // A quarter of the type size is about the middle of its small letters.
-        let (left, middle) = v.screen(bounds(frame)[0], baseline - size / 4);
-        marks.push(Mark {
+        let (left, middle) = self.view.screen(edge, baseline - size / 4);
+        self.marks.push(Mark {
             left: left - OUT,
             top: middle - DOT / 2,
             fallback,
         });
+        Ok(())
     }
-    Ok(marks)
+}
+
+/// The marks of the page being edited, in reading order.
+pub(super) fn margin_marks(editor: &Editor<'_>, v: View) -> Result<Vec<Mark>, String> {
+    let ui = editor.current()?;
+    let source = ok(editor.story.read(&editor.story.stamp()))?;
+    let mut finder = Finder::new(v, editor.plan.frames(), source);
+    for line in ui.layout().page_lines(editor.page) {
+        finder.read(&ok(line)?)?;
+    }
+    Ok(finder.marks)
+}
+
+/// The mark under the pointer, by its place among `marks`. Nothing outside the view is found.
+pub(crate) fn mark_near(marks: &[Mark], v: View, (x, y): (i64, i64)) -> Option<usize> {
+    let (width, height) = (i64::from(v.size.0), i64::from(v.size.1));
+    if !(0..width).contains(&x) || !(0..height).contains(&y) {
+        return None;
+    }
+    let near = |from: i64, at: i64| (from - REACH..from + DOT + REACH).contains(&at);
+    marks
+        .iter()
+        .position(|mark| near(mark.left, x) && near(mark.top, y))
+}
+
+pub(crate) fn draw_marks((v, out): (View, &mut [u32]), marks: &[Mark]) {
+    for &Mark { left, top, .. } in marks {
+        v.rect(out, [left + 1, top, left + DOT - 1, top + DOT], COLOR);
+        v.rect(out, [left, top + 1, left + DOT, top + DOT - 1], COLOR);
+    }
 }
 
 impl Editor<'_> {
-    /// The mark under the pointer, by its place among the marks.
-    pub(crate) fn mark_at(&self, v: View, (x, y): (i64, i64)) -> Option<usize> {
-        let (width, height) = (i64::from(v.size.0), i64::from(v.size.1));
-        if !(0..width).contains(&x) || !(0..height).contains(&y) {
-            return None;
-        }
-        let near = |from: i64, at: i64| (from - REACH..from + DOT + REACH).contains(&at);
-        let marks = margin_marks(self, v).ok()?;
-        marks
-            .iter()
-            .position(|mark| near(mark.left, x) && near(mark.top, y))
+    /// The mark under the pointer, by its place among the marks of the page being edited.
+    pub(crate) fn mark_at(&self, v: View, at: (i64, i64)) -> Option<usize> {
+        mark_near(&margin_marks(self, v).ok()?, v, at)
     }
 
     pub(super) fn paint_marks(&self, v: View, out: &mut [u32]) {
-        for Mark { left, top, .. } in margin_marks(self, v).unwrap_or_default() {
-            v.rect(out, [left + 1, top, left + DOT - 1, top + DOT], COLOR);
-            v.rect(out, [left, top + 1, left + DOT, top + DOT - 1], COLOR);
-        }
+        draw_marks((v, out), &margin_marks(self, v).unwrap_or_default());
     }
 
-    /// Draws the sentence of the mark pointed at, over two lines so that it fits between the
-    /// side panels. It is drawn after every page, so the next page of a spread cannot cover it.
+    /// Draws the sentence of the mark pointed at on the page being edited.
     pub(crate) fn paint_sentence(&self, (v, out): (View, &mut [u32]), mark: Option<usize>) {
         let Some(index) = mark else { return };
         let marks = margin_marks(self, v).unwrap_or_default();
-        let Some(mark) = marks.get(index) else { return };
+        if let Some(mark) = marks.get(index) {
+            self.label_mark((v, out), mark);
+        }
+    }
+
+    /// Draws a mark's sentence, over two lines so that it fits between the side panels. It is
+    /// drawn after every page, so the next page of a spread cannot cover it.
+    pub(crate) fn label_mark(&self, (v, out): (View, &mut [u32]), mark: &Mark) {
         let ink = Ink {
             family: 1,
             color: 1,

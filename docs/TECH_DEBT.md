@@ -1773,8 +1773,11 @@ The base style the window loads holds a first-line indent of -50,800, a value in
 A trace of the code on January 1, 2027 found that every paragraph the program writes states its
 own indent, so none takes the base value. A file made by hand could leave it unstated. The page
 then refuses that paragraph before the breaker is asked, so the fault is a page that will not
-lay out, not a quiet fallback. The trace read the code and six older saved files; it ran
-nothing. The plan tests ask the engine directly and stated no indent until December 31, 2026,
+lay out, not a quiet fallback. Two tests of January 2, 2027 run it: the page is refused as
+outside its band, under all three ways of breaking lines, and one such paragraph stops the
+whole publication from opening, with the file on disk unchanged. The error names the story
+and gives the program's own words for the cause, which an author could not read. The plan
+tests ask the engine directly and stated no indent until December 31, 2026,
 so their first lines were never set by the breaker.
 
 The program then does something other than what the author chose. The owner ruled on December
@@ -1786,9 +1789,12 @@ draws its mark.
 
 The owner has not seen the mark in a window. The four sentences are the lead's. A paragraph
 with one split word gets the mark for no legal answer, which will be the commonest mark and may
-be more than he wants. The mark shows only where the frame guides show: not with frames hidden,
-in Select mode, on a rotated frame, or on a story that is not the active one. A dot beside a
-frame close to the spine or to another column can be cut off or sit over the neighbour.
+be more than he wants. Since January 2, 2027 the mark shows for every story on every page of
+the editing view, not only the one being edited. It does not show with frames hidden, in Select
+mode or beside a rotated frame, and the mark of a linked copy goes while that copy is the one
+being edited. A dot beside a frame close to the spine or to another column can be cut off or
+sit over the neighbour. Pictures of the mark and its sentence can be drawn by hand from the
+test `draw_the_mark_and_its_sentence`; nobody has yet pointed at a dot in a live window.
 
 The comparison counts fallbacks since January 1, 2027. Of its twelve sample paragraphs, each set
 at three widths, six of the thirty-six settings get a mark: the web address at all three
@@ -1797,8 +1803,7 @@ carry the breaker's no legal answer. None is a line the window filled itself. Th
 samples get no mark at any width.
 
 Not settled: how often each cause happens on real pages, and whether the base style's indent
-should be put right or refused when a file is opened. No test opens a file whose paragraph
-leaves its first-line indent unstated.
+should be put right, or refused in words an author can read, when a file is opened.
 
 Revisit when the owner has seen the mark in the window, and before anyone but the owner sets a
 publication with Knuth-Plass text.

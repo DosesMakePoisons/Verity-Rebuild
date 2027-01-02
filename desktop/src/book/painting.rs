@@ -1,5 +1,6 @@
 //! Draw artwork and text in page order.
 use super::*;
+use editor::Mark;
 
 impl<'a> Book<'a> {
     pub fn paint(
@@ -82,12 +83,26 @@ pub(super) fn paint_artwork(
     Ok(())
 }
 
+/// One page with no margin marks, for every picture of a page but the editing view.
 pub(super) fn paint_page(
+    book: &Book,
+    e: &Editor,
+    target: (View, &mut [u32]),
+    what: (usize, Option<(bool, bool)>, bool),
+) -> R<()> {
+    paint_marked(book, e, target, what).map(drop)
+}
+
+/// Draws one page and hands back the margin marks of its stories, undrawn. They come from the
+/// lines just painted, so no story is placed again to find them. A turned frame has none, and
+/// those of the story being edited come with its guides.
+pub(super) fn paint_marked(
     book: &Book,
     e: &Editor,
     (v, out): (View, &mut [u32]),
     (number, interaction, published): (usize, Option<(bool, bool)>, bool),
-) -> R<()> {
+) -> R<Vec<Mark>> {
+    let mut marks = vec![];
     v.paper(out)?;
     let page = &book.work.doc.pages[number];
     let selected = book.selected();
@@ -187,20 +202,27 @@ pub(super) fn paint_page(
             generated.as_ref().or(book.editors[i].as_ref()),
             interaction,
         ) {
-            (Some(item), Some((active, caret))) if live => {
-                item.paint((v, out), active && selected.is_none(), caret)
-            }
-            (None, Some((active, caret))) => e.paint((v, out), active && selected.is_none(), caret),
+            (Some(item), Some((active, caret))) if live => item
+                .paint((v, out), active && selected.is_none(), caret)
+                .map(|()| vec![]),
+            (None, Some((active, caret))) => e
+                .paint((v, out), active && selected.is_none(), caret)
+                .map(|()| vec![]),
             (Some(item), _) => item.paint_slot(v, out, slot),
             (None, None) => e.paint_slot(v, out, slot),
         };
-        if a == 0 {
-            draw(v, out)?;
-        } else {
-            transform::rotate_text((v, out), (f.rect, a), draw)?;
+        if a != 0 {
+            transform::rotate_text((v, out), (f.rect, a), |v, out| draw(v, out).map(drop))?;
+            continue;
+        }
+        let found = draw(v, out)?;
+        // A linked copy being edited is painted from its source, and still has its guides.
+        if i != book.active || interaction.is_none() {
+            marks.extend(found);
         }
     }
-    insert::foreground(book, (v, out), number, interaction.is_some())
+    insert::foreground(book, (v, out), number, interaction.is_some())?;
+    Ok(marks)
 }
 fn sample(
     dest: &mut u32,

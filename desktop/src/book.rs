@@ -173,6 +173,8 @@ mod reading;
 mod regression;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod unstated_indent_tests;
 mod verification;
 
 mod acceptance;
