@@ -7,6 +7,26 @@ impl App<'_> {
             w.request_redraw();
         }
     }
+    /// The view the margin marks are drawn in, or none while the guides leave them out.
+    pub(crate) fn mark_view(&self) -> Option<View> {
+        if self.bar.hide_frames {
+            return None;
+        }
+        self.book
+            .as_ref()
+            .map_or(Some(self.view), |b| b.mark_view(&self.docks, self.view))
+    }
+    /// What the pointer is over when it stands at `p`, below the toolbar.
+    pub(super) fn hover(&self, p: (i64, i64)) -> Hover {
+        Hover {
+            frame: self.editor.hover_frame(self.view, p, !self.bar.hide_frames),
+            mark: self.mark_view().and_then(|v| self.editor.mark_at(v, p)),
+        }
+    }
+    /// Whether moving the pointer to `at` changes what is drawn for what it is over.
+    pub(super) fn hover_changes(&self, at: (i64, i64)) -> bool {
+        self.pointer.map(|p| self.hover(p)) != Some(self.hover(at))
+    }
     pub(super) fn clear_hover(&mut self) {
         if self.bar.menu.is_none()
             && self
@@ -137,15 +157,8 @@ impl App<'_> {
             self.bar.hover = hover;
             self.redraw();
         }
-        if self
-            .pointer
-            .and_then(|p| self.editor.hover_frame(self.view, p, !self.bar.hide_frames))
-            != self
-                .editor
-                .hover_frame(self.view, at, !self.bar.hide_frames)
-            && let Some((_, w)) = &self.display
-        {
-            w.request_redraw();
+        if self.hover_changes(at) {
+            self.redraw();
         }
         self.pointer = Some(at);
         self.cursor();

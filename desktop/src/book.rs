@@ -166,6 +166,8 @@ fn uid() -> String {
         .to_string()
 }
 static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+#[cfg(test)]
+mod margin_tests;
 mod reading;
 #[cfg(test)]
 mod regression;

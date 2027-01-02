@@ -188,3 +188,28 @@ fn multiple_click_thresholds() {
         assert_eq!(f.count(t + Duration::from_millis(ms), (x, 0)), n);
     }
 }
+
+// The sentence has to come and go as the pointer moves, and nothing else asks for the redraw.
+#[test]
+fn a_margin_mark_is_found_only_while_the_pointer_is_on_it() -> Result<(), String> {
+    let cap = capture()?;
+    let mut editor = editor::sample(&cap)?;
+    editor.place_test_caret(1, 0)?;
+    editor.format(Format::Compose(verity_door::story::Composition::KnuthPlass))?;
+    editor.edit(Command::Text(&"floccinaucinihilipilification".repeat(2)))?;
+    let mut a = launch::shell(editor, None, None);
+    // The dot is 24 to 17 pixels left of the frame's edge, level with the first line.
+    let (edge, baseline) = a.view.screen(48, 162 + 25);
+    let (on, beside) = ((edge - 20, baseline - 4), (edge - 40, baseline - 4));
+    let raw = |(x, y): (i64, i64)| (x, y + i64::from(HEIGHT));
+    a.pointer_moved(raw(beside), HEIGHT)?;
+    assert_eq!(a.hover(beside).mark, None);
+    assert!(a.hover_changes(on));
+    a.pointer_moved(raw(on), HEIGHT)?;
+    assert_eq!(a.hover(on).mark, Some(0));
+    assert!(!a.hover_changes((on.0 + 1, on.1)));
+    assert!(a.hover_changes(beside));
+    a.bar.hide_frames = true;
+    assert_eq!(a.hover(on).mark, None);
+    Ok(())
+}

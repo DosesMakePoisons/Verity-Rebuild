@@ -6,7 +6,7 @@ mod display;
 mod editing;
 mod editor;
 use bar::{Action as Tool, Bar, HEIGHT};
-use editor::{Format, Mode};
+use editor::{Format, Hover, Mode};
 mod font;
 mod keyboard;
 mod launch;

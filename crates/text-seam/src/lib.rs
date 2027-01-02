@@ -117,7 +117,8 @@ pub use breaks::{BreakError, Breaks, Reach, Retarget};
 
 mod flow;
 pub use flow::{
-    Clearance, End, Engine, Failure, Flow, Layout, Room, Row, Run, Slot, Stop, StripRequest,
+    Clearance, End, Engine, Failure, Fallback, Flow, Layout, Room, Row, Run, Slot, Stop,
+    StripRequest,
 };
 mod cache;
 mod cursor;

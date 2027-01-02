@@ -45,6 +45,7 @@ impl<'a> App<'a> {
         }
     }
     pub(super) fn paint(&mut self, el: &ActiveEventLoop) -> Result<(), String> {
+        let mark_view = self.mark_view();
         let Some((surface, w)) = &mut self.display else {
             return Ok(());
         };
@@ -88,7 +89,10 @@ impl<'a> App<'a> {
                     && self.bar.menu.is_none()
                     && self.bar.field.is_none()
             })
-            .and_then(|p| display_editor.hover_frame(self.view, p, !self.bar.hide_frames));
+            .map(|p| Hover {
+                frame: display_editor.hover_frame(self.view, p, !self.bar.hide_frames),
+                mark: mark_view.and_then(|v| display_editor.mark_at(v, p)),
+            });
         if let Some(b) = &self.book {
             b.workspace(
                 (display_editor, &self.bar, &self.docks),
@@ -102,7 +106,12 @@ impl<'a> App<'a> {
                 self.feedback.active || self.smoke.is_some(),
                 caret,
             )?;
-            display_editor.guides((self.view, page), !self.bar.hide_frames, hover);
+            display_editor.guides(
+                (self.view, page),
+                !self.bar.hide_frames,
+                hover.and_then(|h| h.frame),
+            );
+            display_editor.paint_sentence((self.view, page), hover.and_then(|h| h.mark));
             self.bar.paint(display_editor, self.view, &mut buffer)?;
         }
         let image = if self.smoke.is_some() {

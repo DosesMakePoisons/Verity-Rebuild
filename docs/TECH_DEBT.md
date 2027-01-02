@@ -117,7 +117,7 @@ Failures, safety risks and differences from an existing rule. Start with what a 
 | [TD11](#observation-laps-run-for-every-document) · **Repeated layout when nothing depends on page numbers** | Open | The [desktop projection](../desktop/src/book/native/combined/settlement.rs#L15) allows eight passes. [Studio](../crates/studio/src/pagination/settle.rs#L199) uses the caller's budget. The audit covered these two paths. | C3/C6. Implement the earlier one-pass rule where neither references nor footnotes depend on layout. Test the five-pass ceiling elsewhere, including cold dependencies. |
 | [TD72](#docket-keyboard-lockout-after-refused-text) · **Docket keyboard lockout** | Verified | The [reproduction](reviews/REPAIR_1A_E03B_DOCKET.md) now has [positive exit tests](reviews/REPAIR_1A_TD72_EXIT.md). Block a new field, cancel only an existing entry and keep the paragraph pending. | C1/C7/C8. Claude approved the Docket correction for development. See TD73 for the separate Inspector and gesture issues. |
 | [TD73](#unfinished-edits-during-text-recovery) · **Unfinished edits during text recovery** | Verified | [Exit tests](reviews/REPAIR_1A_TD73_EXIT.md) cover six controls, the spacing caret, linked resize cancellation, Undo, Redo and reopen. | C1/C6/C7/C8. Retain these checks through extraction. Revisit keeping a resize across automatic repagination when stale flow plans can be rebuilt. |
-| [TD81](#a-line-the-breaker-cannot-set-is-filled-another-way-and-nobody-is-told) · **Line breaker falls back in silence** | Open | [The page's question](../desktop/src/font/composition.rs#L153) fills any line the breaker does not answer by the earlier method and shows nothing. Three causes are known. | C6/C8. Show the reason the engine already gives, as the margin marks ruled on 20 December. Count the fallbacks in the comparison. |
+| [TD81](#a-line-the-breaker-cannot-set-is-filled-another-way-and-nobody-is-told) · **Line breaker falls back in silence** | Open | [The page's question](../desktop/src/font/composition.rs#L153) fills any line the breaker does not answer by the earlier method. A first margin mark, built 1 January 2027, now says so; the owner has not seen it. | C6/C8. Settle the mark and its sentences by eye. Show it where the guides do not. Count the fallbacks in the comparison. |
 
 ## Technical debt
 
@@ -1206,7 +1206,9 @@ As put to him: the two fallbacks (`fell_back_out_of_budget`, `fell_back_no_legal
 quiet notes, and a last-resort break and an overrun are warnings, the overrun the stronger.
 Pointing at the mark shows one sentence. Nothing prints.
 
-The window draws no such mark today. Its look, its place when a paragraph crosses frames or
+The window drew no such mark until January 1, 2027, when a first one was built for fallbacks
+alone (entry "A line the breaker cannot set is filled another way and nobody is told"). A
+last-resort break and an overrun still have none. The mark's look, its place when a paragraph crosses frames or
 pages, and what happens when one paragraph has several findings are not designed. The four
 sentences are the lead's proposals and the owner has not worded them. There is no list of
 findings to go with the marks. The mark will be the place later findings are shown too, an
@@ -1755,25 +1757,43 @@ Revisit when the first medium is written out by hand.
 
 ### A line the breaker cannot set is filled another way and nobody is told
 
-**TD81 · Open. Revisit when the margin marks for a fallback are built, and before anyone but the
-owner sets a publication with Knuth-Plass text.** The breaker has set Knuth-Plass text in the
+**TD81 · Open. Revisit when the owner has seen the margin mark in the window, and before anyone
+but the owner sets a publication with Knuth-Plass text.** The breaker has set Knuth-Plass text in the
 window since December 31, 2026. Where it gives no line the page can take, the line is filled as
 far as it goes by the earlier simple method, and nothing on the page says so. The owner said the
 same day to record this as debt.
 
-Three causes are known. A frame is narrower than a letter. A planned line runs past its edge by
-more than one glyph. A first-line indent leaves the first line no width: the bundled capture's
-base style holds an indent of -50,800, test data in another unit, so the first line of any
-paragraph that states no indent of its own is filled this way. Paragraphs made in the window
-state an indent of nought. The plan tests stated none until this date, so their first lines were
-never set by the breaker.
+Two causes reach a page. A planned line runs past its edge by more than one glyph, as three
+wide letters do in a frame too narrow for two. A first-line indent leaves the lines after the
+first no width, as in a one-line paragraph with a large start indent and a large negative
+first-line indent. A frame narrower than a letter is a third cause, but the page refuses that
+story outright, so no such line is ever drawn.
 
-The program then does something other than what the author chose and does not tell them. The
-engine already gives a reason each time. The owner ruled on December 20, 2026 that a fallback is
-shown by a note in the margin, and no mark is built.
+The base style the window loads holds a first-line indent of -50,800, a value in another unit.
+A trace of the code on January 1, 2027 found that every paragraph the program writes states its
+own indent, so none takes the base value. A file made by hand could leave it unstated. The page
+then refuses that paragraph before the breaker is asked, so the fault is a page that will not
+lay out, not a quiet fallback. The trace read the code and six older saved files; it ran
+nothing. The plan tests ask the engine directly and stated no indent until December 31, 2026,
+so their first lines were never set by the breaker.
 
-Not settled: whether an old file's paragraphs can reach the base style's indent, and how often
-each cause happens on real pages.
+The program then does something other than what the author chose. The owner ruled on December
+20, 2026 that a fallback is shown by a note in the margin. A first mark was built on January 1,
+2027: the line carries its cause, the window draws a small dot left of the frame beside the
+paragraph, and pointing at the dot shows one sentence. The same mark shows the breaker's own two
+fallbacks, which the window had thrown away. Tests prove each cause reaches a placed page and
+draws its mark.
 
-Revisit when the margin marks are built, and before anyone but the owner sets a publication
-with Knuth-Plass text.
+The owner has not seen the mark in a window. The four sentences are the lead's. A paragraph
+with one split word gets the mark for no legal answer, which will be the commonest mark and may
+be more than he wants. The mark shows only where the frame guides show: not with frames hidden,
+in Select mode, on a rotated frame, or on a story that is not the active one. A dot beside a
+frame close to the spine or to another column can be cut off or sit over the neighbour. The
+comparison does not yet count fallbacks.
+
+Not settled: how often each cause happens on real pages, and whether the base style's indent
+should be put right or refused when a file is opened. No test opens a file whose paragraph
+leaves its first-line indent unstated.
+
+Revisit when the owner has seen the mark in the window, and before anyone but the owner sets a
+publication with Knuth-Plass text.

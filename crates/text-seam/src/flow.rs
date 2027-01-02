@@ -77,6 +77,52 @@ pub struct Stop {
     pub advance: Rounded<Length>,
 }
 
+/// Why a line was not set the way its paragraph asks for, under a published name.
+/// Used by: engines, and hosts that tell the author.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fallback {
+    /// The search for the paragraph's breaks went past a limit.
+    OutOfBudget,
+    /// No set of breaks kept every line of the paragraph within its limits.
+    NoLegalAnswer,
+    /// The paragraph could not be planned, so this line was filled on its own.
+    NoPlan,
+    /// The planned line ran past its edge, so this line was filled on its own.
+    PlanRanOver,
+}
+
+impl Fallback {
+    /// The published name. The first two are the breaker's own names for the same causes.
+    /// Used by: the desktop host's checks.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::OutOfBudget => "fell_back_out_of_budget",
+            Self::NoLegalAnswer => "fell_back_no_legal_answer",
+            Self::NoPlan => "filled_without_a_plan",
+            Self::PlanRanOver => "filled_after_plan_ran_over",
+        }
+    }
+
+    /// One sentence for the author.
+    /// Used by: the desktop host's margin mark.
+    pub fn sentence(self) -> &'static str {
+        match self {
+            Self::OutOfBudget => {
+                "This paragraph was too long to search in full, so its lines were set one at a time."
+            }
+            Self::NoLegalAnswer => {
+                "No way of breaking this paragraph kept every line within its limits, so it was set as near to them as it could be."
+            }
+            Self::NoPlan => {
+                "The line breaker could not plan this paragraph, so this line was filled as far as it would go."
+            }
+            Self::PlanRanOver => {
+                "The planned line ran past the edge, so this line was filled as far as it would go."
+            }
+        }
+    }
+}
+
 /// Source coverage for a line in the provisional horizontal model.
 /// Used by: placement consumers and answer checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,6 +133,8 @@ pub struct Run {
     pub end: End,
     /// Positive excess of the last advance over the band when a single group cannot fit.
     pub overrun: Option<Length>,
+    /// Why the line was set another way than its paragraph asks for, or none when it was not.
+    pub fallback: Option<Fallback>,
 }
 
 /// One placement, separate from authored paragraph data.

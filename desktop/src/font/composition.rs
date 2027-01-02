@@ -151,10 +151,15 @@ impl Engine for Fonts {
             justify,
         };
         // The breaker has no line the page can take in a frame narrower than a letter. A line
-        // it cannot answer, for that or any other cause, is filled as far as it goes.
-        if kp && let Ok(run) = self.plans.borrow_mut().line(&full, asked) {
-            return Ok(run);
-        }
+        // it cannot answer, for that or any other cause, is filled as far as it goes, and says so.
+        let fallback = if kp {
+            match self.plans.borrow_mut().line(&full, asked) {
+                Ok(run) => return Ok(run),
+                Err(cause) => Some(cause),
+            }
+        } else {
+            None
+        };
         let units = &full[full.partition_point(|g| g.end <= start)..];
         let n = choose(units, cap, body, mode == Composition::Balanced);
         let chosen = &units[..n];
@@ -165,7 +170,8 @@ impl Engine for Fonts {
         } else {
             End::Cut
         };
-        finish_line(chosen, start, width, (kp, justify, end))
+        let run = finish_line(chosen, start, width, (kp, justify, end))?;
+        Ok(Run { fallback, ..run })
     }
 }
 fn finish_line(
@@ -244,6 +250,7 @@ fn finish_line(
         stops,
         end,
         overrun: (excess > Length::ZERO).then_some(excess),
+        fallback: None,
     })
 }
 

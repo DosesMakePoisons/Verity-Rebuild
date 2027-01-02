@@ -19,7 +19,7 @@ fn pitch(v: View) -> i64 {
 fn width(v: View) -> i64 {
     v.screen(crate::paper::counts().0, 0).0 - v.offset.0
 }
-type Marks = (bool, bool, Option<usize>, bool);
+type Marks = (bool, bool, Option<Hover>, bool);
 // Split the gutter halfway, leaving each sheet enough room for its shadow.
 fn strip(v: View, i: usize, count: usize) -> (i64, i64) {
     let h = i64::from(v.size.1);
@@ -144,7 +144,7 @@ impl Book<'_> {
         &self,
         (e, docks): (&Editor, &Workspace),
         (v, out): (View, &mut [u32]),
-        (active, caret, hover, hide): (bool, bool, Option<usize>, bool),
+        (active, caret, hover, hide): Marks,
     ) -> R<()> {
         let mut v = v;
         let height = i64::from(docks.canvas_height(v));
@@ -167,6 +167,7 @@ impl Book<'_> {
                 Some((active, caret, hover, hide)),
             )?;
         }
+        e.paint_sentence((v, out), hover.and_then(|h| h.mark));
         Ok(())
     }
     pub(super) fn proof_sheet(
@@ -257,7 +258,7 @@ impl Book<'_> {
             self.overlay(v, out);
         } else {
             self.paint(e, (v, out), (active, caret))?;
-            self.frame_guides(e, (v, out), (hide, hover))?;
+            self.frame_guides(e, (v, out), (hide, hover.and_then(|h| h.frame)))?;
         }
         Ok(())
     }

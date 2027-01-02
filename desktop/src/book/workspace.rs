@@ -170,7 +170,7 @@ impl Book<'_> {
         &self,
         (e, bar, docks): (&Editor, &Bar, &Workspace),
         (v, out): (View, &mut [u32]),
-        (active, caret, hover): (bool, bool, Option<usize>),
+        (active, caret, hover): (bool, bool, Option<Hover>),
     ) -> R<()> {
         let (w, h) = v.size;
         if let Some(number) = bar.proof {
@@ -253,6 +253,13 @@ fn draw_object(b: &Book, (e, bar): (&Editor, &Bar), (v, out): (View, &mut [u32])
     ui.row(object_row(b, i), 82);
 }
 impl Book<'_> {
+    /// The view the margin marks are drawn in, or none where `frame_guides` leaves them out.
+    pub(crate) fn mark_view(&self, docks: &Workspace, mut v: View) -> Option<View> {
+        v.size.1 = docks.canvas_height(v);
+        let shown =
+            !self.transform.enabled && self.selected().is_none() && self.rotated_frame().is_none();
+        shown.then_some(v)
+    }
     pub(super) fn frame_guides(
         &self,
         e: &Editor,

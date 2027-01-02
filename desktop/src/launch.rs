@@ -60,7 +60,7 @@ fn sample_app(cap: &verity_door::Capture, cycles: u8, smoke: Option<u8>) -> R<Ap
     Ok(app)
 }
 
-fn shell<'a>(
+pub(super) fn shell<'a>(
     editor: editor::Editor<'a>,
     book: Option<book::Book<'a>>,
     smoke: Option<u8>,

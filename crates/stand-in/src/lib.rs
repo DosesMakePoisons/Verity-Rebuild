@@ -262,6 +262,7 @@ impl Pen {
             stops: std::mem::take(&mut self.stops),
             end,
             overrun: (excess > Length::ZERO).then_some(excess),
+            fallback: None,
         })
     }
 }

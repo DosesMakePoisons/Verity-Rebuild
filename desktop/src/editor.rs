@@ -36,6 +36,10 @@ mod formatting;
 pub(crate) mod history;
 #[cfg(test)]
 mod long;
+mod margin;
+pub use margin::Hover;
+#[cfg(test)]
+mod margin_tests;
 mod publication;
 #[cfg(test)]
 pub(crate) use publication::restore_paragraph;
@@ -140,6 +144,9 @@ impl<'doc> Editor<'doc> {
     pub fn guides(&self, (v, out): (View, &mut [u32]), visible: bool, hover: Option<usize>) {
         let badge = paint_guides(self, (v, out), visible, hover);
         self.draw_tools(v, out);
+        if visible {
+            self.paint_marks(v, out);
+        }
         let Some((i, l, t, b)) = badge else { return };
         let label = self.frame_label(i);
         let ink = Ink {

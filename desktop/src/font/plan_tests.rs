@@ -260,3 +260,47 @@ fn a_split_word_leaves_no_letter_alone() -> R<()> {
     assert!(splits > 0, "no word was split");
     Ok(())
 }
+
+// The page marks a paragraph by what its lines say, so a line says so exactly when it was not set
+// as planned.
+#[test]
+fn a_line_says_why_it_was_not_set_as_planned() -> R<()> {
+    let fonts = Fonts::load()?;
+    let long = "a floccinaucinihilipilification it";
+    let search = "i ".repeat(2040);
+    for (words, width, alignment, expected) in [
+        (SENTENCE, 240, Alignment::Start, None),
+        (SENTENCE, 240, Alignment::Justified, None),
+        (long, 60, Alignment::Start, Some(Fallback::NoLegalAnswer)),
+        (
+            &search,
+            750,
+            Alignment::Justified,
+            Some(Fallback::OutOfBudget),
+        ),
+    ] {
+        let made = lines(&fonts, words, &[width], alignment)?;
+        let said = made.iter().all(|run| run.fallback == expected);
+        assert!(said, "{width} {alignment:?}: not all {expected:?}");
+    }
+    // No break may leave one letter of a word alone, so the plan runs over and the line is filled.
+    let made = lines(&fonts, "WWW", &[30], Alignment::Start)?;
+    let said: Vec<_> = made.iter().map(|run| run.fallback).collect();
+    assert_eq!(said, [Some(Fallback::PlanRanOver), None]);
+    assert!(made.iter().all(|run| run.overrun.is_none()));
+    Ok(())
+}
+
+// The two names stand for the breaker's own, and a name once published does not change.
+#[test]
+fn a_fallback_keeps_the_breakers_names() {
+    use verity_breaker::answer::FallbackReason;
+    for (ours, breakers) in [
+        (Fallback::OutOfBudget, FallbackReason::OutOfBudget),
+        (Fallback::NoLegalAnswer, FallbackReason::NoLegalAnswer),
+    ] {
+        assert_eq!(ours.name(), breakers.name());
+    }
+    assert_eq!(Fallback::NoPlan.name(), "filled_without_a_plan");
+    assert_eq!(Fallback::PlanRanOver.name(), "filled_after_plan_ran_over");
+}

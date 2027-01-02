@@ -3,7 +3,9 @@ use crate::view::View;
 use ab_glyph::{Font, FontRef, GlyphId, point};
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc, sync::OnceLock};
 use verity_door::story::Composition;
-use verity_door::story::measure::{Direction, End, Engine, Failure, Length, Question, Run, Stop};
+use verity_door::story::measure::{
+    Direction, End, Engine, Failure, Fallback, Length, Question, Run, Stop,
+};
 use verity_numbers::{
     ratio::Ratio,
     rounding::{Cause, Direction as Round, Rounding},

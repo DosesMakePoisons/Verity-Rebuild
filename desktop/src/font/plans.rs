@@ -2,6 +2,7 @@
 //! paragraphs planned last so that each is planned once and not once for every line.
 //! Used by: `composition.rs`.
 use super::{pieces::SetLine, *};
+use verity_breaker::answer::FallbackReason;
 
 /// The give the breaker's later tries add, as a part of the narrowest width: the one its
 /// guidance asks for.
@@ -9,7 +10,7 @@ pub(super) const EXTRA_GIVE: (i64, i64) = (1, 50);
 
 /// The paragraphs planned last, the newest at the end.
 #[derive(Default)]
-pub(super) struct Plans(Vec<Plan>);
+pub(super) struct Plans(Vec<Rc<Plan>>);
 
 /// One planned paragraph with everything it was planned from. A kept plan is used again only
 /// when all of that is equal, so a line never depends on what was asked before.
@@ -17,17 +18,23 @@ struct Plan {
     units: Vec<Unit>,
     widths: (i64, i64),
     justify: bool,
-    lines: Rc<Vec<SetLine>>,
+    lines: Vec<SetLine>,
+    fallback: Option<Fallback>,
 }
 
 impl Plan {
     fn new(units: &[Unit], widths: (i64, i64), justify: bool) -> Result<Self, String> {
-        let (lines, _) = pieces::set(units, widths, justify, EXTRA_GIVE)?;
+        let (lines, answer) = pieces::set(units, widths, justify, EXTRA_GIVE)?;
+        let fallback = answer.fallback_reason().map(|reason| match reason {
+            FallbackReason::OutOfBudget => Fallback::OutOfBudget,
+            FallbackReason::NoLegalAnswer => Fallback::NoLegalAnswer,
+        });
         Ok(Self {
             units: units.to_vec(),
             widths,
             justify,
-            lines: Rc::new(lines),
+            lines,
+            fallback,
         })
     }
 }
@@ -54,43 +61,57 @@ impl Plans {
 
     /// Sets one line of the paragraph `full`. Where the paragraph goes on into a column of
     /// another width, its next line may not start where the plan for that width has one. Then
-    /// the lines just ahead are planned from there.
-    pub(super) fn line(&mut self, full: &[Unit], asked: Asked) -> Result<Run, String> {
+    /// the lines just ahead are planned from there. The line says why the breaker's own fallback
+    /// set its plan, if it did.
+    /// # Errors
+    /// `PlanRanOver` for a planned line the page cannot take, and `NoPlan` for every other cause.
+    pub(super) fn line(&mut self, full: &[Unit], asked: Asked) -> Result<Run, Fallback> {
+        let run = self.planned(full, asked).map_err(|_| Fallback::NoPlan)?;
+        // The page takes a line past its edge only when it holds a single glyph, and so two stops.
+        if run.overrun.is_some() && run.stops.len() > 2 {
+            return Err(Fallback::PlanRanOver);
+        }
+        Ok(run)
+    }
+
+    fn planned(&mut self, full: &[Unit], asked: Asked) -> Result<Run, String> {
         let first = full.partition_point(|unit| unit.end <= asked.start);
         let widths = if asked.start == 0 {
             (asked.width, asked.width + asked.first_indent)
         } else {
             (asked.width - asked.first_indent, asked.width)
         };
-        let whole = self.lines(full, widths, asked.justify);
+        let whole = self.plan(full, widths, asked.justify);
         if asked.start == 0 {
-            return run(full, &whole?[0], asked);
+            let plan = whole?;
+            return run(full, (&plan, &plan.lines[0]), asked);
         }
         // An indent wider than this column leaves no first line to plan the whole from.
-        let lines = whole.unwrap_or_default();
-        if let Some(line) = lines.iter().find(|line| line.units.0 == first) {
-            return run(full, line, asked);
+        if let Ok(plan) = whole
+            && let Some(line) = plan.lines.iter().find(|line| line.units.0 == first)
+        {
+            return run(full, (&plan, line), asked);
         }
         let rest = &full[first..];
         let ahead = &rest[..lines_ahead(rest, asked.width)];
-        let lines = self.lines(ahead, (asked.width, asked.width), asked.justify)?;
-        run(rest, &lines[0], asked)
+        let plan = self.plan(ahead, (asked.width, asked.width), asked.justify)?;
+        run(rest, (&plan, &plan.lines[0]), asked)
     }
 
-    fn lines(
+    fn plan(
         &mut self,
         units: &[Unit],
         widths: (i64, i64),
         justify: bool,
-    ) -> Result<Rc<Vec<SetLine>>, String> {
-        let is_same =
-            |plan: &Plan| plan.widths == widths && plan.justify == justify && plan.units == units;
+    ) -> Result<Rc<Plan>, String> {
+        let is_same = |plan: &Rc<Plan>| {
+            plan.widths == widths && plan.justify == justify && plan.units == units
+        };
         let kept = self.0.iter().rposition(is_same).map(|at| self.0.remove(at));
-        let plan = kept.map_or_else(|| Plan::new(units, widths, justify), Ok)?;
-        let lines = plan.lines.clone();
-        self.0.push(plan);
+        let plan = kept.map_or_else(|| Plan::new(units, widths, justify).map(Rc::new), Ok)?;
+        self.0.push(plan.clone());
         self.0.drain(..self.0.len().saturating_sub(Self::MOST));
-        Ok(lines)
+        Ok(plan)
     }
 }
 
@@ -113,7 +134,7 @@ fn lines_ahead(rest: &[Unit], width: i64) -> usize {
 }
 
 /// A planned line as the page takes it: a caret stop before each glyph and one after the last.
-fn run(units: &[Unit], line: &SetLine, asked: Asked) -> Result<Run, String> {
+fn run(units: &[Unit], (plan, line): (&Plan, &SetLine), asked: Asked) -> Result<Run, String> {
     let (first, after) = line.units;
     let glyphs = units.get(first..after).ok_or("glyphs")?;
     let last = glyphs.last().ok_or("empty line")?;
@@ -135,10 +156,6 @@ fn run(units: &[Unit], line: &SetLine, asked: Asked) -> Result<Run, String> {
         };
     }
     let excess = places.last().map_or(0, |place| place - asked.width);
-    // The page takes a line past its edge only when it holds a single glyph.
-    if excess > 0 && glyphs.len() > 1 {
-        return Err(format!("{} glyphs run over by {excess}", glyphs.len()));
-    }
     let bytes = std::iter::once(asked.start).chain(glyphs.iter().map(|unit| unit.end));
     let stops = bytes.zip(places).map(|(byte, place)| {
         let advance = line_place(place)?;
@@ -149,6 +166,7 @@ fn run(units: &[Unit], line: &SetLine, asked: Asked) -> Result<Run, String> {
         stops: stops.collect::<Result<_, String>>()?,
         end,
         overrun: overrun.transpose().map_err(|e| format!("{e:?}"))?,
+        fallback: plan.fallback,
     })
 }
 

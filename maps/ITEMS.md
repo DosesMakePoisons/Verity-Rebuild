@@ -1690,6 +1690,9 @@ Made by `cargo xtask maps`. Do not edit by hand.
 - `pub enum Failure`
 - `pub enum End`
 - `pub struct Stop`
+- `pub enum Fallback`
+- `pub fn name`
+- `pub fn sentence`
 - `pub struct Run`
 - `pub struct Slot`
 - `pub struct Row`
@@ -1886,6 +1889,10 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 - `pub fn history`
 
+## desktop/src/editor/margin.rs
+
+- `pub struct Hover`
+
 ## desktop/src/editor/publication.rs
 
 - `pub fn show_slot`
@@ -1944,6 +1951,7 @@ Made by `cargo xtask maps`. Do not edit by hand.
 
 ## desktop/src/editor.rs
 
+- `pub use margin::Hover`
 - `pub use tools::{Mode, Tools}`
 - `pub struct Editor<'a>`
 - `pub fn is_magazine`

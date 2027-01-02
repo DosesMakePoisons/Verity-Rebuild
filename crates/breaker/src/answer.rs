@@ -86,7 +86,7 @@ pub enum Method {
 /// Why the fallback set the lines, or some of them, under a published name.
 ///
 /// Used by: `Answer`, `Answer::fallback_reason`, `lib.rs`, `search/whole_paragraph.rs`; the
-/// builder's checks.
+/// desktop host's line breaking; the builder's checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FallbackReason {
     /// `fell_back_out_of_budget`: the search went past a limit.
@@ -167,7 +167,8 @@ impl Answer {
     /// Why the fallback set the lines, or none when it did not. With the method
     /// `whole_paragraph` it set only the lines that have a finding.
     ///
-    /// Used by: the desktop host's comparison of lines; the builder's checks.
+    /// Used by: the desktop host's line breaking and its comparison of lines; the builder's
+    /// checks.
     pub fn fallback_reason(&self) -> Option<FallbackReason> {
         self.fallback_reason
     }

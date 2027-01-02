@@ -48,6 +48,7 @@ fn measure(q: &Question<'_>, byte: usize, width: Length) -> Result<Run, Failure>
         stops,
         end,
         overrun: (x > width.count()).then_some(Length::new(x.saturating_sub(width.count()))?),
+        fallback: None,
     })
 }
 
